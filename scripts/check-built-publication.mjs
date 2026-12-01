@@ -41,4 +41,20 @@ assert.ok(math.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 
 const focal = await readFile('dist/projects/focal-loom/index.html', 'utf8');
 assert.ok(!focal.includes('codeRepository'), 'Private-source case must omit source structured data');
 assert.ok(focal.includes('mantis-before-after.jpg'));
+
+const atlasProjectPath = '/projects/productivity-methods-atlas/';
+const atlasBlogPath = '/blog/building-the-productivity-methods-atlas/';
+const atlasDemoPath = '/demo/productivity-methods-atlas/';
+const atlasProject = await readFile(`dist${atlasProjectPath}index.html`, 'utf8');
+const atlasBlog = await readFile(`dist${atlasBlogPath}index.html`, 'utf8');
+const atlasDemo = await readFile(`dist${atlasDemoPath}index.html`, 'utf8');
+assert.ok(atlasProject.includes(`href="${atlasBlogPath}"`), 'Atlas project must link to the field note');
+assert.ok(atlasBlog.includes(`href="${atlasProjectPath}"`), 'Atlas field note must link to the project');
+for (const page of [atlasProject, atlasBlog]) {
+  assert.ok(page.includes(`href="${atlasDemoPath}"`), 'Atlas writeups must open the standalone demo');
+  for (const fragment of ['playground-cynefin-ooda', 'visual-cognitive-load-redesign', 'playground-value-stream-lean']) {
+    assert.ok(page.includes(`href="${atlasDemoPath}#${fragment}"`), `Atlas writeup is missing ${fragment}`);
+    assert.ok(atlasDemo.includes(`href="#${fragment}"`), `Atlas demo Overview is missing ${fragment}`);
+  }
+}
 console.log(`Publication checks passed across ${files.length} built HTML pages.`);
