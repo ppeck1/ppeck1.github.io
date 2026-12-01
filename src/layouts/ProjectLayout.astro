@@ -12,13 +12,14 @@ interface Props {
   github?: string;
   demo?: string;
   demoLabel?: string;
+  trial?: { label: string; url: string };
   image?: string;
   imageAlt?: string;
   links?: { label: string; url: string }[];
   status?: string;
 }
 
-const { title, description, date, projectSlug, tags = [], github, demo, demoLabel, image, imageAlt, links = [], status = 'active' } = Astro.props;
+const { title, description, date, projectSlug, tags = [], github, demo, demoLabel, trial, image, imageAlt, links = [], status = 'active' } = Astro.props;
 
 function formatDate(d: Date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -107,6 +108,7 @@ if (programmingLanguage.length === 1) {
             ))}
           </p>
         )}
+        {trial && <a href={trial.url} class="demo-cta" data-project-trial>{trial.label}</a>}
         {demo && (
           <a href={demo} target="_blank" rel="noopener" class="demo-cta">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="demo-cta-icon">

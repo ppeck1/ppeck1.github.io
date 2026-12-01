@@ -30,11 +30,14 @@ function caseLinks(section) {
 }
 assert.deepEqual(
   caseLinks(selected),
-  ['smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas'],
+  ['smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas', 'mathematical-expression-atlas'],
   'Selected Work should lead with clinical documentation and operations cases'
 );
-const tools = home.split('id="group-tools"')[1]?.split('</section>')[0] ?? '';
-assert.equal(caseLinks(tools)[0], 'mathematical-expression-atlas', 'Math Atlas should lead Practical Tools');
+assert.ok(selected.includes('data-project-audience="learning"'), 'Selected cards need an explicit learning-design choice');
+assert.ok(selected.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 'Math Atlas trial must open the actual first lesson');
+assert.ok(selected.includes('Try a 30-second lesson.'));
+const math = await readFile('dist/projects/mathematical-expression-atlas/index.html', 'utf8');
+assert.ok(math.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 'The case study also offers the short lesson');
 const focal = await readFile('dist/projects/focal-loom/index.html', 'utf8');
 assert.ok(!focal.includes('codeRepository'), 'Private-source case must omit source structured data');
 assert.ok(focal.includes('mantis-before-after.jpg'));

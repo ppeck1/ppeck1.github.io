@@ -13,6 +13,8 @@ export interface RepositoryMetadata {
 export interface ProjectRow {
   key: string;
   group: Group;
+  priority: number;
+  audiencePriority: { clinical?: number; learning?: number };
   title: string;
   status: string;
   description: string;
@@ -23,6 +25,8 @@ export interface ProjectRow {
   githubUrl: string | null;
   demoUrl: string | null;
   demoLinkLabel: string;
+  trialUrl: string | null;
+  trialLabel: string | null;
   image: string | null;
   imageAlt: string;
 }
@@ -32,3 +36,4 @@ export function repositoryFor(data: Data): string | null;
 export function publicSourceUrl(data: Data): string | null;
 export function publicProjectLinks(data: Data): { label: string; url: string }[];
 export function projectRows(projects: Project[], repositories?: RepositoryMetadata[]): ProjectRow[];
+export function selectedProjectRows(rows: ProjectRow[], audience?: 'clinical' | 'learning'): ProjectRow[];

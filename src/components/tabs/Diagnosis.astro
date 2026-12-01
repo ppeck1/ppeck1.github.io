@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { projectGroups, projectRows } from '../../lib/project-publication.mjs';
+import { projectGroups, projectRows, selectedProjectRows } from '../../lib/project-publication.mjs';
 import type { RepositoryMetadata } from '../../lib/project-publication.mjs';
 
 // Only authored cases are published. GitHub enriches metadata, never inclusion.
@@ -19,7 +19,7 @@ if (process.env.PORTFOLIO_OFFLINE !== '1') {
   }
 }
 const rows = projectRows(projects, repositories);
-const selected = rows.filter((row) => row.group === 'selected');
+const selected = selectedProjectRows(rows);
 const supportingGroups = projectGroups.filter((group) => group.key !== 'selected');
 ---
 
@@ -37,9 +37,15 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
 
   <section class="pinned-section" id="group-selected" aria-labelledby="pinned-heading" tabindex="-1" data-project-anchor>
     <h3 id="pinned-heading">Selected Work</h3>
-    <div class="projects-grid">
+    <div class="project-audiences" role="group" aria-label="Order selected work for your interests">
+      <span>Start with:</span>
+      <button type="button" data-project-audience="clinical" aria-controls="selected-projects" aria-pressed="true">Clinical roles</button>
+      <button type="button" data-project-audience="learning" aria-controls="selected-projects" aria-pressed="false">Learning design</button>
+    </div>
+    <p class="audience-status" role="status" aria-live="polite" data-project-audience-status>Selected work ordered for clinical roles.</p>
+    <div class="projects-grid" id="selected-projects" data-selected-projects>
       {selected.map((row) => (
-        <article class="project-card" id={`project-${row.key}`} tabindex="-1" data-project-anchor>
+        <article class="project-card" id={`project-${row.key}`} tabindex="-1" data-project-anchor data-project-key={row.key} data-priority={row.priority} data-audience-priority={JSON.stringify(row.audiencePriority)}>
           {row.image && <a href={row.writeupUrl} class="project-image-link" id={`project-${row.key}-image`} aria-label={`Open ${row.title}`} data-project-case>
             <img src={row.image} alt={row.imageAlt} loading="lazy" />
           </a>}
@@ -51,6 +57,7 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
             <p>{row.description}</p>
             <div class="tag-pills">{row.tags.map((tag) => <span class="tag-pill">{tag}</span>)}</div>
             <div class="project-actions">
+              {row.trialUrl && <a href={row.trialUrl} class="lesson-cta" data-project-trial>{row.trialLabel}</a>}
               <a href={row.writeupUrl} class="github-link" id={`project-${row.key}-case`} aria-label={`Open full case: ${row.title}`} data-project-case>Open full case -&gt;</a>
               {row.githubUrl && <a href={row.githubUrl} class="github-link" target="_blank" rel="noopener">GitHub -&gt;</a>}
               {row.demoUrl && <a href={row.demoUrl} class="github-link" target="_blank" rel="noopener">{row.demoLinkLabel} -&gt;</a>}
@@ -81,6 +88,7 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
               <p>{row.description}</p>
               <div class="tag-pills">{row.tags.map((tag) => <span class="tag-pill">{tag}</span>)}</div>
               <div class="row-links">
+                {row.trialUrl && <a href={row.trialUrl} data-project-trial>{row.trialLabel}</a>}
                 <a href={row.writeupUrl} id={`project-${row.key}-case`} aria-label={`Open full case: ${row.title}`} data-project-case>Open full case -&gt;</a>
                 {row.githubUrl && <a href={row.githubUrl} target="_blank" rel="noopener">GitHub -&gt;</a>}
                 {row.demoUrl && <a href={row.demoUrl} target="_blank" rel="noopener">{row.demoLinkLabel} -&gt;</a>}
@@ -92,6 +100,12 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
     </section>
   ))}
 </div>
+
+<script>
+  import { mountProjectAudience } from '../../lib/project-audience.mjs';
+  const selected = document.querySelector<HTMLElement>('#group-selected');
+  if (selected) mountProjectAudience(selected);
+</script>
 
 <style>
   .intro {
@@ -132,6 +146,30 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
   }
 
   /* ---- Selected Work ---- */
+
+  .project-audiences {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .project-audiences button, .lesson-cta {
+    border: 1px solid var(--color-teal);
+    border-radius: 5px;
+    padding: 0.5rem 0.75rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    font: inherit;
+  }
+
+  .project-audiences button { cursor: pointer; }
+  .project-audiences button[aria-pressed="true"] { border-width: 2px; font-weight: 700; }
+  .project-audiences button:focus-visible, .lesson-cta:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+  .audience-status { color: var(--text-secondary); font-size: 0.875rem; margin: 0.5rem 0; }
+  .lesson-cta { display: inline-flex; font-weight: 700; text-decoration: none; }
+  .lesson-cta:hover { border-color: var(--text-primary); }
 
   .projects-grid {
     margin: 1rem 0 2rem 0;
