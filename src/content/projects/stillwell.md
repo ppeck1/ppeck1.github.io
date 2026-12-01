@@ -19,7 +19,7 @@ Stillwell can register photos where they are or make verified copies into a coll
 
 The Library carries those decisions into browsing and filtering. When I want to edit a photograph, Stillwell can hand a protected working copy to an editor and attach the saved result. I can then compare versions or preview an export before confirming it. A contact-sheet profile can keep chosen labels and omit sensitive details such as locations or filenames.
 
-![Stillwell’s contact-sheet profile shows export options alongside a grid of synthetic sample photographs.](/assets/project-shots/stillwell/contact-sheet.png)
+![Stillwell’s Contact-sheet profiles dialog over Settings, with photo tags selected and file names and linked profiles omitted.](/assets/project-shots/stillwell/contact-sheet.png)
 
 ## Where suggestions fit
 

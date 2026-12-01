@@ -5,7 +5,7 @@
  */
 ---
 
-<div class="tab-panel" id="panel-demographics">
+<div class="tab-panel active" id="panel-demographics" role="tabpanel" aria-labelledby="tab-demographics" tabindex="0">
   <div class="header-row">
     <div class="patient-photo">
       <div class="photo-frame" aria-label="Portrait of Paul Peck">
@@ -22,8 +22,14 @@
     </div>
 
     <div class="headline">
-      <h2>Paul Peck, RN</h2>
+      <h1>Paul Peck, RN</h1>
       <p class="role">Registered Nurse &amp; Clinical Systems Builder | Clinical Informatics, Documentation Workflow &amp; Healthcare AI</p>
+      <p class="clinical-proof">I designed reusable Epic SmartPhrase and SmartList workflows for a team of more than 30 clinicians.</p>
+
+      <div class="quick-links clinical-actions">
+        <a class="pill primary" href="#diagnosis">View clinical work</a>
+        <a class="pill" href="/assets/resume.pdf" download>Download résumé</a>
+      </div>
 
       <div class="value-block">
         <p class="value">
@@ -44,7 +50,6 @@
         <a class="pill" href="mailto:paultpeck@gmail.com">Email</a>
         <a class="pill" href="https://www.linkedin.com/in/paul-peck-759737211/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="pill" href="https://github.com/ppeck1" target="_blank" rel="noopener">GitHub</a>
-        <a class="pill primary" href="/assets/resume.pdf" download>Resume</a>
       </div>
     </div>
   </div>
@@ -52,7 +57,6 @@
   <section class="impact card">
     <h3>Evidence of Impact</h3>
     <ul>
-      <li>Designed reusable Epic documentation components, including SmartPhrases, SmartLists, and signature workflows, adopted across a 30+ clinician team</li>
       <li>Standardized high-volume triage documentation structures to reduce variability, rework, and downstream interpretation burden</li>
       <li>Managed high-volume patient encounters while maintaining clinical documentation accuracy and safe escalation patterns</li>
       <li>Built governed local-first prototypes for document intake, review-safe LLM assistance, operational memory, and workflow observability</li>
@@ -164,13 +168,33 @@
     color: var(--text-primary);
   }
 
-  .headline h2 {
-    margin-bottom: 0.25rem;
+  .headline h1 {
+    font-size: clamp(1.65rem, 4vw, 2rem);
+    margin: 0 0 0.25rem;
   }
 
   .role {
     color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+  }
+
+  .clinical-proof {
+    margin: 0 0 0.8rem;
+    font-weight: 600;
+  }
+
+  .clinical-actions {
     margin-bottom: 1rem;
+  }
+
+  .clinical-actions .pill {
+    min-height: 44px;
+  }
+
+  .clinical-actions .primary {
+    background: color-mix(in srgb, var(--color-teal) 12%, var(--bg-secondary));
+    color: var(--text-primary);
+    font-weight: 600;
   }
 
   .value-block {
@@ -284,6 +308,17 @@
     }
     .grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .header-row {
+      gap: 1rem;
+    }
+
+    .patient-photo .photo-frame {
+      max-width: 160px;
+      height: 150px;
     }
   }
 </style>

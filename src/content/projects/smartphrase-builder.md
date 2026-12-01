@@ -27,6 +27,20 @@ The builder below is the real tool. It runs in your browser and keeps the draft 
 
 Do not enter patient information. This prototype is not connected to Epic and cannot publish or approve clinical content.
 
+### A fictional follow-up draft
+
+In this training scenario, a clinician wants reusable instructions without carrying over the previous visit’s follow-up interval. The draft uses a name token for the greeting and leaves the interval for the clinician to enter. My workplace documentation experience informed the design. The public example uses generic wording and tokens.
+
+1. In the builder below, name the phrase `FOLLOWUP` and put the sample body in a **Text** block. To skip typing, save the example JSON and choose **More → Open file…** in the builder. [Get the sample draft JSON](https://raw.githubusercontent.com/ppeck1/epic-smartphrase-visual-builder/51b177313a97b7d17d8256c199971022d1ee0db4/examples/follow-up-draft.json)
+2. Choose **Copy for Epic**. The builder copies only the phrase body and leaves both tokens in place.
+
+   ```text
+   Hello @NAME@,
+   Please return in *** weeks.
+   ```
+
+3. In an approved Epic training or test environment, create `FOLLOWUP` in SmartPhrase Manager using the copied body. Run the phrase with a fictional test chart. Confirm that the name token resolves as expected in that Epic setup, fill the wildcard with a fictional interval, and read back the finished text. Follow the local review process before any clinical use.
+
 <div class="demo-embed demo-embed-wide">
   <div class="demo-bar">
     <span>SmartPhrase Builder — live offline prototype</span>
@@ -52,7 +66,7 @@ The original specialty workbook held valuable knowledge, but it also carried too
 
 ## What I changed
 
-I distilled the workbook into a public, generic tool with one clear path:
+I used what I learned from the workbook to design a public prototype with generic content and one clear path.
 
 1. Name the phrase.
 2. Build the body from text, wildcards, SmartLinks, and SmartList plans.

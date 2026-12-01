@@ -23,29 +23,39 @@ const selected = rows.filter((row) => row.group === 'selected');
 const supportingGroups = projectGroups.filter((group) => group.key !== 'selected');
 ---
 
-<div class="tab-panel" id="panel-diagnosis">
-  <h2>Diagnosis - Projects and Working Evidence</h2>
+<div class="tab-panel" id="panel-diagnosis" role="tabpanel" aria-labelledby="tab-diagnosis" tabindex="0" hidden>
+  <h2 id="projects-heading" tabindex="-1">Diagnosis - Projects and Working Evidence</h2>
   <p class="intro">Tools shaped by clinical workflow, local ownership, and human review. Start with the selected work, then explore the research and creative projects behind it.</p>
 
-  <section class="pinned-section" aria-labelledby="pinned-heading">
+  <nav class="project-jumps" aria-label="Project groups">
+    <ul>
+      {projectGroups.map((group) => (
+        <li><a href={`#group-${group.key}`}>{group.title}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <section class="pinned-section" id="group-selected" aria-labelledby="pinned-heading" tabindex="-1" data-project-anchor>
     <h3 id="pinned-heading">Selected Work</h3>
     <div class="projects-grid">
       {selected.map((row) => (
-        <article class="project-card">
-          {row.image && <a href={row.writeupUrl} class="project-image-link" aria-label={`Open ${row.title}`}>
+        <article class="project-card" id={`project-${row.key}`} tabindex="-1" data-project-anchor>
+          {row.image && <a href={row.writeupUrl} class="project-image-link" id={`project-${row.key}-image`} aria-label={`Open ${row.title}`} data-project-case>
             <img src={row.image} alt={row.imageAlt} loading="lazy" />
           </a>}
           <div class="project-card-body">
-            <h4><a href={row.writeupUrl}>{row.title}</a></h4>
+            <div class="project-card-title">
+              <h4><a href={row.writeupUrl} id={`project-${row.key}-title`} data-project-case>{row.title}</a></h4>
+              <span class={`status-badge status-${row.status}`}>{row.status}</span>
+            </div>
             <p>{row.description}</p>
             <div class="tag-pills">{row.tags.map((tag) => <span class="tag-pill">{tag}</span>)}</div>
             <div class="project-actions">
-              <a href={row.writeupUrl} class="github-link">Open full case -&gt;</a>
+              <a href={row.writeupUrl} class="github-link" id={`project-${row.key}-case`} aria-label={`Open full case: ${row.title}`} data-project-case>Open full case -&gt;</a>
               {row.githubUrl && <a href={row.githubUrl} class="github-link" target="_blank" rel="noopener">GitHub -&gt;</a>}
               {row.demoUrl && <a href={row.demoUrl} class="github-link" target="_blank" rel="noopener">{row.demoLinkLabel} -&gt;</a>}
             </div>
           </div>
-          <span class={`status-badge status-${row.status}`}>{row.status}</span>
         </article>
       ))}
     </div>
@@ -54,10 +64,10 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
   <p class="sync-note">A selected collection of working tools, research, and creative projects.</p>
   {supportingGroups.map((group) => (
     <section class="problem-list-section" aria-labelledby={`group-${group.key}`}>
-      <div class="problem-list-head"><h3 id={`group-${group.key}`}>{group.title}</h3></div>
+      <div class="problem-list-head"><h3 id={`group-${group.key}`} tabindex="-1" data-project-anchor>{group.title}</h3></div>
       <div class="repo-rows">
         {rows.filter((row) => row.group === group.key).map((row) => (
-          <details class="repo-row">
+          <details class="repo-row" id={`project-${row.key}`} data-project-anchor>
             <summary>
               <span class="row-glyph" aria-hidden="true"></span>
               <span class={`row-dot dot-${row.status}`} aria-hidden="true">●</span>
@@ -65,13 +75,13 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
               <span class="row-meta">{row.language}{row.pushed && ` · upd ${row.pushed}`}</span>
             </summary>
             <div class="row-body">
-              {row.image && <a href={row.writeupUrl} class="row-shot" aria-label={`Open ${row.title}`}>
+              {row.image && <a href={row.writeupUrl} class="row-shot" id={`project-${row.key}-image`} aria-label={`Open ${row.title}`} data-project-case>
                 <img src={row.image} alt={row.imageAlt} loading="lazy" decoding="async" />
               </a>}
               <p>{row.description}</p>
               <div class="tag-pills">{row.tags.map((tag) => <span class="tag-pill">{tag}</span>)}</div>
               <div class="row-links">
-                <a href={row.writeupUrl}>Open full case -&gt;</a>
+                <a href={row.writeupUrl} id={`project-${row.key}-case`} aria-label={`Open full case: ${row.title}`} data-project-case>Open full case -&gt;</a>
                 {row.githubUrl && <a href={row.githubUrl} target="_blank" rel="noopener">GitHub -&gt;</a>}
                 {row.demoUrl && <a href={row.demoUrl} target="_blank" rel="noopener">{row.demoLinkLabel} -&gt;</a>}
               </div>
@@ -85,9 +95,34 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
 
 <style>
   .intro {
-    margin: 1.5rem 0;
+    margin: 1rem 0;
     font-size: 1.05rem;
     color: var(--text-secondary);
+  }
+
+  .project-jumps ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+  }
+
+  .project-jumps a {
+    display: block;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    font-size: 0.875rem;
+  }
+
+  .project-jumps a:hover {
+    border-color: var(--color-teal);
+  }
+
+  [data-project-anchor] {
+    scroll-margin-top: calc(var(--chart-nav-height) + 0.75rem);
   }
 
   .pinned-section h3,
@@ -102,6 +137,13 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
     margin: 1rem 0 2rem 0;
     display: grid;
     gap: 1.5rem;
+  }
+
+  @media (min-width: 720px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
   }
 
   .project-card {
@@ -127,17 +169,26 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
   .project-image-link img {
     display: block;
     width: 100%;
-    height: 220px;
+    height: 160px;
     object-fit: cover;
   }
 
   .project-card-body {
-    padding: 1.5rem;
+    padding: 1rem;
+  }
+
+  .project-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.3rem 0.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .project-card h4 {
-    margin: 0 0 0.75rem 0;
-    font-size: 1.3rem;
+    flex: 1 1 min(15rem, 100%);
+    margin: 0;
+    font-size: 1.2rem;
   }
 
   .project-card h4 a {
@@ -146,26 +197,26 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
   }
 
   .project-card h4 a:hover {
-    color: var(--color-teal);
+    color: var(--chart-link-color);
   }
 
   .project-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 1rem;
+    gap: 0.35rem 0.75rem;
+    margin-top: 0.75rem;
   }
 
   .github-link {
     display: inline-flex;
-    color: var(--color-teal);
+    align-items: center;
+    min-height: 1.5rem;
+    color: var(--chart-link-color);
     font-size: 0.9rem;
   }
 
   .status-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
+    flex: 0 0 auto;
     padding: 0.25rem 0.75rem;
     border-radius: 4px;
     font-size: 0.75rem;
@@ -175,12 +226,12 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
 
   .status-active {
     background: var(--color-green);
-    color: white;
+    color: #102718;
   }
 
   .status-completed {
     background: var(--color-teal);
-    color: white;
+    color: #071f1d;
   }
 
   .status-archived {
@@ -294,7 +345,7 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
 
   .row-title {
     flex: 1 1 auto;
-    min-width: 180px;
+    min-width: 0;
     font-weight: 600;
     font-size: 0.98rem;
     color: var(--text-primary);
@@ -358,7 +409,7 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
   }
 
   .row-links a {
-    color: var(--color-teal);
+    color: var(--chart-link-color);
     font-size: 0.85rem;
     font-family: monospace;
     white-space: nowrap;
@@ -378,11 +429,69 @@ const supportingGroups = projectGroups.filter((group) => group.key !== 'selected
     color: var(--text-secondary);
   }
 
-  @media (max-width: 768px) {
-    .project-image-link img {
-      height: 170px;
+  @media (max-width: 719px) {
+    .pinned-section h3 {
+      margin-top: 1.25rem;
     }
 
+    .projects-grid {
+      gap: 0.75rem;
+    }
+
+    .project-card {
+      display: grid;
+      grid-template-columns: 4rem minmax(0, 1fr);
+      gap: 0.65rem;
+      align-items: start;
+      padding: 0.75rem;
+    }
+
+    .project-card-body {
+      grid-column: 1 / -1;
+      padding: 0;
+    }
+
+    .project-image-link + .project-card-body {
+      grid-column: 2;
+    }
+
+    .project-image-link {
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .project-image-link img {
+      height: 4rem;
+    }
+
+    .project-card h4 {
+      font-size: 1.05rem;
+    }
+
+    .project-card p {
+      font-size: 0.875rem;
+    }
+
+    .project-card .tag-pills {
+      display: none;
+    }
+
+    .project-actions {
+      margin-top: 0.4rem;
+    }
+
+    .status-badge {
+      padding: 0.1rem 0.4rem;
+      font-size: 0.65rem;
+    }
+
+    .problem-list-section {
+      margin: 1.5rem 0;
+    }
+  }
+
+  @media (max-width: 768px) {
     .row-meta {
       display: none;
     }

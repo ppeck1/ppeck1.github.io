@@ -21,6 +21,7 @@ const { Content } = await project.render();
   title={project.data.title}
   description={project.data.description}
   date={project.data.date}
+  projectSlug={project.slug}
   tags={project.data.tags}
   github={publicSourceUrl(project.data) ?? undefined}
   demo={project.data.demo}

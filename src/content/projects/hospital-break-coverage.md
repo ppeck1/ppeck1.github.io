@@ -4,8 +4,8 @@ description: "How I turned a mixed archive into a reading roadmap, clause index,
 date: 2026-12-01
 tags: ["clinical-informatics", "hospital-operations", "staffing", "workflow-analysis", "document-review"]
 status: completed
-priority: 1
-portfolioGroup: research
+priority: 2
+portfolioGroup: selected
 sourceVisibility: none
 links:
   - label: "Download the three-page case study (PDF)"
