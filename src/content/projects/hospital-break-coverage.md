@@ -1,5 +1,5 @@
 ---
-title: "Mapping Break Coverage in Hospital Labor Agreements"
+title: "Washington Hospital Labor Agreements — Mapping Break Coverage"
 description: "A side-by-side reading of two Washington nurse labor agreements and a practical way to verify break coverage on a shift."
 date: 2026-12-01
 tags: ["clinical-informatics", "hospital-operations", "staffing", "workflow-analysis"]
