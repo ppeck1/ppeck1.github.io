@@ -1,32 +1,43 @@
 ---
-title: "Washington Hospital Labor Agreements — Mapping Break Coverage"
-description: "A side-by-side reading of two Washington nurse labor agreements and a practical way to verify break coverage on a shift."
+title: "Washington Hospital Labor Agreements — Document Review"
+description: "How I turned a mixed archive into a reading roadmap, clause index, and study guide, with a worked example and a retrospective on the evidence."
 date: 2026-12-01
-tags: ["clinical-informatics", "hospital-operations", "staffing", "workflow-analysis"]
+tags: ["clinical-informatics", "hospital-operations", "staffing", "workflow-analysis", "document-review"]
 status: completed
 priority: 1
 portfolioGroup: research
 sourceVisibility: none
+links:
+  - label: "Download the three-page case study (PDF)"
+    url: "/assets/project-docs/washington-hospital-labor-contracts-case-study.pdf"
 ---
 
-A staffing plan can show enough people on the schedule and still leave a question open at the bedside. When a nurse steps away for a break, who takes over the patient assignment, and where would I look to confirm it? I read two Washington nurse labor agreements with that question in mind.
+I started this January 2026 project with a practical question. If a nurse or reviewer wanted to trace a staffing or scheduling problem back to a labor agreement, which document would they open, which clause would they read, and what would they need to check on the unit?
 
-## What the agreements specify
+## What I built
 
-### WhidbeyHealth Medical Center · July 2021 through March 2022
+I turned an initial nine-file packet into a print-friendly analysis, a reading roadmap, and a ten-area checklist. The checklist told a reader where to look for covered roles, staffing and scheduling rules, exceptions, and dispute procedures. The broader review produced a navigable HTML report with a clause index, a 64-page printable v2.1 report, and a separate study guide.
 
-Section 19.1.2.1 of this historical agreement calls for staffing that gives nurses the opportunity to take meal and rest breaks. It describes the staffing objective. To identify the person who would cover a particular break, I would look at how the unit assigned coverage on that shift. Section 7.8 sets out the meal and rest periods separately. [Staffing, §19.1.2.1](https://cdn.wsna.org/assets/local-unit-assets/whidbey-general-hospital/Whidbey-Contract-July-2021-July-2022_2021-09-02-221133_isjp.pdf#page=33) · [Meal and rest periods, §7.8](https://cdn.wsna.org/assets/local-unit-assets/whidbey-general-hospital/Whidbey-Contract-July-2021-July-2022_2021-09-02-221133_isjp.pdf#page=13)
+The archive contained **1,402 Markdown files**, including **105 metadata-only entries**. Those numbers describe the inventory. The saved records leave the number of distinct agreements reviewed unknown.
 
-### EvergreenHealth · agreement signed July 2025
+## How the review helped
 
-Section 4.11 defines a temporary break-relief RN role. It restricts permanent patient assignments and concurrent roles, with an emergency exception, and calls for a good-faith effort to assign enough nurses for relief. The provision excludes clinics and Home Care Services and includes the Hospice Care Center. Under §7.7, the employer supplies the time-and-attendance mechanism and nurses record and attest missed breaks within the pay period. [Break-relief role, §4.11](https://cdn.wsna.org/assets/local-unit-assets/evergreen-healthcare/EvergreenHealth-WSNA-CBA-2025-2027.pdf#page=7) · [Missed-break recording, §7.7](https://cdn.wsna.org/assets/local-unit-assets/evergreen-healthcare/EvergreenHealth-WSNA-CBA-2025-2027.pdf#page=14)
+I grouped the Markdown extracts by hospital system and facility and compared agreement language alongside side agreements, guidance, and state law. The roadmap gave a reader a place to start. The clause index gave them a way to go back from a claim to the wording. Reading the provisions together brought out three questions for each issue.
 
-## What I would check on a shift
+1. **Who does the provision cover?** Start with the employer, bargaining unit, and agreement dates.
+2. **What does it ask someone to do?** Find the responsible party, the trigger, and any exceptions or escalation path.
+3. **What evidence would show what happened?** Identify the records needed to verify how the provision worked on a real shift.
 
-1. **Find the planned coverage.** Confirm which agreement applies to the unit on that date. Then check the shift assignment sheet for the planned break window and the person assigned to cover it.
-2. **Check the handoff.** Look for a contemporaneous record of who actually accepted the assignment and when. If coverage changed, look for the reason, any exception, and who was notified.
-3. **Reconcile the outcome.** Compare that record with available break logs or time-and-attendance entries. If the records disagree or the handoff is missing, mark coverage unverified and identify the next record to check.
+## Break coverage as a worked example
 
-For example, a roster might show a relief RN while timekeeping shows a missed meal. That is a specific discrepancy to follow up. The next question is whether the relief assignment changed before the break window.
+**WhidbeyHealth’s 2025–2028 RN agreement** specifies meal and rest periods in §7.8. The staffing language in §20.3 calls for an effort to staff so nurses can take those breaks, with the break provision in §20.3.1. A reviewer would read the break provision and staffing language together, then look for missed or interrupted breaks in shift records. [Meal and rest periods, §7.8](https://cdn.wsna.org/assets/local-unit-assets/whidbey-general-hospital/WhidbeyHealth-CBA-2025-28.pdf#page=13) · [Staffing, §20.3](https://cdn.wsna.org/assets/local-unit-assets/whidbey-general-hospital/WhidbeyHealth-CBA-2025-28.pdf#page=39)
 
-This case uses public agreement text. Testing the method on real shifts would require authorized access to de-identified operational records.
+**Overlake’s 2024–2027 RN agreement** gives a reviewer another specific check. Section 10.7.1 requires at least one appropriately skilled nurse assigned to the break-relief role on each unit and shift. It also calls for the staffing committee to discuss how relief is working. The assignment sheet can show who held the role. Handoff and break records would help establish whether relief reached the nurse. [Break-relief role, §10.7.1](https://cdn.wsna.org/assets/local-unit-assets/overlake-hospital-medical-center/Overlake-contract-2024-2027.pdf#page=42)
+
+## What the retrospective corrected
+
+- **Document identity and coverage.** The broader report missed a Harborview RN agreement and labeled EvergreenHealth Monroe’s technical-unit agreement as an RN agreement. That changes which groups the comparison can speak to. [Harborview agreement](https://www.seiu1199nw.org/wp-content/uploads/2023/06/HMC-ALNW-SEIU-1199-2023-2025-CBA-update.pdf#page=2) · [EvergreenHealth Monroe agreement](https://static1.squarespace.com/static/5418aa2ce4b097579b5c27e5/t/65f223e140a903369555163b/1710367717789/EvergreenHealth_Monroe%2B2023-2025.pdf#page=1)
+- **Enforcement history and reporting.** The Tacoma General break-relief award was issued in 2015. The original report dated it to 2025. I also separated Washington’s monthly reporting trigger for staffing-plan compliance below 80% from the semiannual reporting duty for nonexempt hospitals. [Tacoma General award](https://cdn.wsna.org/assets/local-unit-assets/tacoma-general-hospital/2015-12-28_Hammond-Opinion-and-Award.pdf#page=1) · [Washington staffing statute](https://app.leg.wa.gov/rcw/default.aspx?cite=70.41.420)
+- **Strength of the conclusions.** The report generalized across systems without a reliable count of distinct agreements reviewed, and its links resolved to only two source documents. The UW Medicine summary also conflicted with two of its own ratings. A broader comparison needs an agreement register and consistent criteria before assigning rankings.
+
+The review made it possible to trace a question to a clause and identify the next evidence to check. Staffing compliance, grievance frequency, patient outcomes, and time saved remain unmeasured. A follow-up would pair the verified provisions with applicable staffing plans, shift records, grievance decisions, and published compliance reports.
