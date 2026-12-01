@@ -4,6 +4,8 @@ description: "A portable Windows control panel for reopening local development w
 date: 2026-06-09
 tags: ["windows", "python", "developer-tools", "launcher", "local-first", "workflow"]
 github: "https://github.com/ppeck1/dev-launchpad"
+demo: "https://github.com/ppeck1/dev-launchpad/releases/tag/v0.3.1"
+demoLabel: "Windows release candidate"
 status: active
 image: "/assets/project-shots/dev-launchpad/main.png"
 imageAlt: "Dev Launchpad Windows control panel for starting local workspaces, checking ports, and opening project URLs."

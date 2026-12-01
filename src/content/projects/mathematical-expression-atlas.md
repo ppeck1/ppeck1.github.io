@@ -11,8 +11,8 @@ demoLabel: Open the atlas
 pinned: true
 featured: false
 priority: 4
-image: /images/projects/mathcards-sample-0-24.png
-imageAlt: "The crate lesson shows one mass slider and a shared large comparison of four selected crates with all twelve."
+image: /images/projects/mathcards-previews-0-33.png
+imageAlt: "Six sample lesson visuals from the v0.33.0 atlas illustrate sets, geometry, probability, and information theory."
 tags:
   - math
   - learning
@@ -95,7 +95,7 @@ The live demo is built directly from the public repository. Changes to the main 
 
 ## Current state
 
-This is a working learning prototype with an unfinished visual design. The lessons remain drafts; independent mathematical and pedagogical review is still ahead.
+The v0.33.0 build contains 61 cards and 309 examples. The lessons remain drafts, with independent mathematical and teaching review still ahead.
 
 The design follows a discipline that also matters in clinical informatics and healthcare AI: declare the inputs, state the model's limits, and validate its behavior before publishing.
 
@@ -105,4 +105,5 @@ The purpose is personal and practical: make mathematics easier to explore as a l
 
 - [Open the Mathematical Expression Atlas](https://ppeck.me/mathcards/?v=0.33.0&build=7204a01)
 - [Source code on GitHub](https://github.com/ppeck1/mathcards)
+- [Build manifest](https://github.com/ppeck1/mathcards/blob/main/dist/build-manifest.json) and [v0.33.0 validation record](https://github.com/ppeck1/mathcards/blob/main/docs/VALIDATION_0_33_0.md)
 - [Read why I started building it](/blog/math-as-description/)

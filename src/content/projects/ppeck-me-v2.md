@@ -1,6 +1,6 @@
 ---
 title: "E-MyR Portfolio (Astro Rebuild)"
-description: "Re-architected a monolithic EMR-style resume into a structured Astro system with real routing, content separation, and deployable infrastructure."
+description: "An Astro portfolio shaped like a clinical chart, with shareable case studies and build checks for what goes public."
 date: 2026-02-10
 tags: ["astro", "information-architecture", "ui", "content-system", "github-pages"]
 status: active
@@ -16,8 +16,6 @@ sourceVisibility: public
 > **TL;DR:** Rebuilt a single-file EMR-style resume into a structured Astro application with real routing, modular components, and deployable infrastructure… while preserving the clinical interface as a functional system, not just a visual theme.
 
 ---
-
-*Updated April 1, 2026*
 
 ## Problem
 
@@ -72,8 +70,8 @@ To:
 
 **1. EMR interface preserved as shell**
 - `/` remains the “chart”
-- Tabs (Demographics, History, Meds, Labs, Notes, Documents)
-- Now backed by **modular Astro components**, not injected HTML
+- Demographics, History, Diagnosis (Projects), Notes, and Documents each have their own Astro component.
+- Meds and Labs sit inside History. The chart opens directly, with an optional intro replay in the dock.
 
 **2. Real routing layer introduced**
 - `/blog/[slug]` → individual posts
@@ -91,9 +89,16 @@ To:
 - Eliminates runtime link ambiguity
 
 **5. Deployment pipeline**
-- GitHub Actions build → `dist/`
-- GitHub Pages hosting
-- Transition from static file hosting → **build-driven deployment**
+- GitHub Actions checks and builds the static site.
+- GitHub Pages publishes successful builds from the main branch.
+
+---
+
+## Choosing what goes public
+
+A project starts as an authored Markdown case. I can feature it in Selected Work, give it a place among the supporting cases, or keep it as a draft while the evidence is still coming together. GitHub can fill in a public repository’s language and activity date. The case file decides what appears in the portfolio.
+
+Drafts stay out of both the project list and generated routes. A private-source project can still show an approved screenshot or a public demo. Only an explicitly public source gets a repository link or GitHub preview image. The [publication checks](https://github.com/ppeck1/ppeck1.github.io/blob/main/docs/publication.md) build the site and scan the generated pages before deployment.
 
 ---
 
@@ -148,7 +153,7 @@ The rebuild directly addresses:
 - Static build pipeline (Astro)
 - GitHub Actions deployment
 - Asset path correctness (`/public/assets`)
-- Handling integration failures (e.g., sitemap build issues)
+- Publication checks for draft routes, private source links, and stray authoring markers
 
 ---
 
@@ -156,13 +161,7 @@ The rebuild directly addresses:
 
 Active.
 
-- Core architecture complete
-- Content system operational (blog + projects)
-- Deployment pipeline functional (with minor integration tuning)
-- Ongoing work:
-  - expanding project case studies
-  - refining content density
-  - stabilizing build integrations (e.g., sitemap)
+The chart, individual case routes, and publishing checks are in use. I update the case files as releases and evidence change.
 
 ---
 

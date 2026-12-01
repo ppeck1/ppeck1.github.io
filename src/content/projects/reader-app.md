@@ -4,6 +4,11 @@ description: "A small Android text editor for Markdown, JSON, code, and plain te
 date: 2026-06-10
 tags: ["android", "flutter", "local-first", "privacy", "text-editor", "mobile"]
 github: "https://github.com/ppeck1/reader-app"
+demo: "https://github.com/ppeck1/reader-app/raw/refs/heads/main/release/reader-android-v0.1.0.apk"
+demoLabel: "Download Android APK"
+links:
+  - label: "Install notes"
+    url: "https://github.com/ppeck1/reader-app/blob/main/release/INSTALL.txt"
 status: active
 image: "/assets/project-shots/reader-app/editor.jpg"
 imageAlt: "Reader Android editor screen showing a local text document open for editing."
