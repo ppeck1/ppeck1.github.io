@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GLSL A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#081018;--panel:#101b27;--panel2:#142435;--ink:#edf7ff;--muted:#a9bed0;--line:#2b4257;--a:#7bdcff;--b:#ffd36a;--c:#9cffb2;--d:#ff8aa8;--code:#06111a;--warn:#ffcf70;--bad:#ff7385;--good:#86ffb1}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at top left,#12304a 0,#081018 34%,#05080d 100%);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:var(--a)}code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}header{padding:48px 24px 28px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(123,220,255,.12),rgba(255,211,106,.06))}header h1{font-size:clamp(2.1rem,5vw,4.8rem);line-height:.95;margin:0 0 14px;letter-spacing:-.06em}header p{max-width:1050px;color:var(--muted);font-size:1.05rem}.wrap{display:grid;grid-template-columns:300px 1fr;gap:0}.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:18px;border-right:1px solid var(--line);background:rgba(8,16,24,.92);backdrop-filter:blur(10px)}.toc h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.12em;color:var(--b)}.toc a{display:block;text-decoration:none;color:var(--muted);padding:7px 8px;border-radius:8px;font-size:.9rem}.toc a:hover{background:#17283a;color:var(--ink)}main{padding:24px;max-width:1320px}.card{background:linear-gradient(180deg,rgba(16,27,39,.97),rgba(10,18,28,.98));border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}h2{font-size:2rem;margin:0 0 12px;letter-spacing:-.035em}h3{font-size:1.32rem;margin:24px 0 8px;color:#dff6ff}h4{margin:18px 0 6px;color:var(--b)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.mini{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}.mini b{color:var(--b)}.tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);margin:2px;font-size:.78rem}.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:stretch}.flow div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#0d1a27;min-height:80px}.flow .hot{background:linear-gradient(180deg,#1a3548,#10202e);border-color:#49738d}.arrow{display:none}.split{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.codebox{background:var(--code);border:1px solid #1c344a;border-radius:14px;overflow:hidden;margin:12px 0}.codebox .bar{display:flex;justify-content:space-between;align-items:center;background:#0c1a26;border-bottom:1px solid #1c344a;padding:8px 12px;color:var(--muted);font-size:.84rem}.codebox button,.btn{background:#132b40;color:var(--ink);border:1px solid #2f5875;border-radius:10px;padding:6px 10px;cursor:pointer}.codebox button:hover,.btn:hover{background:#1b3c57}pre{margin:0;padding:14px;overflow:auto;font-size:.88rem;line-height:1.5}.note{border-left:4px solid var(--b);padding:10px 12px;background:#1b1a13;border-radius:10px;color:#f5e2aa}.ok{border-left-color:var(--good);background:#102119}.bad{border-left-color:var(--bad);background:#241119}.canvasWrap{background:#06111a;border:1px solid #1c344a;border-radius:16px;padding:12px}.shaderCanvas{width:100%;height:300px;border-radius:12px;background:#000;display:block}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.controls label{font-size:.85rem;color:var(--muted)}input[type=range]{width:100%}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tab{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#10202d;color:var(--muted);cursor:pointer}.tab.active{background:#1d405a;color:#fff;border-color:#6abde7}.tabPane{display:none}.tabPane.active{display:block}.matrix{width:100%;border-collapse:collapse;font-size:.9rem}.matrix th,.matrix td{border:1px solid var(--line);padding:9px;vertical-align:top}.matrix th{background:#132435;color:var(--b);text-align:left}.matrix tr:nth-child(even) td{background:#0d1824}.diagram{width:100%;min-height:160px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#09131d,#122235);padding:14px}.pillrow{display:flex;flex-wrap:wrap;gap:8px}.quiz details{background:#0e1b28;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.search{width:100%;padding:12px 14px;border:1px solid var(--line);background:#09131d;color:var(--ink);border-radius:12px;margin:8px 0 16px}.kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 6px;background:#111e2b}.footer{color:var(--muted);font-size:.9rem}.ref li{margin:7px 0}@media(max-width:900px){.wrap{display:block}.toc{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.split{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.toc a{display:inline-block}.card{padding:16px}main{padding:12px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="glsl">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="glsl" data-library-root="../../">
+<header>
+  <h1>GLSL A-to-Z Interactive Guide</h1>
+  <p>A dense practical guide to OpenGL Shading Language: pipeline mental model, syntax, data flow, vertex/fragment/tessellation/geometry/compute stages, WebGL GLSL ES differences, math, lighting, textures, procedural patterns, GPU performance, debugging, portability, and advanced rendering patterns.</p>
+  <div class="pillrow"><span class="tag">GLSL 4.60</span><span class="tag">GLSL ES</span><span class="tag">WebGL</span><span class="tag">OpenGL</span><span class="tag">Shaders</span><span class="tag">GPU mental model</span><span class="tag">Procedural visuals</span></div>
+</header>
+<div class="wrap">
+<nav class="toc">
+  <h2>Contents</h2>
+  <input class="search" id="filter" placeholder="Filter sections…" />
+  <div id="links"></div>
+</nav>
+<main>
+<section class="card" id="orientation" data-title="Orientation: what GLSL is">
+<h2>1. Orientation: what GLSL is</h2>
+<p><b>GLSL</b> is the OpenGL Shading Language: a C-like language executed by GPU shader stages. It is not a general CPU language. It is a data-parallel, pipeline-bound, stage-specific language whose main job is to transform vertices, classify and shade fragments, move data between stages, and sometimes run general GPU computation.</p>
+<div class="grid">
+<div class="mini"><b>Core purpose</b><br>Tell the GPU how to transform geometry and compute pixels or data in parallel.</div>
+<div class="mini"><b>Mental model</b><br>Thousands or millions of independent invocations run the same program over different vertices, fragments, primitives, or work items.</div>
+<div class="mini"><b>Notable constraint</b><br>You rarely control exact execution order. You write pure-ish local logic and communicate through defined pipeline interfaces.</div>
+<div class="mini"><b>Version split</b><br>Desktop GLSL, GLSL ES, and WebGL shader languages overlap but differ in version numbers, precision rules, available features, and extensions.</div>
+</div>
+<div class="note">Practical rule: learn the pipeline before memorizing syntax. Most shader bugs are not “language” bugs. They are mismatches between stage, coordinate space, binding, interpolation, precision, or GPU state.</div>
+</section>
+
+<section class="card" id="pipeline" data-title="GPU pipeline visual map">
+<h2>2. GPU pipeline visual map</h2>
+<div class="flow">
+<div class="hot"><b>Vertex Input</b><br><small>attributes, buffers, indices</small></div>
+<div class="hot"><b>Vertex Shader</b><br><small>positions, varyings</small></div>
+<div><b>Tess Control</b><br><small>optional patches</small></div>
+<div><b>Tess Eval</b><br><small>optional generated surface</small></div>
+<div><b>Geometry</b><br><small>optional primitive expansion</small></div>
+<div class="hot"><b>Rasterizer</b><br><small>triangles → fragments</small></div>
+<div class="hot"><b>Fragment Shader</b><br><small>color/depth outputs</small></div>
+</div>
+<h3>Stage responsibilities</h3>
+<table class="matrix"><tr><th>Stage</th><th>Invocation unit</th><th>Typical inputs</th><th>Typical outputs</th><th>Main use</th></tr>
+<tr><td>Vertex</td><td>One vertex</td><td>attribute buffers, uniforms, textures</td><td><code>gl_Position</code>, user varyings</td><td>Transform model vertices into clip space; pass data downstream.</td></tr>
+<tr><td>Tessellation control</td><td>Patch control point</td><td>patch vertices</td><td>patch data, tess levels</td><td>Define subdivision density and patch-level metadata.</td></tr>
+<tr><td>Tessellation evaluation</td><td>Generated vertex</td><td>tess coordinates, patch data</td><td><code>gl_Position</code>, varyings</td><td>Evaluate curved/displaced surfaces.</td></tr>
+<tr><td>Geometry</td><td>Primitive</td><td>points/lines/triangles</td><td>zero or more primitives</td><td>Billboards, debug normals, layered rendering; often expensive.</td></tr>
+<tr><td>Fragment</td><td>Potential pixel sample</td><td>interpolated varyings, textures, uniforms</td><td>color, depth, stencil effects</td><td>Lighting, material, procedural pattern, postprocessing.</td></tr>
+<tr><td>Compute</td><td>Work item</td><td>buffers, images, uniforms</td><td>buffers/images/shared memory</td><td>General GPU compute outside fixed draw pipeline.</td></tr></table>
+</section>
+
+<section class="card" id="interactive-fragment" data-title="Interactive fragment shader mental model">
+<h2>3. Interactive fragment shader mental model</h2>
+<div class="split"><div>
+<p>A fragment shader runs once per covered fragment. You usually receive a coordinate, normalize it to a useful domain, compute a color, and write that color. This canvas demonstrates the <b>same pattern</b> most shader art uses: coordinate normalization → distance/angle/noise/time → color.</p>
+<div class="codebox"><div class="bar"><span>Conceptual GLSL fragment pattern</span><button onclick="copyCode(this)">Copy</button></div><pre><code>#version 330 core
+out vec4 fragColor;
+in vec2 vUV;
+uniform float uTime;
+uniform vec2 uResolution;
+
+void main() {
+    vec2 uv = vUV * 2.0 - 1.0;      // center domain: -1..1
+    uv.x *= uResolution.x / uResolution.y;
+
+    float d = length(uv);           // radial distance
+    float ring = sin(24.0 * d - uTime * 3.0);
+    float mask = smoothstep(0.02, 0.0, abs(ring));
+
+    vec3 color = mix(vec3(0.02,0.05,0.09), vec3(0.3,0.9,1.0), mask);
+    fragColor = vec4(color, 1.0);
+}</code></pre></div>
+</div><div class="canvasWrap">
+<canvas id="shaderToy" class="shaderCanvas" width="720" height="420"></canvas>
+<div class="controls"><label>Frequency <input id="freq" type="range" min="4" max="60" value="24"></label><label>Speed <input id="speed" type="range" min="0" max="8" step="0.1" value="3"></label><label>Warp <input id="warp" type="range" min="0" max="3" step="0.01" value="1.1"></label><label>Glow <input id="glow" type="range" min="0" max="2" step="0.01" value="1"></label></div>
+</div></div>
+</section>
+
+<section class="card" id="syntax" data-title="Syntax from zero to useful">
+<h2>4. Syntax from zero to useful</h2>
+<div class="grid">
+<div class="mini"><b>Scalars</b><br><code>bool int uint float double</code><br>Desktop supports more types than older GLSL ES/WebGL.</div>
+<div class="mini"><b>Vectors</b><br><code>vec2 vec3 vec4 ivec4 bvec3</code><br>Access via <code>.xyzw</code>, <code>.rgba</code>, or <code>.stpq</code>.</div>
+<div class="mini"><b>Matrices</b><br><code>mat2 mat3 mat4 mat3x4</code><br>Used for transforms, normal bases, projections.</div>
+<div class="mini"><b>Samplers/images</b><br><code>sampler2D samplerCube image2D</code><br>Opaque handles to texture/image storage.</div>
+</div>
+<h3>Swizzling</h3>
+<div class="codebox"><div class="bar"><span>Vector component selection</span><button onclick="copyCode(this)">Copy</button></div><pre><code>vec4 c = vec4(0.1, 0.2, 0.3, 1.0);
+vec3 rgb = c.rgb;
+vec2 rg  = c.xy;
+vec3 bgr = c.bgr;
+c.rg = vec2(1.0, 0.5);  // writable if components not repeated
+// c.rr = vec2(0.0);     // illegal: repeated l-value component</code></pre></div>
+<h3>Functions, overloads, qualifiers</h3>
+<div class="codebox"><div class="bar"><span>Core function form</span><button onclick="copyCode(this)">Copy</button></div><pre><code>float saturate(float x) { return clamp(x, 0.0, 1.0); }
+vec3  saturate(vec3 x)  { return clamp(x, vec3(0.0), vec3(1.0)); }
+
+void accumulate(in vec3 light, inout vec3 color) {
+    color += light;
+}</code></pre></div>
+<p><b>Qualifiers matter:</b> <code>in</code> means copied into the function, <code>out</code> means written by the function, and <code>inout</code> means read and written. Interface qualifiers like <code>layout(location=0)</code>, <code>uniform</code>, <code>buffer</code>, <code>flat</code>, <code>smooth</code>, and <code>noperspective</code> define how data crosses the CPU/GPU or stage boundaries.</p>
+</section>
+
+<section class="card" id="first-program" data-title="First complete OpenGL GLSL program pair">
+<h2>5. First complete shader pair</h2>
+<p>A shader program usually links at least one vertex shader and one fragment shader. The vertex shader produces clip-space position. The fragment shader produces final color.</p>
+<div class="split"><div class="codebox"><div class="bar"><span>Vertex shader</span><button onclick="copyCode(this)">Copy</button></div><pre><code>#version 330 core
+layout(location = 0) in vec3 aPosition;
+layout(location = 1) in vec3 aColor;
+
+uniform mat4 uModel;
+uniform mat4 uView;
+uniform mat4 uProjection;
+
+out vec3 vColor;
+
+void main() {
+    vColor = aColor;
+    gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
+}</code></pre></div>
+<div class="codebox"><div class="bar"><span>Fragment shader</span><button onclick="copyCode(this)">Copy</button></div><pre><code>#version 330 core
+in vec3 vColor;
+out vec4 fragColor;
+
+void main() {
+    fragColor = vec4(vColor, 1.0);
+}</code></pre></div></div>
+<div class="note ok"><b>Data route:</b> CPU uploads vertex buffers and uniforms → vertex shader transforms vertices → rasterizer interpolates <code>vColor</code> across triangle fragments → fragment shader writes color.</div>
+</section>
+
+<section class="card" id="spaces" data-title="Coordinate spaces and transforms">
+<h2>6. Coordinate spaces and transforms</h2>
+<table class="matrix"><tr><th>Space</th><th>Meaning</th><th>Common GLSL variable</th><th>Bug pattern</th></tr>
+<tr><td>Object/model</td><td>Mesh-local coordinates</td><td><code>aPosition</code></td><td>Lighting computed as if object never moved.</td></tr>
+<tr><td>World</td><td>Shared scene coordinates</td><td><code>worldPos</code></td><td>Normal not transformed with inverse transpose.</td></tr>
+<tr><td>View/eye</td><td>Camera-relative coordinates</td><td><code>viewPos</code></td><td>Mixing world-space light with view-space normal.</td></tr>
+<tr><td>Clip</td><td>Homogeneous projected coordinates</td><td><code>gl_Position</code></td><td>Writing non-projected position to <code>gl_Position</code>.</td></tr>
+<tr><td>NDC</td><td>After perspective divide</td><td><code>clip.xyz / clip.w</code></td><td>Confusing NDC with screen pixels.</td></tr>
+<tr><td>Screen/window</td><td>Framebuffer coordinates</td><td><code>gl_FragCoord.xy</code></td><td>Ignoring resolution/aspect ratio.</td></tr></table>
+<div class="codebox"><div class="bar"><span>Normal transform</span><button onclick="copyCode(this)">Copy</button></div><pre><code>mat3 normalMatrix = transpose(inverse(mat3(uModel)));
+vec3 N = normalize(normalMatrix * aNormal);</code></pre></div>
+<div class="note bad"><b>Common failure:</b> applying <code>uModel</code> directly to normals works only for rotation/uniform scale. Non-uniform scale requires inverse-transpose normal transformation.</div>
+</section>
+
+<section class="card" id="data-flow" data-title="Data flow: attributes uniforms varyings buffers textures">
+<h2>7. Data flow: attributes, uniforms, varyings, buffers, textures</h2>
+<div class="grid">
+<div class="mini"><b>Attributes</b><br>Per-vertex input. Positions, normals, tangents, UVs, colors, skinning weights.</div>
+<div class="mini"><b>Uniforms</b><br>Constant for a draw/dispatch. Matrices, light params, material settings.</div>
+<div class="mini"><b>Varyings</b><br>Stage outputs/interpolated inputs. Vertex → fragment is the classic route.</div>
+<div class="mini"><b>Textures</b><br>Sampled data with filtering and addressing. Images/material maps/noise fields/LUTs.</div>
+<div class="mini"><b>UBO</b><br>Uniform buffer object: structured uniform blocks shared across programs.</div>
+<div class="mini"><b>SSBO</b><br>Shader storage buffer: large read/write buffer for modern desktop GL/compute patterns.</div>
+</div>
+<div class="codebox"><div class="bar"><span>Uniform block example</span><button onclick="copyCode(this)">Copy</button></div><pre><code>layout(std140, binding = 0) uniform CameraBlock {
+    mat4 view;
+    mat4 projection;
+    vec3 cameraPosition;
+};</code></pre></div>
+<h3>Interpolation qualifiers</h3>
+<table class="matrix"><tr><th>Qualifier</th><th>Meaning</th><th>Use case</th></tr>
+<tr><td><code>smooth</code></td><td>Perspective-correct interpolation; default for floats.</td><td>UVs, normals, positions, colors.</td></tr>
+<tr><td><code>flat</code></td><td>No interpolation; one provoking vertex value.</td><td>Object IDs, material IDs, face normals.</td></tr>
+<tr><td><code>noperspective</code></td><td>Linear screen-space interpolation.</td><td>Special screen-space effects, wireframe factors.</td></tr>
+<tr><td><code>centroid</code></td><td>Samples inside primitive for multisampling.</td><td>Reduce edge artifacts with MSAA.</td></tr></table>
+</section>
+
+<section class="card" id="fragment-core" data-title="Fragment shader core techniques">
+<h2>8. Fragment shader core techniques</h2>
+<div class="tabs"><button class="tab active" data-tab="color">Color</button><button class="tab" data-tab="shape">Shapes</button><button class="tab" data-tab="texture">Textures</button><button class="tab" data-tab="post">Post</button></div>
+<div id="color" class="tabPane active"><h3>Color math</h3><pre><code>vec3 linear = pow(srgb, vec3(2.2));
+vec3 srgbOut = pow(linear, vec3(1.0 / 2.2));
+vec3 tinted = mix(base, accent, mask);
+float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));</code></pre></div>
+<div id="shape" class="tabPane"><h3>Signed distance fields</h3><pre><code>float circleSDF(vec2 p, float r) { return length(p) - r; }
+float boxSDF(vec2 p, vec2 b) {
+    vec2 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+}
+float edge = fwidth(d);
+float alpha = 1.0 - smoothstep(0.0, edge, d);</code></pre></div>
+<div id="texture" class="tabPane"><h3>Texture sampling</h3><pre><code>uniform sampler2D uAlbedo;
+in vec2 vUV;
+
+vec3 albedo = texture(uAlbedo, vUV).rgb;
+vec3 lodColor = textureLod(uAlbedo, vUV, 2.0).rgb;
+vec2 texel = 1.0 / vec2(textureSize(uAlbedo, 0));</code></pre></div>
+<div id="post" class="tabPane"><h3>Screen-space postprocess</h3><pre><code>vec2 uv = gl_FragCoord.xy / uResolution;
+vec3 color = texture(uSceneColor, uv).rgb;
+vec3 bloom = texture(uBloom, uv).rgb;
+fragColor = vec4(color + bloom * 0.35, 1.0);</code></pre></div>
+</section>
+
+<section class="card" id="lighting" data-title="Lighting from Lambert to PBR">
+<h2>9. Lighting: from Lambert to PBR</h2>
+<p>Lighting is mostly vector math plus material assumptions. Keep every vector in the same coordinate space.</p>
+<div class="codebox"><div class="bar"><span>Lambert + Blinn-Phong</span><button onclick="copyCode(this)">Copy</button></div><pre><code>vec3 N = normalize(vNormal);
+vec3 L = normalize(lightPos - vWorldPos);
+vec3 V = normalize(cameraPos - vWorldPos);
+vec3 H = normalize(L + V);
+
+float NdotL = max(dot(N, L), 0.0);
+float spec  = pow(max(dot(N, H), 0.0), shininess);
+
+vec3 diffuse  = albedo * lightColor * NdotL;
+vec3 specular = specColor * lightColor * spec;
+fragColor = vec4(diffuse + specular + ambient, 1.0);</code></pre></div>
+<h3>Microfacet PBR minimum set</h3>
+<table class="matrix"><tr><th>Term</th><th>Role</th><th>Typical function</th></tr>
+<tr><td>Normal distribution function</td><td>How microfacets align with half-vector.</td><td>GGX/Trowbridge-Reitz.</td></tr>
+<tr><td>Geometry term</td><td>Shadowing/masking between microfacets.</td><td>Smith Schlick-GGX.</td></tr>
+<tr><td>Fresnel</td><td>Reflectance increases at grazing angles.</td><td>Schlick approximation.</td></tr>
+<tr><td>Energy conservation</td><td>Diffuse decreases as specular/metalness rises.</td><td><code>kD = (1 - F) * (1 - metallic)</code>.</td></tr></table>
+</section>
+
+<section class="card" id="procedural" data-title="Procedural GLSL: noise patterns SDFs raymarching">
+<h2>10. Procedural GLSL: noise, patterns, SDFs, raymarching</h2>
+<div class="grid"><div class="mini"><b>Hash</b><br>Cheap deterministic pseudo-random value from position.</div><div class="mini"><b>Value noise</b><br>Interpolate hashes at grid corners.</div><div class="mini"><b>FBM</b><br>Layer octaves of noise with decreasing amplitude/increasing frequency.</div><div class="mini"><b>SDF</b><br>Function returns distance to closest surface; negative inside.</div></div>
+<div class="codebox"><div class="bar"><span>Compact hash/value noise</span><button onclick="copyCode(this)">Copy</button></div><pre><code>float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i + vec2(0,0));
+    float b = hash21(i + vec2(1,0));
+    float c = hash21(i + vec2(0,1));
+    float d = hash21(i + vec2(1,1));
+    return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+}</code></pre></div>
+<h3>Raymarching loop</h3>
+<div class="codebox"><div class="bar"><span>SDF raymarch skeleton</span><button onclick="copyCode(this)">Copy</button></div><pre><code>float sceneSDF(vec3 p) {
+    float sphere = length(p) - 1.0;
+    float floorD = p.y + 1.2;
+    return min(sphere, floorD);
+}
+
+float raymarch(vec3 ro, vec3 rd) {
+    float t = 0.0;
+    for (int i = 0; i < 96; ++i) {
+        vec3 p = ro + rd * t;
+        float d = sceneSDF(p);
+        if (d < 0.001) return t;
+        if (t > 100.0) break;
+        t += d;
+    }
+    return -1.0;
+}</code></pre></div>
+</section>
+
+<section class="card" id="advanced-stages" data-title="Advanced stages: tessellation geometry compute">
+<h2>11. Advanced stages: tessellation, geometry, compute</h2>
+<h3>Tessellation</h3><p>Use when surface detail should scale dynamically or when displacement should be generated on the GPU. It is powerful but version/context dependent.</p>
+<pre><code>// Tess control shader concept
+layout(vertices = 3) out;
+void main() {
+    gl_out[gl_InvocationID].gl_Position = gl_in[gl_InvocationID].gl_Position;
+    gl_TessLevelOuter[0] = 4.0;
+    gl_TessLevelOuter[1] = 4.0;
+    gl_TessLevelOuter[2] = 4.0;
+    gl_TessLevelInner[0] = 4.0;
+}</code></pre>
+<h3>Geometry shaders</h3><p>Useful for small expansion/debug tasks, but often slower than instancing, compute, or vertex-stage alternatives for production-scale geometry amplification.</p>
+<h3>Compute shaders</h3><p>Compute shaders run outside the raster pipeline. Use them for particles, culling, tiled light lists, image processing, simulations, prefix-ish workloads, and buffer/image generation.</p>
+<div class="codebox"><div class="bar"><span>Compute shader skeleton</span><button onclick="copyCode(this)">Copy</button></div><pre><code>#version 430 core
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(rgba32f, binding = 0) uniform image2D destImage;
+
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    vec2 uv = vec2(p) / vec2(imageSize(destImage));
+    imageStore(destImage, p, vec4(uv, 0.0, 1.0));
+}</code></pre></div>
+</section>
+
+<section class="card" id="webgl" data-title="GLSL ES and WebGL differences">
+<h2>12. GLSL ES and WebGL differences</h2>
+<p>WebGL shaders use GLSL ES variants, not full desktop GLSL. WebGL 1 is based on GLSL ES 1.00; WebGL 2 uses GLSL ES 3.00. Desktop examples often need edits before they compile in browsers.</p>
+<table class="matrix"><tr><th>Topic</th><th>Desktop GLSL</th><th>GLSL ES / WebGL pattern</th></tr>
+<tr><td>Version</td><td><code>#version 330 core</code>, <code>450</code>, <code>460</code></td><td>WebGL1 often no version or <code>#version 100</code>; WebGL2 uses <code>#version 300 es</code>.</td></tr>
+<tr><td>Precision</td><td>Usually no explicit float precision required.</td><td>Fragment shaders commonly require <code>precision mediump float;</code> or <code>highp</code>.</td></tr>
+<tr><td>Varyings</td><td><code>in</code>/<code>out</code></td><td>WebGL1 uses <code>attribute</code>/<code>varying</code>; WebGL2 uses <code>in</code>/<code>out</code>.</td></tr>
+<tr><td>Fragment output</td><td><code>out vec4 fragColor;</code></td><td>WebGL1 uses <code>gl_FragColor</code>; WebGL2 uses user-defined output.</td></tr>
+<tr><td>Texture function</td><td><code>texture()</code></td><td>WebGL1 often <code>texture2D()</code>; WebGL2 supports <code>texture()</code>.</td></tr></table>
+<div class="split"><pre><code>// WebGL 1 fragment style
+precision mediump float;
+varying vec2 vUV;
+uniform sampler2D uTex;
+void main() {
+  gl_FragColor = texture2D(uTex, vUV);
+}</code></pre><pre><code>// WebGL 2 fragment style
+#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uTex;
+out vec4 fragColor;
+void main() {
+  fragColor = texture(uTex, vUV);
+}</code></pre></div>
+</section>
+
+<section class="card" id="performance" data-title="Performance and GPU architecture instincts">
+<h2>13. Performance and GPU architecture instincts</h2>
+<div class="grid"><div class="mini"><b>Prefer coherent branches</b><br>Branching is least harmful when neighboring invocations take the same path.</div><div class="mini"><b>Texture bandwidth matters</b><br>Texture reads can dominate cost. Cache locality and mipmaps matter.</div><div class="mini"><b>Reduce overdraw</b><br>Fragment shaders run per covered fragment. Transparent layers and fullscreen passes add up.</div><div class="mini"><b>Watch precision</b><br>On mobile, <code>mediump</code> may be faster but can break large coordinates or lighting.</div><div class="mini"><b>Avoid accidental dependent reads</b><br>UVs computed from previous texture samples may reduce cache/pipeline efficiency.</div><div class="mini"><b>Measure</b><br>Do not trust aesthetic intuition. Use GPU timers, frame captures, and vendor profilers.</div></div>
+<h3>Cost gradient</h3>
+<table class="matrix"><tr><th>Usually cheap</th><th>Moderate</th><th>Potentially expensive</th></tr><tr><td>Add/mul, dot, normalize-ish, mix, clamp, simple branches, interpolated values.</td><td>Texture samples, matrix math, trigonometry, pow, derivatives, discard, loops with fixed bounds.</td><td>Many dependent texture reads, high overdraw, divergent control flow, atomics, geometry shaders, unbounded loops, high register pressure.</td></tr></table>
+</section>
+
+<section class="card" id="debugging" data-title="Debugging shaders">
+<h2>14. Debugging shaders</h2>
+<p>Shader debugging is mostly making invisible state visible. Output values as colors, isolate stages, simplify data paths, and inspect compiled/link logs.</p>
+<div class="grid"><div class="mini"><b>Compile log</b><br>Always print shader compile and program link logs.</div><div class="mini"><b>Color probes</b><br>Render normals as <code>N * 0.5 + 0.5</code>, UV as <code>vec3(uv,0)</code>, depth as grayscale.</div><div class="mini"><b>Binary search</b><br>Replace sections with constants until the bug disappears.</div><div class="mini"><b>Frame capture</b><br>Use RenderDoc, Nsight, Radeon GPU Profiler, Xcode GPU tools, or browser dev tools as available.</div></div>
+<div class="codebox"><div class="bar"><span>Visual debugging outputs</span><button onclick="copyCode(this)">Copy</button></div><pre><code>// Normal debug
+fragColor = vec4(normalize(vNormal) * 0.5 + 0.5, 1.0);
+
+// UV debug
+fragColor = vec4(fract(vUV), 0.0, 1.0);
+
+// NaN-ish guard
+if (any(isnan(color)) || any(isinf(color))) color = vec3(1.0, 0.0, 1.0);</code></pre></div>
+<div class="note">Magenta is a useful “impossible value” color. Use it to mark invalid normals, missing textures, NaNs, out-of-range material IDs, or unbound resources.</div>
+</section>
+
+<section class="card" id="patterns" data-title="Production patterns">
+<h2>15. Production patterns</h2>
+<table class="matrix"><tr><th>Pattern</th><th>Use</th><th>GLSL substrate</th></tr>
+<tr><td>Forward rendering</td><td>Simple scenes, transparency, MSAA.</td><td>Material fragment shaders loop over lights or use clustered light lists.</td></tr>
+<tr><td>Deferred rendering</td><td>Many lights over opaque geometry.</td><td>Geometry pass writes G-buffer; lighting pass samples G-buffer.</td></tr>
+<tr><td>Shadow mapping</td><td>Visibility from light point of view.</td><td>Depth-only render, compare projected fragment position to shadow map.</td></tr>
+<tr><td>Normal mapping</td><td>High-frequency surface detail without mesh density.</td><td>TBN matrix transforms tangent-space normal into world/view space.</td></tr>
+<tr><td>Instancing</td><td>Many repeated meshes.</td><td>Per-instance attributes or buffer lookup by <code>gl_InstanceID</code>.</td></tr>
+<tr><td>Postprocessing chain</td><td>Bloom, tone mapping, blur, color grading.</td><td>Fullscreen triangle/quad fragment passes.</td></tr>
+<tr><td>GPU particles</td><td>Large particle counts.</td><td>Compute shader or transform feedback updates state buffer.</td></tr>
+<tr><td>Picking/IDs</td><td>Select objects from screen.</td><td>Render integer ID target; read pixel or use SSBO hit records.</td></tr></table>
+</section>
+
+<section class="card" id="pitfalls" data-title="Pitfalls checklist">
+<h2>16. Pitfalls checklist</h2>
+<div class="quiz">
+<details><summary>Black screen</summary><p>Check shader compile logs, program link logs, VAO/VBO binding, attribute locations, uniform names optimized out, <code>gl_Position</code>, viewport size, framebuffer completeness, depth test, culling, and clear color.</p></details>
+<details><summary>Lighting moves with camera</summary><p>You are likely mixing coordinate spaces. Ensure light, normal, fragment position, and view vector are all in world space or all in view space.</p></details>
+<details><summary>Texture upside down</summary><p>Image origin conventions differ. Flip V coordinate, upload with appropriate row orientation, or standardize asset pipeline.</p></details>
+<details><summary>Works on desktop, fails on phone/WebGL</summary><p>Check precision qualifiers, unsupported GLSL version/features, extension availability, loop restrictions, texture formats, float texture filtering/renderability, and shader compiler strictness.</p></details>
+<details><summary>Jagged procedural edges</summary><p>Use derivatives: <code>float w = fwidth(d); alpha = smoothstep(edge-w, edge+w, d);</code>. Avoid fixed pixel thresholds across resolution changes.</p></details>
+<details><summary>Transparent objects look wrong</summary><p>Depth sorting and blending are state problems, not only shader problems. Render opaque first, then sorted transparent, or use order-independent transparency techniques.</p></details>
+</div>
+</section>
+
+<section class="card" id="setup" data-title="Setup paths: OpenGL WebGL engines tools">
+<h2>17. Setup paths</h2>
+<table class="matrix"><tr><th>Path</th><th>Best for</th><th>Starting stack</th></tr>
+<tr><td>WebGL2</td><td>Fast visual iteration in browser.</td><td>HTML canvas + JS, WebGL2 Fundamentals, MDN, Spector.js.</td></tr>
+<tr><td>OpenGL desktop</td><td>Native apps, engine work, deeper GPU state control.</td><td>C++/C/Rust/Go bindings + GLFW/SDL + GLAD/GLEW + RenderDoc.</td></tr>
+<tr><td>Shader playground</td><td>Fragment shader art and procedural learning.</td><td>Shadertoy, The Book of Shaders, glslCanvas-style tools.</td></tr>
+<tr><td>Game engines</td><td>Applied material authoring.</td><td>Unity/Unreal/Godot shader language variants; translate concepts carefully.</td></tr>
+<tr><td>Vulkan GLSL</td><td>Explicit graphics APIs.</td><td>GLSL compiled to SPIR-V via glslang; descriptor/set layout rules differ.</td></tr></table>
+<h3>Minimum OpenGL learning loop</h3>
+<ol><li>Create window/context.</li><li>Load GL functions.</li><li>Create buffers/VAO.</li><li>Compile vertex and fragment shader.</li><li>Link program.</li><li>Upload uniforms.</li><li>Draw.</li><li>Check errors/logs.</li><li>Capture frame.</li></ol>
+</section>
+
+<section class="card" id="glossary" data-title="Dense glossary">
+<h2>18. Dense glossary</h2>
+<div class="grid">
+<div class="mini"><b>Invocation</b><br>One execution of a shader for a vertex, fragment, work item, etc.</div>
+<div class="mini"><b>Clip space</b><br>Homogeneous coordinate space before perspective divide and clipping.</div>
+<div class="mini"><b>Varying</b><br>User-defined stage output/input, often interpolated by rasterizer.</div>
+<div class="mini"><b>Derivative</b><br><code>dFdx</code>/<code>dFdy</code>/<code>fwidth</code>; estimate local screen-space rate of change.</div>
+<div class="mini"><b>Mipmap</b><br>Pre-filtered texture pyramid for minification and cache behavior.</div>
+<div class="mini"><b>UBO/SSBO</b><br>Uniform/storage buffer objects for structured GPU-accessible data.</div>
+<div class="mini"><b>Atomic</b><br>Synchronization primitive for safe shared memory/buffer updates; expensive if contended.</div>
+<div class="mini"><b>Barrier</b><br>Memory/execution synchronization within supported scopes, especially compute.</div>
+<div class="mini"><b>Discard</b><br>Fragment kill. Useful for cutouts, but may hurt early depth optimizations.</div>
+<div class="mini"><b>Early-Z</b><br>Depth rejection before fragment shading when pipeline permits.</div>
+<div class="mini"><b>TBN</b><br>Tangent-bitangent-normal basis for normal mapping.</div>
+<div class="mini"><b>SPIR-V</b><br>Intermediate binary format used by Vulkan and some OpenGL paths.</div>
+</div>
+</section>
+
+<section class="card" id="curriculum" data-title="A-to-Z learning path">
+<h2>19. A-to-Z learning path</h2>
+<ol>
+<li>Draw a triangle with fixed color.</li><li>Pass vertex color to fragment shader.</li><li>Add UVs and sample a texture.</li><li>Normalize coordinates and create procedural gradients.</li><li>Use <code>smoothstep</code>, <code>mix</code>, <code>step</code>, <code>fract</code>, <code>mod</code>, <code>sin</code>, <code>dot</code>, <code>length</code>.</li><li>Implement 2D shapes with SDFs.</li><li>Implement Lambert lighting.</li><li>Add specular lighting and gamma correction.</li><li>Add normal mapping with TBN.</li><li>Add shadow mapping.</li><li>Build a postprocess pass.</li><li>Implement blur and bloom.</li><li>Try deferred rendering.</li><li>Try instancing.</li><li>Try compute shader image generation.</li><li>Profile with frame capture.</li><li>Port one shader between desktop GLSL and WebGL2 GLSL ES.</li><li>Write a personal shader library: math, color, noise, SDF, lighting, sampling, debug.</li></ol>
+</section>
+
+<section class="card" id="reference" data-title="References and source anchors">
+<h2>20. References and source anchors</h2>
+<ul class="ref">
+<li>Khronos OpenGL Shading Language 4.60.8 specification: <a href="https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.4.60.pdf">GLSLangSpec.4.60.pdf</a></li>
+<li>Khronos OpenGL ES Shading Language 3.20.8 specification: <a href="https://registry.khronos.org/OpenGL/specs/es/3.2/GLSL_ES_Specification_3.20.html">GLSL ES 3.20 specification</a></li>
+<li>Khronos OpenGL Wiki: <a href="https://wikis.khronos.org/opengl/Main_Page">OpenGL Wiki</a></li>
+<li>MDN GLSL shaders article: <a href="https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_on_the_web/GLSL_Shaders">GLSL shaders</a></li>
+<li>WebGL specification: <a href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL 1.0 latest specification</a></li>
+<li>WebGL2 Fundamentals shader lessons: <a href="https://webgl2fundamentals.org/webgl/lessons/webgl-shaders-and-glsl.html">WebGL2 Shaders and GLSL</a></li>
+<li>The Book of Shaders: <a href="https://thebookofshaders.com/">thebookofshaders.com</a></li>
+<li>Khronos GLSL repository: <a href="https://github.com/KhronosGroup/glsl">KhronosGroup/glsl</a></li>
+</ul>
+<p class="footer">This guide is a practical teaching artifact, not a replacement for the normative specification. When exact language legality matters, defer to the relevant Khronos specification and your target API/version.</p>
+</section>
+</main>
+</div>
+<script>
+const sections=[...document.querySelectorAll('main section')];
+const links=document.getElementById('links');
+function renderLinks(q=''){links.innerHTML='';sections.filter(s=>s.dataset.title.toLowerCase().includes(q.toLowerCase())).forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title;links.appendChild(a);});}
+renderLinks();document.getElementById('filter').addEventListener('input',e=>renderLinks(e.target.value));
+function copyCode(btn){const code=btn.closest('.codebox').querySelector('code').innerText;navigator.clipboard.writeText(code);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',900)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tabPane').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+const c=document.getElementById('shaderToy'),ctx=c.getContext('2d');let t0=performance.now();
+function draw(now){const w=c.width,h=c.height,img=ctx.createImageData(w,h);const f=+freq.value,sp=+speed.value,wa=+warp.value,gl=+glow.value,t=(now-t0)/1000;let p=0;for(let y=0;y<h;y++){for(let x=0;x<w;x++){let uvx=(x/w)*2-1,uvy=(y/h)*2-1;uvx*=w/h;let a=Math.atan2(uvy,uvx);let d=Math.hypot(uvx,uvy);let warp=Math.sin(a*6+t*1.2)*0.08*wa+Math.sin((uvx+uvy)*5-t)*0.04*wa;let ring=Math.sin(f*(d+warp)-t*sp);let mask=Math.pow(Math.max(0,1-Math.abs(ring)),12/gl);let core=Math.exp(-d*2.2);let r=8+mask*80+core*20,g=20+mask*210+core*30,b=36+mask*255+core*70;img.data[p++]=r;img.data[p++]=g;img.data[p++]=b;img.data[p++]=255}}ctx.putImageData(img,0,0);requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>POSIX Shell Machine Operations · A-to-Z Field Manual</title><meta name="description" content="Interactive POSIX shell machine operations field manual from fundamentals through advanced portable scripting."><style>
+:root{--bg:#071014;--panel:#0d1a20;--panel2:#10242b;--panel3:#132f38;--text:#e8f1ee;--muted:#9ab3af;--soft:#72928f;--line:#24434a;--accent:#60d6bb;--accent2:#9ee37d;--warn:#f5c46b;--danger:#ef8e8e;--code:#061014;--shadow:0 18px 60px rgba(0,0,0,.28);--radius:16px;--sidebar:292px}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 75% -20%,#13343c 0,#071014 36%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62} a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline} code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.94em;color:#c8f7e9} button,input,select,textarea{font:inherit} button{cursor:pointer}.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;z-index:20}.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr)}.sidebar{height:100vh;position:sticky;top:0;border-right:1px solid var(--line);background:rgba(5,14,18,.9);backdrop-filter:blur(16px);padding:18px 14px;overflow:auto}.brand{padding:8px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}.brand b{display:block;letter-spacing:.1em;font-size:.74rem;color:var(--accent);text-transform:uppercase}.brand strong{display:block;font-size:1.08rem;line-height:1.2;margin-top:5px}.brand small{color:var(--soft)}.nav a{display:block;padding:7px 9px;border-radius:9px;color:var(--muted);font-size:.79rem;line-height:1.25}.nav a:hover,.nav a.active{background:#14313a;color:var(--text);text-decoration:none}.sidebar-bottom{margin-top:18px;padding:12px 8px;color:var(--soft);font-size:.73rem;border-top:1px solid var(--line)}.main{min-width:0}.hero{padding:58px clamp(22px,5vw,78px) 30px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(96,214,187,.10),transparent 50%)}.hero .eyebrow,.chapter-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800}.hero h1{max-width:1050px;font-size:clamp(2.4rem,5vw,5.2rem);line-height:.98;margin:.4rem 0 1rem;letter-spacing:-.07em}.hero p{max-width:920px;color:var(--muted);font-size:1.04rem}.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;max-width:1000px}.hero-stat{border:1px solid var(--line);background:rgba(10,28,33,.75);padding:12px;border-radius:12px}.hero-stat b{display:block;color:var(--accent2);font-size:1.35rem}.hero-stat span{display:block;color:var(--muted);font-size:.73rem}.toolbar{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px clamp(18px,4vw,68px);border-bottom:1px solid var(--line);background:rgba(7,16,20,.9);backdrop-filter:blur(16px)}.toolbar input{flex:1;min-width:220px;background:#0b1b20;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:10px}.toolbar button,.toolbar select,.lab button{background:#10272e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.8rem}.toolbar button:hover,.lab button:hover{border-color:var(--accent);background:#15363e}.content{padding:0 clamp(18px,4vw,68px) 80px}.chapter{scroll-margin-top:76px;padding:45px 0 32px;border-bottom:1px solid var(--line)}.chapter h2{font-size:clamp(1.7rem,3vw,2.8rem);letter-spacing:-.045em;line-height:1.04;margin:.35rem 0}.lede{color:var(--muted);max-width:1000px;margin:0 0 20px}.chapter-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.card{grid-column:span 6;border:1px solid var(--line);background:linear-gradient(145deg,rgba(16,36,43,.96),rgba(10,26,31,.96));border-radius:var(--radius);padding:16px;box-shadow:0 7px 23px rgba(0,0,0,.12)}.card.hidden,.chapter.hidden,.atlas-item.hidden{display:none}.card-top{display:flex;gap:8px;justify-content:space-between;align-items:start}.card h3{margin:0 0 9px;font-size:1rem;letter-spacing:-.01em}.card p{color:var(--muted);font-size:.89rem}.card li,.card td,.card th{font-size:.84rem}.card li+li{margin-top:4px}.badge{display:inline-block;font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}.badge.foundation{color:#9ee37d}.badge.operator{color:#60d6bb}.badge.advanced{color:#f5c46b}.codebox{background:var(--code);border:1px solid #1f3940;border-radius:11px;overflow:hidden;margin:10px 0}.codehead{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;border-bottom:1px solid #1a3238;color:var(--soft);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}.copy-btn{border:1px solid #27474e;border-radius:6px;background:#0b1d22;color:#a9d8ce;font-size:.68rem;padding:2px 7px}.codebox pre{padding:11px;margin:0;overflow:auto;line-height:1.48}.codebox code{font-size:.76rem;color:#d5f7ed}.code-note{padding:7px 10px;color:var(--soft);border-top:1px solid #1a3238;font-size:.72rem}.stack{display:grid;gap:6px}.stack div{border-left:3px solid var(--accent);padding:7px 10px;background:rgba(4,15,18,.45)}.stack b,.stack span{display:block}.stack span{font-size:.77rem;color:var(--muted)}.flowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:#08171b;border:1px solid var(--line);border-radius:10px}.flowline span{padding:4px 8px;background:#133039;border-radius:7px;color:#d7efe9;font-size:.78rem}.flowline b{color:var(--accent)}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}.dense-table{width:100%;border-collapse:collapse;min-width:560px}.dense-table th{text-align:left;color:var(--accent2);background:#0b1d22}.dense-table td,.dense-table th{padding:8px;border-bottom:1px solid #1d3940;vertical-align:top}.dense-table td{color:var(--muted)}.fd-grid,.perm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fd-grid div,.perm-grid div{padding:12px;background:#08171b;border:1px solid var(--line);border-radius:10px}.fd-grid b{display:block;font-size:1.5rem;color:var(--accent)}.fd-grid span,.perm-grid b,.perm-grid span{display:block}.fd-grid small,.perm-grid small{color:var(--soft);font-size:.69rem}.perm-grid span{color:var(--accent);font-size:1.25rem}.lab{border:1px solid var(--line);background:#08171b;border-radius:11px;padding:10px;margin-top:10px}.lab-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.lab input,.lab textarea,.decision-lab textarea,#anatomy-input,#atlas-search{width:100%;border:1px solid var(--line);border-radius:8px;background:#061014;color:var(--text);padding:8px}.token-output{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.token{border:1px solid #31545c;border-radius:7px;padding:3px 6px;font-family:monospace;font-size:.75rem;background:#10272e}.token.operator{color:var(--warn)}.token.quote{color:var(--accent2)}.lane-output,.scan-output{margin-top:8px;border-left:3px solid var(--accent);padding:8px 10px;color:var(--muted);background:#0c2026;font-size:.82rem}.recipe-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-column:1/-1}.recipe-grid .card{grid-column:span 6}.recipe-note{border-left:3px solid var(--warn);padding-left:8px}.atlas-controls{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.atlas-controls input{flex:1;min-width:220px}.atlas-controls select{background:#0b1b20;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:8px}.atlas-controls span{color:var(--soft);font-size:.8rem}.atlas-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;grid-column:1/-1}.atlas-item{border:1px solid var(--line);background:#0b1d22;border-radius:11px;padding:10px;min-height:160px}.atlas-item h3{margin:3px 0}.atlas-item p{font-size:.78rem;color:var(--muted);margin:5px 0}.atlas-item small{display:block;color:var(--soft);font-size:.7rem;margin-bottom:7px}.atlas-item a{font-size:.72rem}.atlas-cat{font-size:.61rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}.refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ref{border:1px solid var(--line);padding:9px;border-radius:9px;background:#08171b}.ref h3{font-size:.82rem;margin:0}.ref p,.ref a{font-size:.73rem}.glossary div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px;border-bottom:1px solid var(--line)}.glossary dt{color:var(--accent2);font-weight:700}.glossary dd{margin:0;color:var(--muted);font-size:.82rem}.checklist{display:grid;gap:7px}.checklist label{font-size:.84rem;color:var(--muted);display:flex;gap:8px;align-items:start}.checklist input{margin-top:4px;accent-color:var(--accent)}.note{padding:10px;border-left:3px solid var(--accent);background:#0b2025;color:var(--muted)}.note.warn{border-color:var(--warn)}.note.danger{border-color:var(--danger)}.footer{padding:25px clamp(18px,4vw,68px);border-top:1px solid var(--line);color:var(--soft);font-size:.75rem}.mobile-nav{display:none}@media(max-width:1100px){.atlas-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card,.recipe-grid .card{grid-column:span 12}.hero-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:820px){:root{--sidebar:0px}.layout{display:block}.sidebar{display:none}.toolbar{top:0}.mobile-nav{display:inline-block}.atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:35px}.hero h1{font-size:3rem}}@media(max-width:540px){.atlas-grid,.refs{grid-template-columns:1fr}.hero-grid{grid-template-columns:1fr}.hero h1{font-size:2.5rem}.glossary div{grid-template-columns:1fr;gap:1px}.fd-grid,.perm-grid{grid-template-columns:1fr}}
+</style>
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="posix-shell">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="posix-shell" data-library-root="../../"><div class="progress"></div><div class="layout"><aside class="sidebar"><div class="brand"><b>Machine Operations Manual</b><strong>POSIX Shell · A to Z</strong><small>portable sh / Issue 8 / explicit extensions</small></div><nav class="nav" id="nav"></nav><div class="sidebar-bottom">Primary baseline: The Open Group Base Specifications Issue 8, IEEE Std 1003.1-2024. Deployment guidance distinguishes current standard features from conservative older-host practice.</div></aside><main class="main"><header class="hero"><div class="eyebrow">Interactive field manual · revision 1.0 · June 2026</div><h1>POSIX Shell<br>Machine Operations</h1><p>A context-dense guide to portable shell as an operator language: command semantics, process topology, file descriptors, filesystem mutation, text processing, environment control, failure handling, utility selection, verification, and architecture boundaries.</p><div class="hero-grid"><div class="hero-stat"><b>21</b><span>chapters</span></div><div class="hero-stat"><b>65</b><span>utility-map entries</span></div><div class="hero-stat"><b>10</b><span>field recipes</span></div><div class="hero-stat"><b>3</b><span>portability lanes</span></div></div></header><div class="toolbar"><input id="global-search" placeholder="search cards: quoting, trap, find, awk, pipefail..." aria-label="Search guide"><select id="level-filter" aria-label="Filter by level"><option value="">all levels</option><option value="foundation">foundation</option><option value="operator">operator</option><option value="advanced">advanced</option></select><button id="reset-filter" type="button">reset</button><button id="open-all" type="button">open details</button></div><div class="content"><section id="orientation" class="chapter" data-level="foundation" data-tags="orientation">
+      <div class="chapter-kicker">00 · Orientation</div>
+      <h2>POSIX Shell as a Machine Operations Language</h2>
+      <p class="lede">A compact language with a large operational surface area. The central skill is not memorizing punctuation. It is learning how commands, streams, processes, and status compose.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="orientation shell sh posix machine operations" data-kind="concept">
+      <div class="card-top"><h3>What POSIX shell is</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p><strong>POSIX shell</strong> is the standardized command language used by the <code>sh</code> utility and by interfaces such as <code>system()</code> and <code>popen()</code>. It is not a single implementation. It is a portability contract shared, imperfectly and at different revision levels, by shells such as <code>dash</code>, <code>ash</code>, <code>ksh</code>, and Bash when used carefully.</p>
+<p>The shell is strongest when it coordinates existing programs: select files, connect streams, set an environment, launch processes, check status, and clean up. Treat it as a <em>machine operations language</em>, not as a general-purpose application language.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="stack kernel utilities processes" data-kind="concept">
+      <div class="card-top"><h3>Where it sits in the stack</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<div class="stack">
+  <div><b>Operator intent</b><span>“rotate these logs, preserve failures, report bytes freed”</span></div>
+  <div><b>Shell language</b><span>tokenization, expansion, redirection, pipelines, control flow</span></div>
+  <div><b>Utilities</b><span><code>find</code>, <code>grep</code>, <code>awk</code>, <code>sed</code>, <code>cp</code>, <code>mv</code>, <code>ps</code>...</span></div>
+  <div><b>System interfaces</b><span>processes, file descriptors, environment, filesystem, signals</span></div>
+  <div><b>Kernel and machine</b><span>storage, CPU time, memory pressure, devices, permissions</span></div>
+</div>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="portable baseline issue8 bashisms" data-kind="concept">
+      <div class="card-top"><h3>What “portable” actually means</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p>Portable shell code has a declared target. “Works in my terminal” is not a target. A script can target:</p>
+<ul>
+<li><b>Conservative portable <code>sh</code></b>: reliable across older POSIX-like hosts and minimal containers.</li>
+<li><b>POSIX.1-2024 / Issue 8</b>: the current standard, including newer standardized features that older hosts may lack.</li>
+<li><b>A named implementation</b>: Bash, ksh, zsh, BusyBox ash, or another shell, with an explicit dependency.</li>
+</ul>
+<p>The guide marks these lanes separately. Choosing Bash is not a failure. Accidentally depending on Bash while claiming <code>sh</code> is a failure.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="learning path navigation" data-kind="concept">
+      <div class="card-top"><h3>Read this guide in three passes</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<ol>
+<li><b>Foundation:</b> commands, quoting, variables, streams, status, files.</li>
+<li><b>Operator:</b> process control, safe mutation, data pipelines, command-line interfaces, diagnostics.</li>
+<li><b>Advanced:</b> execution environments, portability boundaries, transactional patterns, review discipline.</li>
+</ol>
+<p>Use the filters above to reduce the manual to the lane you need. Search finds cards, recipes, terms, and command atlas entries.</p>
+</div>
+    </article></div>
+    </section><section id="setup" class="chapter" data-level="foundation" data-tags="setup">
+      <div class="chapter-kicker">01 · Establish the Contract</div>
+      <h2>Set Up a Portable Shell Laboratory</h2>
+      <p class="lede">Start with the interpreter contract, version signals, capability probes, syntax checks, and adversarial filenames.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="setup shebang printf" data-kind="concept">
+      <div class="card-top"><h3>A minimal executable script</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>#!/bin/sh
+
+set -u
+
+printf &#x27;%s\n&#x27; &#x27;hello from portable sh&#x27;
+exit 0</code></pre></div>
+<p>Prefer <code>printf</code> for predictable output. Use <code>#!/bin/sh</code> only when the file is intentionally written for a compatible <code>sh</code>. A shebang is not magic portability: the target filesystem must actually provide the named interpreter.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="setup getconf command shellcheck" data-kind="concept">
+      <div class="card-top"><h3>Capability probes</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Question</th><th>Portable check</th><th>Interpretation</th></tr></thead><tbody><tr><td>What interpreter will run this file?</td><td><code>head -n 1 ./script.sh</code></td><td>The shebang is an operating-environment convention. For a system script, &lt;code&gt;#!/bin/sh&lt;/code&gt; declares the expected interpreter path on that host.</td></tr><tr><td>Does the host expose POSIX version data?</td><td><code>getconf _POSIX_VERSION</code></td><td>Useful capability signal. Treat actual interpreter behavior as the final test.</td></tr><tr><td>Does the Shell &amp; Utilities profile identify itself?</td><td><code>getconf _POSIX2_VERSION</code></td><td>Current conforming Issue 8 systems use &lt;code&gt;202405&lt;/code&gt;; older targets may report older revisions.</td></tr><tr><td>Is a utility discoverable?</td><td><code>command -v awk</code></td><td>Use &lt;code&gt;command -v&lt;/code&gt;, not parsing &lt;code&gt;which&lt;/code&gt; output.</td></tr><tr><td>Does the script parse?</td><td><code>sh -n ./script.sh</code></td><td>Syntax check only. It does not prove runtime correctness.</td></tr><tr><td>Does static analysis see portability risks?</td><td><code>shellcheck -s sh ./script.sh</code></td><td>ShellCheck adds a useful review layer, but it is not the specification.</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="testing environment filenames" data-kind="concept">
+      <div class="card-top"><h3>Portable lab loop</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Parse under the target shell
+sh -n ./script.sh
+
+# Lint as POSIX sh
+shellcheck -s sh ./script.sh
+
+# Run with a deliberately small environment
+env -i PATH=&quot;$(getconf PATH)&quot; LC_ALL=C sh ./script.sh
+
+# Exercise with awkward input names
+mkdir -p ./tmp-test
+: &gt; &#x27;./tmp-test/ordinary&#x27;
+: &gt; &#x27;./tmp-test/has space&#x27;
+: &gt; &#x27;./tmp-test/-leading-dash&#x27;
+: &gt; &#x27;./tmp-test/line
+break&#x27;</code></pre></div>
+<p>Portability failures often hide in names with spaces, wildcard characters, leading hyphens, and newlines. A script that only passes “friendly filenames” has not been meaningfully tested.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="windows wsl macos linux containers" data-kind="concept">
+      <div class="card-top"><h3>Windows, macOS, Linux, containers</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p>POSIX shell is native to Unix-like environments. On Windows, use an explicit compatibility environment such as WSL, a container, or a Unix-like build runner. On macOS, Linux distributions, BSD systems, and minimal containers, do not assume that <code>/bin/sh</code> is Bash. It may be another interpreter chosen for portability or size.</p>
+<p>Write to the declared shell. Test on the least feature-rich shell you intend to support.</p>
+</div>
+    </article></div>
+    </section><section id="execution-model" class="chapter" data-level="foundation" data-tags="execution semantics">
+      <div class="chapter-kicker">02 · Semantics</div>
+      <h2>How the Shell Interprets a Command</h2>
+      <p class="lede">The shell is a staged interpreter. Reliable operation requires preserving boundaries through every phase.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="execution parsing expansion redirection" data-kind="concept">
+      <div class="card-top"><h3>The execution pipeline</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<div class="flowline">
+<span>read</span><b>→</b><span>tokenize</span><b>→</b><span>parse</span><b>→</b><span>expand</span><b>→</b><span>redirect</span><b>→</b><span>resolve command</span><b>→</b><span>execute</span><b>→</b><span>collect status</span>
+</div>
+<p>A shell command is not a plain string passed directly to a program. The shell transforms source text into words and operators, performs expansions, applies redirections, resolves the command name, and then runs a built-in, function, or external utility.</p>
+<p>Most shell bugs are mistakes about <em>which phase owns a character</em>.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="arguments quoting globbing splitting" data-kind="concept">
+      <div class="card-top"><h3>Arguments are boundaries</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Three arguments: printf, format, value
+printf &#x27;%s\n&#x27; &quot;$path&quot;
+
+# Potentially many arguments after splitting and pathname expansion
+printf &#x27;%s\n&#x27; $path
+
+# One literal argument containing an asterisk
+printf &#x27;%s\n&#x27; &#x27;*.log&#x27;
+
+# One or more matching pathnames, if matches exist
+printf &#x27;%s\n&#x27; ./*.log</code></pre></div>
+<p>The shell does not pass “variables” to programs. It expands text into an argument vector. Quoting is boundary preservation.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="eval arguments injection" data-kind="concept">
+      <div class="card-top"><h3>Commands are values only indirectly</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<p>Shell does not have first-class command objects in the general-purpose-language sense. It has command syntax, exit status, streams, environment, and positional parameters. Resist the urge to store a command line in a single string and later use <code>eval</code>.</p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Fragile: reparses data as shell language
+cmd=&quot;grep -n $pattern $file&quot;
+eval &quot;$cmd&quot;
+
+# Better: execute with explicit argument boundaries
+grep -n -- &quot;$pattern&quot; &quot;$file&quot;</code></pre></div>
+<p><code>--</code> is supported by many utilities to terminate options, but not every historical utility. Use it where the target utility specifies it; otherwise prefix relative pathnames with <code>./</code> or validate operands.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="interactive tokenizer lab" data-kind="concept">
+      <div class="card-top"><h3>Interactive anatomy lab</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p>The widget below is a conceptual boundary visualizer, not a full POSIX parser. Select examples and compare quoted versus unquoted expansion.</p>
+<div class="lab" id="anatomy-lab">
+  <div class="lab-row"><button data-demo="printf '%s\n' "$file"">quoted variable</button><button data-demo="printf '%s\n' $file">unquoted variable</button><button data-demo="find . -type f -name '*.log'">quoted pattern</button><button data-demo="count=$((count + 1))">arithmetic expansion</button></div>
+  <input id="anatomy-input" value="printf '%s\n' "$file"" aria-label="Conceptual command anatomy input">
+  <div id="anatomy-output" class="token-output"></div>
+</div>
+</div>
+    </article></div>
+    </section><section id="quoting-expansion" class="chapter" data-level="foundation" data-tags="quoting expansion">
+      <div class="chapter-kicker">03 · Boundaries</div>
+      <h2>Quoting, Expansion, and the Shape of Data</h2>
+      <p class="lede">Most shell correctness is boundary management. Quote data, expose shell transformations only where you intend them, and make defaults explicit.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="quotes single double backslash" data-kind="concept">
+      <div class="card-top"><h3>Quoting matrix</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Form</th><th>What it does</th><th>Operator rule</th></tr></thead><tbody><tr><td>Unquoted text</td><td>operators, separators, expansions, splitting, pathname expansion can participate</td><td>Use only when you deliberately want shell syntax or multiple words.</td></tr><tr><td>Single quotes: &lt;code&gt;&#x27;...&#x27;&lt;/code&gt;</td><td>everything inside is literal until the closing quote</td><td>Best for literal text without embedded single quotes.</td></tr><tr><td>Double quotes: &lt;code&gt;&quot;...&quot;&lt;/code&gt;</td><td>preserves a single word while allowing selected expansions</td><td>Default around parameter expansion and command substitution.</td></tr><tr><td>Backslash: &lt;code&gt;\&lt;/code&gt;</td><td>quotes the next character in the relevant context</td><td>Useful for a small number of literal metacharacters.</td></tr><tr><td>Dollar-single-quotes: &lt;code&gt;$&#x27;...&#x27;&lt;/code&gt;</td><td>standardized in POSIX.1-2024 Issue 8; permits escaped character forms</td><td>Do not assume older deployed &lt;code&gt;sh&lt;/code&gt; implementations support it.</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="foundation" data-tags="quoting filenames glob" data-kind="concept">
+      <div class="card-top"><h3>The portable quoting default</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Good default: preserve one argument
+rm -- &quot;$path&quot;
+printf &#x27;%s\n&#x27; &quot;$value&quot;
+grep -F -- &quot;$needle&quot; &quot;$file&quot;
+
+# Intentionally allow pathname expansion
+for file in ./*.log; do
+    [ -e &quot;$file&quot; ] || continue
+    printf &#x27;%s\n&#x27; &quot;$file&quot;
+done</code></pre></div>
+<p>Quote expansions unless you explicitly require field splitting or pathname expansion. Shell code becomes easier to reason about when unquoted expansions are rare and locally justified.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="expansion order splitting pathname expansion" data-kind="concept">
+      <div class="card-top"><h3>Expansion order: the practical model</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<ol>
+<li>Tilde expansion in relevant contexts.</li>
+<li>Parameter expansion, command substitution, and arithmetic expansion.</li>
+<li>Field splitting for unquoted expansion results.</li>
+<li>Pathname expansion for unquoted wildcard patterns.</li>
+<li>Quote removal.</li>
+</ol>
+<p>The exact specification contains edge cases. The operational lesson is stable: <b>unquoted expansion exposes data to additional shell transformations.</b></p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>value=&#x27;*.log two words&#x27;
+
+# Usually one argument
+printf &#x27;&lt;%s&gt;\n&#x27; &quot;$value&quot;
+
+# May become several words and pathnames
+printf &#x27;&lt;%s&gt;\n&#x27; $value</code></pre></div></div>
+    </article><article class="card" data-level="operator" data-tags="parameter expansion defaults validation trimming" data-kind="concept">
+      <div class="card-top"><h3>Parameter expansion toolkit</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Default only when unset or null
+port=${PORT:-8080}
+
+# Require a value, otherwise emit message and exit in non-interactive shell
+root=${ROOT_DIR:?ROOT_DIR must be set}
+
+# Assign a default when unset or null
+: &quot;${CACHE_DIR:=./cache}&quot;
+
+# Alternative value if set and non-null
+[ -n &quot;${DEBUG:+yes}&quot; ] &amp;&amp; printf &#x27;%s\n&#x27; &#x27;debug enabled&#x27;
+
+# Remove shortest matching suffix
+base=${file%.*}
+
+# Remove longest matching prefix
+tail=${path##*/}
+
+# String length
+len=${#value}</code></pre></div>
+<p>These forms are the closest thing portable shell has to compact schema enforcement. Use them to make assumptions visible at the boundary.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="command substitution newline nul" data-kind="concept">
+      <div class="card-top"><h3>Command substitution and trailing newlines</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Command substitution removes trailing newline characters
+stamp=$(date &#x27;+%Y%m%d-%H%M%S&#x27;)
+
+# Preserve status explicitly when it matters
+if output=$(some_command); then
+    printf &#x27;%s\n&#x27; &quot;$output&quot;
+else
+    status=$?
+    printf &#x27;some_command failed: %s\n&#x27; &quot;$status&quot; &gt;&amp;2
+    exit &quot;$status&quot;
+fi</code></pre></div>
+<p>Command substitution is convenient for small text values. It is not a byte-preserving transport. Shell variables cannot represent embedded NUL bytes, and command substitution strips trailing newlines.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="arithmetic integer validation" data-kind="concept">
+      <div class="card-top"><h3>Arithmetic expansion</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>count=0
+count=$((count + 1))
+limit=$((2 * 1024 * 1024))
+
+if [ &quot;$count&quot; -ge &quot;$limit&quot; ]; then
+    printf &#x27;%s\n&#x27; &#x27;limit reached&#x27;
+fi</code></pre></div>
+<p>Portable shell provides integer arithmetic expansion. Keep numeric validation explicit when values can come from untrusted input.</p>
+</div>
+    </article></div>
+    </section><section id="variables-environment" class="chapter" data-level="foundation" data-tags="variables environment">
+      <div class="chapter-kicker">04 · State</div>
+      <h2>Variables, Parameters, and Environment</h2>
+      <p class="lede">Shell state is small but consequential: variable scope, exported environment, positional parameters, and locale determine what child processes see.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="variables export environment env" data-kind="concept">
+      <div class="card-top"><h3>Variables and the environment are related but not identical</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>mode=production          # shell variable
+export mode              # mark for export to future commands
+
+MODE=maintenance utility # assignment in command environment
+
+env -i PATH=&quot;$(getconf PATH)&quot; LC_ALL=C utility</code></pre></div>
+<p>Shell variables exist in the shell. Exported variables are placed into the environments of invoked commands. Environment variables inherited by a conforming shell initialize shell variables and are marked for export.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="arguments positional shift at star" data-kind="concept">
+      <div class="card-top"><h3>Positional parameters</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>#!/bin/sh
+
+printf &#x27;script: %s\n&#x27; &quot;$0&quot;
+printf &#x27;argc:   %s\n&#x27; &quot;$#&quot;
+
+for arg do
+    printf &#x27;arg:    &lt;%s&gt;\n&#x27; &quot;$arg&quot;
+done
+
+first=${1-}
+shift  # remove $1; remaining values move down</code></pre></div>
+<p><code>"$@"</code> is the canonical way to forward all arguments while preserving their original boundaries. Do not replace it with <code>$*</code>.</p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>run_child() {
+    child_program &quot;$@&quot;
+}
+
+run_child &quot;$@&quot;</code></pre></div></div>
+    </article><article class="card" data-level="foundation" data-tags="special parameters" data-kind="concept">
+      <div class="card-top"><h3>Special parameters</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Parameter</th><th>Meaning</th><th>Typical use</th></tr></thead><tbody><tr><td><code>$?</code></td><td>status of the most recent pipeline</td><td>capture immediately before another command overwrites it</td></tr><tr><td><code>$$</code></td><td>process ID of the shell</td><td>diagnostics; do not treat as a secure uniqueness primitive</td></tr><tr><td><code>$!</code></td><td>PID of most recent asynchronous pipeline</td><td>pair with &lt;code&gt;wait&lt;/code&gt;</td></tr><tr><td><code>$#</code></td><td>number of positional parameters</td><td>argument validation</td></tr><tr><td><code>$@</code></td><td>all positional parameters; quoted form preserves boundaries</td><td>forward arguments</td></tr><tr><td><code>$*</code></td><td>all parameters joined according to context</td><td>rarely the correct forwarding mechanism</td></tr><tr><td><code>$-</code></td><td>current shell option flags</td><td>diagnostics and conditional behavior</td></tr><tr><td><code>$0</code></td><td>script or shell name in the invocation context</td><td>usage text and diagnostics</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="locale LC_ALL reproducibility" data-kind="concept">
+      <div class="card-top"><h3>Locale changes program behavior</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Stable byte-oriented text behavior for many machine pipelines
+LC_ALL=C
+export LC_ALL
+
+# Or scope it to a single invocation
+LC_ALL=C sort input.txt</code></pre></div>
+<p>Locale can change sorting, character classes, diagnostic language, and text interpretation. Set it deliberately for reproducible machine processing, but do not flatten locale when human-facing behavior should respect the operator’s environment.</p>
+</div>
+    </article></div>
+    </section><section id="status-control-flow" class="chapter" data-level="foundation" data-tags="status control flow">
+      <div class="chapter-kicker">05 · Flow</div>
+      <h2>Status, Predicates, Branches, and Loops</h2>
+      <p class="lede">Shell control flow is built around command success and failure. Design status handling explicitly rather than treating it as an afterthought.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="exit status if cp" data-kind="concept">
+      <div class="card-top"><h3>Every pipeline yields status</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>if cp -- &quot;$src&quot; &quot;$dst&quot;; then
+    printf &#x27;copied %s\n&#x27; &quot;$src&quot;
+else
+    status=$?
+    printf &#x27;copy failed (%s): %s\n&#x27; &quot;$status&quot; &quot;$src&quot; &gt;&amp;2
+    exit &quot;$status&quot;
+fi</code></pre></div>
+<p>Zero means success. Non-zero means some failure or false condition according to the command contract. Status is the shell’s primary composition signal.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="and or lists status" data-kind="concept">
+      <div class="card-top"><h3>Lists and short-circuit operators</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>prepare &amp;&amp; deploy &amp;&amp; verify
+
+probe || printf &#x27;%s\n&#x27; &#x27;probe failed&#x27; &gt;&amp;2
+
+if validate &amp;&amp; apply; then
+    printf &#x27;%s\n&#x27; &#x27;complete&#x27;
+else
+    printf &#x27;%s\n&#x27; &#x27;not complete&#x27; &gt;&amp;2
+fi</code></pre></div>
+<p><code>&&</code> runs the next command only after success. <code>||</code> runs the next command only after failure. Use them for compact linear logic. Use <code>if</code> when status handling needs a name, cleanup, or explanation.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="pipeline pipefail issue8 status" data-kind="concept">
+      <div class="card-top"><h3>Pipeline status and the Issue 8 boundary</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Classic portable assumption: pipeline status is status of the last command
+generate | transform | consume
+
+# POSIX.1-2024 standardizes pipefail, but older /bin/sh implementations may lack it
+if (set -o pipefail) 2&gt;/dev/null; then
+    set -o pipefail
+fi</code></pre></div>
+<p>For the broadest deployment surface, do not require <code>pipefail</code>. Restructure critical pipelines or declare an Issue 8-capable interpreter requirement. When you enable it conditionally, document that older hosts retain last-command behavior.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="test predicates brackets" data-kind="concept">
+      <div class="card-top"><h3><code>test</code>, <code>[</code>, and predicates</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>if [ -r &quot;$config&quot; ] &amp;&amp; [ -f &quot;$config&quot; ]; then
+    printf &#x27;readable config: %s\n&#x27; &quot;$config&quot;
+fi
+
+if [ &quot;$count&quot; -ge 10 ]; then
+    printf &#x27;%s\n&#x27; &#x27;threshold met&#x27;
+fi
+
+if [ -n &quot;$value&quot; ]; then
+    printf &#x27;%s\n&#x27; &#x27;non-empty&#x27;
+fi</code></pre></div>
+<p><code>[</code> is a utility form, not punctuation. Its closing <code>]</code> is an argument. Quote expansions. Avoid Bash-only <code>[[ ... ]]</code> when the contract is <code>sh</code>.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="case dispatch patterns" data-kind="concept">
+      <div class="card-top"><h3><code>case</code> is the shell-native dispatcher</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>case ${1-} in
+    start)   start_service ;;
+    stop)    stop_service ;;
+    restart) stop_service &amp;&amp; start_service ;;
+    -h|--help) usage; exit 0 ;;
+    *) printf &#x27;unknown action: %s\n&#x27; &quot;${1-}&quot; &gt;&amp;2; exit 2 ;;
+esac</code></pre></div>
+<p><code>case</code> is often clearer than stacked <code>if</code> conditions for modes, suffixes, patterns, and command dispatch.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="loops read lines filenames" data-kind="concept">
+      <div class="card-top"><h3>Loops</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Iterate over original arguments
+for arg do
+    printf &#x27;&lt;%s&gt;\n&#x27; &quot;$arg&quot;
+done
+
+# Read text lines without treating backslashes specially
+while IFS= read -r line; do
+    printf &#x27;line=&lt;%s&gt;\n&#x27; &quot;$line&quot;
+done &lt; input.txt
+
+# Condition loop
+while ! ready; do
+    sleep 1
+done</code></pre></div>
+<p>Line loops are for text lines, not arbitrary filenames. Newline-delimited filename processing is unsafe when filenames can contain newlines.</p>
+</div>
+    </article></div>
+    </section><section id="functions-environments" class="chapter" data-level="operator" data-tags="functions execution environment">
+      <div class="chapter-kicker">06 · Structure</div>
+      <h2>Functions and Execution Environments</h2>
+      <p class="lede">Use functions for names, subshells for containment, and exec for process replacement. These are the shell’s structural tools.</p>
+      <div class="chapter-body"><article class="card" data-level="operator" data-tags="functions local scope" data-kind="concept">
+      <div class="card-top"><h3>Functions organize operations</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>log() {
+    printf &#x27;%s\n&#x27; &quot;$*&quot; &gt;&amp;2
+}
+
+die() {
+    log &quot;error: $*&quot;
+    exit 1
+}
+
+require_command() {
+    command -v &quot;$1&quot; &gt;/dev/null 2&gt;&amp;1 || die &quot;missing command: $1&quot;
+}
+
+require_command awk</code></pre></div>
+<p>Portable shell functions share the shell’s variables unless you isolate work in a subshell. The widely used <code>local</code> keyword is not part of conservative POSIX shell. Choose names carefully or use a subshell boundary.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="group subshell environment" data-kind="concept">
+      <div class="card-top"><h3>Grouping versus subshell</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Brace group: same shell environment
+{
+    cd &quot;$workdir&quot; || exit 1
+    generate_files
+}
+
+# Subshell: changes do not leak back
+(
+    cd &quot;$workdir&quot; || exit 1
+    generate_files
+)
+
+# Parent shell remains in its original directory
+pwd</code></pre></div>
+<p>Use <code>{ list; }</code> when commands must share current-shell changes. Use <code>( list )</code> when you want a containment boundary for directory changes, variable changes, redirections, or option changes.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="exec wrapper entrypoint signals" data-kind="concept">
+      <div class="card-top"><h3><code>exec</code> replaces the shell process</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Wrapper script: validate, then become the target program
+: &quot;${APP_CONFIG:?APP_CONFIG is required}&quot;
+exec app_server --config &quot;$APP_CONFIG&quot; &quot;$@&quot;</code></pre></div>
+<p><code>exec</code> is useful for wrappers and container entrypoints because signals and final status flow directly to the real program after the shell has completed setup.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="command resolution command -v builtins functions" data-kind="concept">
+      <div class="card-top"><h3>Command resolution</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<p>When running a command name, the shell may resolve a special built-in, function, regular built-in, or external utility according to its rules. Use <code>command</code> when you need to bypass a function of the same name, and <code>command -v</code> for a portable discovery check.</p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>command -v sed &gt;/dev/null 2&gt;&amp;1 || exit 1
+command sed -n &#x27;1,10p&#x27; &quot;$file&quot;</code></pre></div></div>
+    </article></div>
+    </section><section id="streams-redirection" class="chapter" data-level="foundation" data-tags="streams redirection">
+      <div class="chapter-kicker">07 · Wiring</div>
+      <h2>Streams, File Descriptors, and Redirection</h2>
+      <p class="lede">Shell becomes operationally powerful when you stop seeing commands as lines and start seeing them as processes with attachable descriptors.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="stdin stdout stderr descriptors" data-kind="concept">
+      <div class="card-top"><h3>Standard streams</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<div class="fd-grid"><div><b>0</b><span>stdin</span><small>input stream</small></div><div><b>1</b><span>stdout</span><small>normal output</small></div><div><b>2</b><span>stderr</span><small>diagnostics</small></div></div>
+<p>File descriptors are the shell’s wiring harness. A pipeline connects stdout of one command to stdin of another. Redirections attach descriptors to files or duplicate existing descriptor destinations.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="redirection file descriptors" data-kind="concept">
+      <div class="card-top"><h3>Redirection atlas</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Syntax</th><th>Meaning</th><th>Use</th></tr></thead><tbody><tr><td><code>command &gt; file</code></td><td>open standard output to file, truncating or creating it</td><td>logs, generated output</td></tr><tr><td><code>command &gt;&gt; file</code></td><td>append standard output</td><td>event log or audit stream</td></tr><tr><td><code>command &lt; file</code></td><td>read standard input from file</td><td>feed a parser</td></tr><tr><td><code>command 2&gt; file</code></td><td>write standard error to file</td><td>separate diagnostics</td></tr><tr><td><code>command &gt; file 2&gt;&amp;1</code></td><td>send output to file, then duplicate stderr to current stdout</td><td>combined log; ordering matters</td></tr><tr><td><code>command 2&gt;&amp;1 &gt; file</code></td><td>send stderr to old stdout, then stdout to file</td><td>split destinations; not equivalent</td></tr><tr><td><code>command &lt;&lt;EOF</code></td><td>here-document</td><td>embedded text input</td></tr><tr><td><code>command &lt;&amp;-</code> or <code>&gt;&amp;-</code></td><td>close a descriptor</td><td>advanced descriptor hygiene</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="redirection ordering pipeline" data-kind="concept">
+      <div class="card-top"><h3>Ordering is operational semantics</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Both streams into one file
+run_task &gt; task.log 2&gt;&amp;1
+
+# Diagnostics stay on terminal; stdout goes to file
+run_task &gt; task.out
+
+# Diagnostics become the pipeline input too
+run_task 2&gt;&amp;1 | sed &#x27;s/^/[task] /&#x27;
+
+# Only stdout becomes pipeline input
+run_task | sed &#x27;s/^/[task] /&#x27;</code></pre></div>
+<p>Redirections are processed in source order. Read the line left to right as file-descriptor mutation.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="heredoc literal expansion" data-kind="concept">
+      <div class="card-top"><h3>Here-documents</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>cat &lt;&lt;&#x27;EOF&#x27; &gt; config.ini
+[service]
+name=example
+literal=$HOME
+EOF
+
+cat &lt;&lt;EOF &gt; expanded.ini
+home=$HOME
+EOF</code></pre></div>
+<p>Quote the delimiter when the body must remain literal. Leave it unquoted only when shell expansion inside the document is intentional.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="fd 3 exec append logging" data-kind="concept">
+      <div class="card-top"><h3>Open a reusable descriptor</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Open fd 3 for append in the current shell
+exec 3&gt;&gt; audit.log
+
+printf &#x27;start %s\n&#x27; &quot;$(date &#x27;+%Y-%m-%dT%H:%M:%S&#x27;)&quot; &gt;&amp;3
+perform_work
+status=$?
+printf &#x27;finish status=%s\n&#x27; &quot;$status&quot; &gt;&amp;3
+
+# Close descriptor 3
+exec 3&gt;&amp;-
+exit &quot;$status&quot;</code></pre></div>
+<p>Descriptors beyond 0, 1, and 2 are useful for dedicated logs and read channels. Keep the scheme small and documented.</p>
+</div>
+    </article></div>
+    </section><section id="filesystem" class="chapter" data-level="foundation" data-tags="filesystem paths permissions">
+      <div class="chapter-kicker">08 · Filesystem</div>
+      <h2>Paths, Files, Permissions, and Safe Mutation</h2>
+      <p class="lede">Filesystem work is where quoting errors become data loss. Use explicit roots, explicit operands, reviewable predicates, and commit-like replacement patterns.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="paths filenames quoting leading dash" data-kind="concept">
+      <div class="card-top"><h3>Paths are data with hostile punctuation</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Good: quote each pathname operand
+cp -- &quot;$source&quot; &quot;$destination&quot;
+rm -- &quot;$file&quot;
+
+# Good for relative pathnames where -- support is uncertain
+rm &quot;./$name&quot;
+
+# Bad: word splitting and pathname expansion can reinterpret data
+rm $file</code></pre></div>
+<p>A pathname may contain spaces, tabs, newlines, wildcard characters, and leading hyphens. NUL and slash are the key exclusions within a single path component. Build scripts for the actual pathname model, not the filenames humans usually create.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="filesystem cp mv rm mkdir ln chmod chown" data-kind="concept">
+      <div class="card-top"><h3>Mutation primitives</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Utility</th><th>Operation</th><th>Operator concern</th></tr></thead><tbody><tr><td><code>cp</code></td><td>copy files</td><td>destination semantics, replacement behavior, metadata requirements</td></tr><tr><td><code>mv</code></td><td>move or rename</td><td>cross-filesystem behavior and replacement</td></tr><tr><td><code>rm</code></td><td>remove directory entries</td><td>operand safety and irreversible mutation</td></tr><tr><td><code>mkdir</code></td><td>create directories</td><td>permissions, parent existence; &lt;code&gt;-p&lt;/code&gt; where specified</td></tr><tr><td><code>rmdir</code></td><td>remove empty directories</td><td>use when emptiness is part of the invariant</td></tr><tr><td><code>ln</code></td><td>create links</td><td>symbolic versus hard-link semantics</td></tr><tr><td><code>touch</code></td><td>update timestamps or create empty files</td><td>not a locking primitive</td></tr><tr><td><code>chmod</code></td><td>change mode bits</td><td>symbolic modes improve reviewability</td></tr><tr><td><code>chown</code>/<code>chgrp</code></td><td>change ownership/group</td><td>privilege boundary</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="find exec traversal filenames" data-kind="concept">
+      <div class="card-top"><h3>Safe traversal with <code>find</code></h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Execute once per matching pathname; filename-safe
+find &quot;$root&quot; -type f -name &#x27;*.log&#x27; -exec sh -c &#x27;
+    for file do
+        printf &quot;%s\n&quot; &quot;$file&quot;
+    done
+&#x27; sh {} +
+
+# Remove old regular files after reviewing the predicate
+find &quot;$cache&quot; -type f -mtime +30 -exec rm -- {} +</code></pre></div>
+<p><code>find -exec ... {} +</code> avoids newline-delimited pathname transport. Keep the search root explicit. Review destructive predicates by replacing the action with a print action first.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="permissions chmod directory traversal" data-kind="concept">
+      <div class="card-top"><h3>Permissions in one view</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<div class="perm-grid">
+<div><b>read</b><span><code>r</code></span><small>inspect file content; list directory entries</small></div>
+<div><b>write</b><span><code>w</code></span><small>modify file content; add/remove directory entries when combined with execute</small></div>
+<div><b>execute/search</b><span><code>x</code></span><small>execute a file; traverse/search a directory</small></div>
+</div>
+<p>Directory permissions are not just file permissions applied to folders. Directory <code>x</code> governs traversal. Directory <code>w</code> governs entry mutation when access conditions are satisfied.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="atomic replacement temporary rename trap security" data-kind="concept">
+      <div class="card-top"><h3>Atomic replacement pattern</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Same-directory temporary path makes final rename the commit step
+case $target in
+    */*) out_dir=${target%/*}; [ -n &quot;$out_dir&quot; ] || out_dir=/ ;;
+    *)   out_dir=. ;;
+esac
+
+tmp=$out_dir/.tmp.$$
+trap &#x27;rm -f -- &quot;$tmp&quot;&#x27; EXIT HUP INT TERM
+
+generate &gt; &quot;$tmp&quot; || exit 1
+chmod 600 &quot;$tmp&quot; || exit 1
+mv -f -- &quot;$tmp&quot; &quot;$target&quot; || exit 1
+trap - EXIT HUP INT TERM</code></pre></div>
+<p>This is a pragmatic pattern, not a universal secure temporary-file constructor. For hostile multi-user directories, use a target-specific secure facility or pre-created private directory. Keep the temporary file on the same filesystem as the final path when rename behavior is your commit mechanism.</p>
+</div>
+    </article></div>
+    </section><section id="text-processing" class="chapter" data-level="foundation" data-tags="text processing">
+      <div class="chapter-kicker">09 · Streams</div>
+      <h2>Text Processing as an Operator Algebra</h2>
+      <p class="lede">Portable shell is a coordinator for small, specialized stream processors. Use the right utility and stop at structured-data boundaries.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="text streams pipeline awk cut sort uniq" data-kind="concept">
+      <div class="card-top"><h3>The Unix composition model</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p>Text utilities specialize. The shell supplies topology.</p>
+<div class="flowline"><span>select</span><b>→</b><span>transform</span><b>→</b><span>aggregate</span><b>→</b><span>write/report</span></div>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Count distinct error codes in a text log
+awk -F= &#x27;/error_code=/ { print $2 }&#x27; app.log |
+    cut -d&#x27; &#x27; -f1 |
+    sort |
+    uniq -c |
+    sort -nr</code></pre></div></div>
+    </article><article class="card" data-level="foundation" data-tags="grep sed awk cut tr sort uniq" data-kind="concept">
+      <div class="card-top"><h3>Core text operators</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Utility</th><th>Strength</th><th>Use it for</th><th>Do not force it to do</th></tr></thead><tbody><tr><td><code>grep</code></td><td>line selection</td><td>fixed strings, basic/extended regular-expression matching</td><td>structured parsing with nested rules</td></tr><tr><td><code>sed</code></td><td>stream editing</td><td>substitutions, deletion, small line-oriented rewrites</td><td>large state machines</td></tr><tr><td><code>awk</code></td><td>record processing</td><td>fields, aggregations, reports, moderate transformation logic</td><td>binary formats</td></tr><tr><td><code>cut</code></td><td>simple field or character slicing</td><td>stable delimited text</td><td>CSV with quoting semantics</td></tr><tr><td><code>tr</code></td><td>character translation or deletion</td><td>case mapping in C locale, delimiter normalization</td><td>multi-character semantic replacements</td></tr><tr><td><code>sort</code>/<code>uniq</code></td><td>ordering and adjacent duplicate aggregation</td><td>counts, set-like text operations</td><td>locale-neutral behavior unless locale is controlled</td></tr><tr><td><code>head</code>/<code>tail</code></td><td>windowing</td><td>samples, recent lines</td><td>general record selection</td></tr><tr><td><code>wc</code></td><td>counts</td><td>bytes, words, lines</td><td>semantic validation</td></tr><tr><td><code>printf</code></td><td>controlled output</td><td>machine and human-readable emission</td><td>locale-independent formatting unless specified</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="awk aggregation records" data-kind="concept">
+      <div class="card-top"><h3><code>awk</code> is the underused portable workhorse</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Sum bytes by owner from whitespace-delimited input
+awk &#x27;
+    { bytes[$1] += $2 }
+    END {
+        for (owner in bytes)
+            printf &quot;%s %d\n&quot;, owner, bytes[owner]
+    }
+&#x27; usage.txt | sort</code></pre></div>
+<p>Before reaching for a complicated shell loop, ask whether the problem is really a record-processing task. <code>awk</code> often expresses the transformation more directly and with fewer process launches.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="json yaml csv parser boundaries" data-kind="concept">
+      <div class="card-top"><h3>Machine data boundary</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<p>POSIX text tools are excellent for line- and record-oriented text. They are not JSON parsers, YAML parsers, CSV engines, or binary decoders. Use a purpose-built parser when the format has escaping, nesting, schema, or binary structure. The shell should orchestrate that parser rather than impersonate it.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="performance cat awk pipeline" data-kind="concept">
+      <div class="card-top"><h3>Avoid useless process chains</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Avoid unnecessary cat
+cat &quot;$file&quot; | grep &#x27;needle&#x27;
+
+# Direct input operand
+grep &#x27;needle&#x27; &quot;$file&quot;
+
+# Avoid shell loop for a simple field transform
+while IFS= read -r line; do
+    printf &#x27;%s\n&#x27; &quot;$line&quot; | cut -d: -f1
+done &lt; &quot;$file&quot;
+
+# One process handles records
+awk -F: &#x27;{ print $1 }&#x27; &quot;$file&quot;</code></pre></div>
+<p>Pipelines are good. Process creation is not free. Compose at the right granularity.</p>
+</div>
+    </article></div>
+    </section><section id="process-control" class="chapter" data-level="operator" data-tags="processes signals">
+      <div class="chapter-kicker">10 · Processes</div>
+      <h2>Processes, Signals, and Concurrency</h2>
+      <p class="lede">The shell launches, connects, and observes processes. Treat PIDs, signals, and cleanup as operational state, not punctuation.</p>
+      <div class="chapter-body"><article class="card" data-level="operator" data-tags="background async wait pid" data-kind="concept">
+      <div class="card-top"><h3>Foreground, background, and wait</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>worker_a &amp;
+pid_a=$!
+
+worker_b &amp;
+pid_b=$!
+
+status=0
+wait &quot;$pid_a&quot; || status=$?
+wait &quot;$pid_b&quot; || status=$?
+
+exit &quot;$status&quot;</code></pre></div>
+<p><code>&</code> starts asynchronous execution. Capture <code>$!</code> immediately. Use <code>wait</code> when completion status matters.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="signals trap cleanup tempdir" data-kind="concept">
+      <div class="card-top"><h3>Signals and cleanup</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>tmp=${TMPDIR:-/tmp}/operator.$$
+
+cleanup() {
+    rm -rf -- &quot;$tmp&quot;
+}
+
+trap &#x27;cleanup&#x27; EXIT
+trap &#x27;exit 129&#x27; HUP
+trap &#x27;exit 130&#x27; INT
+trap &#x27;exit 143&#x27; TERM
+
+mkdir -m 700 &quot;$tmp&quot; || exit 1
+perform_work &quot;$tmp&quot;</code></pre></div>
+<p><code>trap</code> attaches shell actions to signals and exit. Cleanup must be idempotent: safe to run once, twice, or after partial initialization.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="process ps kill wait nohup nice time timeout" data-kind="concept">
+      <div class="card-top"><h3>Process inventory and control</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Utility</th><th>Use</th><th>Caution</th></tr></thead><tbody><tr><td><code>ps</code></td><td>inspect process information within specified portable options</td><td>platform-specific option dialects differ widely</td></tr><tr><td><code>kill</code></td><td>send a signal to a PID or job</td><td>validate identity; a reused PID can target the wrong process</td></tr><tr><td><code>wait</code></td><td>collect asynchronous completion status</td><td>capture child PIDs immediately</td></tr><tr><td><code>nohup</code></td><td>run with hangup handling adjusted</td><td>not a service manager</td></tr><tr><td><code>nice</code></td><td>invoke with adjusted scheduling priority</td><td>policy and privilege vary</td></tr><tr><td><code>time</code></td><td>measure execution time</td><td>format and shell keyword interactions can vary</td></tr><tr><td><code>timeout</code></td><td>limit execution duration in POSIX.1-2024</td><td>older hosts may lack the newly standardized utility</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="advanced" data-tags="service manager systemd launchd init boundaries" data-kind="concept">
+      <div class="card-top"><h3>A shell script is not a service manager</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body">
+<p>Shell can launch and supervise a narrow child workflow. Long-lived production service management requires platform facilities: restart policy, dependency ordering, log integration, privilege changes, cgroups or job objects, lifecycle state, and boot integration are outside the portable shell contract.</p>
+<p>Use shell to generate or invoke the service-manager configuration. Do not rebuild a service manager accidentally.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="parallelism bounded workers wait" data-kind="concept">
+      <div class="card-top"><h3>Parallelism requires boundedness</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Simple bounded worker pool using wait per batch
+max=4
+running=0
+
+for file in ./*.job; do
+    [ -e &quot;$file&quot; ] || continue
+    process_one &quot;$file&quot; &amp;
+    running=$((running + 1))
+
+    if [ &quot;$running&quot; -ge &quot;$max&quot; ]; then
+        wait
+        running=0
+    fi
+done
+wait</code></pre></div>
+<p>This batch pattern is portable but coarse: one failure can be difficult to attribute unless each worker reports status through a deliberate channel. For richer concurrency control, use a better-suited runtime or target-specific tools.</p>
+</div>
+    </article></div>
+    </section><section id="cli-contracts" class="chapter" data-level="operator" data-tags="cli getopts">
+      <div class="chapter-kicker">11 · Interfaces</div>
+      <h2>Command-Line Contracts with getopts</h2>
+      <p class="lede">A script becomes maintainable when callers can rely on its arguments, output channel, diagnostic channel, and status semantics.</p>
+      <div class="chapter-body"><article class="card" data-level="operator" data-tags="getopts cli options usage" data-kind="concept">
+      <div class="card-top"><h3>A disciplined script interface</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>usage() {
+    cat &lt;&lt;&#x27;EOF&#x27;
+usage: rotate-logs [-n] [-d days] directory
+
+  -n        dry run
+  -d days   remove files older than days
+EOF
+}
+
+dry_run=false
+days=30
+
+while getopts &#x27;nd:h&#x27; opt; do
+    case $opt in
+        n) dry_run=true ;;
+        d) days=$OPTARG ;;
+        h) usage; exit 0 ;;
+        :) printf &#x27;option requires an argument: -%s\n&#x27; &quot;$OPTARG&quot; &gt;&amp;2; exit 2 ;;
+        \?) printf &#x27;unknown option: -%s\n&#x27; &quot;$OPTARG&quot; &gt;&amp;2; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+[ &quot;$#&quot; -eq 1 ] || { usage &gt;&amp;2; exit 2; }
+root=$1</code></pre></div>
+<p><code>getopts</code> is the portable option parser. It handles short options. Long-option conventions require either a named implementation, manual parsing, or a different interface layer.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="exit codes cli contract" data-kind="concept">
+      <div class="card-top"><h3>Exit-code discipline</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Code range</th><th>Meaning pattern</th><th>Guideline</th></tr></thead><tbody><tr><td><code>0</code></td><td>success</td><td>operation satisfied its contract</td></tr><tr><td>small non-zero codes</td><td>script-defined operational failures</td><td>document stable meanings where callers depend on them</td></tr><tr><td><code>2</code></td><td>commonly used for usage errors</td><td>reasonable convention for invalid invocation</td></tr><tr><td><code>126</code></td><td>utility found but could not be invoked</td><td>standardized for several invoker utilities and commonly meaningful</td></tr><tr><td><code>127</code></td><td>utility not found</td><td>standardized for several invoker utilities and commonly meaningful</td></tr><tr><td><code>&gt;128</code></td><td>often associated with signal termination conventions</td><td>do not invent meanings casually</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="foundation" data-tags="stderr stdout diagnostics interface" data-kind="concept">
+      <div class="card-top"><h3>Diagnostics go to stderr</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>printf &#x27;processing: %s\n&#x27; &quot;$file&quot; &gt;&amp;2
+printf &#x27;%s\n&#x27; &quot;$result&quot;</code></pre></div>
+<p>Keep stdout available as the script’s machine-readable result channel. Send progress, warnings, and diagnostics to stderr unless the interface explicitly says otherwise.</p>
+</div>
+    </article></div>
+    </section><section id="reliability" class="chapter" data-level="operator" data-tags="reliability safety">
+      <div class="chapter-kicker">12 · Reliability</div>
+      <h2>Failure-Aware Shell Design</h2>
+      <p class="lede">Portable shell rewards explicitness: declared dependencies, clean output channels, cleanup traps, dry runs, and reviewable mutation points.</p>
+      <div class="chapter-body"><article class="card" data-level="operator" data-tags="skeleton robust trap tempdir" data-kind="concept">
+      <div class="card-top"><h3>A reliable script skeleton</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>#!/bin/sh
+
+set -u
+
+PROGRAM=${0##*/}
+TMP_ROOT=${TMPDIR:-/tmp}
+work=
+
+log() { printf &#x27;%s: %s\n&#x27; &quot;$PROGRAM&quot; &quot;$*&quot; &gt;&amp;2; }
+die() { log &quot;error: $*&quot;; exit 1; }
+cleanup() { [ -n &quot;$work&quot; ] &amp;&amp; rm -rf -- &quot;$work&quot;; }
+
+trap &#x27;cleanup&#x27; EXIT
+trap &#x27;exit 129&#x27; HUP
+trap &#x27;exit 130&#x27; INT
+trap &#x27;exit 143&#x27; TERM
+
+command -v awk &gt;/dev/null 2&gt;&amp;1 || die &#x27;awk is required&#x27;
+
+work=$TMP_ROOT/$PROGRAM.$$
+(umask 077 &amp;&amp; mkdir &quot;$work&quot;) || die &quot;cannot create $work&quot;
+
+main() {
+    [ &quot;$#&quot; -eq 1 ] || die &#x27;usage: script input-file&#x27;
+    input=$1
+    [ -r &quot;$input&quot; ] || die &quot;not readable: $input&quot;
+    awk &#x27;{ count += 1 } END { print count + 0 }&#x27; &quot;$input&quot;
+}
+
+main &quot;$@&quot;</code></pre></div>
+<p>This skeleton is intentionally conservative. It uses explicit checks and a private working directory. For hostile shared environments, strengthen temporary-directory creation with a platform-provided secure facility or a pre-provisioned private location.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="set -e errexit error handling" data-kind="concept">
+      <div class="card-top"><h3>Understand <code>set -e</code> before using it</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<p><code>set -e</code> can be useful, but its effect depends on syntactic context. Failures inside conditions, compound lists, pipelines, substitutions, and functions can behave differently from a simplistic “exit on any error” mental model.</p>
+<p>Use explicit <code>if</code>, <code>|| exit</code>, or <code>|| die</code> checks at mutation and boundary points. Treat <code>set -e</code> as an additional guardrail only after testing the target shells.</p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Reviewable boundary check
+generate_config &gt; &quot;$tmp&quot; || die &#x27;config generation failed&#x27;
+
+# Compact when the message adds no value
+cd &quot;$workdir&quot; || exit 1</code></pre></div></div>
+    </article><article class="card" data-level="operator" data-tags="set -u nounset defaults" data-kind="concept">
+      <div class="card-top"><h3><code>set -u</code> and defaults</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>set -u
+
+# Safe access when optional positional arg may be unset
+mode=${1-}
+
+# Fail clearly for required environment value
+root=${ROOT_DIR:?ROOT_DIR is required}
+
+# Default an optional environment value
+port=${PORT:-8080}</code></pre></div>
+<p><code>set -u</code> exposes accidental unset-variable access. Pair it with explicit default and required-value parameter expansions.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="lock mkdir concurrency filesystem" data-kind="concept">
+      <div class="card-top"><h3>Locking is target-specific sooner than people expect</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body">
+<p>Portable shell has no universal robust cross-platform advisory-lock primitive. Directory creation can be used as a narrow lock acquisition mechanism when its filesystem semantics match your target, but stale lock recovery and distributed filesystems complicate the model.</p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>lock=$state_dir/.rotate.lock
+
+if mkdir &quot;$lock&quot; 2&gt;/dev/null; then
+    trap &#x27;rmdir -- &quot;$lock&quot;&#x27; EXIT HUP INT TERM
+else
+    printf &#x27;already running\n&#x27; &gt;&amp;2
+    exit 1
+fi</code></pre></div>
+<p>For strong coordination requirements, use a target-specific locking facility or move the critical section into a runtime with an explicit locking library.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="idempotence dry run destructive" data-kind="concept">
+      <div class="card-top"><h3>Idempotence and dry run</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>remove_one() {
+    file=$1
+    if [ &quot;$dry_run&quot; = true ]; then
+        printf &#x27;would remove: %s\n&#x27; &quot;$file&quot;
+    else
+        rm -- &quot;$file&quot;
+    fi
+}</code></pre></div>
+<p>Operator scripts should make repeated execution safe where possible. Add a dry-run path before destructive traversal. Separate selection from mutation so selection can be inspected independently.</p>
+</div>
+    </article></div>
+    </section><section id="recipes" class="chapter" data-level="operator" data-tags="recipes machine operations">
+      <div class="chapter-kicker">13 · Field Work</div>
+      <h2>Machine Operations Recipe Vault</h2>
+      <p class="lede">These are composable patterns, not paste-and-pray incantations. Read the invariant, then adapt the boundary assumptions to your host.</p>
+      <div class="chapter-body"><div class="recipe-grid"><article class="card" data-level="operator" data-tags="du disk inventory" data-kind="recipe">
+      <div class="card-top"><h3>Inventory disk use by first-level entry</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><p>Report approximate size of each immediate child under a directory.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>root=${1:-.}
+for path in &quot;$root&quot;/* &quot;$root&quot;/.[!.]* &quot;$root&quot;/..?*; do
+    [ -e &quot;$path&quot; ] || continue
+    du -sk &quot;$path&quot;
+done | sort -n</code></pre></div><p class="recipe-note">Hidden-file globs are deliberately explicit. Validate portability of <code>du</code> options on older targets; <code>-k</code> is widely standardized.</p></div>
+    </article><article class="card" data-level="operator" data-tags="find rm cache dry run" data-kind="recipe">
+      <div class="card-top"><h3>Review then remove old cache files</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><p>Separate selection from destructive action.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>cache=${1:?cache directory required}
+days=${2:-30}
+
+# Review
+find &quot;$cache&quot; -type f -mtime &quot;+$days&quot; -print
+
+# After review, mutate using filename-safe exec
+find &quot;$cache&quot; -type f -mtime &quot;+$days&quot; -exec rm -- {} +</code></pre></div><p class="recipe-note">Do not paste the destructive line first. Keep the root and predicate visible.</p></div>
+    </article><article class="card" data-level="foundation" data-tags="command -v dependencies" data-kind="recipe">
+      <div class="card-top"><h3>Verify required commands</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><p>Fail before partial mutation begins.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>require() {
+    command -v &quot;$1&quot; &gt;/dev/null 2&gt;&amp;1 || {
+        printf &#x27;missing required command: %s\n&#x27; &quot;$1&quot; &gt;&amp;2
+        exit 1
+    }
+}
+
+require awk
+require sed
+require find</code></pre></div><p class="recipe-note">Run capability checks near the start of a script.</p></div>
+    </article><article class="card" data-level="operator" data-tags="env diagnostics security" data-kind="recipe">
+      <div class="card-top"><h3>Snapshot environment for diagnostics</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><p>Record sorted environment state without leaking it by default.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>snapshot=${1:?output path required}
+(umask 077 &amp;&amp; env | LC_ALL=C sort &gt; &quot;$snapshot&quot;) || exit 1</code></pre></div><p class="recipe-note">Environment snapshots can contain secrets. Store privately, disclose selectively, and avoid attaching them blindly to tickets.</p></div>
+    </article><article class="card" data-level="foundation" data-tags="stderr sed prefix logs" data-kind="recipe">
+      <div class="card-top"><h3>Prefix child output</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><p>Combine and label a child process stream.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>run_job 2&gt;&amp;1 | sed &#x27;s/^/[run_job] /&#x27;</code></pre></div><p class="recipe-note">This merges stderr into stdout before prefixing. Do that only when a combined stream matches the interface contract.</p></div>
+    </article><article class="card" data-level="advanced" data-tags="atomic rename temp" data-kind="recipe">
+      <div class="card-top"><h3>Generate file then commit by rename</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><p>Avoid leaving a half-written final file.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>target=${1:?target path required}
+tmp=${target}.tmp.$$
+trap &#x27;rm -f -- &quot;$tmp&quot;&#x27; EXIT HUP INT TERM
+
+generate &gt; &quot;$tmp&quot; || exit 1
+mv -f -- &quot;$tmp&quot; &quot;$target&quot; || exit 1
+trap - EXIT HUP INT TERM</code></pre></div><p class="recipe-note">Keep temp and target on the same filesystem when rename behavior is the intended commit step. Use a private directory for adversarial environments.</p></div>
+    </article><article class="card" data-level="operator" data-tags="config parse source injection" data-kind="recipe">
+      <div class="card-top"><h3>Read a key-value config safely</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><p>Parse a deliberately narrow format rather than sourcing arbitrary shell code.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>while IFS=&#x27;=&#x27; read -r key value; do
+    case $key in
+        &#x27;&#x27;|&#x27;#&#x27;*) continue ;;
+        host) HOST=$value ;;
+        port) PORT=$value ;;
+        *) printf &#x27;unknown key: %s\n&#x27; &quot;$key&quot; &gt;&amp;2; exit 1 ;;
+    esac
+done &lt; &quot;$config&quot;</code></pre></div><p class="recipe-note">This supports only a simple format. Do not use it for escaped delimiters, nesting, or general INI semantics. Avoid <code>. ./config</code> unless the file is intentionally trusted shell code.</p></div>
+    </article><article class="card" data-level="operator" data-tags="retry poll readiness sleep" data-kind="recipe">
+      <div class="card-top"><h3>Wait for a bounded readiness probe</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><p>Poll with deadline arithmetic.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>tries=${TRIES:-30}
+
+while [ &quot;$tries&quot; -gt 0 ]; do
+    if probe_ready; then
+        exit 0
+    fi
+    tries=$((tries - 1))
+    sleep 1
+done
+
+printf &#x27;not ready before deadline\n&#x27; &gt;&amp;2
+exit 1</code></pre></div><p class="recipe-note">A readiness probe should be cheap, explicit, and safe to repeat.</p></div>
+    </article><article class="card" data-level="foundation" data-tags="tar gzip extensions archive" data-kind="recipe">
+      <div class="card-top"><h3>Archive boundary note</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><p>Recognize where POSIX shell stops.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Common extension, not a conservative POSIX shell guarantee:
+tar -czf backup.tar.gz &quot;$root&quot;
+
+# Treat tar/gzip availability and dialect as explicit dependencies.</code></pre></div><p class="recipe-note">Shell may orchestrate common platform tools without pretending those tools are standardized everywhere. Declare and probe dependencies.</p></div>
+    </article><article class="card" data-level="foundation" data-tags="grep fixed string" data-kind="recipe">
+      <div class="card-top"><h3>Safe fixed-string search</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><p>Avoid regular-expression interpretation when looking for literal text.</p><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>needle=${1:?needle required}
+file=${2:?file required}
+
+grep -F -- &quot;$needle&quot; &quot;$file&quot;</code></pre></div><p class="recipe-note">Use fixed-string mode when regex is not part of the requested language.</p></div>
+    </article></div></div>
+    </section><section id="portability" class="chapter" data-level="operator" data-tags="portability bashisms issue8">
+      <div class="chapter-kicker">14 · Boundaries</div>
+      <h2>Portability, Bashisms, and Issue 8</h2>
+      <p class="lede">Portable shell is a feature-budget discipline. Distinguish the current standard, conservative deployment practice, and implementation-specific power.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="portability budget dependency" data-kind="concept">
+      <div class="card-top"><h3>Portability is a deliberate feature budget</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p>Start from the smallest language that serves the operation. Spend portability only where it buys a concrete advantage. Record the dependency in the shebang, README, package manifest, or deployment contract.</p>
+<div class="decision-lab" id="decision-lab">
+ <p><b>Choose your operating surface:</b></p>
+ <div class="lab-row"><button data-lane="minimal">minimal containers and old hosts</button><button data-lane="issue8">current POSIX.1-2024 floor</button><button data-lane="bash">named Bash dependency</button></div>
+ <div id="lane-output" class="lane-output"></div>
+</div>
+</div>
+    </article><article class="card" data-level="operator" data-tags="bashisms portability" data-kind="concept">
+      <div class="card-top"><h3>Common boundary table</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Feature</th><th>Tempting form</th><th>Portable response</th></tr></thead><tbody><tr><td>Arrays</td><td><code>items=(a b)</code></td><td>Use positional parameters, newline-safe external storage, or choose Bash explicitly.</td></tr><tr><td>Double brackets</td><td><code>[[ ... ]]</code></td><td>Use &lt;code&gt;[ ... ]&lt;/code&gt;, &lt;code&gt;test&lt;/code&gt;, or &lt;code&gt;case&lt;/code&gt;.</td></tr><tr><td>Process substitution</td><td><code>&lt;(command)</code></td><td>Use temporary files, FIFOs where appropriate, or redesign the pipeline.</td></tr><tr><td>Here-string</td><td><code>&lt;&lt;&lt; "$value"</code></td><td>Use &lt;code&gt;printf &#x27;%s\n&#x27; &quot;$value&quot; | command&lt;/code&gt; or a here-document.</td></tr><tr><td>Source keyword</td><td><code>source ./lib.sh</code></td><td>Use the portable dot command: &lt;code&gt;. ./lib.sh&lt;/code&gt;.</td></tr><tr><td>Function keyword</td><td><code>function name { ...; }</code></td><td>Use &lt;code&gt;name() { ...; }&lt;/code&gt;.</td></tr><tr><td>Arithmetic command</td><td><code>((count++))</code></td><td>Use &lt;code&gt;count=$((count + 1))&lt;/code&gt;.</td></tr><tr><td>Brace expansion</td><td><code>{1..10}</code></td><td>Use a loop with arithmetic state, &lt;code&gt;awk&lt;/code&gt;, or a named dependency.</td></tr><tr><td>Common local scope</td><td><code>local value=...</code></td><td>Not conservative POSIX. Use naming discipline, subshell isolation, or an explicit shell dependency.</td></tr><tr><td>Legacy-only pipefail assumption</td><td><code>set -o pipefail</code> without a declared floor</td><td>POSIX.1-2024 standardizes it, but deployed older &lt;code&gt;sh&lt;/code&gt; interpreters may not. Probe or declare the floor.</td></tr><tr><td>Dollar-single quotes on older hosts</td><td><code>$'\n'</code></td><td>Standardized in Issue 8, but not safe for older minimal hosts. Use literal newlines, &lt;code&gt;printf&lt;/code&gt;, or declare the floor.</td></tr><tr><td>GNU-only utility flags</td><td><code>sed -i</code>, <code>grep -P</code>, dialect-specific <code>date</code> flags</td><td>Probe, wrap, or choose a named platform dependency.</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="advanced" data-tags="issue8 pipefail dollar quotes standard deployment" data-kind="concept">
+      <div class="card-top"><h3>Issue 8: current standard versus deployment reality</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body">
+<p>POSIX.1-2024 is the current published standard. Its Shell and Utilities volume includes changes such as <code>pipefail</code> and dollar-single-quote syntax. It also adds or standardizes utility behaviors that are not universal on older systems.</p>
+<p>The correct response is not to ignore Issue 8. The correct response is to label the floor:</p>
+<ul>
+<li><b>Use conservative forms</b> when scripts must run across unknown hosts.</li>
+<li><b>Use Issue 8 features</b> when the target estate is verified.</li>
+<li><b>Use Bash features</b> when they materially improve the solution and Bash is declared.</li>
+</ul>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="issue8 pipefail dollar quotes case fallthrough timeout readlink realpath" data-kind="concept">
+      <div class="card-top"><h3>Selected Issue 8 shell-language additions</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Feature</th><th>Current standard posture</th><th>Deployment posture</th></tr></thead><tbody><tr><td><code>set -o pipefail</code></td><td>standardized in POSIX.1-2024</td><td>use only with an Issue 8 floor or a capability probe</td></tr><tr><td><code>$'...'</code></td><td>dollar-single-quoted strings standardized in Issue 8</td><td>avoid for unknown older &lt;code&gt;/bin/sh&lt;/code&gt; targets</td></tr><tr><td><code>;&amp;</code> case terminator</td><td>standardized fall-through form in Issue 8</td><td>prefer classic &lt;code&gt;;;&lt;/code&gt; when broad older-host reach matters</td></tr><tr><td>newer utility surface</td><td>includes additions such as &lt;code&gt;timeout&lt;/code&gt;, &lt;code&gt;readlink&lt;/code&gt;, and &lt;code&gt;realpath&lt;/code&gt;</td><td>probe before use on older estates</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="extensions tar ssh curl systemctl jq" data-kind="concept">
+      <div class="card-top"><h3>Common extensions worth knowing</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Tool or surface</th><th>Why operators use it</th><th>Portability posture</th></tr></thead><tbody><tr><td><code>tar</code>, <code>gzip</code>, <code>xz</code>, <code>zip</code></td><td>archive and compression</td><td>common but probe availability and dialect</td></tr><tr><td><code>ssh</code>, <code>scp</code>, <code>sftp</code></td><td>remote execution and transfer</td><td>operationally important, outside portable shell language</td></tr><tr><td><code>curl</code>, <code>wget</code></td><td>HTTP transport</td><td>declare dependency and validate TLS/error semantics</td></tr><tr><td><code>systemctl</code>, <code>service</code>, <code>launchctl</code></td><td>service lifecycle</td><td>platform layer; do not hide it behind false portability</td></tr><tr><td><code>ip</code>, <code>ss</code>, <code>ifconfig</code>, <code>netstat</code></td><td>network inspection</td><td>platform-specific surface</td></tr><tr><td><code>mktemp</code></td><td>secure temporary creation on many hosts</td><td>use when available; probe and understand its dialect</td></tr><tr><td><code>flock</code></td><td>advisory locking on supporting hosts</td><td>use when the target provides it; not universal</td></tr><tr><td><code>jq</code></td><td>JSON processing</td><td>excellent named dependency; better than ad hoc parsing</td></tr></tbody></table></div></div>
+    </article></div>
+    </section><section id="failure-modes" class="chapter" data-level="operator" data-tags="pitfalls failure modes">
+      <div class="chapter-kicker">15 · Failure Modes</div>
+      <h2>What Not to Do</h2>
+      <p class="lede">Many shell failures are predictable: parsing presentation output, losing argument boundaries, executing data, and hiding mutation.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="ls filenames parsing" data-kind="concept">
+      <div class="card-top"><h3>Do not parse <code>ls</code></h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Fragile
+for file in $(ls); do
+    printf &#x27;%s\n&#x27; &quot;$file&quot;
+done
+
+# Pathname expansion with quoted use
+for file in ./*; do
+    [ -e &quot;$file&quot; ] || continue
+    printf &#x27;%s\n&#x27; &quot;$file&quot;
+done
+
+# Or filename-safe find action
+find . -type f -exec printf &#x27;%s\n&#x27; {} +</code></pre></div>
+<p><code>ls</code> produces presentation output. Presentation is not a filename transport protocol.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="find filenames newline exec" data-kind="concept">
+      <div class="card-top"><h3>Do not treat text lines as arbitrary filenames</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Unsafe if filenames may contain newlines
+find . -type f -print | while IFS= read -r file; do
+    process &quot;$file&quot;
+done
+
+# Filename-safe action
+find . -type f -exec sh -c &#x27;
+    for file do process &quot;$file&quot; || exit; done
+&#x27; sh {} +</code></pre></div>
+<p>Issue 8 includes null-delimited traversal improvements on conforming systems, but <code>find -exec</code> remains a strong direct pattern when you need broad and explicit filename safety.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="source config injection" data-kind="concept">
+      <div class="card-top"><h3>Do not source data as code</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Dangerous when config is data or can be modified by an untrusted actor
+. &quot;$config&quot;
+
+# Better: parse a narrow data grammar with explicit keys
+while IFS=&#x27;=&#x27; read -r key value; do
+    case $key in
+        endpoint) ENDPOINT=$value ;;
+        *) printf &#x27;unsupported key: %s\n&#x27; &quot;$key&quot; &gt;&amp;2; exit 1 ;;
+    esac
+done &lt; &quot;$config&quot;</code></pre></div>
+<p>Sourcing a file executes shell language. Use it only when that is the intentional trust contract.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="scale boundaries architecture" data-kind="concept">
+      <div class="card-top"><h3>Do not use shell for the wrong scale</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body">
+<p>Move out of shell when the operation requires complex nested data, large internal state, extensive concurrency, transactional guarantees, substantial test fixtures, binary manipulation, or a long-lived daemon.</p>
+<p>A good shell script often stays short because it delegates. A shell script that becomes an application should usually become a wrapper around an application.</p>
+</div>
+    </article><article class="card" data-level="operator" data-tags="destructive review mutation" data-kind="concept">
+      <div class="card-top"><h3>Do not hide irreversible operations</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<p>Make destructive roots, predicates, and final actions obvious. A reviewer should be able to answer: <em>what can this delete, overwrite, signal, or expose?</em> without reconstructing the entire program.</p>
+<div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Better: selection is visible; mutation is last
+find &quot;$cache&quot; -type f -mtime &quot;+$days&quot; -exec rm -- {} +</code></pre></div></div>
+    </article></div>
+    </section><section id="testing" class="chapter" data-level="operator" data-tags="testing linting">
+      <div class="chapter-kicker">16 · Verification</div>
+      <h2>Testing, Linting, and Failure Injection</h2>
+      <p class="lede">Shell correctness requires more than a successful happy-path run. Test the interpreter, inputs, environment, and failure boundaries you actually claim to support.</p>
+      <div class="chapter-body"><article class="card" data-level="operator" data-tags="testing shellcheck parse matrix" data-kind="concept">
+      <div class="card-top"><h3>Layered verification</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Layer</th><th>Tool or technique</th><th>Finds</th></tr></thead><tbody><tr><td>parse</td><td><code>sh -n script.sh</code></td><td>syntax errors under the target interpreter</td></tr><tr><td>static analysis</td><td><code>shellcheck -s sh script.sh</code></td><td>quoting issues, portability risks, suspicious constructs</td></tr><tr><td>controlled execution</td><td>temporary workspace + known fixtures</td><td>semantic mistakes and mutation scope</td></tr><tr><td>adversarial names</td><td>spaces, tabs, wildcards, leading hyphens, newlines</td><td>argument-boundary failures</td></tr><tr><td>small environment</td><td><code>env -i PATH="$(getconf PATH)" LC_ALL=C ...</code></td><td>implicit environment dependencies</td></tr><tr><td>multi-shell matrix</td><td>run against supported interpreters</td><td>dialect and revision drift</td></tr><tr><td>failure injection</td><td>unreadable file, full destination, missing utility, killed child</td><td>cleanup and status propagation</td></tr></tbody></table></div></div>
+    </article><article class="card" data-level="operator" data-tags="test harness assertions" data-kind="concept">
+      <div class="card-top"><h3>A tiny test harness</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>#!/bin/sh
+set -u
+
+failures=0
+
+assert_status() {
+    expected=$1
+    shift
+    &quot;$@&quot;
+    actual=$?
+    if [ &quot;$actual&quot; -ne &quot;$expected&quot; ]; then
+        printf &#x27;FAIL expected=%s actual=%s command=%s\n&#x27;             &quot;$expected&quot; &quot;$actual&quot; &quot;$*&quot; &gt;&amp;2
+        failures=$((failures + 1))
+    fi
+}
+
+assert_status 0 sh -n ./script.sh
+assert_status 2 ./script.sh --bad-option
+
+[ &quot;$failures&quot; -eq 0 ] || exit 1
+printf &#x27;%s\n&#x27; &#x27;PASS&#x27;</code></pre></div>
+<p>Shell can test small shell surfaces. When the fixture graph grows, use a dedicated test framework or a general-purpose language.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="shellcheck lint" data-kind="concept">
+      <div class="card-top"><h3>Common ShellCheck posture</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># Analyze as portable sh regardless of your interactive shell
+shellcheck -s sh ./script.sh
+
+# Syntax-check using the target sh
+sh -n ./script.sh</code></pre></div>
+<p>ShellCheck is a static analysis tool for shell scripts. It catches common semantic and portability problems, but it cannot know your full operational contract. Use it as a required review layer, not as an oracle.</p>
+</div>
+    </article><article class="card" data-level="foundation" data-tags="interactive bashism scanner" data-kind="concept">
+      <div class="card-top"><h3>Interactive bashism spotter</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body">
+<p>This browser-only helper flags a small set of common portability risks. It is intentionally incomplete. Use ShellCheck and target-shell tests for real review.</p>
+<div class="lab">
+<textarea id="bashism-input" rows="9">#!/bin/sh
+items=(one two)
+if [[ $mode == fast ]]; then
+  source ./lib.sh
+  cat &lt;&lt;&lt; "$payload"
+fi</textarea>
+<button id="bashism-run" type="button">scan sample</button>
+<div id="bashism-output" class="scan-output"></div>
+</div>
+</div>
+    </article></div>
+    </section><section id="atlas" class="chapter" data-level="foundation" data-tags="atlas utilities reference">
+      <div class="chapter-kicker">17 · Inventory</div>
+      <h2>Portable Utility Atlas</h2>
+      <p class="lede">A categorized map of high-value shell and utility surfaces. Each entry links to the current Open Group specification page or shell-language chapter.</p>
+      <div class="chapter-body">
+<div class="atlas-controls"><input id="atlas-search" placeholder="filter utility atlas..." aria-label="Filter utility atlas"><select id="atlas-cat"><option value="">all categories</option><option>Shell structure</option><option>Filesystem</option><option>Text</option><option>Process &amp; host</option><option>Build &amp; batch</option></select><span id="atlas-count"></span></div>
+<div class="atlas-grid" id="atlas-grid"><article class="atlas-item" data-cat="Shell structure" data-search="shell structure . execute commands from a file in the current environment library-like trusted shell code"><div><span class="atlas-cat">Shell structure</span><h3><code>.</code></h3></div><p>execute commands from a file in the current environment</p><small>library-like trusted shell code</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure : null utility; succeed with no effect placeholder and parameter-expansion side effects"><div><span class="atlas-cat">Shell structure</span><h3><code>:</code></h3></div><p>null utility; succeed with no effect</p><small>placeholder and parameter-expansion side effects</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure alias define or display aliases interactive convenience; avoid in scripts"><div><span class="atlas-cat">Shell structure</span><h3><code>alias</code></h3></div><p>define or display aliases</p><small>interactive convenience; avoid in scripts</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/alias.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure break / continue control loop execution loops"><div><span class="atlas-cat">Shell structure</span><h3><code>break / continue</code></h3></div><p>control loop execution</p><small>loops</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure command execute or inspect command resolution bypass functions; command -v"><div><span class="atlas-cat">Shell structure</span><h3><code>command</code></h3></div><p>execute or inspect command resolution</p><small>bypass functions; command -v</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/command.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure eval construct command from arguments and execute it rare metaprogramming; high review burden"><div><span class="atlas-cat">Shell structure</span><h3><code>eval</code></h3></div><p>construct command from arguments and execute it</p><small>rare metaprogramming; high review burden</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure exec replace shell or alter descriptors wrappers and fd setup"><div><span class="atlas-cat">Shell structure</span><h3><code>exec</code></h3></div><p>replace shell or alter descriptors</p><small>wrappers and fd setup</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure exit / return leave shell or function status propagation"><div><span class="atlas-cat">Shell structure</span><h3><code>exit / return</code></h3></div><p>leave shell or function</p><small>status propagation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure export / readonly / unset manage shell variable attributes and removal environment and invariants"><div><span class="atlas-cat">Shell structure</span><h3><code>export / readonly / unset</code></h3></div><p>manage shell variable attributes and removal</p><small>environment and invariants</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure getopts parse short options portable cli"><div><span class="atlas-cat">Shell structure</span><h3><code>getopts</code></h3></div><p>parse short options</p><small>portable CLI</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/getopts.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure read read a line into variables text-line input"><div><span class="atlas-cat">Shell structure</span><h3><code>read</code></h3></div><p>read a line into variables</p><small>text-line input</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/read.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure set / shift manage options and positional parameters script state"><div><span class="atlas-cat">Shell structure</span><h3><code>set / shift</code></h3></div><p>manage options and positional parameters</p><small>script state</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Shell structure" data-search="shell structure trap run actions on signals or exit cleanup"><div><span class="atlas-cat">Shell structure</span><h3><code>trap</code></h3></div><p>run actions on signals or exit</p><small>cleanup</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem basename / dirname split pathname presentation components reporting and path derivation"><div><span class="atlas-cat">Filesystem</span><h3><code>basename / dirname</code></h3></div><p>split pathname presentation components</p><small>reporting and path derivation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/basename.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem cat concatenate files to stdout stream assembly"><div><span class="atlas-cat">Filesystem</span><h3><code>cat</code></h3></div><p>concatenate files to stdout</p><small>stream assembly</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cat.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem cd / pwd change or report working directory execution context"><div><span class="atlas-cat">Filesystem</span><h3><code>cd / pwd</code></h3></div><p>change or report working directory</p><small>execution context</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cd.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem chmod / chown / chgrp change mode, owner, or group access control mutation"><div><span class="atlas-cat">Filesystem</span><h3><code>chmod / chown / chgrp</code></h3></div><p>change mode, owner, or group</p><small>access control mutation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/chmod.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem cksum report checksum and size integrity checks with defined algorithm surface"><div><span class="atlas-cat">Filesystem</span><h3><code>cksum</code></h3></div><p>report checksum and size</p><small>integrity checks with defined algorithm surface</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cksum.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem cmp / diff compare files or text verification and review"><div><span class="atlas-cat">Filesystem</span><h3><code>cmp / diff</code></h3></div><p>compare files or text</p><small>verification and review</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cmp.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem cp / mv / rm copy, move, remove core mutation"><div><span class="atlas-cat">Filesystem</span><h3><code>cp / mv / rm</code></h3></div><p>copy, move, remove</p><small>core mutation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cp.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem dd copy and convert data block-oriented transfer; dangerous when operands are wrong"><div><span class="atlas-cat">Filesystem</span><h3><code>dd</code></h3></div><p>copy and convert data</p><small>block-oriented transfer; dangerous when operands are wrong</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/dd.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem df / du report filesystem or file space usage capacity diagnostics"><div><span class="atlas-cat">Filesystem</span><h3><code>df / du</code></h3></div><p>report filesystem or file space usage</p><small>capacity diagnostics</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/df.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem file classify file type heuristically inventory"><div><span class="atlas-cat">Filesystem</span><h3><code>file</code></h3></div><p>classify file type heuristically</p><small>inventory</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/file.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem find walk hierarchy and evaluate expressions selection and filename-safe action"><div><span class="atlas-cat">Filesystem</span><h3><code>find</code></h3></div><p>walk hierarchy and evaluate expressions</p><small>selection and filename-safe action</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/find.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem ln create links filesystem topology"><div><span class="atlas-cat">Filesystem</span><h3><code>ln</code></h3></div><p>create links</p><small>filesystem topology</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ln.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem ls list directory presentation human inspection; do not parse"><div><span class="atlas-cat">Filesystem</span><h3><code>ls</code></h3></div><p>list directory presentation</p><small>human inspection; do not parse</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ls.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem mkdir / rmdir create or remove directories workspace and invariants"><div><span class="atlas-cat">Filesystem</span><h3><code>mkdir / rmdir</code></h3></div><p>create or remove directories</p><small>workspace and invariants</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mkdir.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem pathchk check pathname portability characteristics portable packaging checks"><div><span class="atlas-cat">Filesystem</span><h3><code>pathchk</code></h3></div><p>check pathname portability characteristics</p><small>portable packaging checks</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/pathchk.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem readlink / realpath resolve or report link/path information issue 8 floor; verify older hosts"><div><span class="atlas-cat">Filesystem</span><h3><code>readlink / realpath</code></h3></div><p>resolve or report link/path information</p><small>Issue 8 floor; verify older hosts</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/readlink.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Filesystem" data-search="filesystem touch update timestamps or create file markers, timestamp mutation"><div><span class="atlas-cat">Filesystem</span><h3><code>touch</code></h3></div><p>update timestamps or create file</p><small>markers, timestamp mutation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/touch.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text awk pattern-action record processor field logic and aggregation"><div><span class="atlas-cat">Text</span><h3><code>awk</code></h3></div><p>pattern-action record processor</p><small>field logic and aggregation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text comm compare sorted files set-like line comparison"><div><span class="atlas-cat">Text</span><h3><code>comm</code></h3></div><p>compare sorted files</p><small>set-like line comparison</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/comm.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text csplit / split split files by context or size batching"><div><span class="atlas-cat">Text</span><h3><code>csplit / split</code></h3></div><p>split files by context or size</p><small>batching</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/split.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text cut / paste / join slice or combine field-oriented text simple delimited records"><div><span class="atlas-cat">Text</span><h3><code>cut / paste / join</code></h3></div><p>slice or combine field-oriented text</p><small>simple delimited records</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cut.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text echo write arguments interactive convenience; prefer printf in scripts"><div><span class="atlas-cat">Text</span><h3><code>echo</code></h3></div><p>write arguments</p><small>interactive convenience; prefer printf in scripts</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/echo.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text expand / unexpand convert tabs and spaces format normalization"><div><span class="atlas-cat">Text</span><h3><code>expand / unexpand</code></h3></div><p>convert tabs and spaces</p><small>format normalization</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/expand.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text expr evaluate expressions legacy arithmetic/string operations; often avoid"><div><span class="atlas-cat">Text</span><h3><code>expr</code></h3></div><p>evaluate expressions</p><small>legacy arithmetic/string operations; often avoid</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/expr.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text fold wrap lines presentation"><div><span class="atlas-cat">Text</span><h3><code>fold</code></h3></div><p>wrap lines</p><small>presentation</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/fold.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text grep select matching lines search"><div><span class="atlas-cat">Text</span><h3><code>grep</code></h3></div><p>select matching lines</p><small>search</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/grep.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text head / tail select beginning or end sampling and log inspection"><div><span class="atlas-cat">Text</span><h3><code>head / tail</code></h3></div><p>select beginning or end</p><small>sampling and log inspection</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/head.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text iconv convert character encodings text boundary normalization"><div><span class="atlas-cat">Text</span><h3><code>iconv</code></h3></div><p>convert character encodings</p><small>text boundary normalization</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/iconv.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text od dump data representation byte inspection"><div><span class="atlas-cat">Text</span><h3><code>od</code></h3></div><p>dump data representation</p><small>byte inspection</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/od.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text printf formatted output predictable script emission"><div><span class="atlas-cat">Text</span><h3><code>printf</code></h3></div><p>formatted output</p><small>predictable script emission</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text sed stream editor small rewrites"><div><span class="atlas-cat">Text</span><h3><code>sed</code></h3></div><p>stream editor</p><small>small rewrites</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sed.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text sort / uniq order and aggregate adjacent duplicates counts and normalization"><div><span class="atlas-cat">Text</span><h3><code>sort / uniq</code></h3></div><p>order and aggregate adjacent duplicates</p><small>counts and normalization</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text strings extract printable strings binary reconnaissance"><div><span class="atlas-cat">Text</span><h3><code>strings</code></h3></div><p>extract printable strings</p><small>binary reconnaissance</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/strings.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text tee copy stdin to stdout and files branch a stream"><div><span class="atlas-cat">Text</span><h3><code>tee</code></h3></div><p>copy stdin to stdout and files</p><small>branch a stream</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tee.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text tr translate or delete characters normalization"><div><span class="atlas-cat">Text</span><h3><code>tr</code></h3></div><p>translate or delete characters</p><small>normalization</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tr.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Text" data-search="text wc count bytes, words, lines measurement"><div><span class="atlas-cat">Text</span><h3><code>wc</code></h3></div><p>count bytes, words, lines</p><small>measurement</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wc.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host date report or set date/time timestamps; formatting dialect caution"><div><span class="atlas-cat">Process &amp; host</span><h3><code>date</code></h3></div><p>report or set date/time</p><small>timestamps; formatting dialect caution</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/date.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host env inspect or construct invocation environment controlled execution"><div><span class="atlas-cat">Process &amp; host</span><h3><code>env</code></h3></div><p>inspect or construct invocation environment</p><small>controlled execution</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/env.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host getconf query configuration values capability discovery"><div><span class="atlas-cat">Process &amp; host</span><h3><code>getconf</code></h3></div><p>query configuration values</p><small>capability discovery</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/getconf.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host id / logname / who identity and session reporting diagnostics"><div><span class="atlas-cat">Process &amp; host</span><h3><code>id / logname / who</code></h3></div><p>identity and session reporting</p><small>diagnostics</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/id.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host kill send signals lifecycle control"><div><span class="atlas-cat">Process &amp; host</span><h3><code>kill</code></h3></div><p>send signals</p><small>lifecycle control</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/kill.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host locale inspect locale environment reproducibility diagnostics"><div><span class="atlas-cat">Process &amp; host</span><h3><code>locale</code></h3></div><p>inspect locale environment</p><small>reproducibility diagnostics</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/locale.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host nice / nohup adjust priority or hangup handling batch execution"><div><span class="atlas-cat">Process &amp; host</span><h3><code>nice / nohup</code></h3></div><p>adjust priority or hangup handling</p><small>batch execution</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nice.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host ps report process state inventory; option portability matters"><div><span class="atlas-cat">Process &amp; host</span><h3><code>ps</code></h3></div><p>report process state</p><small>inventory; option portability matters</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ps.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host sleep delay execution polling and pacing"><div><span class="atlas-cat">Process &amp; host</span><h3><code>sleep</code></h3></div><p>delay execution</p><small>polling and pacing</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sleep.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host stty / tty terminal state and identity interactive environment operations"><div><span class="atlas-cat">Process &amp; host</span><h3><code>stty / tty</code></h3></div><p>terminal state and identity</p><small>interactive environment operations</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/stty.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host time / timeout measure or limit duration timeout has issue 8 floor"><div><span class="atlas-cat">Process &amp; host</span><h3><code>time / timeout</code></h3></div><p>measure or limit duration</p><small>timeout has Issue 8 floor</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/time.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host uname report system name data host diagnostics"><div><span class="atlas-cat">Process &amp; host</span><h3><code>uname</code></h3></div><p>report system name data</p><small>host diagnostics</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uname.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host umask set file mode creation mask default access policy"><div><span class="atlas-cat">Process &amp; host</span><h3><code>umask</code></h3></div><p>set file mode creation mask</p><small>default access policy</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/umask.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Process &amp; host" data-search="process &amp; host wait await asynchronous completion child status collection"><div><span class="atlas-cat">Process &amp; host</span><h3><code>wait</code></h3></div><p>await asynchronous completion</p><small>child status collection</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wait.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Build &amp; batch" data-search="build &amp; batch make dependency-based command orchestration build graphs and repeatable tasks"><div><span class="atlas-cat">Build &amp; batch</span><h3><code>make</code></h3></div><p>dependency-based command orchestration</p><small>build graphs and repeatable tasks</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html" target="_blank" rel="noreferrer">spec ↗</a></article><article class="atlas-item" data-cat="Build &amp; batch" data-search="build &amp; batch xargs construct invocations from input items batching; delimiter safety and issue 8 options matter"><div><span class="atlas-cat">Build &amp; batch</span><h3><code>xargs</code></h3></div><p>construct invocations from input items</p><small>batching; delimiter safety and Issue 8 options matter</small><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/xargs.html" target="_blank" rel="noreferrer">spec ↗</a></article></div>
+</div>
+    </section><section id="advanced-patterns" class="chapter" data-level="advanced" data-tags="advanced patterns architecture">
+      <div class="chapter-kicker">18 · Advanced</div>
+      <h2>Advanced Composition Patterns</h2>
+      <p class="lede">The strongest shell scripts are not clever. They have explicit graph structure, visible boundaries, and a small mutation surface.</p>
+      <div class="chapter-body"><article class="card" data-level="advanced" data-tags="selection transformation mutation report" data-kind="concept">
+      <div class="card-top"><h3>Separate selection, transformation, and mutation</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># 1. Select into a reviewable stream
+find &quot;$root&quot; -type f -mtime &quot;+$days&quot; -print &gt; &quot;$report&quot;
+
+# 2. Review/report separately
+wc -l &lt; &quot;$report&quot;
+
+# 3. For filename-safe mutation, rerun the same predicate with direct exec
+find &quot;$root&quot; -type f -mtime &quot;+$days&quot; -exec rm -- {} +</code></pre></div>
+<p>For arbitrary filenames, the report is for human review, not a safe replay protocol. Rerun the explicit selector for mutation.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="data flow pipelines shared state" data-kind="concept">
+      <div class="card-top"><h3>Prefer data flow over shared mutation</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code># A clear producer/consumer boundary
+collect_metrics |
+    awk -F= &#x27;$1 == &quot;bytes&quot; { total += $2 } END { print total + 0 }&#x27; &gt; &quot;$summary&quot;</code></pre></div>
+<p>Pipelines make transformations inspectable. Shared shell-variable state hidden across nested functions makes behavior harder to reason about.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="subshell containment transaction" data-kind="concept">
+      <div class="card-top"><h3>Subshell as transaction-like containment</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="codebox"><div class="codehead"><span>POSIX sh</span><button class="copy-btn" type="button">copy</button></div><pre><code>if (
+    set -u
+    cd &quot;$work&quot; || exit 1
+    prepare || exit 1
+    validate || exit 1
+    publish
+); then
+    printf &#x27;%s\n&#x27; &#x27;publish complete&#x27;
+else
+    printf &#x27;%s\n&#x27; &#x27;publish failed&#x27; &gt;&amp;2
+    exit 1
+fi</code></pre></div>
+<p>A subshell cannot provide database transactions. It can provide a clean containment boundary for current directory, variable mutation, options, redirections, and final status.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="graph model operators edges" data-kind="concept">
+      <div class="card-top"><h3>Shell is a graph language in disguise</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body">
+<p>The line-oriented syntax hides a graph:</p>
+<ul>
+<li><b>nodes:</b> built-ins, functions, external utilities, files, descriptors</li>
+<li><b>edges:</b> pipes, redirections, environment, positional arguments, status conditions</li>
+<li><b>control edges:</b> <code>&amp;&amp;</code>, <code>||</code>, <code>if</code>, loops, traps, <code>wait</code></li>
+<li><b>mutation edges:</b> filesystem writes, signals, ownership and mode changes</li>
+</ul>
+<p>Review operational shell as a graph. Ask where data enters, where it can split, where status can be lost, and where irreversible edges occur.</p>
+</div>
+    </article><article class="card" data-level="advanced" data-tags="architecture promote language boundary" data-kind="concept">
+      <div class="card-top"><h3>When to promote the operation into another language</h3><div><span class="badge advanced">advanced</span></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="dense-table"><thead><tr><th>Signal</th><th>Why shell is becoming the wrong substrate</th><th>Likely next layer</th></tr></thead><tbody><tr><td>nested data and schema</td><td>quoting and parsing dominate the code</td><td>Python, Go, Rust, or a purpose-built tool</td></tr><tr><td>many concurrent tasks with attribution</td><td>PID and status bookkeeping becomes architecture</td><td>a runtime with structured concurrency</td></tr><tr><td>long-lived process</td><td>restarts, telemetry, lifecycle, and state exceed script scope</td><td>service manager + application</td></tr><tr><td>cross-platform Windows/macOS/Linux parity</td><td>platform branches dominate</td><td>portable runtime or deployment framework</td></tr><tr><td>security-sensitive temporary files and locking</td><td>filesystem races require stronger primitives</td><td>target-specific secure facilities or library support</td></tr><tr><td>large reusable domain logic</td><td>shell functions become opaque shared state</td><td>application module with tests</td></tr></tbody></table></div></div>
+    </article></div>
+    </section><section id="checklists" class="chapter" data-level="operator" data-tags="checklists review practice">
+      <div class="chapter-kicker">19 · Operational Review</div>
+      <h2>Checklists and Deliberate Practice</h2>
+      <p class="lede">The shortest route to competence is repeated boundary review on real machine operations, not syntax trivia.</p>
+      <div class="chapter-body"><article class="card" data-level="operator" data-tags="checklist pre run safety" data-kind="concept">
+      <div class="card-top"><h3>Pre-run operator checklist</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body">
+<div class="checklist" data-checklist="pre-run">
+<label><input type="checkbox"> The interpreter requirement is explicit.</label>
+<label><input type="checkbox"> The mutation root is visible and validated.</label>
+<label><input type="checkbox"> Required utilities are probed before mutation.</label>
+<label><input type="checkbox"> Variables used as single operands are quoted.</label>
+<label><input type="checkbox"> Leading-hyphen operands are handled.</label>
+<label><input type="checkbox"> Filename transport is safe for the actual pathname model.</label>
+<label><input type="checkbox"> Stdout and stderr have deliberate contracts.</label>
+<label><input type="checkbox"> Cleanup is idempotent and attached before risky work.</label>
+<label><input type="checkbox"> A dry-run or review path exists for destructive work.</label>
+<label><input type="checkbox"> The target shell matrix has been exercised.</label>
+</div>
+</div>
+    </article><article class="card" data-level="operator" data-tags="review checklist" data-kind="concept">
+      <div class="card-top"><h3>Review questions</h3><div><span class="badge operator">operator</span></div></div>
+      <div class="card-body"><ul><li><b>Inputs:</b> Which parameters, environment values, files, and command outputs can influence behavior?</li><li><b>Boundaries:</b> Where can field splitting, pathname expansion, command substitution, or reparsing occur?</li><li><b>Mutation:</b> Which files can be replaced, removed, chmodded, chowned, or created?</li><li><b>Processes:</b> Which children are started, waited for, signaled, or left running?</li><li><b>Status:</b> Where can a failing command be masked by a later successful command?</li><li><b>Secrets:</b> Can arguments, traces, environment dumps, or logs reveal credentials?</li><li><b>Portability:</b> Which language features and utility flags require a minimum host floor?</li><li><b>Scale:</b> Is shell still the correct substrate?</li></ul></div>
+    </article><article class="card" data-level="foundation" data-tags="practice exercise path" data-kind="concept">
+      <div class="card-top"><h3>90-minute practical path</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><ol><li>Write a script that prints each original argument with boundaries preserved.</li><li>Add <code>getopts</code> parsing for dry-run and verbosity.</li><li>Use <code>find -exec</code> to report files older than a threshold.</li><li>Add a mutation mode that removes selected files only after review.</li><li>Add a private temporary working directory and cleanup trap.</li><li>Run <code>sh -n</code> and <code>shellcheck -s sh</code>.</li><li>Test with spaces, wildcard characters, leading hyphens, and a newline in a filename.</li><li>Run with <code>env -i</code> and the minimal intended <code>PATH</code>.</li><li>Write down the portability floor and all non-POSIX utility dependencies.</li></ol></div>
+    </article></div>
+    </section><section id="references" class="chapter" data-level="foundation" data-tags="references glossary">
+      <div class="chapter-kicker">20 · Reference</div>
+      <h2>Primary Sources and Glossary</h2>
+      <p class="lede">Use the standard as the authority, implementation manuals for named shells, and static analysis as an additional review layer.</p>
+      <div class="chapter-body"><article class="card" data-level="foundation" data-tags="references" data-kind="concept">
+      <div class="card-top"><h3>Reference shelf</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="refs"><article class="ref"><h3>The Open Group Base Specifications, Issue 8 / POSIX.1-2024</h3><p>Current standard landing page</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>Shell Command Language</h3><p>Current shell-language chapter</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>Shell and Utilities introduction</h3><p>Scope, intrinsic utilities, conventions</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap01.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>sh utility</h3><p>Command interpreter contract</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sh.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>Environment variables</h3><p>Base definitions for shared environment behavior</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>getopts utility</h3><p>Portable option parsing</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/getopts.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>test utility</h3><p>Predicate evaluation by exit status</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>find utility</h3><p>Filesystem traversal and action</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/find.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>env utility</h3><p>Controlled invocation environment</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/env.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>command utility</h3><p>Resolution and invocation behavior</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/command.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>POSIX.1-2024 rationale for Shell and Utilities</h3><p>Change history and standards rationale</p><a href="https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap01.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>GNU Bash: POSIX Mode</h3><p>Implementation-specific reference for making Bash conform more strictly</p><a href="https://www.gnu.org/software/bash/manual/html_node/Bash-POSIX-Mode.html" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>ShellCheck repository</h3><p>Static analysis tool documentation and install paths</p><a href="https://github.com/koalaman/shellcheck" target="_blank" rel="noreferrer">open reference ↗</a></article><article class="ref"><h3>ShellCheck web interface</h3><p>Browser-based shell-script analysis</p><a href="https://www.shellcheck.net/" target="_blank" rel="noreferrer">open reference ↗</a></article></div></div>
+    </article><article class="card" data-level="foundation" data-tags="glossary" data-kind="concept">
+      <div class="card-top"><h3>Glossary</h3><div><span class="badge foundation">foundation</span></div></div>
+      <div class="card-body"><div class="glossary"><div><dt>argument vector</dt><dd>The ordered list of strings presented to an invoked program after shell expansion and quote removal.</dd></div><div><dt>builtin</dt><dd>A command implemented by the shell rather than necessarily by a separate executable file.</dd></div><div><dt>command substitution</dt><dd>Expansion that replaces <code>$(...)</code> with command output after trailing newline removal.</dd></div><div><dt>environment</dt><dd>Name-value strings inherited by invoked processes.</dd></div><div><dt>exit status</dt><dd>Integer success or failure signal returned by a command or pipeline.</dd></div><div><dt>field splitting</dt><dd>Division of unquoted expansion results into multiple words according to shell rules and <code>IFS</code>.</dd></div><div><dt>file descriptor</dt><dd>Small integer handle connecting a process to an open file description, pipe, terminal, or other stream endpoint.</dd></div><div><dt>pathname expansion</dt><dd>Expansion of wildcard patterns such as <code>*</code>, <code>?</code>, and bracket expressions to matching pathnames.</dd></div><div><dt>pipeline</dt><dd>Commands connected so stdout of one feeds stdin of the next.</dd></div><div><dt>redirection</dt><dd>Shell syntax that opens, closes, or duplicates file descriptors for a command or environment.</dd></div><div><dt>special builtin</dt><dd>A shell builtin with specification-defined significance, including effects on the current shell environment.</dd></div><div><dt>subshell</dt><dd>A distinct shell execution environment used for grouped commands, substitutions, and other contexts.</dd></div></div></div>
+    </article></div>
+    </section></div><footer class="footer">Built as a standalone reading and operations reference. External specification links open in a new tab. Interactive state such as checklist completion is stored only in this browser.</footer></main></div><script>
+const $=(s,r=document)=>r.querySelector(s); const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const chapters=$$('.chapter');
+const nav=$('#nav');
+chapters.forEach(ch=>{const a=document.createElement('a'); a.href='#'+ch.id; a.textContent=$('h2',ch).textContent; nav.appendChild(a)});
+const navLinks=$$('#nav a');
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});chapters.forEach(c=>observer.observe(c));
+window.addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight; $('.progress').style.width=(max?scrollY/max*100:0)+'%'});
+$$('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{const txt=btn.closest('.codebox').querySelector('code').textContent;try{await navigator.clipboard.writeText(txt);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',1200)}catch(e){btn.textContent='select';}}));
+function applyFilters(){const q=$('#global-search').value.toLowerCase().trim();const level=$('#level-filter').value; chapters.forEach(ch=>{let visible=0; $$('.card',ch).forEach(card=>{const okLevel=!level||card.dataset.level===level; const okQ=!q||card.textContent.toLowerCase().includes(q); card.classList.toggle('hidden',!(okLevel&&okQ));if(okLevel&&okQ)visible++}); const atlas=ch.id==='atlas'; if(atlas){filterAtlas(); visible=1} ch.classList.toggle('hidden',!visible);});}
+$('#global-search').addEventListener('input',applyFilters);$('#level-filter').addEventListener('change',applyFilters);
+$('#reset-filter').addEventListener('click',()=>{$('#global-search').value='';$('#level-filter').value='';applyFilters()});
+$('#open-all').addEventListener('click',()=>{$$('details').forEach(x=>x.open=true)});
+function roughTokens(src){const out=[]; let cur='',mode='plain'; const flush=()=>{if(cur){out.push({v:cur,t:mode});cur='';mode='plain'}}; for(let i=0;i<src.length;i++){const c=src[i]; if(mode==='single'){cur+=c;if(c==="'"){flush()}continue} if(mode==='double'){cur+=c;if(c==='"'&&src[i-1]!=='\\'){flush()}continue} if(c==="'"){flush();mode='single';cur=c;continue} if(c==='"'){flush();mode='double';cur=c;continue} if(/\s/.test(c)){flush();continue} if('|;&<>'.includes(c)){flush();out.push({v:c,t:'operator'});continue} cur+=c} flush(); return out}
+function renderAnatomy(){const out=$('#anatomy-output');out.innerHTML='';roughTokens($('#anatomy-input').value).forEach(t=>{const s=document.createElement('span');s.className='token '+(t.t==='single'||t.t==='double'?'quote':t.t);s.textContent=t.v;out.appendChild(s)})}
+$('#anatomy-input').addEventListener('input',renderAnatomy);$$('#anatomy-lab [data-demo]').forEach(b=>b.addEventListener('click',()=>{$('#anatomy-input').value=b.dataset.demo;renderAnatomy()}));renderAnatomy();
+const laneText={minimal:'Use conservative portable sh. Avoid relying on newly standardized Issue 8 features unless probed. Test on the least capable intended /bin/sh and lint with shellcheck -s sh.',issue8:'Declare POSIX.1-2024 / Issue 8 as the floor. Features such as pipefail and dollar-single-quote syntax may be used, but test the actual estate because deployed interpreters can lag the standard.',bash:'Declare Bash explicitly. Use Bash features where they improve clarity, then test Bash versions and do not label the script as generic sh.'};$$('[data-lane]').forEach(b=>b.addEventListener('click',()=>{$('#lane-output').textContent=laneText[b.dataset.lane]}));$('#lane-output').textContent=laneText.minimal;
+const patterns=[['Bash array',/\w+\s*=\s*\([^)]*\)/],['double-bracket conditional',/\[\[/],['source keyword',/(^|\s)source\s+/m],['here-string',/<<<+/],['process substitution',/[<>]\(/],['arithmetic command',/\(\([^)]*\)\)/],['function keyword',/(^|\s)function\s+\w+/m],['brace expansion',/\{\d+\.\.\d+\}/],['common local keyword',/(^|\s)local\s+/m]];
+$('#bashism-run').addEventListener('click',()=>{const src=$('#bashism-input').value;const found=patterns.filter(([n,re])=>re.test(src)).map(([n])=>n);$('#bashism-output').innerHTML=found.length?'<b>Review:</b> '+found.map(x=>'<code>'+x+'</code>').join(', ')+'<br><small>This is a small pattern helper, not a parser. Run ShellCheck and target-shell tests.</small>':'No sample patterns found. Run ShellCheck and target-shell tests anyway.'});
+function filterAtlas(){const q=$('#atlas-search').value.toLowerCase().trim();const cat=$('#atlas-cat').value;let count=0;$$('.atlas-item').forEach(it=>{const show=(!q||it.dataset.search.includes(q))&&(!cat||it.dataset.cat===cat);it.classList.toggle('hidden',!show);if(show)count++});$('#atlas-count').textContent=count+' entries'}
+$('#atlas-search').addEventListener('input',filterAtlas);$('#atlas-cat').addEventListener('change',filterAtlas);filterAtlas();
+$$('.checklist input').forEach(box=>{const key='posix-guide:'+box.closest('.checklist').dataset.checklist+':'+Array.from(box.closest('.checklist').querySelectorAll('input')).indexOf(box);box.checked=localStorage.getItem(key)==='1';box.addEventListener('change',()=>localStorage.setItem(key,box.checked?'1':'0'))});
+</script>
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

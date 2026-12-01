@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUDA A-to-Z · Interactive Field Guide</title>
+<meta name="description" content="A dense interactive CUDA field guide from setup through advanced GPU programming, profiling, libraries, multi-GPU design, and deployment.">
+<style>
+:root{
+  --bg:#08110d;--bg2:#0d1813;--panel:#112019;--panel2:#172a21;--raised:#1b3328;
+  --text:#eef8f0;--muted:#a9c0af;--dim:#7e9685;--line:#2b4939;--accent:#76d56b;
+  --accent2:#b6f07a;--warn:#f6c96d;--danger:#ff8e83;--blue:#8ad5ff;--violet:#c0a8ff;
+  --shadow:0 14px 45px rgba(0,0,0,.24);--radius:16px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(135deg,#07100c 0%,#0a1510 45%,#07100d 100%);color:var(--text);font:15px/1.58 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.91em;color:#d7f7ce}
+button,input{font:inherit}
+#progress{position:fixed;z-index:1000;top:0;left:0;height:3px;background:var(--accent);width:0;box-shadow:0 0 16px var(--accent)}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:rgba(7,16,12,.9);backdrop-filter:blur(16px);padding:17px;overflow:auto;z-index:10}
+.brand{display:flex;gap:10px;align-items:center;margin:4px 0 14px}.brand-mark{width:37px;height:37px;border:2px solid var(--accent);border-radius:10px;display:grid;place-items:center;font-weight:900;color:var(--accent);transform:rotate(-5deg)}.brand h1{font-size:15px;margin:0;letter-spacing:.06em;text-transform:uppercase}.brand p{font-size:11px;margin:2px 0 0;color:var(--dim)}
+.sidebar input{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 11px;border-radius:10px;outline:none;margin-bottom:10px}
+.sidebar input:focus{border-color:var(--accent)}
+.utility-row{display:flex;gap:6px;margin-bottom:12px}.utility-row button,.filter-row button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:7px;border-radius:9px;cursor:pointer;font-size:12px}.utility-row button:hover,.filter-row button:hover,.filter-row button.active{border-color:var(--accent);color:var(--accent2)}
+.filter-row{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}.filter-row button{flex:auto;padding:5px 7px}
+.nav a{display:flex;gap:9px;align-items:center;color:var(--muted);border-left:2px solid transparent;padding:6px 7px;margin:1px 0;font-size:12px;border-radius:0 7px 7px 0}.nav a span{font:10px var(--mono);color:var(--dim)}.nav a:hover,.nav a.active{color:var(--text);text-decoration:none;background:var(--panel);border-left-color:var(--accent)}
+.sidebar-foot{margin:14px 0 4px;color:var(--dim);font-size:11px}
+.main{min-width:0}
+.topbar{padding:30px clamp(18px,4vw,70px) 0;max-width:1540px;margin:auto}
+.topbar-inner{border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,46px);background:radial-gradient(circle at 83% 22%,rgba(118,213,107,.15),transparent 26%),linear-gradient(145deg,rgba(23,42,33,.95),rgba(12,25,19,.96));box-shadow:var(--shadow);position:relative;overflow:hidden}
+.topbar .micro{font:12px var(--mono);color:var(--accent);letter-spacing:.14em;text-transform:uppercase}.topbar h1{font-size:clamp(38px,6vw,82px);line-height:.95;letter-spacing:-.07em;margin:18px 0 16px;max-width:1050px}.topbar h1 em{color:var(--accent);font-style:normal}.topbar p{font-size:clamp(16px,2vw,21px);color:var(--muted);max-width:850px;margin:0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.meta span,.pill{border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted);font:11px var(--mono);background:rgba(7,16,12,.45)}.meta .hot{color:var(--accent2);border-color:#4e8a57}
+.content{padding:10px clamp(18px,4vw,70px) 80px;max-width:1540px;margin:auto}
+.guide-section{padding:72px 0 12px;scroll-margin-top:18px}.section-kicker{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:9px}.section-kicker .level{color:var(--dim);letter-spacing:.08em}.guide-section h2{font-size:clamp(28px,4vw,49px);letter-spacing:-.045em;line-height:1.04;margin:17px 0 8px}.lede{color:var(--muted);font-size:17px;max-width:1100px;margin:0 0 24px}
+h3{letter-spacing:-.015em;margin:0 0 9px} p{margin:7px 0 12px} ul,ol{padding-left:20px;margin:8px 0} li{margin:4px 0} dl{margin:0}dt{font-weight:800;color:var(--accent2);margin-top:7px}dd{margin:0 0 6px;color:var(--muted)}
+.grid{display:grid;gap:14px;margin:16px 0}.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card,.mini-panel,.interactive-card,.diagram-shell,.matrix-wrap,details,.lab,.work-stage{background:linear-gradient(145deg,rgba(23,42,33,.93),rgba(13,25,19,.93));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:16px}.card p,.card li,.details-body{color:var(--muted)}.card h3{color:var(--text)}
+.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:14px}.mini-panel{padding:17px}.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.route-btn{display:block;width:100%;text-align:left;margin:7px 0;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px;border-radius:9px;cursor:pointer}.route-btn:hover{border-color:var(--accent);color:var(--text)}
+.diagram-shell{padding:14px;margin:15px 0;overflow:auto}.diagram-shell svg{min-width:700px;width:100%;height:auto}.layer{fill:#183127;stroke:#355d49;stroke-width:2}.layer.top{fill:#244a38;stroke:#76d56b}.layer.accent{fill:#193d2d}.stack-svg text,.diagram-shell text{fill:#e4f5e8;font:18px system-ui}.diagram-shell .small{font-size:14px;fill:#a9c0af}.dark-text{fill:#092116!important}.caption{font-size:15px!important;fill:#a9c0af!important}
+.flow{stroke:#7bd66e;stroke-width:4;fill:none;marker-end:url(#arrow)}.peer{stroke-dasharray:10 8;stroke:#8ad5ff}
+.memory-shell .tier{stroke-width:2}.t1{fill:#285a3f;stroke:#9cf593}.t2{fill:#244b38;stroke:#76d56b}.t3{fill:#1d3c30;stroke:#4fb67a}.t4{fill:#173329;stroke:#3d8662}.t5{fill:#132821;stroke:#315e4b}
+.code-wrap{border:1px solid #315342;border-radius:12px;overflow:hidden;background:#07110d;margin:10px 0}.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;background:#10221a;color:#9ac3a7;font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em}.code-title{padding:9px 11px 0;color:var(--accent2);font-weight:800}.copy-btn{border:1px solid var(--line);border-radius:6px;background:#132b21;color:var(--muted);font:11px var(--mono);cursor:pointer;padding:4px 7px}.copy-btn:hover{color:var(--text);border-color:var(--accent)}pre{margin:0;padding:13px;overflow:auto;tab-size:2;background:#07110d}pre code{font-size:12px;line-height:1.55;color:#d4ebd8}
+.callout{margin:14px 0;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:12px 14px;background:#102219}.callout strong{display:block;font:11px var(--mono);letter-spacing:.1em;color:var(--blue);margin-bottom:4px}.callout div{color:var(--muted)}.callout.warn{border-left-color:var(--danger)}.callout.warn strong{color:var(--danger)}.callout.tip{border-left-color:var(--accent)}.callout.tip strong{color:var(--accent)}.callout.rule{border-left-color:var(--violet)}.callout.rule strong{color:var(--violet)}.callout.version{border-left-color:var(--warn)}.callout.version strong{color:var(--warn)}
+.matrix-wrap{overflow:auto;margin:16px 0}table{width:100%;border-collapse:collapse;min-width:740px}th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#142a21}td{color:var(--muted)}tr:last-child td{border-bottom:0}
+.tabs{margin:16px 0}.tab-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:10px;cursor:pointer}.tab.active,.tab:hover{border-color:var(--accent);color:var(--accent2)}.tab-panel{display:none;border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--panel)}.tab-panel.active{display:block}
+.step-flow,.optimization-loop{display:flex;align-items:stretch;gap:7px;overflow:auto;margin:15px 0;padding-bottom:3px}.step-flow div:not(.arrow),.optimization-loop div{min-width:130px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px}.step-flow b,.optimization-loop b{display:block;color:var(--accent);font:14px var(--mono)}.step-flow span,.optimization-loop span{color:var(--muted);font-size:12px}.arrow{color:var(--accent);display:grid;place-items:center}
+.interactive-card{padding:15px;margin:16px 0}.interactive-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.interactive-head p{color:var(--muted);margin:0}.badge{font:10px var(--mono);color:var(--accent);text-transform:uppercase;border:1px solid #4a8655;padding:4px 6px;border-radius:999px}.controls{display:grid;gap:10px;margin:15px 0}.controls label,.stat-box{border:1px solid var(--line);background:var(--panel);padding:9px;border-radius:10px;color:var(--muted);font-size:12px}.controls input{display:block;width:100%;margin-top:6px;accent-color:var(--accent)}output{float:right;color:var(--accent2);font-family:var(--mono)}.stat-box span{display:block}.stat-box b{display:block;color:var(--accent2);font:18px var(--mono);margin-top:4px}.thread-viz{display:flex;gap:3px;flex-wrap:wrap;padding:9px;border-radius:10px;background:#09150f}.thread{height:22px;width:22px;border:1px solid #2b4b3a;border-radius:4px;background:#163025;font:9px var(--mono);display:grid;place-items:center;color:#a8c7af}.thread.selected{background:#85e47a;color:#092114;border-color:#d6ffcf}.thread.tail{background:#342825;color:#f3a8a0;border-color:#754740}.thread.warp-edge{box-shadow:inset 3px 0 0 #8ad5ff}.explain-line{border-left:3px solid var(--accent);padding:8px 10px;color:var(--muted);background:#102219;border-radius:8px;margin-top:10px}
+.coalesce-viz{display:flex;flex-wrap:wrap;gap:4px;background:#09150f;border-radius:10px;padding:9px}.lane{min-width:27px;height:36px;border-radius:5px;display:grid;place-items:center;border:1px solid var(--line);font:9px var(--mono);color:#08110d}.legend{color:var(--muted);font-size:12px}
+.timeline-viz{margin-top:13px;min-width:620px;overflow:auto}.tl-row{display:grid;grid-template-columns:90px repeat(12,1fr);gap:3px;margin:4px 0;align-items:center}.tl-label{font:11px var(--mono);color:var(--muted)}.tl-cell{height:27px;border-radius:4px;background:#13251e;border:1px solid #203e31}.tl-cell.h2d{background:#285b77}.tl-cell.kernel{background:#4a8b46}.tl-cell.d2h{background:#795945}.tl-cell.sync{background:#684871}.tl-legend{display:flex;gap:12px;color:var(--muted);font:11px var(--mono);margin-top:8px}.tl-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.action-btn{border:1px solid #4b8956;background:#183326;color:var(--accent2);padding:8px 10px;border-radius:9px;cursor:pointer;margin-top:10px}
+details{margin:10px 0;padding:0 12px}summary{cursor:pointer;padding:12px 0;color:var(--accent2);font-weight:800}.details-body{padding:0 0 12px}
+.pattern-grid,.lab-grid,.glossary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pattern-grid .card{min-height:130px}
+.workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.work-stage{padding:15px}.work-stage span,.lab span{font:11px var(--mono);color:var(--accent)}.work-stage p,.lab p{color:var(--muted)}
+.lab{padding:14px}.lab b{color:var(--accent2);font-size:12px}.glossary-item{border-left:2px solid var(--line);padding:0 0 0 11px}.glossary-item h3{font-size:15px;color:var(--accent2)}.glossary-item p{color:var(--muted);font-size:13px}
+.reference-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:13px}.reference-grid ol{padding-left:20px}.reference-grid li{margin:6px 0}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:6px}.tag-cloud code{border:1px solid var(--line);border-radius:999px;padding:5px 7px;background:#0b1812}
+.formula{border-left:2px solid var(--accent);padding-left:9px}
+.hidden{display:none!important}
+.highlight{outline:2px solid var(--accent);outline-offset:4px}
+.print-note{color:var(--dim);font-size:12px;margin-top:12px}
+@media(max-width:1050px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.nav a{padding:5px}.sidebar-foot{display:none}.hero-grid,.reference-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.cols-2,.cols-3,.cols-4,.pattern-grid,.lab-grid,.glossary-grid,.workflow{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,1fr)}.topbar{padding-top:16px}.guide-section{padding-top:52px}.topbar h1{font-size:47px}.controls{grid-template-columns:1fr!important}}
+@media print{.sidebar,#progress,.copy-btn,.utility-row,.filter-row,.badge,.action-btn{display:none!important}.shell{display:block}.topbar,.content{padding-left:0;padding-right:0}.topbar-inner,.card,.mini-panel,.interactive-card,.diagram-shell,.matrix-wrap,details,.lab,.work-stage{box-shadow:none;background:#fff;color:#111;border-color:#bbb}.topbar p,.card p,.card li,.lede,td,.details-body,.work-stage p,.lab p,.glossary-item p{color:#333}body{background:#fff;color:#111}.guide-section{break-inside:avoid}.topbar h1{color:#111}.topbar h1 em{color:#287035}pre{white-space:pre-wrap;background:#f5f5f5}pre code,code{color:#111}.section-kicker,.section-kicker .level{color:#287035}.diagram-shell{display:none}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="cuda">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="cuda" data-library-root="../../">
+<div id="progress"></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">C</div><div><h1>CUDA A-to-Z</h1><p>interactive field guide · toolkit 13.3 anchor</p></div></div>
+    <input id="search" type="search" placeholder="Search guide…" aria-label="Search guide">
+    <div class="utility-row"><button id="expandAll">Expand</button><button id="collapseAll">Collapse</button><button id="printBtn">Print</button></div>
+    <div class="filter-row"><button class="level-filter active" data-level="all">All</button><button class="level-filter" data-level="beginner">Beginner</button><button class="level-filter" data-level="core">Core</button><button class="level-filter" data-level="advanced">Advanced</button></div>
+    <nav class="nav"><a href="#orientation" data-target="orientation"><span>00</span>Orientation</a><a href="#substrate" data-target="substrate"><span>01</span>Substrate map</a><a href="#setup" data-target="setup"><span>02</span>Setup</a><a href="#first-kernel" data-target="first-kernel"><span>03</span>First kernel</a><a href="#execution-model" data-target="execution-model"><span>04</span>Execution model</a><a href="#memory" data-target="memory"><span>05</span>Memory</a><a href="#tiling" data-target="tiling"><span>06</span>Tiling</a><a href="#sync" data-target="sync"><span>07</span>Synchronization</a><a href="#async" data-target="async"><span>08</span>Asynchrony</a><a href="#optimization" data-target="optimization"><span>09</span>Optimization</a><a href="#correctness" data-target="correctness"><span>10</span>Correctness</a><a href="#compiler" data-target="compiler"><span>11</span>Toolchain</a><a href="#layouts" data-target="layouts"><span>12</span>Data layout</a><a href="#patterns" data-target="patterns"><span>13</span>Patterns</a><a href="#libraries" data-target="libraries"><span>14</span>Libraries</a><a href="#python" data-target="python"><span>15</span>Python</a><a href="#multi-gpu" data-target="multi-gpu"><span>16</span>Multi-GPU</a><a href="#advanced" data-target="advanced"><span>17</span>Advanced CUDA</a><a href="#deployment" data-target="deployment"><span>18</span>Deployment</a><a href="#anti-patterns" data-target="anti-patterns"><span>19</span>Failure modes</a><a href="#workflow" data-target="workflow"><span>20</span>Workflow</a><a href="#labs" data-target="labs"><span>21</span>Labs</a><a href="#cheatsheet" data-target="cheatsheet"><span>22</span>Cheatsheet</a><a href="#glossary" data-target="glossary"><span>23</span>Glossary</a><a href="#references" data-target="references"><span>24</span>References</a></nav>
+    <div class="sidebar-foot">Self-contained HTML · offline visuals · official documentation links</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="micro">GPU programming · from substrate to deployment</div>
+        <h1>CUDA <em>A-to-Z</em></h1>
+        <p>A dense, interactive manual for learning NVIDIA CUDA from first principles through production design. Use it as a tutorial, a systems map, and an operational reference.</p>
+        <div class="meta"><span class="hot">Toolkit 13.3 anchor</span><span>CUDA C++</span><span>Visual models</span><span>Interactive simulators</span><span>Profiling workflow</span><span>Official references</span></div>
+      </div>
+    </header>
+    <div class="content">
+
+    <section id="orientation" class="guide-section searchable" data-level="foundation">
+      <div class="section-kicker"><span>00 · ORIENTATION</span><span class="level">foundation</span></div>
+      <h2>CUDA as a computational substrate</h2>
+      <p class="lede">CUDA is NVIDIA’s platform and programming model for general-purpose GPU computing. The useful mental model is not “a faster CPU.” It is a heterogeneous system: a latency-oriented host orchestrates work, while a throughput-oriented device executes very large numbers of related operations.</p>
+      
+<div class="hero-grid">
+  <div>
+    <h3>What this manual covers</h3>
+    <p>This is an A-to-Z field guide for raw CUDA C++ and the layers around it: installation, toolchain, runtime, kernels, memory, synchronization, profiling, libraries, Python access, multi-GPU design, deployment, and newer architecture-sensitive features.</p>
+    <div class="pill-row"><span class="pill ">CUDA C++</span><span class="pill ">Runtime API</span><span class="pill ">Driver API</span><span class="pill ">NVCC</span><span class="pill ">Nsight</span><span class="pill ">Compute Sanitizer</span><span class="pill ">CCCL</span><span class="pill ">CUDA Python</span></div>
+  </div>
+  <div class="mini-panel">
+    <h3>Reading routes</h3>
+    <button class="route-btn" data-route="starter">Starter: compile a correct kernel</button>
+    <button class="route-btn" data-route="optimizer">Optimizer: find the actual bottleneck</button>
+    <button class="route-btn" data-route="architect">Architect: understand the complete stack</button>
+    <button class="route-btn" data-route="python">Python user: access CUDA without hiding the substrate</button>
+  </div>
+</div>
+<div class="diagram-shell">
+<svg viewBox="0 0 1000 350" role="img" aria-label="CUDA substrate stack diagram" class="stack-svg">
+  <defs><linearGradient id="gpuGrad" x1="0" x2="1"><stop offset="0%" stop-color="#79d56f"/><stop offset="100%" stop-color="#2f8f58"/></linearGradient><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7bd66e"/></marker></defs>
+  <rect x="35" y="28" width="930" height="62" rx="14" class="layer top"/>
+  <text x="60" y="66">Applications: simulation · image processing · AI · analytics · rendering · scientific computing</text>
+  <rect x="35" y="108" width="930" height="62" rx="14" class="layer"/>
+  <text x="60" y="146">Libraries / frameworks: cuBLAS · cuFFT · cuSPARSE · cuSOLVER · NCCL · CCCL · domain stacks</text>
+  <rect x="35" y="188" width="450" height="62" rx="14" class="layer accent"/>
+  <text x="60" y="226">Runtime API: cudaMalloc · cudaMemcpy · kernel launch</text>
+  <rect x="515" y="188" width="450" height="62" rx="14" class="layer"/>
+  <text x="540" y="226">Driver API: contexts · modules · explicit control</text>
+  <rect x="35" y="268" width="930" height="62" rx="14" fill="url(#gpuGrad)" opacity=".88"/>
+  <text x="60" y="306" class="dark-text">Driver + GPU hardware: SMs · warps · registers · caches · memory fabric</text>
+</svg>
+</div>
+<div class="grid cols-3">
+  <article class="card searchable "><h3>Use CUDA when</h3><ul><li>The work is data-parallel or can be decomposed into many independent tasks.</li><li>The arithmetic per transferred byte is high enough to amortize movement and launch overhead.</li><li>You can reuse device-resident data across multiple operations.</li><li>A tuned NVIDIA library already implements the core operation.</li></ul></article>
+  <article class="card searchable "><h3>Do not start with a custom kernel when</h3><ul><li>A library call already solves the problem.</li><li>The dataset is tiny, the control flow is irregular, or latency dominates.</li><li>Data must shuttle across PCIe after every trivial operation.</li><li>You have not established a correct CPU baseline and measurement method.</li></ul></article>
+  <article class="card searchable "><h3>Core hierarchy</h3><dl><dt>Host</dt><dd>CPU code that allocates, schedules, and coordinates.</dd><dt>Device</dt><dd>GPU executing kernels.</dd><dt>Kernel</dt><dd>A device function launched over a grid.</dd><dt>Thread</dt><dd>One logical lane of kernel execution.</dd><dt>Warp</dt><dd>A hardware scheduling group, conventionally 32 threads.</dd></dl></article>
+</div>
+<aside class="callout version searchable"><strong>VERSION</strong><div>This manual uses CUDA Toolkit 13.3 as its version anchor. Concepts such as grids, blocks, warps, streams, coalescing, synchronization, and profiling method are durable. Exact supported platforms, compiler flags, GPU features, and API deprecations are version-sensitive; use the linked official documentation before production deployment.</div></aside>
+
+    </section>
+
+    <section id="substrate" class="guide-section searchable" data-level="foundation">
+      <div class="section-kicker"><span>01 · SUBSTRATE MAP</span><span class="level">foundation</span></div>
+      <h2>What CUDA actually contains</h2>
+      <p class="lede">“CUDA” can refer to several adjacent layers. Keeping them separate prevents installation mistakes, API confusion, and poor architectural decisions.</p>
+      
+<div class="grid cols-2">
+<article class="card searchable "><h3>Driver</h3><p>The installed NVIDIA driver exposes the low-level CUDA driver library and mediates access to the GPU. Driver compatibility constrains which toolkit-generated applications can run.</p>
+<ul><li><code>nvidia-smi</code> reports GPU and driver state.</li><li>The low-level API uses <code>cu*</code> entry points.</li><li>Contexts, modules, and explicit loading live here.</li></ul></article>
+<article class="card searchable "><h3>Toolkit</h3><p>The developer bundle: compiler driver, headers, libraries, tools, samples, documentation, and supporting components.</p>
+<ul><li><code>nvcc</code> drives CUDA compilation.</li><li>The runtime API exposes <code>cuda*</code> functions.</li><li>Tools include correctness checkers and profilers.</li></ul></article>
+<article class="card searchable "><h3>Runtime API</h3><p>The usual starting point for CUDA C++. It simplifies context and module management and integrates kernel-launch syntax.</p>
+<p><code>kernel&lt;&lt;&lt;grid, block, sharedBytes, stream&gt;&gt;&gt;(args...)</code></p></article>
+<article class="card searchable "><h3>Driver API</h3><p>A lower-level, handle-based API for explicit control over contexts, modules, memory, linking, and launch behavior.</p>
+<p>Use it when building language runtimes, plug-in systems, JIT paths, or applications requiring module-level control.</p></article>
+<article class="card searchable "><h3>Device code</h3><p>Code compiled for execution on the GPU. CUDA extends C++ with qualifiers such as <code>__global__</code>, <code>__device__</code>, and <code>__host__</code>.</p></article>
+<article class="card searchable "><h3>Libraries</h3><p>Optimized primitives should usually be preferred to handwritten kernels: BLAS, FFT, sparse operations, solvers, random numbers, collectives, imaging, and C++ parallel primitives.</p></article>
+</div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Layer</th><th>Primary job</th><th>Typical entry point</th><th>Common mistake</th></tr></thead>
+<tbody>
+<tr><td>GPU hardware</td><td>Execute scheduled warps across SMs</td><td>Architecture / compute capability</td><td>Assuming all GPU generations expose identical features</td></tr>
+<tr><td>Driver</td><td>Expose device access and low-level API</td><td><code>nvidia-smi</code>, <code>cuInit</code></td><td>Confusing reported driver capability with installed toolkit version</td></tr>
+<tr><td>Toolkit</td><td>Compile, link, debug, profile</td><td><code>nvcc</code>, libraries, tools</td><td>Installing a toolkit without verifying compiler and host-toolchain support</td></tr>
+<tr><td>Runtime API</td><td>Simplified application programming</td><td><code>cudaMalloc</code>, <code>cudaMemcpy</code></td><td>Forgetting that many operations are asynchronous</td></tr>
+<tr><td>Driver API</td><td>Fine-grained lifecycle control</td><td><code>CUcontext</code>, <code>CUmodule</code></td><td>Adding complexity without a requirement</td></tr>
+<tr><td>Libraries</td><td>Battle-tested optimized operations</td><td><code>cublasGemmEx</code>, cuFFT plans</td><td>Writing a custom kernel before checking library coverage</td></tr>
+</tbody></table></div>
+<aside class="callout rule searchable"><strong>RULE</strong><div>The runtime and driver APIs can coexist, but context ownership must be deliberate. A runtime-created primary context and an explicitly created driver context are not interchangeable design assumptions.</div></aside>
+
+    </section>
+
+    <section id="setup" class="guide-section searchable" data-level="beginner">
+      <div class="section-kicker"><span>02 · SETUP</span><span class="level">beginner</span></div>
+      <h2>Install, verify, and establish a reproducible baseline</h2>
+      <p class="lede">Installation is a dependency problem across GPU, driver, operating system, toolkit, host compiler, build system, and optional container layer. Verify each layer independently.</p>
+      
+<div class="tabs" data-tabset="install">
+  <div class="tab-buttons" role="tablist">
+    <button class="tab active" data-tab="linux">Linux</button>
+    <button class="tab" data-tab="windows">Windows</button>
+    <button class="tab" data-tab="wsl">WSL 2</button>
+    <button class="tab" data-tab="container">Containers</button>
+  </div>
+  <div class="tab-panel active" data-panel="linux">
+    <h3>Linux baseline</h3>
+    <ol><li>Confirm the GPU is CUDA-capable and identify its compute capability.</li><li>Install a compatible NVIDIA driver using the supported path for your distribution.</li><li>Install the CUDA Toolkit using the distribution-specific repository or installer path in NVIDIA’s Linux guide.</li><li>Add toolkit binaries and libraries to your environment only as required by the selected package method.</li><li>Verify the driver, compiler, and sample application independently.</li></ol>
+    <div class="code-wrap searchable" data-search="Linux verification sequence bash nvidia-smi
+nvcc --version
+
+git clone https://github.com/NVIDIA/cuda-samples.git
+cd cuda-samples
+mkdir build &amp;&amp; cd build
+cmake ..
+cmake --build . --parallel
+./bin/x86_64/linux/release/deviceQuery">
+      <div class="code-title">Linux verification sequence</div><div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>nvidia-smi
+nvcc --version
+
+git clone https://github.com/NVIDIA/cuda-samples.git
+cd cuda-samples
+mkdir build &amp;&amp; cd build
+cmake ..
+cmake --build . --parallel
+./bin/x86_64/linux/release/deviceQuery</code></pre>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="windows">
+    <h3>Windows baseline</h3>
+    <ol><li>Confirm the supported Windows version and host compiler combination in the current installation guide.</li><li>Install or update the NVIDIA display driver as required.</li><li>Install the toolkit and Visual Studio integration components required by your workflow.</li><li>Use an x64 developer terminal or a configured CMake generator.</li><li>Compile and run <code>deviceQuery</code> or a minimal kernel.</li></ol>
+    <div class="code-wrap searchable" data-search="Windows verification sequence powershell nvidia-smi
+nvcc --version
+
+git clone https://github.com/NVIDIA/cuda-samples.git
+cd cuda-samples
+cmake -S . -B build
+cmake --build build --config Release
+.\build\bin\win64\Release\deviceQuery.exe">
+      <div class="code-title">Windows verification sequence</div><div class="code-head"><span>powershell</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>nvidia-smi
+nvcc --version
+
+git clone https://github.com/NVIDIA/cuda-samples.git
+cd cuda-samples
+cmake -S . -B build
+cmake --build build --config Release
+.\build\bin\win64\Release\deviceQuery.exe</code></pre>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="wsl">
+    <h3>WSL 2 baseline</h3>
+    <p>Use NVIDIA’s WSL-specific guide. Treat Windows driver installation and Linux userspace toolkit installation as separate layers. Avoid installing an unintended Linux display driver inside WSL.</p>
+    <div class="code-wrap searchable" data-search="WSL verification bash # Inside the WSL distribution
+nvidia-smi
+nvcc --version">
+      <div class="code-title">WSL verification</div><div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Inside the WSL distribution
+nvidia-smi
+nvcc --version</code></pre>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="container">
+    <h3>Container baseline</h3>
+    <p>Install the host NVIDIA driver first, then the NVIDIA Container Toolkit. The container supplies userspace components; it does not replace the host driver.</p>
+    <div class="code-wrap searchable" data-search="Container smoke test bash docker run --rm --gpus all nvidia/cuda:13.3.0-base-ubuntu24.04 nvidia-smi">
+      <div class="code-title">Container smoke test</div><div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>docker run --rm --gpus all nvidia/cuda:13.3.0-base-ubuntu24.04 nvidia-smi</code></pre>
+    </div>
+  </div>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>Layer 1 · hardware</h3><p>Find the GPU model and compute capability. Compute capability describes architecture features and instruction support.</p></article>
+<article class="card searchable "><h3>Layer 2 · driver</h3><p><code>nvidia-smi</code> should identify the GPU and driver. A working driver is necessary even if you compile elsewhere.</p></article>
+<article class="card searchable "><h3>Layer 3 · toolkit</h3><p><code>nvcc --version</code> proves the compiler driver is reachable. It does not prove runtime correctness by itself.</p></article>
+<article class="card searchable "><h3>Layer 4 · sample</h3><p><code>deviceQuery</code> verifies enumeration and reports device attributes. A kernel smoke test verifies compilation and execution.</p></article>
+<article class="card searchable "><h3>Layer 5 · profiler</h3><p>Run <code>nsys</code> and <code>ncu</code> only after the sample path is correct. Profilers should not be your first diagnostic.</p></article>
+<article class="card searchable "><h3>Layer 6 · project lock</h3><p>Record driver branch, toolkit version, host compiler, CMake version, target architectures, OS image, and container tag.</p></article>
+</div>
+<aside class="callout warn searchable"><strong>CAUTION</strong><div>CUDA Toolkit documentation changes independently of this file. Before following platform-specific commands, use the linked current Linux, Windows, WSL, or container guide and confirm your exact distribution or host compiler is supported.</div></aside>
+
+    </section>
+
+    <section id="first-kernel" class="guide-section searchable" data-level="beginner">
+      <div class="section-kicker"><span>03 · FIRST KERNEL</span><span class="level">beginner</span></div>
+      <h2>Compile a complete CUDA C++ program</h2>
+      <p class="lede">The first program should expose the full host-device lifecycle: allocate host data, allocate device memory, copy inputs, launch a kernel, check errors, copy outputs, verify results, and release resources.</p>
+      
+<div class="code-wrap searchable" data-search="vector_add.cu cpp #include &lt;cuda_runtime.h&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+#define CUDA_CHECK(call)                                                        \
+  do {                                                                          \
+    cudaError_t err__ = (call);                                                  \
+    if (err__ != cudaSuccess) {                                                  \
+      std::cerr &lt;&lt; &quot;CUDA error: &quot; &lt;&lt; cudaGetErrorString(err__)       ">
+      <div class="code-title">vector_add.cu</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>#include &lt;cuda_runtime.h&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+#define CUDA_CHECK(call)                                                        \
+  do {                                                                          \
+    cudaError_t err__ = (call);                                                  \
+    if (err__ != cudaSuccess) {                                                  \
+      std::cerr &lt;&lt; &quot;CUDA error: &quot; &lt;&lt; cudaGetErrorString(err__)                   \
+                &lt;&lt; &quot; at &quot; &lt;&lt; __FILE__ &lt;&lt; &quot;:&quot; &lt;&lt; __LINE__ &lt;&lt; &quot;\n&quot;;               \
+      std::exit(EXIT_FAILURE);                                                   \
+    }                                                                           \
+  } while (0)
+
+__global__ void vector_add(const float* a, const float* b, float* out, int n) {
+  const int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i &lt; n) out[i] = a[i] + b[i];
+}
+
+int main() {
+  constexpr int n = 1 &lt;&lt; 20;
+  constexpr std::size_t bytes = n * sizeof(float);
+
+  std::vector&lt;float&gt; a(n, 1.5f), b(n, 2.0f), out(n);
+
+  float *d_a = nullptr, *d_b = nullptr, *d_out = nullptr;
+  CUDA_CHECK(cudaMalloc(&amp;d_a, bytes));
+  CUDA_CHECK(cudaMalloc(&amp;d_b, bytes));
+  CUDA_CHECK(cudaMalloc(&amp;d_out, bytes));
+
+  CUDA_CHECK(cudaMemcpy(d_a, a.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_b, b.data(), bytes, cudaMemcpyHostToDevice));
+
+  constexpr int threads = 256;
+  const int blocks = (n + threads - 1) / threads;
+  vector_add&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(d_a, d_b, d_out, n);
+  CUDA_CHECK(cudaGetLastError());
+  CUDA_CHECK(cudaDeviceSynchronize());
+
+  CUDA_CHECK(cudaMemcpy(out.data(), d_out, bytes, cudaMemcpyDeviceToHost));
+
+  for (float x : out) {
+    if (std::fabs(x - 3.5f) &gt; 1e-6f) return EXIT_FAILURE;
+  }
+
+  CUDA_CHECK(cudaFree(d_a));
+  CUDA_CHECK(cudaFree(d_b));
+  CUDA_CHECK(cudaFree(d_out));
+  std::cout &lt;&lt; &quot;verified\n&quot;;
+}</code></pre>
+    </div>
+<div class="grid cols-2">
+<article class="card searchable "><h3>Compile</h3><div class="code-wrap searchable" data-search=" bash nvcc -O3 -std=c++17 vector_add.cu -o vector_add
+./vector_add">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>nvcc -O3 -std=c++17 vector_add.cu -o vector_add
+./vector_add</code></pre>
+    </div></article>
+<article class="card searchable "><h3>Compile for named targets</h3><div class="code-wrap searchable" data-search=" bash # Example only: choose architectures that match your deployment fleet.
+nvcc -O3 -std=c++17   -gencode arch=compute_80,code=sm_80   -gencode arch=compute_90,code=sm_90   -gencode arch=compute_90,code=compute_90   vector_add.cu -o vector_add">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Example only: choose architectures that match your deployment fleet.
+nvcc -O3 -std=c++17   -gencode arch=compute_80,code=sm_80   -gencode arch=compute_90,code=sm_90   -gencode arch=compute_90,code=compute_90   vector_add.cu -o vector_add</code></pre>
+    </div></article>
+</div>
+<div class="step-flow">
+  <div><b>1</b><span>Host vectors</span></div><div class="arrow">→</div>
+  <div><b>2</b><span>Device allocation</span></div><div class="arrow">→</div>
+  <div><b>3</b><span>H→D copies</span></div><div class="arrow">→</div>
+  <div><b>4</b><span>Kernel grid</span></div><div class="arrow">→</div>
+  <div><b>5</b><span>D→H copy</span></div><div class="arrow">→</div>
+  <div><b>6</b><span>CPU verification</span></div>
+</div>
+<aside class="callout rule searchable"><strong>RULE</strong><div>A kernel launch is asynchronous with respect to the host in the normal case. Check both launch configuration errors with cudaGetLastError() and execution failures at an appropriate synchronization boundary.</div></aside>
+
+    </section>
+
+    <section id="execution-model" class="guide-section searchable" data-level="beginner">
+      <div class="section-kicker"><span>04 · EXECUTION MODEL</span><span class="level">beginner</span></div>
+      <h2>Grids, blocks, threads, warps, and SMs</h2>
+      <p class="lede">CUDA lets you express a large logical grid while the GPU schedules blocks onto streaming multiprocessors (SMs). The hardware executes threads in warps. Correctness must not depend on block scheduling order.</p>
+      
+<div class="interactive-card">
+  <div class="interactive-head"><div><h3>Thread-index visualizer</h3><p>Adjust the one-dimensional launch. Highlight a logical element index and inspect its block, lane, and boundary status.</p></div><span class="badge">interactive</span></div>
+  <div class="controls cols-4">
+    <label>Elements <input id="simN" type="range" min="16" max="256" value="100" step="1"><output id="simNOut"></output></label>
+    <label>Threads / block <input id="simBlock" type="range" min="16" max="128" value="32" step="16"><output id="simBlockOut"></output></label>
+    <label>Selected index <input id="simI" type="range" min="0" max="99" value="37" step="1"><output id="simIOut"></output></label>
+    <div class="stat-box"><span>Blocks</span><b id="simGridOut"></b></div>
+  </div>
+  <div id="threadViz" class="thread-viz" aria-live="polite"></div>
+  <div id="threadExplain" class="explain-line"></div>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>Grid</h3><p>All thread blocks launched for one kernel invocation. A grid can be 1D, 2D, or 3D.</p><p><code>gridDim</code> describes its dimensions.</p></article>
+<article class="card searchable "><h3>Block</h3><p>A cooperative group of threads that can synchronize with <code>__syncthreads()</code> and communicate through shared memory.</p><p><code>blockIdx</code> selects a block; <code>blockDim</code> describes its shape.</p></article>
+<article class="card searchable "><h3>Thread</h3><p>One logical kernel instance. <code>threadIdx</code> selects the thread inside its block. Map it to a data element deliberately.</p></article>
+<article class="card searchable "><h3>Warp</h3><p>A scheduling group of threads. Divergent paths within a warp can serialize work. Warp-level primitives permit efficient lane communication.</p></article>
+<article class="card searchable "><h3>SM</h3><p>A streaming multiprocessor schedules resident blocks and warps subject to registers, shared memory, thread, block, and architectural limits.</p></article>
+<article class="card searchable "><h3>Cluster</h3><p>On supported architectures, thread block clusters add an intermediate cooperation scope and distributed shared-memory capabilities. Treat this as architecture-sensitive.</p></article>
+</div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="2D indexing cpp __global__ void image_kernel(float* image, int width, int height) {
+  int x = blockIdx.x * blockDim.x + threadIdx.x;
+  int y = blockIdx.y * blockDim.y + threadIdx.y;
+  if (x &gt;= width || y &gt;= height) return;
+
+  int pixel = y * width + x;
+  image[pixel] = /* transform */ image[pixel];
+}
+
+dim3 block(16, 16);
+dim3 grid((width + block.x - 1) / block.x,
+          (height + block.y - 1) / block.y);
+image_kernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(d_image, width, height);">
+      <div class="code-title">2D indexing</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>__global__ void image_kernel(float* image, int width, int height) {
+  int x = blockIdx.x * blockDim.x + threadIdx.x;
+  int y = blockIdx.y * blockDim.y + threadIdx.y;
+  if (x &gt;= width || y &gt;= height) return;
+
+  int pixel = y * width + x;
+  image[pixel] = /* transform */ image[pixel];
+}
+
+dim3 block(16, 16);
+dim3 grid((width + block.x - 1) / block.x,
+          (height + block.y - 1) / block.y);
+image_kernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(d_image, width, height);</code></pre>
+    </div>
+<article class="card searchable "><h3>Indexing invariant</h3><p>For a one-dimensional launch:</p><p class="formula"><code>i = blockIdx.x × blockDim.x + threadIdx.x</code></p>
+<p>For arrays that are not exact multiples of the block size, guard the tail with <code>if (i &lt; n)</code>.</p>
+<p>For large grid-stride loops:</p><p class="formula"><code>i += blockDim.x × gridDim.x</code></p></article>
+</div>
+<details class="searchable" open><summary>Grid-stride loops: durable kernels for arbitrary input sizes</summary><div class="details-body"><div class="code-wrap searchable" data-search="Grid-stride loop cpp __global__ void saxpy(int n, float a, const float* x, float* y) {
+  for (int i = blockIdx.x * blockDim.x + threadIdx.x;
+       i &lt; n;
+       i += blockDim.x * gridDim.x) {
+    y[i] = a * x[i] + y[i];
+  }
+}">
+      <div class="code-title">Grid-stride loop</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>__global__ void saxpy(int n, float a, const float* x, float* y) {
+  for (int i = blockIdx.x * blockDim.x + threadIdx.x;
+       i &lt; n;
+       i += blockDim.x * gridDim.x) {
+    y[i] = a * x[i] + y[i];
+  }
+}</code></pre>
+    </div></div></details>
+
+    </section>
+
+    <section id="memory" class="guide-section searchable" data-level="core">
+      <div class="section-kicker"><span>05 · MEMORY</span><span class="level">core</span></div>
+      <h2>Memory hierarchy and data movement</h2>
+      <p class="lede">Most CUDA performance work is memory work. You must know where bytes live, how threads access them, whether movement overlaps computation, and whether reuse justifies a closer storage tier.</p>
+      
+<div class="diagram-shell memory-shell">
+  <svg viewBox="0 0 1000 510" role="img" aria-label="CUDA memory hierarchy">
+    <rect x="380" y="25" width="240" height="62" rx="14" class="tier t1"/><text x="500" y="62" text-anchor="middle">Registers · thread-private</text>
+    <rect x="310" y="112" width="380" height="62" rx="14" class="tier t2"/><text x="500" y="149" text-anchor="middle">Shared memory / L1 · block-local reuse</text>
+    <rect x="235" y="199" width="530" height="62" rx="14" class="tier t3"/><text x="500" y="236" text-anchor="middle">L2 cache · device-wide cache fabric</text>
+    <rect x="160" y="286" width="680" height="62" rx="14" class="tier t4"/><text x="500" y="323" text-anchor="middle">Global device memory · large, persistent across kernels</text>
+    <rect x="85" y="373" width="830" height="62" rx="14" class="tier t5"/><text x="500" y="410" text-anchor="middle">Host memory · pageable or pinned · transfer over interconnect</text>
+    <text x="500" y="478" text-anchor="middle" class="caption">Closer tiers generally trade capacity for lower latency and higher effective bandwidth. Exact behavior varies by architecture.</text>
+  </svg>
+</div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Memory space</th><th>Scope / lifetime</th><th>Use</th><th>Main risk</th></tr></thead>
+<tbody>
+<tr><td>Registers</td><td>Per thread</td><td>Fast scalar state and compiler-managed temporaries</td><td>High register pressure can reduce occupancy or spill into local memory</td></tr>
+<tr><td>Local memory</td><td>Per thread, physically backed by device memory</td><td>Spills, large thread-local arrays, some automatic variables</td><td>Its name sounds fast; it often is not</td></tr>
+<tr><td>Shared memory</td><td>Per block, programmer managed</td><td>Reuse, tiling, staging, cooperative transforms</td><td>Bank conflicts, synchronization bugs, occupancy cost</td></tr>
+<tr><td>Global memory</td><td>Device-visible, persists until freed</td><td>Main arrays, buffers, structures</td><td>Uncoalesced access, excess round trips, poor locality</td></tr>
+<tr><td>Constant memory</td><td>Device-visible, host initialized</td><td>Small read-only values with warp-friendly broadcast access</td><td>Divergent indexed reads reduce the broadcast advantage</td></tr>
+<tr><td>Texture / read-only paths</td><td>Architecture-sensitive cache behavior</td><td>Read patterns that benefit from specialized locality or interpolation features</td><td>Using specialized paths without measurement</td></tr>
+<tr><td>Pinned host memory</td><td>Host allocation page-locked for transfers</td><td>Higher-throughput asynchronous transfers and overlap</td><td>Over-allocating pinned memory harms system behavior</td></tr>
+<tr><td>Managed memory</td><td>Unified addressability with migration behavior</td><td>Productivity, oversubscription, complex ownership patterns</td><td>Page migration and access locality still matter</td></tr>
+</tbody></table></div>
+<div class="interactive-card">
+  <div class="interactive-head"><div><h3>Coalescing simulator</h3><p>Each square is one warp lane. Change the stride to see how contiguous logical lanes spread across memory segments.</p></div><span class="badge">interactive</span></div>
+  <div class="controls cols-3">
+    <label>Stride in 4-byte elements <input id="stride" type="range" min="1" max="16" value="1"><output id="strideOut"></output></label>
+    <div class="stat-box"><span>Approx. 32-byte segments touched</span><b id="segmentsOut"></b></div>
+    <div class="stat-box"><span>Pattern</span><b id="coalesceLabel"></b></div>
+  </div>
+  <div id="coalesceViz" class="coalesce-viz"></div>
+</div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Explicit device allocation cpp std::size_t bytes = n * sizeof(float);
+float* d = nullptr;
+cudaMalloc(&amp;d, bytes);
+cudaMemset(d, 0, bytes);
+cudaFree(d);">
+      <div class="code-title">Explicit device allocation</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>std::size_t bytes = n * sizeof(float);
+float* d = nullptr;
+cudaMalloc(&amp;d, bytes);
+cudaMemset(d, 0, bytes);
+cudaFree(d);</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Managed memory cpp float* managed = nullptr;
+cudaMallocManaged(&amp;managed, n * sizeof(float));
+
+// Access is unified, but locality and migration still matter.
+kernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(managed, n);
+cudaDeviceSynchronize();
+
+cudaFree(managed);">
+      <div class="code-title">Managed memory</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>float* managed = nullptr;
+cudaMallocManaged(&amp;managed, n * sizeof(float));
+
+// Access is unified, but locality and migration still matter.
+kernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(managed, n);
+cudaDeviceSynchronize();
+
+cudaFree(managed);</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Pinned host memory and async transfer cpp float* pinned = nullptr;
+cudaMallocHost(&amp;pinned, bytes);   // page-locked host allocation
+cudaMemcpyAsync(d, pinned, bytes,
+                cudaMemcpyHostToDevice, stream);
+cudaFreeHost(pinned);">
+      <div class="code-title">Pinned host memory and async transfer</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>float* pinned = nullptr;
+cudaMallocHost(&amp;pinned, bytes);   // page-locked host allocation
+cudaMemcpyAsync(d, pinned, bytes,
+                cudaMemcpyHostToDevice, stream);
+cudaFreeHost(pinned);</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Stream-ordered allocator cpp cudaMemPool_t pool;
+cudaDeviceGetDefaultMemPool(&amp;pool, device);
+
+cudaMallocAsync(&amp;d, bytes, stream);
+// work using d in the same dependency graph / stream ordering
+cudaFreeAsync(d, stream);">
+      <div class="code-title">Stream-ordered allocator</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cudaMemPool_t pool;
+cudaDeviceGetDefaultMemPool(&amp;pool, device);
+
+cudaMallocAsync(&amp;d, bytes, stream);
+// work using d in the same dependency graph / stream ordering
+cudaFreeAsync(d, stream);</code></pre>
+    </div>
+</div>
+<aside class="callout rule searchable"><strong>RULE</strong><div>Managed memory simplifies addressability, not physics. Treat migration, residency, prefetching, access locality, and oversubscription as performance design variables.</div></aside>
+
+    </section>
+
+    <section id="tiling" class="guide-section searchable" data-level="intermediate">
+      <div class="section-kicker"><span>06 · TILING</span><span class="level">intermediate</span></div>
+      <h2>Use shared memory for deliberate data reuse</h2>
+      <p class="lede">Shared memory is valuable when threads in a block reuse data loaded from global memory. Tiling is not a ritual; it is a reuse strategy with synchronization and resource costs.</p>
+      
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Educational tiled matrix multiplication cpp template&lt;int TILE&gt;
+__global__ void matmul_tiled(const float* A, const float* B, float* C,
+                             int M, int N, int K) {
+  __shared__ float As[TILE][TILE];
+  __shared__ float Bs[TILE][TILE];
+
+  int row = blockIdx.y * TILE + threadIdx.y;
+  int col = blockIdx.x * TILE + threadIdx.x;
+  float acc = 0.0f;
+
+  for (int tile = 0; tile &lt; (K + TILE - 1) / TILE; ++tile) {
+    int aCol = tile * TILE + threadIdx.x;
+    int bRow = tile * TILE + threadIdx.y;
+
+    As[threadIdx.y][threadIdx.">
+      <div class="code-title">Educational tiled matrix multiplication</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>template&lt;int TILE&gt;
+__global__ void matmul_tiled(const float* A, const float* B, float* C,
+                             int M, int N, int K) {
+  __shared__ float As[TILE][TILE];
+  __shared__ float Bs[TILE][TILE];
+
+  int row = blockIdx.y * TILE + threadIdx.y;
+  int col = blockIdx.x * TILE + threadIdx.x;
+  float acc = 0.0f;
+
+  for (int tile = 0; tile &lt; (K + TILE - 1) / TILE; ++tile) {
+    int aCol = tile * TILE + threadIdx.x;
+    int bRow = tile * TILE + threadIdx.y;
+
+    As[threadIdx.y][threadIdx.x] =
+        (row &lt; M &amp;&amp; aCol &lt; K) ? A[row * K + aCol] : 0.0f;
+    Bs[threadIdx.y][threadIdx.x] =
+        (bRow &lt; K &amp;&amp; col &lt; N) ? B[bRow * N + col] : 0.0f;
+
+    __syncthreads();
+
+    #pragma unroll
+    for (int k = 0; k &lt; TILE; ++k) {
+      acc += As[threadIdx.y][k] * Bs[k][threadIdx.x];
+    }
+
+    __syncthreads();
+  }
+
+  if (row &lt; M &amp;&amp; col &lt; N) C[row * N + col] = acc;
+}</code></pre>
+    </div>
+<article class="card searchable "><h3>Why the tile works</h3><ol><li>Each block cooperatively loads a tile of A and B.</li><li>Each loaded value is reused across multiple multiply-accumulate operations.</li><li><code>__syncthreads()</code> protects the phase boundary before consumers read and before producers overwrite.</li><li>Boundary guards permit arbitrary matrix sizes.</li></ol>
+<p><strong>Production note:</strong> use cuBLAS or cuBLASLt for general matrix multiplication unless the kernel is part of a specialized fused operation or a research exercise.</p></article>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>Bank conflicts</h3><p>Shared memory is banked. When lanes access addresses that map poorly, operations can serialize. Padding, transposition, and changed layouts may help.</p></article>
+<article class="card searchable "><h3>Resource tradeoff</h3><p>More shared memory per block may improve reuse but reduce the number of concurrently resident blocks. Measure the net effect.</p></article>
+<article class="card searchable "><h3>Async staging</h3><p>Modern architectures add mechanisms for asynchronous data movement and tensor-oriented staging. Use architecture-specific features only after the baseline is correct and profiled.</p></article>
+</div>
+<aside class="callout tip searchable"><strong>PRACTICE</strong><div>The educational tiled kernel is a mental model, not a replacement for vendor-tuned GEMM. Library selection is itself an optimization technique.</div></aside>
+
+    </section>
+
+    <section id="sync" class="guide-section searchable" data-level="intermediate">
+      <div class="section-kicker"><span>07 · SYNCHRONIZATION</span><span class="level">intermediate</span></div>
+      <h2>Ordering, visibility, atomics, and cooperation scopes</h2>
+      <p class="lede">Synchronization is scoped. A block barrier does not synchronize the grid. A memory fence orders visibility but does not automatically create a rendezvous. Atomics serialize a particular update but do not solve arbitrary dependency problems.</p>
+      
+<div class="matrix-wrap"><table>
+<thead><tr><th>Mechanism</th><th>Scope</th><th>What it provides</th><th>What it does not provide</th></tr></thead>
+<tbody>
+<tr><td><code>__syncthreads()</code></td><td>Block</td><td>Barrier plus shared-memory phase coordination for participating threads</td><td>Grid-wide synchronization</td></tr>
+<tr><td><code>__syncwarp(mask)</code></td><td>Warp lanes in mask</td><td>Warp-level execution coordination</td><td>Block- or grid-wide ordering</td></tr>
+<tr><td>Atomics</td><td>Operation-dependent memory scope</td><td>Indivisible read-modify-write behavior for supported operations</td><td>Cheap scalability under heavy contention</td></tr>
+<tr><td>Memory fences</td><td>Fence-specific scope</td><td>Ordering / visibility constraints</td><td>An automatic barrier among arbitrary threads</td></tr>
+<tr><td>Cooperative groups</td><td>Explicit group</td><td>Composable group-level collectives and synchronization</td><td>Support for every launch configuration on every device</td></tr>
+<tr><td>Kernel boundary</td><td>Stream dependency context</td><td>A natural phase split when ordered correctly</td><td>Cross-stream ordering unless expressed</td></tr>
+</tbody></table></div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Block-local aggregation before global atomics cpp __global__ void histogram(const unsigned char* data, int n,
+                          unsigned int* global_hist) {
+  __shared__ unsigned int local[256];
+
+  for (int bin = threadIdx.x; bin &lt; 256; bin += blockDim.x)
+    local[bin] = 0;
+  __syncthreads();
+
+  for (int i = blockIdx.x * blockDim.x + threadIdx.x;
+       i &lt; n;
+       i += blockDim.x * gridDim.x)
+    atomicAdd(&amp;local[data[i]], 1u);
+  __syncthreads();
+
+  for (int bin = threadIdx.x; bin &lt; 256; bin += blockDim.x)
+    atomicAdd(&amp;global_hist">
+      <div class="code-title">Block-local aggregation before global atomics</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>__global__ void histogram(const unsigned char* data, int n,
+                          unsigned int* global_hist) {
+  __shared__ unsigned int local[256];
+
+  for (int bin = threadIdx.x; bin &lt; 256; bin += blockDim.x)
+    local[bin] = 0;
+  __syncthreads();
+
+  for (int i = blockIdx.x * blockDim.x + threadIdx.x;
+       i &lt; n;
+       i += blockDim.x * gridDim.x)
+    atomicAdd(&amp;local[data[i]], 1u);
+  __syncthreads();
+
+  for (int bin = threadIdx.x; bin &lt; 256; bin += blockDim.x)
+    atomicAdd(&amp;global_hist[bin], local[bin]);
+}</code></pre>
+    </div>
+<article class="card searchable "><h3>Contention pattern</h3><p>This histogram reduces pressure on global atomics by aggregating inside each block first. It still requires measurement: skewed inputs can create shared-memory contention, and alternative algorithms may be better for a particular distribution.</p>
+<p>The design principle is broader: reduce the scope of synchronization and contention whenever the algorithm permits it.</p></article>
+</div>
+<details class="searchable" ><summary>Warp-level reduction primitive</summary><div class="details-body"><div class="code-wrap searchable" data-search="Warp shuffle reduction cpp __inline__ __device__ float warp_sum(float value) {
+  for (int offset = warpSize / 2; offset &gt; 0; offset /= 2)
+    value += __shfl_down_sync(0xffffffff, value, offset);
+  return value;
+}">
+      <div class="code-title">Warp shuffle reduction</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>__inline__ __device__ float warp_sum(float value) {
+  for (int offset = warpSize / 2; offset &gt; 0; offset /= 2)
+    value += __shfl_down_sync(0xffffffff, value, offset);
+  return value;
+}</code></pre>
+    </div></div></details>
+<aside class="callout warn searchable"><strong>CAUTION</strong><div>Never place __syncthreads() behind a branch unless every thread in the block reaches the same barrier instance. Divergent barrier participation is a correctness failure.</div></aside>
+
+    </section>
+
+    <section id="async" class="guide-section searchable" data-level="intermediate">
+      <div class="section-kicker"><span>08 · ASYNCHRONY</span><span class="level">intermediate</span></div>
+      <h2>Streams, events, overlap, and CUDA Graphs</h2>
+      <p class="lede">CUDA performance depends on expressing useful dependency structure. Streams are ordered queues. Independent work in different streams may overlap when hardware resources and dependencies permit it. Events provide stream-aware coordination and timing.</p>
+      
+<div class="interactive-card">
+  <div class="interactive-head"><div><h3>Pipeline timeline</h3><p>Toggle overlap to compare serial staging with a two-stream chunked pipeline.</p></div><span class="badge">interactive</span></div>
+  <button id="timelineToggle" class="action-btn">Show overlapped pipeline</button>
+  <div id="timelineViz" class="timeline-viz"></div>
+</div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Two-stream chunked pipeline cpp cudaStream_t s1, s2;
+cudaStreamCreate(&amp;s1);
+cudaStreamCreate(&amp;s2);
+
+cudaMemcpyAsync(d_a0, h_a0, bytes0, cudaMemcpyHostToDevice, s1);
+kernel&lt;&lt;&lt;grid0, block, 0, s1&gt;&gt;&gt;(d_a0, n0);
+cudaMemcpyAsync(h_out0, d_out0, bytes0, cudaMemcpyDeviceToHost, s1);
+
+cudaMemcpyAsync(d_a1, h_a1, bytes1, cudaMemcpyHostToDevice, s2);
+kernel&lt;&lt;&lt;grid1, block, 0, s2&gt;&gt;&gt;(d_a1, n1);
+cudaMemcpyAsync(h_out1, d_out1, bytes1, cudaMemcpyDeviceToHost, s2);
+
+cudaStreamSynchronize(s1);
+cudaStreamSynchronize(s2);">
+      <div class="code-title">Two-stream chunked pipeline</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cudaStream_t s1, s2;
+cudaStreamCreate(&amp;s1);
+cudaStreamCreate(&amp;s2);
+
+cudaMemcpyAsync(d_a0, h_a0, bytes0, cudaMemcpyHostToDevice, s1);
+kernel&lt;&lt;&lt;grid0, block, 0, s1&gt;&gt;&gt;(d_a0, n0);
+cudaMemcpyAsync(h_out0, d_out0, bytes0, cudaMemcpyDeviceToHost, s1);
+
+cudaMemcpyAsync(d_a1, h_a1, bytes1, cudaMemcpyHostToDevice, s2);
+kernel&lt;&lt;&lt;grid1, block, 0, s2&gt;&gt;&gt;(d_a1, n1);
+cudaMemcpyAsync(h_out1, d_out1, bytes1, cudaMemcpyDeviceToHost, s2);
+
+cudaStreamSynchronize(s1);
+cudaStreamSynchronize(s2);</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Stream-aware event timing cpp cudaEvent_t start, stop;
+cudaEventCreate(&amp;start);
+cudaEventCreate(&amp;stop);
+
+cudaEventRecord(start, stream);
+kernel&lt;&lt;&lt;grid, block, 0, stream&gt;&gt;&gt;(d, n);
+cudaEventRecord(stop, stream);
+cudaEventSynchronize(stop);
+
+float milliseconds = 0.0f;
+cudaEventElapsedTime(&amp;milliseconds, start, stop);">
+      <div class="code-title">Stream-aware event timing</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cudaEvent_t start, stop;
+cudaEventCreate(&amp;start);
+cudaEventCreate(&amp;stop);
+
+cudaEventRecord(start, stream);
+kernel&lt;&lt;&lt;grid, block, 0, stream&gt;&gt;&gt;(d, n);
+cudaEventRecord(stop, stream);
+cudaEventSynchronize(stop);
+
+float milliseconds = 0.0f;
+cudaEventElapsedTime(&amp;milliseconds, start, stop);</code></pre>
+    </div>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>Default stream</h3><p>Default-stream semantics matter. Be explicit when designing concurrency and understand the mode used by your program and libraries.</p></article>
+<article class="card searchable "><h3>Pinned memory</h3><p>Host-to-device and device-to-host transfer overlap generally requires appropriately allocated pinned host memory and hardware support.</p></article>
+<article class="card searchable "><h3>Dependencies</h3><p>Use stream ordering and events rather than unnecessary device-wide synchronization. Global synchronization is often a concurrency killer.</p></article>
+</div>
+<details class="searchable" open><summary>CUDA Graphs: reduce repeated launch overhead</summary><div class="details-body">
+<p>Graphs represent a dependency graph of GPU work. They are useful when the application repeatedly launches a stable workflow and CPU launch overhead becomes material. CUDA graphs can be built explicitly or captured from stream activity.</p>
+<div class="code-wrap searchable" data-search="Stream-captured graph cpp cudaGraph_t graph;
+cudaGraphExec_t graphExec;
+
+cudaStreamBeginCapture(stream, cudaStreamCaptureModeGlobal);
+stage1&lt;&lt;&lt;g1, b1, 0, stream&gt;&gt;&gt;(...);
+stage2&lt;&lt;&lt;g2, b2, 0, stream&gt;&gt;&gt;(...);
+cudaStreamEndCapture(stream, &amp;graph);
+
+cudaGraphInstantiate(&amp;graphExec, graph, nullptr, nullptr, 0);
+
+for (int iteration = 0; iteration &lt; iterations; ++iteration)
+  cudaGraphLaunch(graphExec, stream);
+
+cudaStreamSynchronize(stream);
+cudaGraphExecDestroy(graphExec);
+cudaGraphDestroy(graph);">
+      <div class="code-title">Stream-captured graph</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cudaGraph_t graph;
+cudaGraphExec_t graphExec;
+
+cudaStreamBeginCapture(stream, cudaStreamCaptureModeGlobal);
+stage1&lt;&lt;&lt;g1, b1, 0, stream&gt;&gt;&gt;(...);
+stage2&lt;&lt;&lt;g2, b2, 0, stream&gt;&gt;&gt;(...);
+cudaStreamEndCapture(stream, &amp;graph);
+
+cudaGraphInstantiate(&amp;graphExec, graph, nullptr, nullptr, 0);
+
+for (int iteration = 0; iteration &lt; iterations; ++iteration)
+  cudaGraphLaunch(graphExec, stream);
+
+cudaStreamSynchronize(stream);
+cudaGraphExecDestroy(graphExec);
+cudaGraphDestroy(graph);</code></pre>
+    </div>
+</div></details>
+<aside class="callout rule searchable"><strong>RULE</strong><div>Asynchrony is not equivalent to overlap. The program must express independence, the host memory path must support it where transfers are involved, and the device must have available engines and execution resources.</div></aside>
+
+    </section>
+
+    <section id="optimization" class="guide-section searchable" data-level="core">
+      <div class="section-kicker"><span>09 · OPTIMIZATION</span><span class="level">core</span></div>
+      <h2>Measure first: a disciplined performance loop</h2>
+      <p class="lede">Optimization should proceed from evidence. GPU code can be slow for mutually exclusive reasons: transfer overhead, launch overhead, memory bandwidth, latency, compute throughput, divergence, serialization, resource pressure, or poor algorithm choice.</p>
+      
+<div class="optimization-loop">
+  <div><b>1</b><span>Correct CPU baseline</span></div>
+  <div><b>2</b><span>End-to-end timing</span></div>
+  <div><b>3</b><span>System timeline</span></div>
+  <div><b>4</b><span>Kernel metrics</span></div>
+  <div><b>5</b><span>Hypothesis</span></div>
+  <div><b>6</b><span>One controlled change</span></div>
+  <div><b>7</b><span>Re-measure and verify</span></div>
+</div>
+<div class="grid cols-2">
+<article class="card searchable "><h3>Nsight Systems first</h3><p>Use <code>nsys</code> to see the application-level timeline: CPU activity, CUDA API calls, copies, kernel launches, synchronization, and idle gaps. Determine whether the problem is outside the kernel before drilling into kernel internals.</p>
+<div class="code-wrap searchable" data-search=" bash nsys profile --stats=true -o report ./your_app
+nsys stats report.nsys-rep">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>nsys profile --stats=true -o report ./your_app
+nsys stats report.nsys-rep</code></pre>
+    </div></article>
+<article class="card searchable "><h3>Nsight Compute second</h3><p>Use <code>ncu</code> for detailed kernel analysis. Inspect achieved throughput, memory behavior, occupancy constraints, stalls, instruction mix, and source correlations where available.</p>
+<div class="code-wrap searchable" data-search=" bash ncu --set full -o kernel_report ./your_app
+ncu --kernel-name regex:your_kernel ./your_app">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>ncu --set full -o kernel_report ./your_app
+ncu --kernel-name regex:your_kernel ./your_app</code></pre>
+    </div></article>
+</div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Symptom</th><th>Likely investigation</th><th>Possible interventions</th><th>Common trap</th></tr></thead>
+<tbody>
+<tr><td>GPU mostly idle</td><td>Timeline, CPU preparation, transfer cadence, synchronization</td><td>Batch work, keep data resident, overlap stages, graphs</td><td>Micro-optimizing a kernel that is not the bottleneck</td></tr>
+<tr><td>Bandwidth saturated</td><td>Bytes moved, coalescing, reuse, cache behavior</td><td>Fuse kernels, change layout, tile, reduce precision where valid</td><td>Adding arithmetic that does not reduce traffic</td></tr>
+<tr><td>Low memory efficiency</td><td>Access patterns, stride, alignment, scattered loads</td><td>Structure-of-arrays, reordering, staging, compacting</td><td>Assuming adjacent source-code expressions imply coalesced addresses</td></tr>
+<tr><td>Low occupancy</td><td>Registers, shared memory, block size, launch limits</td><td>Tune block size, reduce live state, alter staging</td><td>Maximizing occupancy as an end in itself</td></tr>
+<tr><td>Divergence</td><td>Branch behavior and data distribution</td><td>Reorder work, split kernels, use predication where appropriate</td><td>Removing branches without considering extra work</td></tr>
+<tr><td>Atomic contention</td><td>Hot addresses and distribution skew</td><td>Privatize, aggregate hierarchically, redesign algorithm</td><td>Assuming hardware atomics make contention free</td></tr>
+<tr><td>Too many tiny kernels</td><td>Launch cadence, gaps, repeated dependency pattern</td><td>Fuse kernels, batch work, CUDA Graphs</td><td>Ignoring launch overhead because each kernel is “fast”</td></tr>
+</tbody></table></div>
+<div class="interactive-card">
+  <div class="interactive-head"><div><h3>Arithmetic-intensity intuition</h3><p>Change useful operations and transferred bytes. This is a conceptual roofline aid, not a device-specific benchmark.</p></div><span class="badge">interactive</span></div>
+  <div class="controls cols-3">
+    <label>Useful operations <input id="ops" type="range" min="1" max="4096" value="256"><output id="opsOut"></output></label>
+    <label>Bytes moved <input id="bytes" type="range" min="4" max="4096" value="256" step="4"><output id="bytesOut"></output></label>
+    <div class="stat-box"><span>Arithmetic intensity</span><b id="aiOut"></b></div>
+  </div>
+  <div id="aiLabel" class="explain-line"></div>
+</div>
+<aside class="callout rule searchable"><strong>RULE</strong><div>Occupancy is a means, not the objective. A kernel with lower occupancy may be faster if it performs fewer memory transactions, reuses data better, or avoids extra instructions.</div></aside>
+
+    </section>
+
+    <section id="correctness" class="guide-section searchable" data-level="core">
+      <div class="section-kicker"><span>10 · CORRECTNESS</span><span class="level">core</span></div>
+      <h2>Debugging, sanitizers, and numerical verification</h2>
+      <p class="lede">GPU concurrency turns small mistakes into intermittent failures. Treat correctness tooling as part of the normal development loop, not as an emergency response.</p>
+      
+<div class="grid cols-2">
+<article class="card searchable "><h3>Compile for diagnosis</h3><div class="code-wrap searchable" data-search=" bash # Debug device code; expect slower execution and changed optimization behavior.
+nvcc -g -G -std=c++17 your_app.cu -o your_app_debug
+
+# Preserve line information while retaining optimization for profiler correlation.
+nvcc -O3 -lineinfo -std=c++17 your_app.cu -o your_app">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Debug device code; expect slower execution and changed optimization behavior.
+nvcc -g -G -std=c++17 your_app.cu -o your_app_debug
+
+# Preserve line information while retaining optimization for profiler correlation.
+nvcc -O3 -lineinfo -std=c++17 your_app.cu -o your_app</code></pre>
+    </div></article>
+<article class="card searchable "><h3>Compute Sanitizer suite</h3><div class="code-wrap searchable" data-search=" bash compute-sanitizer --tool memcheck   ./your_app
+compute-sanitizer --tool racecheck  ./your_app
+compute-sanitizer --tool initcheck  ./your_app
+compute-sanitizer --tool synccheck  ./your_app">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>compute-sanitizer --tool memcheck   ./your_app
+compute-sanitizer --tool racecheck  ./your_app
+compute-sanitizer --tool initcheck  ./your_app
+compute-sanitizer --tool synccheck  ./your_app</code></pre>
+    </div></article>
+</div>
+<div class="grid cols-4">
+<article class="card searchable "><h3>memcheck</h3><p>Detects and attributes out-of-bounds and misaligned accesses and can report hardware exceptions.</p></article>
+<article class="card searchable "><h3>racecheck</h3><p>Reports shared-memory hazards and race conditions within its supported scope.</p></article>
+<article class="card searchable "><h3>initcheck</h3><p>Helps identify uninitialized global-memory use. Read current limitations before relying on absence of findings.</p></article>
+<article class="card searchable "><h3>synccheck</h3><p>Helps diagnose synchronization misuse such as divergent barrier patterns.</p></article>
+</div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Development-mode kernel check cpp #define CUDA_CHECK_KERNEL()                       \
+  do {                                            \
+    CUDA_CHECK(cudaGetLastError());               \
+    CUDA_CHECK(cudaDeviceSynchronize());          \
+  } while (0)">
+      <div class="code-title">Development-mode kernel check</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>#define CUDA_CHECK_KERNEL()                       \
+  do {                                            \
+    CUDA_CHECK(cudaGetLastError());               \
+    CUDA_CHECK(cudaDeviceSynchronize());          \
+  } while (0)</code></pre>
+    </div>
+<article class="card searchable "><h3>Verification discipline</h3><ul><li>Compare against a CPU reference implementation.</li><li>Test empty, one-element, tail, odd-size, maximum-size, and randomized inputs.</li><li>Use tolerance-aware floating-point checks.</li><li>Repeat nondeterministic workloads.</li><li>Run sanitizers under representative dimensions.</li><li>Separate numerical drift from memory-safety failures.</li></ul></article>
+</div>
+<details class="searchable" ><summary>CUDA-GDB quick start</summary><div class="details-body"><div class="code-wrap searchable" data-search="Linux / QNX CUDA-GDB workflow bash cuda-gdb ./your_app_debug
+(cuda-gdb) break vector_add
+(cuda-gdb) run
+(cuda-gdb) info cuda kernels
+(cuda-gdb) info cuda threads
+(cuda-gdb) cuda thread (0,0,0) (0,0,0)
+(cuda-gdb) print i">
+      <div class="code-title">Linux / QNX CUDA-GDB workflow</div><div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cuda-gdb ./your_app_debug
+(cuda-gdb) break vector_add
+(cuda-gdb) run
+(cuda-gdb) info cuda kernels
+(cuda-gdb) info cuda threads
+(cuda-gdb) cuda thread (0,0,0) (0,0,0)
+(cuda-gdb) print i</code></pre>
+    </div></div></details>
+<aside class="callout warn searchable"><strong>CAUTION</strong><div>Compute Sanitizer tools have their own support boundaries and can conflict with other developer tools. Read the current release notes when combining debugging, profiling, coredumps, IPC, confidential-computing modes, or unusual runtime environments.</div></aside>
+
+    </section>
+
+    <section id="compiler" class="guide-section searchable" data-level="advanced">
+      <div class="section-kicker"><span>11 · TOOLCHAIN</span><span class="level">advanced</span></div>
+      <h2>NVCC, PTX, cubins, fat binaries, and linking</h2>
+      <p class="lede">NVCC is a compiler driver. It coordinates host and device compilation, preprocessing, splitting, compilation, linking, and artifact packaging. Understanding outputs helps you design deployment and JIT strategies.</p>
+      
+<div class="diagram-shell">
+<svg viewBox="0 0 1000 260" role="img" aria-label="CUDA compilation trajectory">
+  <rect x="40" y="90" width="150" height="70" rx="12" class="layer"/><text x="115" y="120" text-anchor="middle">.cu source</text><text x="115" y="145" text-anchor="middle" class="small">host + device code</text>
+  <path d="M200 125 H280" class="flow"/>
+  <rect x="290" y="45" width="180" height="70" rx="12" class="layer accent"/><text x="380" y="75" text-anchor="middle">Host path</text><text x="380" y="98" text-anchor="middle" class="small">host compiler</text>
+  <rect x="290" y="145" width="180" height="70" rx="12" class="layer accent"/><text x="380" y="175" text-anchor="middle">Device path</text><text x="380" y="198" text-anchor="middle" class="small">PTX / SASS path</text>
+  <path d="M480 80 H590" class="flow"/><path d="M480 180 H590" class="flow"/>
+  <rect x="600" y="45" width="160" height="70" rx="12" class="layer"/><text x="680" y="75" text-anchor="middle">Host object</text><text x="680" y="98" text-anchor="middle" class="small">CPU code + stubs</text>
+  <rect x="600" y="145" width="160" height="70" rx="12" class="layer"/><text x="680" y="175" text-anchor="middle">Device image</text><text x="680" y="198" text-anchor="middle" class="small">cubin and/or PTX</text>
+  <path d="M770 80 C840 80 830 125 870 125" class="flow"/><path d="M770 180 C840 180 830 125 870 125" class="flow"/>
+  <rect x="870" y="90" width="100" height="70" rx="12" class="layer top"/><text x="920" y="120" text-anchor="middle">Binary</text><text x="920" y="145" text-anchor="middle" class="small">fatbin</text>
+</svg>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>PTX</h3><p>A virtual instruction-set representation used in parts of the compilation and deployment pipeline. Including PTX can permit JIT compilation for a compatible future path, subject to compatibility rules.</p></article>
+<article class="card searchable "><h3>cubin</h3><p>A device binary image targeted to a specific architecture. It avoids JIT for that target but is less flexible.</p></article>
+<article class="card searchable "><h3>fat binary</h3><p>A packaged binary containing host code and one or more device images. Choose the target set to balance deployment breadth and binary size.</p></article>
+</div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Useful compiler and binary-utility commands bash # Inspect generated device code and resource usage.
+nvcc -O3 -lineinfo -Xptxas=-v kernel.cu -o kernel
+
+# Emit PTX for inspection.
+nvcc -ptx kernel.cu -o kernel.ptx
+
+# Emit a cubin for a selected target.
+nvcc -cubin -arch=sm_90 kernel.cu -o kernel_sm90.cubin
+
+# Inspect packaged code objects.
+cuobjdump --list kernel">
+      <div class="code-title">Useful compiler and binary-utility commands</div><div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Inspect generated device code and resource usage.
+nvcc -O3 -lineinfo -Xptxas=-v kernel.cu -o kernel
+
+# Emit PTX for inspection.
+nvcc -ptx kernel.cu -o kernel.ptx
+
+# Emit a cubin for a selected target.
+nvcc -cubin -arch=sm_90 kernel.cu -o kernel_sm90.cubin
+
+# Inspect packaged code objects.
+cuobjdump --list kernel</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Minimal CMake CUDA project cmake cmake_minimum_required(VERSION 3.24)
+project(cuda_demo LANGUAGES CXX CUDA)
+
+add_executable(cuda_demo main.cu)
+target_compile_features(cuda_demo PRIVATE cxx_std_17)
+set_target_properties(cuda_demo PROPERTIES
+  CUDA_ARCHITECTURES &quot;80;90&quot;
+  CUDA_SEPARABLE_COMPILATION ON
+)">
+      <div class="code-title">Minimal CMake CUDA project</div><div class="code-head"><span>cmake</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cmake_minimum_required(VERSION 3.24)
+project(cuda_demo LANGUAGES CXX CUDA)
+
+add_executable(cuda_demo main.cu)
+target_compile_features(cuda_demo PRIVATE cxx_std_17)
+set_target_properties(cuda_demo PROPERTIES
+  CUDA_ARCHITECTURES &quot;80;90&quot;
+  CUDA_SEPARABLE_COMPILATION ON
+)</code></pre>
+    </div>
+</div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Question</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>Will this run across a fleet?</td><td>Identify GPU compute capabilities, driver constraints, toolkit compatibility, and whether to package cubin, PTX, or both.</td></tr>
+<tr><td>Do multiple translation units contain device code?</td><td>Understand relocatable device code and separate compilation requirements.</td></tr>
+<tr><td>Are kernels generated at runtime?</td><td>Evaluate NVRTC, nvJitLink, the driver API, and caching strategy.</td></tr>
+<tr><td>Is binary size expanding?</td><td>Audit architecture targets rather than adding every target reflexively.</td></tr>
+<tr><td>Did performance change across builds?</td><td>Record compiler version, flags, target architecture, resource report, and profiler baseline.</td></tr>
+</tbody></table></div>
+
+    </section>
+
+    <section id="layouts" class="guide-section searchable" data-level="intermediate">
+      <div class="section-kicker"><span>12 · DATA LAYOUT</span><span class="level">intermediate</span></div>
+      <h2>Structure data for warp-friendly access</h2>
+      <p class="lede">The algorithm and the representation are coupled. GPUs reward contiguous lane-to-address mapping, compact hot fields, predictable reuse, and minimized transfer volume.</p>
+      
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="Array of structures (AoS) cpp struct ParticleAoS {
+  float x, y, z;
+  float vx, vy, vz;
+  float mass;
+  int type;
+};
+
+ParticleAoS* particles;">
+      <div class="code-title">Array of structures (AoS)</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>struct ParticleAoS {
+  float x, y, z;
+  float vx, vy, vz;
+  float mass;
+  int type;
+};
+
+ParticleAoS* particles;</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Structure of arrays (SoA) cpp struct ParticleSoA {
+  float *x, *y, *z;
+  float *vx, *vy, *vz;
+  float* mass;
+  int* type;
+};
+
+ParticleSoA particles;">
+      <div class="code-title">Structure of arrays (SoA)</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>struct ParticleSoA {
+  float *x, *y, *z;
+  float *vx, *vy, *vz;
+  float* mass;
+  int* type;
+};
+
+ParticleSoA particles;</code></pre>
+    </div>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>AoS advantage</h3><p>Natural object grouping and convenient scalar-object access. Can be appropriate when each lane consumes most fields of its own object and layout remains aligned.</p></article>
+<article class="card searchable "><h3>SoA advantage</h3><p>When lanes read the same field across adjacent objects, SoA often creates clean contiguous access and permits transferring only hot fields.</p></article>
+<article class="card searchable "><h3>Hybrid layouts</h3><p>Array-of-structures-of-arrays and domain-specific packing can balance vectorized access, cache locality, and code complexity.</p></article>
+</div>
+<div class="code-wrap searchable" data-search="SoA-friendly particle update cpp __global__ void update_positions(float* x, float* y, float* z,
+                                 const float* vx, const float* vy, const float* vz,
+                                 float dt, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i &gt;= n) return;
+  x[i] += vx[i] * dt;
+  y[i] += vy[i] * dt;
+  z[i] += vz[i] * dt;
+}">
+      <div class="code-title">SoA-friendly particle update</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>__global__ void update_positions(float* x, float* y, float* z,
+                                 const float* vx, const float* vy, const float* vz,
+                                 float dt, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i &gt;= n) return;
+  x[i] += vx[i] * dt;
+  y[i] += vy[i] * dt;
+  z[i] += vz[i] * dt;
+}</code></pre>
+    </div>
+<aside class="callout tip searchable"><strong>PRACTICE</strong><div>Use profiler evidence, not ideology. SoA is often advantageous, but a fused kernel, cache behavior, alignment, vectorized access, and downstream operations can change the result.</div></aside>
+
+    </section>
+
+    <section id="patterns" class="guide-section searchable" data-level="intermediate">
+      <div class="section-kicker"><span>13 · PARALLEL PATTERNS</span><span class="level">intermediate</span></div>
+      <h2>Reusable algorithmic shapes</h2>
+      <p class="lede">Most GPU workloads are composed from a finite set of parallel patterns. Recognizing them helps you choose between a library primitive, a fused custom kernel, or a multi-stage pipeline.</p>
+      
+<div class="pattern-grid">
+<article class="card searchable "><h3>Map</h3><p>Apply a function independently to each element.</p><p><code>out[i] = f(in[i])</code></p></article>
+<article class="card searchable "><h3>Stencil</h3><p>Compute each output from a neighborhood. Optimize halos, reuse, and boundary behavior.</p></article>
+<article class="card searchable "><h3>Reduction</h3><p>Fold many values into fewer values. Use hierarchical aggregation and warp/block primitives.</p></article>
+<article class="card searchable "><h3>Scan</h3><p>Prefix accumulation. Fundamental for compaction, indexing, and stream-like transforms.</p></article>
+<article class="card searchable "><h3>Histogram</h3><p>Aggregate counts by key. Watch contention and skew.</p></article>
+<article class="card searchable "><h3>Gather / scatter</h3><p>Indirect reads or writes. Address locality and collision behavior determine cost.</p></article>
+<article class="card searchable "><h3>Sort / select</h3><p>Use CUB or higher-level library primitives before implementing from scratch.</p></article>
+<article class="card searchable "><h3>Sparse traversal</h3><p>Irregular work distribution. Consider compaction, frontier queues, load balancing, and specialized libraries.</p></article>
+<article class="card searchable "><h3>GEMM / tensor contraction</h3><p>Use cuBLAS, cuBLASLt, or specialized frameworks unless you are fusing or researching kernels.</p></article>
+<article class="card searchable "><h3>FFT</h3><p>Use cuFFT. Plan creation, batch shape, layout, stream integration, and transform size factorization matter.</p></article>
+<article class="card searchable "><h3>Pipeline</h3><p>Overlap copies, kernels, and independent stages with streams and events.</p></article>
+<article class="card searchable "><h3>Graph</h3><p>Capture a recurring dependency shape to reduce repeated launch overhead.</p></article>
+</div>
+<details class="searchable" ><summary>Reduction: block-level teaching implementation</summary><div class="details-body"><div class="code-wrap searchable" data-search="Educational hierarchical reduction cpp __global__ void reduce_sum(const float* in, float* partial, int n) {
+  extern __shared__ float smem[];
+  int tid = threadIdx.x;
+  int i = blockIdx.x * blockDim.x * 2 + tid;
+
+  float value = 0.0f;
+  if (i &lt; n) value += in[i];
+  if (i + blockDim.x &lt; n) value += in[i + blockDim.x];
+  smem[tid] = value;
+  __syncthreads();
+
+  for (int stride = blockDim.x / 2; stride &gt; 32; stride &gt;&gt;= 1) {
+    if (tid &lt; stride) smem[tid] += smem[tid + stride];
+    __syncthreads();
+  }
+
+  if (tid &lt; 32) {
+    float v = s">
+      <div class="code-title">Educational hierarchical reduction</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>__global__ void reduce_sum(const float* in, float* partial, int n) {
+  extern __shared__ float smem[];
+  int tid = threadIdx.x;
+  int i = blockIdx.x * blockDim.x * 2 + tid;
+
+  float value = 0.0f;
+  if (i &lt; n) value += in[i];
+  if (i + blockDim.x &lt; n) value += in[i + blockDim.x];
+  smem[tid] = value;
+  __syncthreads();
+
+  for (int stride = blockDim.x / 2; stride &gt; 32; stride &gt;&gt;= 1) {
+    if (tid &lt; stride) smem[tid] += smem[tid + stride];
+    __syncthreads();
+  }
+
+  if (tid &lt; 32) {
+    float v = smem[tid];
+    v += __shfl_down_sync(0xffffffff, v, 16);
+    v += __shfl_down_sync(0xffffffff, v, 8);
+    v += __shfl_down_sync(0xffffffff, v, 4);
+    v += __shfl_down_sync(0xffffffff, v, 2);
+    v += __shfl_down_sync(0xffffffff, v, 1);
+    if (tid == 0) partial[blockIdx.x] = v;
+  }
+}</code></pre>
+    </div></div></details>
+<aside class="callout tip searchable"><strong>PRACTICE</strong><div>Educational kernels expose the pattern. Production code should start by evaluating CCCL primitives such as CUB and Thrust, or a domain library.</div></aside>
+
+    </section>
+
+    <section id="libraries" class="guide-section searchable" data-level="core">
+      <div class="section-kicker"><span>14 · LIBRARIES</span><span class="level">core</span></div>
+      <h2>Prefer optimized building blocks</h2>
+      <p class="lede">A good CUDA engineer is not defined by how many custom kernels they write. Use tuned libraries where they fit, then write custom kernels for domain-specific transforms, fusion opportunities, or missing primitives.</p>
+      
+<div class="matrix-wrap"><table>
+<thead><tr><th>Library / layer</th><th>Problem family</th><th>Use it for</th><th>Decision note</th></tr></thead>
+<tbody>
+<tr><td>cuBLAS / cuBLASLt</td><td>Dense linear algebra</td><td>Vector, matrix, and GEMM-like operations</td><td>Start here for dense algebra and tune layouts / math modes deliberately</td></tr>
+<tr><td>cuFFT</td><td>Fast Fourier transforms</td><td>Signal processing, spectral methods, convolution pathways</td><td>Plan reuse and transform dimensions matter</td></tr>
+<tr><td>cuSPARSE</td><td>Sparse linear algebra</td><td>Sparse matrix and vector operations</td><td>Representation and sparsity pattern dominate outcomes</td></tr>
+<tr><td>cuSOLVER</td><td>Factorization and solvers</td><td>Dense and sparse solver workflows</td><td>Use library routines before custom numerical kernels</td></tr>
+<tr><td>cuRAND</td><td>Random number generation</td><td>Simulation, sampling, randomized algorithms</td><td>State management and statistical requirements matter</td></tr>
+<tr><td>NCCL</td><td>Multi-GPU collectives</td><td>All-reduce, broadcast, reduce, gather-like communication</td><td>Topology-aware collective communication layer</td></tr>
+<tr><td>CCCL: Thrust</td><td>C++ parallel algorithms</td><td>Transform, reduce, sort, scan, higher-level composition</td><td>Productive starting layer</td></tr>
+<tr><td>CCCL: CUB</td><td>Block-, warp-, and device-level primitives</td><td>Performance-oriented reusable CUDA building blocks</td><td>Use when you need lower-level control than Thrust</td></tr>
+<tr><td>CCCL: libcu++</td><td>CUDA C++ standard-library support and extensions</td><td>Device-friendly vocabulary, synchronization, numerics, utilities</td><td>Track toolkit and CCCL version support</td></tr>
+<tr><td>CUDA Python / cuda.core</td><td>Python access to CUDA platform</td><td>Devices, streams, memory, graphs, compilation, interoperability</td><td>Useful when Python must expose rather than conceal CUDA concepts</td></tr>
+</tbody></table></div>
+<div class="grid cols-2">
+<div class="code-wrap searchable" data-search="cuBLAS sketch cpp #include &lt;cublas_v2.h&gt;
+
+cublasHandle_t handle;
+cublasCreate(&amp;handle);
+
+const float alpha = 1.0f, beta = 0.0f;
+// Column-major convention unless configured / adapted deliberately.
+cublasSgemm(handle,
+            CUBLAS_OP_N, CUBLAS_OP_N,
+            m, n, k,
+            &amp;alpha,
+            d_A, lda,
+            d_B, ldb,
+            &amp;beta,
+            d_C, ldc);
+
+cublasDestroy(handle);">
+      <div class="code-title">cuBLAS sketch</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>#include &lt;cublas_v2.h&gt;
+
+cublasHandle_t handle;
+cublasCreate(&amp;handle);
+
+const float alpha = 1.0f, beta = 0.0f;
+// Column-major convention unless configured / adapted deliberately.
+cublasSgemm(handle,
+            CUBLAS_OP_N, CUBLAS_OP_N,
+            m, n, k,
+            &amp;alpha,
+            d_A, lda,
+            d_B, ldb,
+            &amp;beta,
+            d_C, ldc);
+
+cublasDestroy(handle);</code></pre>
+    </div>
+<div class="code-wrap searchable" data-search="Thrust sketch cpp #include &lt;thrust/device_vector.h&gt;
+#include &lt;thrust/reduce.h&gt;
+#include &lt;thrust/transform.h&gt;
+
+thrust::device_vector&lt;float&gt; x(n), y(n);
+thrust::transform(x.begin(), x.end(), y.begin(),
+                  [] __device__ (float v) { return v * v; });
+float sum = thrust::reduce(y.begin(), y.end(), 0.0f);">
+      <div class="code-title">Thrust sketch</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>#include &lt;thrust/device_vector.h&gt;
+#include &lt;thrust/reduce.h&gt;
+#include &lt;thrust/transform.h&gt;
+
+thrust::device_vector&lt;float&gt; x(n), y(n);
+thrust::transform(x.begin(), x.end(), y.begin(),
+                  [] __device__ (float v) { return v * v; });
+float sum = thrust::reduce(y.begin(), y.end(), 0.0f);</code></pre>
+    </div>
+</div>
+<aside class="callout warn searchable"><strong>CAUTION</strong><div>Library APIs have their own data-layout, handle, stream, plan, determinism, workspace, and version considerations. Read each library’s current reference guide before treating a sketch as production code.</div></aside>
+
+    </section>
+
+    <section id="python" class="guide-section searchable" data-level="intermediate">
+      <div class="section-kicker"><span>15 · PYTHON</span><span class="level">intermediate</span></div>
+      <h2>Python pathways without losing the execution model</h2>
+      <p class="lede">Python can access CUDA at several abstraction levels. Choose the layer that preserves the control you need: framework operations, array libraries, JIT kernels, bindings, or NVIDIA’s cuda.core interfaces.</p>
+      
+<div class="grid cols-3">
+<article class="card searchable "><h3>Framework layer</h3><p>Use framework tensor operations when solving ML or array-compute problems. The framework manages much of the execution substrate. Profile before dropping down.</p></article>
+<article class="card searchable "><h3>Array / JIT layer</h3><p>CuPy, Numba, and adjacent tools can expose GPU arrays or JIT kernel authoring. Their abstractions differ; confirm stream, memory, and interoperability semantics.</p></article>
+<article class="card searchable "><h3>CUDA Python layer</h3><p>NVIDIA’s CUDA Python family exposes CUDA platform functionality to Python. <code>cuda.core</code> provides Pythonic access to devices, streams, memory, graphs, compilation, and interoperability.</p></article>
+</div>
+<div class="code-wrap searchable" data-search="cuda.core orientation sketch python from cuda.core import Device, LaunchConfig, Program, launch
+
+device = Device()
+device.set_current()
+stream = device.create_stream()
+
+source = r&#x27;&#x27;&#x27;
+extern &quot;C&quot; __global__
+void scale(float* x, float factor, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; n) x[i] *= factor;
+}
+&#x27;&#x27;&#x27;
+
+program = Program(source, code_type=&quot;c++&quot;)
+module = program.compile(&quot;cubin&quot;)
+kernel = module.get_kernel(&quot;scale&quot;)
+
+# Buffer creation and launch argument details depend on the selected
+# cuda.core rec">
+      <div class="code-title">cuda.core orientation sketch</div><div class="code-head"><span>python</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>from cuda.core import Device, LaunchConfig, Program, launch
+
+device = Device()
+device.set_current()
+stream = device.create_stream()
+
+source = r&#x27;&#x27;&#x27;
+extern &quot;C&quot; __global__
+void scale(float* x, float factor, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; n) x[i] *= factor;
+}
+&#x27;&#x27;&#x27;
+
+program = Program(source, code_type=&quot;c++&quot;)
+module = program.compile(&quot;cubin&quot;)
+kernel = module.get_kernel(&quot;scale&quot;)
+
+# Buffer creation and launch argument details depend on the selected
+# cuda.core recipe and interoperating array layer. Consult current docs.</code></pre>
+    </div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Need</th><th>Likely first choice</th><th>Drop lower when</th></tr></thead>
+<tbody>
+<tr><td>Standard tensor operations</td><td>Framework-level GPU ops</td><td>The profiler identifies missing fusion, launch overhead, or unsupported operations</td></tr>
+<tr><td>NumPy-like GPU arrays</td><td>GPU array library</td><td>You need explicit stream, memory, or custom-kernel control</td></tr>
+<tr><td>Python-authored kernels</td><td>JIT-oriented kernel layer</td><td>You need native C++ integration, library interoperability, or lower-level lifecycle control</td></tr>
+<tr><td>Explicit CUDA resources in Python</td><td><code>cuda.core</code></td><td>You require driver-level behavior or custom binding architecture</td></tr>
+<tr><td>Native application substrate</td><td>CUDA C++ runtime API</td><td>You need driver API control, JIT module management, or language-runtime construction</td></tr>
+</tbody></table></div>
+<aside class="callout version searchable"><strong>VERSION</strong><div>The CUDA Python ecosystem is actively evolving. The linked cuda.core documentation includes current installation requirements, examples, interoperability protocols, and stable API policy details.</div></aside>
+
+    </section>
+
+    <section id="multi-gpu" class="guide-section searchable" data-level="advanced">
+      <div class="section-kicker"><span>16 · MULTI-GPU</span><span class="level">advanced</span></div>
+      <h2>Topology, peer access, collectives, and decomposition</h2>
+      <p class="lede">Multiple GPUs add a distributed-systems dimension inside one machine or across nodes. Compute scaling is useful only if partitioning, communication, synchronization, memory ownership, and topology are handled explicitly.</p>
+      
+<div class="diagram-shell">
+<svg viewBox="0 0 1000 330" role="img" aria-label="Multi-GPU topology diagram">
+  <rect x="60" y="110" width="220" height="110" rx="16" class="layer top"/><text x="170" y="150" text-anchor="middle">GPU 0</text><text x="170" y="180" text-anchor="middle" class="small">local memory</text>
+  <rect x="390" y="35" width="220" height="110" rx="16" class="layer"/><text x="500" y="75" text-anchor="middle">CPU / host</text><text x="500" y="105" text-anchor="middle" class="small">process · threads · orchestration</text>
+  <rect x="720" y="110" width="220" height="110" rx="16" class="layer top"/><text x="830" y="150" text-anchor="middle">GPU 1</text><text x="830" y="180" text-anchor="middle" class="small">local memory</text>
+  <path d="M280 150 H390" class="flow"/><path d="M610 150 H720" class="flow"/>
+  <path d="M280 205 C420 295 580 295 720 205" class="flow peer"/>
+  <text x="500" y="294" text-anchor="middle" class="small">peer path where supported · topology matters</text>
+</svg>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>Partition</h3><p>Decompose by data, model, spatial domain, pipeline stage, independent job, or another algorithmic boundary. Make ownership explicit.</p></article>
+<article class="card searchable "><h3>Communicate</h3><p>Use peer access where appropriate for direct device paths. For collective communication patterns, evaluate NCCL and topology-aware orchestration.</p></article>
+<article class="card searchable "><h3>Synchronize</h3><p>Express only necessary dependencies. Device-wide or process-wide synchronization can destroy scaling.</p></article>
+</div>
+<div class="code-wrap searchable" data-search="Peer-access capability check cpp int can_access = 0;
+cudaDeviceCanAccessPeer(&amp;can_access, 0, 1);
+
+if (can_access) {
+  cudaSetDevice(0);
+  cudaDeviceEnablePeerAccess(1, 0);
+
+  // Copy or kernel access patterns may use peer-enabled paths
+  // subject to topology and API semantics.
+}">
+      <div class="code-title">Peer-access capability check</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>int can_access = 0;
+cudaDeviceCanAccessPeer(&amp;can_access, 0, 1);
+
+if (can_access) {
+  cudaSetDevice(0);
+  cudaDeviceEnablePeerAccess(1, 0);
+
+  // Copy or kernel access patterns may use peer-enabled paths
+  // subject to topology and API semantics.
+}</code></pre>
+    </div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Question</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Can the workload partition cleanly?</td><td>Uneven work distribution creates idle devices.</td></tr>
+<tr><td>What is the communication-to-compute ratio?</td><td>Extra GPUs amplify communication costs when decomposition is poor.</td></tr>
+<tr><td>What is the physical topology?</td><td>PCIe root complexes, NVLink paths, NUMA placement, and inter-node fabrics influence throughput.</td></tr>
+<tr><td>Can transfers overlap useful work?</td><td>Pipelining may hide some communication cost.</td></tr>
+<tr><td>Are collectives library-covered?</td><td>Do not hand-roll distributed collectives without a strong reason.</td></tr>
+</tbody></table></div>
+
+    </section>
+
+    <section id="advanced" class="guide-section searchable" data-level="advanced">
+      <div class="section-kicker"><span>17 · ADVANCED CUDA</span><span class="level">advanced</span></div>
+      <h2>Architecture-aware features and frontier layers</h2>
+      <p class="lede">Advanced CUDA features should be introduced after a correct, measured baseline exists. They are powerful precisely because they expose more of the hardware and dependency model.</p>
+      
+<div class="grid cols-2">
+<details class="searchable" open><summary>Cooperative groups</summary><div class="details-body"><p>Cooperative groups make cooperation scopes explicit and provide composable synchronization and collective patterns. They are useful when block, warp, tile, grid, or cluster-oriented coordination must be expressed more clearly than implicit assumptions permit.</p></div></details>
+<details class="searchable" ><summary>Thread block clusters and distributed shared memory</summary><div class="details-body"><p>Supported architectures can schedule blocks as clusters and expose cooperation mechanisms beyond a single block. Distributed shared memory enables cluster-level access patterns. Verify compute capability, launch support, occupancy constraints, and performance with current programming-guide sections.</p></div></details>
+<details class="searchable" ><summary>Tensor Cores</summary><div class="details-body"><p>Tensor Cores accelerate supported matrix-oriented operations and datatypes. Prefer tuned library interfaces such as cuBLASLt or framework kernels unless building a specialized operator. Numerical format, accumulation behavior, layout, dimensions, and architecture all matter.</p></div></details>
+<details class="searchable" ><summary>Asynchronous copies, pipelines, and TMA</summary><div class="details-body"><p>Modern architectures provide increasingly capable data-movement mechanisms, including asynchronous staging and tensor-oriented transfers. These can overlap movement and computation, but require architecture-aware design and rigorous synchronization. Start from the relevant architecture and programming-guide sections.</p></div></details>
+<details class="searchable" ><summary>Dynamic parallelism</summary><div class="details-body"><p>Device-side kernel launch can be useful for particular irregular or recursive workloads, but it adds complexity and overhead. Compare against host scheduling, persistent kernels, queues, compaction, and algorithm restructuring.</p></div></details>
+<details class="searchable" ><summary>Persistent kernels</summary><div class="details-body"><p>A persistent kernel remains resident and pulls work from a queue or processes repeated iterations. It can reduce launch overhead and support dynamic scheduling but complicates fairness, progress, synchronization, and resource occupancy.</p></div></details>
+<details class="searchable" ><summary>NVRTC and runtime compilation</summary><div class="details-body"><p>Runtime compilation supports generated kernels and specialization. Design module caching, architecture targeting, error reporting, compilation latency, security boundaries, and fallback paths. The driver API and nvJitLink may become relevant.</p></div></details>
+<details class="searchable" ><summary>CUDA Tile and current release features</summary><div class="details-body"><p>CUDA Toolkit 13.3 release notes describe current CUDA Tile-related additions alongside developer tools, CCCL, and CUDA Python updates. Treat these newer layers as version-sensitive. Read the current release notes and compiler documentation before designing around them.</p></div></details>
+</div>
+<aside class="callout rule searchable"><strong>RULE</strong><div>Advanced does not mean automatically faster. Every specialized feature incurs complexity, compatibility, and maintenance costs. Introduce one only when a measured bottleneck and a deployment constraint justify it.</div></aside>
+
+    </section>
+
+    <section id="deployment" class="guide-section searchable" data-level="advanced">
+      <div class="section-kicker"><span>18 · DEPLOYMENT</span><span class="level">advanced</span></div>
+      <h2>Compatibility, reproducibility, and operational safety</h2>
+      <p class="lede">Production CUDA systems must tolerate heterogeneity: different GPUs, driver branches, toolkit artifacts, host compilers, operating systems, containers, and scheduling environments.</p>
+      
+<div class="grid cols-2">
+<article class="card searchable "><h3>Record a build manifest</h3><ul><li>Toolkit version and release notes snapshot</li><li>Driver branch and minimum compatible driver</li><li>Target GPU compute capabilities</li><li>Host compiler and CMake versions</li><li>Architecture flags and PTX/cubin packaging strategy</li><li>Library versions, container tags, and base image digest</li><li>Profiler baseline and representative benchmark inputs</li></ul></article>
+<article class="card searchable "><h3>Runtime capability checks</h3><ul><li>Enumerate devices and inspect attributes.</li><li>Confirm memory capacity and feature support.</li><li>Select a compatible kernel or library path.</li><li>Fail clearly when no supported path exists.</li><li>Log actual GPU, driver, and selected execution path.</li></ul></article>
+</div>
+<div class="code-wrap searchable" data-search="Runtime device enumeration cpp int count = 0;
+CUDA_CHECK(cudaGetDeviceCount(&amp;count));
+
+for (int device = 0; device &lt; count; ++device) {
+  cudaDeviceProp prop{};
+  CUDA_CHECK(cudaGetDeviceProperties(&amp;prop, device));
+  std::cout &lt;&lt; &quot;GPU &quot; &lt;&lt; device &lt;&lt; &quot;: &quot; &lt;&lt; prop.name
+            &lt;&lt; &quot; cc=&quot; &lt;&lt; prop.major &lt;&lt; &quot;.&quot; &lt;&lt; prop.minor
+            &lt;&lt; &quot; globalMem=&quot; &lt;&lt; prop.totalGlobalMem &lt;&lt; &quot;\n&quot;;
+}">
+      <div class="code-title">Runtime device enumeration</div><div class="code-head"><span>cpp</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>int count = 0;
+CUDA_CHECK(cudaGetDeviceCount(&amp;count));
+
+for (int device = 0; device &lt; count; ++device) {
+  cudaDeviceProp prop{};
+  CUDA_CHECK(cudaGetDeviceProperties(&amp;prop, device));
+  std::cout &lt;&lt; &quot;GPU &quot; &lt;&lt; device &lt;&lt; &quot;: &quot; &lt;&lt; prop.name
+            &lt;&lt; &quot; cc=&quot; &lt;&lt; prop.major &lt;&lt; &quot;.&quot; &lt;&lt; prop.minor
+            &lt;&lt; &quot; globalMem=&quot; &lt;&lt; prop.totalGlobalMem &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+    </div>
+<div class="matrix-wrap"><table>
+<thead><tr><th>Failure mode</th><th>Preventive control</th></tr></thead>
+<tbody>
+<tr><td>Works on developer workstation only</td><td>Build and test against a documented GPU matrix and containerized or reproducible environment.</td></tr>
+<tr><td>JIT surprise in production</td><td>Package expected cubins, understand PTX fallback, and test cold-start behavior.</td></tr>
+<tr><td>Silent performance regression</td><td>Track end-to-end and kernel-level benchmark baselines with representative inputs.</td></tr>
+<tr><td>Unsupported architecture feature</td><td>Gate specialized kernels by capability and retain a baseline path.</td></tr>
+<tr><td>Memory exhaustion</td><td>Budget allocations, account for workspace and context overhead, and handle failure paths.</td></tr>
+<tr><td>Numerical drift after optimization</td><td>Retain reference checks, tolerance policy, deterministic-mode requirements, and regression cases.</td></tr>
+</tbody></table></div>
+<aside class="callout rule searchable"><strong>RULE</strong><div>Compute capability defines hardware feature support, but deployment compatibility also depends on the driver, packaged device code, libraries, and operating environment. Treat compatibility as a tested matrix.</div></aside>
+
+    </section>
+
+    <section id="anti-patterns" class="guide-section searchable" data-level="core">
+      <div class="section-kicker"><span>19 · FAILURE MODES</span><span class="level">core</span></div>
+      <h2>Common mistakes and their replacements</h2>
+      <p class="lede">CUDA failures are often conceptual before they are syntactic. The fastest corrective action is to replace the wrong model, not to keep tuning around it.</p>
+      
+<div class="matrix-wrap"><table>
+<thead><tr><th>Anti-pattern</th><th>Why it fails</th><th>Replacement</th></tr></thead>
+<tbody>
+<tr><td>Copy to GPU, run one tiny operation, copy back</td><td>Transfer and launch overhead dominate</td><td>Batch operations, keep data resident, fuse stages, or stay on CPU</td></tr>
+<tr><td>Write GEMM from scratch for production</td><td>Vendor libraries incorporate architecture-specific tuning</td><td>Start with cuBLAS / cuBLASLt and profile the integrated workflow</td></tr>
+<tr><td>Maximize occupancy blindly</td><td>Occupancy is not equivalent to throughput</td><td>Use metrics to identify the limiting resource and optimize end-to-end time</td></tr>
+<tr><td>Use shared memory everywhere</td><td>Shared memory adds synchronization and resource costs</td><td>Use it when reuse or access transformation justifies the staging</td></tr>
+<tr><td>Synchronize the device after every launch</td><td>Destroys pipeline concurrency and hides dependency structure</td><td>Use stream ordering, events, and targeted synchronization</td></tr>
+<tr><td>Ignore tail conditions</td><td>Out-of-bounds memory access</td><td>Guard indices and test odd sizes</td></tr>
+<tr><td>Assume managed memory removes performance design</td><td>Migration and locality still exist</td><td>Profile residency behavior and use hints deliberately</td></tr>
+<tr><td>Benchmark only one input</td><td>Data distribution changes divergence, contention, and locality</td><td>Benchmark a representative input matrix</td></tr>
+<tr><td>Skip CPU verification after “optimization”</td><td>Fast wrong answers remain wrong</td><td>Run reference checks and sanitizers continuously</td></tr>
+<tr><td>Tune without a timeline</td><td>You may optimize an irrelevant kernel</td><td>Use Nsight Systems before deep kernel analysis</td></tr>
+</tbody></table></div>
+
+    </section>
+
+    <section id="workflow" class="guide-section searchable" data-level="core">
+      <div class="section-kicker"><span>20 · WORKFLOW</span><span class="level">core</span></div>
+      <h2>A practical CUDA engineering sequence</h2>
+      <p class="lede">A repeatable workflow prevents premature complexity. Move downward only when the upper layer is correct, measured, and insufficient.</p>
+      
+<div class="workflow">
+  <div class="work-stage"><span>01</span><h3>Define the workload</h3><p>Inputs, outputs, correctness, precision, latency, throughput, memory budget, target GPUs.</p></div>
+  <div class="work-stage"><span>02</span><h3>Build CPU reference</h3><p>Establish correctness and a baseline. Identify parallel structure and data movement.</p></div>
+  <div class="work-stage"><span>03</span><h3>Check library coverage</h3><p>Use cuBLAS, cuFFT, CCCL, framework primitives, or domain libraries before custom code.</p></div>
+  <div class="work-stage"><span>04</span><h3>Write the simplest correct GPU path</h3><p>Explicit checks, boundary guards, repeatable input, verification.</p></div>
+  <div class="work-stage"><span>05</span><h3>Profile end-to-end</h3><p>Use system timeline to locate copies, gaps, sync points, and high-value kernels.</p></div>
+  <div class="work-stage"><span>06</span><h3>Profile kernel internals</h3><p>Measure memory, compute, stalls, divergence, occupancy constraints, and launch shape.</p></div>
+  <div class="work-stage"><span>07</span><h3>Change one variable</h3><p>Layout, staging, fusion, block size, stream structure, library choice, algorithm.</p></div>
+  <div class="work-stage"><span>08</span><h3>Re-run correctness and sanitizer suite</h3><p>Optimization changes assumptions. Re-establish safety and numerical validity.</p></div>
+  <div class="work-stage"><span>09</span><h3>Lock deployment manifest</h3><p>Document target architectures, versions, flags, benchmarks, and fallback path.</p></div>
+</div>
+
+    </section>
+
+    <section id="labs" class="guide-section searchable" data-level="practice">
+      <div class="section-kicker"><span>21 · LABS</span><span class="level">practice</span></div>
+      <h2>Progressive practice path</h2>
+      <p class="lede">The labs build the substrate incrementally. Each lab should include a CPU reference, correctness tests, timings, a profiler capture, and a brief written conclusion.</p>
+      
+<div class="lab-grid">
+  <article class="lab"><span>LAB 01</span><h3>Vector add</h3><p>Compile, launch, guard the tail, check errors, and verify output.</p><b>Concepts:</b> allocation · copies · launch shape</article>
+  <article class="lab"><span>LAB 02</span><h3>SAXPY grid-stride loop</h3><p>Process arbitrary sizes and compare block dimensions.</p><b>Concepts:</b> scalable indexing · timing</article>
+  <article class="lab"><span>LAB 03</span><h3>Image transform</h3><p>Use 2D indexing and experiment with row-major access patterns.</p><b>Concepts:</b> dimensional mapping · coalescing</article>
+  <article class="lab"><span>LAB 04</span><h3>Reduction</h3><p>Compare naive global atomic, shared-memory hierarchy, and CUB primitive.</p><b>Concepts:</b> contention · cooperation · library comparison</article>
+  <article class="lab"><span>LAB 05</span><h3>Histogram</h3><p>Test uniform and skewed distributions.</p><b>Concepts:</b> data-dependent contention · privatization</article>
+  <article class="lab"><span>LAB 06</span><h3>Tiled matrix multiply</h3><p>Use it educationally, then compare against cuBLAS.</p><b>Concepts:</b> reuse · shared memory · why libraries win</article>
+  <article class="lab"><span>LAB 07</span><h3>Two-stream pipeline</h3><p>Chunk a workload, use pinned memory, and inspect overlap in Nsight Systems.</p><b>Concepts:</b> async copies · streams · events</article>
+  <article class="lab"><span>LAB 08</span><h3>CUDA Graph replay</h3><p>Capture a stable repeated workflow and measure launch-overhead impact.</p><b>Concepts:</b> dependency graph · replay</article>
+  <article class="lab"><span>LAB 09</span><h3>AoS vs SoA particles</h3><p>Profile data-layout variants under multiple kernel mixes.</p><b>Concepts:</b> representation · hot fields · profiler evidence</article>
+  <article class="lab"><span>LAB 10</span><h3>Multi-GPU partition</h3><p>Split an embarrassingly parallel workload and inspect scaling.</p><b>Concepts:</b> ownership · topology · peer capability</article>
+  <article class="lab"><span>LAB 11</span><h3>Runtime compilation</h3><p>Generate a specialized kernel and cache artifacts.</p><b>Concepts:</b> NVRTC · driver modules · cold start</article>
+  <article class="lab"><span>LAB 12</span><h3>Architecture-aware path</h3><p>Add a feature-gated specialized kernel with a baseline fallback.</p><b>Concepts:</b> capability checks · deployment discipline</article>
+</div>
+
+    </section>
+
+    <section id="cheatsheet" class="guide-section searchable" data-level="reference">
+      <div class="section-kicker"><span>22 · CHEATSHEET</span><span class="level">reference</span></div>
+      <h2>Commands, API vocabulary, and diagnostic questions</h2>
+      <p class="lede">Use this as the operational summary after reading the deeper sections.</p>
+      
+<div class="grid cols-2">
+<article class="card searchable "><h3>Essential commands</h3><div class="code-wrap searchable" data-search=" bash nvidia-smi
+nvcc --version
+nvcc -O3 -lineinfo -Xptxas=-v app.cu -o app
+compute-sanitizer --tool memcheck ./app
+compute-sanitizer --tool racecheck ./app
+nsys profile --stats=true -o report ./app
+ncu --set full -o kernel_report ./app
+cuobjdump --list ./app">
+      <div class="code-head"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>nvidia-smi
+nvcc --version
+nvcc -O3 -lineinfo -Xptxas=-v app.cu -o app
+compute-sanitizer --tool memcheck ./app
+compute-sanitizer --tool racecheck ./app
+nsys profile --stats=true -o report ./app
+ncu --set full -o kernel_report ./app
+cuobjdump --list ./app</code></pre>
+    </div></article>
+<article class="card searchable "><h3>Core runtime vocabulary</h3><div class="tag-cloud">
+<code>cudaGetDeviceCount</code><code>cudaGetDeviceProperties</code><code>cudaSetDevice</code>
+<code>cudaMalloc</code><code>cudaFree</code><code>cudaMemcpy</code><code>cudaMemcpyAsync</code>
+<code>cudaMallocHost</code><code>cudaMallocManaged</code><code>cudaMallocAsync</code>
+<code>cudaStreamCreate</code><code>cudaStreamSynchronize</code>
+<code>cudaEventCreate</code><code>cudaEventRecord</code><code>cudaEventElapsedTime</code>
+<code>cudaGetLastError</code><code>cudaDeviceSynchronize</code>
+<code>cudaGraphInstantiate</code><code>cudaGraphLaunch</code>
+</div></article>
+</div>
+<div class="grid cols-3">
+<article class="card searchable "><h3>Before optimizing</h3><ul><li>What is the end-to-end baseline?</li><li>Is the GPU idle?</li><li>Are copies dominating?</li><li>Which kernel matters?</li><li>Is a library available?</li></ul></article>
+<article class="card searchable "><h3>Inside a kernel</h3><ul><li>Are accesses coalesced?</li><li>Is reuse staged?</li><li>Are branches divergent?</li><li>Are atomics contended?</li><li>What limits occupancy?</li></ul></article>
+<article class="card searchable "><h3>Before deploying</h3><ul><li>Which GPU targets?</li><li>Which driver floor?</li><li>Which fallback path?</li><li>Which numerical tolerance?</li><li>Which benchmark matrix?</li></ul></article>
+</div>
+
+    </section>
+
+    <section id="glossary" class="guide-section searchable" data-level="reference">
+      <div class="section-kicker"><span>23 · GLOSSARY</span><span class="level">reference</span></div>
+      <h2>CUDA vocabulary</h2>
+      <p class="lede">The terminology is part of the engineering substrate. Use precise language when describing bugs, measurements, and architectural decisions.</p>
+      <div class="glossary-grid"><article class="glossary-item searchable"><h3>Arithmetic intensity</h3><p>Useful operations performed per byte moved. A conceptual tool for distinguishing memory-bound from compute-bound work.</p></article><article class="glossary-item searchable"><h3>Block</h3><p>A cooperative group of threads. Threads in a block can use shared memory and block-level synchronization.</p></article><article class="glossary-item searchable"><h3>Cluster</h3><p>A supported architecture’s group of thread blocks with additional cooperation mechanisms.</p></article><article class="glossary-item searchable"><h3>Coalescing</h3><p>Combining lane memory requests into efficient memory transactions when access patterns permit it.</p></article><article class="glossary-item searchable"><h3>Compute capability</h3><p>A GPU architecture capability designation used to identify supported hardware features and instructions.</p></article><article class="glossary-item searchable"><h3>Context</h3><p>A CUDA execution state container associated with a device and host-side ownership rules.</p></article><article class="glossary-item searchable"><h3>CUDA Graph</h3><p>A reusable graph of GPU work and dependencies that can reduce repeated launch overhead.</p></article><article class="glossary-item searchable"><h3>Device</h3><p>The GPU in CUDA host-device terminology.</p></article><article class="glossary-item searchable"><h3>Divergence</h3><p>A condition in which lanes in a warp follow different control-flow paths, potentially serializing path execution.</p></article><article class="glossary-item searchable"><h3>Event</h3><p>A CUDA object used for stream-aware synchronization and timing.</p></article><article class="glossary-item searchable"><h3>Fat binary</h3><p>A packaged binary containing host code and device images such as cubins and/or PTX.</p></article><article class="glossary-item searchable"><h3>Global memory</h3><p>Large device memory visible across kernels until explicitly freed.</p></article><article class="glossary-item searchable"><h3>Grid</h3><p>All blocks launched for one kernel invocation.</p></article><article class="glossary-item searchable"><h3>Grid-stride loop</h3><p>An indexing loop that lets a bounded launch process arbitrary input size by advancing by the full grid width.</p></article><article class="glossary-item searchable"><h3>Host</h3><p>The CPU-side program and memory environment.</p></article><article class="glossary-item searchable"><h3>Kernel</h3><p>A device function launched over a CUDA grid.</p></article><article class="glossary-item searchable"><h3>Local memory</h3><p>Per-thread logical storage commonly backed by device memory; often used after spills.</p></article><article class="glossary-item searchable"><h3>Managed memory</h3><p>Unified-addressable memory whose residency and migration behavior still affect performance.</p></article><article class="glossary-item searchable"><h3>Occupancy</h3><p>A measure related to resident warps versus architectural capacity. Useful but not synonymous with performance.</p></article><article class="glossary-item searchable"><h3>Pinned memory</h3><p>Page-locked host memory useful for high-throughput and asynchronous transfer workflows.</p></article><article class="glossary-item searchable"><h3>PTX</h3><p>A virtual instruction representation used in CUDA’s compilation and deployment pipeline.</p></article><article class="glossary-item searchable"><h3>Register pressure</h3><p>The amount of register state required per thread, influencing spills and occupancy limits.</p></article><article class="glossary-item searchable"><h3>Shared memory</h3><p>Programmer-managed low-latency block-scoped memory used for reuse and cooperation.</p></article><article class="glossary-item searchable"><h3>SM</h3><p>Streaming multiprocessor: a GPU execution resource that schedules resident blocks and warps.</p></article><article class="glossary-item searchable"><h3>Stream</h3><p>An ordered queue of CUDA operations. Different streams can express potentially overlapping work.</p></article><article class="glossary-item searchable"><h3>Tensor Core</h3><p>Hardware acceleration path for supported matrix-oriented operations and datatypes.</p></article><article class="glossary-item searchable"><h3>Thread</h3><p>One logical execution instance of a kernel.</p></article><article class="glossary-item searchable"><h3>Warp</h3><p>A hardware scheduling group of CUDA threads, conventionally 32 lanes.</p></article></div>
+    </section>
+
+    <section id="references" class="guide-section searchable" data-level="reference">
+      <div class="section-kicker"><span>24 · REFERENCES</span><span class="level">reference</span></div>
+      <h2>Official documentation map</h2>
+      <p class="lede">These links are deliberately biased toward primary NVIDIA documentation. Use the documentation hub and release notes first when checking for version-sensitive changes.</p>
+      
+<div class="reference-grid">
+  <div><article class="card searchable "><h3>Primary documentation</h3><ol><li><a href="https://docs.nvidia.com/cuda/" target="_blank" rel="noopener">CUDA Toolkit documentation hub</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html" target="_blank" rel="noopener">CUDA Toolkit 13.3 release notes</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/index.html" target="_blank" rel="noopener">CUDA Programming Guide</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener">CUDA C++ Programming Guide (legacy comprehensive reference)</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/" target="_blank" rel="noopener">CUDA C++ Best Practices Guide</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-runtime-api/index.html" target="_blank" rel="noopener">CUDA Runtime API</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-driver-api/index.html" target="_blank" rel="noopener">CUDA Driver API</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/" target="_blank" rel="noopener">NVCC compiler driver documentation</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/" target="_blank" rel="noopener">CUDA Installation Guide for Linux</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-installation-guide-microsoft-windows/" target="_blank" rel="noopener">CUDA Installation Guide for Microsoft Windows</a></li><li><a href="https://docs.nvidia.com/cuda/wsl-user-guide/index.html" target="_blank" rel="noopener">CUDA on WSL User Guide</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-quick-start-guide/" target="_blank" rel="noopener">CUDA Quick Start Guide</a></li><li><a href="https://developer.nvidia.com/cuda-gpus" target="_blank" rel="noopener">CUDA GPU compute capability lookup</a></li><li><a href="https://github.com/NVIDIA/cuda-samples" target="_blank" rel="noopener">NVIDIA CUDA Samples</a></li><li><a href="https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html" target="_blank" rel="noopener">Compute Sanitizer</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-gdb/index.html" target="_blank" rel="noopener">CUDA-GDB</a></li><li><a href="https://docs.nvidia.com/nsight-systems/" target="_blank" rel="noopener">NVIDIA Nsight Systems</a></li><li><a href="https://docs.nvidia.com/nsight-compute/" target="_blank" rel="noopener">NVIDIA Nsight Compute</a></li><li><a href="https://nvidia.github.io/cuda-python/" target="_blank" rel="noopener">CUDA Python</a></li><li><a href="https://nvidia.github.io/cuda-python/cuda-core/latest/" target="_blank" rel="noopener">cuda.core Python API</a></li><li><a href="https://nvidia.github.io/cccl/" target="_blank" rel="noopener">CUDA C++ Core Libraries (CCCL)</a></li><li><a href="https://docs.nvidia.com/cuda/cublas/" target="_blank" rel="noopener">cuBLAS</a></li><li><a href="https://docs.nvidia.com/cuda/cufft/" target="_blank" rel="noopener">cuFFT</a></li><li><a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" target="_blank" rel="noopener">NVIDIA Container Toolkit install guide</a></li><li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/" target="_blank" rel="noopener">NCCL documentation</a></li></ol></article></div>
+  <div>
+    <article class="card searchable "><h3>How to use the references</h3><ol><li>Start with the toolkit documentation hub and release notes.</li><li>Use the Programming Guide for durable execution-model concepts and feature sections.</li><li>Use the Runtime or Driver API reference for exact signatures and behavioral contracts.</li><li>Use the Best Practices Guide to structure optimization work.</li><li>Use Nsight and Compute Sanitizer documentation for tool workflows and limitations.</li><li>Use GPU compute-capability lookup and installation guides before choosing architecture flags or deployment assumptions.</li></ol></article>
+    <article class="card searchable "><h3>Version anchor</h3><p>This guide was assembled against the official documentation visible on <strong>2026-06-02</strong>, with CUDA Toolkit <strong>13.3</strong> as the current toolkit documentation line.</p><p>Recheck the release notes before acting on platform support, compiler support, API additions, API removals, library behavior, or newer architecture-sensitive features.</p></article>
+  </div>
+</div>
+
+    </section>
+      <p class="print-note">CUDA A-to-Z Interactive Field Guide · assembled 2026-06-02 · consult current NVIDIA documentation for version-sensitive details.</p>
+    </div>
+  </main>
+</div>
+<script>
+const qs=(s,root=document)=>root.querySelector(s);
+const qsa=(s,root=document)=>[...root.querySelectorAll(s)];
+
+function updateProgress(){
+  const doc=document.documentElement;
+  const span=doc.scrollHeight-doc.clientHeight;
+  qs('#progress').style.width=(span?doc.scrollTop/span*100:0)+'%';
+}
+document.addEventListener('scroll',updateProgress,{passive:true}); updateProgress();
+
+qsa('.copy-btn').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const text=btn.closest('.code-wrap').querySelector('code').innerText;
+    try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1100)}
+    catch{btn.textContent='Select manually';setTimeout(()=>btn.textContent='Copy',1500)}
+  });
+});
+qs('#expandAll').onclick=()=>qsa('details').forEach(d=>d.open=true);
+qs('#collapseAll').onclick=()=>qsa('details').forEach(d=>d.open=false);
+qs('#printBtn').onclick=()=>window.print();
+
+qsa('.tabs').forEach(tabset=>{
+  qsa('.tab',tabset).forEach(btn=>btn.onclick=()=>{
+    qsa('.tab',tabset).forEach(x=>x.classList.toggle('active',x===btn));
+    qsa('.tab-panel',tabset).forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===btn.dataset.tab));
+  });
+});
+
+const sections=qsa('.guide-section');
+const navlinks=qsa('.nav a');
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navlinks.forEach(a=>a.classList.toggle('active',a.dataset.target===entry.target.id));
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(s=>observer.observe(s));
+
+function normalize(s){return (s||'').toLowerCase().replace(/\s+/g,' ')}
+function applySearch(){
+  const query=normalize(qs('#search').value);
+  const level=qs('.level-filter.active')?.dataset.level||'all';
+  sections.forEach(sec=>{
+    const levelMatch=level==='all'||sec.dataset.level===level||((level==='core')&&['foundation','core','intermediate'].includes(sec.dataset.level));
+    const text=normalize(sec.innerText);
+    const queryMatch=!query||text.includes(query);
+    sec.classList.toggle('hidden',!(levelMatch&&queryMatch));
+  });
+}
+qs('#search').addEventListener('input',applySearch);
+qsa('.level-filter').forEach(btn=>btn.onclick=()=>{
+  qsa('.level-filter').forEach(x=>x.classList.toggle('active',x===btn));applySearch();
+});
+
+qsa('.route-btn').forEach(btn=>btn.onclick=()=>{
+  const route=btn.dataset.route;
+  const target={starter:'setup',optimizer:'optimization',architect:'substrate',python:'python'}[route];
+  location.hash='#'+target;
+  const sec=qs('#'+target);sec.classList.add('highlight');setTimeout(()=>sec.classList.remove('highlight'),1600);
+});
+
+// Thread-index simulator
+function renderThreads(){
+  const n=+qs('#simN').value, block=+qs('#simBlock').value;
+  const i=Math.min(+qs('#simI').value,n-1);
+  qs('#simI').max=n-1; qs('#simI').value=i;
+  const blocks=Math.ceil(n/block), launched=blocks*block;
+  qs('#simNOut').value=n;qs('#simBlockOut').value=block;qs('#simIOut').value=i;qs('#simGridOut').textContent=blocks;
+  const viz=qs('#threadViz');viz.innerHTML='';
+  for(let t=0;t<launched;t++){
+    const el=document.createElement('span');
+    el.className='thread'+(t===i?' selected':'')+(t>=n?' tail':'')+(t%32===0?' warp-edge':'');
+    el.textContent=t;el.title=`logical index ${t} · block ${Math.floor(t/block)} · thread ${t%block} · warp lane ${t%32}`;
+    viz.appendChild(el);
+  }
+  qs('#threadExplain').innerHTML=`Selected <code>i=${i}</code> → block <code>${Math.floor(i/block)}</code>, thread-in-block <code>${i%block}</code>, warp lane <code>${i%32}</code>. Launches <code>${launched}</code> logical threads for <code>${n}</code> elements; <code>${launched-n}</code> tail thread(s) must exit via the bounds guard.`;
+}
+['#simN','#simBlock','#simI'].forEach(id=>qs(id).addEventListener('input',renderThreads));renderThreads();
+
+// Coalescing simulator
+function renderCoalescing(){
+  const stride=+qs('#stride').value;qs('#strideOut').value=stride;
+  const viz=qs('#coalesceViz');viz.innerHTML='';
+  const segments=new Set();
+  for(let lane=0;lane<32;lane++){
+    const byteAddress=lane*stride*4;
+    const segment=Math.floor(byteAddress/32);
+    segments.add(segment);
+    const el=document.createElement('span');el.className='lane';el.style.background=`hsl(${115+(segment*31)%210} 48% ${56+(segment%3)*7}%)`;
+    el.textContent=lane;el.title=`lane ${lane}: byte address ${byteAddress}, 32-byte segment ${segment}`;
+    viz.appendChild(el);
+  }
+  qs('#segmentsOut').textContent=segments.size;
+  qs('#coalesceLabel').textContent=stride===1?'contiguous':stride<=2?'lightly strided':stride<=4?'fragmented':'highly scattered';
+}
+qs('#stride').addEventListener('input',renderCoalescing);renderCoalescing();
+
+// Timeline
+let overlapped=false;
+function row(label,cells){
+  return `<div class="tl-row"><span class="tl-label">${label}</span>${cells.map(x=>`<span class="tl-cell ${x}"></span>`).join('')}</div>`;
+}
+function renderTimeline(){
+ const blank='';let html='';
+ if(!overlapped){
+   html+=row('serial',[...Array(12)].map((_,i)=>i<3?'h2d':i<8?'kernel':i<11?'d2h':'sync'));
+ }else{
+   html+=row('stream 0',[...Array(12)].map((_,i)=>i<2?'h2d':i<6?'kernel':i<8?'d2h':''));
+   html+=row('stream 1',[...Array(12)].map((_,i)=>i<2?'':i<4?'h2d':i<8?'kernel':i<10?'d2h':''));
+ }
+ html+=`<div class="tl-legend"><span><i style="background:#285b77"></i>H→D</span><span><i style="background:#4a8b46"></i>kernel</span><span><i style="background:#795945"></i>D→H</span><span><i style="background:#684871"></i>sync</span></div>`;
+ qs('#timelineViz').innerHTML=html;
+ qs('#timelineToggle').textContent=overlapped?'Show serial pipeline':'Show overlapped pipeline';
+}
+qs('#timelineToggle').onclick=()=>{overlapped=!overlapped;renderTimeline()};renderTimeline();
+
+// Arithmetic intensity
+function renderAI(){
+ const ops=+qs('#ops').value, bytes=+qs('#bytes').value, ai=ops/bytes;
+ qs('#opsOut').value=ops;qs('#bytesOut').value=bytes;qs('#aiOut').textContent=ai.toFixed(3)+' ops/byte';
+ let text=ai<1?'Low arithmetic intensity: investigate traffic volume, coalescing, reuse, and fusion first.':ai<8?'Moderate arithmetic intensity: memory behavior and compute throughput can both matter.':'Higher arithmetic intensity: compute throughput, instruction mix, and specialized units may deserve closer inspection.';
+ qs('#aiLabel').textContent=text;
+}
+['#ops','#bytes'].forEach(id=>qs(id).addEventListener('input',renderAI));renderAI();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

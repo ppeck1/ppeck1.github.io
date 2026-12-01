@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebAssembly A-to-Z: Native Safety, Browser Execution, WASI and Components</title>
+<meta name="description" content="A dense interactive field guide to WebAssembly from core bytecode to browser integration, WASI, native sandboxing, component interfaces, security review, debugging and deployment.">
+<style>
+:root{
+  --bg:#071018;--panel:#0d1823;--panel2:#122232;--ink:#e7f3ff;--muted:#9db2c5;--line:#29445a;
+  --cyan:#66d9ff;--blue:#91a7ff;--green:#72e6a5;--amber:#ffd166;--red:#ff7b7b;--purple:#c4a7ff;
+  --shadow:0 18px 45px rgba(0,0,0,.28);--radius:16px;--sidebar:315px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 90% 0%,#112a40 0,#071018 36rem),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.58}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}code,kbd,pre{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}code{color:#c9f0ff}.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:18px;border-right:1px solid var(--line);background:rgba(6,15,23,.94);backdrop-filter:blur(18px)}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:13px}.cube{width:37px;height:37px;border:2px solid var(--cyan);transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 22px rgba(102,217,255,.3)}.cube span{transform:rotate(-45deg);font-weight:900;color:var(--cyan)}
+.brand h1{font-size:15px;line-height:1.15;margin:0}.brand small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#09141e;color:var(--ink);outline:none}.search:focus{border-color:var(--cyan)}
+.nav{margin-top:14px}.nav a{display:block;padding:6px 8px;margin:1px 0;color:#b8cbda;font-size:12px;border-left:2px solid transparent}.nav a:hover,.nav a.active{color:white;border-left-color:var(--cyan);background:rgba(102,217,255,.07);text-decoration:none}.side-foot{font-size:11px;color:var(--muted);padding:16px 6px 28px}
+main{min-width:0;padding:0 36px 64px}.hero{padding:56px 0 28px;max-width:1180px}.eyebrow{letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);font-size:12px;font-weight:800}.hero h2{font-size:clamp(34px,5vw,68px);line-height:1.03;margin:12px 0 15px;letter-spacing:-.045em}.hero p{max-width:920px;color:#bcd0df;font-size:17px}.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:23px}.metric{background:linear-gradient(145deg,rgba(18,34,50,.92),rgba(10,20,29,.9));border:1px solid var(--line);border-radius:13px;padding:13px}.metric strong{display:block;color:var(--cyan);font-size:20px}.metric span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.section{max-width:1180px;margin:0 auto 28px;padding:26px;background:rgba(13,24,35,.86);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);scroll-margin-top:18px}.section h2{font-size:26px;margin:0 0 7px;letter-spacing:-.025em}.section h3{margin:24px 0 9px;font-size:18px;color:#d9efff}.section h4{margin:18px 0 7px;color:var(--cyan)}.section p{color:#c1d2df}.section li{color:#c1d2df;margin:.25em 0}.section .lead{font-size:16px;color:#d6e7f3}.tag{display:inline-flex;align-items:center;border:1px solid var(--line);padding:3px 8px;border-radius:999px;color:#bcd0df;font-size:11px;margin:2px 4px 2px 0}.stable{border-color:#32734f;color:var(--green)}.draft{border-color:#796533;color:var(--amber)}.danger{border-color:#743d48;color:var(--red)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{padding:15px;background:rgba(18,34,50,.72);border:1px solid var(--line);border-radius:12px}.card h4{margin:0 0 6px}.card p,.card li{font-size:13px}.callout{border-left:4px solid var(--cyan);background:rgba(102,217,255,.07);padding:12px 14px;margin:14px 0;border-radius:0 10px 10px 0}.warn{border-left-color:var(--amber);background:rgba(255,209,102,.08)}.risk{border-left-color:var(--red);background:rgba(255,123,123,.08)}.good{border-left-color:var(--green);background:rgba(114,230,165,.08)}
+.code-shell{border:1px solid #2a465c;border-radius:11px;overflow:hidden;margin:12px 0;background:#061019}.code-head{display:flex;justify-content:space-between;align-items:center;background:#102334;padding:7px 10px;color:#a9c3d5;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.copy-btn,.btn{border:1px solid #41637d;background:#102a3d;color:#d9f4ff;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:11px}.copy-btn:hover,.btn:hover{background:#17415d}.btn.active{border-color:var(--cyan);color:white;background:#17415d}pre{margin:0;padding:14px;overflow:auto;font-size:12px;line-height:1.55;color:#d8efff;background:#07131d}.mini{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:.08em}td{color:#c4d6e2}.scroll{overflow:auto}.diagram{border:1px solid var(--line);background:linear-gradient(160deg,#0b1b29,#07131d);border-radius:13px;padding:12px;margin:12px 0}.diagram svg{width:100%;height:auto;display:block}.diagram text{fill:#d9efff;font:12px system-ui}.diagram .sub{fill:#97afc0;font-size:10px}.diagram .box{fill:#112b3e;stroke:#3c6b88;stroke-width:1.5}.diagram .safe{fill:#123427;stroke:#4f9d71}.diagram .riskbox{fill:#3b2027;stroke:#b45c67}.diagram .line{stroke:#66d9ff;stroke-width:2;fill:none;marker-end:url(#arrow)}
+.lab{border:1px dashed #47718b;background:rgba(5,20,30,.65);border-radius:13px;padding:14px;margin:16px 0}.lab h4{margin-top:0}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.pill{font-size:11px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:#bcd0df}.memory-bar{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:10px 0}.cell{min-height:37px;border:1px solid #31566e;border-radius:4px;background:#102735;display:grid;place-items:center;font:10px monospace;color:#a8d8eb}.cell.hot{background:#205c73;color:#fff}.cell.bad{background:#6c2930;color:#fff}.stack{display:flex;gap:7px;align-items:flex-end;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#081721}.stack-item{min-width:68px;padding:9px 6px;border:1px solid #4e7c96;border-radius:7px;background:#12334a;text-align:center;font:12px monospace}.cap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cap{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;cursor:pointer;background:#0c1b28;font-size:12px}.cap.on{border-color:var(--green);background:#123427;color:#dfffea}.cap.off{color:#91a2af}.host-view{margin-top:10px;padding:10px;border-radius:10px;background:#081721;color:#bcd0df;font-size:12px;min-height:48px}.quiz-option{display:block;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0d202e;color:#d8e8f2;margin:6px 0;cursor:pointer}.quiz-option.correct{border-color:var(--green);background:#123427}.quiz-option.wrong{border-color:var(--red);background:#3a2026}.answer{font-size:13px;color:#bcd0df;margin-top:7px;min-height:18px}.progress{height:7px;background:#102534;border-radius:999px;overflow:hidden;margin:8px 0 15px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0}.roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.phase{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0c1d2a;min-height:130px}.phase h4{font-size:12px}.phase li{font-size:11px}.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.term{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0b1b28}.term b{color:var(--cyan);font-size:13px}.term p{font-size:12px;margin:4px 0 0}.hidden{display:none!important}.topbar{display:none}.checklist label{display:flex;gap:8px;margin:6px 0;color:#c3d6e4;font-size:13px}.checklist input{accent-color:#66d9ff}.ref-list li{margin:.6em 0;font-size:13px}.source-ref{font-size:11px;vertical-align:super;color:var(--cyan)}
+@media(max-width:980px){.layout{display:block}.sidebar{position:fixed;left:-330px;z-index:10;width:310px;transition:left .2s}.sidebar.open{left:0}.topbar{display:flex;position:sticky;top:0;z-index:9;justify-content:space-between;align-items:center;background:rgba(6,15,23,.94);border-bottom:1px solid var(--line);padding:9px 13px;backdrop-filter:blur(14px)}main{padding:0 15px 45px}.hero{padding-top:34px}.hero-grid,.grid3{grid-template-columns:repeat(2,1fr)}.cap-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.hero-grid,.grid2,.grid3,.glossary,.roadmap{grid-template-columns:1fr}.section{padding:18px}.hero h2{font-size:39px}.metric strong{font-size:17px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="webassembly-native-safety">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="webassembly-native-safety" data-library-root="../../">
+<div class="topbar"><b>WebAssembly A-to-Z</b><button class="btn" id="menuBtn">Contents</button></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="cube"><span>W</span></div><h1>WebAssembly A-to-Z<small>Native Safety Field Guide</small></h1></div>
+  <input class="search" id="navSearch" placeholder="Filter sections…" aria-label="Filter sections">
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">Self-contained HTML · visuals and labs run locally · source links open official documentation.</div>
+</aside>
+<main>
+<section class="hero">
+  <div class="eyebrow">Virtual ISA · sandbox boundary · portable component substrate</div>
+  <h2>WebAssembly<br><span style="color:var(--cyan)">from bytecode to governed native execution.</span></h2>
+  <p>WebAssembly is not a replacement for JavaScript, a miniature operating system, or a magic security shield. It is a compact, validated virtual instruction-set architecture that can be embedded in browsers and native runtimes. Its real leverage appears when you treat the host boundary as an authority boundary.</p>
+  <div class="hero-grid">
+    <div class="metric"><strong>Wasm 3.0</strong><span>Core specification · 2026-05-27</span></div>
+    <div class="metric"><strong>WASI 0.2</strong><span>Current stable interface line</span></div>
+    <div class="metric"><strong>64 KiB</strong><span>Conventional linear-memory page</span></div>
+    <div class="metric"><strong>Imports</strong><span>Authority is explicit</span></div>
+  </div>
+</section>
+
+<section id="orientation" class="section" data-title="00 · Orientation and mental model">
+<h2>00 · Orientation: the shortest correct mental model</h2>
+<p class="lead"><b>WebAssembly (Wasm)</b> is a low-level bytecode format and virtual ISA designed as a compilation target. The core specification defines instructions, binary encoding, validation, execution semantics, and a text representation. It intentionally does <em>not</em> define a filesystem, sockets, the DOM, a process model, or how a host invokes a program. Those are embedding concerns.<sup><a class="source-ref" href="#ref-spec">S1</a></sup></p>
+<div class="grid3">
+<div class="card"><h4>Core module</h4><p>Functions, memories, tables, globals, tags, imports, and exports. The runtime validates the module before executing it.</p></div>
+<div class="card"><h4>Embedding host</h4><p>A browser, Node-like JavaScript environment, server runtime, application, plugin host, or edge platform decides what imported functionality exists.</p></div>
+<div class="card"><h4>Interface layer</h4><p>Raw core Wasm uses low-level values. WASI and the Component Model add standardized, typed contracts for portable host capabilities and composition.</p></div>
+</div>
+<div class="callout good"><b>Native safety framing:</b> Wasm is best understood as a <em>governed execution envelope</em>. Guest code receives only the imports the host supplies. The host remains responsible for granting the minimum necessary authority, validating inputs at the ABI boundary, and bounding resource use.</div>
+<div class="diagram">
+<svg viewBox="0 0 940 260" role="img" aria-label="WebAssembly layers diagram">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66d9ff"/></marker></defs>
+<rect class="box" x="25" y="30" width="180" height="185" rx="14"/><text x="47" y="62">Source language</text><text class="sub" x="47" y="85">Rust · C · C++ · Go · Zig</text><text class="sub" x="47" y="106">MoonBit · AssemblyScript</text><text class="sub" x="47" y="127">and many others</text>
+<rect class="safe" x="270" y="30" width="220" height="185" rx="14"/><text x="292" y="62">Core Wasm module</text><text class="sub" x="292" y="85">validated virtual ISA</text><text class="sub" x="292" y="106">linear memory · tables</text><text class="sub" x="292" y="127">globals · functions · tags</text><text class="sub" x="292" y="148">imports · exports</text>
+<rect class="box" x="555" y="30" width="160" height="185" rx="14"/><text x="577" y="62">Host embedding</text><text class="sub" x="577" y="85">browser JS API</text><text class="sub" x="577" y="106">Wasmtime</text><text class="sub" x="577" y="127">plugin host</text><text class="sub" x="577" y="148">edge runtime</text>
+<rect class="riskbox" x="775" y="30" width="140" height="185" rx="14"/><text x="797" y="62">Real authority</text><text class="sub" x="797" y="85">files</text><text class="sub" x="797" y="106">network</text><text class="sub" x="797" y="127">clocks</text><text class="sub" x="797" y="148">secrets</text><text class="sub" x="797" y="169">host services</text>
+<path class="line" d="M205 122 H260"/><path class="line" d="M490 122 H545"/><path class="line" d="M715 122 H765"/>
+<text class="sub" x="309" y="238">Portable computation</text><text class="sub" x="577" y="238">Policy boundary</text><text class="sub" x="793" y="238">Grant sparingly</text>
+</svg>
+</div>
+<table><thead><tr><th>Wasm is</th><th>Wasm is not</th></tr></thead><tbody>
+<tr><td>A compilation target and virtual ISA.</td><td>A general-purpose source language most humans should write directly.</td></tr>
+<tr><td>A sandbox-friendly execution format.</td><td>A guarantee that guest logic is correct or harmless.</td></tr>
+<tr><td>Portable across embeddings that support the required features and interfaces.</td><td>Automatically portable across every host without checking imports, proposals, and runtime support.</td></tr>
+<tr><td>Complementary to JavaScript in the browser.</td><td>A DOM API or a universal replacement for browser JavaScript.</td></tr>
+</tbody></table>
+</section>
+
+<section id="history" class="section" data-title="01 · History, releases and vocabulary">
+<h2>01 · History, releases, and vocabulary</h2>
+<p>Wasm entered the web platform as a compact compilation target for non-JavaScript workloads. It has since grown into a layered substrate for browser acceleration, portable plugins, server-side sandboxing, edge workloads, and cross-language components. The official site describes it as memory-safe and sandboxed, designed for both web and non-web embeddings.<sup><a class="source-ref" href="#ref-home">S2</a></sup></p>
+<div class="scroll"><table><thead><tr><th>Layer</th><th>What it standardizes</th><th>Current posture</th><th>Do not confuse it with</th></tr></thead><tbody>
+<tr><td><b>Core Wasm</b></td><td>Virtual instructions, types, binary/text formats, validation, execution.</td><td><span class="tag stable">Wasm 3.0</span></td><td>OS services or JavaScript bindings.</td></tr>
+<tr><td><b>Web embedding</b></td><td>How core Wasm participates in the web platform and JavaScript API.</td><td><span class="tag stable">browser platform</span></td><td>WASI.</td></tr>
+<tr><td><b>WASI 0.1 / Preview 1</b></td><td>Earlier host APIs used widely in existing runtimes.</td><td><span class="tag stable">legacy-compatible</span></td><td>The newer component-oriented line.</td></tr>
+<tr><td><b>WASI 0.2 / Preview 2</b></td><td>Modular interfaces defined in WIT, aligned with components.</td><td><span class="tag stable">current stable line</span></td><td>POSIX emulation.</td></tr>
+<tr><td><b>WASI 0.3</b></td><td>Forthcoming iterative progression, including draft interfaces.</td><td><span class="tag draft">forthcoming</span></td><td>A production portability baseline unless your runtime/toolchain explicitly supports it.</td></tr>
+<tr><td><b>Component Model</b></td><td>Higher-level typed interfaces, worlds, canonical ABI, composition.</td><td><span class="tag draft">developing ecosystem</span></td><td>A core module.</td></tr>
+</tbody></table></div>
+<p>As of this guide’s build date, the official core specification is <b>WebAssembly 3.0</b>, released May 27, 2026. WASI.dev describes <b>WASI 0.2</b> as the most recent WASI release and <b>WASI 0.3</b> as forthcoming.<sup><a class="source-ref" href="#ref-spec">S1</a></sup><sup><a class="source-ref" href="#ref-wasi">S3</a></sup></p>
+<div class="callout warn"><b>Version discipline:</b> Wasm is feature-tested and backwards-compatible in spirit, but real deployments still need an explicit feature budget. A compiler may emit instructions that a target browser, runtime, or embedded environment does not yet support.</div>
+</section>
+
+<section id="core" class="section" data-title="02 · Core module anatomy">
+<h2>02 · Core module anatomy</h2>
+<p class="lead">A core module is a declarative package of definitions. Instantiation supplies its imports, creates its runtime state, initializes memories and tables, evaluates initializers, and may run a start function. A module is compiled code; an instance is stateful and executable.</p>
+<div class="grid3">
+<div class="card"><h4>Functions</h4><p>Typed instruction sequences. Parameters and results use Wasm value types. Direct and indirect calls remain checked.</p></div>
+<div class="card"><h4>Linear memories</h4><p>Resizable byte arrays. Loads and stores are bounds checked. Source-language heaps usually live here.</p></div>
+<div class="card"><h4>Tables</h4><p>Typed reference arrays often used for indirect calls. Table access and call signatures are checked.</p></div>
+<div class="card"><h4>Globals</h4><p>Typed immutable or mutable scalar/reference state accessible to Wasm code and optionally hosts.</p></div>
+<div class="card"><h4>Tags</h4><p>Typed exception tags used by native Wasm exception handling in the modern core model.</p></div>
+<div class="card"><h4>Imports / exports</h4><p>Named boundary declarations. Imports are the host’s grant surface. Exports are the guest’s callable surface.</p></div>
+</div>
+<h3>Your first module</h3>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>add.wat — smallest useful core module</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(module
+  (func (export &quot;add&quot;) (param $a i32) (param $b i32) (result i32)
+    local.get $a
+    local.get $b
+    i32.add))</code></pre>
+    </div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>WABT inspection loop</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Convert human-readable WebAssembly text to binary
+wat2wasm add.wat -o add.wasm
+
+# Inspect the result
+wasm-validate add.wasm
+wasm2wat add.wasm
+wasm-objdump -x add.wasm</code></pre>
+    </div>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Browser loader — preferred streaming path</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>const { instance, module } = await WebAssembly.instantiateStreaming(
+  fetch(&#x27;./add.wasm&#x27;)
+);
+
+console.log(instance.exports.add(20, 22)); // 42
+console.log(WebAssembly.Module.exports(module));</code></pre>
+    </div>
+<div class="callout"><b>Serve `.wasm` through HTTP.</b> Streaming compilation works best when the server sends the correct <code>application/wasm</code> MIME type. Use the fallback loader when you do not control the response pipeline.</div>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Fallback loader — useful when streaming is unavailable</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>const response = await fetch(&#x27;./add.wasm&#x27;);
+const bytes = await response.arrayBuffer();
+const { instance } = await WebAssembly.instantiate(bytes);
+console.log(instance.exports.add(20, 22));</code></pre>
+    </div>
+<h3>Module → instance lifecycle</h3>
+<ol>
+<li><b>Decode:</b> parse binary structure.</li>
+<li><b>Validate:</b> reject malformed or ill-typed code before execution.</li>
+<li><b>Compile:</b> translate virtual instructions into an executable form or interpreter representation.</li>
+<li><b>Instantiate:</b> resolve imports, allocate instance state, initialize memory/table data, and run a declared start function if present.</li>
+<li><b>Invoke:</b> call exports or let the guest call imported host functions.</li>
+</ol>
+</section>
+
+<section id="wat" class="section" data-title="03 · WAT and the stack machine">
+<h2>03 · WAT and the stack machine</h2>
+<p>Wasm binaries use the <code>.wasm</code> format. Humans usually inspect <b>WebAssembly Text Format</b> (<code>.wat</code>), an S-expression-based representation designed for debugging, testing, experiments, and education. It is useful to write small modules by hand even when production modules come from compilers.</p>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>Stack-machine example</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(func (export &quot;score&quot;) (param $x i32) (result i32)
+  local.get $x   ;; stack: [x]
+  i32.const 3    ;; stack: [x, 3]
+  i32.mul        ;; stack: [x*3]
+  i32.const 7    ;; stack: [x*3, 7]
+  i32.add)       ;; stack: [x*3+7]</code></pre>
+    </div>
+<div class="lab">
+<h4>Interactive stack simulator</h4>
+<p class="mini">Step through <code>score(x) = x × 3 + 7</code>. This visualizes operand-stack execution, not source-language call-stack storage.</p>
+<div class="controls"><label>x = <input id="stackX" type="number" value="5" style="width:75px"></label><button class="btn" id="stackReset">Reset</button><button class="btn" id="stackStep">Next instruction</button><span class="pill" id="stackPc">pc: 0</span></div>
+<div class="stack" id="stackView"></div><div class="host-view" id="stackExplain"></div>
+</div>
+<div class="grid2">
+<div class="card"><h4>Structured control flow</h4><p>Wasm uses structured constructs such as blocks, loops, conditionals, and branches to labels. This is easier to validate than arbitrary machine-code jumps and supports control-flow integrity.</p></div>
+<div class="card"><h4>Typed stack effects</h4><p>Instructions consume and produce typed values. Validation proves stack compatibility before execution. Runtime traps still exist for conditions such as invalid bounds or division by zero.</p></div>
+</div>
+</section>
+
+<section id="binary" class="section" data-title="04 · Binary format, sections and metadata">
+<h2>04 · Binary format, sections, and metadata</h2>
+<p>The binary begins with a magic number and version, followed by sections. The format is compact, stream-friendly, and designed for efficient validation. Custom sections can carry names, producers, debug data, or application metadata without changing core semantics.</p>
+<div class="scroll"><table><thead><tr><th>Section family</th><th>Purpose</th><th>Operational relevance</th></tr></thead><tbody>
+<tr><td>Type</td><td>Function signatures and related types.</td><td>Enables validation and checked linking.</td></tr>
+<tr><td>Import</td><td>Functions, memories, tables, globals, or tags required from the host.</td><td>Your authority inventory begins here.</td></tr>
+<tr><td>Function / code</td><td>Declared function types and instruction bodies.</td><td>Core executable computation.</td></tr>
+<tr><td>Table / element</td><td>Reference tables and initial contents.</td><td>Supports indirect calls and references.</td></tr>
+<tr><td>Memory / data</td><td>Linear-memory declarations and initial bytes.</td><td>Heap, static data, ABI buffers.</td></tr>
+<tr><td>Export</td><td>Guest capabilities exposed to the host.</td><td>Your callable surface.</td></tr>
+<tr><td>Custom</td><td>Names, DWARF, producer metadata, component metadata, application-specific data.</td><td>Debugging, provenance, introspection.</td></tr>
+</tbody></table></div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>wasm-tools operational loop</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Core inspection
+wasm-tools validate app.wasm
+wasm-tools print app.wasm
+wasm-tools dump app.wasm
+wasm-tools objdump app.wasm
+wasm-tools metadata show app.wasm
+
+# Components
+wasm-tools component wit component.wasm
+wasm-tools component unbundle component.wasm --output-dir parts
+
+# Debugging with DWARF data
+wasm-tools addr2line app.wasm 0x1234</code></pre>
+    </div>
+<div class="callout good"><b>Practical rule:</b> keep custom metadata in release builds when it improves auditability, but strip debug-heavy sections when size or information disclosure matters. Record the stripped artifact hash separately from the debug artifact hash.</div>
+</section>
+
+<section id="validation" class="section" data-title="05 · Validation, traps and determinism">
+<h2>05 · Validation, traps, and determinism</h2>
+<p>Validation rejects modules that violate structural or type rules before guest execution. It does not prove that the program’s business logic is correct. Runtime traps are deliberate failure boundaries for conditions such as out-of-bounds memory access, invalid indirect calls, division by zero, unreachable execution, failed casts, or exhausted runtime budgets.</p>
+<div class="grid3">
+<div class="card"><h4>Malformed</h4><p>The binary or text cannot be decoded according to format rules.</p></div>
+<div class="card"><h4>Invalid</h4><p>The structure decodes, but validation constraints fail.</p></div>
+<div class="card"><h4>Trap</h4><p>A valid, instantiated program encounters a runtime failure condition.</p></div>
+</div>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>A module with an intentional division trap</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(module
+  (func $divide (param $a i32) (param $b i32) (result i32)
+    local.get $a
+    local.get $b
+    i32.div_s)
+  (export &quot;divide&quot; (func $divide)))</code></pre>
+    </div>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Trap handling at the host boundary</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>try {
+  console.log(instance.exports.divide(9, 0));
+} catch (error) {
+  console.error(&#x27;Wasm trapped as expected:&#x27;, error);
+}</code></pre>
+    </div>
+<p>Wasm 3.0 added a deterministic profile to define default behavior for instructions that can otherwise vary, including floating-point NaN behavior and relaxed vector instructions. This matters for replayable workflows, blockchains, deterministic tests, and distributed verification.<sup><a class="source-ref" href="#ref-wasm3">S4</a></sup></p>
+</section>
+
+<section id="memory" class="section" data-title="06 · Linear memory and memory safety">
+<h2>06 · Linear memory and memory safety</h2>
+<p class="lead">Linear memory is a guest-visible, resizable byte array. It is isolated from the runtime’s own call stack, return addresses, and host memory. Loads and stores are checked against the current memory bounds. This blocks classic native escape paths, but it does not prevent a buggy C program from corrupting its <em>own</em> guest heap.</p>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>Linear memory and a bounds-checked load</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(module
+  (memory (export &quot;memory&quot;) 1 4) ;; min 1 page, max 4 pages
+  (data (i32.const 0) &quot;Wasm&quot;)
+
+  (func (export &quot;byte-at&quot;) (param $offset i32) (result i32)
+    local.get $offset
+    i32.load8_u))</code></pre>
+    </div>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Reading exported memory from JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>const memory = instance.exports.memory;
+let view = new Uint8Array(memory.buffer);
+console.log(new TextDecoder().decode(view.slice(0, 4))); // &quot;Wasm&quot;
+
+memory.grow(1);
+view = new Uint8Array(memory.buffer); // reacquire after growth</code></pre>
+    </div>
+<div class="lab">
+<h4>Interactive memory window</h4>
+<p class="mini">Choose an address and width. The simulator marks the selected byte range and flags an out-of-bounds access. A conventional Wasm page is 65,536 bytes; the visual compresses the page into 16 cells.</p>
+<div class="controls"><label>address <input id="memAddr" type="range" min="0" max="18" value="3"></label><span class="pill" id="memAddrLabel"></span><label>width <select id="memWidth"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label></div>
+<div class="memory-bar" id="memoryBar"></div><div class="host-view" id="memoryExplain"></div>
+</div>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>Growth is explicit and fallible</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>;; memory.grow consumes a page count and returns the previous page count,
+;; or -1 when growth fails.
+i32.const 2
+memory.grow</code></pre>
+    </div>
+<div class="grid2">
+<div class="card"><h4>Memory safety the runtime enforces</h4><ul><li>No arbitrary access to host process memory.</li><li>Bounds-checked linear-memory access.</li><li>Instance memory isolation.</li><li>Call stack and return addresses inaccessible to guest linear memory.</li></ul></div>
+<div class="card"><h4>Memory safety the runtime does not invent</h4><ul><li>Correct guest allocators.</li><li>Correct source-language aliasing and lifetime logic.</li><li>Safe interpretation of guest pointers inside host shims.</li><li>Reasonable memory growth or output size without host limits.</li></ul></div>
+</div>
+<div class="callout risk"><b>Boundary hazard:</b> a host function that receives <code>(pointer, length)</code> must verify integer conversion, bounds, alignment assumptions, maximum length, UTF-8 policy, and lifetime. The sandbox cannot save a host shim that uses untrusted guest values unsafely.</div>
+</section>
+
+<section id="tables" class="section" data-title="07 · Tables, globals, references and exceptions">
+<h2>07 · Tables, globals, references, and exceptions</h2>
+<p>Wasm’s state model extends beyond bytes. Tables store references, globals store typed values, and tags support typed exception handling. Modern Wasm also includes richer reference-oriented features that improve language implementation and interoperability.</p>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>Tables and checked indirect calls</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(module
+  (type $unary (func (param i32) (result i32)))
+  (table 2 funcref)
+  (elem (i32.const 0) $double $square)
+
+  (func $double (type $unary) (param $x i32) (result i32)
+    local.get $x i32.const 2 i32.mul)
+  (func $square (type $unary) (param $x i32) (result i32)
+    local.get $x local.get $x i32.mul)
+
+  (func (export &quot;apply&quot;) (param $which i32) (param $x i32) (result i32)
+    local.get $x
+    local.get $which
+    call_indirect (type $unary)))</code></pre>
+    </div>
+<div class="grid3">
+<div class="card"><h4>Indirect call safety</h4><p><code>call_indirect</code> checks the table index and expected signature. A mismatch traps rather than becoming an unchecked machine-code jump.</p></div>
+<div class="card"><h4>Globals</h4><p>Use globals for small typed state, not as a substitute for a disciplined ABI. Mutable globals can be imported or exported deliberately.</p></div>
+<div class="card"><h4>Exceptions</h4><p>Wasm 3.0 includes native exception handling with typed tags and handlers, avoiding some older host-language escape mechanisms.<sup><a class="source-ref" href="#ref-wasm3">S4</a></sup></p></div>
+</div>
+</section>
+
+<section id="browser" class="section" data-title="08 · Browser JavaScript API">
+<h2>08 · Browser JavaScript API</h2>
+<p>In browsers, JavaScript typically orchestrates Wasm: fetching bytes, compiling modules, instantiating with imports, calling exports, creating views over memory, and coordinating DOM or Web API access. Wasm itself does not directly manipulate the DOM.</p>
+<div class="scroll"><table><thead><tr><th>API</th><th>Use it when</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>WebAssembly.instantiateStreaming()</code></td><td>You want the primary compile-and-instantiate path for a fetched module.</td><td>Most efficient default when the server response is appropriate.<sup><a class="source-ref" href="#ref-stream">S5</a></sup></td></tr>
+<tr><td><code>WebAssembly.compileStreaming()</code></td><td>You want a reusable compiled <code>Module</code> before creating instances.</td><td>Useful when instantiating more than once.</td></tr>
+<tr><td><code>WebAssembly.Module</code></td><td>You need stateless compiled code that can be instantiated multiple times.</td><td>Can be shared efficiently with workers.</td></tr>
+<tr><td><code>WebAssembly.Instance</code></td><td>You need stateful exports and runtime state.</td><td>An executable instance of a module.</td></tr>
+<tr><td><code>WebAssembly.Memory</code></td><td>You need byte-level shared state between JS and Wasm.</td><td>Its <code>buffer</code> is an <code>ArrayBuffer</code> or <code>SharedArrayBuffer</code> depending on configuration.</td></tr>
+<tr><td><code>WebAssembly.Table</code></td><td>You need host-managed reference table access.</td><td>Commonly relevant to indirect functions and reference features.</td></tr>
+<tr><td><code>WebAssembly.Global</code></td><td>You need host-visible typed globals.</td><td>Prefer clear boundary contracts.</td></tr>
+</tbody></table></div>
+<h3>Imports are authority grants</h3>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>Explicit capability import</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(module
+  (import &quot;host&quot; &quot;log-i32&quot; (func $log (param i32)))
+  (func (export &quot;run&quot;)
+    i32.const 42
+    call $log))</code></pre>
+    </div>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Host grants exactly one imported function</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>const imports = {
+  host: {
+    &#x27;log-i32&#x27;: (value) =&gt; console.log(&#x27;guest:&#x27;, value),
+  },
+};
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch(&#x27;./guest.wasm&#x27;),
+  imports,
+);
+instance.exports.run();</code></pre>
+    </div>
+<h3>Strings expose the ABI problem</h3>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Why bindings or a component ABI matter</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// Core Wasm exports numbers, not JavaScript strings.
+// A typical low-level ABI passes pointer + length.
+const ptr = instance.exports.alloc(utf8.length);
+const memory = new Uint8Array(instance.exports.memory.buffer);
+memory.set(utf8, ptr);
+const resultPtr = instance.exports.process(ptr, utf8.length);
+// Decode according to the ABI contract, then free allocations.</code></pre>
+    </div>
+<div class="callout"><b>Use binding generators for application code.</b> Hand-written pointer-length ABIs are educational and sometimes necessary, but they are easy to get wrong. Rust’s <code>wasm-bindgen</code>, Emscripten glue, and the Component Model exist because meaningful interfaces require more than raw numeric exports.</div>
+<h3>Browser Content Security Policy</h3>
+<p>When a page uses CSP, <code>'wasm-unsafe-eval'</code> can permit Wasm compilation and execution without enabling general JavaScript <code>eval()</code>. This is narrower than <code>'unsafe-eval'</code>.<sup><a class="source-ref" href="#ref-csp">S6</a></sup></p>
+<div class="code-shell" data-lang="http">
+      <div class="code-head"><span>Browser CSP: allow Wasm without enabling general JavaScript eval</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Content-Security-Policy:
+  default-src &#x27;self&#x27;;
+  script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;;
+  object-src &#x27;none&#x27;;
+  base-uri &#x27;none&#x27;;</code></pre>
+    </div>
+</section>
+
+<section id="toolchains" class="section" data-title="09 · Target and toolchain selector">
+<h2>09 · Target and toolchain selector</h2>
+<p>Choose the target based on <em>host assumptions</em>, not language preference. The same source language can target materially different Wasm environments.</p>
+<div class="lab">
+<h4>Interactive target selector</h4>
+<div class="controls"><button class="btn target-btn active" data-target="web">Browser application</button><button class="btn target-btn" data-target="native">Native sandboxed command</button><button class="btn target-btn" data-target="component">Cross-language component</button><button class="btn target-btn" data-target="plugin">Embedded plugin</button><button class="btn target-btn" data-target="legacy">Large C/C++ port</button></div>
+<div class="host-view" id="targetAdvice"></div>
+</div>
+<div class="scroll"><table><thead><tr><th>Goal</th><th>Common target / toolchain</th><th>Why</th><th>Watch for</th></tr></thead><tbody>
+<tr><td>Rust logic called by browser JS</td><td><code>wasm32-unknown-unknown</code> + <code>wasm-bindgen</code> / <code>wasm-pack</code></td><td>Minimal host assumptions with generated JS interop.</td><td>Many OS-oriented <code>std</code> APIs do not work on this target.<sup><a class="source-ref" href="#ref-rust-unknown">S7</a></sup></td></tr>
+<tr><td>C/C++ application ported to web</td><td>Emscripten <code>emcc</code> / <code>em++</code></td><td>Provides JS glue and emulation layers for common application expectations.</td><td>Glue size, filesystem model, main-thread constraints, flags, and ABI details.</td></tr>
+<tr><td>Native command with portable host interfaces</td><td><code>wasm32-wasip2</code></td><td>Produces a component targeting WASI Preview 2 interfaces.</td><td>Runtime must support WASIp2 and components.<sup><a class="source-ref" href="#ref-rust-wasip2">S8</a></sup></td></tr>
+<tr><td>Existing runtime compatibility</td><td><code>wasm32-wasip1</code></td><td>Broad support for earlier WASI APIs.</td><td>Treat as compatibility-oriented, not the forward interface architecture.</td></tr>
+<tr><td>Stable minimal MVP-style substrate</td><td>Rust <code>wasm32v1-none</code></td><td>Prioritizes simplicity and security over newer features.</td><td>Deliberately reduced feature surface.</td></tr>
+<tr><td>Cross-language component contract</td><td>WIT + component-capable toolchain + runtime</td><td>Typed interfaces and canonical ABI.</td><td>Tool maturity and host support vary by language.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="emscripten" class="section" data-title="10 · C and C++ with Emscripten">
+<h2>10 · C and C++ with Emscripten</h2>
+<p>Emscripten’s <code>emcc</code> frontend acts like a compiler driver and invokes the tools needed to build C/C++ for Wasm. Browser-oriented output usually includes a <code>.wasm</code> module plus JavaScript runtime glue; output may also include HTML or asset data depending on flags.<sup><a class="source-ref" href="#ref-emcc">S9</a></sup></p>
+<div class="code-shell" data-lang="c">
+      <div class="code-head"><span>hello.c</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>#include &lt;stdio.h&gt;
+
+int add(int a, int b) {
+  return a + b;
+}
+
+int main(void) {
+  printf(&quot;hello from C compiled to Wasm\\n&quot;);
+  return 0;
+}</code></pre>
+    </div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>Emscripten build recipes</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Basic browser output
+emcc hello.c -O2 -o hello.html
+
+# Export a callable C function for JavaScript glue
+emcc hello.c -O3 \
+  -sEXPORTED_FUNCTIONS=&#x27;[&quot;_add&quot;]&#x27; \
+  -sEXPORTED_RUNTIME_METHODS=&#x27;[&quot;ccall&quot;]&#x27; \
+  -o hello.js
+
+# Serve through HTTP; do not rely on file://
+python -m http.server 8000</code></pre>
+    </div>
+<div class="grid2">
+<div class="card"><h4>Use Emscripten when</h4><ul><li>You are porting an existing native C/C++ codebase.</li><li>You need its filesystem, SDL, OpenGL/WebGL, POSIX-like, or JS integration ecosystem.</li><li>You want practical glue rather than a bare module.</li></ul></div>
+<div class="card"><h4>Audit carefully when</h4><ul><li>You enable threads or shared memory.</li><li>You preload or persist files.</li><li>You export runtime methods broadly.</li><li>You depend on browser main-thread proxying.</li><li>You mix toolchain versions or ABI-sensitive flags.</li></ul></div>
+</div>
+<p>Emscripten supports pthreads through <code>SharedArrayBuffer</code>, workers, and atomics. Browser threading requires careful deployment policy, and blocking the main browser thread is hazardous.<sup><a class="source-ref" href="#ref-pthreads">S10</a></sup></p>
+</section>
+
+<section id="rust" class="section" data-title="11 · Rust with wasm-bindgen and wasm-pack">
+<h2>11 · Rust with wasm-bindgen and wasm-pack</h2>
+<p><code>wasm-bindgen</code> is a Rust library and CLI tool for higher-level Rust↔JavaScript interactions: strings, JS values, classes, and generated glue beyond bare numeric exports. <code>wasm-pack</code> packages the workflow for common deployment targets.<sup><a class="source-ref" href="#ref-bindgen">S11</a></sup></p>
+<div class="code-shell" data-lang="rust">
+      <div class="code-head"><span>src/lib.rs — browser-facing Rust</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen]
+pub fn add(a: i32, b: i32) -&gt; i32 {
+    a + b
+}
+
+#[wasm_bindgen]
+pub fn greet(name: &amp;str) -&gt; String {
+    format!(&quot;Hello, {name}. This came from Rust/Wasm.&quot;)
+}</code></pre>
+    </div>
+<div class="code-shell" data-lang="toml">
+      <div class="code-head"><span>Cargo.toml</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>[package]
+name = &quot;wasm-demo&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2024&quot;
+
+[lib]
+crate-type = [&quot;cdylib&quot;]
+
+[dependencies]
+wasm-bindgen = &quot;0.2&quot;</code></pre>
+    </div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>Rust browser build</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+wasm-pack build --target web --release
+python -m http.server 8000</code></pre>
+    </div>
+<div class="code-shell" data-lang="javascript">
+      <div class="code-head"><span>Browser JavaScript using generated wasm-bindgen glue</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>import init, { add, greet } from &#x27;./pkg/wasm_demo.js&#x27;;
+
+await init();
+console.log(add(20, 22));
+console.log(greet(&#x27;Paul&#x27;));</code></pre>
+    </div>
+<div class="callout warn"><b>Target distinction:</b> <code>wasm32-unknown-unknown</code> is deliberately minimal. It does not magically provide filesystem, process, networking, or thread behavior. Choose WASI when you need standardized host-facing system interfaces; choose browser bindings when JS is the embedding layer.</div>
+</section>
+
+<section id="wasi" class="section" data-title="12 · WASI and native execution">
+<h2>12 · WASI and native execution</h2>
+<p class="lead"><b>WASI</b> is a modular family of interfaces for host capabilities. WASI 0.2 APIs are defined with WIT and are designed for Component Model use. Current interface families include clocks, random, filesystem, sockets, CLI, and HTTP.<sup><a class="source-ref" href="#ref-wasi">S3</a></sup></p>
+<div class="diagram">
+<svg viewBox="0 0 940 270" role="img" aria-label="WASI capability diagram">
+<defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66d9ff"/></marker></defs>
+<rect class="safe" x="30" y="55" width="190" height="160" rx="14"/><text x="55" y="87">Guest component</text><text class="sub" x="55" y="113">portable code</text><text class="sub" x="55" y="134">no ambient authority</text><text class="sub" x="55" y="155">imports named interfaces</text>
+<rect class="box" x="285" y="55" width="245" height="160" rx="14"/><text x="310" y="87">Runtime + WASI host</text><text class="sub" x="310" y="113">maps selected capabilities</text><text class="sub" x="310" y="134">applies policy and limits</text><text class="sub" x="310" y="155">validates resource handles</text>
+<rect class="riskbox" x="595" y="22" width="145" height="60" rx="12"/><text x="618" y="51">filesystem handle</text><rect class="riskbox" x="595" y="100" width="145" height="60" rx="12"/><text x="618" y="129">network policy</text><rect class="riskbox" x="595" y="178" width="145" height="60" rx="12"/><text x="618" y="207">clocks / random</text>
+<rect class="box" x="792" y="100" width="125" height="60" rx="12"/><text x="815" y="129">host OS</text>
+<path d="M220 135 H275" stroke="#66d9ff" stroke-width="2" marker-end="url(#arrow2)"/><path d="M530 135 H580" stroke="#66d9ff" stroke-width="2" marker-end="url(#arrow2)"/><path d="M740 130 H782" stroke="#66d9ff" stroke-width="2" marker-end="url(#arrow2)"/>
+</svg>
+</div>
+<div class="code-shell" data-lang="rust">
+      <div class="code-head"><span>src/main.rs — WASI command component</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>fn main() {
+    println!(&quot;hello from a WASI command component&quot;);
+    let text = std::fs::read_to_string(&quot;./input.txt&quot;)
+        .expect(&quot;input.txt must be granted by the host&quot;);
+    println!(&quot;{} bytes&quot;, text.len());
+}</code></pre>
+    </div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>Rust WASIp2 build and capability-scoped execution</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>rustup target add wasm32-wasip2
+cargo new wasi-demo
+cd wasi-demo
+cargo build --target wasm32-wasip2 --release
+
+# No host directory grant: filesystem access fails.
+wasmtime run ./target/wasm32-wasip2/release/wasi-demo.wasm
+
+# Grant only the selected directory.
+wasmtime run --dir ./sandbox-data \
+  ./target/wasm32-wasip2/release/wasi-demo.wasm</code></pre>
+    </div>
+<p>Wasmtime’s WASI context builder documents that WebAssembly has no filesystem access by default because no directories are preopened. Filesystem operations are performed through existing handles; configured preopened directories can be mapped with specific directory and file permissions, and traversal outside the granted host path is prevented.<sup><a class="source-ref" href="#ref-preopen">S12</a></sup></p>
+<div class="lab">
+<h4>Capability grant simulator</h4>
+<p class="mini">Toggle the host capabilities granted to an imaginary plugin. Observe how the attack surface changes. This is conceptual: real WASI interfaces are more granular.</p>
+<div class="cap-grid" id="capGrid">
+<div class="cap off" data-cap="read ./uploads">filesystem read</div><div class="cap off" data-cap="write ./output">filesystem write</div><div class="cap off" data-cap="outbound HTTPS to allowlist">network</div><div class="cap off" data-cap="monotonic clock">clock</div><div class="cap off" data-cap="secure random">random</div><div class="cap off" data-cap="selected environment variables">environment</div><div class="cap off" data-cap="stdout only">stdout</div><div class="cap off" data-cap="domain-specific host API">custom service</div>
+</div><div class="host-view" id="capView"></div>
+</div>
+</section>
+
+<section id="components" class="section" data-title="13 · Component Model, WIT and canonical ABI">
+<h2>13 · Component Model, WIT, and canonical ABI</h2>
+<p>Core modules are excellent machine substrates but expose low-level boundary values. The Component Model adds higher-level, language-neutral interfaces. WIT defines contracts; the canonical ABI standardizes how rich values cross component boundaries; components can be nested and composed.<sup><a class="source-ref" href="#ref-component">S13</a></sup><sup><a class="source-ref" href="#ref-cabi">S14</a></sup></p>
+<div class="code-shell" data-lang="wit">
+      <div class="code-head"><span>wit/world.wit — a typed component contract</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>package demo:math@1.0.0;
+
+interface calculator {
+  add: func(a: s32, b: s32) -&gt; s32;
+  sum: func(values: list&lt;s32&gt;) -&gt; s64;
+}
+
+world math-service {
+  export calculator;
+}</code></pre>
+    </div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>Component-oriented CLI loop</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># Inspect a component&#x27;s interface
+wasm-tools component wit math-service.wasm
+
+# Run a WASI command component
+wasmtime run math-service.wasm
+
+# Fetch WIT dependencies for a component project
+wkg wit fetch</code></pre>
+    </div>
+<div class="grid3">
+<div class="card"><h4>Interface</h4><p>A named set of types and functions.</p></div>
+<div class="card"><h4>World</h4><p>A component’s externally visible contract: what it imports and exports.</p></div>
+<div class="card"><h4>Canonical ABI</h4><p>The agreed representation and lifting/lowering rules that let components exchange rich typed values across language boundaries.</p></div>
+</div>
+<div class="callout good"><b>Architectural payoff:</b> a Rust component and a Go component can communicate through a machine-readable contract without pretending they share an in-memory language ABI. Composition becomes explicit, inspectable, and portable.</div>
+</section>
+
+<section id="security" class="section" data-title="14 · Native safety and threat model">
+<h2>14 · Native safety: what the sandbox actually buys you</h2>
+<p class="lead">Wasm’s value is not “untrusted code becomes trusted.” Its value is that untrusted computation can be placed inside a narrower, auditable execution boundary than a normal native process, provided the runtime is sound and the host interface remains disciplined.</p>
+<div class="diagram">
+<svg viewBox="0 0 940 310" role="img" aria-label="Defense in depth diagram">
+<rect class="riskbox" x="30" y="28" width="880" height="250" rx="20"/><text x="55" y="58">Host operating system and process</text>
+<rect class="box" x="85" y="78" width="770" height="165" rx="18"/><text x="110" y="108">Runtime + embedding policy</text>
+<rect class="safe" x="145" y="128" width="650" height="82" rx="16"/><text x="170" y="158">Validated Wasm guest instance</text><text class="sub" x="170" y="181">linear memory · tables · functions · explicitly granted imports</text>
+<text class="sub" x="110" y="229">limits · capability mapping · ABI validation · logging · admission policy</text>
+<text class="sub" x="55" y="297">The guest is isolated from the host only as strongly as the runtime and imported host functions preserve the boundary.</text>
+</svg>
+</div>
+<div class="scroll"><table><thead><tr><th>Threat</th><th>What core Wasm helps with</th><th>What the host must still do</th></tr></thead><tbody>
+<tr><td>Classic stack-smashing escape</td><td>Guest code cannot directly access the runtime-owned call stack, return addresses, or spilled registers.</td><td>Use a maintained runtime and avoid unsafe host shims.</td></tr>
+<tr><td>Out-of-bounds guest linear-memory access</td><td>Loads and stores trap at guest memory bounds.</td><td>Still test guest logic; internal guest corruption can remain consequential.</td></tr>
+<tr><td>Filesystem overreach</td><td>Core Wasm has no filesystem. WASI access can be handle-scoped.</td><td>Grant only specific preopened directories and permissions.</td></tr>
+<tr><td>Network exfiltration</td><td>Core Wasm has no ambient network.</td><td>Do not import networking unless required; use destination allowlists and protocol constraints.</td></tr>
+<tr><td>CPU exhaustion</td><td>Runtime can instrument or interrupt execution.</td><td>Apply fuel, epochs, deadlines, async cancellation, request budgets, and admission limits.</td></tr>
+<tr><td>Memory / output exhaustion</td><td>Memory growth is explicit and fallible.</td><td>Set memory, table, host-allocation, transfer, and response-size limits.</td></tr>
+<tr><td>Malicious ABI values</td><td>Core type checking narrows primitive mismatches.</td><td>Validate guest pointers, lengths, handles, strings, enums, and resource lifetimes.</td></tr>
+<tr><td>Supply-chain compromise</td><td>Portable binary is hashable and inspectable.</td><td>Pin sources, compiler versions, dependencies, module hashes, and signing policy.</td></tr>
+</tbody></table></div>
+<p>Wasmtime’s security documentation emphasizes sandboxing, instance memory isolation, and inaccessible guest call stacks. Its vulnerability guidance also states that embedders should never blindly trust values from the guest and should validate them before performing unsafe operations on the guest’s behalf.<sup><a class="source-ref" href="#ref-wasmtime-security">S15</a></sup><sup><a class="source-ref" href="#ref-wasmtime-vuln">S16</a></sup></p>
+<div class="code-shell" data-lang="text">
+      <div class="code-head"><span>Production review checklist</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>[ ] Enumerate every import and the authority it grants.
+[ ] Deny filesystem, network, environment, and clock access by default.
+[ ] Treat every guest-provided pointer, length, string, and handle as untrusted.
+[ ] Bound memory growth, table growth, host-side allocations, and output size.
+[ ] Apply execution budgets and wall-clock deadlines.
+[ ] Separate compilation admission from execution admission.
+[ ] Pin runtime versions and monitor runtime security advisories.
+[ ] Record module hashes, source provenance, toolchain versions, and enabled features.
+[ ] Fuzz host shims and ABI boundaries, not only guest logic.
+[ ] Test traps, malformed modules, infinite loops, oversized transfers, and denied capabilities.</code></pre>
+    </div>
+</section>
+
+<section id="limits" class="section" data-title="15 · Resource governance, fuel and interruption">
+<h2>15 · Resource governance: fuel, epochs, memory limits, and cancellation</h2>
+<p>A sandbox without budgets is a denial-of-service surface. Native runtimes need explicit policy for CPU time, memory growth, table growth, host-side allocation, concurrency, file size, output size, and external requests.</p>
+<div class="grid2">
+<div class="card"><h4>Fuel</h4><p>A deterministic instruction-accounting mechanism. Useful for reproducible computation budgets and guest execution limits, with instrumentation overhead.</p></div>
+<div class="card"><h4>Epoch interruption</h4><p>A lower-overhead wall-clock-oriented interruption mechanism. Wasmtime documents that deadline checks cannot be avoided by malicious guest code, while host calls require separate timeout design.<sup><a class="source-ref" href="#ref-epoch">S17</a></sup></p></div>
+<div class="card"><h4>Memory and table caps</h4><p>Reject or cap instance growth before one guest consumes the host. Treat host-side buffers used during canonical ABI lifting/lowering as budgeted resources too.</p></div>
+<div class="card"><h4>Async cancellation</h4><p>A Wasm guest may call blocking host functionality. Integrate runtime async support and host-operation deadlines rather than relying on instruction interruption alone.</p></div>
+</div>
+<div class="code-shell" data-lang="rust">
+      <div class="code-head"><span>Wasmtime embedding skeleton — narrow API plus execution budget</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>use anyhow::Result;
+use wasmtime::{Config, Engine, Linker, Module, Store};
+
+fn main() -&gt; Result&lt;()&gt; {
+    let mut config = Config::new();
+    config.consume_fuel(true);
+    config.epoch_interruption(true);
+
+    let engine = Engine::new(&amp;config)?;
+    let module = Module::from_file(&amp;engine, &quot;plugin.wasm&quot;)?;
+    let mut linker = Linker::new(&amp;engine);
+
+    // Expose a deliberately narrow host API.
+    linker.func_wrap(&quot;host&quot;, &quot;log_i32&quot;, |value: i32| {
+        eprintln!(&quot;plugin value: {value}&quot;);
+    })?;
+
+    let mut store = Store::new(&amp;engine, ());
+    store.set_fuel(10_000_000)?;
+    store.set_epoch_deadline(1);
+
+    let instance = linker.instantiate(&amp;mut store, &amp;module)?;
+    let run = instance.get_typed_func::&lt;(), ()&gt;(&amp;mut store, &quot;run&quot;)?;
+    run.call(&amp;mut store, ())?;
+    Ok(())
+}</code></pre>
+    </div>
+<div class="callout warn"><b>Do not copy the skeleton into production unchanged.</b> A real host should add store resource limiters, carefully bounded host functions, runtime version pinning, error classification, tracing, and tests for loops, oversized transfers, traps, denied capabilities, and blocking host calls.</div>
+</section>
+
+<section id="performance" class="section" data-title="16 · Performance, SIMD and optimization">
+<h2>16 · Performance, SIMD, and optimization</h2>
+<p>Wasm is designed for compact delivery and efficient execution, but performance is workload- and host-dependent. The main optimization wins usually come from architecture: reduce boundary crossings, batch work, avoid unnecessary copies, keep hot loops in Wasm, choose the right memory layout, measure real runtime behavior, and validate post-optimization artifacts.</p>
+<div class="code-shell" data-lang="wat">
+      <div class="code-head"><span>SIMD shape — four i32 lanes inside v128</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(func (export &quot;add-four-i32&quot;) (param $a v128) (param $b v128) (result v128)
+  local.get $a
+  local.get $b
+  i32x4.add)</code></pre>
+    </div>
+<div class="scroll"><table><thead><tr><th>Pressure point</th><th>Better pattern</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td>Frequent tiny JS↔Wasm calls</td><td>Batch operations and pass buffers.</td><td>Boundary overhead dominates useful work.</td></tr>
+<tr><td>Repeated string conversion</td><td>Use bindings, stable ABI conventions, and explicit ownership.</td><td>Copies and leaks accumulate.</td></tr>
+<tr><td>Large guest arrays</td><td>Expose a view into memory when safe and document invalidation after growth.</td><td>Stale views after <code>memory.grow</code>.</td></tr>
+<tr><td>Oversized artifacts</td><td>Use release mode, dead-code elimination, <code>wasm-opt</code>, compression, and code splitting where supported.</td><td>Slow startup and transfer.</td></tr>
+<tr><td>Blind feature enabling</td><td>Measure engine support and keep a feature budget.</td><td>Runtime incompatibility.</td></tr>
+<tr><td>Unmeasured runtime assumptions</td><td>Benchmark browser, edge, and native deployments independently.</td><td>“Near native” becomes a slogan rather than an observation.</td></tr>
+</tbody></table></div>
+<div class="code-shell" data-lang="shell">
+      <div class="code-head"><span>Build verification and optimization pipeline</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code># A practical verification pipeline
+wasm-tools validate build/app.wasm
+wasm-tools metadata show build/app.wasm
+wasm-tools objdump build/app.wasm
+wasm-opt -Oz build/app.wasm -o dist/app.wasm
+wasm-tools validate dist/app.wasm
+sha256sum dist/app.wasm &gt; dist/app.wasm.sha256</code></pre>
+    </div>
+<p>Binaryen’s <code>wasm-opt</code> provides optimization passes aimed at smaller and faster modules.<sup><a class="source-ref" href="#ref-binaryen">S18</a></sup></p>
+</section>
+
+<section id="threads" class="section" data-title="17 · Threads, workers and async boundaries">
+<h2>17 · Threads, workers, and async boundaries</h2>
+<p>Concurrency is embedding-sensitive. In browsers, shared-memory Wasm depends on <code>SharedArrayBuffer</code>, workers, atomics, and appropriate cross-origin isolation policy. Emscripten can map pthreads onto this substrate. Native runtimes have different scheduling and host-integration concerns.</p>
+<div class="grid2">
+<div class="card"><h4>Browser workers</h4><p>Move CPU-heavy work off the UI thread. Keep DOM work on the main thread. Avoid blocking patterns that deadlock proxying paths.</p></div>
+<div class="card"><h4>Shared memory</h4><p>Shared memory raises the review bar. Audit synchronization, atomics, buffer ownership, isolation headers, and denial-of-service behavior.</p></div>
+<div class="card"><h4>Async host operations</h4><p>Filesystem, HTTP, timers, and external services can outlive instruction deadlines. Use async runtime integration and cancellation.</p></div>
+<div class="card"><h4>Proposal maturity</h4><p>Do not equate “implemented somewhere” with “safe baseline everywhere.” Review the official proposals tracker and target engine support.</p></div>
+</div>
+</section>
+
+<section id="debug" class="section" data-title="18 · Debugging, inspection and testing">
+<h2>18 · Debugging, inspection, and testing</h2>
+<p>Treat the Wasm artifact as an inspectable executable contract. A disciplined loop validates binaries, prints text, audits imports and exports, records metadata, maps instruction addresses, tests traps, fuzzes boundaries, and verifies optimized output.</p>
+<div class="grid3">
+<div class="card"><h4>WABT</h4><p><code>wat2wasm</code>, <code>wasm2wat</code>, <code>wasm-objdump</code>, <code>wasm-interp</code>, <code>wasm-validate</code>, and related tools.<sup><a class="source-ref" href="#ref-wabt">S19</a></sup></p></div>
+<div class="card"><h4>wasm-tools</h4><p>Validation, print, dump, metadata, component introspection, mutation, shrinking, and address mapping.</p></div>
+<div class="card"><h4>Browser tools</h4><p>Network panel, MIME/CSP checks, source maps or DWARF support where applicable, performance profiling, memory views, and worker inspection.</p></div>
+</div>
+<h3>Minimum test matrix</h3>
+<div class="checklist" id="testChecklist">
+<label><input type="checkbox"> valid artifact loads and expected exports exist</label>
+<label><input type="checkbox"> malformed and invalid artifacts are rejected</label>
+<label><input type="checkbox"> out-of-bounds memory and table access trap safely</label>
+<label><input type="checkbox"> divide-by-zero and explicit unreachable paths trap predictably</label>
+<label><input type="checkbox"> filesystem and network access are denied unless granted</label>
+<label><input type="checkbox"> oversized pointers, lengths, strings, lists, and outputs are rejected</label>
+<label><input type="checkbox"> infinite loops and long host calls are terminated within policy</label>
+<label><input type="checkbox"> optimized artifact validates and behaves like the debug artifact</label>
+<label><input type="checkbox"> enabled features match each target engine</label>
+<label><input type="checkbox"> provenance, module hash, runtime version, and compiler version are recorded</label>
+</div>
+<div class="progress"><span id="testProgress"></span></div>
+</section>
+
+<section id="deploy" class="section" data-title="19 · Browser and native deployment">
+<h2>19 · Browser and native deployment</h2>
+<h3>Browser deployment checklist</h3>
+<div class="grid2">
+<div class="card"><h4>Serve correctly</h4><ul><li>Use HTTPS in production.</li><li>Send <code>Content-Type: application/wasm</code>.</li><li>Fingerprint immutable assets.</li><li>Use a narrow CSP.</li><li>Test streaming and fallback paths.</li></ul></div>
+<div class="card"><h4>Measure startup</h4><ul><li>Download size.</li><li>Compile time.</li><li>Instantiation time.</li><li>JS glue cost.</li><li>Worker startup.</li><li>Memory pressure.</li></ul></div>
+</div>
+<div class="code-shell" data-lang="http">
+      <div class="code-head"><span>Production response headers for fingerprinted .wasm assets</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Content-Type: application/wasm
+Cache-Control: public, max-age=31536000, immutable</code></pre>
+    </div>
+<h3>Native runtime deployment checklist</h3>
+<div class="grid2">
+<div class="card"><h4>Admission</h4><ul><li>Validate before execution.</li><li>Pin runtime and feature policy.</li><li>Record source and artifact hashes.</li><li>Decide whether compilation happens offline, at admission, or on demand.</li></ul></div>
+<div class="card"><h4>Execution policy</h4><ul><li>One narrow import surface per role.</li><li>Capability-scoped filesystem and network.</li><li>Memory and CPU budgets.</li><li>Host-call deadlines.</li><li>Structured logs and error classes.</li></ul></div>
+</div>
+</section>
+
+<section id="patterns" class="section" data-title="20 · Architecture patterns and anti-patterns">
+<h2>20 · Architecture patterns and anti-patterns</h2>
+<div class="scroll"><table><thead><tr><th>Pattern</th><th>Why it works</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><b>Pure compute kernel</b></td><td>Narrow numeric/buffer ABI; little authority; easy benchmarking.</td><td>Image processing, parsers, compression, simulations.</td></tr>
+<tr><td><b>Capability-scoped plugin</b></td><td>Guest imports only domain operations; host retains policy.</td><td>Extensible desktop/server tools, governed automation.</td></tr>
+<tr><td><b>WASI command component</b></td><td>Portable command behavior with explicit host-facing interfaces.</td><td>CLI workloads, edge tasks, sandboxed utilities.</td></tr>
+<tr><td><b>Cross-language component graph</b></td><td>WIT and canonical ABI make boundaries typed and inspectable.</td><td>Polyglot services, reusable libraries.</td></tr>
+<tr><td><b>Browser worker accelerator</b></td><td>Moves hot loops away from UI while JS retains platform control.</td><td>CAD, codecs, games, scientific interfaces.</td></tr>
+</tbody></table></div>
+<h3>Anti-patterns</h3>
+<div class="grid3">
+<div class="card"><h4>“Wasm is safe, so import everything.”</h4><p>This defeats the sandbox. Imports are authority. Default deny.</p></div>
+<div class="card"><h4>Chatty ABI</h4><p>Thousands of tiny boundary calls waste time and complicate ownership. Batch work.</p></div>
+<div class="card"><h4>POSIX fantasy</h4><p>Do not assume a browser, WASI runtime, and native OS expose the same environment model.</p></div>
+<div class="card"><h4>Unbounded guest</h4><p>No memory cap, deadline, or host-output cap means avoidable denial-of-service risk.</p></div>
+<div class="card"><h4>Toolchain blur</h4><p>Rust browser bindings, Emscripten ports, WASIp1 modules, WASIp2 components, and experimental proposals are not interchangeable.</p></div>
+<div class="card"><h4>Opaque artifact</h4><p>Shipping a binary without import inventory, hashes, features, metadata, or test evidence destroys governability.</p></div>
+</div>
+</section>
+
+<section id="proposals" class="section" data-title="21 · Feature proposals and portability budget">
+<h2>21 · Feature proposals and portability budget</h2>
+<p>Wasm evolves through a proposal process. The official proposals repository groups active work by phase. Runtime/tool support may lead or lag standardization. Use the registry as a living source of truth before adopting a newer feature.<sup><a class="source-ref" href="#ref-proposals">S20</a></sup></p>
+<div class="controls"><button class="btn proposal-filter active" data-filter="all">All</button><button class="btn proposal-filter" data-filter="core">Core baseline</button><button class="btn proposal-filter" data-filter="review">Review support</button><button class="btn proposal-filter" data-filter="experimental">Experimental</button></div>
+<div class="scroll"><table id="proposalTable"><thead><tr><th>Feature / family</th><th>Classification for planning</th><th>Use case</th><th>Deployment posture</th></tr></thead><tbody>
+<tr data-kind="core"><td>Wasm 3.0 core baseline</td><td><span class="tag stable">spec release</span></td><td>Modern core execution.</td><td>Still test engines and toolchains.</td></tr>
+<tr data-kind="review"><td>Threads</td><td><span class="tag draft">phase / support review</span></td><td>Shared-memory parallelism.</td><td>Audit runtime and browser requirements.</td></tr>
+<tr data-kind="review"><td>Memory64</td><td><span class="tag draft">support review</span></td><td>Address spaces beyond wasm32 limits.</td><td>Do not assume broad target support.</td></tr>
+<tr data-kind="review"><td>Multi-memory</td><td><span class="tag draft">support review</span></td><td>Separate linear memories.</td><td>Feature-test toolchain and hosts.</td></tr>
+<tr data-kind="review"><td>GC and reference features</td><td><span class="tag draft">support review</span></td><td>Better managed-language compilation.</td><td>Review target engine baseline.</td></tr>
+<tr data-kind="experimental"><td>Stack switching</td><td><span class="tag danger">active proposal</span></td><td>Async and language runtime patterns.</td><td>Experimental unless your platform pins support.</td></tr>
+<tr data-kind="experimental"><td>Custom page sizes</td><td><span class="tag danger">active proposal</span></td><td>Different memory granularity tradeoffs.</td><td>Experimental; verify binary tooling too.</td></tr>
+<tr data-kind="experimental"><td>Shared-everything threads</td><td><span class="tag danger">active proposal</span></td><td>Broader sharing model.</td><td>Experimental; larger safety surface.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><b>Policy rule:</b> declare a <em>maximum allowed feature set</em> for each deployment class. Reject modules that exceed it even when your local runtime happens to accept them.</div>
+</section>
+
+<section id="build" class="section" data-title="22 · Build recipes and operational runbook">
+<h2>22 · Build recipes and operational runbook</h2>
+<div class="grid2">
+<div class="card"><h4>Recipe A · Hand-written WAT lab</h4><ol><li>Install WABT.</li><li>Write <code>add.wat</code>.</li><li>Run <code>wat2wasm</code>.</li><li>Run <code>wasm-validate</code>.</li><li>Serve and load with JS.</li></ol></div>
+<div class="card"><h4>Recipe B · Rust browser kernel</h4><ol><li>Add <code>wasm-bindgen</code>.</li><li>Build through <code>wasm-pack --target web</code>.</li><li>Serve generated package.</li><li>Load with ES modules.</li><li>Profile boundary traffic.</li></ol></div>
+<div class="card"><h4>Recipe C · C/C++ web port</h4><ol><li>Install Emscripten SDK.</li><li>Build with <code>emcc</code> or <code>em++</code>.</li><li>Choose exports deliberately.</li><li>Test filesystem and worker assumptions.</li><li>Optimize only after functional parity.</li></ol></div>
+<div class="card"><h4>Recipe D · Native WASIp2 command</h4><ol><li>Add Rust <code>wasm32-wasip2</code>.</li><li>Build a release component.</li><li>Run with Wasmtime.</li><li>Grant directories only when required.</li><li>Add runtime budgets.</li></ol></div>
+<div class="card"><h4>Recipe E · Governed plugin host</h4><ol><li>Define a narrow domain ABI or WIT world.</li><li>Validate module at admission.</li><li>Inventory imports.</li><li>Instantiate with explicit grants.</li><li>Apply CPU, memory, and I/O caps.</li><li>Audit hashes and events.</li></ol></div>
+<div class="card"><h4>Recipe F · Component graph</h4><ol><li>Define WIT packages and worlds.</li><li>Generate language bindings.</li><li>Build components.</li><li>Inspect component WIT.</li><li>Compose and test contracts.</li><li>Distribute with provenance.</li></ol></div>
+</div>
+<h3>Production artifact record</h3>
+<table><thead><tr><th>Record this</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Source revision, dependency lockfile, toolchain versions</td><td>Reproducibility and incident response.</td></tr>
+<tr><td>Raw module/component SHA-256 and signature</td><td>Admission, distribution, and rollback integrity.</td></tr>
+<tr><td>Imported and exported interfaces</td><td>Authority and compatibility review.</td></tr>
+<tr><td>Enabled Wasm features</td><td>Portability and attack-surface control.</td></tr>
+<tr><td>Runtime version and runtime configuration</td><td>Security patching and behavior traceability.</td></tr>
+<tr><td>Resource policy</td><td>CPU, memory, I/O, network, host allocation, and output budgets.</td></tr>
+<tr><td>Validation, fuzzing, and conformance evidence</td><td>Confidence that the boundary is enforced under failure conditions.</td></tr>
+</tbody></table>
+</section>
+
+<section id="quiz" class="section" data-title="23 · Knowledge check">
+<h2>23 · Knowledge check</h2>
+<p>Use the quiz to verify the architecture-level distinctions. Reloading the page resets it.</p>
+<div id="quizBox"></div>
+<div class="progress"><span id="quizProgress"></span></div>
+<div class="host-view" id="quizScore">Score: 0 / 0 answered</div>
+</section>
+
+<section id="glossary" class="section" data-title="24 · Glossary">
+<h2>24 · Glossary</h2>
+<input class="search" id="glossarySearch" placeholder="Filter glossary…" aria-label="Filter glossary">
+<div class="glossary" id="glossaryGrid" style="margin-top:12px"></div>
+</section>
+
+<section id="sources" class="section" data-title="25 · Primary references">
+<h2>25 · Primary references</h2>
+<p>The guide favors official specifications, official project documentation, and maintainers’ repositories. Feature status changes over time; verify the active proposal tracker and target runtime documentation before production adoption.</p>
+<ol class="ref-list">
+<li id="ref-spec"><b>S1 · WebAssembly Core Specification 3.0.</b> Official specification, release dated 2026-05-27. <a href="https://webassembly.github.io/spec/core/" target="_blank" rel="noopener">Open specification</a></li>
+<li id="ref-home"><b>S2 · WebAssembly.org overview.</b> Official overview of safety, debuggability, web participation, and non-web embeddings. <a href="https://webassembly.org/" target="_blank" rel="noopener">Open overview</a></li>
+<li id="ref-wasi"><b>S3 · WASI.dev interfaces.</b> Official interface overview for WASI 0.2 and forthcoming WASI 0.3. <a href="https://wasi.dev/interfaces" target="_blank" rel="noopener">Open WASI interfaces</a></li>
+<li id="ref-wasm3"><b>S4 · Wasm 3.0 completed.</b> Official project news explaining native exceptions, relaxed vector instructions, and deterministic profile. <a href="https://webassembly.org/news/2025-09-17-wasm-3.0/" target="_blank" rel="noopener">Open release note</a></li>
+<li id="ref-stream"><b>S5 · MDN: instantiateStreaming.</b> Browser API reference for streamed compile and instantiation. <a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/instantiateStreaming_static" target="_blank" rel="noopener">Open API reference</a></li>
+<li id="ref-csp"><b>S6 · MDN: CSP script-src.</b> <code>'wasm-unsafe-eval'</code> behavior. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src" target="_blank" rel="noopener">Open CSP reference</a></li>
+<li id="ref-rust-unknown"><b>S7 · Rust target: wasm32-unknown-unknown.</b> Official Rust platform support documentation. <a href="https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html" target="_blank" rel="noopener">Open target documentation</a></li>
+<li id="ref-rust-wasip2"><b>S8 · Rust target: wasm32-wasip2.</b> Official Rust platform support documentation. <a href="https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip2.html" target="_blank" rel="noopener">Open target documentation</a></li>
+<li id="ref-emcc"><b>S9 · Emscripten tutorial and Wasm build docs.</b> Official Emscripten compiler workflow. <a href="https://emscripten.org/docs/getting_started/Tutorial.html" target="_blank" rel="noopener">Open tutorial</a></li>
+<li id="ref-pthreads"><b>S10 · Emscripten pthread support.</b> Official threading notes for browser workers, SharedArrayBuffer, and atomics. <a href="https://emscripten.org/docs/porting/pthreads.html" target="_blank" rel="noopener">Open pthread docs</a></li>
+<li id="ref-bindgen"><b>S11 · wasm-bindgen guide.</b> Official maintained guide for Rust↔JavaScript Wasm interactions. <a href="https://wasm-bindgen.github.io/wasm-bindgen/" target="_blank" rel="noopener">Open wasm-bindgen guide</a></li>
+<li id="ref-preopen"><b>S12 · Wasmtime WASI context builder.</b> Official API documentation for preopened directories and permissions. <a href="https://docs.wasmtime.dev/api/wasmtime_wasi/struct.WasiCtxBuilder.html" target="_blank" rel="noopener">Open API docs</a></li>
+<li id="ref-component"><b>S13 · WebAssembly Component Model introduction.</b> Bytecode Alliance documentation. <a href="https://component-model.bytecodealliance.org/" target="_blank" rel="noopener">Open component guide</a></li>
+<li id="ref-cabi"><b>S14 · Canonical ABI.</b> Bytecode Alliance Component Model documentation. <a href="https://component-model.bytecodealliance.org/advanced/canonical-abi.html" target="_blank" rel="noopener">Open canonical ABI guide</a></li>
+<li id="ref-wasmtime-security"><b>S15 · Wasmtime security.</b> Official sandboxing strategy documentation. <a href="https://docs.wasmtime.dev/security.html" target="_blank" rel="noopener">Open security docs</a></li>
+<li id="ref-wasmtime-vuln"><b>S16 · Wasmtime vulnerability criteria.</b> Official guidance on sandbox integrity and host validation. <a href="https://docs.wasmtime.dev/security-what-is-considered-a-security-vulnerability.html" target="_blank" rel="noopener">Open vulnerability guidance</a></li>
+<li id="ref-epoch"><b>S17 · Wasmtime configuration documentation.</b> Fuel and epoch interruption notes. <a href="https://docs.wasmtime.dev/api/wasmtime/struct.Config.html" target="_blank" rel="noopener">Open Wasmtime config docs</a></li>
+<li id="ref-binaryen"><b>S18 · Binaryen.</b> Official optimizer and compiler/toolchain repository. <a href="https://github.com/WebAssembly/binaryen" target="_blank" rel="noopener">Open Binaryen repository</a></li>
+<li id="ref-wabt"><b>S19 · WABT.</b> Official WebAssembly Binary Toolkit repository. <a href="https://github.com/WebAssembly/wabt" target="_blank" rel="noopener">Open WABT repository</a></li>
+<li id="ref-proposals"><b>S20 · WebAssembly proposals tracker.</b> Official active and finished proposal registry. <a href="https://github.com/WebAssembly/proposals" target="_blank" rel="noopener">Open proposal tracker</a></li>
+<li><b>Additional · wasm-tools.</b> Bytecode Alliance CLI and Rust libraries for low-level manipulation of modules and components. <a href="https://github.com/bytecodealliance/wasm-tools" target="_blank" rel="noopener">Open wasm-tools repository</a></li>
+<li><b>Additional · WIT overview.</b> Component Model interface-description documentation. <a href="https://component-model.bytecodealliance.org/design/wit.html" target="_blank" rel="noopener">Open WIT guide</a></li>
+<li><b>Additional · WebAssembly feature status.</b> Official implementation-oriented feature table. <a href="https://webassembly.org/features/" target="_blank" rel="noopener">Open feature status</a></li>
+</ol>
+</section>
+</main>
+</div>
+<script>
+const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];
+
+// Build sidebar from section metadata.
+const sections=$$('.section');
+const nav=$('#nav');
+sections.forEach(sec=>{const a=document.createElement('a');a.href='#'+sec.id;a.textContent=sec.dataset.title;a.dataset.search=sec.dataset.title.toLowerCase();nav.appendChild(a);});
+const navLinks=$$('a',nav);
+$('#navSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();navLinks.forEach(a=>a.classList.toggle('hidden',!a.dataset.search.includes(q)));});
+const observer=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));}}),{rootMargin:'-20% 0px -72% 0px'});sections.forEach(s=>observer.observe(s));
+$('#menuBtn')?.addEventListener('click',()=>$('#sidebar').classList.toggle('open'));navLinks.forEach(a=>a.addEventListener('click',()=>$('#sidebar').classList.remove('open')));
+
+// Copy buttons.
+$$('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{const text=btn.closest('.code-shell').querySelector('code').textContent;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',900);}catch{btn.textContent='Select manually';}}));
+
+// Stack simulator.
+const stackProgram=[
+  ['local.get $x',x=>x,'Push x.'],
+  ['i32.const 3',()=>3,'Push constant 3.'],
+  ['i32.mul',null,'Pop two i32 values, multiply, push result.'],
+  ['i32.const 7',()=>7,'Push constant 7.'],
+  ['i32.add',null,'Pop two i32 values, add, push result.']
+];
+let spc=0, stack=[];
+function renderStack(msg='Press “Next instruction” to begin.'){$('#stackView').innerHTML=stack.length?stack.map(v=>`<div class="stack-item">${v}</div>`).join(''):'<span class="mini">operand stack is empty</span>';$('#stackPc').textContent=`pc: ${spc} / ${stackProgram.length}`;$('#stackExplain').textContent=msg;}
+function stackReset(){spc=0;stack=[];renderStack();}
+$('#stackReset').addEventListener('click',stackReset);$('#stackStep').addEventListener('click',()=>{if(spc>=stackProgram.length){stackReset();return;}const [op,fn,msg]=stackProgram[spc];const x=Number($('#stackX').value)||0;if(op==='i32.mul'){const b=stack.pop(),a=stack.pop();stack.push(a*b);}else if(op==='i32.add'){const b=stack.pop(),a=stack.pop();stack.push(a+b);}else stack.push(fn(x));spc++;renderStack(`${op}: ${msg}${spc===stackProgram.length?' Final result: '+stack[0]:''}`);});stackReset();
+
+// Memory simulator.
+function renderMemory(){const addr=Number($('#memAddr').value),width=Number($('#memWidth').value),limit=16;$('#memAddrLabel').textContent=`address ${addr}`;const bar=$('#memoryBar');bar.innerHTML='';for(let i=0;i<limit;i++){const c=document.createElement('div');c.className='cell';c.textContent=i;const selected=i>=addr&&i<addr+width;if(selected)c.classList.add(addr+width<=limit?'hot':'bad');bar.appendChild(c);}const ok=addr+width<=limit;$('#memoryExplain').textContent=ok?`Allowed in this compressed window: [${addr}, ${addr+width}) stays within [0, ${limit}). Real Wasm loads are checked against the current linear-memory byte length.`:`Trap: [${addr}, ${addr+width}) exceeds this compressed [0, ${limit}) memory window. A real out-of-bounds Wasm load or store traps.`;}
+$('#memAddr').addEventListener('input',renderMemory);$('#memWidth').addEventListener('change',renderMemory);renderMemory();
+
+// Capability simulator.
+const caps=new Set();function renderCaps(){const items=[...caps];$('#capView').innerHTML=items.length?`Granted host authority (${items.length}): <b>${items.join('</b> · <b>')}</b>. Every additional import or handle increases the review surface.`:'No capabilities granted. The plugin can compute internally but cannot reach host resources unless the runtime supplies imports or handles.';}
+$$('.cap').forEach(cap=>cap.addEventListener('click',()=>{const name=cap.dataset.cap;if(caps.has(name)){caps.delete(name);cap.classList.remove('on');cap.classList.add('off');}else{caps.add(name);cap.classList.add('on');cap.classList.remove('off');}renderCaps();}));renderCaps();
+
+// Target selector.
+const advice={
+ web:'<b>Browser application:</b> start with a small kernel. For Rust, use <code>wasm32-unknown-unknown</code> plus <code>wasm-bindgen</code>/<code>wasm-pack</code>. For major C/C++ ports, use Emscripten. Keep DOM and Web API orchestration in JavaScript.',
+ native:'<b>Native sandboxed command:</b> use a WASI-capable runtime and prefer <code>wasm32-wasip2</code> for new component-oriented work when your runtime supports it. Grant filesystem and network capabilities explicitly.',
+ component:'<b>Cross-language component:</b> define WIT interfaces and worlds, generate bindings, inspect the resulting component contract, and compose only compatible imports/exports. Treat canonical ABI lifting/lowering as a budgeted boundary.',
+ plugin:'<b>Embedded plugin:</b> core modules are often enough for a deliberately narrow ABI. Enumerate imports, validate the binary at admission, apply execution and memory budgets, and record the module hash. Adopt WIT when richer contracts justify it.',
+ legacy:'<b>Large C/C++ port:</b> use Emscripten first. Expect JS glue, virtual filesystem choices, worker/threading policy, export selection, and browser-specific integration decisions.'
+};
+function targetPick(key){$$('.target-btn').forEach(b=>b.classList.toggle('active',b.dataset.target===key));$('#targetAdvice').innerHTML=advice[key];}$$('.target-btn').forEach(b=>b.addEventListener('click',()=>targetPick(b.dataset.target)));targetPick('web');
+
+// Proposal filters.
+$$('.proposal-filter').forEach(btn=>btn.addEventListener('click',()=>{const f=btn.dataset.filter;$$('.proposal-filter').forEach(b=>b.classList.toggle('active',b===btn));$$('#proposalTable tbody tr').forEach(row=>row.classList.toggle('hidden',f!=='all'&&row.dataset.kind!==f));}));
+
+// Checklist progress.
+const testBoxes=$$('#testChecklist input');function checklist(){const n=testBoxes.filter(x=>x.checked).length;$('#testProgress').style.width=`${n/testBoxes.length*100}%`;}testBoxes.forEach(b=>b.addEventListener('change',checklist));checklist();
+
+// Quiz.
+const questions=[
+ {q:'What does a core Wasm module receive from the filesystem by default?',a:['Full host filesystem access','The current working directory','Nothing unless the embedding grants an interface or handle','Read-only access to the module directory'],correct:2,why:'Core Wasm defines no filesystem. A WASI host may grant scoped handles such as preopened directories.'},
+ {q:'Which statement is most accurate?',a:['Wasm prevents every guest memory bug','Wasm bounds-checks linear memory but guest code can still corrupt its own heap','Wasm is safe only when written in Rust','Wasm memory can directly address host process memory'],correct:1,why:'The sandbox protects the host boundary. It does not prove the guest program correct.'},
+ {q:'Why prefer instantiateStreaming(fetch(...)) in a browser?',a:['It grants filesystem access','It compiles and instantiates from a streamed response efficiently','It converts Wasm to JavaScript source','It eliminates CSP'],correct:1,why:'It is the primary optimized browser loading path when the response and MIME type are suitable.'},
+ {q:'What is WIT primarily for?',a:['Writing algorithm implementations','Defining typed contracts between components','Replacing Rust or C','Declaring CSS for Wasm interfaces'],correct:1,why:'WIT describes interfaces and worlds. It is not a general-purpose programming language.'},
+ {q:'Which practice most directly preserves a plugin sandbox?',a:['Grant all imports to avoid errors','Expose a narrow host API and validate guest values','Disable validation for speed','Use a larger shared memory'],correct:1,why:'The import surface is the authority surface. Narrow grants and boundary validation preserve isolation.'},
+ {q:'What should happen after wasm-opt transforms a release artifact?',a:['Ship immediately without inspection','Validate the output artifact again','Assume browser behavior is unchanged','Strip every metadata section automatically'],correct:1,why:'Optimization is part of the build pipeline. Revalidate the actual artifact that will ship.'}
+];
+let answered=0,score=0;const qb=$('#quizBox');questions.forEach((item,qi)=>{const wrap=document.createElement('div');wrap.className='card';wrap.style.margin='10px 0';wrap.innerHTML=`<h4>${qi+1}. ${item.q}</h4><div class="options"></div><div class="answer"></div>`;const opts=$('.options',wrap),ans=$('.answer',wrap);item.a.forEach((text,ai)=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=text;b.addEventListener('click',()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';answered++;if(ai===item.correct){score++;b.classList.add('correct');ans.textContent='Correct. '+item.why;}else{b.classList.add('wrong');opts.children[item.correct].classList.add('correct');ans.textContent='Not quite. '+item.why;}$('#quizProgress').style.width=`${answered/questions.length*100}%`;$('#quizScore').textContent=`Score: ${score} / ${answered} answered`;});opts.appendChild(b);});qb.appendChild(wrap);});
+
+// Glossary.
+const glossary=[
+['ABI','Application Binary Interface: the low-level contract for values, calls, ownership, and representation across a boundary.'],['Canonical ABI','Component Model rules for lowering rich values to core representations and lifting them back.'],['Component','A Component Model binary with typed imports/exports, often containing one or more core modules.'],['Core module','A validated Wasm binary containing core definitions such as functions, memories, tables, globals, tags, imports, and exports.'],['Embedding','A host environment that compiles, instantiates, invokes, and supplies imported behavior to Wasm.'],['Export','A guest definition made available outside the module or component.'],['Fuel','Runtime instruction-accounting budget used to bound or schedule guest execution.'],['Global','A typed scalar or reference value in core Wasm state.'],['Host','The browser, runtime, or application executing the guest and providing imported functionality.'],['Import','A named dependency supplied by the host or another component. Treat it as an authority grant.'],['Instance','Stateful executable realization of a compiled module or component.'],['Linear memory','Resizable guest-visible byte array used for loads, stores, heaps, and ABI buffers.'],['Module','Stateless compiled Wasm code that can be instantiated.'],['Preopened directory','A host directory handle deliberately exposed to a WASI guest with configured permissions.'],['Proposal','A candidate addition moving through the official WebAssembly standardization process.'],['Table','Typed array of references, commonly relevant to indirect calls and function references.'],['Tag','Typed exception identifier used by Wasm exception handling.'],['Trap','A controlled runtime failure such as an out-of-bounds access or divide-by-zero.'],['Validation','Pre-execution process that rejects malformed or ill-typed module structures.'],['Virtual ISA','Virtual instruction-set architecture: an abstract machine contract rather than a physical CPU ISA.'],['WABT','WebAssembly Binary Toolkit: wat2wasm, wasm2wat, wasm-validate, wasm-objdump, and related tools.'],['WASI','WebAssembly System Interface: modular host interfaces for portable capabilities.'],['Wasm','Common abbreviation for WebAssembly.'],['wasm-bindgen','Rust tooling for higher-level interactions between Wasm and JavaScript.'],['wasm-pack','Rust/Wasm workflow packaging tool commonly used with wasm-bindgen.'],['wasm-tools','Bytecode Alliance CLI and libraries for module and component inspection, validation, metadata, and transformation workflows.'],['WAT','WebAssembly Text Format: human-readable representation of core Wasm.'],['WIT','Wasm Interface Type language: contracts, interfaces, and worlds for components.'],['World','Component Model description of the interfaces a component imports and exports.']
+];
+const gg=$('#glossaryGrid');function renderGlossary(q=''){gg.innerHTML='';glossary.filter(([t,d])=>(t+' '+d).toLowerCase().includes(q.toLowerCase())).forEach(([t,d])=>{const n=document.createElement('div');n.className='term';n.innerHTML=`<b>${t}</b><p>${d}</p>`;gg.appendChild(n);});}$('#glossarySearch').addEventListener('input',e=>renderGlossary(e.target.value));renderGlossary();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

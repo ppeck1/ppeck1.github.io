@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WebGPU & SPIR-V — Interactive A-to-Z Field Guide</title>
+<meta name="description" content="A dense, interactive, self-contained field guide to WebGPU, WGSL, SPIR-V, GPU pipelines, debugging, tooling, architecture, and advanced practice." />
+<style>
+:root{
+  --bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--panel3:#0e1628;--text:#e8edf7;--muted:#aeb9cc;
+  --line:#2a3958;--accent:#74d8ff;--accent2:#b493ff;--good:#77e09f;--warn:#ffd166;--bad:#ff8796;
+  --code:#08101d;--shadow:0 14px 34px rgba(0,0,0,.24);--radius:14px;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+:root.light{
+  --bg:#f5f7fb;--panel:#ffffff;--panel2:#eef3fa;--panel3:#f8faff;--text:#172035;--muted:#53627a;
+  --line:#c9d5e6;--accent:#006c91;--accent2:#6845b5;--good:#137b43;--warn:#8a5b00;--bad:#b42338;
+  --code:#f1f5fb;--shadow:0 10px 24px rgba(32,56,85,.12);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.58}
+a{color:var(--accent)} a:hover{text-decoration-thickness:2px} button,input,textarea,select{font:inherit}
+header.hero{padding:42px 28px 30px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 78% 16%,rgba(116,216,255,.16),transparent 34%),radial-gradient(circle at 58% 0,rgba(180,147,255,.13),transparent 28%),var(--panel3)}
+.hero-wrap{max-width:1520px;margin:auto}.eyebrow{font:700 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2.1rem,5vw,4.7rem);line-height:.98;letter-spacing:-.075em;margin:14px 0 12px}.subtitle{max-width:1050px;color:var(--muted);font-size:1.08rem}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill,.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);font-size:.78rem;background:color-mix(in srgb,var(--panel) 86%, transparent)}
+.app{max-width:1720px;margin:auto;display:grid;grid-template-columns:320px minmax(0,1fr);gap:0}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:16px;background:var(--panel3)}.main{min-width:0;padding:20px 26px 70px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 10px;border-radius:9px;cursor:pointer;font-size:.84rem}.btn:hover{border-color:var(--accent)}.btn.primary{background:color-mix(in srgb,var(--accent) 19%,var(--panel2));border-color:color-mix(in srgb,var(--accent) 58%,var(--line))}.btn.good{background:color-mix(in srgb,var(--good) 16%,var(--panel2))}.btn.bad{background:color-mix(in srgb,var(--bad) 15%,var(--panel2))}
+.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);margin-bottom:9px}.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.filter{font-size:.76rem}.nav{padding:0;margin:10px 0;list-style:none}.nav a{display:block;padding:7px 8px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:0 7px 7px 0}.nav a:hover,.nav a.active{background:var(--panel2);border-left-color:var(--accent);color:var(--text)}.nav small{color:var(--accent2);font:700 10px var(--mono);margin-right:6px}.progress{height:7px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:10px 0 5px}.progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}.tiny{font-size:.76rem;color:var(--muted)}
+section.card{scroll-margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:22px;margin:0 0 16px;box-shadow:var(--shadow)}.section-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.section-head h2{margin:0;font-size:1.5rem;letter-spacing:-.035em}.track{font:700 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2)}h3{font-size:1.08rem;margin:20px 0 7px}h4{margin:15px 0 5px;color:var(--accent)}p{margin:8px 0}ul,ol{padding-left:21px;margin:8px 0}.dense li{margin:4px 0}.review{display:flex;gap:7px;align-items:center;white-space:nowrap;color:var(--muted);font-size:.76rem}.review input{accent-color:var(--good)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.mini{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel3)}.mini h3,.mini h4{margin-top:0}.callout{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel3));padding:12px 14px;border-radius:8px;margin:12px 0}.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--panel3))}.callout.bad{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel3))}.callout.good{border-left-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--panel3))}.compare{width:100%;border-collapse:collapse;font-size:.88rem}.compare th,.compare td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.compare th{background:var(--panel2);color:var(--accent)}
+.codewrap{position:relative;margin:10px 0}.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--panel2);color:var(--muted);cursor:pointer;font-size:.72rem}.copy:hover{color:var(--text);border-color:var(--accent)}pre{overflow:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;color:var(--text);font:12.5px/1.52 var(--mono);tab-size:2}code{font-family:var(--mono);font-size:.92em;color:color-mix(in srgb,var(--accent) 80%,var(--text))}pre code{color:inherit}.kw{color:#d2a8ff}.fn{color:#79c0ff}.str{color:#a5d6ff}.cm{color:#8b949e}.num{color:#ffa657}
+.diagram{width:100%;overflow:auto;border:1px solid var(--line);border-radius:11px;background:var(--panel3);padding:8px;margin:10px 0}.diagram svg{display:block;min-width:780px;width:100%;height:auto}.node{cursor:pointer}.node rect,.node path,.node polygon{transition:.18s}.node:hover rect,.node:hover path,.node:hover polygon{filter:brightness(1.26)}.diagram-detail{border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--panel2);color:var(--muted);font-size:.88rem;min-height:46px}.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:.76rem;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.runtime{border:1px solid var(--line);border-radius:11px;background:var(--panel3);padding:13px}.status{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}.status.good::before{background:var(--good)}.status.bad::before{background:var(--bad)}.output{white-space:pre-wrap;word-break:break-word;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:52px;font:12px/1.5 var(--mono);color:var(--muted);overflow:auto}.canvas-wrap{display:grid;place-items:center;background:#050913;border:1px solid var(--line);border-radius:10px;min-height:250px}.canvas-wrap canvas{max-width:100%;height:auto;border-radius:8px}.editor{width:100%;min-height:230px;background:var(--code);border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);font:12px/1.55 var(--mono);resize:vertical}.stack{display:grid;gap:9px}.backend-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.backend-tabs .btn.active{border-color:var(--accent);color:var(--accent)}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}.word{border:1px solid var(--line);background:var(--panel3);padding:8px;border-radius:8px;cursor:pointer;font:12px var(--mono)}.word:hover,.word.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel3))}.word b{display:block;color:var(--accent);margin-bottom:3px}.word span{color:var(--muted)}
+.quiz-q{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;background:var(--panel3)}.quiz-q label{display:block;margin:4px 0;color:var(--muted)}.quiz-result{margin-top:10px;color:var(--accent)}.glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.term{border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--panel3)}.term b{color:var(--accent)}.term span{display:block;color:var(--muted);font-size:.84rem}.kbd{font:11px var(--mono);padding:2px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel2)}
+.hidden{display:none!important}.focus .sidebar,.focus header.hero{display:none}.focus .app{display:block;max-width:1260px}.focus .main{padding-top:18px}.focus section.card{box-shadow:none}.source-list li{margin:8px 0}.source-list a{word-break:break-word}
+@media(max-width:1040px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{columns:2}.main{padding:14px}}
+@media(max-width:680px){header.hero{padding:28px 16px 20px}.main{padding:10px}.grid2,.grid3,.grid4{grid-template-columns:1fr}.nav{columns:1}.section-head{display:block}.review{margin-top:8px}.toolbar{gap:5px}.btn{font-size:.78rem;padding:7px 8px}}
+@media print{.sidebar,.toolbar,.review,.copy,.runtime button,.backend-tabs,header.hero .meta{display:none!important}.app{display:block}.main{padding:0}body{background:white;color:black}section.card{break-inside:avoid;border:1px solid #bbb;box-shadow:none}.card,.mini,.callout,.diagram,.runtime,.output,pre{background:white!important;color:black!important}.diagram svg{filter:none}.track{color:#555}a{color:black}.hero{background:white!important;padding:12px 0!important}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="webgpu-spirv">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="webgpu-spirv" data-library-root="../../">
+<header class="hero">
+  <div class="hero-wrap">
+    <div class="eyebrow">GPU execution architecture · shader compilation · portable IR</div>
+    <h1>WebGPU <span style="color:var(--accent)">&amp;</span> SPIR-V</h1>
+    <p class="subtitle">An interactive A-to-Z field guide to browser GPU programming, WGSL shader design, SPIR-V binary structure, native backend translation, validation, debugging, performance, and the boundary between a safe Web API and a portable intermediate representation.</p>
+    <div class="meta"><span class="pill">Self-contained HTML</span><span class="pill">Foundation → advanced</span><span class="pill">Live WebGPU probes</span><span class="pill">Inline SVG maps</span><span class="pill">Updated: 2 Jun 2026</span></div>
+  </div>
+</header>
+<div class="app">
+<aside class="sidebar">
+  <input id="navSearch" class="search" placeholder="Filter sections…" aria-label="Filter sections" />
+  <div class="filter-grid">
+    <button class="btn filter active" data-filter="all">All</button><button class="btn filter" data-filter="webgpu">WebGPU</button>
+    <button class="btn filter" data-filter="spirv">SPIR-V</button><button class="btn filter" data-filter="bridge">Bridge</button>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div><div id="progressText" class="tiny">0 / 33 sections reviewed</div>
+  <ul id="nav" class="nav"></ul>
+  <div class="tiny">Keyboard: <span class="kbd">/</span> search · <span class="kbd">T</span> theme · <span class="kbd">F</span> focus</div>
+</aside>
+<main class="main">
+<div class="toolbar">
+  <button id="themeBtn" class="btn">Toggle theme</button><button id="focusBtn" class="btn">Focus mode</button><button onclick="window.print()" class="btn">Print</button><button id="expandBtn" class="btn">Expand details</button><button id="resetBtn" class="btn bad">Reset review</button>
+</div>
+
+<section class="card" id="orientation" data-track="bridge" data-title="Orientation: two different layers">
+<div class="section-head"><div><div class="track">00 · bridge</div><h2>Orientation: two different layers</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="callout good"><b>Central distinction.</b> WebGPU is an application-facing GPU API with a browser security model. WGSL is its shader source language. SPIR-V is a Khronos-standard binary intermediate language consumed by client API execution environments such as Vulkan. They belong in the same map, but they are not interchangeable.</div>
+<div class="grid3">
+  <div class="mini"><h3>WebGPU</h3><p>A modern GPU API designed to map efficiently onto native backends. In the browser it exposes adapters, devices, queues, buffers, textures, pipelines, passes, command buffers, and asynchronous error surfaces.</p></div>
+  <div class="mini"><h3>WGSL</h3><p>The WebGPU shader language. Applications pass WGSL source text to <code>createShaderModule()</code>. WGSL is statically typed and deliberately constrained for portability and validation.</p></div>
+  <div class="mini"><h3>SPIR-V</h3><p>A binary IR for graphical shader stages and compute kernels. It has typed SSA values, control-flow graphs, capabilities, extensions, entry points, storage classes, and client-API-specific environments.</p></div>
+</div>
+<table class="compare"><thead><tr><th>Question</th><th>WebGPU / WGSL answer</th><th>SPIR-V answer</th></tr></thead><tbody>
+<tr><td>What do application authors write directly?</td><td>JavaScript or another host language plus WGSL shader source.</td><td>Usually GLSL, HLSL, OpenCL C, Slang, or another high-level language compiled to SPIR-V. Hand-written SPIR-V assembly is mainly for inspection, testing, and specialized tooling.</td></tr>
+<tr><td>What crosses the API boundary?</td><td>Validated WebGPU descriptors, resources, commands, and WGSL source.</td><td>A binary module, interpreted under an execution environment such as Vulkan's SPIR-V environment.</td></tr>
+<tr><td>What is the strongest mental model?</td><td>Safe, explicit GPU orchestration.</td><td>Portable typed compiler IR plus environment contract.</td></tr>
+</tbody></table>
+</section>
+
+<section class="card" id="system-map" data-track="bridge" data-title="System map: source to silicon">
+<div class="section-head"><div><div class="track">01 · bridge</div><h2>System map: source to silicon</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>Click a node. The important structural fact is that WebGPU applications submit WGSL, while implementations translate into whatever representation their selected native backend needs.</p>
+<div class="diagram">
+<svg viewBox="0 0 1220 370" role="img" aria-label="WebGPU and SPIR-V translation architecture">
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#74d8ff"/></marker></defs>
+<g font-family="system-ui" font-size="14" fill="#e8edf7">
+<g class="node" data-info="Your host program creates resources, pipelines, and command buffers. In a browser this is commonly JavaScript or WebAssembly-hosted code."><rect x="26" y="130" width="145" height="70" rx="12" fill="#172c4b" stroke="#74d8ff"/><text x="98" y="160" text-anchor="middle">App code</text><text x="98" y="182" text-anchor="middle" fill="#aeb9cc" font-size="12">JS / Wasm / native</text></g>
+<g class="node" data-info="WebGPU is the explicit API boundary: adapter, device, queue, resources, pipeline objects, encoders, passes, submissions, and error handling."><rect x="212" y="90" width="156" height="150" rx="12" fill="#203455" stroke="#74d8ff"/><text x="290" y="145" text-anchor="middle">WebGPU API</text><text x="290" y="168" text-anchor="middle" fill="#aeb9cc" font-size="12">validated objects</text><text x="290" y="188" text-anchor="middle" fill="#aeb9cc" font-size="12">explicit commands</text></g>
+<g class="node" data-info="WGSL is the WebGPU shader-language input. Browser-facing createShaderModule accepts WGSL source code. Implementations validate and translate it."><rect x="416" y="25" width="155" height="72" rx="12" fill="#3a2d61" stroke="#b493ff"/><text x="494" y="57" text-anchor="middle">WGSL module</text><text x="494" y="78" text-anchor="middle" fill="#cbbcff" font-size="12">shader source</text></g>
+<g class="node" data-info="The implementation performs WebGPU validation and shader translation. Dawn is one concrete implementation whose Tint translator emits HLSL for D3D12, MSL for Metal, or SPIR-V for Vulkan."><rect x="416" y="132" width="185" height="80" rx="12" fill="#273c54" stroke="#74d8ff"/><text x="508" y="165" text-anchor="middle">Implementation layer</text><text x="508" y="187" text-anchor="middle" fill="#aeb9cc" font-size="12">validation + translation</text></g>
+<g class="node" data-info="On a Vulkan backend, translated shader code is represented as SPIR-V. SPIR-V is an IR rather than an API; Vulkan contributes the client environment and feature exposure rules."><rect x="670" y="24" width="150" height="72" rx="12" fill="#3b3421" stroke="#ffd166"/><text x="745" y="55" text-anchor="middle">SPIR-V</text><text x="745" y="77" text-anchor="middle" fill="#ffd166" font-size="12">Vulkan backend IR</text></g>
+<g class="node" data-info="On a Metal backend, a WebGPU implementation may emit Metal Shading Language and use Metal pipeline creation."><rect x="670" y="135" width="150" height="72" rx="12" fill="#263b33" stroke="#77e09f"/><text x="745" y="166" text-anchor="middle">MSL</text><text x="745" y="188" text-anchor="middle" fill="#77e09f" font-size="12">Metal backend</text></g>
+<g class="node" data-info="On a Direct3D 12 backend, a WebGPU implementation may emit HLSL and compile to DirectX shader bytecode such as DXIL."><rect x="670" y="246" width="150" height="72" rx="12" fill="#263b33" stroke="#77e09f"/><text x="745" y="277" text-anchor="middle">HLSL → DXIL</text><text x="745" y="299" text-anchor="middle" fill="#77e09f" font-size="12">D3D12 backend</text></g>
+<g class="node" data-info="The native client API performs backend-specific pipeline construction, resource binding, command encoding, synchronization, and driver interaction."><rect x="890" y="110" width="150" height="112" rx="12" fill="#203455" stroke="#74d8ff"/><text x="965" y="153" text-anchor="middle">Native API</text><text x="965" y="176" text-anchor="middle" fill="#aeb9cc" font-size="12">Vulkan / Metal</text><text x="965" y="195" text-anchor="middle" fill="#aeb9cc" font-size="12">D3D12</text></g>
+<g class="node" data-info="The driver lowers the remaining backend representation to target-specific machine instructions, scheduling, register allocation, and hardware execution."><rect x="1090" y="130" width="110" height="72" rx="12" fill="#3a2530" stroke="#ff8796"/><text x="1145" y="161" text-anchor="middle">Driver</text><text x="1145" y="183" text-anchor="middle" fill="#ff8796" font-size="12">GPU ISA</text></g>
+<path d="M171 165H212" stroke="#74d8ff" stroke-width="3" marker-end="url(#arr)"/><path d="M368 165H416" stroke="#74d8ff" stroke-width="3" marker-end="url(#arr)"/><path d="M494 97V132" stroke="#b493ff" stroke-width="3" marker-end="url(#arr)"/><path d="M601 168 C630 168 640 60 670 60" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arr)"/><path d="M601 172H670" stroke="#77e09f" stroke-width="3" marker-end="url(#arr)"/><path d="M601 177 C630 177 640 282 670 282" fill="none" stroke="#77e09f" stroke-width="3" marker-end="url(#arr)"/><path d="M820 60 C855 60 855 150 890 150" fill="none" stroke="#74d8ff" stroke-width="3" marker-end="url(#arr)"/><path d="M820 171H890" stroke="#74d8ff" stroke-width="3" marker-end="url(#arr)"/><path d="M820 282 C855 282 855 190 890 190" fill="none" stroke="#74d8ff" stroke-width="3" marker-end="url(#arr)"/><path d="M1040 166H1090" stroke="#74d8ff" stroke-width="3" marker-end="url(#arr)"/>
+</g></svg></div>
+<div id="mapDetail" class="diagram-detail">Select a node to inspect its role.</div>
+<div class="callout warn"><b>Boundary rule.</b> Do not teach “WebGPU compiles to SPIR-V” as a universal statement. A Vulkan-backed implementation may lower WGSL to SPIR-V. Metal and D3D12 backends use different target representations.</div>
+</section>
+
+<section class="card" id="standards-status" data-track="bridge" data-title="Standards status and source hierarchy">
+<div class="section-head"><div><div class="track">02 · bridge</div><h2>Standards status and source hierarchy</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid2"><div><h3>WebGPU and WGSL</h3><p>The W3C WebGPU cover page identifies the WebGPU specification as a Candidate Recommendation Draft dated 21 May 2026, with a Candidate Recommendation Snapshot dated 19 December 2024. WGSL is the corresponding W3C shader language. New functionality is not standard WebGPU merely because an implementation experiments with it; it belongs to the standard after integration into the WebGPU and/or WGSL specification.</p></div><div><h3>SPIR-V</h3><p>The Khronos Registry exposes the unified SPIR-V specification. The current unified document is SPIR-V 1.6, Revision 7. The unified view covers prior versions beginning with 1.0. Client APIs impose additional environment rules on the SPIR-V they consume.</p></div></div>
+<div class="callout"><b>Use the right authority level.</b> Normative specification text outranks tutorials. Implementation docs explain concrete stacks. Samples illustrate patterns. Compatibility tables and runtime probes answer whether a given browser/device actually exposes a feature.</div>
+</section>
+
+<section class="card" id="gpu-mental-model" data-track="webgpu" data-title="GPU mental model: execution and memory">
+<div class="section-head"><div><div class="track">03 · webgpu</div><h2>GPU mental model: execution and memory</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid3">
+<div class="mini"><h3>Many invocations</h3><p>A shader entry point runs once per vertex, fragment, or compute invocation. The hardware schedules groups of invocations in parallel. Your source is scalar-looking; the execution substrate is massively parallel.</p></div>
+<div class="mini"><h3>Explicit data movement</h3><p>GPU APIs make resource usage visible. Buffers and textures are created with usage flags. Copies, mapping, bindings, passes, and submissions are explicit because data locality and synchronization are part of correctness and performance.</p></div>
+<div class="mini"><h3>Pipelines, not ad hoc calls</h3><p>GPU state is assembled into pipelines. A render pipeline fixes vertex and fragment stages plus rasterization and attachment state. A compute pipeline fixes a compute stage. Commands invoke pipelines against bound resources.</p></div>
+</div>
+<h3>Common parallel hierarchy</h3>
+<table class="compare"><thead><tr><th>Concept</th><th>Practical meaning</th><th>Typical hazards</th></tr></thead><tbody>
+<tr><td>Invocation</td><td>One logical shader execution. A compute invocation commonly receives <code>@builtin(global_invocation_id)</code>.</td><td>Indexing out of bounds; assuming execution ordering.</td></tr>
+<tr><td>Workgroup</td><td>A collection of compute invocations launched together and permitted to share <code>var&lt;workgroup&gt;</code> memory.</td><td>Barrier divergence; data races; over-large shared allocations.</td></tr>
+<tr><td>Dispatch</td><td>A grid of workgroups launched by a compute pass.</td><td>Forgetting ceiling division; mismatch with shader workgroup size.</td></tr>
+<tr><td>Queue submission</td><td>Command buffers are submitted to a device queue for execution.</td><td>Reading results before GPU completion; excessive tiny submissions.</td></tr>
+</tbody></table>
+</section>
+
+<section class="card" id="first-webgpu" data-track="webgpu" data-title="First WebGPU program: adapter, device, queue">
+<div class="section-head"><div><div class="track">04 · webgpu</div><h2>First WebGPU program: adapter, device, queue</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>The host-side entry sequence is short. The adapter represents an implementation-selected physical or logical GPU. The device is your logical GPU connection. The device queue receives uploads and command-buffer submissions.</p>
+<div class="codewrap"><button class="copy">Copy</button><pre><code>async function initWebGPU() {
+  if (!navigator.gpu) throw new Error("WebGPU is unavailable in this context");
+
+  const adapter = await navigator.gpu.requestAdapter({
+    powerPreference: "high-performance",
+  });
+  if (!adapter) throw new Error("No suitable GPU adapter was returned");
+
+  const device = await adapter.requestDevice({
+    requiredFeatures: [],
+    requiredLimits: {},
+  });
+
+  device.lost.then((info) => {
+    console.error("WebGPU device lost:", info.reason, info.message);
+  });
+
+  return { adapter, device, queue: device.queue };
+}</code></pre></div>
+<div class="grid2"><div class="mini"><h3>Feature negotiation</h3><p>Inspect <code>adapter.features</code> and <code>adapter.limits</code>. Request only features and tighter limits the application genuinely needs. Portability improves when optional requirements remain optional.</p></div><div class="mini"><h3>Secure-context reality</h3><p>Browser availability depends on browser, operating system, device, context security, and rollout status. Treat <code>navigator.gpu</code> and actual device acquisition as runtime facts rather than assumptions.</p></div></div>
+</section>
+
+<section class="card" id="runtime-probe" data-track="webgpu" data-title="Live runtime probe">
+<div class="section-head"><div><div class="track">05 · webgpu lab</div><h2>Live runtime probe</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="runtime stack">
+<div id="gpuStatus" class="status">Not checked</div>
+<div class="toolbar"><button id="probeBtn" class="btn primary">Probe WebGPU</button><button id="clearProbeBtn" class="btn">Clear</button></div>
+<div id="probeOut" class="output">Run the probe. The browser may require a secure context or a compatible WebGPU implementation.</div>
+</div>
+<div class="callout warn"><b>Local-file note.</b> A self-contained HTML file is useful as a manual, but browser policy can restrict GPU access in some local-file or embedded-preview contexts. When the probe fails despite browser support, serve the file from a local development server and retry.</div>
+</section>
+
+<section class="card" id="webgpu-object-model" data-track="webgpu" data-title="Object model: resources, pipelines, commands">
+<div class="section-head"><div><div class="track">06 · webgpu</div><h2>Object model: resources, pipelines, commands</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="diagram"><svg viewBox="0 0 1080 440" role="img" aria-label="WebGPU object model diagram"><defs><marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#74d8ff"/></marker></defs><g fill="#e8edf7" font-family="system-ui" font-size="14">
+<rect x="30" y="175" width="130" height="66" rx="10" fill="#203455" stroke="#74d8ff"/><text x="95" y="204" text-anchor="middle">GPUDevice</text><text x="95" y="225" text-anchor="middle" fill="#aeb9cc" font-size="12">factory + errors</text>
+<rect x="220" y="35" width="150" height="62" rx="10" fill="#273c54" stroke="#74d8ff"/><text x="295" y="63" text-anchor="middle">Buffers / textures</text><text x="295" y="83" text-anchor="middle" fill="#aeb9cc" font-size="12">memory resources</text>
+<rect x="220" y="132" width="150" height="62" rx="10" fill="#273c54" stroke="#74d8ff"/><text x="295" y="160" text-anchor="middle">Shader modules</text><text x="295" y="180" text-anchor="middle" fill="#aeb9cc" font-size="12">WGSL source</text>
+<rect x="220" y="229" width="150" height="62" rx="10" fill="#273c54" stroke="#74d8ff"/><text x="295" y="257" text-anchor="middle">Bind groups</text><text x="295" y="277" text-anchor="middle" fill="#aeb9cc" font-size="12">resource tables</text>
+<rect x="220" y="326" width="150" height="62" rx="10" fill="#273c54" stroke="#74d8ff"/><text x="295" y="354" text-anchor="middle">Command encoder</text><text x="295" y="374" text-anchor="middle" fill="#aeb9cc" font-size="12">records work</text>
+<rect x="455" y="120" width="150" height="62" rx="10" fill="#3a2d61" stroke="#b493ff"/><text x="530" y="148" text-anchor="middle">Render pipeline</text><text x="530" y="168" text-anchor="middle" fill="#cbbcff" font-size="12">vertex + fragment</text>
+<rect x="455" y="221" width="150" height="62" rx="10" fill="#3a2d61" stroke="#b493ff"/><text x="530" y="249" text-anchor="middle">Compute pipeline</text><text x="530" y="269" text-anchor="middle" fill="#cbbcff" font-size="12">compute entry</text>
+<rect x="455" y="326" width="150" height="62" rx="10" fill="#263b33" stroke="#77e09f"/><text x="530" y="354" text-anchor="middle">Command buffer</text><text x="530" y="374" text-anchor="middle" fill="#77e09f" font-size="12">finished recording</text>
+<rect x="695" y="326" width="130" height="62" rx="10" fill="#203455" stroke="#74d8ff"/><text x="760" y="354" text-anchor="middle">GPUQueue</text><text x="760" y="374" text-anchor="middle" fill="#aeb9cc" font-size="12">submit + upload</text>
+<rect x="895" y="326" width="145" height="62" rx="10" fill="#3a2530" stroke="#ff8796"/><text x="968" y="354" text-anchor="middle">GPU execution</text><text x="968" y="374" text-anchor="middle" fill="#ff8796" font-size="12">async completion</text>
+<g stroke="#74d8ff" stroke-width="2.5" fill="none" marker-end="url(#a2)"><path d="M160 190 C185 140 190 66 220 66"/><path d="M160 202 C190 185 190 163 220 163"/><path d="M160 214 C190 240 190 260 220 260"/><path d="M160 226 C185 300 190 357 220 357"/><path d="M370 163H455"/><path d="M370 260H455"/><path d="M370 357H455"/><path d="M605 357H695"/><path d="M825 357H895"/></g>
+</g></svg></div>
+<table class="compare"><thead><tr><th>Category</th><th>Objects</th><th>Reason to separate them</th></tr></thead><tbody>
+<tr><td>Memory</td><td><code>GPUBuffer</code>, <code>GPUTexture</code>, <code>GPUTextureView</code>, <code>GPUSampler</code></td><td>Allocation, usages, formats, dimensionality, mapping, and copy rules differ.</td></tr>
+<tr><td>Binding</td><td><code>GPUBindGroupLayout</code>, <code>GPUBindGroup</code>, <code>GPUPipelineLayout</code></td><td>Shaders use abstract group/binding slots; host code supplies concrete resources.</td></tr>
+<tr><td>Executable state</td><td><code>GPUShaderModule</code>, render and compute pipelines</td><td>Compilation and validation can be front-loaded before command execution.</td></tr>
+<tr><td>Recording</td><td>command encoder, render pass encoder, compute pass encoder, command buffer</td><td>CPU-side recording is distinct from GPU-side execution.</td></tr>
+</tbody></table>
+</section>
+
+<section class="card" id="wgsl-foundations" data-track="webgpu" data-title="WGSL foundations">
+<div class="section-head"><div><div class="track">07 · webgpu</div><h2>WGSL foundations</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>WGSL is a statically typed imperative language. A module may define multiple entry points. Each entry point is marked with a shader-stage attribute. Resource declarations use <code>@group</code> and <code>@binding</code>. Entry-point interfaces use built-ins or explicit <code>@location</code> assignments.</p>
+<div class="grid2"><div><div class="codewrap"><button class="copy">Copy</button><pre><code>struct VertexOut {
+  @builtin(position) position : vec4f,
+  @location(0) color : vec3f,
+};
+
+@vertex
+fn vs(@builtin(vertex_index) i : u32) -> VertexOut {
+  var positions = array(
+    vec2f( 0.0,  0.7),
+    vec2f(-0.7, -0.6),
+    vec2f( 0.7, -0.6),
+  );
+  var colors = array(
+    vec3f(0.2, 0.9, 1.0),
+    vec3f(0.8, 0.4, 1.0),
+    vec3f(1.0, 0.7, 0.2),
+  );
+  var out : VertexOut;
+  out.position = vec4f(positions[i], 0.0, 1.0);
+  out.color = colors[i];
+  return out;
+}
+
+@fragment
+fn fs(in : VertexOut) -> @location(0) vec4f {
+  return vec4f(in.color, 1.0);
+}</code></pre></div></div>
+<div><h3>WGSL design cues</h3><ul class="dense"><li><b>Concrete numeric types matter.</b> Use <code>u32</code>, <code>i32</code>, <code>f32</code>, vectors, matrices, arrays, and structs deliberately.</li><li><b>Address spaces matter.</b> Function, private, workgroup, uniform, storage, immediate, and handle spaces have different visibility and access properties.</li><li><b>Host-shared layout matters.</b> CPU-side bytes must match WGSL buffer layout rules.</li><li><b>Uniformity matters.</b> Barriers and other collective operations require control-flow discipline.</li><li><b>Validation is a feature.</b> Constrained semantics make translation across diverse native GPUs more tractable.</li></ul></div></div>
+</section>
+
+<section class="card" id="wgsl-compile-lab" data-track="webgpu" data-title="Live WGSL compilation lab">
+<div class="section-head"><div><div class="track">08 · webgpu lab</div><h2>Live WGSL compilation lab</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>Edit the shader and request compilation diagnostics. This creates a shader module and calls <code>getCompilationInfo()</code>. A device is acquired lazily.</p>
+<textarea id="wgslEditor" class="editor" spellcheck="false">@compute @workgroup_size(1)
+fn main(@builtin(global_invocation_id) id : vec3u) {
+  let doubled : u32 = id.x * 2u;
+  _ = doubled;
+}</textarea>
+<div class="toolbar"><button id="compileWGSL" class="btn primary">Compile WGSL</button><button id="loadBadWGSL" class="btn">Load intentional error</button><button id="resetWGSL" class="btn">Reset sample</button></div>
+<div id="wgslOut" class="output">Compilation diagnostics will appear here.</div>
+</section>
+
+<section class="card" id="triangle-lab" data-track="webgpu" data-title="Render pipeline lab: triangle">
+<div class="section-head"><div><div class="track">09 · webgpu lab</div><h2>Render pipeline lab: triangle</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid2"><div><p>This minimal render path uses no vertex buffer. The vertex shader derives three positions from <code>vertex_index</code>. The command encoder opens a render pass, binds a render pipeline, draws three vertices, closes the pass, finishes the command buffer, and submits it.</p><div class="toolbar"><button id="triangleBtn" class="btn primary">Render triangle</button><button id="clearCanvasBtn" class="btn">Clear canvas</button></div><div id="triangleOut" class="output">Run the lab in a WebGPU-capable context.</div></div><div class="canvas-wrap"><canvas id="gpuCanvas" width="560" height="320"></canvas></div></div>
+<div class="codewrap"><button class="copy">Copy</button><pre><code>const context = canvas.getContext("webgpu");
+const format = navigator.gpu.getPreferredCanvasFormat();
+context.configure({ device, format, alphaMode: "opaque" });
+
+const pipeline = device.createRenderPipeline({
+  layout: "auto",
+  vertex:   { module, entryPoint: "vs" },
+  fragment: { module, entryPoint: "fs", targets: [{ format }] },
+  primitive: { topology: "triangle-list" },
+});
+
+const encoder = device.createCommandEncoder();
+const pass = encoder.beginRenderPass({
+  colorAttachments: [{
+    view: context.getCurrentTexture().createView(),
+    clearValue: { r: 0.025, g: 0.04, b: 0.09, a: 1 },
+    loadOp: "clear",
+    storeOp: "store",
+  }],
+});
+pass.setPipeline(pipeline);
+pass.draw(3);
+pass.end();
+device.queue.submit([encoder.finish()]);</code></pre></div>
+</section>
+
+<section class="card" id="compute-lab" data-track="webgpu" data-title="Compute pipeline lab: vector transform">
+<div class="section-head"><div><div class="track">10 · webgpu lab</div><h2>Compute pipeline lab: vector transform</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>This lab sends a small float array to the GPU, applies <code>x * x + 1</code>, copies the result to a readable staging buffer, waits for completion, and displays the returned values.</p>
+<div class="grid2"><div class="runtime stack"><label>Input floats <input id="computeInput" class="search" value="1, 2, 3, 4, 5, 8" /></label><div class="toolbar"><button id="computeBtn" class="btn primary">Run compute dispatch</button></div><div id="computeOut" class="output">Output will appear here.</div></div><div class="codewrap"><button class="copy">Copy</button><pre><code>struct Data { values : array&lt;f32&gt; };
+@group(0) @binding(0) var&lt;storage, read&gt; input : Data;
+@group(0) @binding(1) var&lt;storage, read_write&gt; output : Data;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id : vec3u) {
+  let i = id.x;
+  if (i &lt; arrayLength(&amp;input.values)) {
+    let x = input.values[i];
+    output.values[i] = x * x + 1.0;
+  }
+}</code></pre></div></div>
+</section>
+
+<section class="card" id="buffers-layout" data-track="webgpu" data-title="Buffers, usages, mapping, and layout">
+<div class="section-head"><div><div class="track">11 · webgpu</div><h2>Buffers, usages, mapping, and layout</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<h3>Buffer usages are a contract</h3><table class="compare"><thead><tr><th>Usage</th><th>Typical purpose</th><th>Common companion</th></tr></thead><tbody>
+<tr><td><code>COPY_SRC</code> / <code>COPY_DST</code></td><td>Explicit transfers and staging.</td><td>Readback buffers often combine <code>COPY_DST | MAP_READ</code>.</td></tr>
+<tr><td><code>UNIFORM</code></td><td>Small read-only parameter blocks visible to shaders.</td><td>Bind-group entry with uniform-buffer binding type.</td></tr>
+<tr><td><code>STORAGE</code></td><td>General shader-readable or shader-writable structured data.</td><td>Compute inputs, outputs, counters, larger data arrays.</td></tr>
+<tr><td><code>VERTEX</code> / <code>INDEX</code></td><td>Geometry stream input for render pipelines.</td><td>Vertex buffer layouts and index format.</td></tr>
+<tr><td><code>INDIRECT</code> / <code>QUERY_RESOLVE</code></td><td>Advanced draw/dispatch indirection and resolved query results.</td><td>Profiling and GPU-driven workflows.</td></tr>
+</tbody></table>
+<h3>Host-shareable layout discipline</h3><p>When JavaScript writes raw bytes into a buffer consumed by WGSL, the host and shader must agree on byte offsets, alignment, member layout, array stride, and total size. A visually plausible struct can still be wrong at the byte level.</p>
+<div class="callout warn"><b>Classic failure.</b> A <code>vec3f</code> occupies three float values but commonly carries alignment implications that surprise host-side packing. Treat layout as a specification-driven byte contract, not a guess based on source syntax.</div>
+</section>
+
+<section class="card" id="textures-samplers" data-track="webgpu" data-title="Textures, views, samplers, and attachments">
+<div class="section-head"><div><div class="track">12 · webgpu</div><h2>Textures, views, samplers, and attachments</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid3"><div class="mini"><h3>Texture</h3><p>Allocated texel storage with dimensions, format, mip-level count, sample count, usage flags, and optional array layers.</p></div><div class="mini"><h3>Texture view</h3><p>A view selects the interpretation and accessible subresource range used for sampling, storage access, or rendering.</p></div><div class="mini"><h3>Sampler</h3><p>Filtering and address behavior used with sampled texture operations: minification, magnification, mip filtering, address modes, comparison, and anisotropy where supported.</p></div></div>
+<h3>Attachment thinking</h3><p>A render pass targets views. Color, depth, and stencil attachments specify load and store operations. Attachment configuration is part of render-pipeline compatibility and frame correctness.</p>
+<div class="codewrap"><button class="copy">Copy</button><pre><code>const texture = device.createTexture({
+  size: [width, height, 1],
+  format: "rgba8unorm",
+  usage: GPUTextureUsage.TEXTURE_BINDING |
+         GPUTextureUsage.COPY_DST |
+         GPUTextureUsage.RENDER_ATTACHMENT,
+});
+const view = texture.createView();
+const sampler = device.createSampler({
+  magFilter: "linear",
+  minFilter: "linear",
+  mipmapFilter: "linear",
+  addressModeU: "repeat",
+  addressModeV: "repeat",
+});</code></pre></div>
+</section>
+
+<section class="card" id="bindings" data-track="webgpu" data-title="Bindings, bind groups, and pipeline layouts">
+<div class="section-head"><div><div class="track">13 · webgpu</div><h2>Bindings, bind groups, and pipeline layouts</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>Bindings connect shader-declared resource slots to actual GPU resources. WGSL names a group and binding. Host code creates entries that occupy those slots. Pipeline layouts describe the expected shape. Bind groups provide concrete resources for draw or dispatch commands.</p>
+<div class="grid2"><div class="codewrap"><button class="copy">Copy</button><pre><code>// WGSL
+struct Params { scale : f32, bias : f32 };
+@group(0) @binding(0) var&lt;uniform&gt; params : Params;
+@group(0) @binding(1) var sourceTex : texture_2d&lt;f32&gt;;
+@group(0) @binding(2) var sourceSampler : sampler;</code></pre></div><div class="codewrap"><button class="copy">Copy</button><pre><code>// JavaScript
+const group = device.createBindGroup({
+  layout: pipeline.getBindGroupLayout(0),
+  entries: [
+    { binding: 0, resource: { buffer: paramsBuffer } },
+    { binding: 1, resource: texture.createView() },
+    { binding: 2, resource: sampler },
+  ],
+});</code></pre></div></div>
+<div class="callout"><b><code>layout: "auto"</code> is useful for learning and compact programs.</b> Explicit layouts become valuable when multiple pipelines need stable interchangeable binding contracts, when validation boundaries need to be deliberate, or when architecture is larger than one demo.</div>
+</section>
+
+<section class="card" id="commands-sync" data-track="webgpu" data-title="Commands, synchronization, errors, and device loss">
+<div class="section-head"><div><div class="track">14 · webgpu</div><h2>Commands, synchronization, errors, and device loss</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid2"><div><h3>Command lifetime</h3><ol class="dense"><li>Create a command encoder.</li><li>Record copies and pass commands.</li><li>End every pass.</li><li>Finish the encoder into a command buffer.</li><li>Submit to the queue.</li><li>Await explicit completion only when the CPU actually needs a synchronization boundary.</li></ol></div><div><h3>Error surfaces</h3><ul class="dense"><li>Creation-time validation can surface errors early.</li><li>Error scopes capture expected validation or out-of-memory failures around a region.</li><li>Unhandled errors may be reported asynchronously.</li><li><code>device.lost</code> is an architectural event, not merely a console message.</li></ul></div></div>
+<div class="codewrap"><button class="copy">Copy</button><pre><code>device.pushErrorScope("validation");
+const pipeline = device.createComputePipeline({
+  layout: "auto",
+  compute: { module, entryPoint: "main" },
+});
+const error = await device.popErrorScope();
+if (error) console.error("Pipeline validation failed:", error.message);
+
+await device.queue.onSubmittedWorkDone(); // synchronize only when needed</code></pre></div>
+</section>
+
+<section class="card" id="webgpu-performance" data-track="webgpu" data-title="WebGPU performance engineering">
+<div class="section-head"><div><div class="track">15 · webgpu advanced</div><h2>WebGPU performance engineering</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid3"><div class="mini"><h3>Reduce churn</h3><p>Reuse pipelines, bind groups, buffers, and textures when their contracts are stable. Avoid rebuilding expensive objects every frame unless the data model requires it.</p></div><div class="mini"><h3>Batch work</h3><p>Prefer coherent command recording and fewer meaningful submissions over a flood of tiny pass or queue operations. CPU overhead and driver orchestration remain real.</p></div><div class="mini"><h3>Move less data</h3><p>Do not bounce large arrays between CPU and GPU without a reason. Favor persistent GPU-resident working sets and compact parameter uploads.</p></div><div class="mini"><h3>Measure workgroup choices</h3><p>Compute workgroup size affects occupancy, shared-memory pressure, and scheduling. There is no universal best value. Benchmark representative devices.</p></div><div class="mini"><h3>Use staging intentionally</h3><p>Mapping is a synchronization boundary. For frequent uploads, use queue writes or copy paths deliberately. For readback, stage only what the CPU must inspect.</p></div><div class="mini"><h3>Bucket capabilities</h3><p>Design graceful paths for core limits and optional features. Device-specific maximalism can become portability debt.</p></div></div>
+</section>
+
+<section class="card" id="webgpu-security" data-track="webgpu" data-title="WebGPU security and portability model">
+<div class="section-head"><div><div class="track">16 · webgpu</div><h2>WebGPU security and portability model</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>WebGPU is not a thin exposure of arbitrary driver behavior. It is a validation-heavy API designed for the Web threat model and cross-platform implementability. Browser implementations mediate native APIs, validate descriptors and state transitions, constrain shaders, expose bounded feature sets, and may bucket limits to reduce fingerprinting risk.</p>
+<div class="grid2"><div class="mini"><h3>Implication for application authors</h3><p>Feature availability is negotiated. Limits are queried. Shaders must be portable WGSL. Errors can be asynchronous. Device loss must be handled. Browser behavior may intentionally avoid exposing every hardware detail.</p></div><div class="mini"><h3>Implication for systems thinkers</h3><p>WebGPU's value is not only speed. It is a governed translation boundary: enough explicitness for modern GPU workloads without handing web content raw, unconstrained access to the full native substrate.</p></div></div>
+</section>
+
+<section class="card" id="spirv-why" data-track="spirv" data-title="Why SPIR-V exists">
+<div class="section-head"><div><div class="track">17 · spir-v</div><h2>Why SPIR-V exists</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>SPIR-V is a Khronos-standard binary intermediate language for shader stages and compute kernels. It is designed as the representation passed by a client API into a driver, while leaving target-specific register allocation and scheduling to later compilation stages. It supports multiple execution environments and lets front ends, validators, optimizers, reflectors, and drivers share a stable intermediate form.</p>
+<div class="grid3"><div class="mini"><h3>Portable enough</h3><p>Multiple front ends can target it. Multiple APIs can define environments around it. Shared tools can process it.</p></div><div class="mini"><h3>Low-level enough</h3><p>It preserves typed operations, CFG structure, memory operations, entry points, execution models, and capabilities without pretending to be source code.</p></div><div class="mini"><h3>Not final machine code</h3><p>Drivers still perform target-specific lowering, register allocation, scheduling, and hardware-specific optimization.</p></div></div>
+<div class="callout warn"><b>SPIR-V is not a GPU API.</b> It needs a client API execution environment. Vulkan, OpenCL, and OpenGL define environment-specific rules, capabilities, feature gates, and constraints.</div>
+</section>
+
+<section class="card" id="spirv-physical" data-track="spirv" data-title="SPIR-V physical layout and binary anatomy">
+<div class="section-head"><div><div class="track">18 · spir-v</div><h2>SPIR-V physical layout and binary anatomy</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>A SPIR-V module is a linear stream of 32-bit words. The header comes first. Instructions follow. Each instruction begins with a word whose high 16 bits encode word count and low 16 bits encode opcode. That regularity allows a consumer to walk instructions without deeply decoding every opcode.</p>
+<div class="diagram"><svg viewBox="0 0 1120 220" role="img" aria-label="SPIR-V word stream"><g font-family="monospace" font-size="14" fill="#e8edf7">
+<text x="25" y="28" fill="#74d8ff">SPIR-V module: linear stream of 32-bit words</text>
+<g transform="translate(25,52)"><rect width="180" height="70" rx="8" fill="#203455" stroke="#74d8ff"/><text x="90" y="30" text-anchor="middle">word 0</text><text x="90" y="53" text-anchor="middle" fill="#aeb9cc">magic 0x07230203</text></g>
+<g transform="translate(215,52)"><rect width="150" height="70" rx="8" fill="#203455" stroke="#74d8ff"/><text x="75" y="30" text-anchor="middle">word 1</text><text x="75" y="53" text-anchor="middle" fill="#aeb9cc">version</text></g>
+<g transform="translate(375,52)"><rect width="150" height="70" rx="8" fill="#203455" stroke="#74d8ff"/><text x="75" y="30" text-anchor="middle">word 2</text><text x="75" y="53" text-anchor="middle" fill="#aeb9cc">generator</text></g>
+<g transform="translate(535,52)"><rect width="130" height="70" rx="8" fill="#203455" stroke="#74d8ff"/><text x="65" y="30" text-anchor="middle">word 3</text><text x="65" y="53" text-anchor="middle" fill="#aeb9cc">id bound</text></g>
+<g transform="translate(675,52)"><rect width="130" height="70" rx="8" fill="#203455" stroke="#74d8ff"/><text x="65" y="30" text-anchor="middle">word 4</text><text x="65" y="53" text-anchor="middle" fill="#aeb9cc">schema 0</text></g>
+<g transform="translate(835,52)"><rect width="250" height="70" rx="8" fill="#3a2d61" stroke="#b493ff"/><text x="125" y="30" text-anchor="middle">instruction words…</text><text x="125" y="53" text-anchor="middle" fill="#cbbcff">wordCount | opcode | operands</text></g>
+<text x="25" y="172" fill="#ffd166">Instruction first word = (wordCount &lt;&lt; 16) | opcode</text><text x="25" y="199" fill="#aeb9cc">A decoder advances by wordCount. Operands are interpreted according to the opcode grammar.</text>
+</g></svg></div>
+<div class="callout"><b>Byte-order recognition.</b> The canonical magic number is <code>0x07230203</code>. The byte-swapped form helps tools recognize endianness mismatches.</div>
+</section>
+
+<section class="card" id="spirv-explorer" data-track="spirv" data-title="Interactive SPIR-V word explorer">
+<div class="section-head"><div><div class="track">19 · spir-v lab</div><h2>Interactive SPIR-V word explorer</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>This simplified sample illustrates how a binary stream is segmented. Select a word. The explorer decodes header fields and a few core instruction forms.</p>
+<div id="wordGrid" class="word-grid"></div><div id="wordDetail" class="diagram-detail" style="margin-top:10px">Select a word.</div>
+<div class="callout warn"><b>Scope.</b> This explorer is pedagogical, not a complete SPIR-V parser. Production tooling uses the published grammar, environment rules, and validators.</div>
+</section>
+
+<section class="card" id="spirv-logical" data-track="spirv" data-title="SPIR-V logical layout">
+<div class="section-head"><div><div class="track">20 · spir-v</div><h2>SPIR-V logical layout</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>Instruction ordering is constrained. A module is not an arbitrary bag of operations. Its logical sections create a predictable substrate for validation and tooling.</p>
+<div class="grid3">
+<div class="mini"><h3>1. Declare support</h3><ol><li><code>OpCapability</code></li><li><code>OpExtension</code></li><li><code>OpExtInstImport</code></li></ol></div>
+<div class="mini"><h3>2. Establish model</h3><ol start="4"><li><code>OpMemoryModel</code></li><li><code>OpEntryPoint</code></li><li><code>OpExecutionMode</code></li></ol></div>
+<div class="mini"><h3>3. Define program</h3><ol start="7"><li>debug and annotations</li><li>types, constants, globals</li><li>functions and blocks</li></ol></div>
+</div>
+<div class="codewrap"><button class="copy">Copy</button><pre><code>; SPIR-V assembly sketch
+OpCapability Shader
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %global_id
+OpExecutionMode %main LocalSize 64 1 1
+
+%void = OpTypeVoid
+%fn   = OpTypeFunction %void
+%main = OpFunction %void None %fn
+%entry = OpLabel
+OpReturn
+OpFunctionEnd</code></pre></div>
+</section>
+
+<section class="card" id="spirv-ssa" data-track="spirv" data-title="SSA, IDs, control flow, and types">
+<div class="section-head"><div><div class="track">21 · spir-v</div><h2>SSA, IDs, control flow, and types</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid2"><div><h3>Static single assignment</h3><p>Intermediate results are represented by IDs and assigned once. Split control flow can merge values with <code>OpPhi</code>. Memory-backed variables remain accessed through explicit loads and stores. This gives tooling a typed dependency graph rather than a flat machine-instruction stream.</p></div><div><h3>Hierarchical types</h3><p>SPIR-V retains structured type information. It does not flatten everything into physical registers. Types, pointers, storage classes, decorations, constants, globals, and functions are declared explicitly.</p></div></div>
+<div class="diagram"><svg viewBox="0 0 1050 330" role="img" aria-label="SPIR-V SSA control-flow graph"><defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#74d8ff"/></marker></defs><g font-family="monospace" font-size="14" fill="#e8edf7">
+<rect x="420" y="20" width="210" height="72" rx="10" fill="#203455" stroke="#74d8ff"/><text x="525" y="47" text-anchor="middle">%entry = OpLabel</text><text x="525" y="70" text-anchor="middle" fill="#aeb9cc">OpBranchConditional %cond</text>
+<rect x="160" y="150" width="260" height="80" rx="10" fill="#273c54" stroke="#74d8ff"/><text x="290" y="180" text-anchor="middle">%left = OpLabel</text><text x="290" y="204" text-anchor="middle" fill="#aeb9cc">%a = OpIAdd %i32 %x %one</text>
+<rect x="630" y="150" width="260" height="80" rx="10" fill="#273c54" stroke="#74d8ff"/><text x="760" y="180" text-anchor="middle">%right = OpLabel</text><text x="760" y="204" text-anchor="middle" fill="#aeb9cc">%b = OpISub %i32 %x %one</text>
+<rect x="390" y="270" width="270" height="52" rx="10" fill="#3a2d61" stroke="#b493ff"/><text x="525" y="301" text-anchor="middle">%v = OpPhi %i32 %a %left %b %right</text>
+<g stroke="#74d8ff" stroke-width="3" fill="none" marker-end="url(#a3)"><path d="M465 92 C430 120 350 126 330 150"/><path d="M585 92 C620 120 700 126 720 150"/><path d="M330 230 C355 250 430 252 465 270"/><path d="M720 230 C695 250 620 252 585 270"/></g>
+</g></svg></div>
+</section>
+
+<section class="card" id="spirv-vocabulary" data-track="spirv" data-title="Execution models, storage classes, capabilities, extensions">
+<div class="section-head"><div><div class="track">22 · spir-v</div><h2>Execution models, storage classes, capabilities, extensions</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<table class="compare"><thead><tr><th>Vocabulary</th><th>Question answered</th><th>Example</th></tr></thead><tbody>
+<tr><td>Execution model</td><td>What kind of shader or kernel entry point is this?</td><td>Vertex, Fragment, GLCompute, geometry/tessellation variants, kernel-oriented environments, and extension-defined models.</td></tr>
+<tr><td>Storage class</td><td>Where does a variable live and what visibility/lifetime model applies?</td><td>Input, Output, Uniform, Workgroup, Function, Private, StorageBuffer, and environment/extension-specific classes.</td></tr>
+<tr><td>Capability</td><td>What semantic feature family does the module require?</td><td><code>Shader</code>, integer widths, matrix behavior, subgroup families, ray-tracing families, and many others.</td></tr>
+<tr><td>Extension</td><td>What additional registered semantic contract is imported?</td><td><code>SPV_KHR_…</code>, <code>SPV_EXT_…</code>, or vendor-scoped additions.</td></tr>
+<tr><td>Extended instruction set</td><td>What separately specified operation family is imported?</td><td><code>GLSL.std.450</code> and other registered ext-inst sets.</td></tr>
+</tbody></table>
+<div class="callout"><b>Capability discipline matters.</b> A module declaring an opcode is not automatically consumable by a given device or API. The execution environment determines supported versions, required capabilities, extensions, and additional validation rules.</div>
+</section>
+
+<section class="card" id="spirv-environments" data-track="spirv" data-title="SPIR-V execution environments">
+<div class="section-head"><div><div class="track">23 · spir-v</div><h2>SPIR-V execution environments</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid3"><div class="mini"><h3>Vulkan</h3><p>Vulkan consumes SPIR-V shader modules and defines a Vulkan-specific SPIR-V environment. Feature exposure, extension enablement, capability legality, validation, descriptor behavior, and shader-stage constraints are jointly determined by SPIR-V and Vulkan rules.</p></div><div class="mini"><h3>OpenCL</h3><p>OpenCL defines an environment for compute kernels. The same core SPIR-V vocabulary participates in a different client contract.</p></div><div class="mini"><h3>OpenGL</h3><p>OpenGL also has SPIR-V ingestion paths under its own API and extension context. It should not be conflated with Vulkan's environment.</p></div></div>
+<div class="callout warn"><b>Do not validate against “SPIR-V in the abstract” when the consumer is known.</b> Validate for the target environment. Universal validity is necessary but not sufficient for environment-specific acceptance.</div>
+</section>
+
+<section class="card" id="spirv-toolchain" data-track="spirv" data-title="SPIR-V toolchain: compile, inspect, validate, optimize">
+<div class="section-head"><div><div class="track">24 · spir-v</div><h2>SPIR-V toolchain: compile, inspect, validate, optimize</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>Khronos SPIRV-Tools provides an assembler, binary parser, disassembler, validator, optimizer, and additional development tools. Khronos recommends validator use for tools that create or transform SPIR-V, and optional validation by consumers to defend against bad inputs. The validator is valuable but documented as incomplete, so it should be treated as a strong guardrail rather than a proof of semantic perfection.</p>
+<div class="grid2"><div class="codewrap"><button class="copy">Copy</button><pre><code># GLSL -> Vulkan-flavored SPIR-V
+ glslangValidator -V shader.comp -o shader.spv
+
+# Or shaderc's GCC-like wrapper
+ glslc shader.comp -o shader.spv
+
+# Validate for Vulkan 1.3
+ spirv-val --target-env vulkan1.3 shader.spv
+
+# Binary -> readable SPIR-V assembly
+ spirv-dis shader.spv -o shader.spvasm
+
+# Assembly -> binary
+ spirv-as shader.spvasm -o rebuilt.spv
+
+# Optimize; choose passes deliberately
+ spirv-opt -O shader.spv -o shader.opt.spv</code></pre></div><div><h3>Useful tools</h3><table class="compare"><tbody><tr><th><code>spirv-val</code></th><td>Validation against SPIR-V and target-environment rules.</td></tr><tr><th><code>spirv-dis</code></th><td>Disassemble binary words to readable assembly.</td></tr><tr><th><code>spirv-as</code></th><td>Assemble textual form back to binary.</td></tr><tr><th><code>spirv-opt</code></th><td>Apply optimization and normalization passes.</td></tr><tr><th><code>spirv-reduce</code></th><td>Shrink failing modules against an interestingness test.</td></tr><tr><th><code>spirv-fuzz</code></th><td>Generate semantics-preserving variants to expose toolchain bugs.</td></tr><tr><th>SPIRV-Cross</th><td>Reflection and conversion from SPIR-V toward high-level target languages such as GLSL, MSL, and HLSL.</td></tr></tbody></table></div></div>
+</section>
+
+<section class="card" id="spirv-optimization" data-track="spirv" data-title="SPIR-V optimization and specialization">
+<div class="section-head"><div><div class="track">25 · spir-v advanced</div><h2>SPIR-V optimization and specialization</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid2"><div><h3>Offline optimization</h3><p>SPIR-V enables shared offline passes: simplification, dead-code removal, restructuring, normalization, size reduction, and other transformations. A pass named “performance” is not a guarantee of faster execution on every target. Measure final application behavior.</p></div><div><h3>Specialization constants</h3><p>Specialization lets a module retain values that become fixed later, after initial module generation. That permits portable precompiled modules while still allowing downstream pipeline creation to fold decisions such as array sizes or algorithm variants.</p></div></div>
+<div class="callout"><b>Compiler architecture point.</b> SPIR-V lowers uncertainty in stages. Front ends can perform language-specific work. Shared tools can validate and transform IR. Drivers retain final target knowledge. Specialization defers selected constants until a useful later boundary.</div>
+</section>
+
+<section class="card" id="webgpu-spirv-bridge" data-track="bridge" data-title="The WebGPU ↔ SPIR-V bridge">
+<div class="section-head"><div><div class="track">26 · bridge</div><h2>The WebGPU ↔ SPIR-V bridge</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>In browser-facing WebGPU, shader-module creation takes WGSL source text. SPIR-V is therefore not the application's portable browser shader-ingestion format. It still matters because native backends, tooling ecosystems, Vulkan, translator internals, and cross-platform GPU architecture all meet at this layer.</p>
+<div class="backend-tabs"><button class="btn active" data-backend="vulkan">Vulkan backend</button><button class="btn" data-backend="metal">Metal backend</button><button class="btn" data-backend="d3d12">D3D12 backend</button></div>
+<div id="backendDetail" class="diagram-detail"></div>
+<div class="grid2"><div class="mini"><h3>Web author concern</h3><p>Write correct WGSL, request supported features, construct valid WebGPU resources and pipelines, and handle device-specific limits and failures.</p></div><div class="mini"><h3>Implementation concern</h3><p>Translate WGSL semantics into backend representations while preserving WebGPU validation, portability, security constraints, memory behavior, and performance.</p></div></div>
+<div class="callout good"><b>Concrete Dawn example.</b> Dawn documentation describes Tint translating WGSL into HLSL for D3D12, MSL for Metal, or Vulkan SPIR-V for Vulkan.</div>
+</section>
+
+<section class="card" id="debugging" data-track="bridge" data-title="Debugging across the boundary">
+<div class="section-head"><div><div class="track">27 · bridge advanced</div><h2>Debugging across the boundary</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid2"><div><h3>WebGPU-side debugging</h3><ul class="dense"><li>Label resources and pipelines.</li><li>Use shader compilation diagnostics.</li><li>Wrap suspicious regions in error scopes.</li><li>Watch <code>device.lost</code>.</li><li>Minimize reproductions: one resource, one pipeline, one pass.</li><li>Inspect queried limits and feature negotiation.</li></ul></div><div><h3>Native / SPIR-V-side debugging</h3><ul class="dense"><li>Dump translated shaders when using a native implementation that supports it.</li><li>Disassemble SPIR-V and preserve names/debug lines where useful.</li><li>Run <code>spirv-val</code> with the intended target environment.</li><li>Use reduction tools for compiler or driver failures.</li><li>Capture backend execution with native GPU tooling where supported.</li></ul></div></div>
+<div class="callout"><b>Dawn implementation note.</b> Dawn's documented <code>dump_shaders</code> toggle logs input WGSL and translated backend shaders, including MSL, HLSL/DXIL-related forms, and SPIR-V. This makes the translation boundary inspectable during native debugging.</div>
+</section>
+
+<section class="card" id="architecture-patterns" data-track="bridge" data-title="Architecture patterns and anti-patterns">
+<div class="section-head"><div><div class="track">28 · bridge</div><h2>Architecture patterns and anti-patterns</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<table class="compare"><thead><tr><th>Prefer</th><th>Avoid</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Core WebGPU path plus optional feature tiers</td><td>Assuming one maximal desktop GPU</td><td>Browser and device portability depend on negotiated capabilities and bounded limits.</td></tr>
+<tr><td>Stable resource interfaces and explicit pipeline contracts</td><td>Ad hoc rebinding and object churn</td><td>Clarity improves validation, reuse, performance, and debuggability.</td></tr>
+<tr><td>Target-environment SPIR-V validation</td><td>Treating a module as valid because it disassembles</td><td>Binary readability does not establish semantic or environment legality.</td></tr>
+<tr><td>WGSL as WebGPU source of truth</td><td>Trying to feed arbitrary SPIR-V into browser WebGPU</td><td>The browser API shader-module descriptor accepts WGSL source code.</td></tr>
+<tr><td>Backend-aware diagnostics without backend-coupled application logic</td><td>Encoding Vulkan-only assumptions into the portable layer</td><td>Implementations may map to Vulkan, Metal, or D3D12.</td></tr>
+<tr><td>Measure final workloads</td><td>Assuming an optimizer pass or workgroup size is universally faster</td><td>GPU behavior is target-, driver-, and workload-dependent.</td></tr>
+</tbody></table>
+</section>
+
+<section class="card" id="labs-roadmap" data-track="bridge" data-title="A-to-Z practice roadmap">
+<div class="section-head"><div><div class="track">29 · labs</div><h2>A-to-Z practice roadmap</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div class="grid3">
+<div class="mini"><h3>Foundation</h3><ol class="dense"><li>Run the capability probe.</li><li>Render the triangle.</li><li>Run the vector-transform compute lab.</li><li>Introduce a WGSL type error and inspect diagnostics.</li><li>Create a uniform buffer and change triangle color.</li></ol></div>
+<div class="mini"><h3>Intermediate</h3><ol class="dense"><li>Upload a texture and sample it.</li><li>Create an explicit bind-group layout.</li><li>Build a two-pass blur.</li><li>Read back a GPU-generated histogram.</li><li>Compile a GLSL compute shader to SPIR-V, validate, disassemble, edit, reassemble.</li></ol></div>
+<div class="mini"><h3>Advanced</h3><ol class="dense"><li>Profile workgroup sizes across devices.</li><li>Design a feature-tier matrix.</li><li>Use specialization constants in a native Vulkan path.</li><li>Inspect Tint or another translator boundary.</li><li>Reduce a deliberately broken SPIR-V module to a minimal repro.</li></ol></div>
+</div>
+</section>
+
+<section class="card" id="quiz" data-track="bridge" data-title="Self-check quiz">
+<div class="section-head"><div><div class="track">appendix · quiz</div><h2>Self-check quiz</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<div id="quizBox"></div><button id="gradeQuiz" class="btn primary">Grade quiz</button><div id="quizResult" class="quiz-result"></div>
+</section>
+
+<section class="card" id="glossary" data-track="bridge" data-title="Glossary">
+<div class="section-head"><div><div class="track">appendix · glossary</div><h2>Glossary</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<input id="glossSearch" class="search" placeholder="Filter glossary…" /><div id="glossaryGrid" class="glossary"></div>
+</section>
+
+<section class="card" id="sources" data-track="bridge" data-title="Primary sources and further reading">
+<div class="section-head"><div><div class="track">appendix · sources</div><h2>Primary sources and further reading</h2></div><label class="review"><input type="checkbox" /> reviewed</label></div>
+<p>This artifact prioritizes normative standards and official project documentation. Tutorials are useful after the governing contracts are clear.</p>
+<ul class="source-list">
+<li><a href="https://www.w3.org/TR/webgpu/">W3C WebGPU specification</a></li>
+<li><a href="https://www.w3.org/TR/WGSL/">W3C WGSL specification</a></li>
+<li><a href="https://gpuweb.github.io/gpuweb/">GPUWeb editor's draft</a></li>
+<li><a href="https://webgpu.org/">webgpu.org implementation status, samples, tools, and learning-resource index</a></li>
+<li><a href="https://webgpu.github.io/webgpu-samples/">Official WebGPU samples</a></li>
+<li><a href="https://registry.khronos.org/SPIR-V/">Khronos SPIR-V Registry</a></li>
+<li><a href="https://registry.khronos.org/SPIR-V/specs/unified1/SPIRV.html">SPIR-V unified specification</a></li>
+<li><a href="https://docs.vulkan.org/guide/latest/what_is_spirv.html">Vulkan Guide: What is SPIR-V?</a></li>
+<li><a href="https://github.khronos.org/Vulkan-Site/guide/latest/spirv_extensions.html">Vulkan Guide: using SPIR-V extensions</a></li>
+<li><a href="https://github.com/KhronosGroup/SPIRV-Tools">Khronos SPIRV-Tools</a></li>
+<li><a href="https://github.com/KhronosGroup/SPIRV-Headers">Khronos SPIRV-Headers</a></li>
+<li><a href="https://github.com/KhronosGroup/SPIRV-Cross">Khronos SPIRV-Cross</a></li>
+<li><a href="https://github.com/google/dawn/blob/main/docs/dawn/overview.md">Dawn repository overview</a></li>
+<li><a href="https://github.com/google/dawn/blob/main/docs/dawn/debugging.md">Dawn debugging documentation</a></li>
+<li><a href="https://gpuweb.github.io/gpuweb/correspondence/">WebGPU correspondence reference (non-normative)</a></li>
+</ul>
+<div class="callout warn"><b>Document boundary.</b> GPU standards evolve. Use this guide as a dense mental map and working manual, then check the current normative specification and your actual runtime before depending on a feature in production.</div>
+</section>
+</main>
+</div>
+<script>
+const $ = (s,r=document)=>r.querySelector(s); const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const cards=$$('section.card');
+const nav=$('#nav');
+const stateKey='webgpu-spirv-guide-reviewed-v1';
+let reviewed=new Set(JSON.parse(localStorage.getItem(stateKey)||'[]'));
+function buildNav(){nav.innerHTML=''; cards.forEach((card,i)=>{const li=document.createElement('li'); li.dataset.track=card.dataset.track||'bridge'; li.dataset.title=(card.dataset.title||'').toLowerCase(); li.innerHTML=`<a href="#${card.id}"><small>${String(i).padStart(2,'0')}</small>${card.dataset.title}</a>`; nav.append(li); const box=card.querySelector('.review input'); box.checked=reviewed.has(card.id); box.addEventListener('change',()=>{box.checked?reviewed.add(card.id):reviewed.delete(card.id);saveReview();});}); updateProgress();}
+function saveReview(){localStorage.setItem(stateKey,JSON.stringify([...reviewed]));updateProgress()}
+function updateProgress(){const total=cards.length,n=reviewed.size;$('#progressBar').style.width=`${100*n/total}%`;$('#progressText').textContent=`${n} / ${total} sections reviewed`}
+buildNav();
+$('#resetBtn').onclick=()=>{if(confirm('Clear section-review state?')){reviewed.clear();localStorage.removeItem(stateKey);$$('.review input').forEach(x=>x.checked=false);updateProgress()}};
+$('#themeBtn').onclick=()=>{document.documentElement.classList.toggle('light');localStorage.setItem('webgpu-theme',document.documentElement.classList.contains('light')?'light':'dark')}; if(localStorage.getItem('webgpu-theme')==='light')document.documentElement.classList.add('light');
+$('#focusBtn').onclick=()=>document.body.classList.toggle('focus');
+$('#expandBtn').onclick=()=>{const ds=$$('details');const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open)};
+function filterNav(){const q=$('#navSearch').value.trim().toLowerCase(),f=$('.filter.active').dataset.filter;$$('#nav li').forEach(li=>{const okQ=!q||li.dataset.title.includes(q);const okF=f==='all'||li.dataset.track===f;li.classList.toggle('hidden',!(okQ&&okF));});}
+$('#navSearch').addEventListener('input',filterNav);$$('.filter').forEach(b=>b.onclick=()=>{$$('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterNav()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='/'){e.preventDefault();$('#navSearch').focus()} if(e.key.toLowerCase()==='t')$('#themeBtn').click(); if(e.key.toLowerCase()==='f')$('#focusBtn').click();});
+const obs=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id))}}),{rootMargin:'-25% 0px -68%'});cards.forEach(c=>obs.observe(c));
+$$('.copy').forEach(btn=>btn.onclick=async()=>{const text=btn.nextElementSibling.innerText;await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)});
+$$('.node').forEach(n=>n.addEventListener('click',()=>$('#mapDetail').textContent=n.dataset.info));
+
+let gpuCache=null;
+async function getGPU(){
+ if(gpuCache?.device) return gpuCache;
+ if(!navigator.gpu) throw new Error('navigator.gpu is absent. Use a WebGPU-capable browser and secure context.');
+ const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+ if(!adapter) throw new Error('requestAdapter() returned null. No suitable adapter is exposed.');
+ const device=await adapter.requestDevice();
+ device.lost.then(info=>{gpuCache=null;console.error('Device lost',info)});
+ gpuCache={adapter,device}; return gpuCache;
+}
+function pretty(obj){return JSON.stringify(obj,null,2)}
+$('#probeBtn').onclick=async()=>{const out=$('#probeOut'),status=$('#gpuStatus');status.className='status';status.textContent='Probing…';out.textContent='';try{const secure=window.isSecureContext;const {adapter,device}=await getGPU(); const features=[...adapter.features].sort(); const limits={}; const limitKeys=Object.getOwnPropertyNames(Object.getPrototypeOf(adapter.limits)).filter(k=>k!=='constructor'); for(const k of limitKeys){try{const v=adapter.limits[k]; if(typeof v==='number') limits[k]=v;}catch{}} status.className='status good';status.textContent='WebGPU device acquired';out.textContent=pretty({secureContext:secure,preferredCanvasFormat:navigator.gpu.getPreferredCanvasFormat(),features,limits,deviceFeatures:[...device.features].sort()});}catch(e){status.className='status bad';status.textContent='Probe failed';out.textContent=String(e.stack||e)}};
+$('#clearProbeBtn').onclick=()=>{$('#probeOut').textContent='';$('#gpuStatus').className='status';$('#gpuStatus').textContent='Not checked'};
+const goodWGSL=`@compute @workgroup_size(1)\nfn main(@builtin(global_invocation_id) id : vec3u) {\n  let doubled : u32 = id.x * 2u;\n  _ = doubled;\n}`;
+$('#resetWGSL').onclick=()=>$('#wgslEditor').value=goodWGSL;
+$('#loadBadWGSL').onclick=()=>$('#wgslEditor').value=`@compute @workgroup_size(1)\nfn main() {\n  let x : u32 = 2.5; // intentional type mismatch\n  _ = x;\n}`;
+$('#compileWGSL').onclick=async()=>{const out=$('#wgslOut');out.textContent='Compiling…';try{const {device}=await getGPU();const module=device.createShaderModule({code:$('#wgslEditor').value});const info=await module.getCompilationInfo();out.textContent=info.messages.length?info.messages.map(m=>`${m.type.toUpperCase()} line ${m.lineNum}:${m.linePos} — ${m.message}`).join('\n'):'No compilation diagnostics returned.';}catch(e){out.textContent=String(e.stack||e)}};
+const triShader=`struct VertexOut { @builtin(position) position: vec4f, @location(0) color: vec3f };\n@vertex fn vs(@builtin(vertex_index) i:u32)->VertexOut{var p=array(vec2f(0.0,0.72),vec2f(-0.72,-0.62),vec2f(0.72,-0.62));var c=array(vec3f(0.2,0.9,1.0),vec3f(0.8,0.4,1.0),vec3f(1.0,0.7,0.2));var o:VertexOut;o.position=vec4f(p[i],0.0,1.0);o.color=c[i];return o;}\n@fragment fn fs(i:VertexOut)->@location(0) vec4f{return vec4f(i.color,1.0);}`;
+$('#triangleBtn').onclick=async()=>{const out=$('#triangleOut');out.textContent='Rendering…';try{const {device}=await getGPU();const canvas=$('#gpuCanvas');const context=canvas.getContext('webgpu');const format=navigator.gpu.getPreferredCanvasFormat();context.configure({device,format,alphaMode:'opaque'});const module=device.createShaderModule({code:triShader});const pipeline=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'vs'},fragment:{module,entryPoint:'fs',targets:[{format}]},primitive:{topology:'triangle-list'}});const enc=device.createCommandEncoder();const pass=enc.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),clearValue:{r:.025,g:.04,b:.09,a:1},loadOp:'clear',storeOp:'store'}]});pass.setPipeline(pipeline);pass.draw(3);pass.end();device.queue.submit([enc.finish()]);out.textContent='Triangle submitted to GPU queue.';}catch(e){out.textContent=String(e.stack||e)}};
+$('#clearCanvasBtn').onclick=()=>{const c=$('#gpuCanvas');const ctx=c.getContext('2d');if(ctx){ctx.fillStyle='#050913';ctx.fillRect(0,0,c.width,c.height)}$('#triangleOut').textContent='Canvas cleared.'};
+$('#computeBtn').onclick=async()=>{const out=$('#computeOut');out.textContent='Dispatching…';try{const vals=$('#computeInput').value.split(',').map(x=>Number(x.trim())).filter(Number.isFinite);if(!vals.length)throw new Error('Provide at least one numeric input.');const {device}=await getGPU();const arr=new Float32Array(vals),bytes=arr.byteLength;const input=device.createBuffer({size:bytes,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});const output=device.createBuffer({size:bytes,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});const read=device.createBuffer({size:bytes,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});device.queue.writeBuffer(input,0,arr);const module=device.createShaderModule({code:`struct Data { values: array<f32> }; @group(0) @binding(0) var<storage,read> input:Data; @group(0) @binding(1) var<storage,read_write> output:Data; @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){let i=id.x;if(i<arrayLength(&input.values)){let x=input.values[i];output.values[i]=x*x+1.0;}}`});const pipeline=device.createComputePipeline({layout:'auto',compute:{module,entryPoint:'main'}});const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}}]});const enc=device.createCommandEncoder();const pass=enc.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(vals.length/64));pass.end();enc.copyBufferToBuffer(output,0,read,0,bytes);device.queue.submit([enc.finish()]);await read.mapAsync(GPUMapMode.READ);const result=[...new Float32Array(read.getMappedRange().slice(0))];read.unmap();[input,output,read].forEach(b=>b.destroy());out.textContent=`input  = [${vals.join(', ')}]\noutput = [${result.join(', ')}]`;}catch(e){out.textContent=String(e.stack||e)}};
+const words=[
+ ['0x07230203','Header word 0','Magic number identifying SPIR-V.'],['0x00010600','Header word 1','Version word: SPIR-V 1.6.'],['0x0008000b','Header word 2','Generator magic value: identifies tool/vendor conventionally.'],['0x00000008','Header word 3','ID bound: IDs are less than this bound.'],['0x00000000','Header word 4','Reserved schema word; currently 0.'],
+ ['0x00020011','Instruction','wordCount=2, opcode=17 → OpCapability.'],['0x00000001','Operand','Capability operand: Shader (illustrative).'],['0x0003000e','Instruction','wordCount=3, opcode=14 → OpMemoryModel.'],['0x00000000','Operand','Addressing model operand: Logical (illustrative).'],['0x00000001','Operand','Memory model operand: GLSL450 (illustrative).'],['0x0005000f','Instruction','wordCount=5, opcode=15 → OpEntryPoint.'],['0x00000005','Operand','Execution model: GLCompute (illustrative token).'],['0x00000004','Operand','Entry-point function result ID: %4.'],['0x6e69616d','Operand','UTF-8 string bytes for "main" packed into words.'],['0x00000000','Operand','String terminator / padding.']
+];
+const wg=$('#wordGrid');words.forEach((w,i)=>{const d=document.createElement('div');d.className='word';d.innerHTML=`<b>${String(i).padStart(2,'0')} · ${w[0]}</b><span>${w[1]}</span>`;d.onclick=()=>{$$('.word').forEach(x=>x.classList.remove('active'));d.classList.add('active');$('#wordDetail').innerHTML=`<b>Word ${i}: ${w[0]}</b><br>${w[1]}<br><span style="color:var(--muted)">${w[2]}</span>`};wg.append(d)});
+const backend={vulkan:'<b>Vulkan backend</b><br>WGSL is translated into Vulkan-consumable SPIR-V. Vulkan remains the client API and defines the applicable SPIR-V environment, feature exposure, and additional validation rules.',metal:'<b>Metal backend</b><br>WGSL is translated into Metal Shading Language (MSL) or an equivalent Metal-consumable path. SPIR-V is not the universal backend format.',d3d12:'<b>D3D12 backend</b><br>WGSL is translated into HLSL and then into DirectX shader representation such as DXIL. Again, SPIR-V is not the universal backend format.'};function setBackend(k){$('#backendDetail').innerHTML=backend[k];$$('[data-backend]').forEach(b=>b.classList.toggle('active',b.dataset.backend===k))}$$('[data-backend]').forEach(b=>b.onclick=()=>setBackend(b.dataset.backend));setBackend('vulkan');
+const quiz=[
+ ['What shader representation does browser-facing WebGPU createShaderModule accept?',['Arbitrary SPIR-V binary','WGSL source text','Only GLSL text','Only HLSL text'],1],
+ ['Which statement is accurate?',['SPIR-V is a GPU API','WebGPU always compiles directly to SPIR-V','SPIR-V is a binary IR consumed under a client API environment','WGSL is Vulkan machine code'],2],
+ ['Why query adapter features and limits?',['To bypass browser validation','To negotiate capabilities and preserve portability','To discover raw GPU ISA','To avoid creating a device'],1],
+ ['What does the SPIR-V instruction first word encode?',['Only an opcode','Word count and opcode','A source filename','A GPU register bank'],1],
+ ['What should be used for target-specific SPIR-V checking?',['Only a hex editor','A validator configured for the intended target environment','A browser console only','WGSL layout auto-inference'],1],
+ ['Which statement best describes a WebGPU Vulkan backend?',['The app uploads SPIR-V directly in standard browser WebGPU','The implementation may translate WGSL into Vulkan SPIR-V','Vulkan is bypassed','MSL is mandatory'],1],
+ ['What is a workgroup?',['A JavaScript Promise','A set of compute invocations that may share workgroup memory','A texture format','A SPIR-V file header'],1],
+ ['Why handle device.lost?',['GPU work is synchronous','It is an architectural recovery signal','It improves CSS layout','It enables shader comments'],1]
+];
+const qb=$('#quizBox');quiz.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz-q';d.innerHTML=`<b>${i+1}. ${q[0]}</b>`+q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('');qb.append(d)});$('#gradeQuiz').onclick=()=>{let score=0;quiz.forEach((q,i)=>{const a=$(`input[name=q${i}]:checked`);if(a&&+a.value===q[2])score++});$('#quizResult').textContent=`${score} / ${quiz.length} correct. ${score===quiz.length?'The map is coherent.':'Review the boundary between API, shader language, IR, and execution environment.'}`};
+const terms=[
+ ['Adapter','Implementation-selected physical or logical GPU candidate exposed to WebGPU.'],['Device','Logical WebGPU connection used to create resources and record work.'],['Queue','Submission and upload interface associated with a device.'],['WGSL','WebGPU Shading Language; statically typed shader source language for WebGPU.'],['Shader module','WebGPU object created from WGSL source; may contain multiple entry points.'],['Entry point','Shader function invoked as a stage such as vertex, fragment, or compute.'],['Pipeline','Validated executable GPU configuration for rendering or compute.'],['Bind group','Concrete table connecting binding slots to buffers, texture views, and samplers.'],['Uniform buffer','Read-only shader parameter buffer.'],['Storage buffer','General shader-readable or writable data buffer.'],['Texture view','Selected interpretation and subresource range of a texture.'],['Invocation','One logical execution of a shader entry point.'],['Workgroup','Compute invocation group permitted to coordinate via workgroup memory and barriers.'],['SPIR-V','Khronos binary intermediate language for graphical shaders and compute kernels.'],['Client API environment','Additional API-specific contract governing valid consumable SPIR-V.'],['Capability','SPIR-V declaration of a semantic feature family required by a module.'],['Storage class','SPIR-V classification describing variable memory domain and access context.'],['SSA','Static single assignment representation: intermediate result IDs are assigned once.'],['OpPhi','SPIR-V instruction for merging SSA values from predecessor blocks.'],['Specialization constant','Value left configurable until a later pipeline or module-specialization boundary.'],['SPIRV-Tools','Khronos tool suite including assembler, disassembler, validator, optimizer, reducer, and fuzzer.'],['Tint','Shader translator used in Dawn to lower WGSL toward backend shader forms.'],['Dawn','WebGPU implementation translating to native graphics APIs such as D3D12, Metal, or Vulkan.'],['DXIL','DirectX Intermediate Language, commonly part of the D3D12 shader path.'],['MSL','Metal Shading Language.'],['GPU ISA','Target-specific GPU machine instruction architecture.']
+];
+function renderGloss(){const q=$('#glossSearch').value.toLowerCase();$('#glossaryGrid').innerHTML=terms.filter(t=>(t[0]+' '+t[1]).toLowerCase().includes(q)).map(t=>`<div class="term"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}$('#glossSearch').addEventListener('input',renderGloss);renderGloss();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

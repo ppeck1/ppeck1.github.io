@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SystemVerilog A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a32;--panel2:#172241;--ink:#e8ecff;--muted:#aab4d6;--accent:#80ffd3;--accent2:#8ab4ff;--warn:#ffd166;--bad:#ff6b6b;--good:#77dd77;--code:#050814;--line:#2b3767;--chip:#24325f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#1c2a54 0,#0b1020 38%,#060914 100%);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}header{padding:42px 28px 24px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,rgba(128,255,211,.13),rgba(138,180,255,.08),transparent)}h1{font-size:clamp(2rem,5vw,4rem);margin:0 0 8px;letter-spacing:-.04em}h2{margin-top:36px;font-size:1.65rem;border-bottom:1px solid var(--line);padding-bottom:8px}h3{margin-top:26px;color:var(--accent)}h4{color:var(--accent2)}p,li{color:#d9def7}.subtitle{font-size:1.12rem;max-width:1000px;color:var(--muted)}.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0}.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:18px;border-right:1px solid var(--line);background:rgba(8,12,27,.9);backdrop-filter:blur(12px)}.toc a{display:block;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:8px;font-size:.92rem}.toc a:hover{background:var(--chip);color:var(--ink)}main{padding:26px;max-width:1200px}.card{background:linear-gradient(180deg,rgba(23,34,65,.92),rgba(18,26,50,.92));border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 8px 30px rgba(0,0,0,.24)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.mini{padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035)}.tag{display:inline-block;background:var(--chip);border:1px solid var(--line);padding:2px 8px;border-radius:99px;color:var(--accent);font-size:.78rem;margin:2px}.warn{border-left:4px solid var(--warn)}.bad{border-left:4px solid var(--bad)}.good{border-left:4px solid var(--good)}code,kbd{background:var(--code);color:#d7fff3;border:1px solid #22305a;border-radius:6px;padding:2px 5px}pre{background:var(--code);border:1px solid #22305a;border-radius:14px;padding:14px;overflow:auto;position:relative}pre code{border:0;padding:0;background:transparent;color:#e9f0ff}.copy{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:#18244a;color:var(--ink);border-radius:8px;padding:5px 8px;cursor:pointer}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tab{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer}.tab.active{background:var(--accent);color:#051016}.tabpane{display:none}.tabpane.active{display:block}.svgbox{background:#081024;border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto}.quiz button,.check button,#searchBtn{border:1px solid var(--line);border-radius:10px;background:#1f2d59;color:var(--ink);padding:8px 12px;cursor:pointer}.quiz button:hover,.check button:hover,#searchBtn:hover{background:#2b3b71}.answer{display:none;margin-top:8px}.diagram-label{font-size:12px;fill:#e8ecff}.wire{stroke:#80ffd3;stroke-width:2;fill:none}.gate{fill:#172241;stroke:#8ab4ff;stroke-width:2}.note{color:var(--muted);font-size:.94rem}.search{display:flex;gap:8px;margin-top:16px}.search input{flex:1;background:#070b18;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px}.kbdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.pill{background:#091026;border:1px solid var(--line);border-radius:12px;padding:10px}.footer{padding:30px;color:var(--muted);text-align:center}.hidden{display:none!important}@media(max-width:900px){.wrap{grid-template-columns:1fr}.toc{position:relative;height:auto}.toc details{margin-bottom:8px}main{padding:16px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="systemverilog">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="systemverilog" data-library-root="../../">
+<header>
+  <h1>SystemVerilog: A-to-Z Interactive Guide</h1>
+  <p class="subtitle">A dense, practical, layered guide to SystemVerilog for hardware design and verification: logic, RTL, timing, synthesis, testbenches, interfaces, assertions, coverage, constrained random, DPI, tool flow, and design discipline.</p>
+  <div><span class="tag">IEEE 1800</span><span class="tag">RTL</span><span class="tag">Verification</span><span class="tag">Assertions</span><span class="tag">Coverage</span><span class="tag">FPGA/ASIC</span></div>
+  <div class="search"><input id="search" placeholder="Filter sections, e.g. always_ff, interface, assertion, UVM, coverage"><button id="searchBtn">Filter</button></div>
+</header>
+<div class="wrap">
+<nav class="toc">
+  <strong>Contents</strong>
+  <a href="#mental-model">1. Mental model</a><a href="#setup">2. Tool setup</a><a href="#syntax">3. Syntax foundations</a><a href="#types">4. Types and values</a><a href="#modules">5. Modules and ports</a><a href="#comb-seq">6. Combinational vs sequential</a><a href="#rtl-patterns">7. RTL patterns</a><a href="#arrays">8. Arrays, structs, enums</a><a href="#params">9. Parameters and generate</a><a href="#fsm">10. FSM design</a><a href="#interfaces">11. Interfaces and modports</a><a href="#tb">12. Testbenches</a><a href="#classes">13. Classes and OOP</a><a href="#random">14. Randomization</a><a href="#assertions">15. Assertions</a><a href="#coverage">16. Functional coverage</a><a href="#uvm">17. UVM map</a><a href="#synthesis">18. Synthesis discipline</a><a href="#timing">19. Timing and CDC</a><a href="#dpi">20. DPI-C</a><a href="#debug">21. Debug workflow</a><a href="#project">22. Capstone project</a><a href="#reference">23. Reference sheets</a><a href="#sources">Sources</a>
+</nav>
+<main id="content">
+<section id="mental-model" class="section"><h2>1. Mental model: SystemVerilog is not software</h2><div class="card"><p>SystemVerilog is a unified hardware design, specification, and verification language. It extends Verilog with stronger typing, better RTL constructs, interfaces, assertions, coverage, classes, and constrained-random verification. The current IEEE language standard is IEEE 1800-2023.</p><p>The central distinction: <strong>you are describing circuits and simulation events</strong>, not writing instructions for a CPU to execute linearly. A procedural block may look like C, but synthesis interprets it as hardware structure.</p><div class="grid"><div class="mini"><h3>Design subset</h3><p>Modules, ports, continuous assignments, <code>always_comb</code>, <code>always_ff</code>, <code>always_latch</code>, parameters, generate blocks, packed types, state machines.</p></div><div class="mini"><h3>Verification subset</h3><p>Initial blocks, delays, classes, mailboxes, queues, constraints, assertions, coverage, virtual interfaces, UVM-style components.</p></div><div class="mini"><h3>Simulation model</h3><p>Event-driven scheduling, time steps, delta cycles, blocking and nonblocking assignment regions, sampled assertions.</p></div><div class="mini"><h3>Synthesis model</h3><p>Clocked registers, combinational logic, memories, muxes, adders, decoders, FSMs. Not every legal construct is synthesizable.</p></div></div></div><div class="card svgbox"><svg viewBox="0 0 880 230" width="100%" height="230" role="img" aria-label="SystemVerilog map"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#80ffd3"/></marker></defs><rect x="20" y="35" width="170" height="70" rx="12" class="gate"/><text x="105" y="75" text-anchor="middle" class="diagram-label">Specification</text><rect x="245" y="35" width="170" height="70" rx="12" class="gate"/><text x="330" y="75" text-anchor="middle" class="diagram-label">RTL Design</text><rect x="470" y="35" width="170" height="70" rx="12" class="gate"/><text x="555" y="75" text-anchor="middle" class="diagram-label">Simulation</text><rect x="690" y="35" width="170" height="70" rx="12" class="gate"/><text x="775" y="75" text-anchor="middle" class="diagram-label">Synthesis</text><path d="M190 70 H245" class="wire" marker-end="url(#arr)"/><path d="M415 70 H470" class="wire" marker-end="url(#arr)"/><path d="M640 70 H690" class="wire" marker-end="url(#arr)"/><rect x="245" y="145" width="170" height="55" rx="12" class="gate"/><text x="330" y="177" text-anchor="middle" class="diagram-label">Assertions</text><rect x="470" y="145" width="170" height="55" rx="12" class="gate"/><text x="555" y="177" text-anchor="middle" class="diagram-label">Coverage</text><path d="M330 105 V145" class="wire" marker-end="url(#arr)"/><path d="M555 105 V145" class="wire" marker-end="url(#arr)"/></svg></div></section>
+<section id="setup" class="section"><h2>2. Tool setup and workflow</h2><div class="card"><p>Commercial simulators usually have broad SystemVerilog and UVM support. Open-source flows are improving but have uneven coverage, especially for verification-only features. Verilator accepts Verilog/SystemVerilog, performs lint checks, and compiles designs into C++ or SystemC models, but it is not a fully event-driven IEEE simulator.</p><div class="grid"><div class="mini"><h3>Common tools</h3><p><code>verilator</code> for linting/fast simulation, <code>iverilog</code> for Verilog-ish experiments, <code>yosys</code> for synthesis experiments, <code>gtkwave</code> for waveforms, vendor tools for FPGA implementation.</p></div><div class="mini"><h3>Minimal command loop</h3><pre><code>verilator --lint-only -Wall top.sv
+verilator --cc --exe --build top.sv sim_main.cpp
+./obj_dir/Vtop</code></pre></div><div class="mini"><h3>Wave mindset</h3><p>Debug by observing signals over time: reset, clock, valid/ready, state, counters, addresses, data, error flags, assertion failures.</p></div></div></div></section>
+<section id="syntax" class="section"><h2>3. Syntax foundations</h2><div class="card"><div class="tabs"><button class="tab active" data-tab="basic1">Module skeleton</button><button class="tab" data-tab="basic2">Assignments</button><button class="tab" data-tab="basic3">Operators</button></div><div id="basic1" class="tabpane active"><pre><button class="copy">Copy</button><code>module adder #(
+  parameter int W = 8
+) (
+  input  logic [W-1:0] a,
+  input  logic [W-1:0] b,
+  output logic [W:0]   sum
+);
+  assign sum = a + b;
+endmodule: adder</code></pre></div><div id="basic2" class="tabpane"><pre><button class="copy">Copy</button><code>// Continuous assignment: hardware wire expression
+assign y = a & b;
+
+// Procedural blocking assignment: immediate within block
+always_comb begin
+  tmp = a ^ b;
+  y   = tmp & en;
+end
+
+// Procedural nonblocking assignment: scheduled register update
+always_ff @(posedge clk) begin
+  q <= d;
+end</code></pre></div><div id="basic3" class="tabpane"><div class="kbdgrid"><div class="pill"><code>& | ^ ~</code><br>bitwise logic</div><div class="pill"><code>&& || !</code><br>logical truth tests</div><div class="pill"><code>== !=</code><br>logical equality, X-sensitive uncertainty</div><div class="pill"><code>=== !==</code><br>case equality including X/Z</div><div class="pill"><code>{a,b}</code><br>concatenation</div><div class="pill"><code>{{4{x}}, y}</code><br>replication</div><div class="pill"><code>a ? b : c</code><br>mux expression</div><div class="pill"><code>&bus</code><br>reduction AND</div></div></div></div></section>
+<section id="types" class="section"><h2>4. Types and values</h2><div class="card"><p>SystemVerilog uses 2-state and 4-state types. Hardware simulation often needs unknowns to reveal reset and contention problems.</p><table style="width:100%;border-collapse:collapse"><tr><th>Type</th><th>States</th><th>Use</th></tr><tr><td><code>bit</code></td><td>0/1</td><td>fast testbench flags, packed values when X is not needed</td></tr><tr><td><code>logic</code></td><td>0/1/X/Z</td><td>default RTL signal type</td></tr><tr><td><code>wire</code></td><td>net</td><td>multi-driver net behavior, continuous connections</td></tr><tr><td><code>int</code></td><td>32-bit signed 2-state</td><td>loop counters, TB bookkeeping</td></tr><tr><td><code>time</code></td><td>64-bit</td><td>simulation time</td></tr></table><pre><button class="copy">Copy</button><code>logic [7:0] byte_u;       // packed vector, 8 bits
+logic signed [15:0] s16;  // signed packed vector
+bit [31:0] word2;         // 2-state packed vector
+
+// 4-state problem finder
+if (valid === 1'bx) $error("valid is unknown");</code></pre></div><div class="card warn"><strong>Rule:</strong> prefer <code>logic</code> for RTL variables unless a net type is specifically required. Prefer explicit widths and signedness.</div></section>
+<section id="modules" class="section"><h2>5. Modules and ports</h2><div class="card"><p>A module is a reusable hardware boundary. Its ports define structural connectivity; parameters define elaboration-time configuration.</p><pre><button class="copy">Copy</button><code>module counter #(
+  parameter int W = 8
+) (
+  input  logic         clk,
+  input  logic         rst_n,
+  input  logic         en,
+  output logic [W-1:0] count
+);
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) count <= '0;
+    else if (en) count <= count + 1'b1;
+  end
+endmodule: counter</code></pre><p><strong>Instantiation:</strong></p><pre><button class="copy">Copy</button><code>counter #(.W(16)) u_counter (
+  .clk   (clk),
+  .rst_n (rst_n),
+  .en    (enable_count),
+  .count (count16)
+);</code></pre></div></section>
+<section id="comb-seq" class="section"><h2>6. Combinational vs sequential logic</h2><div class="card"><div class="grid"><div class="mini good"><h3><code>always_comb</code></h3><p>Use for pure combinational logic. Assign every output in every path. Avoid storage. Use blocking <code>=</code>.</p></div><div class="mini good"><h3><code>always_ff</code></h3><p>Use for registers/flops. One clock edge, optional reset. Use nonblocking <code>&lt;=</code>.</p></div><div class="mini warn"><h3><code>always_latch</code></h3><p>Use only when intentionally modeling level-sensitive latches. Most RTL should avoid accidental latches.</p></div></div><pre><button class="copy">Copy</button><code>// Combinational mux
+always_comb begin
+  unique case (sel)
+    2'd0: y = a;
+    2'd1: y = b;
+    2'd2: y = c;
+    default: y = '0;
+  endcase
+end
+
+// Sequential register
+always_ff @(posedge clk) begin
+  if (rst) q <= '0;
+  else     q <= d;
+end</code></pre></div><div class="card svgbox"><svg viewBox="0 0 820 260" width="100%" height="260"><rect x="30" y="45" width="170" height="100" rx="14" class="gate"/><text x="115" y="90" text-anchor="middle" class="diagram-label">Combinational</text><text x="115" y="112" text-anchor="middle" class="diagram-label">logic cloud</text><path d="M5 75 H30 M5 115 H30 M200 95 H290" class="wire"/><rect x="290" y="45" width="120" height="100" rx="8" class="gate"/><text x="350" y="92" text-anchor="middle" class="diagram-label">D flop</text><path d="M410 95 H520" class="wire"/><path d="M350 190 V145" class="wire"/><text x="340" y="210" class="diagram-label">clk</text><path d="M520 95 C570 95 570 205 115 205 C80 205 80 145 115 145" class="wire"/><text x="320" y="232" class="diagram-label">feedback makes state</text><text x="12" y="60" class="diagram-label">inputs</text><text x="530" y="90" class="diagram-label">registered output</text></svg></div></section>
+<section id="rtl-patterns" class="section"><h2>7. Essential RTL patterns</h2><div class="card"><h3>Valid/ready handshake</h3><p>A transfer occurs only when both sides assert intent in the same cycle: <code>fire = valid & ready</code>. The producer owns <code>valid</code> and data stability; the consumer owns <code>ready</code>.</p><pre><button class="copy">Copy</button><code>assign fire = in_valid && in_ready;
+
+always_ff @(posedge clk) begin
+  if (rst) begin
+    out_valid <= 1'b0;
+  end else begin
+    if (fire) begin
+      out_data  <= transform(in_data);
+      out_valid <= 1'b1;
+    end else if (out_ready) begin
+      out_valid <= 1'b0;
+    end
+  end
+end</code></pre><h3>Pipeline register</h3><pre><button class="copy">Copy</button><code>always_ff @(posedge clk) begin
+  if (rst) begin
+    v1 <= 1'b0;
+    v2 <= 1'b0;
+  end else begin
+    v1 <= in_valid;
+    d1 <= in_data;
+    v2 <= v1;
+    d2 <= f(d1);
+  end
+end</code></pre></div></section>
+<section id="arrays" class="section"><h2>8. Arrays, structs, enums, packages</h2><div class="card"><pre><button class="copy">Copy</button><code>package cpu_types_pkg;
+  typedef enum logic [1:0] {
+    OP_ADD, OP_SUB, OP_AND, OP_OR
+  } opcode_e;
+
+  typedef struct packed {
+    opcode_e    op;
+    logic [4:0] rd;
+    logic [4:0] rs1;
+    logic [4:0] rs2;
+  } instr_t;
+endpackage: cpu_types_pkg
+
+module decode import cpu_types_pkg::*; (
+  input  instr_t instr,
+  output logic   writes_rd
+);
+  assign writes_rd = instr.op inside {OP_ADD, OP_SUB, OP_AND, OP_OR};
+endmodule</code></pre><p><strong>Packed</strong> means bit-contiguous and sliceable. <strong>Unpacked</strong> means an array of elements. A memory is commonly <code>logic [31:0] mem [1024]</code>: unpacked array of 1024 packed 32-bit words.</p></div></section>
+<section id="params" class="section"><h2>9. Parameters, localparams, and generate</h2><div class="card"><p>Elaboration happens before simulation: parameters specialize hardware. Generate creates repeated structure.</p><pre><button class="copy">Copy</button><code>module parity_tree #(
+  parameter int W = 32
+) (
+  input  logic [W-1:0] data,
+  output logic         parity
+);
+  localparam int HALF = W/2;
+  assign parity = ^data;
+
+  initial begin
+    if (W <= 0) $fatal(1, "W must be positive");
+  end
+endmodule
+
+module lanes #(parameter int N = 4) (...);
+  for (genvar i = 0; i < N; i++) begin: g_lane
+    lane u_lane (...);
+  end
+endmodule</code></pre></div></section>
+<section id="fsm" class="section"><h2>10. Finite-state machines</h2><div class="card"><p>The standard pattern separates state register from next-state/output logic. This reduces latch risk and makes waveform debug clearer.</p><pre><button class="copy">Copy</button><code>typedef enum logic [1:0] {IDLE, LOAD, EXEC, DONE} state_e;
+state_e state_q, state_d;
+
+always_ff @(posedge clk) begin
+  if (rst) state_q <= IDLE;
+  else     state_q <= state_d;
+end
+
+always_comb begin
+  state_d = state_q;
+  start_op = 1'b0;
+  done     = 1'b0;
+
+  unique case (state_q)
+    IDLE: if (start) state_d = LOAD;
+    LOAD: begin start_op = 1'b1; state_d = EXEC; end
+    EXEC: if (op_complete) state_d = DONE;
+    DONE: begin done = 1'b1; state_d = IDLE; end
+    default: state_d = IDLE;
+  endcase
+end</code></pre></div></section>
+<section id="interfaces" class="section"><h2>11. Interfaces and modports</h2><div class="card"><p>Interfaces bundle related signals and can define direction views with modports. They reduce repetitive port lists and encode protocol shape.</p><pre><button class="copy">Copy</button><code>interface stream_if #(parameter int W = 32) (input logic clk, rst);
+  logic         valid;
+  logic         ready;
+  logic [W-1:0] data;
+
+  modport source (
+    input  clk, rst, ready,
+    output valid, data
+  );
+
+  modport sink (
+    input  clk, rst, valid, data,
+    output ready
+  );
+endinterface: stream_if
+
+module producer(stream_if.source out);
+  always_ff @(posedge out.clk) begin
+    if (out.rst) out.valid <= 1'b0;
+    else         out.valid <= 1'b1;
+  end
+endmodule</code></pre></div></section>
+<section id="tb" class="section"><h2>12. Testbenches: from smoke test to scoreboard</h2><div class="card"><p>A testbench controls clocks/resets, drives stimuli, observes outputs, checks behavior, and reports failures. It may be simple procedural code or a class-based environment.</p><pre><button class="copy">Copy</button><code>module tb;
+  timeunit 1ns; timeprecision 1ps;
+  logic clk = 0, rst = 1;
+  logic [7:0] a, b;
+  logic [8:0] sum;
+
+  always #5 clk = ~clk;
+
+  adder #(.W(8)) dut (.a(a), .b(b), .sum(sum));
+
+  initial begin
+    repeat (2) @(posedge clk);
+    rst = 0;
+
+    for (int i = 0; i < 100; i++) begin
+      a = $urandom_range(0,255);
+      b = $urandom_range(0,255);
+      #1;
+      assert(sum == a + b)
+        else $fatal(1, "Mismatch a=%0d b=%0d sum=%0d", a, b, sum);
+    end
+    $display("PASS");
+    $finish;
+  end
+endmodule</code></pre><div class="grid"><div class="mini"><h3>Driver</h3><p>Converts transactions into pin-level activity.</p></div><div class="mini"><h3>Monitor</h3><p>Converts pin-level activity back into observed transactions.</p></div><div class="mini"><h3>Scoreboard</h3><p>Compares expected behavior to observed behavior.</p></div><div class="mini"><h3>Coverage</h3><p>Measures which meaningful scenarios have occurred.</p></div></div></div></section>
+<section id="classes" class="section"><h2>13. Classes and OOP for verification</h2><div class="card"><p>Classes are generally verification-side constructs. They model transactions, reusable components, factories, generators, monitors, scoreboards, and constraints.</p><pre><button class="copy">Copy</button><code>class packet;
+  rand bit [7:0] addr;
+  rand bit [31:0] data;
+  rand bit        write;
+
+  function string sprint();
+    return $sformatf("packet addr=%02h data=%08h write=%0b", addr, data, write);
+  endfunction
+endclass: packet
+
+initial begin
+  packet p = new();
+  assert(p.randomize());
+  $display("%s", p.sprint());
+end</code></pre></div></section>
+<section id="random" class="section"><h2>14. Constrained random verification</h2><div class="card"><p>Constrained random explores more state space than hand-written directed tests, while constraints keep generated inputs legal and relevant.</p><pre><button class="copy">Copy</button><code>class axi_lite_txn;
+  rand bit [31:0] addr;
+  rand bit [31:0] data;
+  rand bit        write;
+
+  constraint aligned_c { addr[1:0] == 2'b00; }
+  constraint range_c   { addr inside {[32'h0000_0000:32'h0000_0fff]}; }
+  constraint useful_c  { write dist {1 := 70, 0 := 30}; }
+endclass</code></pre><p>Use directed tests for known edge cases, constrained random for broad exploration, assertions for invariant checking, and coverage for progress measurement.</p></div></section>
+<section id="assertions" class="section"><h2>15. SystemVerilog Assertions</h2><div class="card"><p>Assertions encode rules that must hold. Immediate assertions execute procedurally. Concurrent assertions sample behavior over time, usually on a clock edge. Common statement forms include <code>assert property</code>, <code>assume property</code>, and <code>cover property</code>.</p><pre><button class="copy">Copy</button><code>// Immediate assertion
+always_comb begin
+  assert (!(valid && unknown_condition))
+    else $error("illegal combinational condition");
+end
+
+// Concurrent assertion: request must be granted within 1 to 3 cycles
+property req_gets_grant_p;
+  @(posedge clk) disable iff (rst)
+    req |-> ##[1:3] gnt;
+endproperty
+
+REQ_GETS_GRANT_A: assert property (req_gets_grant_p)
+  else $error("request was not granted in time");
+
+REQ_GETS_GRANT_C: cover property (req_gets_grant_p);</code></pre><div class="grid"><div class="mini"><h3><code>|-&gt;</code></h3><p>Overlapped implication: consequent begins same cycle.</p></div><div class="mini"><h3><code>|=&gt;</code></h3><p>Non-overlapped implication: consequent begins next cycle.</p></div><div class="mini"><h3><code>##N</code></h3><p>Cycle delay.</p></div><div class="mini"><h3><code>disable iff</code></h3><p>Reset/disable condition.</p></div></div></div></section>
+<section id="coverage" class="section"><h2>16. Functional coverage</h2><div class="card"><p>Code coverage says whether lines/toggles/branches executed. Functional coverage says whether intended scenarios happened.</p><pre><button class="copy">Copy</button><code>class coverage_model;
+  bit [1:0] op;
+  bit       err;
+
+  covergroup cg @(posedge tb.clk);
+    cp_op: coverpoint op {
+      bins arithmetic[] = {0,1};
+      bins logic_ops[]  = {2,3};
+    }
+    cp_err: coverpoint err;
+    op_x_err: cross cp_op, cp_err;
+  endgroup
+
+  function new();
+    cg = new();
+  endfunction
+endclass</code></pre><p>Coverage is a steering instrument, not proof. Closing coverage without meaningful assertions can produce false confidence.</p></div></section>
+<section id="uvm" class="section"><h2>17. UVM map without drowning in UVM</h2><div class="card"><p>Universal Verification Methodology standardizes modular, reusable verification environments. Learn raw SystemVerilog first: interfaces, classes, virtual interfaces, mailboxes, transactions, monitors, scoreboards, assertions, coverage. Then UVM names and formalizes the pattern.</p><div class="grid"><div class="mini"><h3>sequence item</h3><p>Transaction object.</p></div><div class="mini"><h3>sequence</h3><p>Generates ordered transactions.</p></div><div class="mini"><h3>driver</h3><p>Consumes items and drives interface pins.</p></div><div class="mini"><h3>monitor</h3><p>Observes interface pins and publishes transactions.</p></div><div class="mini"><h3>agent</h3><p>Driver, sequencer, monitor bundle.</p></div><div class="mini"><h3>scoreboard</h3><p>End-to-end checker.</p></div></div></div></section>
+<section id="synthesis" class="section"><h2>18. Synthesis discipline</h2><div class="card bad"><h3>Common synthesis traps</h3><ul><li>Incomplete assignment in <code>always_comb</code> creates latch behavior.</li><li>Mixing blocking and nonblocking assignment casually creates simulation/synthesis mismatch risk.</li><li>Using testbench-only constructs in RTL creates nonsynthesizable code.</li><li>Accidental signed arithmetic changes comparison and extension behavior.</li><li>Multiple procedural drivers for one signal create conflicts.</li><li>Async reset release without synchronization creates metastability risk.</li></ul></div><div class="card good"><h3>RTL hygiene checklist</h3><ul><li>Use <code>always_ff</code> for flops and <code>always_comb</code> for combinational logic.</li><li>Default outputs at the top of combinational blocks.</li><li>Use <code>unique case</code> with a safe default for FSMs.</li><li>Keep reset strategy explicit and consistent.</li><li>Separate datapath, control, and protocol assertions.</li><li>Lint before simulation; simulate before synthesis; synthesize before trusting timing.</li></ul></div></section>
+<section id="timing" class="section"><h2>19. Timing, clocks, resets, CDC</h2><div class="card"><p>RTL describes clocked state transitions. Real hardware adds setup time, hold time, clock skew, propagation delay, and metastability. Clock-domain crossing requires explicit architecture.</p><div class="grid"><div class="mini"><h3>Single-bit CDC</h3><p>Use two-flop synchronizers for slow control signals.</p></div><div class="mini"><h3>Pulse CDC</h3><p>Use toggle synchronizers or handshake protocols.</p></div><div class="mini"><h3>Multi-bit CDC</h3><p>Use async FIFO, gray-coded pointers, or full handshake.</p></div><div class="mini"><h3>Reset CDC</h3><p>Assert asynchronously if needed; release synchronously per domain.</p></div></div><pre><button class="copy">Copy</button><code>module sync2 (
+  input  logic clk_dst,
+  input  logic rst_dst,
+  input  logic async_in,
+  output logic sync_out
+);
+  logic meta;
+  always_ff @(posedge clk_dst) begin
+    if (rst_dst) begin
+      meta <= 1'b0;
+      sync_out <= 1'b0;
+    end else begin
+      meta <= async_in;
+      sync_out <= meta;
+    end
+  end
+endmodule</code></pre></div></section>
+<section id="dpi" class="section"><h2>20. DPI-C: calling C from SystemVerilog</h2><div class="card"><p>The Direct Programming Interface connects SystemVerilog simulation with C/C++ code. It is primarily a simulation integration tool, not ordinary synthesizable RTL.</p><pre><button class="copy">Copy</button><code>// SystemVerilog
+import "DPI-C" function int golden_add(input int a, input int b);
+
+initial begin
+  assert(golden_add(2, 3) == 5);
+end</code></pre><pre><button class="copy">Copy</button><code>// C
+#include &lt;stdint.h&gt;
+int golden_add(int a, int b) { return a + b; }</code></pre></div></section>
+<section id="debug" class="section"><h2>21. Debug workflow</h2><div class="card"><ol><li><strong>Reproduce:</strong> capture seed, test name, simulator version, compile flags.</li><li><strong>Minimize:</strong> reduce to smallest failing transaction or cycle window.</li><li><strong>Localize:</strong> compare expected vs observed at interface boundaries.</li><li><strong>Inspect:</strong> waveforms for reset, valid/ready, state, counters, FIFOs, CDC, X propagation.</li><li><strong>Assert:</strong> convert the bug into a property so it cannot silently return.</li><li><strong>Cover:</strong> ensure the repaired scenario is exercised.</li></ol></div><div class="card quiz"><h3>Interactive check</h3><p>Why is this block dangerous?</p><pre><code>always_comb begin
+  if (en) y = a;
+end</code></pre><button data-answer="q1">Show answer</button><div id="q1" class="answer"><p>When <code>en</code> is false, <code>y</code> is not assigned. That implies storage, usually an unintended latch. Fix by assigning a default value before the <code>if</code>.</p></div></div></section>
+<section id="project" class="section"><h2>22. Capstone project: streaming ALU with verification shell</h2><div class="card"><p>Build a small streaming ALU using a valid/ready interface, enum opcodes, parameterized width, assertions, coverage, and a randomized testbench.</p><h3>Design spec</h3><ul><li>Inputs: <code>a</code>, <code>b</code>, <code>op</code>, <code>in_valid</code>, <code>out_ready</code>.</li><li>Outputs: <code>result</code>, <code>out_valid</code>, <code>in_ready</code>.</li><li>Supported ops: ADD, SUB, AND, OR, XOR.</li><li>One-cycle latency when accepted.</li><li>No input accepted when output register is full and downstream is not ready.</li></ul><pre><button class="copy">Copy</button><code>package alu_pkg;
+  typedef enum logic [2:0] {ADD, SUB, AND_, OR_, XOR_} alu_op_e;
+endpackage
+
+module stream_alu #(
+  parameter int W = 32
+) (
+  input  logic clk,
+  input  logic rst,
+  input  logic in_valid,
+  output logic in_ready,
+  input  logic [W-1:0] a,
+  input  logic [W-1:0] b,
+  input  alu_pkg::alu_op_e op,
+  output logic out_valid,
+  input  logic out_ready,
+  output logic [W-1:0] result
+);
+  logic fire_in;
+  assign in_ready = !out_valid || out_ready;
+  assign fire_in  = in_valid && in_ready;
+
+  always_ff @(posedge clk) begin
+    if (rst) begin
+      out_valid <= 1'b0;
+      result    <= '0;
+    end else begin
+      if (fire_in) begin
+        unique case (op)
+          alu_pkg::ADD:  result <= a + b;
+          alu_pkg::SUB:  result <= a - b;
+          alu_pkg::AND_: result <= a & b;
+          alu_pkg::OR_:  result <= a | b;
+          alu_pkg::XOR_: result <= a ^ b;
+          default:       result <= '0;
+        endcase
+        out_valid <= 1'b1;
+      end else if (out_ready) begin
+        out_valid <= 1'b0;
+      end
+    end
+  end
+
+  STABLE_WHEN_STALLED_A: assert property (@(posedge clk) disable iff (rst)
+    out_valid && !out_ready |=> out_valid && $stable(result));
+endmodule</code></pre></div></section>
+<section id="reference" class="section"><h2>23. Reference sheets</h2><div class="card"><h3>Assignment discipline</h3><table style="width:100%;border-collapse:collapse"><tr><th>Context</th><th>Use</th><th>Reason</th></tr><tr><td>Combinational procedural</td><td><code>=</code></td><td>Ordered calculation inside same time slot</td></tr><tr><td>Sequential clocked</td><td><code>&lt;=</code></td><td>All flops update together</td></tr><tr><td>Continuous net/logic expression</td><td><code>assign</code></td><td>Structural hardware expression</td></tr></table><h3>Keywords to know</h3><p><span class="tag">module</span><span class="tag">endmodule</span><span class="tag">interface</span><span class="tag">modport</span><span class="tag">package</span><span class="tag">typedef</span><span class="tag">enum</span><span class="tag">struct packed</span><span class="tag">always_comb</span><span class="tag">always_ff</span><span class="tag">initial</span><span class="tag">final</span><span class="tag">assert property</span><span class="tag">covergroup</span><span class="tag">constraint</span><span class="tag">rand</span><span class="tag">virtual interface</span><span class="tag">generate</span></p></div></section>
+<section id="sources" class="section"><h2>Sources and orientation</h2><div class="card"><p>This guide is aligned to the modern SystemVerilog language role described by IEEE 1800-2023: unified design, specification, and verification across behavioral, RTL, gate-level, testbench, coverage, assertions, OOP, and constrained random usage. It also reflects open-source tooling realities from Verilator documentation and UVM standardization context from Accellera.</p><ul><li>IEEE 1800-2023 SystemVerilog standard page.</li><li>Accellera announcement of IEEE 1800-2023 availability through IEEE GET.</li><li>Verilator language and overview documentation.</li><li>Accellera UVM working group and UVM standard resources.</li><li>Doulos and SystemVerilog.io assertion tutorials for assertion taxonomy.</li></ul></div></section>
+</main></div><div class="footer">SystemVerilog A-to-Z Interactive Guide. Save locally and open in any modern browser.</div>
+<script>
+for(const pre of document.querySelectorAll('pre')){if(!pre.querySelector('.copy')){const b=document.createElement('button');b.className='copy';b.textContent='Copy';pre.prepend(b)}}
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const code=btn.parentElement.querySelector('code').innerText;await navigator.clipboard.writeText(code);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',900)}));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{const group=btn.parentElement.parentElement;group.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));group.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')}));
+document.querySelectorAll('.quiz button').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById(btn.dataset.answer).style.display='block'}));
+function filter(){const q=document.getElementById('search').value.trim().toLowerCase();document.querySelectorAll('.section').forEach(sec=>{sec.classList.toggle('hidden',q && !sec.innerText.toLowerCase().includes(q));});}
+document.getElementById('searchBtn').addEventListener('click',filter);document.getElementById('search').addEventListener('input',filter);
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

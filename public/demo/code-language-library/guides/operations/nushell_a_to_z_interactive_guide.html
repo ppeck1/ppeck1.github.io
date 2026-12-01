@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nushell A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#10131a;--panel:#171b25;--panel2:#202637;--ink:#eef2ff;--muted:#aab4cf;--accent:#7dd3fc;--accent2:#c084fc;--good:#86efac;--warn:#fde68a;--bad:#fca5a5;--line:#30384f;--code:#0b0e14;--shadow:0 20px 60px #0007}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 10% 0%,#1d2740 0,#10131a 36%,#090b10 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent)} code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;overflow:auto;padding:22px;border-right:1px solid var(--line);background:#0b0e14dd;backdrop-filter:blur(10px)}.brand{font-weight:900;font-size:22px;letter-spacing:.2px}.version{font-size:12px;color:var(--muted);margin:4px 0 18px}.nav a{display:block;text-decoration:none;color:var(--muted);padding:7px 9px;border-radius:8px;font-size:14px}.nav a:hover{background:var(--panel2);color:var(--ink)}.main{padding:34px 42px 80px;max-width:1280px}.hero{padding:34px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#172033,#111722);box-shadow:var(--shadow)}h1{font-size:clamp(34px,5vw,62px);line-height:.98;margin:0 0 14px}h2{font-size:32px;margin:58px 0 18px;border-top:1px solid var(--line);padding-top:28px}h3{font-size:23px;margin:28px 0 12px}h4{font-size:18px;margin:18px 0 8px;color:#dbeafe}.lead{font-size:18px;color:#d7def5;max-width:930px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.card{background:linear-gradient(180deg,var(--panel),#121722);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 30px #0003}.card strong{color:#fff}.pill{display:inline-block;border:1px solid var(--line);background:#101827;border-radius:999px;padding:4px 9px;color:var(--muted);font-size:12px;margin:3px}.tag{color:#0b1020;background:var(--accent);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700}.warn{border-left:4px solid var(--warn);background:#2b250f;padding:14px 16px;border-radius:12px}.good{border-left:4px solid var(--good);background:#102615;padding:14px 16px;border-radius:12px}.bad{border-left:4px solid var(--bad);background:#2b1212;padding:14px 16px;border-radius:12px}pre{background:var(--code);border:1px solid #263044;border-radius:14px;padding:15px;overflow:auto;position:relative}pre button.copy{position:absolute;right:10px;top:10px;border:1px solid var(--line);background:#182033;color:var(--ink);border-radius:8px;padding:4px 8px;cursor:pointer}table{width:100%;border-collapse:collapse;margin:16px 0;background:#111722;border-radius:14px;overflow:hidden}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#1d2538}.diagram{border:1px solid var(--line);background:#0c111c;border-radius:18px;padding:18px;margin:16px 0}.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.node{padding:12px 14px;border-radius:14px;background:#1d2538;border:1px solid #3d4b69;min-width:120px;text-align:center}.arrow{color:var(--accent);font-size:26px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabbtn{border:1px solid var(--line);background:#151b29;color:var(--muted);border-radius:999px;padding:8px 12px;cursor:pointer}.tabbtn.active{background:var(--accent);color:#06101d}.tab{display:none}.tab.active{display:block}.quiz label{display:block;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px}.quiz button,.btn{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07101c;font-weight:800;border-radius:10px;padding:10px 14px;cursor:pointer}.out{margin-top:10px;color:var(--good);font-weight:700}.kbdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.kbdgrid div{background:#111722;border:1px solid var(--line);border-radius:12px;padding:10px}.callout-title{font-weight:900;color:#fff}.mini{font-size:13px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0e14;color:var(--ink);margin:12px 0}.checklist li{margin:8px 0}.footer{margin-top:70px;color:var(--muted);font-size:13px}.print{position:fixed;right:18px;bottom:18px;z-index:10}.print button{border:1px solid var(--line);background:#111722;color:var(--ink);padding:10px 12px;border-radius:999px} @media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:relative;height:auto}.main{padding:22px}.two{grid-template-columns:1fr}.arrow{display:none}} @media print{.side,.print,.copy,.tabs,.search{display:none}.layout{display:block}.main{max-width:none;padding:0}body{background:#fff;color:#111}.card,.hero,pre,table,.diagram{box-shadow:none;background:#fff;color:#111;border-color:#bbb}a{color:#0366d6}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="nushell">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="nushell" data-library-root="../../">
+<div class="layout">
+<aside class="side">
+  <div class="brand">Nushell A→Z</div>
+  <div class="version">Dense interactive guide · checked against Nu 0.113.1 release line, June 2026</div>
+  <input class="search" id="filter" placeholder="Filter sections…" />
+  <nav class="nav" id="nav"></nav>
+</aside>
+<main class="main">
+<section class="hero section" id="start" data-title="Start">
+<h1>Nushell from first prompt to production-grade shell automation</h1>
+<p class="lead">Nushell is a structured-data shell and programming language. It keeps the familiar command-line pipeline, but instead of forcing everything through plain text, it passes typed values: records, lists, tables, dates, durations, file sizes, binary data, and more. The core mental move is simple: stop scraping strings; start transforming data.</p>
+<div class="grid">
+<div class="card"><strong>Best for</strong><br>Data-heavy CLI work, JSON/YAML/CSV inspection, cross-platform scripts, filesystem analysis, API response shaping, operational dashboards, DevOps glue, personal automation.</div>
+<div class="card"><strong>Not ideal for</strong><br>Strict POSIX portability, tiny recovery environments, legacy Bash-only deployment targets, or places where pre-1.0 language churn is unacceptable.</div>
+<div class="card"><strong>Core claim</strong><br>Nu is closer to “PowerShell + Rust-shaped functional pipelines + Unix ergonomics” than to Bash with nicer syntax.</div>
+</div>
+<p class="mini">Sources used for current facts: official Nushell Book, official GitHub release page, official blog, and official style/configuration docs.</p>
+</section>
+
+<section class="section" id="map" data-title="Concept map">
+<h2>1. The substrate model</h2>
+<div class="diagram">
+<div class="flow"><div class="node">External world<br><span class="mini">files · APIs · processes</span></div><div class="arrow">→</div><div class="node">Nu values<br><span class="mini">records · lists · tables</span></div><div class="arrow">→</div><div class="node">Pipeline transforms<br><span class="mini">where · each · select</span></div><div class="arrow">→</div><div class="node">Human output<br><span class="mini">table · JSON · CSV · text</span></div></div>
+</div>
+<p>Traditional shell work often looks like this: command emits text, then you cut, grep, sed, awk, parse, hope whitespace is stable, and pass text forward. Nushell changes the unit of composition. The pipeline carries structured values. You can ask for columns, filter records, group rows, convert formats, and preserve types until the moment you intentionally serialize them.</p>
+<table><tr><th>Old shell habit</th><th>Nushell habit</th><th>Why it matters</th></tr><tr><td><code>ls | grep foo | awk ...</code></td><td><code>ls | where name =~ foo | select name size modified</code></td><td>You query fields instead of parsing display text.</td></tr><tr><td>JSON needs <code>jq</code></td><td><code>http get ... | get items | where ...</code></td><td>JSON becomes ordinary pipeline data.</td></tr><tr><td>CSV is text</td><td><code>open data.csv | group-by status</code></td><td>Tables become first-class values.</td></tr><tr><td>Environment is string-only</td><td><code>$env.PATH</code> can be a list inside Nu</td><td>Typed environment improves configuration logic.</td></tr></table>
+</section>
+
+<section class="section" id="install" data-title="Install and setup">
+<h2>2. Install and first launch</h2>
+<p>Nushell publishes binaries for Windows, Linux, and macOS. The GitHub release page lists 0.113.1 as latest at the time this guide was prepared. Because Nu is still evolving toward 1.0, pin versions in CI and team environments.</p>
+<div class="tabs"><button class="tabbtn active" data-tab="win">Windows</button><button class="tabbtn" data-tab="mac">macOS</button><button class="tabbtn" data-tab="linux">Linux</button><button class="tabbtn" data-tab="source">Source</button></div>
+<div id="win" class="tab active"><pre><code>winget install nushell
+# or
+scoop install nu
+# launch
+nu
+version</code></pre></div>
+<div id="mac" class="tab"><pre><code>brew install nushell
+nu
+version</code></pre></div>
+<div id="linux" class="tab"><pre><code># Package availability varies by distribution.
+# Universal route:
+cargo install nu --locked
+nu
+version</code></pre></div>
+<div id="source" class="tab"><pre><code>git clone https://github.com/nushell/nushell.git
+cd nushell
+cargo build --workspace
+cargo run
+# optimized
+cargo build --release --workspace
+cargo run --release</code></pre></div>
+<div class="warn"><span class="callout-title">Operational rule:</span> learn interactively on latest, but deploy pinned. For CI, scripts, and shared team automation, record <code>version</code> output and upgrade deliberately.</div>
+</section>
+
+<section class="section" id="first" data-title="First commands">
+<h2>3. First commands: observe before automating</h2>
+<div class="two"><div><h3>Look around</h3><pre><code>pwd
+ls
+ls | sort-by size
+ls | where type == file
+ls | select name size modified
+ls | first 5</code></pre></div><div><h3>Inspect data types</h3><pre><code>42 | describe
+"hello" | describe
+[1 2 3] | describe
+{name: "Ada", age: 36} | describe
+ls | describe</code></pre></div></div>
+<p>Nu has familiar commands, but their outputs are often rich values. <code>ls</code> is not merely painted text; it is a table with columns. Once you internalize that, most of Nu becomes compositional.</p>
+</section>
+
+<section class="section" id="types" data-title="Types and values">
+<h2>4. Types: the grammar of the pipeline</h2>
+<table><tr><th>Type</th><th>Example</th><th>Use</th></tr><tr><td>int / float</td><td><code>10</code>, <code>3.14</code></td><td>math, counts, sizes after conversion</td></tr><tr><td>string</td><td><code>"hello"</code></td><td>text, command arguments</td></tr><tr><td>bool</td><td><code>true</code>, <code>false</code></td><td>filters, flags, conditions</td></tr><tr><td>list</td><td><code>[a b c]</code></td><td>ordered values</td></tr><tr><td>record</td><td><code>{name: Ada, age: 36}</code></td><td>keyed object</td></tr><tr><td>table</td><td><code>[[name age]; [Ada 36]]</code></td><td>rows of records</td></tr><tr><td>datetime</td><td><code>date now</code></td><td>timestamps, filtering logs</td></tr><tr><td>duration</td><td><code>10sec</code>, <code>2day</code></td><td>sleep, age, elapsed time</td></tr><tr><td>filesize</td><td><code>10mb</code></td><td>filesystem thresholds</td></tr><tr><td>nothing</td><td><code>null</code>-like absence</td><td>missing optional values</td></tr></table>
+<pre><code># literal table
+let people = [[name role active]; [Ada engineer true] [Grace analyst false]]
+$people | where active == true | select name role</code></pre>
+</section>
+
+<section class="section" id="pipeline" data-title="Pipelines">
+<h2>5. Pipelines: Nu’s load-bearing idea</h2>
+<p>A Nushell pipeline is not just “stdout into stdin.” It is value flow. The special <code>$in</code> variable can hold current pipeline input, and closures can bind each item explicitly.</p>
+<pre><code>1..10 | each {|n| $n * 2 }
+
+# Same style, file table as data
+ls
+| where type == file
+| where size > 1mb
+| sort-by size --reverse
+| select name size modified
+| first 10</code></pre>
+<div class="diagram"><div class="flow"><div class="node"><code>ls</code><br>table</div><div class="arrow">→</div><div class="node"><code>where</code><br>filtered table</div><div class="arrow">→</div><div class="node"><code>sort-by</code><br>ordered table</div><div class="arrow">→</div><div class="node"><code>select</code><br>projected table</div></div></div>
+<h3>Pipeline debugging</h3>
+<pre><code>open package.json
+| get dependencies
+| transpose package version
+| inspect
+| sort-by package</code></pre>
+<p><code>inspect</code>, <code>describe</code>, <code>metadata</code>, <code>table</code>, and <code>explore</code> are your diagnostic instruments.</p>
+</section>
+
+<section class="section" id="data" data-title="Structured data">
+<h2>6. Structured data I/O: JSON, YAML, TOML, CSV, SQLite-like workflows</h2>
+<div class="grid"><div class="card"><h3>Open files</h3><pre><code>open data.json
+open config.toml
+open rows.csv
+open notes.yaml</code></pre></div><div class="card"><h3>Convert formats</h3><pre><code>open rows.csv | to json | save rows.json
+open data.json | to yaml | save data.yaml
+open config.toml | to nuon</code></pre></div><div class="card"><h3>API shaping</h3><pre><code>http get https://api.github.com/repos/nushell/nushell
+| select full_name stargazers_count open_issues_count</code></pre></div></div>
+<h3>CSV cleaning pattern</h3><pre><code>open raw.csv
+| rename name email signup_date spend
+| update spend {|row| $row.spend | into float }
+| where email =~ '@'
+| sort-by spend --reverse
+| save cleaned.csv</code></pre>
+<h3>Nested JSON pattern</h3><pre><code>open response.json
+| get items
+| where status == "active"
+| each {|item| {id: $item.id, owner: $item.owner.login, labels: ($item.labels | get name)} }</code></pre>
+</section>
+
+<section class="section" id="selection" data-title="Selection and filtering">
+<h2>7. Selecting, filtering, grouping, reducing</h2>
+<table><tr><th>Task</th><th>Command pattern</th></tr><tr><td>Keep rows</td><td><code>where size > 10mb</code></td></tr><tr><td>Keep columns</td><td><code>select name size</code></td></tr><tr><td>Drop columns</td><td><code>reject metadata debug</code></td></tr><tr><td>Sort</td><td><code>sort-by modified --reverse</code></td></tr><tr><td>Group</td><td><code>group-by type</code></td></tr><tr><td>Aggregate</td><td><code>math sum</code>, <code>length</code>, <code>reduce</code></td></tr><tr><td>Update column</td><td><code>update size {|r| $r.size / 1mb }</code></td></tr><tr><td>Insert column</td><td><code>insert age_days {|r| (date now) - $r.modified }</code></td></tr></table>
+<pre><code># Disk report
+ls -a
+| where type == file
+| insert mb {|r| $r.size / 1mb }
+| sort-by mb --reverse
+| select name mb modified
+| first 25</code></pre>
+</section>
+
+<section class="section" id="strings" data-title="Strings and parsing">
+<h2>8. Strings still matter: parse only at the boundary</h2>
+<p>Nu does not abolish text. It reduces unnecessary text parsing. When a tool only emits text, convert it into structure as early as possible.</p>
+<pre><code># Parse text lines into records
+"alice,admin\nbob,user"
+| lines
+| parse "{name},{role}"
+
+# Regex-style extraction
+"user=ada id=42 active=true"
+| parse "user={user} id={id} active={active}"</code></pre>
+<div class="warn">Boundary rule: text → structure early; structure → text late. Do not keep reparsing the same fragile string shape through multiple pipeline stages.</div>
+</section>
+
+<section class="section" id="filesystem" data-title="Filesystem operations">
+<h2>9. Filesystem operations as data operations</h2>
+<pre><code># Find large files
+ls **/*
+| where type == file
+| where size > 100mb
+| sort-by size --reverse
+| select name size modified
+
+# Rename with preview first
+ls *.jpg
+| each {|f| {old: $f.name, new: ($f.name | str replace 'IMG_' 'session_')} }
+
+# Then apply when satisfied
+ls *.jpg
+| each {|f| mv $f.name ($f.name | str replace 'IMG_' 'session_') }</code></pre>
+<h3>Safe destructive workflow</h3>
+<ol class="checklist"><li>Generate a table of proposed actions.</li><li>Inspect it with <code>table</code>, <code>explore</code>, or <code>save preview.csv</code>.</li><li>Use a <code>--dry-run</code> flag in custom commands.</li><li>Apply only after the preview is stable.</li></ol>
+</section>
+
+<section class="section" id="programming" data-title="Programming in Nu">
+<h2>10. Programming in Nu: variables, blocks, closures, control flow</h2>
+<div class="two"><div><h3>Variables</h3><pre><code>let name = "Ada"
+let nums = 1..5
+let profile = {name: $name, active: true}</code></pre></div><div><h3>Mutable state</h3><pre><code>mut total = 0
+for n in 1..5 {
+  $total = $total + $n
+}
+$total</code></pre></div></div>
+<h3>Conditions and loops</h3><pre><code>let size = 42mb
+if $size > 10mb { "large" } else { "small" }
+
+for file in (ls *.log) {
+  print $"checking ($file.name)"
+}
+
+1..10 | each {|n| if $n mod 2 == 0 { $n } }</code></pre>
+<h3>Reduce</h3><pre><code>1..10 | reduce --fold 0 {|n, acc| $acc + $n }</code></pre>
+</section>
+
+<section class="section" id="commands" data-title="Custom commands">
+<h2>11. Custom commands: make your shell vocabulary explicit</h2>
+<p>Custom commands are where Nu becomes a durable operating language. They can declare typed parameters, flags, and pipeline input.</p>
+<pre><code># Simple command
+def greet [name: string] {
+  $"Hello, ($name)"
+}
+
+# Command with flags
+def report-large [path: path = ".", --threshold: filesize = 100mb, --dry-run] {
+  let files = (ls $path | where type == file | where size > $threshold)
+  if $dry_run { $files } else { $files | select name size modified }
+}
+
+# Pipeline input
+def only-large [threshold: filesize = 10mb] {
+  $in | where size > $threshold
+}
+ls | only-large 50mb</code></pre>
+<table><tr><th>Feature</th><th>Pattern</th><th>Reason</th></tr><tr><td>Typed parameter</td><td><code>[path: path]</code></td><td>Better parsing and completion</td></tr><tr><td>Default value</td><td><code>[limit: int = 10]</code></td><td>CLI ergonomics</td></tr><tr><td>Flag</td><td><code>[--dry-run]</code></td><td>Safer execution</td></tr><tr><td>Short flag</td><td><code>[--verbose(-v)]</code></td><td>Terminal speed</td></tr><tr><td>Rest args</td><td><code>[...items: string]</code></td><td>Flexible calls</td></tr></table>
+</section>
+
+<section class="section" id="modules" data-title="Modules, overlays, packages">
+<h2>12. Modules, overlays, and loadable operating layers</h2>
+<p>A module exports commands, aliases, constants, and environment modifications. An overlay activates a layer of definitions and can be removed later. This is the clean way to build project-specific command surfaces.</p>
+<pre><code># file: scripts/git-tools.nu
+export def "git branches stale" [days: int = 30] {
+  git branch --format "%(refname:short)|%(committerdate:iso8601)"
+  | lines
+  | parse "{branch}|{date}"
+  | update date {|r| $r.date | into datetime }
+  | where date < ((date now) - ($days * 1day))
+}
+
+# load/use
+use scripts/git-tools.nu *
+git branches stale 45</code></pre>
+<h3>Overlay sketch</h3><pre><code>module project-env {
+  export-env {
+    load-env { PROJECT_ROOT: (pwd), LOG_LEVEL: "debug" }
+  }
+  export def run [] { print "project run" }
+}
+
+overlay use project-env
+run
+$env.PROJECT_ROOT
+overlay hide project-env</code></pre>
+</section>
+
+<section class="section" id="env" data-title="Environment and config">
+<h2>13. Environment, config.nu, env.nu, hooks</h2>
+<p>Nu has a structured environment model. Inside Nu, environment variables can be typed values. When passed to external programs, they must be converted to strings. Configuration is split between environment setup and interactive shell behavior.</p>
+<table><tr><th>File / variable</th><th>Purpose</th></tr><tr><td><code>env.nu</code></td><td>Environment initialization, PATH conversion, variables needed before config.</td></tr><tr><td><code>config.nu</code></td><td>Prompt, keybindings, menus, table rendering, hooks, aliases, shell preferences.</td></tr><tr><td><code>$env.config</code></td><td>Main structured configuration record.</td></tr><tr><td><code>$env.NU_LIB_DIRS</code></td><td>Where Nu searches for scripts/modules.</td></tr><tr><td><code>$env.NU_PLUGIN_DIRS</code></td><td>Where Nu searches for plugins.</td></tr></table>
+<pre><code># PATH as a list inside Nu
+$env.PATH = ($env.PATH | prepend "~/bin")
+
+# Safe optional access
+$env.MISSING? | default "fallback"
+
+# Table style
+$env.config.table.mode = "rounded"</code></pre>
+<h3>Hooks</h3><pre><code>$env.config = ($env.config | upsert hooks.pre_prompt [
+  {|| print "" }
+])</code></pre>
+<p class="mini">Hooks are interactive REPL features and do not run the same way in <code>nu script.nu</code> or <code>nu -c</code> execution.</p>
+</section>
+
+<section class="section" id="completions" data-title="Completions and externs">
+<h2>14. Custom completions and known externals</h2>
+<p>Completions are built by returning possible values, then attaching the completion function to a parameter shape. Known externals let you define signatures for external commands.</p>
+<pre><code>def animals [] { [cat dog eel raven] }
+
+def adopt [animal: string@animals] {
+  print $"adopting ($animal)"
+}
+
+extern "git checkout" [branch?: string]</code></pre>
+<div class="good"><span class="callout-title">Design rule:</span> completions should return values from the actual operating context where possible: branch names, project IDs, service names, deployment targets, container names, local datasets.</div>
+</section>
+
+<section class="section" id="external" data-title="External commands">
+<h2>15. External commands: when the world is still text</h2>
+<p>Nushell can run external commands. Use Nu’s native structured commands where they exist, but interop is central.</p>
+<pre><code># External command
+^git status --short
+
+# Capture lines, then parse
+^git status --short
+| lines
+| parse "{status} {path}"
+
+# JSON-speaking external tool
+^kubectl get pods -o json
+| from json
+| get items
+| each {|p| {name: $p.metadata.name, phase: $p.status.phase} }</code></pre>
+<p>The caret <code>^</code> forces external resolution when a name could collide with an internal command.</p>
+</section>
+
+<section class="section" id="errors" data-title="Errors and safety">
+<h2>16. Errors, nullability, and defensive scripting</h2>
+<pre><code># Optional field access
+$record.maybe?
+
+# Default missing value
+$record.maybe? | default "not present"
+
+# Try/catch
+try {
+  open must-exist.json
+} catch {|err|
+  {error: $err.msg, recovered: true}
+}</code></pre>
+<div class="bad"><span class="callout-title">Common failure:</span> assuming a field exists because the first record had it. Use optional access, <code>default</code>, schema-normalization steps, or explicit validation.</div>
+<h3>Validation pattern</h3><pre><code>def validate-user [row: record] {
+  let required = [id email role]
+  let missing = ($required | where {|k| not ($k in ($row | columns)) })
+  if ($missing | length) > 0 { error make {msg: $"missing fields: ($missing)"} }
+  $row
+}</code></pre>
+</section>
+
+<section class="section" id="plugins" data-title="Plugins and Polars">
+<h2>17. Plugins, Polars, and dataframes</h2>
+<p>Nushell has a plugin system for capabilities outside the core shell. Dataframes currently require the Polars plugin. Treat plugin APIs and install steps as version-sensitive.</p>
+<pre><code># Discover plugin help after installation
+help plugins
+help polars
+
+# Typical dataframe direction, exact commands vary by installed plugin version
+# Use `help polars` as the local source of truth.</code></pre>
+<table><tr><th>When to use ordinary tables</th><th>When to use Polars/dataframes</th></tr><tr><td>Small to medium CLI data, config, JSON, ad hoc reports, human inspection.</td><td>Larger datasets, columnar operations, parquet/arrow-style workflows, repeated analytical transforms.</td></tr></table>
+</section>
+
+<section class="section" id="jobs" data-title="Background jobs">
+<h2>18. Background jobs and long-running work</h2>
+<pre><code>let id = (job spawn { sleep 10sec; "done" | save marker.txt })
+job list
+job kill $id</code></pre>
+<p>Jobs run closures in the background. Use them for local asynchronous shell tasks, not as a replacement for service managers, durable queues, or production schedulers.</p>
+</section>
+
+<section class="section" id="testing" data-title="Testing and quality">
+<h2>19. Testing, style, and maintainability</h2>
+<p>Nu’s official style guidance recommends documented exported entities, kebab-case command names and flags, snake_case variables and parameters, and SCREAMING_SNAKE_CASE environment variables.</p>
+<pre><code># Good shape
+def "repo report-large-files" [
+  root: path = "."      # root directory to scan
+  --threshold: filesize = 50mb
+  --dry-run             # preview only
+] {
+  let report = (ls $root | where type == file | where size > $threshold)
+  if $dry_run { $report } else { $report | select name size modified }
+}</code></pre>
+<h3>Quality checklist</h3><ul class="checklist"><li>Every destructive command supports preview or <code>--dry-run</code>.</li><li>Every exported command has help comments and typed parameters.</li><li>Every script states its required Nu version or tested version.</li><li>Every external command boundary is parsed immediately into structured data.</li><li>Every assumption about columns or fields is validated.</li><li>Every CI use pins Nu version.</li></ul>
+</section>
+
+<section class="section" id="recipes" data-title="Recipes">
+<h2>20. Practical recipes</h2>
+<div class="grid">
+<div class="card"><h3>Largest files</h3><pre><code>ls **/*
+| where type == file
+| sort-by size --reverse
+| first 20
+| select name size modified</code></pre></div>
+<div class="card"><h3>JSON dependency report</h3><pre><code>open package.json
+| get dependencies
+| transpose package version
+| sort-by package</code></pre></div>
+<div class="card"><h3>HTTP health check</h3><pre><code>let r = (http get https://example.com)
+$r | describe</code></pre></div>
+<div class="card"><h3>Git changed files table</h3><pre><code>^git status --short
+| lines
+| parse "{status} {path}"</code></pre></div>
+<div class="card"><h3>Log severity count</h3><pre><code>open app.log
+| lines
+| parse "{ts} {level} {msg}"
+| group-by level
+| transpose level rows
+| insert count {|r| $r.rows | length}</code></pre></div>
+<div class="card"><h3>CSV dedupe</h3><pre><code>open users.csv
+| uniq-by email
+| save users.deduped.csv</code></pre></div>
+</div>
+</section>
+
+<section class="section" id="migration" data-title="Migration maps">
+<h2>21. Coming from Bash, PowerShell, Python, SQL</h2>
+<table><tr><th>Concept</th><th>Bash</th><th>PowerShell</th><th>Python</th><th>Nushell</th></tr><tr><td>Pipeline unit</td><td>Text bytes/lines</td><td>.NET objects</td><td>Objects in process</td><td>Nu values</td></tr><tr><td>Filter</td><td><code>grep</code>, <code>awk</code></td><td><code>Where-Object</code></td><td>list comprehensions</td><td><code>where</code></td></tr><tr><td>Projection</td><td><code>cut</code>, <code>awk</code></td><td><code>Select-Object</code></td><td>dict/list transforms</td><td><code>select</code></td></tr><tr><td>JSON</td><td><code>jq</code></td><td><code>ConvertFrom-Json</code></td><td><code>json</code> module</td><td><code>open/from json</code></td></tr><tr><td>Reusable function</td><td>function</td><td>function/cmdlet</td><td>def</td><td><code>def</code></td></tr><tr><td>Table query</td><td>awk/sort/uniq</td><td>object pipeline</td><td>pandas</td><td><code>where/select/group-by</code></td></tr></table>
+</section>
+
+<section class="section" id="advanced" data-title="Advanced patterns">
+<h2>22. Advanced patterns</h2>
+<h3>Pattern A: command as schema boundary</h3><pre><code>def normalize-issue [row: record] {
+  {
+    id: ($row.id | into int),
+    title: ($row.title | into string),
+    labels: ($row.labels? | default []),
+    stale: (($row.updated_at | into datetime) < ((date now) - 30day))
+  }
+}</code></pre>
+<h3>Pattern B: preview/apply architecture</h3><pre><code>def plan-rename [pattern: string replacement: string] {
+  ls
+  | where type == file
+  | where name =~ $pattern
+  | each {|f| {old: $f.name, new: ($f.name | str replace $pattern $replacement)} }
+}
+
+def apply-rename [plan: table] {
+  $plan | each {|r| mv $r.old $r.new }
+}</code></pre>
+<h3>Pattern C: operational report</h3><pre><code>def "ops report files" [root: path = "."] {
+  ls $root
+  | group-by type
+  | transpose type rows
+  | insert count {|r| $r.rows | length }
+  | insert total_size {|r| $r.rows | get size | math sum }
+  | reject rows
+}</code></pre>
+</section>
+
+<section class="section" id="visual" data-title="Visual explorer">
+<h2>23. Interactive visual: pipeline builder</h2>
+<p>Select stages to see how a Nu pipeline changes shape.</p>
+<div class="tabs" id="builderBtns"><button class="tabbtn active" data-pipe="ls">ls</button><button class="tabbtn" data-pipe="where">where file</button><button class="tabbtn" data-pipe="sort">sort size</button><button class="tabbtn" data-pipe="select">select columns</button><button class="tabbtn" data-pipe="json">to json</button></div>
+<pre id="pipelineView"><code>ls</code></pre>
+<div class="diagram" id="pipelineShape">Output shape: table{name,type,size,modified}</div>
+</section>
+
+<section class="section" id="quiz" data-title="Quiz">
+<h2>24. Knowledge check</h2>
+<div class="quiz card"><p><strong>Which is the most Nu-like way to find large files?</strong></p><label><input type="radio" name="q1" value="a"> <code>ls -lh | awk '{print $5,$9}'</code></label><label><input type="radio" name="q1" value="b"> <code>ls | where size > 100mb | select name size</code></label><label><input type="radio" name="q1" value="c"> Copy output into spreadsheet</label><button onclick="checkQuiz()">Check</button><div class="out" id="quizOut"></div></div>
+</section>
+
+<section class="section" id="decision" data-title="Should you learn it?">
+<h2>25. Should you invest time in Nushell?</h2>
+<table><tr><th>Scenario</th><th>Recommendation</th></tr><tr><td>You frequently inspect JSON/CSV/YAML/TOML, APIs, logs, filesystem tables, or deployment outputs.</td><td><strong>Yes.</strong> Nu directly reduces parsing load.</td></tr><tr><td>You need strict POSIX script compatibility on unknown machines.</td><td><strong>No, or secondary.</strong> Learn POSIX shell first.</td></tr><tr><td>You like PowerShell’s object pipeline but want a lighter cross-platform shell.</td><td><strong>Yes.</strong> Nu occupies that design neighborhood.</td></tr><tr><td>You maintain production Bash scripts with decades of compatibility requirements.</td><td><strong>Use cautiously.</strong> Nu can be a local operator shell while Bash remains deployment substrate.</td></tr><tr><td>You are building personal command centers, dashboards, or governed operational workflows.</td><td><strong>Strong yes.</strong> Nu’s tables, records, modules, overlays, and typed command signatures are unusually aligned.</td></tr></table>
+</section>
+
+<section class="section" id="references" data-title="References">
+<h2>26. References and source notes</h2>
+<ul><li>Official Quick Tour: structured pipelines and <code>explore</code>.</li><li>Official Installation Book: installation and source build guidance.</li><li>Official GitHub Releases: 0.113.1 latest line at guide creation.</li><li>Official Dataframes chapter: Polars plugin requirement.</li><li>Official Configuration, Environment, Hooks, Custom Commands, Pipelines, Custom Completions, Overlays, Background Jobs, and Style Guide pages.</li></ul>
+<p class="mini">Because Nushell remains pre-1.0, syntax and plugin behavior can change. Treat <code>help command-name</code>, <code>version</code>, and the official book for your installed version as authority.</p>
+</section>
+
+<div class="footer">Generated as a standalone HTML learning artifact. No external JavaScript or CDN dependency.</div>
+</main></div>
+<div class="print"><button onclick="window.print()">Print / Save PDF</button></div>
+<script>
+const sections=[...document.querySelectorAll('.section')];const nav=document.getElementById('nav');sections.forEach(s=>{let a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title||s.id;nav.appendChild(a)});document.querySelectorAll('pre').forEach(pre=>{let b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=()=>navigator.clipboard.writeText(pre.innerText.replace(/^copy\n?/,'')).then(()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',900)});pre.appendChild(b)});document.querySelectorAll('.tabbtn[data-tab]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.tabbtn[data-tab]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')})});document.getElementById('filter').addEventListener('input',e=>{let q=e.target.value.toLowerCase();[...nav.children].forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none'})});function checkQuiz(){let v=document.querySelector('input[name=q1]:checked')?.value;document.getElementById('quizOut').textContent=v==='b'?'Correct. This queries structured fields rather than parsing display text.':'Not quite. The Nu-native answer filters the structured size field.'}const pipeData={ls:['ls','Output shape: table{name,type,size,modified}'],where:['ls\n| where type == file','Output shape: table{name,type,size,modified}, rows reduced to files'],sort:['ls\n| where type == file\n| sort-by size --reverse','Output shape: same columns, order changed by size descending'],select:['ls\n| where type == file\n| sort-by size --reverse\n| select name size modified','Output shape: table{name,size,modified}'],json:['ls\n| where type == file\n| sort-by size --reverse\n| select name size modified\n| to json','Output shape: string serialization of prior table']};document.querySelectorAll('[data-pipe]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-pipe]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');let d=pipeData[btn.dataset.pipe];document.getElementById('pipelineView').innerHTML='<code>'+d[0].replaceAll('&','&amp;').replaceAll('<','&lt;')+'</code>';document.getElementById('pipelineShape').textContent=d[1]});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

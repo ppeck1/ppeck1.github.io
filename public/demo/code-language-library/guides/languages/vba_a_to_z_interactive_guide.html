@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VBA A-to-Z | Interactive Field Guide</title>
+<meta name="description" content="A self-contained, interactive Visual Basic for Applications guide from first macro to maintainable Office automation.">
+<style>
+:root{
+  --bg:#07111b;--panel:#0d1b2a;--panel2:#102438;--ink:#eaf2f8;--muted:#a9bbca;
+  --line:#24425b;--accent:#6ed6c2;--accent2:#f5c46d;--accent3:#83a9ff;
+  --danger:#ff8b8b;--ok:#86df96;--code:#071019;--shadow:0 16px 42px rgba(0,0,0,.26);
+  --radius:16px;--sidebar:302px
+}
+body.light{
+  --bg:#eef4f7;--panel:#ffffff;--panel2:#f6fafc;--ink:#14222d;--muted:#526a79;
+  --line:#cadbe4;--accent:#087e75;--accent2:#96600a;--accent3:#375fc7;
+  --danger:#b83535;--ok:#227c37;--code:#132332;--shadow:0 16px 42px rgba(19,48,61,.12)
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 Inter,Segoe UI,Arial,sans-serif}
+a{color:var(--accent3);text-decoration:none}a:hover{text-decoration:underline}
+button,input{font:inherit}button{cursor:pointer}
+.shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}
+aside{position:fixed;width:var(--sidebar);height:100vh;overflow:auto;background:linear-gradient(180deg,var(--panel),var(--bg));border-right:1px solid var(--line);padding:18px 16px;z-index:20}
+main{grid-column:2;min-width:0}
+.brand{display:flex;gap:11px;align-items:center;margin-bottom:14px}.logo{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-weight:900;color:var(--accent)}.brand b{display:block;font-size:1.08rem}.tiny{font-size:.77rem;color:var(--muted)}
+.controls{display:grid;grid-template-columns:1fr auto;gap:7px;margin:12px 0}.search{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:10px 11px;border-radius:11px;outline:none}.search:focus{border-color:var(--accent)}
+.iconbtn,.pillbtn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:11px;padding:8px 10px}.iconbtn:hover,.pillbtn:hover{border-color:var(--accent)}
+.progressbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0 13px}.meter{height:7px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:7px}.meter span{display:block;height:100%;width:0;background:var(--accent);transition:.2s}
+nav a{display:block;padding:5px 8px;margin:1px 0;border-radius:8px;color:var(--muted);font-size:.88rem}nav a:hover,nav a.active{background:var(--panel2);color:var(--ink);text-decoration:none}.nav-group{color:var(--accent2);font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;margin:12px 7px 4px}
+.wrap{max-width:1250px;margin:auto;padding:28px clamp(18px,4vw,62px) 90px}
+.hero{padding:32px;border:1px solid var(--line);background:radial-gradient(circle at 92% 8%,rgba(110,214,194,.14),transparent 31%),var(--panel);border-radius:22px;box-shadow:var(--shadow)}
+.eyebrow{font-size:.76rem;color:var(--accent);font-weight:800;letter-spacing:.17em;text-transform:uppercase}h1{font-size:clamp(2.15rem,4.5vw,4.4rem);line-height:1;margin:.45rem 0 .7rem;letter-spacing:-.07em}h2{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.12;letter-spacing:-.04em;margin:0 0 10px}h3{line-height:1.2;margin:22px 0 9px;font-size:1.18rem}h4{margin:15px 0 5px}.lead{max-width:880px;color:var(--muted);font-size:1.05rem}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 9px;color:var(--muted);font-size:.78rem}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:17px}.card h3{margin-top:0}.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+section{padding:36px 0;border-bottom:1px solid rgba(127,167,194,.2)}.section-head{display:flex;gap:13px;align-items:flex-start;margin-bottom:16px}.num{flex:0 0 auto;display:grid;place-items:center;width:37px;height:37px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;color:var(--accent);font-weight:900}.section-head p{color:var(--muted);margin:2px 0 0;max-width:900px}
+.callout{border-left:4px solid var(--accent);padding:11px 13px;margin:13px 0;background:var(--panel2);border-radius:0 12px 12px 0;color:var(--muted)}.warn{border-left-color:var(--accent2)}.danger{border-left-color:var(--danger)}
+pre{position:relative;overflow:auto;margin:12px 0;background:var(--code);color:#dceeff;border:1px solid var(--line);border-radius:13px;padding:16px 16px 15px;font:13px/1.58 Consolas,Monaco,monospace;tab-size:4}code{font-family:Consolas,Monaco,monospace}.inline{background:var(--panel2);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:.89em}.copy{position:absolute;right:8px;top:8px;border:1px solid #365169;background:#102438;color:#dceeff;border-radius:8px;padding:4px 8px;font-size:.7rem}
+table{width:100%;border-collapse:collapse;font-size:.91rem;margin:11px 0}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--accent2);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+details{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin:8px 0;padding:0 12px}summary{cursor:pointer;padding:11px 2px;font-weight:700;color:var(--ink)}details>div{padding:0 2px 12px;color:var(--muted)}
+.visual{padding:15px;border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:auto}.visual svg{width:100%;min-width:520px;height:auto}.svgt{font:700 14px Segoe UI,Arial;fill:var(--ink)}.svgs{font:12px Segoe UI,Arial;fill:var(--muted)}.svgbox{fill:var(--panel);stroke:var(--line);stroke-width:2}.svgaccent{stroke:var(--accent);stroke-width:2;fill:none}.svgarrow{stroke:var(--accent3);stroke-width:2;fill:none;marker-end:url(#arrow)}.svgmuted{stroke:var(--line);stroke-width:2;fill:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.tab{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:6px 9px;border-radius:9px;font-size:.84rem}.tab.active{border-color:var(--accent);color:var(--ink)}.tabpanel{display:none}.tabpanel.active{display:block}
+.checkrow{display:flex;gap:9px;align-items:flex-start;margin:6px 0;color:var(--muted)}.checkrow input{accent-color:var(--accent);margin-top:5px}
+.kbd{font-family:Consolas,monospace;border:1px solid var(--line);background:var(--panel2);padding:1px 5px;border-radius:5px;color:var(--ink);font-size:.82em}
+.quiz{display:grid;gap:10px}.q{border:1px solid var(--line);background:var(--panel);padding:13px;border-radius:12px}.q label{display:block;color:var(--muted);padding:2px}.quiz-result{font-weight:800;color:var(--accent);padding:8px 0}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}.step{min-height:112px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px}.step b{color:var(--accent);display:block}.step span{font-size:.8rem;color:var(--muted)}
+.term{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px}.term b{color:var(--accent2)}
+.az{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}.hidden{display:none!important}
+.footer{padding-top:28px;color:var(--muted);font-size:.85rem}.source-list li{margin:5px 0}
+.sticky-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.complete{display:inline-flex;gap:7px;align-items:center;font-size:.82rem;color:var(--muted)}.complete input{accent-color:var(--accent)}
+.object-explorer button{display:block;width:100%;text-align:left;margin:5px 0;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px}.object-explorer button:hover,.object-explorer button.active{border-color:var(--accent)}.explainer{min-height:148px}.muted{color:var(--muted)}.mini{font-size:.84rem}.mono{font-family:Consolas,monospace}.tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2)}
+@media(max-width:980px){:root{--sidebar:0px}.shell{display:block}aside{display:none}main{grid-column:auto}.wrap{padding:16px}.span4,.span6,.span8{grid-column:span 12}.timeline{grid-template-columns:1fr}.hero{padding:23px}}
+@media print{aside,.sticky-tools,.copy,.quiz button{display:none!important}.shell{display:block}main{grid-column:auto}.wrap{max-width:none;padding:0}body{background:#fff;color:#111}.hero,.card,details,.visual{box-shadow:none;break-inside:avoid}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="vba">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="vba" data-library-root="../../">
+<div class="shell">
+<aside>
+  <div class="brand"><div class="logo">V</div><div><b>VBA A-to-Z</b><span class="tiny">Interactive field guide</span></div></div>
+  <div class="controls"><input id="search" class="search" placeholder="Filter chapters…" aria-label="Filter chapters"><button id="theme" class="iconbtn" aria-label="Toggle theme">◐</button></div>
+  <div class="progressbox"><div class="tiny"><b id="progressText">0%</b> path completed</div><div class="meter"><span id="progressBar"></span></div></div>
+  <nav id="nav">
+    <div class="nav-group">Orientation</div>
+    <a href="#map">Learning map</a><a href="#mental">Mental model</a><a href="#setup">Setup and first macro</a>
+    <div class="nav-group">Language core</div>
+    <a href="#syntax">Syntax</a><a href="#types">Types and scope</a><a href="#flow">Control flow</a><a href="#procedures">Procedures</a><a href="#collections">Arrays and collections</a>
+    <div class="nav-group">Excel automation</div>
+    <a href="#objectmodel">Object model</a><a href="#ranges">Ranges and tables</a><a href="#events">Events</a><a href="#debug">Debugging</a><a href="#errors">Error handling</a><a href="#performance">Performance</a>
+    <div class="nav-group">Advanced</div>
+    <a href="#files">Files and COM</a><a href="#architecture">Architecture</a><a href="#api64">64-bit APIs</a><a href="#security">Security and delivery</a><a href="#capstone">Capstone</a>
+    <div class="nav-group">Reference</div>
+    <a href="#cookbook">Cookbook</a><a href="#az">A-to-Z index</a><a href="#quiz">Knowledge check</a><a href="#sources">Official sources</a>
+  </nav>
+</aside>
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Visual Basic for Applications • local single-file guide</div>
+  <h1>VBA,<br>from macro to system.</h1>
+  <p class="lead">A dense working manual for automating Excel and other Office applications. Start with the recorder, learn the language, understand the object model, then build maintainable automation with explicit boundaries, defensive error handling, performance controls, and secure delivery.</p>
+  <div class="chips"><span class="chip">Beginner → advanced</span><span class="chip">Excel-centered</span><span class="chip">Office automation</span><span class="chip">Inline diagrams</span><span class="chip">Copyable code</span><span class="chip">Local progress tracking</span></div>
+  <div class="sticky-tools"><button class="pillbtn" onclick="expandAll()">Expand all details</button><button class="pillbtn" onclick="collapseAll()">Collapse details</button><button class="pillbtn" onclick="window.print()">Print / save PDF</button><button class="pillbtn" onclick="resetProgress()">Reset progress</button></div>
+</header>
+
+<section id="map" data-title="Learning map">
+  <div class="section-head"><div class="num">00</div><div><h2>The learning map</h2><p>VBA is easiest when learned as five layers. Each layer solves a different class of problem.</p></div></div>
+  <div class="timeline">
+    <div class="step"><b>1. Record</b><span>Capture a manual action and inspect the generated procedure. Learn what Office exposes.</span></div>
+    <div class="step"><b>2. Express</b><span>Use variables, conditions, loops, functions, and explicit types to encode intent.</span></div>
+    <div class="step"><b>3. Navigate</b><span>Control Office through object models: application → workbook → worksheet → range.</span></div>
+    <div class="step"><b>4. Harden</b><span>Add qualification, validation, error handling, cleanup, test seams, and logging.</span></div>
+    <div class="step"><b>5. Deliver</b><span>Package macro-enabled files, manage trust, document dependencies, and support 64-bit Office.</span></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="map"> Mark chapter complete</label>
+</section>
+
+<section id="mental" data-title="Mental model">
+  <div class="section-head"><div class="num">01</div><div><h2>Mental model: a host-embedded automation language</h2><p>VBA is an event-driven language embedded in Office applications. Its power comes from direct access to the host application's object model.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>What VBA is</h3><p>VBA code lives inside a host such as Excel, Word, Access, Outlook, or PowerPoint. A procedure can run because a user invokes a macro, a worksheet changes, a workbook opens, or another procedure calls it.</p><div class="callout">Treat VBA as a language plus an application API. Language constructs explain <em>how</em> code flows; the object model explains <em>what</em> it can manipulate.</div></div>
+    <div class="card span6"><h3>Where it fits</h3><table><tr><th>Use VBA when</th><th>Prefer another tool when</th></tr><tr><td>Automation is local to desktop Office, tightly coupled to workbook behavior, or maintained by Office power users.</td><td>You need browser-based, cross-platform workflows, centralized deployment, heavy concurrency, or service-grade reliability.</td></tr><tr><td>You need rapid iteration near the spreadsheet and direct access to Office objects.</td><td>You need a database-backed app, a web API, cloud workflow, or long-running unattended service.</td></tr></table></div>
+    <div class="card span12">
+      <h3>Visual: how an Excel macro reaches a cell</h3>
+      <div class="visual"><svg viewBox="0 0 980 240" role="img" aria-label="Excel VBA object chain diagram">
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--accent3)"/></marker></defs>
+      <rect class="svgbox" x="25" y="66" rx="14" width="160" height="95"/><text class="svgt" x="48" y="102">Application</text><text class="svgs" x="48" y="128">Excel instance</text>
+      <rect class="svgbox" x="222" y="66" rx="14" width="160" height="95"/><text class="svgt" x="245" y="102">Workbook</text><text class="svgs" x="245" y="128">.xlsx / .xlsm file</text>
+      <rect class="svgbox" x="419" y="66" rx="14" width="160" height="95"/><text class="svgt" x="442" y="102">Worksheet</text><text class="svgs" x="442" y="128">tab / grid</text>
+      <rect class="svgbox" x="616" y="66" rx="14" width="160" height="95"/><text class="svgt" x="639" y="102">Range</text><text class="svgs" x="639" y="128">cell or cell block</text>
+      <rect class="svgbox" x="813" y="66" rx="14" width="140" height="95"/><text class="svgt" x="836" y="102">Value</text><text class="svgs" x="836" y="128">property</text>
+      <path class="svgarrow" d="M185 114 H218"/><path class="svgarrow" d="M382 114 H415"/><path class="svgarrow" d="M579 114 H612"/><path class="svgarrow" d="M776 114 H809"/>
+      <text class="svgs" x="315" y="202">ThisWorkbook.Worksheets("Input").Range("B2").Value = "Ready"</text>
+      </svg></div>
+    </div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="mental"> Mark chapter complete</label>
+</section>
+
+<section id="setup" data-title="Setup and first macro">
+  <div class="section-head"><div class="num">02</div><div><h2>Setup and first macro</h2><p>Record first, then rewrite. The recorder is a discovery tool, not an architecture generator.</p></div></div>
+  <div class="grid">
+    <div class="card span6">
+      <h3>Enable the working surface</h3>
+      <ol><li>Open Excel and enable the <b>Developer</b> tab through ribbon customization.</li><li>Use <b>Developer → Record Macro</b>.</li><li>Perform a small formatting action and stop recording.</li><li>Open the Visual Basic Editor with <span class="kbd">Alt</span> + <span class="kbd">F11</span>.</li><li>Inspect the generated standard module.</li></ol>
+      <div class="callout warn">Save executable workbook code in a macro-enabled format such as <span class="inline">.xlsm</span>. A normal <span class="inline">.xlsx</span> workbook cannot retain VBA project code.</div>
+    </div>
+    <div class="card span6">
+      <h3>Your first deliberate procedure</h3>
+<pre><button class="copy">Copy</button>Option Explicit
+
+Public Sub WriteGreeting()
+    Dim ws As Worksheet
+    Set ws = ThisWorkbook.Worksheets("Sheet1")
+
+    ws.Range("A1").Value = "Hello from VBA"
+    ws.Range("A1").Font.Bold = True
+End Sub</pre>
+      <p class="muted mini"><b>Why this is better than recorder output:</b> it qualifies the worksheet, avoids selecting cells, declares the object type, and uses a meaningful procedure name.</p>
+    </div>
+    <div class="card span12">
+      <h3>Recorder output versus maintainable code</h3>
+      <div class="tabs" data-tabs="recorder"><button class="tab active" data-tab="recorded">Recorder-style</button><button class="tab" data-tab="rewritten">Rewritten</button><button class="tab" data-tab="lesson">Lesson</button></div>
+      <div class="tabpanel active" data-panel="recorded"><pre><button class="copy">Copy</button>Sub Macro1()
+    Sheets("Sheet1").Select
+    Range("A1").Select
+    ActiveCell.FormulaR1C1 = "Name"
+    Range("A1:B1").Select
+    Selection.Font.Bold = True
+End Sub</pre></div>
+      <div class="tabpanel" data-panel="rewritten"><pre><button class="copy">Copy</button>Public Sub BuildHeader()
+    Dim ws As Worksheet
+    Set ws = ThisWorkbook.Worksheets("Sheet1")
+
+    With ws.Range("A1:B1")
+        .Value = Array("Name", "Address")
+        .Font.Bold = True
+    End With
+End Sub</pre></div>
+      <div class="tabpanel" data-panel="lesson"><div class="callout">Use the recorder to learn object names and method sequences. Remove <span class="inline">Select</span>, <span class="inline">Selection</span>, <span class="inline">Activate</span>, and implicit active-sheet dependencies when you convert the recording into production code.</div></div>
+    </div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="setup"> Mark chapter complete</label>
+</section>
+
+<section id="syntax" data-title="Syntax">
+  <div class="section-head"><div class="num">03</div><div><h2>Syntax: the grammar you use constantly</h2><p>VBA is line-oriented and readable. Most maintainable code is built from a small number of recurring forms.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Core forms</h3>
+<pre><button class="copy">Copy</button>' Comment
+Dim count As Long
+Const TAX_RATE As Double = 0.07
+
+count = 3                   ' scalar assignment
+Set ws = ThisWorkbook.Worksheets(1) ' object assignment
+
+If count > 0 Then
+    Debug.Print count
+End If
+
+With ws.Range("A1")
+    .Value = "Ready"
+    .Font.Bold = True
+End With</pre></div>
+    <div class="card span6"><h3>Operator quick table</h3><table><tr><th>Category</th><th>Operators / forms</th><th>Note</th></tr><tr><td>Arithmetic</td><td><span class="mono">+ - * / \ Mod ^</span></td><td><span class="mono">\</span> is integer division.</td></tr><tr><td>Comparison</td><td><span class="mono">= &lt;&gt; &lt; &gt; &lt;= &gt;= Like Is</span></td><td><span class="mono">Is</span> compares object references.</td></tr><tr><td>Logic</td><td><span class="mono">Not And Or Xor</span></td><td>Use parentheses for readable predicates.</td></tr><tr><td>Strings</td><td><span class="mono">&amp;</span></td><td>Prefer <span class="mono">&amp;</span> for concatenation.</td></tr></table></div>
+    <div class="card span4"><h3>Naming</h3><p class="muted">Use names that explain domain meaning: <span class="inline">lastDataRow</span>, <span class="inline">invoiceTotal</span>, <span class="inline">sourceSheet</span>. Avoid cryptic names except short loop counters.</p></div>
+    <div class="card span4"><h3>Continuation</h3><p class="muted">Break a long statement with a space followed by underscore:</p><pre>result = BuildValue( _
+    firstPart, _
+    secondPart)</pre></div>
+    <div class="card span4"><h3>Compiler discipline</h3><p class="muted">Put <span class="inline">Option Explicit</span> at the top of every module, then use <b>Debug → Compile VBAProject</b> before distribution.</p></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="syntax"> Mark chapter complete</label>
+</section>
+
+<section id="types" data-title="Types and scope">
+  <div class="section-head"><div class="num">04</div><div><h2>Types, objects, and scope</h2><p>Explicit declarations prevent typo-driven bugs, improve readability, and make intent visible to the compiler.</p></div></div>
+  <div class="grid">
+    <div class="card span8">
+      <h3>Choose the narrowest useful type</h3>
+      <table><tr><th>Type</th><th>Typical use</th><th>Practice</th></tr>
+      <tr><td><span class="mono">Boolean</span></td><td>True / False state</td><td>Name as a claim: <span class="mono">isValid</span>, <span class="mono">hasRows</span>.</td></tr>
+      <tr><td><span class="mono">Long</span></td><td>Whole-number counters, row indexes</td><td>Prefer over <span class="mono">Integer</span> for Excel row work.</td></tr>
+      <tr><td><span class="mono">Double</span></td><td>General fractional numeric work</td><td>Do not use floating-point math for exact currency comparisons.</td></tr>
+      <tr><td><span class="mono">Currency</span></td><td>Fixed-point financial values</td><td>Useful when exact decimal scaling matters.</td></tr>
+      <tr><td><span class="mono">Date</span></td><td>Date and time values</td><td>Keep date parsing explicit and locale-aware.</td></tr>
+      <tr><td><span class="mono">String</span></td><td>Text</td><td>Use <span class="mono">vbNullString</span> when testing for an empty string in performance-sensitive code.</td></tr>
+      <tr><td><span class="mono">Variant</span></td><td>Flexible values, range-array transfers, worksheet error values</td><td>Use intentionally, not by accident.</td></tr>
+      <tr><td><span class="mono">Object</span></td><td>Late-bound COM or generic object references</td><td>Prefer a specific object type when the reference is available.</td></tr></table>
+    </div>
+    <div class="card span4">
+      <h3>Scope ladder</h3>
+      <table><tr><th>Keyword</th><th>Visibility</th></tr><tr><td><span class="mono">Dim</span></td><td>Procedure-local, or module-level when declared above procedures.</td></tr><tr><td><span class="mono">Private</span></td><td>Limited to the module.</td></tr><tr><td><span class="mono">Public</span></td><td>Exposed across the VBA project.</td></tr><tr><td><span class="mono">Static</span></td><td>Local value persists while the project remains loaded.</td></tr></table>
+    </div>
+    <div class="card span6"><h3>Objects require Set</h3>
+<pre><button class="copy">Copy</button>Dim ws As Worksheet
+Dim dataRange As Range
+
+Set ws = ThisWorkbook.Worksheets("Data")
+Set dataRange = ws.Range("A2:D100")
+
+If dataRange Is Nothing Then
+    Err.Raise vbObjectError + 100, , "Range was not assigned."
+End If</pre></div>
+    <div class="card span6"><h3>Beware comma declarations</h3>
+<pre><button class="copy">Copy</button>' Only lastRow is Long. firstRow is Variant.
+Dim firstRow, lastRow As Long
+
+' Both are Long.
+Dim firstRow As Long, lastRow As Long</pre>
+      <div class="callout warn">VBA does not apply the final type annotation backward across a comma-separated declaration.</div>
+    </div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="types"> Mark chapter complete</label>
+</section>
+
+<section id="flow" data-title="Control flow">
+  <div class="section-head"><div class="num">05</div><div><h2>Control flow</h2><p>Conditions decide; loops repeat; guard clauses keep the happy path legible.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Branching</h3>
+<pre><button class="copy">Copy</button>If total < 0 Then
+    status = "Review"
+ElseIf total = 0 Then
+    status = "Empty"
+Else
+    status = "Ready"
+End If
+
+Select Case status
+    Case "Ready": ProcessReadyRow
+    Case "Review": FlagForReview
+    Case Else:     Debug.Print "No action"
+End Select</pre></div>
+    <div class="card span6"><h3>Looping</h3>
+<pre><button class="copy">Copy</button>Dim rowIndex As Long
+For rowIndex = 2 To lastRow
+    Debug.Print ws.Cells(rowIndex, 1).Value
+Next rowIndex
+
+Dim cell As Range
+For Each cell In ws.Range("A2:A20").Cells
+    If Len(cell.Value2) = 0 Then cell.Value = "Missing"
+Next cell
+
+Do While queue.Count > 0
+    ProcessItem queue(1)
+    queue.Remove 1
+Loop</pre></div>
+    <div class="card span6"><h3>Guard clauses</h3>
+<pre><button class="copy">Copy</button>Private Sub ExportReport(ByVal ws As Worksheet)
+    If ws Is Nothing Then Err.Raise 5, , "Worksheet is required."
+    If ws.UsedRange.Rows.Count < 2 Then Exit Sub
+
+    ' Main path remains shallow and readable.
+End Sub</pre></div>
+    <div class="card span6"><h3>Visual: shallow path design</h3><div class="visual"><svg viewBox="0 0 700 280"><defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--accent3)"/></marker></defs><rect class="svgbox" x="30" y="100" rx="12" width="120" height="60"/><text class="svgt" x="58" y="136">Start</text><path class="svgarrow" style="marker-end:url(#arrow2)" d="M150 130 H225"/><polygon class="svgbox" points="295,70 365,130 295,190 225,130"/><text class="svgt" x="260" y="125">Valid?</text><path class="svgarrow" style="marker-end:url(#arrow2)" d="M365 130 H445"/><rect class="svgbox" x="445" y="100" rx="12" width="190" height="60"/><text class="svgt" x="477" y="136">Main operation</text><path class="svgarrow" style="marker-end:url(#arrow2)" d="M295 190 V232 H445"/><text class="svgs" x="310" y="218">No → exit / raise</text><text class="svgs" x="380" y="115">Yes</text></svg></div></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="flow"> Mark chapter complete</label>
+</section>
+
+<section id="procedures" data-title="Procedures">
+  <div class="section-head"><div class="num">06</div><div><h2>Procedures, parameters, and boundaries</h2><p>Keep procedures small enough to name precisely. Separate orchestration from transformation.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Sub versus Function</h3>
+<pre><button class="copy">Copy</button>Public Sub RunImport()
+    Dim cleaned As String
+    cleaned = NormalizeAccountId(" ab-123 ")
+    Debug.Print cleaned
+End Sub
+
+Private Function NormalizeAccountId(ByVal raw As String) As String
+    NormalizeAccountId = UCase$(Replace$(Trim$(raw), "-", vbNullString))
+End Function</pre></div>
+    <div class="card span6"><h3>ByVal versus ByRef</h3><table><tr><th>Form</th><th>Meaning</th><th>Default?</th></tr><tr><td><span class="mono">ByVal value As Long</span></td><td>Procedure receives a copy of the variable value.</td><td>No</td></tr><tr><td><span class="mono">ByRef value As Long</span></td><td>Procedure can change the caller's variable.</td><td>Yes, when omitted</td></tr></table><div class="callout">Use <span class="inline">ByVal</span> as the default design choice unless mutation of the caller's variable is intentional.</div></div>
+    <div class="card span6"><h3>Optional and named arguments</h3>
+<pre><button class="copy">Copy</button>Private Sub LogMessage( _
+    ByVal message As String, _
+    Optional ByVal level As String = "INFO")
+
+    Debug.Print Format$(Now, "yyyy-mm-dd hh:nn:ss"), level, message
+End Sub
+
+LogMessage message:="Import complete", level:="INFO"</pre></div>
+    <div class="card span6"><h3>Pure-ish transformation seam</h3>
+<pre><button class="copy">Copy</button>Private Function CalculateNet( _
+    ByVal gross As Currency, _
+    ByVal discount As Currency) As Currency
+
+    If discount < 0 Then Err.Raise 5, , "Discount cannot be negative."
+    CalculateNet = gross - discount
+End Function</pre><p class="muted mini">Functions that do not read active workbook state are easier to test and reuse.</p></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="procedures"> Mark chapter complete</label>
+</section>
+
+<section id="collections" data-title="Arrays and collections">
+  <div class="section-head"><div class="num">07</div><div><h2>Arrays, collections, and dictionaries</h2><p>Move data through memory when possible. Choose the structure that matches how you access it.</p></div></div>
+  <div class="grid">
+    <div class="card span4"><h3>Array</h3><p class="muted">Indexed, compact, fast for batches and range transfers.</p><pre><button class="copy">Copy</button>Dim values As Variant
+values = ws.Range("A2:C5000").Value2
+
+Dim r As Long
+For r = 1 To UBound(values, 1)
+    values(r, 3) = UCase$(CStr(values(r, 3)))
+Next
+
+ws.Range("A2:C5000").Value2 = values</pre></div>
+    <div class="card span4"><h3>Collection</h3><p class="muted">Ordered group of items. Useful for queues and simple object lists.</p><pre><button class="copy">Copy</button>Dim queue As New Collection
+queue.Add "first"
+queue.Add "second"
+
+Debug.Print queue(1)
+queue.Remove 1</pre></div>
+    <div class="card span4"><h3>Dictionary</h3><p class="muted">Keyed lookup. Useful for de-duplication, indexing, and aggregation.</p><pre><button class="copy">Copy</button>Dim counts As Object
+Set counts = CreateObject("Scripting.Dictionary")
+
+If Not counts.Exists("open") Then counts.Add "open", 0
+counts("open") = counts("open") + 1</pre></div>
+    <div class="card span12"><h3>Selection guide</h3><table><tr><th>Need</th><th>Structure</th><th>Reason</th></tr><tr><td>Fast row processing after reading a worksheet block</td><td>2D Variant array</td><td>Reduces repeated worksheet boundary crossings.</td></tr><tr><td>Preserve order and append items</td><td>Collection</td><td>Simple built-in ordered container.</td></tr><tr><td>Lookup by unique account ID</td><td>Dictionary</td><td>Direct key access and existence checks.</td></tr><tr><td>Strong domain behavior</td><td>Class module plus collection or dictionary</td><td>Moves rules next to the data they govern.</td></tr></table></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="collections"> Mark chapter complete</label>
+</section>
+
+<section id="objectmodel" data-title="Object model">
+  <div class="section-head"><div class="num">08</div><div><h2>The Excel object model</h2><p>Most Excel VBA defects come from ambiguous object references. Qualify from a stable root.</p></div></div>
+  <div class="grid">
+    <div class="card span5 object-explorer">
+      <h3>Interactive object explorer</h3>
+      <button data-obj="application" class="active"><b>Application</b><br><span class="tiny">Excel process and global state</span></button>
+      <button data-obj="workbook"><b>Workbook</b><br><span class="tiny">An open file</span></button>
+      <button data-obj="worksheet"><b>Worksheet</b><br><span class="tiny">A sheet in a workbook</span></button>
+      <button data-obj="range"><b>Range</b><br><span class="tiny">Cells, rows, columns, blocks</span></button>
+      <button data-obj="listobject"><b>ListObject</b><br><span class="tiny">An Excel table</span></button>
+    </div>
+    <div class="card span7 explainer" id="objectExplainer"></div>
+    <div class="card span12">
+      <h3>Stable roots</h3><table><tr><th>Reference</th><th>Meaning</th><th>Use</th></tr><tr><td><span class="mono">ThisWorkbook</span></td><td>The workbook containing the running VBA project.</td><td>Preferred root for code shipped inside a workbook.</td></tr><tr><td><span class="mono">ActiveWorkbook</span></td><td>The workbook currently active in the Excel UI.</td><td>Use only when active-user context is intentionally part of the contract.</td></tr><tr><td><span class="mono">ActiveSheet</span></td><td>The currently active sheet.</td><td>Usually avoid in production logic.</td></tr><tr><td><span class="mono">Application</span></td><td>The Excel application instance.</td><td>Performance state, dialogs, calculation, events, workbook collection.</td></tr></table>
+      <div class="callout danger">Unqualified <span class="inline">Range("A1")</span>, <span class="inline">Cells(1, 1)</span>, or <span class="inline">Worksheets(1)</span> calls can silently bind to the active workbook or active sheet. Qualify them.</div>
+    </div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="objectmodel"> Mark chapter complete</label>
+</section>
+
+<section id="ranges" data-title="Ranges and tables">
+  <div class="section-head"><div class="num">09</div><div><h2>Ranges, tables, and worksheet work</h2><p>Ranges are the center of Excel automation. Tables provide more durable structure than loose coordinates.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Addressing cells deliberately</h3>
+<pre><button class="copy">Copy</button>Dim ws As Worksheet
+Set ws = ThisWorkbook.Worksheets("Data")
+
+ws.Range("A1").Value = "Header"
+ws.Cells(2, 1).Value = "Row 2, Column 1"
+ws.Range(ws.Cells(2, 1), ws.Cells(lastRow, 4)).ClearContents</pre></div>
+    <div class="card span6"><h3>Find the last populated row</h3>
+<pre><button class="copy">Copy</button>Private Function LastUsedRow( _
+    ByVal ws As Worksheet, _
+    ByVal columnIndex As Long) As Long
+
+    LastUsedRow = ws.Cells(ws.Rows.Count, columnIndex) _
+                    .End(xlUp).Row
+End Function</pre></div>
+    <div class="card span6"><h3>Work with Excel tables</h3>
+<pre><button class="copy">Copy</button>Dim table As ListObject
+Set table = ws.ListObjects("Orders")
+
+If Not table.DataBodyRange Is Nothing Then
+    table.Range.AutoFilter Field:=3, Criteria1:="Open"
+End If</pre></div>
+    <div class="card span6"><h3>Worksheet functions</h3>
+<pre><button class="copy">Copy</button>Dim minimumValue As Double
+minimumValue = Application.WorksheetFunction.Min( _
+    ws.Range("B2:B100"))
+
+Dim matched As Variant
+matched = Application.Match("A-102", ws.Range("A:A"), 0)
+If IsError(matched) Then Debug.Print "Not found"</pre></div>
+    <div class="card span12"><h3>Common range traps</h3><table><tr><th>Trap</th><th>Why it fails</th><th>Repair</th></tr><tr><td>Looping through cells for a large transformation</td><td>Worksheet calls are relatively expensive.</td><td>Read a block into an array, process in memory, write once.</td></tr><tr><td><span class="mono">UsedRange</span> assumed to mean meaningful data</td><td>Formatting and prior edits can enlarge it.</td><td>Choose a key column or explicit table boundary.</td></tr><tr><td>Writing formulas or values one cell at a time</td><td>Repeated boundary crossings.</td><td>Assign a 2D array to a same-sized range.</td></tr><tr><td>Table has no data rows</td><td><span class="mono">DataBodyRange</span> can be <span class="mono">Nothing</span>.</td><td>Test before use.</td></tr></table></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="ranges"> Mark chapter complete</label>
+</section>
+
+<section id="events" data-title="Events">
+  <div class="section-head"><div class="num">10</div><div><h2>Events: code that responds to the host</h2><p>Events make a workbook reactive. Keep event handlers narrow and avoid accidental recursion.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Worksheet change handler</h3>
+<pre><button class="copy">Copy</button>Private Sub Worksheet_Change(ByVal Target As Range)
+    On Error GoTo CleanFail
+
+    If Intersect(Target, Me.Range("B2:B100")) Is Nothing Then Exit Sub
+
+    Application.EnableEvents = False
+    Target.Offset(0, 1).Value = Now
+
+CleanExit:
+    Application.EnableEvents = True
+    Exit Sub
+
+CleanFail:
+    Debug.Print Err.Number, Err.Description
+    Resume CleanExit
+End Sub</pre></div>
+    <div class="card span6">
+      <h3>Visual: event lifecycle</h3>
+      <div class="visual"><svg viewBox="0 0 700 310"><defs><marker id="arrow3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--accent3)"/></marker></defs>
+      <rect class="svgbox" x="25" y="110" rx="12" width="135" height="62"/><text class="svgt" x="48" y="145">Cell changes</text>
+      <rect class="svgbox" x="210" y="110" rx="12" width="160" height="62"/><text class="svgt" x="232" y="137">Worksheet_Change</text><text class="svgs" x="242" y="157">checks Target</text>
+      <rect class="svgbox" x="420" y="46" rx="12" width="220" height="62"/><text class="svgt" x="447" y="82">Ignore unrelated cells</text>
+      <rect class="svgbox" x="420" y="184" rx="12" width="220" height="62"/><text class="svgt" x="448" y="211">Disable events → write</text><text class="svgs" x="480" y="231">restore events</text>
+      <path class="svgarrow" style="marker-end:url(#arrow3)" d="M160 141 H205"/><path class="svgarrow" style="marker-end:url(#arrow3)" d="M370 130 C395 130,395 77,415 77"/><path class="svgarrow" style="marker-end:url(#arrow3)" d="M370 153 C395 153,395 215,415 215"/><text class="svgs" x="380" y="92">no intersection</text><text class="svgs" x="380" y="203">relevant</text>
+      </svg></div>
+    </div>
+    <div class="card span12"><h3>Common events</h3><table><tr><th>Location</th><th>Event</th><th>Typical use</th></tr><tr><td><span class="mono">ThisWorkbook</span></td><td><span class="mono">Workbook_Open</span></td><td>Initialize state, validate version, refresh UI.</td></tr><tr><td><span class="mono">ThisWorkbook</span></td><td><span class="mono">Workbook_BeforeClose</span></td><td>Cleanup, prompt, controlled save behavior.</td></tr><tr><td>Worksheet module</td><td><span class="mono">Worksheet_Change</span></td><td>Respond to user or external-link changes to cells.</td></tr><tr><td>Worksheet module</td><td><span class="mono">Worksheet_SelectionChange</span></td><td>Contextual UI behavior; use sparingly.</td></tr><tr><td>UserForm</td><td><span class="mono">UserForm_Initialize</span></td><td>Populate form controls and default state.</td></tr></table></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="events"> Mark chapter complete</label>
+</section>
+
+<section id="debug" data-title="Debugging">
+  <div class="section-head"><div class="num">11</div><div><h2>Debugging and inspection</h2><p>The Visual Basic Editor is not merely a text editor. Use its inspection surfaces.</p></div></div>
+  <div class="grid">
+    <div class="card span4"><h3>Breakpoints</h3><p class="muted">Click the left gutter or press <span class="kbd">F9</span>. Run the macro and inspect values at the stopped line.</p></div>
+    <div class="card span4"><h3>Step execution</h3><p class="muted"><span class="kbd">F8</span> steps through the current procedure. Use it to follow object references and branch decisions.</p></div>
+    <div class="card span4"><h3>Immediate Window</h3><p class="muted">Open with <span class="kbd">Ctrl</span> + <span class="kbd">G</span>. Print diagnostics with <span class="inline">Debug.Print</span> or query values interactively.</p></div>
+    <div class="card span6"><h3>Instrument the boundary</h3>
+<pre><button class="copy">Copy</button>Debug.Print "Rows:", lastRow
+Debug.Print "Workbook:", ThisWorkbook.Name
+Debug.Print "Sheet:", ws.Name
+Debug.Print "Range:", dataRange.Address(External:=True)</pre></div>
+    <div class="card span6"><h3>Compile early</h3><p class="muted">Use <b>Debug → Compile VBAProject</b> after structural edits. Compile errors surface missing references, type issues, malformed blocks, and undeclared variables before runtime.</p><div class="callout">Debugging order: compile → reproduce → narrow the failing procedure → inspect inputs → step execution → repair the contract → add a regression check.</div></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="debug"> Mark chapter complete</label>
+</section>
+
+<section id="errors" data-title="Error handling">
+  <div class="section-head"><div class="num">12</div><div><h2>Error handling: recover, report, restore</h2><p>Every procedure that changes application-level state needs a cleanup path.</p></div></div>
+  <div class="grid">
+    <div class="card span7"><h3>Production-shaped handler</h3>
+<pre><button class="copy">Copy</button>Public Sub RefreshReport()
+    Dim priorCalculation As XlCalculation
+    On Error GoTo CleanFail
+
+    priorCalculation = Application.Calculation
+    Application.ScreenUpdating = False
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
+
+    BuildReport
+
+CleanExit:
+    Application.Calculation = priorCalculation
+    Application.EnableEvents = True
+    Application.ScreenUpdating = True
+    Exit Sub
+
+CleanFail:
+    Debug.Print "RefreshReport failed:", Err.Number, Err.Description
+    MsgBox "Report refresh failed: " & Err.Description, vbExclamation
+    Resume CleanExit
+End Sub</pre></div>
+    <div class="card span5"><h3>Rules</h3><ul><li>Place <span class="inline">Exit Sub</span>, <span class="inline">Exit Function</span>, or a cleanup jump before the handler label.</li><li>Capture useful <span class="inline">Err</span> properties before another call can overwrite them.</li><li>Use <span class="inline">On Error Resume Next</span> narrowly and reset with <span class="inline">On Error GoTo 0</span>.</li><li>Restore application state on success and failure.</li><li>Raise errors when a procedure's contract is violated.</li></ul></div>
+    <div class="card span6"><h3>Scoped probe</h3>
+<pre><button class="copy">Copy</button>Private Function WorksheetExists(ByVal sheetName As String) As Boolean
+    Dim ws As Worksheet
+
+    On Error Resume Next
+    Set ws = ThisWorkbook.Worksheets(sheetName)
+    On Error GoTo 0
+
+    WorksheetExists = Not ws Is Nothing
+End Function</pre></div>
+    <div class="card span6"><h3>Raise a domain error</h3>
+<pre><button class="copy">Copy</button>If Len(Trim$(accountId)) = 0 Then
+    Err.Raise vbObjectError + 210, _
+              "NormalizeAccount", _
+              "Account ID is required."
+End If</pre></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="errors"> Mark chapter complete</label>
+</section>
+
+<section id="performance" data-title="Performance">
+  <div class="section-head"><div class="num">13</div><div><h2>Performance: reduce boundary crossings</h2><p>The highest-leverage optimization is usually architectural: do less work through the worksheet API.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Slow pattern</h3>
+<pre><button class="copy">Copy</button>Dim r As Long
+For r = 2 To 50000
+    ws.Cells(r, 3).Value = UCase$(ws.Cells(r, 3).Value)
+Next r</pre></div>
+    <div class="card span6"><h3>Faster pattern</h3>
+<pre><button class="copy">Copy</button>Dim values As Variant
+Dim r As Long
+
+values = ws.Range("C2:C50000").Value2
+For r = 1 To UBound(values, 1)
+    values(r, 1) = UCase$(CStr(values(r, 1)))
+Next r
+ws.Range("C2:C50000").Value2 = values</pre></div>
+    <div class="card span6"><h3>Performance controls</h3><table><tr><th>Control</th><th>Purpose</th></tr><tr><td><span class="mono">Application.ScreenUpdating = False</span></td><td>Suppresses screen refresh while a macro runs.</td></tr><tr><td><span class="mono">Application.EnableEvents = False</span></td><td>Prevents event handlers from firing during controlled writes.</td></tr><tr><td><span class="mono">Application.Calculation = xlCalculationManual</span></td><td>Defers recalculation during bulk work.</td></tr><tr><td>Array read / transform / write</td><td>Reduces worksheet calls.</td></tr><tr><td><span class="mono">With</span> blocks and cached references</td><td>Avoids repeated resolution and improves clarity.</td></tr></table></div>
+    <div class="card span6"><h3>Visual: worksheet chat versus batch transfer</h3><div class="visual"><svg viewBox="0 0 760 280"><defs><marker id="arrow4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--accent3)"/></marker></defs>
+    <text class="svgt" x="28" y="34">Cell-by-cell</text><rect class="svgbox" x="30" y="56" rx="12" width="130" height="62"/><text class="svgt" x="61" y="91">VBA loop</text><rect class="svgbox" x="575" y="56" rx="12" width="150" height="62"/><text class="svgt" x="612" y="91">Worksheet</text>
+    <path class="svgarrow" style="marker-end:url(#arrow4)" d="M160 68 H570"/><path class="svgarrow" style="marker-end:url(#arrow4)" d="M575 84 H165"/><path class="svgarrow" style="marker-end:url(#arrow4)" d="M160 100 H570"/><text class="svgs" x="287" y="130">many small crossings</text>
+    <text class="svgt" x="28" y="180">Batch array</text><rect class="svgbox" x="30" y="198" rx="12" width="130" height="62"/><text class="svgt" x="61" y="233">VBA loop</text><rect class="svgbox" x="575" y="198" rx="12" width="150" height="62"/><text class="svgt" x="612" y="233">Worksheet</text><path class="svgarrow" style="marker-end:url(#arrow4)" d="M160 220 H570"/><path class="svgarrow" style="marker-end:url(#arrow4)" d="M575 242 H165"/><text class="svgs" x="289" y="211">one read</text><text class="svgs" x="289" y="259">one write</text>
+    </svg></div></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="performance"> Mark chapter complete</label>
+</section>
+
+<section id="files" data-title="Files and COM">
+  <div class="section-head"><div class="num">14</div><div><h2>Files, external Office apps, and COM automation</h2><p>VBA can read files and automate other applications. Make ownership and cleanup explicit.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Read a text file</h3>
+<pre><button class="copy">Copy</button>Private Function ReadAllText(ByVal filePath As String) As String
+    Dim handle As Integer
+    Dim content As String
+
+    handle = FreeFile
+    Open filePath For Input As #handle
+    content = Input$(LOF(handle), handle)
+    Close #handle
+
+    ReadAllText = content
+End Function</pre></div>
+    <div class="card span6"><h3>Late-bind Word from Excel</h3>
+<pre><button class="copy">Copy</button>Public Sub BuildWordDocument()
+    Dim wordApp As Object
+    Dim doc As Object
+
+    On Error GoTo CleanFail
+    Set wordApp = CreateObject("Word.Application")
+    Set doc = wordApp.Documents.Add
+
+    doc.Content.Text = "Generated from Excel VBA"
+    wordApp.Visible = True
+    Exit Sub
+
+CleanFail:
+    If Not wordApp Is Nothing Then wordApp.Quit
+    Err.Raise Err.Number, Err.Source, Err.Description
+End Sub</pre></div>
+    <div class="card span6"><h3>Early binding</h3><p class="muted">Add a library through <b>Tools → References</b>, then declare a specific type. Benefits include compile-time checking, IntelliSense, and clearer contracts. Deployment can be more sensitive to missing references.</p></div>
+    <div class="card span6"><h3>Late binding</h3><p class="muted">Declare <span class="inline">As Object</span> and create through <span class="inline">CreateObject</span>. This can reduce reference-dependency friction, but loses IntelliSense and compile-time type checks.</p></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="files"> Mark chapter complete</label>
+</section>
+
+<section id="architecture" data-title="Architecture">
+  <div class="section-head"><div class="num">15</div><div><h2>Maintainable VBA architecture</h2><p>A workbook becomes a software system when it has boundaries, contracts, state, and users. Design accordingly.</p></div></div>
+  <div class="grid">
+    <div class="card span12"><h3>Visual: separate concerns</h3><div class="visual"><svg viewBox="0 0 1040 290"><defs><marker id="arrow5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--accent3)"/></marker></defs>
+      <rect class="svgbox" x="25" y="105" rx="12" width="170" height="74"/><text class="svgt" x="65" y="137">Entry point</text><text class="svgs" x="51" y="158">button / event / macro</text>
+      <rect class="svgbox" x="235" y="105" rx="12" width="170" height="74"/><text class="svgt" x="265" y="137">Orchestrator</text><text class="svgs" x="256" y="158">sequence + cleanup</text>
+      <rect class="svgbox" x="445" y="34" rx="12" width="170" height="74"/><text class="svgt" x="483" y="66">Adapters</text><text class="svgs" x="467" y="87">worksheets / files / COM</text>
+      <rect class="svgbox" x="445" y="180" rx="12" width="170" height="74"/><text class="svgt" x="474" y="212">Domain logic</text><text class="svgs" x="468" y="233">pure-ish transformations</text>
+      <rect class="svgbox" x="655" y="105" rx="12" width="170" height="74"/><text class="svgt" x="695" y="137">Validation</text><text class="svgs" x="684" y="158">contracts + errors</text>
+      <rect class="svgbox" x="865" y="105" rx="12" width="150" height="74"/><text class="svgt" x="903" y="137">Logging</text><text class="svgs" x="890" y="158">audit + support</text>
+      <path class="svgarrow" style="marker-end:url(#arrow5)" d="M195 142 H230"/><path class="svgarrow" style="marker-end:url(#arrow5)" d="M405 125 C425 125,425 71,440 71"/><path class="svgarrow" style="marker-end:url(#arrow5)" d="M405 159 C425 159,425 217,440 217"/><path class="svgarrow" style="marker-end:url(#arrow5)" d="M615 71 C640 71,630 125,650 125"/><path class="svgarrow" style="marker-end:url(#arrow5)" d="M615 217 C640 217,630 159,650 159"/><path class="svgarrow" style="marker-end:url(#arrow5)" d="M825 142 H860"/>
+    </svg></div></div>
+    <div class="card span6"><h3>Module layout</h3><table><tr><th>Module</th><th>Responsibility</th></tr><tr><td><span class="mono">modEntryPoints</span></td><td>Public macros callable by users or buttons.</td></tr><tr><td><span class="mono">modImport</span></td><td>Read external inputs and convert them to internal structures.</td></tr><tr><td><span class="mono">modDomain</span></td><td>Validation and transformations.</td></tr><tr><td><span class="mono">modReport</span></td><td>Write output ranges and formats.</td></tr><tr><td><span class="mono">modLogging</span></td><td>Structured diagnostic messages.</td></tr><tr><td><span class="mono">clsOrder</span></td><td>Optional domain object with state and behavior.</td></tr></table></div>
+    <div class="card span6"><h3>Class module sketch</h3>
+<pre><button class="copy">Copy</button>' Class module: clsOrder
+Option Explicit
+
+Private mOrderId As String
+Private mAmount As Currency
+
+Public Property Let OrderId(ByVal value As String)
+    If Len(Trim$(value)) = 0 Then Err.Raise 5, , "Order ID required."
+    mOrderId = value
+End Property
+
+Public Property Get OrderId() As String
+    OrderId = mOrderId
+End Property
+
+Public Property Let Amount(ByVal value As Currency)
+    If value < 0 Then Err.Raise 5, , "Amount cannot be negative."
+    mAmount = value
+End Property</pre></div>
+    <div class="card span12"><h3>Engineering checklist</h3><div class="grid">
+      <div class="span4"><label class="checkrow"><input type="checkbox">Every module starts with <span class="inline">Option Explicit</span>.</label><label class="checkrow"><input type="checkbox">Worksheet and workbook references are qualified.</label><label class="checkrow"><input type="checkbox">Public macros are thin orchestrators.</label></div>
+      <div class="span4"><label class="checkrow"><input type="checkbox">Application state is restored on failure.</label><label class="checkrow"><input type="checkbox">Dependencies and required references are documented.</label><label class="checkrow"><input type="checkbox">Large range operations use array transfers.</label></div>
+      <div class="span4"><label class="checkrow"><input type="checkbox">Errors preserve context.</label><label class="checkrow"><input type="checkbox">Inputs are validated at boundaries.</label><label class="checkrow"><input type="checkbox">Release workbook is compiled and tested.</label></div>
+    </div></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="architecture"> Mark chapter complete</label>
+</section>
+
+<section id="api64" data-title="64-bit APIs">
+  <div class="section-head"><div class="num">16</div><div><h2>64-bit Office and Windows API declarations</h2><p>Most ordinary VBA does not need Windows API calls. When you do use them, pointer widths matter.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Conditional declaration pattern</h3>
+<pre><button class="copy">Copy</button>#If VBA7 Then
+    Private Declare PtrSafe Function GetTickCount Lib "kernel32" () As Long
+#Else
+    Private Declare Function GetTickCount Lib "kernel32" () As Long
+#End If</pre>
+      <p class="muted mini"><span class="inline">PtrSafe</span> states that the declaration is safe for 64-bit environments. It does not automatically correct incorrect parameter or return types.</p>
+    </div>
+    <div class="card span6"><h3>Pointer-sized values</h3>
+<pre><button class="copy">Copy</button>#If VBA7 Then
+    Private Declare PtrSafe Function FindWindow Lib "user32" _
+        Alias "FindWindowA" ( _
+        ByVal lpClassName As String, _
+        ByVal lpWindowName As String) As LongPtr
+#Else
+    Private Declare Function FindWindow Lib "user32" _
+        Alias "FindWindowA" ( _
+        ByVal lpClassName As String, _
+        ByVal lpWindowName As String) As Long
+#End If</pre></div>
+    <div class="card span12"><h3>Decision table</h3><table><tr><th>Value</th><th>Use</th><th>Reason</th></tr><tr><td>Pointer or handle</td><td><span class="mono">LongPtr</span></td><td>Resolves appropriately across 32-bit and 64-bit Office under VBA7.</td></tr><tr><td>True 64-bit integer</td><td><span class="mono">LongLong</span></td><td>Available only on 64-bit platforms.</td></tr><tr><td>Normal 32-bit integer</td><td><span class="mono">Long</span></td><td>Do not mechanically replace every <span class="mono">Long</span> with <span class="mono">LongPtr</span>.</td></tr></table><div class="callout warn">Adding <span class="inline">PtrSafe</span> alone may silence a compiler complaint while leaving a declaration semantically wrong. Audit each pointer, handle, structure member, argument, and return value.</div></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="api64"> Mark chapter complete</label>
+</section>
+
+<section id="security" data-title="Security and delivery">
+  <div class="section-head"><div class="num">17</div><div><h2>Security, trust, and delivery</h2><p>Macros execute code. Treat distribution as a software-delivery problem, not an attachment problem.</p></div></div>
+  <div class="grid">
+    <div class="card span6"><h3>Security posture</h3><ul><li>Do not tell users to enable all macros globally.</li><li>Use trusted locations only when their scope and governance are understood.</li><li>Use digital signing for VBA projects when distributing managed automation.</li><li>Expect Office to block macros from internet-origin files by default in many environments.</li><li>Keep a release note with workbook version, dependencies, and tested Office architecture.</li></ul></div>
+    <div class="card span6"><h3>Delivery checklist</h3><label class="checkrow"><input type="checkbox">Macro-enabled file type selected.</label><label class="checkrow"><input type="checkbox">VBA project compiled without errors.</label><label class="checkrow"><input type="checkbox">Required references documented or removed through late binding.</label><label class="checkrow"><input type="checkbox">32-bit / 64-bit API compatibility audited where relevant.</label><label class="checkrow"><input type="checkbox">Trust path documented for recipients.</label><label class="checkrow"><input type="checkbox">Backup and version identifier embedded.</label></div>
+    <div class="card span12"><h3>Visual: delivery trust path</h3><div class="visual"><svg viewBox="0 0 980 230"><defs><marker id="arrow6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--accent3)"/></marker></defs>
+    <rect class="svgbox" x="26" y="72" rx="12" width="160" height="82"/><text class="svgt" x="58" y="106">Build</text><text class="svgs" x="52" y="128">compile + test</text>
+    <rect class="svgbox" x="224" y="72" rx="12" width="160" height="82"/><text class="svgt" x="265" y="106">Package</text><text class="svgs" x="258" y="128">.xlsm / .xlam</text>
+    <rect class="svgbox" x="422" y="72" rx="12" width="160" height="82"/><text class="svgt" x="459" y="106">Establish trust</text><text class="svgs" x="440" y="128">signature or governed location</text>
+    <rect class="svgbox" x="620" y="72" rx="12" width="160" height="82"/><text class="svgt" x="657" y="106">Distribute</text><text class="svgs" x="641" y="128">instructions + version</text>
+    <rect class="svgbox" x="818" y="72" rx="12" width="136" height="82"/><text class="svgt" x="856" y="106">Support</text><text class="svgs" x="838" y="128">logs + rollback</text>
+    <path class="svgarrow" style="marker-end:url(#arrow6)" d="M186 113 H220"/><path class="svgarrow" style="marker-end:url(#arrow6)" d="M384 113 H418"/><path class="svgarrow" style="marker-end:url(#arrow6)" d="M582 113 H616"/><path class="svgarrow" style="marker-end:url(#arrow6)" d="M780 113 H814"/>
+    </svg></div></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="security"> Mark chapter complete</label>
+</section>
+
+<section id="capstone" data-title="Capstone">
+  <div class="section-head"><div class="num">18</div><div><h2>Capstone: import, clean, summarize, report</h2><p>This compact pipeline demonstrates qualification, array processing, dictionary aggregation, cleanup, and output.</p></div></div>
+  <details open><summary>Capstone procedure</summary><div>
+<pre><button class="copy">Copy</button>Option Explicit
+
+Public Sub BuildStatusSummary()
+    Dim wsData As Worksheet
+    Dim wsReport As Worksheet
+    Dim values As Variant
+    Dim counts As Object
+    Dim lastRow As Long
+    Dim r As Long
+    Dim status As String
+    Dim key As Variant
+    Dim output() As Variant
+    Dim outputRow As Long
+
+    On Error GoTo CleanFail
+
+    Application.ScreenUpdating = False
+    Application.EnableEvents = False
+
+    Set wsData = ThisWorkbook.Worksheets("Data")
+    Set wsReport = ThisWorkbook.Worksheets("Report")
+    Set counts = CreateObject("Scripting.Dictionary")
+
+    lastRow = wsData.Cells(wsData.Rows.Count, 1).End(xlUp).Row
+    If lastRow < 2 Then Err.Raise vbObjectError + 301, , "No data rows found."
+
+    values = wsData.Range("A2:C" & lastRow).Value2
+
+    For r = 1 To UBound(values, 1)
+        status = UCase$(Trim$(CStr(values(r, 3))))
+        If Len(status) = 0 Then status = "MISSING"
+
+        If Not counts.Exists(status) Then counts.Add status, 0
+        counts(status) = counts(status) + 1
+    Next r
+
+    ReDim output(1 To counts.Count, 1 To 2)
+    For Each key In counts.Keys
+        outputRow = outputRow + 1
+        output(outputRow, 1) = key
+        output(outputRow, 2) = counts(key)
+    Next key
+
+    With wsReport
+        .Range("A:B").ClearContents
+        .Range("A1:B1").Value = Array("Status", "Count")
+        .Range("A2").Resize(counts.Count, 2).Value = output
+        .Range("A1:B1").Font.Bold = True
+        .Columns("A:B").AutoFit
+    End With
+
+CleanExit:
+    Application.EnableEvents = True
+    Application.ScreenUpdating = True
+    Exit Sub
+
+CleanFail:
+    Debug.Print "BuildStatusSummary", Err.Number, Err.Description
+    MsgBox "Summary failed: " & Err.Description, vbExclamation
+    Resume CleanExit
+End Sub</pre></div></details>
+  <div class="grid">
+    <div class="card span4"><h3>Boundary</h3><p class="muted">The procedure binds named worksheets once and rejects an empty dataset early.</p></div>
+    <div class="card span4"><h3>Transformation</h3><p class="muted">It reads the data into memory and normalizes statuses without repeated worksheet traffic.</p></div>
+    <div class="card span4"><h3>Output</h3><p class="muted">It writes a 2D array in one transfer, then formats the report range.</p></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="capstone"> Mark chapter complete</label>
+</section>
+
+<section id="cookbook" data-title="Cookbook">
+  <div class="section-head"><div class="num">19</div><div><h2>Cookbook: compact patterns</h2><p>Use these as starting shapes. Adapt names, contracts, and cleanup to the workbook.</p></div></div>
+  <details><summary>Open a workbook safely</summary><div><pre><button class="copy">Copy</button>Dim sourceBook As Workbook
+Set sourceBook = Application.Workbooks.Open( _
+    Filename:=filePath, _
+    ReadOnly:=True, _
+    UpdateLinks:=False)</pre></div></details>
+  <details><summary>Get or create a worksheet</summary><div><pre><button class="copy">Copy</button>Private Function GetOrCreateSheet(ByVal sheetName As String) As Worksheet
+    On Error Resume Next
+    Set GetOrCreateSheet = ThisWorkbook.Worksheets(sheetName)
+    On Error GoTo 0
+
+    If GetOrCreateSheet Is Nothing Then
+        Set GetOrCreateSheet = ThisWorkbook.Worksheets.Add( _
+            After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count))
+        GetOrCreateSheet.Name = sheetName
+    End If
+End Function</pre></div></details>
+  <details><summary>Clear an active AutoFilter safely</summary><div><pre><button class="copy">Copy</button>If ws.FilterMode Then
+    ws.ShowAllData
+End If</pre></div></details>
+  <details><summary>Use a named table column</summary><div><pre><button class="copy">Copy</button>Dim table As ListObject
+Dim amountColumn As Range
+
+Set table = ws.ListObjects("Orders")
+If Not table.DataBodyRange Is Nothing Then
+    Set amountColumn = table.ListColumns("Amount").DataBodyRange
+End If</pre></div></details>
+  <details><summary>Log to a worksheet</summary><div><pre><button class="copy">Copy</button>Private Sub LogToSheet(ByVal level As String, ByVal message As String)
+    Dim ws As Worksheet
+    Dim nextRow As Long
+
+    Set ws = ThisWorkbook.Worksheets("Log")
+    nextRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row + 1
+
+    ws.Cells(nextRow, 1).Value = Now
+    ws.Cells(nextRow, 2).Value = level
+    ws.Cells(nextRow, 3).Value = message
+End Sub</pre></div></details>
+  <details><summary>Create a reusable performance-state wrapper</summary><div><pre><button class="copy">Copy</button>' Standard module
+Private Type TAppState
+    ScreenUpdating As Boolean
+    EnableEvents As Boolean
+    Calculation As XlCalculation
+End Type
+
+Private Function SuspendExcel() As TAppState
+    With SuspendExcel
+        .ScreenUpdating = Application.ScreenUpdating
+        .EnableEvents = Application.EnableEvents
+        .Calculation = Application.Calculation
+    End With
+
+    Application.ScreenUpdating = False
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
+End Function
+
+Private Sub RestoreExcel(ByRef state As TAppState)
+    Application.Calculation = state.Calculation
+    Application.EnableEvents = state.EnableEvents
+    Application.ScreenUpdating = state.ScreenUpdating
+End Sub</pre></div></details>
+  <label class="complete"><input type="checkbox" data-progress="cookbook"> Mark chapter complete</label>
+</section>
+
+<section id="az" data-title="A-to-Z index">
+  <div class="section-head"><div class="num">AZ</div><div><h2>A-to-Z concept index</h2><p>A compressed glossary for scanning and recall.</p></div></div>
+  <div class="az">
+    <div class="term"><b>A • Application</b><br><span class="mini muted">Top-level Office host object and global runtime state.</span></div>
+    <div class="term"><b>B • ByVal / ByRef</b><br><span class="mini muted">Controls whether a procedure can mutate a caller variable.</span></div>
+    <div class="term"><b>C • Collection / Class</b><br><span class="mini muted">Containers and user-defined behavior-bearing objects.</span></div>
+    <div class="term"><b>D • Dictionary / Dim</b><br><span class="mini muted">Keyed lookup and variable declaration.</span></div>
+    <div class="term"><b>E • Events / Err</b><br><span class="mini muted">Host-triggered procedures and runtime-error context.</span></div>
+    <div class="term"><b>F • Function</b><br><span class="mini muted">A procedure that returns a value.</span></div>
+    <div class="term"><b>G • Guard clause</b><br><span class="mini muted">Early exit or error for invalid preconditions.</span></div>
+    <div class="term"><b>H • Handler</b><br><span class="mini muted">Labeled recovery path activated by <span class="mono">On Error</span>.</span></div>
+    <div class="term"><b>I • Immediate Window</b><br><span class="mini muted">Interactive VBE surface for inspection and diagnostics.</span></div>
+    <div class="term"><b>J • Join</b><br><span class="mini muted">Combines a one-dimensional array into a delimited string.</span></div>
+    <div class="term"><b>K • Key</b><br><span class="mini muted">Unique identifier used to retrieve a dictionary item.</span></div>
+    <div class="term"><b>L • Long / LongPtr</b><br><span class="mini muted">Common integer type and pointer-sized type alias.</span></div>
+    <div class="term"><b>M • Module</b><br><span class="mini muted">Container for procedures and declarations.</span></div>
+    <div class="term"><b>N • Nothing</b><br><span class="mini muted">Object variable does not reference an instance.</span></div>
+    <div class="term"><b>O • Option Explicit</b><br><span class="mini muted">Requires explicit variable declarations.</span></div>
+    <div class="term"><b>P • Property</b><br><span class="mini muted">State exposed by an object; class modules can define Get, Let, and Set properties.</span></div>
+    <div class="term"><b>Q • Qualified reference</b><br><span class="mini muted">Stable chain such as <span class="mono">ThisWorkbook.Worksheets("Data").Range("A1")</span>.</span></div>
+    <div class="term"><b>R • Range</b><br><span class="mini muted">Excel object representing cells, rows, columns, or areas.</span></div>
+    <div class="term"><b>S • Sub / Set</b><br><span class="mini muted">A non-returning procedure and object-reference assignment keyword.</span></div>
+    <div class="term"><b>T • ThisWorkbook</b><br><span class="mini muted">Workbook containing the currently running VBA project.</span></div>
+    <div class="term"><b>U • UBound</b><br><span class="mini muted">Returns the upper bound of an array dimension.</span></div>
+    <div class="term"><b>V • Variant</b><br><span class="mini muted">Flexible container type; useful intentionally, risky accidentally.</span></div>
+    <div class="term"><b>W • With</b><br><span class="mini muted">Applies multiple member operations to one object reference.</span></div>
+    <div class="term"><b>X • .xlsm / .xlam</b><br><span class="mini muted">Macro-enabled workbook and add-in formats.</span></div>
+    <div class="term"><b>Y • Yield clarity</b><br><span class="mini muted">Prefer explicit, supportable code over compressed cleverness.</span></div>
+    <div class="term"><b>Z • Zero hidden state</b><br><span class="mini muted">Minimize reliance on selection, active sheet, ambient calculation, and undeclared dependencies.</span></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="az"> Mark chapter complete</label>
+</section>
+
+<section id="quiz" data-title="Knowledge check">
+  <div class="section-head"><div class="num">20</div><div><h2>Knowledge check</h2><p>Answer the questions, then score locally. No data leaves the page.</p></div></div>
+  <div class="quiz" id="quizBox">
+    <div class="q"><b>1. Which root usually identifies the workbook that contains the running macro?</b><label><input type="radio" name="q1" value="a"> ActiveWorkbook</label><label><input type="radio" name="q1" value="b"> ThisWorkbook</label><label><input type="radio" name="q1" value="c"> ActiveSheet</label></div>
+    <div class="q"><b>2. Why use <span class="mono">Option Explicit</span>?</b><label><input type="radio" name="q2" value="a"> It requires explicit variable declarations.</label><label><input type="radio" name="q2" value="b"> It turns off worksheet calculation.</label><label><input type="radio" name="q2" value="c"> It automatically fixes object references.</label></div>
+    <div class="q"><b>3. What is the preferred pattern for transforming 50,000 worksheet rows?</b><label><input type="radio" name="q3" value="a"> Select each cell and edit it.</label><label><input type="radio" name="q3" value="b"> Read a block into an array, transform, write once.</label><label><input type="radio" name="q3" value="c"> Activate each worksheet before every write.</label></div>
+    <div class="q"><b>4. What does <span class="mono">PtrSafe</span> mean?</b><label><input type="radio" name="q4" value="a"> Every Long should become LongPtr.</label><label><input type="radio" name="q4" value="b"> A Declare statement is asserted safe for 64-bit environments, but its types still need auditing.</label><label><input type="radio" name="q4" value="c"> The procedure is sandboxed.</label></div>
+    <div class="q"><b>5. What must a macro restore after turning application state off?</b><label><input type="radio" name="q5" value="a"> Only the active sheet name.</label><label><input type="radio" name="q5" value="b"> Application state on both success and failure paths.</label><label><input type="radio" name="q5" value="c"> Nothing; Excel always restores it automatically.</label></div>
+    <button class="pillbtn" onclick="scoreQuiz()">Score knowledge check</button><div id="quizResult" class="quiz-result"></div>
+  </div>
+  <label class="complete"><input type="checkbox" data-progress="quiz"> Mark chapter complete</label>
+</section>
+
+<section id="sources" data-title="Official sources">
+  <div class="section-head"><div class="num">↗</div><div><h2>Official documentation used for this guide</h2><p>Use the linked Microsoft sources as the authoritative reference when a workbook depends on a specific Office version or API behavior.</p></div></div>
+  <div class="card">
+    <ul class="source-list">
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/api/overview/" target="_blank" rel="noopener">Office VBA reference overview</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/library-reference/concepts/getting-started-with-vba-in-office" target="_blank" rel="noopener">Getting started with VBA in Office</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/api/overview/language-reference" target="_blank" rel="noopener">VBA language reference</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/api/overview/excel/object-model" target="_blank" rel="noopener">Excel object model reference</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/api/excel.range(object)" target="_blank" rel="noopener">Excel Range object</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/declaring-variables" target="_blank" rel="noopener">Declaring variables and Option Explicit</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays" target="_blank" rel="noopener">Using arrays</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/dictionary-object" target="_blank" rel="noopener">Dictionary object</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/on-error-statement" target="_blank" rel="noopener">On Error statement</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/api/excel.application.screenupdating" target="_blank" rel="noopener">Application.ScreenUpdating</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/64-bit-visual-basic-for-applications-overview" target="_blank" rel="noopener">64-bit VBA overview</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked" target="_blank" rel="noopener">Macros from the internet are blocked by default in Office</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/microsoft-365-apps/security/trusted-locations" target="_blank" rel="noopener">Trusted locations for Office files</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/excel/digital-signatures-code-signing" target="_blank" rel="noopener">Digital signatures and code signing in Excel workbooks</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="footer">
+  <b>VBA A-to-Z Interactive Field Guide</b><br>
+  Built as a dependency-free local HTML reference. Progress state and theme choice are stored only in the browser's local storage.
+</footer>
+</div>
+</main>
+</div>
+<script>
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const progressBoxes=$$('[data-progress]');
+function updateProgress(){
+  const done=progressBoxes.filter(x=>x.checked).length;
+  const pct=Math.round(done/progressBoxes.length*100);
+  $('#progressText').textContent=pct+'%';
+  $('#progressBar').style.width=pct+'%';
+  localStorage.setItem('vba-progress',JSON.stringify(progressBoxes.map(x=>[x.dataset.progress,x.checked])));
+}
+function loadProgress(){
+  const saved=JSON.parse(localStorage.getItem('vba-progress')||'[]');
+  const map=Object.fromEntries(saved);
+  progressBoxes.forEach(x=>x.checked=!!map[x.dataset.progress]);
+  updateProgress();
+}
+progressBoxes.forEach(x=>x.addEventListener('change',updateProgress));
+function resetProgress(){progressBoxes.forEach(x=>x.checked=false);updateProgress()}
+$('#theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('vba-theme',document.body.classList.contains('light')?'light':'dark')}
+if(localStorage.getItem('vba-theme')==='light')document.body.classList.add('light');
+
+$$('.copy').forEach(btn=>btn.onclick=async()=>{
+  const text=btn.parentElement.innerText.replace(/^Copy\s*/,'');
+  let copied=false;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);copied=true;
+    }
+  }catch(e){}
+  if(!copied){
+    const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';
+    document.body.appendChild(area);area.select();copied=document.execCommand('copy');area.remove();
+  }
+  const old=btn.textContent;btn.textContent=copied?'Copied':'Select code';setTimeout(()=>btn.textContent=old,1100);
+});
+$$('[data-tabs]').forEach(group=>{
+  const root=group.parentElement;
+  $$('.tab',group).forEach(btn=>btn.onclick=()=>{
+    $$('.tab',group).forEach(x=>x.classList.remove('active'));
+    $$('.tabpanel',root).forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    $('[data-panel="'+btn.dataset.tab+'"]',root).classList.add('active');
+  });
+});
+function expandAll(){$$('details').forEach(x=>x.open=true)}
+function collapseAll(){$$('details').forEach(x=>x.open=false)}
+
+const objectInfo={
+ application:['Application','Top-level Excel instance. Use it for workbook collections, calculation mode, screen updating, events, status bar, and global dialogs.','Application.ScreenUpdating = False'],
+ workbook:['Workbook','Represents an open workbook. ThisWorkbook is the workbook containing the code; ActiveWorkbook is the workbook currently active in the interface.','Set wb = ThisWorkbook'],
+ worksheet:['Worksheet','Represents a sheet grid inside a workbook. Bind it once, then qualify ranges and cells through it.','Set ws = ThisWorkbook.Worksheets("Data")'],
+ range:['Range','Represents a cell, row, column, block, or multiple areas. Most Excel automation ultimately reads from or writes to a Range.','ws.Range("A2:D100").Value2 = values'],
+ listobject:['ListObject','Represents an Excel table. Prefer named tables and named columns when workbook structure must survive row growth and layout changes.','Set table = ws.ListObjects("Orders")']
+};
+function explainObject(key){
+  const [title,body,code]=objectInfo[key];
+  $('#objectExplainer').innerHTML='<div class="tag">Selected object</div><h3>'+title+'</h3><p class="muted">'+body+'</p><pre>'+code+'</pre>';
+  $$('[data-obj]').forEach(x=>x.classList.toggle('active',x.dataset.obj===key));
+}
+$$('[data-obj]').forEach(x=>x.onclick=()=>explainObject(x.dataset.obj));explainObject('application');
+
+$('#search').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  $$('main section').forEach(section=>{
+    const hay=(section.dataset.title+' '+section.innerText).toLowerCase();
+    section.classList.toggle('hidden',q && !hay.includes(q));
+  });
+});
+const sections=$$('main section[id]'), navLinks=$$('#nav a');
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));
+    }
+  });
+},{rootMargin:'-30% 0px -60% 0px'});
+sections.forEach(s=>io.observe(s));
+
+function scoreQuiz(){
+ const answer={q1:'b',q2:'a',q3:'b',q4:'b',q5:'b'};let score=0;
+ Object.entries(answer).forEach(([q,a])=>{const checked=$('input[name="'+q+'"]:checked');if(checked&&checked.value===a)score++});
+ $('#quizResult').textContent='Score: '+score+'/5'+(score===5?' — ready to build.':score>=3?' — review the missed concepts, then build.':' — revisit the core sections before the capstone.');
+}
+loadProgress();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js Runtime — Interactive A-to-Z Field Guide</title>
+<meta name="description" content="A dense, interactive, self-contained guide to the Node.js runtime, from first principles to advanced systems work.">
+<style>
+:root{
+  --bg:#07110f; --panel:#0d1a17; --panel2:#11231e; --ink:#e8f4ee; --muted:#a2b8ae;
+  --line:#26453b; --accent:#72d6a3; --accent2:#b0efc9; --warn:#ffd27a; --danger:#ff9c91;
+  --code:#06100e; --shadow:0 12px 32px rgba(0,0,0,.25); --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#06100e,#0a1714 32%,#07110f);color:var(--ink);font:15px/1.62 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd,pre{font-family:"Cascadia Code","SFMono-Regular",Consolas,monospace}
+kbd{border:1px solid var(--line);padding:.05rem .35rem;border-radius:5px;background:#0b1714}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(7,17,15,.96);border-right:1px solid var(--line);padding:18px 16px}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.hex{width:36px;height:36px;display:grid;place-items:center;background:var(--accent);color:#052019;font-weight:900;clip-path:polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0 50%)}
+.brand h1{font-size:17px;line-height:1.1;margin:0}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.search{width:100%;background:#06100e;border:1px solid var(--line);color:var(--ink);padding:9px 10px;border-radius:9px;margin:10px 0 8px}
+.sidebar .meta{font-size:11px;color:var(--muted);margin:6px 0 11px}
+nav a{display:block;padding:5px 8px;border-left:2px solid transparent;color:#c7ddd3;font-size:13px;border-radius:5px}
+nav a:hover,nav a.active{border-left-color:var(--accent);background:#11251f;text-decoration:none}
+.progress-wrap{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+.progress-bar{height:7px;background:#06100e;border-radius:30px;overflow:hidden;border:1px solid #1d3930}
+.progress-bar span{display:block;height:100%;width:0;background:var(--accent);transition:.25s}
+.progress-text{font-size:11px;color:var(--muted);margin-top:5px}
+.main{min-width:0;padding:0 0 80px}
+.hero{padding:56px clamp(22px,5vw,78px) 38px;background:
+ radial-gradient(circle at 86% 18%,rgba(114,214,163,.15),transparent 30%),
+ linear-gradient(135deg,rgba(16,41,34,.92),rgba(7,17,15,.85));border-bottom:1px solid var(--line)}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;font-size:12px}
+.hero h1{font-size:clamp(38px,7vw,80px);letter-spacing:-.055em;line-height:.94;margin:12px 0 14px;max-width:920px}
+.hero p{font-size:18px;color:#c9ded5;max-width:930px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.badge{border:1px solid var(--line);padding:5px 9px;border-radius:99px;color:#bdd5cb;font-size:12px;background:#0a1714}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:stretch;margin-top:25px}
+.card{background:rgba(13,26,23,.86);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+.card h3,.card h4{margin-top:0}
+.quickstart pre{margin:0}
+.content{padding:30px clamp(20px,5vw,76px)}
+section{scroll-margin-top:16px;margin:0 auto 36px;max-width:1400px}
+.section-head{display:flex;justify-content:space-between;gap:18px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+h2{font-size:clamp(26px,4vw,42px);letter-spacing:-.035em;margin:0}
+h3{font-size:20px;color:#d7f0e6;margin:20px 0 8px}
+h4{color:#cbe8dc;margin:12px 0 5px}
+p{margin:7px 0 12px}
+.lede{color:#bdd0c8;font-size:16px;max-width:1100px}
+.small{font-size:12px;color:var(--muted)}
+.note,.warning,.definition{padding:13px 14px;border-radius:11px;margin:13px 0;border-left:4px solid var(--accent);background:#10231e}
+.warning{border-left-color:var(--warn);background:#292315}
+.definition{border-left-color:#9ec8ff;background:#111d29}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#0b1815;border:1px solid var(--line);font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #1e3c33;vertical-align:top}
+th{color:var(--accent2);background:#10221d}
+tr:last-child td{border-bottom:0}
+pre{position:relative;background:var(--code);color:#d8eee5;padding:14px;border:1px solid #1d3a31;border-radius:11px;overflow:auto;font-size:12px;line-height:1.55}
+.inline-code{background:#0b1a16;border:1px solid #1e3b32;padding:.08rem .32rem;border-radius:4px}
+.copy{position:absolute;right:8px;top:8px;background:#122c25;color:#cceadf;border:1px solid #2a5a4a;border-radius:7px;padding:4px 7px;font-size:11px}
+.copy:hover{background:#19382f}
+.accordion{width:100%;display:flex;justify-content:space-between;text-align:left;background:#10231e;color:#d6ece3;border:1px solid var(--line);padding:10px 12px;border-radius:9px;margin-top:8px}
+.accordion + .accordion-panel{display:none;border:1px solid var(--line);border-top:0;padding:11px 13px;border-radius:0 0 9px 9px;background:#0a1714}
+.accordion.open{border-radius:9px 9px 0 0;color:var(--accent2)}
+.accordion.open + .accordion-panel{display:block}
+svg{max-width:100%;height:auto}
+.diagram{background:#091713;border:1px solid var(--line);padding:12px;border-radius:13px;overflow:auto}
+.diagram text{font-family:Inter,system-ui,sans-serif}
+.phase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.phase{border:1px solid var(--line);background:#0e201b;color:#c7e0d6;border-radius:9px;padding:10px;text-align:left}
+.phase.active{outline:2px solid var(--accent);background:#18352c}
+.phase strong{display:block;color:var(--accent2)}
+.output{min-height:64px;background:#06100e;border:1px dashed #2a5447;border-radius:9px;padding:10px;color:#c4e5d8}
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
+.btn{background:#18392f;color:#d7f3e8;border:1px solid #3d7765;border-radius:8px;padding:8px 11px}
+.btn:hover{background:#20473b}
+.btn.secondary{background:#101f1b;border-color:#2c4f45}
+label{font-size:13px;color:#bfd3ca}
+input[type=range]{accent-color:var(--accent)}
+select{background:#081713;color:#d8ede4;border:1px solid #31584c;padding:7px 8px;border-radius:7px}
+.meter{height:17px;background:#06100e;border:1px solid #294c41;border-radius:40px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5acb98,#ffcc73,#ff877c);transition:.15s}
+.tabs{display:flex;gap:5px;margin-bottom:-1px}
+.tab{background:#0e211c;border:1px solid var(--line);color:#bad7cc;padding:7px 10px;border-radius:8px 8px 0 0}
+.tab.active{background:#17352c;color:#e5f9f1;border-bottom-color:#17352c}
+.tabpane{display:none;border:1px solid var(--line);padding:10px;border-radius:0 9px 9px 9px;background:#0b1916}
+.tabpane.active{display:block}
+.checklist{list-style:none;padding:0}
+.checklist li{padding:4px 0}
+.checklist input{margin-right:8px;accent-color:var(--accent)}
+.path{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
+.path span{background:#0e211c;border:1px solid var(--line);padding:7px 9px;border-radius:8px}
+.arrow{color:var(--accent)}
+.matrix td:first-child{font-weight:800;color:#d7ede4}
+.pill{display:inline-block;border:1px solid #315c4f;padding:2px 7px;border-radius:99px;font-size:11px;color:#c8e2d8}
+.src{font-size:11px;vertical-align:middle;margin-left:5px}
+.glossary-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.glossary-tools input{flex:1;min-width:230px;background:#06100e;color:#d6ebe3;border:1px solid var(--line);padding:9px;border-radius:8px}
+.glossary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.term{border:1px solid var(--line);border-radius:10px;padding:10px;background:#0c1b17}
+.term strong{color:var(--accent2)}
+.footer{border-top:1px solid var(--line);margin-top:36px;padding:22px clamp(20px,5vw,76px);color:var(--muted);font-size:12px}
+.mobile-top{display:none}
+@media (max-width:1000px){
+ .layout{grid-template-columns:1fr}.sidebar{display:none}.mobile-top{display:flex;position:sticky;top:0;z-index:20;background:#07110f;border-bottom:1px solid var(--line);padding:8px 11px;gap:10px;align-items:center}
+ .mobile-top button{background:#143027;border:1px solid #315c4f;color:#dcf1e8;border-radius:7px;padding:7px 9px}.hero-grid,.grid3,.grid4{grid-template-columns:1fr 1fr}
+ .sidebar.mobile{display:block;position:fixed;z-index:50;width:min(86vw,330px);left:0;top:0}
+}
+@media (max-width:680px){.hero{padding:36px 18px 26px}.content{padding:22px 14px}.hero-grid,.grid2,.grid3,.grid4,.glossary{grid-template-columns:1fr}.phase-grid{grid-template-columns:1fr 1fr}.section-head{align-items:start;flex-direction:column}}
+@media print{.sidebar,.mobile-top,.copy,.controls,.progress-wrap{display:none!important}.layout{display:block}.hero,.content{padding:20px}body{background:white;color:#111}.card,.diagram,pre,table{box-shadow:none;color:#111;background:#fff;border-color:#bbb}a{color:#111;text-decoration:underline}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="nodejs-runtime">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="nodejs-runtime" data-library-root="../../">
+<div class="mobile-top"><button id="menuBtn">☰ Chapters</button><strong>Node.js Runtime Guide</strong></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="hex">N</div><div><h1>Node.js Runtime</h1><small>Interactive A-to-Z field guide</small></div></div>
+  <input class="search" id="navSearch" placeholder="Filter chapters..." aria-label="Filter chapters">
+  <div class="meta">Snapshot: 2026-06-02<br>Single-file offline reference</div>
+  <nav id="nav">
+    <a href="#orientation">00 · Orientation</a>
+    <a href="#setup">01 · Install and initialize</a>
+    <a href="#anatomy">02 · Runtime anatomy</a>
+    <a href="#eventloop">03 · Event loop and queues</a>
+    <a href="#modules">04 · Modules and packages</a>
+    <a href="#core">05 · Core APIs</a>
+    <a href="#streams">06 · Buffers and streams</a>
+    <a href="#network">07 · HTTP and networking</a>
+    <a href="#concurrency">08 · Concurrency and scaling</a>
+    <a href="#typescript">09 · TypeScript in Node</a>
+    <a href="#testing">10 · Testing</a>
+    <a href="#diagnostics">11 · Diagnostics and performance</a>
+    <a href="#security">12 · Security and permissions</a>
+    <a href="#deployment">13 · Deployment operations</a>
+    <a href="#native">14 · Native boundaries</a>
+    <a href="#patterns">15 · Architecture patterns</a>
+    <a href="#labs">16 · Progressive labs</a>
+    <a href="#glossary">17 · Glossary</a>
+    <a href="#sources">18 · Official sources</a>
+  </nav>
+  <div class="progress-wrap"><div class="progress-bar"><span id="progressFill"></span></div><div class="progress-text" id="progressText">0 of 24 lab steps completed</div></div>
+</aside>
+
+<main class="main">
+<header class="hero">
+  <div class="eyebrow">Computer Languages Library · Runtime Bridge</div>
+  <h1>Node.js runtime,<br>from script to system.</h1>
+  <p>Node.js is not merely “JavaScript on the server.” It is a runtime boundary: V8 executes JavaScript, Node exposes host capabilities, libuv coordinates asynchronous work, the operating system performs much of the actual I/O, and your design choices determine whether the system remains responsive under load.</p>
+  <div class="badges">
+    <span class="badge">Beginner → advanced</span><span class="badge">Interactive diagrams</span><span class="badge">Offline HTML</span>
+    <span class="badge">ESM + CommonJS</span><span class="badge">Event loop simulator</span><span class="badge">Streams backpressure lab</span>
+  </div>
+  <div class="hero-grid">
+    <div class="card quickstart">
+      <h3>Minimum viable Node program</h3>
+      <pre><button class="copy">Copy</button><code>// server.mjs
+import { createServer } from 'node:http';
+
+const server = createServer((req, res) => {
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end('Hello from Node.js\n');
+});
+
+server.listen(3000, '127.0.0.1', () => {
+  console.log('http://127.0.0.1:3000');
+});</code></pre>
+      <p class="small">Run with <code class="inline-code">node server.mjs</code>, then open the printed URL.</p>
+    </div>
+    <div class="card">
+      <h3>Version note</h3>
+      <p>This guide is anchored to the official documentation snapshot on <strong>June 2, 2026</strong>. At that point, the Node.js release page listed <strong>v26</strong> as Current and <strong>v24 “Krypton”</strong> as an LTS line. For production work, re-check the release page before selecting a major version.</p>
+      <p class="small"><a href="https://nodejs.org/en/about/previous-releases" target="_blank" rel="noopener">Official release history ↗</a> · <a href="https://nodejs.org/en/blog/release" target="_blank" rel="noopener">Release blog ↗</a></p>
+    </div>
+  </div>
+</header>
+
+<div class="content">
+<section id="orientation">
+ <div class="section-head"><div><div class="eyebrow">00 · Orientation</div><h2>Place Node.js correctly</h2></div><span class="pill">Mental model first</span></div>
+ <p class="lede">JavaScript is the language. Node.js is a host runtime for executing JavaScript outside the browser with access to operating-system resources such as files, sockets, processes, environment variables, and native extensions. It runs the V8 JavaScript engine and provides asynchronous I/O primitives designed to keep waiting work from blocking the JavaScript thread.</p>
+ <div class="grid3">
+  <div class="card"><h3>Language layer</h3><p>ECMAScript syntax, objects, promises, async functions, classes, modules, iterators, errors, and the standard built-ins defined by the language specification.</p></div>
+  <div class="card"><h3>Runtime layer</h3><p>Node-specific globals and modules such as <code>process</code>, <code>Buffer</code>, <code>node:fs</code>, <code>node:http</code>, <code>node:stream</code>, <code>node:worker_threads</code>, and <code>node:test</code>.</p></div>
+  <div class="card"><h3>Operating-system layer</h3><p>Files, descriptors, sockets, DNS, TLS, subprocesses, signals, scheduling, and kernel event-notification mechanisms. Node mediates access; it does not replace the OS.</p></div>
+ </div>
+ <div class="definition"><strong>Useful one-sentence definition:</strong> Node.js is a cross-platform JavaScript runtime built on V8 that combines an event loop, asynchronous host APIs, and system bindings to execute server, CLI, automation, and tooling workloads.</div>
+ <h3>Use Node when the workload fits the runtime</h3>
+ <table>
+  <tr><th>Strong fit</th><th>Use care</th><th>Usually add another component</th></tr>
+  <tr><td>Network services, APIs, gateways, real-time collaboration, CLIs, automation, build tooling, server-rendered applications, I/O orchestration.</td><td>CPU-heavy parsing, compression, media transforms, cryptography-heavy workflows, large synchronous loops, untrusted regex patterns.</td><td>Dedicated worker pool, separate service, job queue, database-side operation, native extension, or a runtime better suited to sustained numerical compute.</td></tr>
+ </table>
+ <h3>Node in the computer-language map</h3>
+ <div class="path"><span>JavaScript / TypeScript source</span><b class="arrow">→</b><span>Node CLI + module loader</span><b class="arrow">→</b><span>V8 parser / compiler / JIT</span><b class="arrow">→</b><span>Node core bindings</span><b class="arrow">→</b><span>libuv + native libraries</span><b class="arrow">→</b><span>OS kernel and external systems</span></div>
+</section>
+
+<section id="setup">
+ <div class="section-head"><div><div class="eyebrow">01 · Setup</div><h2>Install, inspect, initialize</h2></div><span class="pill">First working project</span></div>
+ <div class="grid2">
+  <div>
+   <h3>Verify the runtime</h3>
+   <pre><button class="copy">Copy</button><code>node --version
+npm --version
+node --help
+node --v8-options
+node -p "process.versions"
+node -p "process.platform + ' ' + process.arch"</code></pre>
+   <p><code>node</code> executes a file, evaluates a string, reads stdin, or opens the REPL. <code>npm</code> is commonly bundled for package workflows, but it is a separate tool with its own lifecycle.</p>
+  </div>
+  <div>
+   <h3>Initialize a minimal ESM project</h3>
+   <pre><button class="copy">Copy</button><code>mkdir node-runtime-lab
+cd node-runtime-lab
+npm init -y
+npm pkg set type=module
+npm pkg set scripts.start="node src/server.mjs"
+npm pkg set scripts.test="node --test"
+mkdir src test</code></pre>
+   <p>The <code>"type": "module"</code> field makes <code>.js</code> files in that package scope load as ECMAScript modules. Explicit <code>.mjs</code> and <code>.cjs</code> extensions remain useful when a boundary must be unmistakable.</p>
+  </div>
+ </div>
+ <h3>A practical starter layout</h3>
+ <pre><button class="copy">Copy</button><code>node-runtime-lab/
+├─ package.json
+├─ package-lock.json
+├─ src/
+│  ├─ server.mjs
+│  ├─ config.mjs
+│  ├─ routes/
+│  └─ services/
+├─ test/
+│  └─ server.test.mjs
+└─ README.md</code></pre>
+ <button class="accordion">Installation discipline <span>+</span></button>
+ <div class="accordion-panel">
+  <p>Prefer an actively supported LTS line for production unless you explicitly need a Current-only feature. Pin the major version in your deployment environment. Commit the lockfile for applications. Reproduce installs with <code>npm ci</code> in automated environments. Keep runtime upgrades separate from application-feature changes so failures remain diagnosable.</p>
+ </div>
+ <button class="accordion">REPL and one-liners <span>+</span></button>
+ <div class="accordion-panel">
+  <pre><button class="copy">Copy</button><code>node
+> process.cwd()
+> Buffer.from('node').toString('hex')
+
+node -e "console.log(process.env.NODE_ENV ?? 'unset')"
+node -p "new URL('https://example.com/a?x=1').searchParams.get('x')"</code></pre>
+ </div>
+</section>
+
+<section id="anatomy">
+ <div class="section-head"><div><div class="eyebrow">02 · Runtime anatomy</div><h2>What actually runs</h2></div><span class="pill">V8 · Node core · libuv · OS</span></div>
+ <p class="lede">A Node process is layered. Keep those layers distinct: JavaScript execution is not the same thing as I/O completion, and asynchronous API shape does not mean “everything runs on another JavaScript thread.”</p>
+ <div class="diagram">
+ <svg viewBox="0 0 1100 610" role="img" aria-label="Node.js layered runtime diagram">
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#72d6a3"/></marker></defs>
+  <rect x="35" y="30" width="1030" height="72" rx="15" fill="#16392f" stroke="#72d6a3"/>
+  <text x="550" y="58" text-anchor="middle" fill="#eafff6" font-size="23" font-weight="700">Your JavaScript / TypeScript-stripped program</text>
+  <text x="550" y="83" text-anchor="middle" fill="#b9d8cc" font-size="15">callbacks · promises · objects · modules · business logic</text>
+  <rect x="35" y="135" width="500" height="100" rx="15" fill="#102b25" stroke="#3b7b68"/>
+  <text x="285" y="171" text-anchor="middle" fill="#dff8ef" font-size="22" font-weight="700">V8 JavaScript engine</text>
+  <text x="285" y="198" text-anchor="middle" fill="#b7d3c8" font-size="14">parse · bytecode · optimize · garbage collect</text>
+  <rect x="565" y="135" width="500" height="100" rx="15" fill="#102b25" stroke="#3b7b68"/>
+  <text x="815" y="171" text-anchor="middle" fill="#dff8ef" font-size="22" font-weight="700">Node core JavaScript APIs</text>
+  <text x="815" y="198" text-anchor="middle" fill="#b7d3c8" font-size="14">fs · http · stream · events · process · crypto · timers</text>
+  <rect x="35" y="270" width="1030" height="100" rx="15" fill="#11251f" stroke="#3b7b68"/>
+  <text x="550" y="304" text-anchor="middle" fill="#dff8ef" font-size="22" font-weight="700">C/C++ bindings and bundled native libraries</text>
+  <text x="550" y="333" text-anchor="middle" fill="#b7d3c8" font-size="14">Bridge runtime calls into libuv, OpenSSL, zlib, DNS facilities, native add-ons, and platform services</text>
+  <rect x="35" y="405" width="500" height="130" rx="15" fill="#102b25" stroke="#3b7b68"/>
+  <text x="285" y="440" text-anchor="middle" fill="#dff8ef" font-size="22" font-weight="700">libuv orchestration</text>
+  <text x="285" y="468" text-anchor="middle" fill="#b7d3c8" font-size="14">event loop · async handles · timers · threadpool</text>
+  <text x="285" y="496" text-anchor="middle" fill="#b7d3c8" font-size="14">portable abstraction over platform behavior</text>
+  <rect x="565" y="405" width="500" height="130" rx="15" fill="#102b25" stroke="#3b7b68"/>
+  <text x="815" y="440" text-anchor="middle" fill="#dff8ef" font-size="22" font-weight="700">Operating system + external systems</text>
+  <text x="815" y="468" text-anchor="middle" fill="#b7d3c8" font-size="14">kernel I/O notifications · files · sockets · processes</text>
+  <text x="815" y="496" text-anchor="middle" fill="#b7d3c8" font-size="14">databases · APIs · disks · network peers</text>
+  <line x1="550" y1="102" x2="550" y2="132" stroke="#72d6a3" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="550" y1="235" x2="550" y2="267" stroke="#72d6a3" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="550" y1="370" x2="550" y2="402" stroke="#72d6a3" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="535" y1="470" x2="562" y2="470" stroke="#72d6a3" stroke-width="3" marker-end="url(#arr)"/>
+ </svg>
+ </div>
+ <div class="grid3">
+  <div class="card"><h3>V8</h3><p>Executes JavaScript. It parses source, creates executable representations, optimizes hot code, allocates objects, and performs garbage collection. Performance pathologies can therefore arise from algorithmic work, allocation pressure, deoptimization, or retention.</p></div>
+  <div class="card"><h3>Node core</h3><p>Defines the host interface. Core modules are imported with the <code>node:</code> scheme for clarity, such as <code>node:fs/promises</code>, <code>node:http</code>, and <code>node:stream/promises</code>.</p></div>
+  <div class="card"><h3>libuv and OS</h3><p>Coordinate asynchronous work. Network I/O can often rely on OS facilities. Some expensive or blocking operations are dispatched through libuv’s worker pool. Completion eventually queues JavaScript callbacks.</p></div>
+ </div>
+ <div class="warning"><strong>Do not flatten the model:</strong> “Node is single-threaded” is an incomplete shorthand. JavaScript callbacks normally run on the main event-loop thread, while Node and the OS may use additional threads and kernel mechanisms behind the scenes. You can also explicitly create Worker threads or child processes.</div>
+</section>
+
+<section id="eventloop">
+ <div class="section-head"><div><div class="eyebrow">03 · Asynchronous work</div><h2>Event loop, queues, and blocking</h2></div><span class="pill">Core concept</span></div>
+ <p class="lede">The event loop allows Node to perform non-blocking I/O while JavaScript execution remains serialized by default. The correct question is not “is this async?” but “where is the waiting work performed, where does the completion callback land, and how much synchronous work occurs before control returns to the loop?”</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>Interactive event-loop phase map</h3>
+   <div class="phase-grid" id="phases">
+    <button class="phase active" data-phase="timers"><strong>1 · timers</strong><span>Expired timeout and interval callbacks</span></button>
+    <button class="phase" data-phase="pending"><strong>2 · pending callbacks</strong><span>Deferred system-operation callbacks</span></button>
+    <button class="phase" data-phase="idle"><strong>3 · idle / prepare</strong><span>Internal use</span></button>
+    <button class="phase" data-phase="poll"><strong>4 · poll</strong><span>Retrieve I/O events; run I/O callbacks</span></button>
+    <button class="phase" data-phase="check"><strong>5 · check</strong><span><code>setImmediate()</code> callbacks</span></button>
+    <button class="phase" data-phase="close"><strong>6 · close callbacks</strong><span>Selected close events</span></button>
+   </div>
+   <div class="output" id="phaseOutput"></div>
+   <div class="controls"><button class="btn" id="nextPhase">Advance phase</button><button class="btn secondary" id="autoPhase">Auto-play</button></div>
+  </div>
+  <div class="card">
+   <h3>Queue-order thought lab</h3>
+   <p>Run this file in Node and predict the ordering before revealing the explanation.</p>
+   <pre><button class="copy">Copy</button><code>console.log('A: sync');
+
+setTimeout(() => console.log('D: timeout'), 0);
+setImmediate(() => console.log('E: immediate'));
+
+Promise.resolve().then(() => console.log('C: promise'));
+process.nextTick(() => console.log('B: nextTick'));</code></pre>
+   <button class="btn" id="revealOrder">Reveal baseline reasoning</button>
+   <div class="output" id="orderOutput">Prediction hidden.</div>
+  </div>
+ </div>
+ <h3>Phase model versus queue model</h3>
+ <p>The loop phases describe libuv’s recurring orchestration cycle. JavaScript microtasks require an additional mental layer. <code>process.nextTick()</code> callbacks are drained with special priority after the current operation, and promise microtasks are also processed before ordinary phase work proceeds. Recursive scheduling can starve I/O even though the code “looks asynchronous.”</p>
+ <table>
+  <tr><th>Mechanism</th><th>Use</th><th>Risk if abused</th></tr>
+  <tr><td><code>process.nextTick(fn)</code></td><td>Defer until after the current operation while running before ordinary event-loop progression.</td><td>Recursive scheduling can prevent the loop from reaching I/O.</td></tr>
+  <tr><td><code>queueMicrotask(fn)</code> / resolved Promise</td><td>Schedule microtask work using the standard microtask queue.</td><td>Large microtask chains can delay other work.</td></tr>
+  <tr><td><code>setImmediate(fn)</code></td><td>Schedule work for the check phase, commonly after poll-phase I/O processing.</td><td>Ordering relative to zero-delay timers depends on context.</td></tr>
+  <tr><td><code>setTimeout(fn, 0)</code></td><td>Request timer-phase execution after the threshold is reached.</td><td>“0” is a threshold request, not an immediate guarantee.</td></tr>
+ </table>
+ <div class="grid2">
+  <div class="card">
+   <h3>libuv worker-pool wave estimator</h3>
+   <label>Tasks: <strong id="taskCount">12</strong></label><input id="tasks" type="range" min="1" max="64" value="12">
+   <label>Workers: <strong id="workerCount">4</strong></label><input id="workers" type="range" min="1" max="16" value="4">
+   <div class="output" id="poolOutput"></div>
+   <p class="small">Conceptual model only. Real latency depends on task duration, contention, CPU, OS scheduling, and whether an API actually uses the pool.</p>
+  </div>
+  <div class="card">
+   <h3>Blocking detector checklist</h3>
+   <ul>
+    <li>Long synchronous loops or parsing in request handlers</li>
+    <li>Synchronous filesystem calls after server startup</li>
+    <li>Catastrophic regular-expression backtracking</li>
+    <li>Large JSON parse/stringify operations on the hot path</li>
+    <li>CPU-intensive compression, crypto, media, or templating</li>
+    <li>Worker-pool saturation from expensive operations</li>
+   </ul>
+  </div>
+ </div>
+ <button class="accordion">A practical latency rule <span>+</span></button>
+ <div class="accordion-panel"><p>A Node service remains responsive when each callback performs a small, bounded amount of synchronous work before yielding. If work scales with user-controlled input, measure it, bound it, paginate it, stream it, partition it, or move it away from the event-loop thread.</p></div>
+</section>
+
+<section id="modules">
+ <div class="section-head"><div><div class="eyebrow">04 · Code loading</div><h2>Modules, packages, and resolution</h2></div><span class="pill">ESM + CommonJS</span></div>
+ <p class="lede">Node supports ECMAScript modules and CommonJS modules. Treat module boundaries as architecture, not syntax trivia: they determine loading behavior, package exports, interop friction, test setup, and deployment reproducibility.</p>
+ <div class="grid2">
+  <div class="card">
+   <div class="tabs">
+    <button class="tab active" data-tab="esm">ESM</button><button class="tab" data-tab="cjs">CommonJS</button>
+   </div>
+   <div class="tabpane active" id="esm">
+    <pre><button class="copy">Copy</button><code>// math.mjs
+export function add(a, b) { return a + b; }
+
+// app.mjs
+import { add } from './math.mjs';
+console.log(add(2, 3));</code></pre>
+    <p>Use <code>import</code> and <code>export</code>. Relative imports should include explicit file extensions. <code>import.meta.url</code> identifies the current module URL.</p>
+   </div>
+   <div class="tabpane" id="cjs">
+    <pre><button class="copy">Copy</button><code>// math.cjs
+exports.add = (a, b) => a + b;
+
+// app.cjs
+const { add } = require('./math.cjs');
+console.log(add(2, 3));</code></pre>
+    <p>Use <code>require()</code>, <code>module.exports</code>, and <code>exports</code>. CommonJS is Node’s original module system and remains common in existing packages.</p>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Module interpretation playground</h3>
+   <label>Nearest package <code>"type"</code>: 
+    <select id="pkgType"><option value="module">module</option><option value="commonjs">commonjs</option><option value="absent">absent</option></select>
+   </label><br><br>
+   <label>File extension: 
+    <select id="fileExt"><option>.js</option><option>.mjs</option><option>.cjs</option><option>.ts</option><option>.mts</option><option>.cts</option></select>
+   </label>
+   <div class="output" id="moduleOutput"></div>
+  </div>
+ </div>
+ <h3>Package entrypoints are an API boundary</h3>
+ <pre><button class="copy">Copy</button><code>{
+  "name": "example-kit",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./parse": "./dist/parse.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}</code></pre>
+ <div class="grid3">
+  <div class="card"><h3><code>name</code></h3><p>Package identity. For published packages, this becomes part of the import specifier.</p></div>
+  <div class="card"><h3><code>type</code></h3><p>Controls how package-scoped <code>.js</code> files are interpreted: ESM or CommonJS.</p></div>
+  <div class="card"><h3><code>exports</code></h3><p>Defines supported public entrypoints and can prevent consumers from reaching private internal files.</p></div>
+ </div>
+ <h3>Resolution categories</h3>
+ <table>
+  <tr><th>Specifier</th><th>Example</th><th>Meaning</th></tr>
+  <tr><td>Built-in</td><td><code>node:fs/promises</code></td><td>Node core module. Prefer the explicit <code>node:</code> prefix.</td></tr>
+  <tr><td>Relative</td><td><code>./config.mjs</code></td><td>Resolve relative to the importing module.</td></tr>
+  <tr><td>Absolute / URL-like</td><td><code>file:///...</code></td><td>ESM resolution is URL-oriented.</td></tr>
+  <tr><td>Bare package</td><td><code>fastify</code></td><td>Resolve package metadata through installed dependencies.</td></tr>
+  <tr><td>Package subpath</td><td><code>example-kit/parse</code></td><td>Resolve a declared package export when exposed.</td></tr>
+ </table>
+ <button class="accordion">Dependency discipline <span>+</span></button>
+ <div class="accordion-panel"><p>Every dependency expands your transitive execution surface. Inspect package metadata, release cadence, maintenance quality, install scripts, license fit, and dependency tree. Prefer built-in modules when they are adequate. Use lockfiles and reproducible installation. Separate runtime dependencies from development-only tooling.</p></div>
+</section>
+
+<section id="core">
+ <div class="section-head"><div><div class="eyebrow">05 · Standard library</div><h2>Core APIs worth knowing</h2></div><span class="pill">Host capabilities</span></div>
+ <div class="grid4">
+  <div class="card"><h3><code>node:fs</code></h3><p>Files, directories, descriptors, metadata, watchers. Prefer promises or streams for most application work.</p></div>
+  <div class="card"><h3><code>node:path</code></h3><p>Platform-aware path parsing, joining, normalization, and extension handling.</p></div>
+  <div class="card"><h3><code>node:url</code></h3><p>URLs, file URLs, query parameters, conversion helpers. Especially relevant in ESM.</p></div>
+  <div class="card"><h3><code>node:process</code></h3><p>Arguments, environment, signals, exit code, stdio, versions, runtime metadata.</p></div>
+  <div class="card"><h3><code>node:events</code></h3><p><code>EventEmitter</code> underlies many Node APIs. Handle <code>'error'</code> events deliberately.</p></div>
+  <div class="card"><h3><code>node:crypto</code></h3><p>Hashing, random bytes, keys, signatures, ciphers, and other cryptographic primitives.</p></div>
+  <div class="card"><h3><code>node:os</code></h3><p>Host metadata: CPU, platform, temporary directory, memory, network interfaces.</p></div>
+  <div class="card"><h3><code>node:readline</code></h3><p>Line-oriented input from readable streams, useful for CLIs and streaming text workflows.</p></div>
+ </div>
+ <h3>Filesystem: prefer explicit encoding and deliberate error handling</h3>
+ <pre><button class="copy">Copy</button><code>import { readFile, writeFile } from 'node:fs/promises';
+
+try {
+  const text = await readFile(new URL('./input.txt', import.meta.url), 'utf8');
+  await writeFile(new URL('./output.txt', import.meta.url), text.toUpperCase(), 'utf8');
+} catch (error) {
+  if (error.code === 'ENOENT') {
+    console.error('Missing input file');
+  } else {
+    throw error;
+  }
+}</code></pre>
+ <p>For Node-raised system errors, match stable properties such as <code>error.code</code> rather than parsing human-readable messages.</p>
+ <h3>Environment and CLI arguments</h3>
+ <pre><button class="copy">Copy</button><code>// node src/app.mjs --port=3000
+const portArg = process.argv.find(arg => arg.startsWith('--port='));
+const port = Number(portArg?.split('=')[1] ?? process.env.PORT ?? 3000);
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('PORT must be an integer from 1 to 65535');
+}</code></pre>
+ <div class="warning"><strong>Configuration is input.</strong> Validate environment variables, file paths, and CLI arguments. Do not assume strings from the environment are present, trusted, or correctly typed.</div>
+</section>
+
+<section id="streams">
+ <div class="section-head"><div><div class="eyebrow">06 · Data flow</div><h2>Buffers, streams, and backpressure</h2></div><span class="pill">Avoid loading everything</span></div>
+ <p class="lede">A <code>Buffer</code> represents bytes. A stream is an abstract interface for streaming data. Use streams when data should move incrementally rather than being materialized as one giant in-memory object.</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>Buffer explorer</h3>
+   <label>Text <input id="bufferInput" value="Node.js" style="width:100%;background:#06100e;border:1px solid var(--line);color:#e4f6ef;padding:8px;border-radius:7px"></label>
+   <div class="output" id="bufferOutput"></div>
+  </div>
+  <div class="card">
+   <h3>Stream taxonomy</h3>
+   <table>
+    <tr><th>Kind</th><th>Meaning</th><th>Examples</th></tr>
+    <tr><td>Readable</td><td>Data can be consumed.</td><td>file read stream, HTTP request</td></tr>
+    <tr><td>Writable</td><td>Data can be written.</td><td>file write stream, HTTP response</td></tr>
+    <tr><td>Duplex</td><td>Readable and writable.</td><td>TCP socket</td></tr>
+    <tr><td>Transform</td><td>Duplex stream that transforms input.</td><td>compression, parsing stage</td></tr>
+   </table>
+  </div>
+ </div>
+ <h3>Use <code>pipeline()</code> to connect stream stages safely</h3>
+ <pre><button class="copy">Copy</button><code>import { createReadStream, createWriteStream } from 'node:fs';
+import { createGzip } from 'node:zlib';
+import { pipeline } from 'node:stream/promises';
+
+await pipeline(
+  createReadStream('large.log'),
+  createGzip(),
+  createWriteStream('large.log.gz')
+);</code></pre>
+ <div class="card">
+  <h3>Interactive backpressure simulator</h3>
+  <div class="grid3">
+   <label>Producer rate: <strong id="producerLabel">8</strong><br><input id="producer" type="range" min="1" max="20" value="8"></label>
+   <label>Consumer rate: <strong id="consumerLabel">5</strong><br><input id="consumer" type="range" min="1" max="20" value="5"></label>
+   <label>High-water mark: <strong id="hwmLabel">40</strong><br><input id="hwm" type="range" min="10" max="100" value="40"></label>
+  </div>
+  <div class="meter"><span id="streamMeter"></span></div>
+  <div class="controls"><button class="btn" id="streamToggle">Start</button><button class="btn secondary" id="streamReset">Reset</button></div>
+  <div class="output" id="streamOutput"></div>
+ </div>
+ <p><strong>Backpressure</strong> is flow control. When downstream consumption cannot keep pace with upstream production, a bounded buffer fills. Well-composed stream APIs communicate that state so producers can pause rather than accumulating unbounded memory.</p>
+</section>
+
+<section id="network">
+ <div class="section-head"><div><div class="eyebrow">07 · Network services</div><h2>HTTP, sockets, and request lifecycles</h2></div><span class="pill">Node’s natural habitat</span></div>
+ <p class="lede">Node’s core HTTP API is intentionally low-level. It exposes incoming requests and outgoing responses as stream-oriented objects. Frameworks add routing, validation, middleware, serialization, and application conventions, but the runtime mechanics remain useful to understand.</p>
+ <div class="diagram">
+  <svg viewBox="0 0 1100 270" role="img" aria-label="HTTP request lifecycle">
+   <defs><marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#72d6a3"/></marker></defs>
+   <g fill="#102b25" stroke="#3b7b68">
+    <rect x="20" y="80" width="155" height="90" rx="14"/><rect x="240" y="80" width="155" height="90" rx="14"/>
+    <rect x="460" y="80" width="155" height="90" rx="14"/><rect x="680" y="80" width="155" height="90" rx="14"/>
+    <rect x="900" y="80" width="175" height="90" rx="14"/>
+   </g>
+   <g fill="#e4f8f0" font-size="18" font-weight="700" text-anchor="middle">
+    <text x="97" y="118">Client</text><text x="317" y="118">OS socket</text><text x="537" y="118">Node HTTP</text><text x="757" y="118">Handler</text><text x="987" y="118">Response stream</text>
+   </g>
+   <g fill="#b4d4c8" font-size="13" text-anchor="middle">
+    <text x="97" y="144">request bytes</text><text x="317" y="144">kernel buffers</text><text x="537" y="144">parse + events</text><text x="757" y="144">bounded work</text><text x="987" y="144">status + headers + body</text>
+   </g>
+   <g stroke="#72d6a3" stroke-width="3" marker-end="url(#arr2)">
+    <line x1="176" y1="125" x2="235" y2="125"/><line x1="396" y1="125" x2="455" y2="125"/><line x1="616" y1="125" x2="675" y2="125"/><line x1="836" y1="125" x2="895" y2="125"/>
+   </g>
+  </svg>
+ </div>
+ <h3>A bounded JSON endpoint</h3>
+ <pre><button class="copy">Copy</button><code>import { createServer } from 'node:http';
+
+const MAX_BODY = 1_000_000;
+
+createServer(async (req, res) => {
+  if (req.method !== 'POST' || req.url !== '/echo') {
+    res.writeHead(404).end('not found');
+    return;
+  }
+
+  let size = 0;
+  const chunks = [];
+
+  try {
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > MAX_BODY) throw new Error('body too large');
+      chunks.push(chunk);
+    }
+
+    const input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const body = JSON.stringify({ received: input });
+
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(body);
+  } catch (error) {
+    res.writeHead(400, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ error: error.message }));
+  }
+}).listen(3000);</code></pre>
+ <div class="grid3">
+  <div class="card"><h3>Validate boundaries</h3><p>Validate method, path, headers, body size, body shape, authentication, authorization, timeout, and response encoding.</p></div>
+  <div class="card"><h3>Stream large bodies</h3><p>Do not buffer arbitrary uploads or downloads unless a strict limit makes the memory cost acceptable.</p></div>
+  <div class="card"><h3>Own failure behavior</h3><p>Handle client disconnects, partial requests, timeouts, upstream failures, and shutdown sequencing.</p></div>
+ </div>
+ <h3>Network stack ladder</h3>
+ <div class="path"><span><code>node:http</code></span><b class="arrow">→</b><span>HTTP/1 semantics</span><b class="arrow">→</b><span><code>node:net</code> sockets</span><b class="arrow">→</b><span>TCP</span><b class="arrow">→</b><span>IP</span><b class="arrow">→</b><span>network interface</span></div>
+ <p>Additional core modules include <code>node:https</code>, <code>node:http2</code>, <code>node:tls</code>, <code>node:dns</code>, and <code>node:dgram</code>. Use the narrowest abstraction that matches the application.</p>
+</section>
+
+<section id="concurrency">
+ <div class="section-head"><div><div class="eyebrow">08 · Parallelism</div><h2>Choose the right execution boundary</h2></div><span class="pill">Threads · processes · queues</span></div>
+ <p class="lede">Node handles concurrency through asynchronous orchestration by default. Parallel execution is an explicit architectural choice. Pick the boundary based on CPU load, isolation needs, memory sharing, failure containment, startup cost, and operational complexity.</p>
+ <table class="matrix">
+  <tr><th>Mechanism</th><th>Best for</th><th>Memory model</th><th>Key caution</th></tr>
+  <tr><td>Async I/O</td><td>Network, file, database, and service orchestration</td><td>Same process, same JS thread for callbacks</td><td>Keep callbacks bounded</td></tr>
+  <tr><td>libuv worker pool</td><td>Selected Node APIs whose implementations offload expensive tasks</td><td>Runtime-managed native worker threads</td><td>Pool saturation can raise latency</td></tr>
+  <tr><td><code>worker_threads</code></td><td>CPU-intensive JavaScript work</td><td>Separate JS isolates; transferable or shared buffers possible</td><td>Use a pool rather than creating one Worker per small task</td></tr>
+  <tr><td><code>child_process</code></td><td>Run external commands or isolate a workload</td><td>Separate process memory</td><td>Validate arguments; avoid shell injection</td></tr>
+  <tr><td><code>cluster</code></td><td>Multiple Node process instances distributing network load</td><td>Separate process memory</td><td>Prefer Worker threads when process isolation is not needed</td></tr>
+  <tr><td>External job queue</td><td>Durable background work, retries, rate control</td><td>Separate workers or services</td><td>Design idempotency and observability</td></tr>
+ </table>
+ <div class="grid2">
+  <div class="card">
+   <h3>Concurrency advisor</h3>
+   <label>Dominant workload:
+    <select id="workload"><option value="io">I/O orchestration</option><option value="cpu">CPU-intensive JavaScript</option><option value="command">External command</option><option value="durable">Durable background job</option><option value="multi">Multi-core HTTP service</option></select>
+   </label><br><br>
+   <label><input type="checkbox" id="isolate"> Strong failure isolation required</label>
+   <div class="output" id="advisorOutput"></div>
+  </div>
+  <div class="card">
+   <h3>Worker-thread shape</h3>
+   <pre><button class="copy">Copy</button><code>// main.mjs
+import { Worker } from 'node:worker_threads';
+
+const worker = new Worker(new URL('./worker.mjs', import.meta.url), {
+  workerData: { values: [1, 2, 3, 4] }
+});
+
+worker.on('message', result => console.log(result));
+worker.on('error', error => console.error(error));</code></pre>
+  </div>
+ </div>
+ <h3>Child process without a shell</h3>
+ <pre><button class="copy">Copy</button><code>import { spawn } from 'node:child_process';
+
+const child = spawn('git', ['status', '--short'], {
+  stdio: ['ignore', 'pipe', 'pipe']
+});
+
+child.stdout.setEncoding('utf8');
+child.stdout.on('data', chunk => process.stdout.write(chunk));
+child.stderr.on('data', chunk => process.stderr.write(chunk));
+child.on('close', code => console.log(`exit=${code}`));</code></pre>
+ <div class="warning"><strong>Security rule:</strong> when user-controlled input reaches subprocess execution, pass arguments as an array and avoid unnecessary shell interpolation. Treat shell parsing as a separate attack surface.</div>
+</section>
+
+<section id="typescript">
+ <div class="section-head"><div><div class="eyebrow">09 · Typed source</div><h2>TypeScript in modern Node</h2></div><span class="pill">Native stripping ≠ full toolchain</span></div>
+ <p class="lede">Modern Node documentation includes native TypeScript support. The key distinction is between executing erasable TypeScript syntax and running a full TypeScript compiler pipeline. Node does not convert one module system into another for you.</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>Direct execution shape</h3>
+   <pre><button class="copy">Copy</button><code>// math.ts
+export function add(a: number, b: number): number {
+  return a + b;
+}
+
+console.log(add(2, 3));</code></pre>
+   <pre><button class="copy">Copy</button><code>node math.ts</code></pre>
+  </div>
+  <div class="card">
+   <h3>Know the boundary</h3>
+   <ul>
+    <li>Node can strip supported type syntax for execution.</li>
+    <li>Type checking still belongs in a type-checking workflow.</li>
+    <li>Not every TypeScript feature is erasable without transformation.</li>
+    <li>Module-system rules still matter: ESM remains ESM; CommonJS remains CommonJS.</li>
+   </ul>
+  </div>
+ </div>
+ <h3>Typical project scripts</h3>
+ <pre><button class="copy">Copy</button><code>{
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  }
+}</code></pre>
+ <div class="note"><strong>Operational advice:</strong> treat native execution as one possible runtime path, not a reason to abandon type-checking, linting, source maps, bundling decisions, or compatibility testing.</div>
+</section>
+
+<section id="testing">
+ <div class="section-head"><div><div class="eyebrow">10 · Confidence</div><h2>Use the built-in test runner</h2></div><span class="pill"><code>node:test</code></span></div>
+ <p class="lede">Node includes a stable built-in test runner. Start there unless your project requires ecosystem-specific capabilities. A small dependency surface is easier to maintain.</p>
+ <pre><button class="copy">Copy</button><code>// test/add.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { add } from '../src/add.mjs';
+
+test('add sums two numbers', () => {
+  assert.equal(add(2, 3), 5);
+});
+
+test('nested behavior', async (t) => {
+  await t.test('zero', () => assert.equal(add(0, 0), 0));
+  await t.test('negative', () => assert.equal(add(-2, 1), -1));
+});</code></pre>
+ <pre><button class="copy">Copy</button><code>node --test
+node --test test/add.test.mjs
+node --test --test-name-pattern="negative"
+node --test --experimental-test-coverage</code></pre>
+ <div class="grid3">
+  <div class="card"><h3>Unit</h3><p>Pure functions, parsers, validation, state transitions, data transforms.</p></div>
+  <div class="card"><h3>Integration</h3><p>Filesystem, database, subprocess, network, and module-boundary behavior.</p></div>
+  <div class="card"><h3>Operational</h3><p>Shutdown, timeout, retry, malformed-input, resource-pressure, and failure-containment behavior.</p></div>
+ </div>
+</section>
+
+<section id="diagnostics">
+ <div class="section-head"><div><div class="eyebrow">11 · Observe the system</div><h2>Diagnostics and performance</h2></div><span class="pill">Measure before tuning</span></div>
+ <p class="lede">Performance work starts with a concrete symptom: latency, throughput loss, event-loop delay, CPU saturation, memory growth, garbage-collection pressure, slow dependency calls, open-handle leaks, or worker-pool congestion.</p>
+ <div class="grid3">
+  <div class="card"><h3>Inspect</h3><p><code>node --inspect</code> exposes debugging support. Use breakpoints, CPU profiles, heap snapshots, and runtime inspection deliberately.</p></div>
+  <div class="card"><h3>Measure</h3><p><code>node:perf_hooks</code> exposes performance measurement APIs. Add application metrics for request latency, queue depth, error rate, and dependency time.</p></div>
+  <div class="card"><h3>Trace context</h3><p><code>AsyncLocalStorage</code> propagates request-scoped context across asynchronous callbacks and promise chains, similar to thread-local storage in other ecosystems.</p></div>
+ </div>
+ <h3>Request-context sketch</h3>
+ <pre><button class="copy">Copy</button><code>import { AsyncLocalStorage } from 'node:async_hooks';
+import { randomUUID } from 'node:crypto';
+
+const requests = new AsyncLocalStorage();
+
+function log(message) {
+  console.log({ requestId: requests.getStore()?.requestId, message });
+}
+
+export function withRequestContext(handler) {
+  return (req, res) => {
+    requests.run({ requestId: randomUUID() }, () => handler(req, res));
+  };
+}</code></pre>
+ <h3>Performance triage ladder</h3>
+ <div class="path"><span>Reproduce</span><b class="arrow">→</b><span>Instrument</span><b class="arrow">→</b><span>Separate CPU / I/O / memory / external latency</span><b class="arrow">→</b><span>Profile</span><b class="arrow">→</b><span>Change one constraint</span><b class="arrow">→</b><span>Re-measure</span></div>
+ <button class="accordion">Common production symptoms <span>+</span></button>
+ <div class="accordion-panel">
+  <table>
+   <tr><th>Symptom</th><th>Possible causes</th><th>First checks</th></tr>
+   <tr><td>High p99 latency with modest CPU</td><td>Slow dependency, queue buildup, pool saturation, timeout mismatch</td><td>Dependency spans, event-loop delay, worker-pool workload, queue depth</td></tr>
+   <tr><td>High CPU and stalled requests</td><td>Blocking JavaScript, hot loop, regex backtracking, large serialization</td><td>CPU profile, input size, algorithmic complexity</td></tr>
+   <tr><td>Growing memory</td><td>Retained references, caches without bounds, queued work, large buffers</td><td>Heap snapshots, object growth, queue length, cache policy</td></tr>
+   <tr><td>Process will not exit</td><td>Open sockets, timers, handles, listeners</td><td>Active resources, unref decisions, shutdown path</td></tr>
+  </table>
+ </div>
+</section>
+
+<section id="security">
+ <div class="section-head"><div><div class="eyebrow">12 · Defensive operation</div><h2>Security, permissions, and trust boundaries</h2></div><span class="pill">Limit blast radius</span></div>
+ <p class="lede">Node code can reach the host system. Security therefore includes application validation, dependency hygiene, operating-system isolation, secret handling, subprocess discipline, and runtime permissions. Node’s permission model can restrict selected resources, but official documentation explicitly notes that it is not a sandbox against malicious code.</p>
+ <div class="grid3">
+  <div class="card"><h3>Input</h3><p>Validate shape, type, size, count, encoding, path, URL, and time budget. Reject before expensive work.</p></div>
+  <div class="card"><h3>Dependencies</h3><p>Minimize, pin, scan, review transitive changes, and avoid unnecessary install scripts.</p></div>
+  <div class="card"><h3>Host access</h3><p>Use least-privilege service accounts, filesystem permissions, network controls, container boundaries, and runtime flags where appropriate.</p></div>
+ </div>
+ <h3>Permission-model sketch</h3>
+ <pre><button class="copy">Copy</button><code># Inspect the current CLI documentation before use:
+node --help | grep permission
+
+# Example shape: enable permissions and allow only required resources.
+# Exact flags should be validated against your deployed Node major version.</code></pre>
+ <p>The permission model changes over time; use the documentation for your deployed major version. Treat it as defense-in-depth, not as the sole isolation boundary.</p>
+ <h3>Threat checklist</h3>
+ <table>
+  <tr><th>Boundary</th><th>Typical failure</th><th>Mitigation direction</th></tr>
+  <tr><td>HTTP body</td><td>Unbounded memory or parse cost</td><td>Size limits, streaming, timeouts, schema validation</td></tr>
+  <tr><td>Filesystem path</td><td>Traversal or unintended access</td><td>Allowlisted roots, normalization, authorization</td></tr>
+  <tr><td>Subprocess</td><td>Shell injection</td><td>Avoid shells, argument arrays, allowlisted commands</td></tr>
+  <tr><td>Regex</td><td>Catastrophic backtracking</td><td>Constrain pattern, constrain input, test worst cases</td></tr>
+  <tr><td>Secrets</td><td>Logging or source-control exposure</td><td>Secret stores, redaction, scoped credentials</td></tr>
+  <tr><td>Dependency</td><td>Supply-chain compromise</td><td>Review, lock, scan, minimize, isolate</td></tr>
+ </table>
+</section>
+
+<section id="deployment">
+ <div class="section-head"><div><div class="eyebrow">13 · Operations</div><h2>Deploy a process, not a script</h2></div><span class="pill">Lifecycle matters</span></div>
+ <p class="lede">Production Node work includes startup, readiness, liveness, logs, signals, graceful shutdown, resource limits, version pinning, secrets, metrics, dependency health, and rollback. The program’s lifecycle is part of the program.</p>
+ <h3>Graceful shutdown skeleton</h3>
+ <pre><button class="copy">Copy</button><code>const sockets = new Set();
+
+server.on('connection', socket => {
+  sockets.add(socket);
+  socket.on('close', () => sockets.delete(socket));
+});
+
+async function shutdown(signal) {
+  console.log({ signal, message: 'shutdown-start' });
+
+  server.close(error => {
+    if (error) {
+      console.error(error);
+      process.exitCode = 1;
+    }
+  });
+
+  setTimeout(() => {
+    for (const socket of sockets) socket.destroy();
+  }, 10_000).unref();
+}
+
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);</code></pre>
+ <div class="grid3">
+  <div class="card"><h3>Startup</h3><p>Load config, validate it, connect required dependencies, expose readiness only when the process can serve.</p></div>
+  <div class="card"><h3>Steady state</h3><p>Emit structured logs and metrics. Bound queues. Set timeouts. Detect degradation before exhaustion.</p></div>
+  <div class="card"><h3>Shutdown</h3><p>Stop accepting new work, finish or cancel in-flight work, close resources, and enforce a bounded termination deadline.</p></div>
+ </div>
+ <h3>Deployment checklist</h3>
+ <ul class="checklist">
+  <li><input type="checkbox" data-progress>Pin a supported Node major version.</li>
+  <li><input type="checkbox" data-progress>Install reproducibly with a committed lockfile.</li>
+  <li><input type="checkbox" data-progress>Validate all configuration during startup.</li>
+  <li><input type="checkbox" data-progress>Expose readiness and liveness separately.</li>
+  <li><input type="checkbox" data-progress>Use structured logs with request correlation.</li>
+  <li><input type="checkbox" data-progress>Set request, dependency, and shutdown timeouts.</li>
+  <li><input type="checkbox" data-progress>Test signal handling and rolling replacement.</li>
+  <li><input type="checkbox" data-progress>Monitor latency percentiles, errors, CPU, memory, and queue depth.</li>
+ </ul>
+</section>
+
+<section id="native">
+ <div class="section-head"><div><div class="eyebrow">14 · Below JavaScript</div><h2>Native add-ons, Node-API, WebAssembly, FFI</h2></div><span class="pill">Advanced boundary</span></div>
+ <p class="lede">Crossing into native code can unlock capabilities or performance, but it changes the risk model. Memory safety, ABI compatibility, build systems, platform support, packaging, and crash containment become first-class concerns.</p>
+ <table>
+  <tr><th>Boundary</th><th>Use</th><th>Tradeoff</th></tr>
+  <tr><td>Node-API add-on</td><td>Native extension with a stable API layer for compiled add-ons</td><td>Build and distribution complexity; native failure modes</td></tr>
+  <tr><td>WebAssembly</td><td>Portable compiled module for suitable computation</td><td>Interop and data-transfer design still matter</td></tr>
+  <tr><td><code>node:ffi</code></td><td>Call symbols from dynamic libraries</td><td>Experimental and unsafe; incorrect pointers or signatures can crash or corrupt memory</td></tr>
+  <tr><td>Child process</td><td>Run a native program behind process isolation</td><td>Serialization and process-management overhead</td></tr>
+ </table>
+ <div class="warning"><strong>Default stance:</strong> start with JavaScript and process boundaries. Move into native integration only when the capability or measured performance requirement justifies the additional failure surface.</div>
+</section>
+
+<section id="patterns">
+ <div class="section-head"><div><div class="eyebrow">15 · System design</div><h2>Patterns that scale with the runtime</h2></div><span class="pill">Architecture synthesis</span></div>
+ <div class="grid3">
+  <div class="card"><h3>Bounded handler</h3><p>Parse only what is needed, validate early, do a small amount of synchronous work, delegate slow operations, return a bounded response.</p></div>
+  <div class="card"><h3>Streaming pipeline</h3><p>Read incrementally, transform incrementally, write incrementally, propagate failure, respect backpressure.</p></div>
+  <div class="card"><h3>Queue-backed worker</h3><p>Accept durable intent, return an operation ID, process with controlled concurrency, retry idempotently, report status.</p></div>
+  <div class="card"><h3>Gateway / BFF</h3><p>Orchestrate upstream calls, constrain fan-out, enforce time budgets, normalize errors, cache deliberately.</p></div>
+  <div class="card"><h3>Worker-thread pool</h3><p>Keep CPU-intensive JavaScript away from the event-loop thread. Reuse Workers and bound the queue.</p></div>
+  <div class="card"><h3>Graceful service</h3><p>Treat readiness, shutdown, health, observability, and rollback as explicit lifecycle states.</p></div>
+ </div>
+ <h3>Anti-pattern translation table</h3>
+ <table>
+  <tr><th>Anti-pattern</th><th>Why it fails</th><th>Better direction</th></tr>
+  <tr><td>Read entire huge file, then process</td><td>Memory spike and delayed first result</td><td>Stream and transform incrementally</td></tr>
+  <tr><td>CPU-heavy loop inside HTTP handler</td><td>Blocks unrelated requests</td><td>Partition, Worker pool, queue, or separate service</td></tr>
+  <tr><td>Unlimited concurrent upstream calls</td><td>Amplifies failure and exhausts resources</td><td>Concurrency limit, timeout, circuit policy, queue</td></tr>
+  <tr><td>Shell command built by concatenating input</td><td>Injection surface</td><td>Argument arrays and allowlisted commands</td></tr>
+  <tr><td>Global mutable request state</td><td>Cross-request contamination</td><td>Explicit parameters or async context tracking</td></tr>
+  <tr><td>No shutdown path</td><td>Dropped work and inconsistent deployment behavior</td><td>Signal-aware bounded shutdown</td></tr>
+ </table>
+</section>
+
+<section id="labs">
+ <div class="section-head"><div><div class="eyebrow">16 · Practice path</div><h2>Progressive labs: simple to advanced</h2></div><span class="pill">Build the model by doing</span></div>
+ <p class="lede">Complete these in order. Each lab adds one runtime concern without hiding the previous layer behind a large framework.</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>Foundation</h3>
+   <ul class="checklist">
+    <li><input type="checkbox" data-progress>Create an ESM project and run a one-file HTTP server.</li>
+    <li><input type="checkbox" data-progress>Add a validated environment variable and CLI override.</li>
+    <li><input type="checkbox" data-progress>Read a text file with <code>node:fs/promises</code> and handle <code>ENOENT</code>.</li>
+    <li><input type="checkbox" data-progress>Write a <code>node:test</code> test for a pure function.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Asynchronous mechanics</h3>
+   <ul class="checklist">
+    <li><input type="checkbox" data-progress>Run the queue-order script and explain each line.</li>
+    <li><input type="checkbox" data-progress>Replace a whole-file transform with a stream pipeline.</li>
+    <li><input type="checkbox" data-progress>Build a body-limited JSON endpoint.</li>
+    <li><input type="checkbox" data-progress>Measure behavior under malformed input and oversized bodies.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Concurrency</h3>
+   <ul class="checklist">
+    <li><input type="checkbox" data-progress>Move a CPU-heavy task into a Worker thread.</li>
+    <li><input type="checkbox" data-progress>Build a reusable Worker pool with a bounded queue.</li>
+    <li><input type="checkbox" data-progress>Spawn an external command without shell interpolation.</li>
+    <li><input type="checkbox" data-progress>Compare process isolation against Worker shared-memory options.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Production shape</h3>
+   <ul class="checklist">
+    <li><input type="checkbox" data-progress>Add request IDs with <code>AsyncLocalStorage</code>.</li>
+    <li><input type="checkbox" data-progress>Add readiness, liveness, structured logs, and latency metrics.</li>
+    <li><input type="checkbox" data-progress>Implement and test bounded graceful shutdown.</li>
+    <li><input type="checkbox" data-progress>Write a threat model and a deployment runbook.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="glossary">
+ <div class="section-head"><div><div class="eyebrow">17 · Vocabulary</div><h2>Runtime glossary</h2></div><span class="pill">Searchable</span></div>
+ <div class="glossary-tools"><input id="glossarySearch" placeholder="Filter terms: isolate, stream, ABI, queue..."></div>
+ <div class="glossary" id="glossaryGrid">
+  <div class="term"><strong>ABI</strong><p>Application Binary Interface. The lower-level contract governing compiled-code compatibility.</p></div>
+  <div class="term"><strong>AsyncLocalStorage</strong><p>Node API for propagating contextual data across asynchronous execution chains.</p></div>
+  <div class="term"><strong>Backpressure</strong><p>Flow control that prevents upstream producers from overwhelming downstream consumers.</p></div>
+  <div class="term"><strong>Buffer</strong><p>A Node representation of bytes, used for binary data and encoded text.</p></div>
+  <div class="term"><strong>Callback</strong><p>A function registered to run when a condition, event, or asynchronous completion occurs.</p></div>
+  <div class="term"><strong>CommonJS</strong><p>Node’s original module system using <code>require()</code> and <code>module.exports</code>.</p></div>
+  <div class="term"><strong>Duplex stream</strong><p>A stream that is both readable and writable, such as a TCP socket.</p></div>
+  <div class="term"><strong>ESM</strong><p>ECMAScript modules using <code>import</code> and <code>export</code>.</p></div>
+  <div class="term"><strong>Event loop</strong><p>The orchestration loop that advances asynchronous work and executes queued JavaScript callbacks.</p></div>
+  <div class="term"><strong>EventEmitter</strong><p>A Node event abstraction used by many core APIs to publish named events.</p></div>
+  <div class="term"><strong>High-water mark</strong><p>A buffering threshold used by streams as part of backpressure behavior.</p></div>
+  <div class="term"><strong>Isolate</strong><p>A V8 execution context with its own JavaScript heap; Worker threads run separate isolates.</p></div>
+  <div class="term"><strong>JIT</strong><p>Just-in-time compilation: runtime optimization of executable code based on observed behavior.</p></div>
+  <div class="term"><strong>libuv</strong><p>Portable native library used by Node for event-loop and asynchronous I/O orchestration.</p></div>
+  <div class="term"><strong>LTS</strong><p>Long-term support release line intended for extended production support.</p></div>
+  <div class="term"><strong>Microtask</strong><p>High-priority queued JavaScript work, such as promise continuation callbacks.</p></div>
+  <div class="term"><strong>Node-API</strong><p>API layer for building native add-ons with improved ABI stability across Node versions.</p></div>
+  <div class="term"><strong>Poll phase</strong><p>Event-loop phase associated with retrieving and processing I/O events.</p></div>
+  <div class="term"><strong>Stream</strong><p>Abstract interface for incremental data movement: readable, writable, duplex, or transform.</p></div>
+  <div class="term"><strong>Threadpool</strong><p>libuv-managed worker pool used for selected expensive or blocking native tasks.</p></div>
+  <div class="term"><strong>Transform stream</strong><p>A duplex stream whose output is derived from its input.</p></div>
+  <div class="term"><strong>V8</strong><p>The JavaScript engine used by Node.js.</p></div>
+  <div class="term"><strong>Worker thread</strong><p>An explicit Node thread with a separate JavaScript isolate for parallel JavaScript work.</p></div>
+  <div class="term"><strong>Zero-copy transfer</strong><p>Moving ownership or sharing memory without serializing and duplicating an entire buffer payload.</p></div>
+ </div>
+</section>
+
+<section id="sources">
+ <div class="section-head"><div><div class="eyebrow">18 · Verification layer</div><h2>Official sources and refresh points</h2></div><span class="pill">Primary documentation</span></div>
+ <p class="lede">The guide is intentionally self-contained, but runtime behavior and feature status evolve. Re-check the official docs when selecting a production major version, using experimental APIs, or relying on CLI flags.</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>Foundations</h3>
+   <ul>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/en/learn/getting-started/introduction-to-nodejs">Introduction to Node.js ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/en/about/previous-releases">Node.js release history ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/en/blog/release">Node.js release blog ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/documentation.html">Official API documentation ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/cli.html">Command-line API ↗</a></li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Asynchronous runtime</h3>
+   <ul>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick">Event loop, timers, and nextTick ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop">Do not block the event loop or worker pool ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/timers.html">Timers API ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/events.html">Events API ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/async_context.html">Asynchronous context tracking ↗</a></li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Modules and data</h3>
+   <ul>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/packages.html">Packages ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/esm.html">ECMAScript modules ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/modules.html">CommonJS modules ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/stream.html">Streams ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/webstreams.html">Web Streams API ↗</a></li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Execution boundaries</h3>
+   <ul>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/worker_threads.html">Worker threads ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/child_process.html">Child processes ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/cluster.html">Cluster ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/typescript.html">TypeScript ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/test.html">Test runner ↗</a></li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Security and advanced interfaces</h3>
+   <ul>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/permissions.html">Permissions ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/errors.html">Errors ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/diagnostics_channel.html">Diagnostics Channel ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/sqlite.html">SQLite ↗</a></li>
+    <li><a target="_blank" rel="noopener" href="https://nodejs.org/api/ffi.html">Experimental FFI ↗</a></li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Refresh checklist</h3>
+   <ul>
+    <li>Confirm your deployed Node major is still supported.</li>
+    <li>Check stability markers before adopting APIs.</li>
+    <li>Re-check CLI flag spelling and semantics for your major line.</li>
+    <li>Review deprecations during major upgrades.</li>
+    <li>Run tests under the exact production runtime.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+</div>
+
+<footer class="footer">
+ <strong>Node.js Runtime — Interactive A-to-Z Field Guide</strong><br>
+ Built as a single-file offline reference for the Computer Languages Library. Snapshot date: 2026-06-02. Official Node.js documentation remains authoritative where runtime versions differ.
+</footer>
+</main>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+// Mobile menu
+$('#menuBtn')?.addEventListener('click',()=>$('#sidebar').classList.toggle('mobile'));
+$$('#nav a').forEach(a=>a.addEventListener('click',()=>$('#sidebar').classList.remove('mobile')));
+
+// Sidebar filter
+$('#navSearch').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  $$('#nav a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none');
+});
+
+// Scroll active section
+const sections=$$('section[id]');
+const observer=new IntersectionObserver(entries=>{
+  const active=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+  if(!active) return;
+  $$('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+active.target.id));
+},{rootMargin:'-15% 0px -70% 0px',threshold:[0,.1,.5]});
+sections.forEach(s=>observer.observe(s));
+
+// Copy buttons
+$$('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+  const text=btn.parentElement.querySelector('code').innerText;
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}
+  catch{btn.textContent='Select text';setTimeout(()=>btn.textContent='Copy',1200)}
+}));
+
+// Accordion
+$$('.accordion').forEach(btn=>btn.addEventListener('click',()=>{
+ btn.classList.toggle('open'); btn.querySelector('span').textContent=btn.classList.contains('open')?'−':'+';
+}));
+
+// Tabs
+$$('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+ const box=tab.closest('.card'); $$('.tab',box).forEach(x=>x.classList.remove('active')); $$('.tabpane',box).forEach(x=>x.classList.remove('active'));
+ tab.classList.add('active'); $('#'+tab.dataset.tab,box).classList.add('active');
+}));
+
+// Event loop phases
+const phaseText={
+ timers:'Timers phase: run callbacks for setTimeout() and setInterval() whose threshold has elapsed. A timer threshold does not guarantee exact execution time.',
+ pending:'Pending callbacks: execute selected system-operation callbacks deferred to a later loop iteration.',
+ idle:'Idle / prepare: internal libuv housekeeping phases. Application code does not normally schedule work here directly.',
+ poll:'Poll phase: retrieve new I/O events and execute I/O-related callbacks. This is central to Node’s ability to coordinate many waiting operations.',
+ check:'Check phase: run callbacks scheduled with setImmediate().',
+ close:'Close callbacks: run selected close-event callbacks, such as some socket close handlers.'
+};
+let phaseIndex=0, phaseTimer=null; const phaseBtns=$$('.phase');
+function showPhase(i){phaseIndex=i;phaseBtns.forEach((b,n)=>b.classList.toggle('active',n===i));$('#phaseOutput').textContent=phaseText[phaseBtns[i].dataset.phase]}
+phaseBtns.forEach((b,i)=>b.addEventListener('click',()=>showPhase(i)));
+$('#nextPhase').addEventListener('click',()=>showPhase((phaseIndex+1)%phaseBtns.length));
+$('#autoPhase').addEventListener('click',e=>{
+ if(phaseTimer){clearInterval(phaseTimer);phaseTimer=null;e.target.textContent='Auto-play'}
+ else{phaseTimer=setInterval(()=>showPhase((phaseIndex+1)%phaseBtns.length),900);e.target.textContent='Pause'}
+});
+showPhase(0);
+
+// Ordering reveal
+$('#revealOrder').addEventListener('click',()=>$('#orderOutput').innerHTML='<strong>Common baseline:</strong> A → B → C, then timer/immediate ordering depends on scheduling context. <code>process.nextTick()</code> runs before promise microtasks after the current operation. A zero-delay timer and <code>setImmediate()</code> should not be treated as universally ordered outside a specific context. Run the file and then move the scheduling inside an I/O callback to observe the difference.');
+
+// Threadpool estimator
+function poolCalc(){
+ const tasks=+$('#tasks').value, workers=+$('#workers').value, waves=Math.ceil(tasks/workers);
+ $('#taskCount').textContent=tasks;$('#workerCount').textContent=workers;
+ $('#poolOutput').innerHTML=`With <strong>${tasks}</strong> same-duration tasks and <strong>${workers}</strong> workers, the idealized minimum is <strong>${waves}</strong> wave${waves===1?'':'s'}. The final wave carries ${tasks%workers||workers} task${(tasks%workers||workers)===1?'':'s'}.`;
+}
+$('#tasks').addEventListener('input',poolCalc);$('#workers').addEventListener('input',poolCalc);poolCalc();
+
+// Module interpretation playground
+function moduleCalc(){
+ const type=$('#pkgType').value, ext=$('#fileExt').value;let out='';
+ if(ext==='.mjs') out='ECMAScript module: .mjs is explicitly ESM.';
+ else if(ext==='.cjs') out='CommonJS module: .cjs is explicitly CommonJS.';
+ else if(ext==='.mts') out='TypeScript-flavored explicit ESM boundary (.mts). Validate support and TypeScript execution rules for your Node version.';
+ else if(ext==='.cts') out='TypeScript-flavored explicit CommonJS boundary (.cts). Validate support and TypeScript execution rules for your Node version.';
+ else if(ext==='.ts') out=`TypeScript file: module interpretation follows Node’s TypeScript and package rules. Nearest package type is "${type}". Node strips supported type syntax but does not transform one module system into another.`;
+ else if(type==='module') out='.js is interpreted as ESM because the nearest package scope declares "type": "module".';
+ else out='.js is interpreted as CommonJS when the nearest package scope declares "type": "commonjs" or does not declare a type.';
+ $('#moduleOutput').textContent=out;
+}
+$('#pkgType').addEventListener('change',moduleCalc);$('#fileExt').addEventListener('change',moduleCalc);moduleCalc();
+
+// Buffer explorer
+function bufferCalc(){
+ const text=$('#bufferInput').value, enc=new TextEncoder().encode(text);
+ const hex=[...enc].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+ $('#bufferOutput').innerHTML=`UTF-8 bytes: <strong>${enc.length}</strong><br>Hex: <code>${hex||'(empty)'}</code><br>Base64: <code>${btoa(unescape(encodeURIComponent(text)))}</code>`;
+}
+$('#bufferInput').addEventListener('input',bufferCalc);bufferCalc();
+
+// Stream simulator
+let streamTimer=null, buffered=0, paused=false;
+function streamLabels(){$('#producerLabel').textContent=$('#producer').value;$('#consumerLabel').textContent=$('#consumer').value;$('#hwmLabel').textContent=$('#hwm').value}
+function renderStream(){
+ const hwm=+$('#hwm').value, pct=Math.min(100,(buffered/hwm)*100);
+ $('#streamMeter').style.width=pct+'%';
+ $('#streamOutput').innerHTML=`Buffered units: <strong>${buffered.toFixed(1)}</strong> / ${hwm}. Producer: <strong>${paused?'paused by backpressure':'active'}</strong>. ${buffered>=hwm?'High-water mark reached: upstream should pause until downstream drains.':'Buffer remains below the high-water mark.'}`;
+}
+function tickStream(){
+ const p=+$('#producer').value,c=+$('#consumer').value,h=+$('#hwm').value;
+ if(!paused) buffered+=p; buffered=Math.max(0,buffered-c);
+ if(buffered>=h) paused=true; if(paused && buffered<=h*.45) paused=false;renderStream();
+}
+['producer','consumer','hwm'].forEach(id=>$('#'+id).addEventListener('input',()=>{streamLabels();renderStream()}));
+$('#streamToggle').addEventListener('click',e=>{if(streamTimer){clearInterval(streamTimer);streamTimer=null;e.target.textContent='Start'}else{streamTimer=setInterval(tickStream,450);e.target.textContent='Pause'}});
+$('#streamReset').addEventListener('click',()=>{buffered=0;paused=false;renderStream()});streamLabels();renderStream();
+
+// Concurrency advisor
+function advise(){
+ const w=$('#workload').value, iso=$('#isolate').checked;let out='';
+ if(w==='io') out='Start with asynchronous I/O in one process. Bound callback work, concurrency, timeouts, and queues.';
+ if(w==='cpu') out=iso?'Use a child process or separate worker service when crash containment matters. Otherwise start with a reusable worker_threads pool.':'Use a reusable worker_threads pool with a bounded task queue.';
+ if(w==='command') out='Use child_process.spawn() with an argument array. Avoid a shell unless shell semantics are truly required.';
+ if(w==='durable') out='Use an external durable queue and dedicated worker process or service. Design retries and idempotency.';
+ if(w==='multi') out=iso?'Use multiple Node processes behind a supervisor or orchestrator for multi-core utilization and isolation.':'Use multiple service instances; cluster may distribute work across Node processes, while orchestrators and load balancers are also common.';
+ $('#advisorOutput').textContent=out;
+}
+$('#workload').addEventListener('change',advise);$('#isolate').addEventListener('change',advise);advise();
+
+// Progress persistence
+const checks=$$('[data-progress]'), key='node-runtime-guide-progress-v1';
+function loadProgress(){const saved=JSON.parse(localStorage.getItem(key)||'[]');checks.forEach((c,i)=>c.checked=!!saved[i]);progress()}
+function progress(){const done=checks.filter(c=>c.checked).length;$('#progressFill').style.width=(done/checks.length*100)+'%';$('#progressText').textContent=`${done} of ${checks.length} lab steps completed`;localStorage.setItem(key,JSON.stringify(checks.map(c=>c.checked)))}
+checks.forEach(c=>c.addEventListener('change',progress));loadProgress();
+
+// Glossary filter
+$('#glossarySearch').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase();$$('.term').forEach(t=>t.style.display=t.innerText.toLowerCase().includes(q)?'block':'none');
+});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

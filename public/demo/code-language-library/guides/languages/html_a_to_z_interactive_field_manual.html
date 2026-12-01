@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML From A to Z · Interactive Field Manual</title>
+<meta name="description" content="A dense, interactive HTML guide from foundational markup to recursive DOM trees, native interaction, security, accessibility, performance, and Web Components.">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0d12; --panel: #111722; --panel2: #161e2c; --line: #2a3547;
+  --text: #e8edf4; --muted: #9ba9bd; --soft: #cad4e2; --accent: #7dd3fc;
+  --accent2: #c4b5fd; --good: #86efac; --warn: #fbbf24; --danger: #fda4af;
+  --code: #081018; --shadow: 0 15px 40px rgba(0,0,0,.24); --radius: 16px;
+}
+:root[data-theme="light"] { color-scheme: light; --bg:#f4f7fb;--panel:#ffffff;--panel2:#eef3f8;--line:#c9d4e3;--text:#182231;--muted:#5c6d82;--soft:#34465c;--accent:#0369a1;--accent2:#6d28d9;--good:#15803d;--warn:#a16207;--danger:#be123c;--code:#edf4fb;--shadow:0 12px 32px rgba(25,45,75,.12); }
+* { box-sizing: border-box; } html { scroll-behavior:smooth; } body { margin:0; background:var(--bg); color:var(--text); font:15px/1.62 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px; } a:hover { color:var(--accent2); }
+code, pre, textarea { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; } code { color:var(--accent); }
+button, input, select, textarea { font:inherit; } button { cursor:pointer; }
+.topbar { position:sticky; top:0; z-index:30; display:flex; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(16px); }
+.brand { display:flex; min-width:245px; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em; } .brand-mark { width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#061018;font-weight:950; }
+.search-wrap { flex:1; position:relative; } #search { width:100%; max-width:780px; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:999px; padding:10px 42px 10px 14px; } .key { position:absolute; right:12px; top:8px; border:1px solid var(--line); border-radius:6px; color:var(--muted); padding:1px 7px; font-size:12px; }
+.icon-btn,.mini { border:1px solid var(--line); background:var(--panel); color:var(--soft); border-radius:9px; padding:7px 10px; } .icon-btn:hover,.mini:hover { border-color:var(--accent); color:var(--accent); }
+.layout { display:grid; grid-template-columns:280px minmax(0,1fr); min-height:calc(100vh - 52px); }
+.sidebar { position:sticky; top:52px; height:calc(100vh - 52px); overflow:auto; border-right:1px solid var(--line); background:var(--panel); padding:15px; } .sidebar h2 { font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:16px 0 8px; }
+.progress-box { padding:12px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; } .progress-line { height:8px; border-radius:999px; background:var(--bg); overflow:hidden; margin-top:8px; } .progress-line span { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .25s; }
+.filters { display:grid; gap:7px; } .filters button { text-align:left; border:1px solid transparent; background:transparent; color:var(--muted); padding:6px 8px; border-radius:7px; } .filters button.active,.filters button:hover { color:var(--text); border-color:var(--line); background:var(--panel2); }
+.nav { display:grid; gap:2px; } .nav a { display:block; color:var(--muted); text-decoration:none; border-left:2px solid transparent; padding:5px 7px; font-size:12px; line-height:1.35; } .nav a:hover,.nav a.current { color:var(--accent); border-left-color:var(--accent); background:var(--panel2); }
+.main { min-width:0; } .hero { padding:64px clamp(20px,4vw,70px) 34px; border-bottom:1px solid var(--line); background:radial-gradient(circle at 88% 5%, color-mix(in srgb,var(--accent2) 14%, transparent),transparent 28%), radial-gradient(circle at 72% 30%, color-mix(in srgb,var(--accent) 12%, transparent),transparent 30%); }
+.hero h1 { max-width:1000px; margin:0; font-size:clamp(36px,6vw,78px); line-height:1; letter-spacing:-.06em; } .hero p { max-width:950px; color:var(--soft); font-size:18px; } .hero-badges,.chip-grid { display:flex; flex-wrap:wrap; gap:7px; } .badge,.chip { border:1px solid var(--line); border-radius:999px; padding:5px 9px; background:var(--panel); color:var(--soft); font-size:12px; }
+.content { max-width:1500px; margin:0 auto; padding:22px clamp(12px,2.5vw,38px) 90px; }
+.chapter { scroll-margin-top:66px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); box-shadow:var(--shadow); padding:clamp(17px,2.6vw,31px); margin:18px 0; } .chapter[hidden] { display:none; } .chapter-head { display:flex; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-bottom:13px; margin-bottom:19px; } .chapter h2 { font-size:clamp(23px,3vw,34px); line-height:1.14; margin:2px 0 5px; letter-spacing:-.025em; } .chapter h3 { margin:24px 0 8px; line-height:1.22; } .chapter p { max-width:1120px; } .lead { font-size:18px; color:var(--soft); } .eyebrow { color:var(--accent2); letter-spacing:.13em; text-transform:uppercase; font-weight:800; font-size:10px; } .done { white-space:nowrap; color:var(--muted); font-size:12px; }
+.substrate-grid,.three-col,.source-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; } .three-col { grid-template-columns:repeat(3,minmax(0,1fr)); } .source-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .substrate-grid article,.three-col article,.source-grid article,.workflow article { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:13px; } article h3 { margin-top:5px!important; } article p { margin-bottom:4px; color:var(--soft); }
+.callout { border-left:4px solid var(--accent); border-radius:9px; padding:12px 14px; margin:15px 0; background:var(--panel2); } .callout.important { border-color:var(--good); } .callout.warning { border-color:var(--warn); } .callout strong { color:var(--soft); }
+.code-wrap { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:13px 0; background:var(--code); } .code-head,.lab-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--line); padding:7px 9px; color:var(--muted); font-size:11px; background:var(--panel2); } .code-head div,.lab-toolbar div { display:flex; gap:6px; } pre { overflow:auto; margin:0; padding:14px; white-space:pre; tab-size:2; font-size:12.5px; line-height:1.55; } pre code { color:var(--soft); }
+.matrix { width:100%; border-collapse:collapse; margin:13px 0; font-size:13px; } .matrix th,.matrix td { border:1px solid var(--line); padding:9px; vertical-align:top; text-align:left; } .matrix th { color:var(--accent); background:var(--panel2); } .matrix tr:nth-child(even) td { background:color-mix(in srgb,var(--panel2) 55%, transparent); }
+.ref-row { margin-top:17px; padding-top:11px; border-top:1px dashed var(--line); color:var(--muted); font-size:12px; } .ref-row span { color:var(--soft); font-weight:700; }
+.checklist { padding-left:20px; } .checklist li { margin:5px 0; } .dense-dl dt { color:var(--accent); font-weight:700; } .dense-dl dd { margin:0 0 8px 0; color:var(--soft); }
+.diagram-flow { display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; margin:15px 0; } .diagram-flow div { min-width:150px; flex:1; border:1px solid var(--line); border-radius:10px; background:var(--panel2); padding:12px; } .diagram-flow small { display:block;color:var(--muted); } .diagram-flow b { align-self:center; color:var(--accent); }
+.workflow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; } .workflow b { float:right; color:var(--accent2); font-size:25px; }
+.atlas-group { border-top:1px solid var(--line); padding:9px 0; } .atlas-group summary { cursor:pointer; font-weight:750; color:var(--soft); } .atlas-group small { color:var(--muted); font-weight:400; } .chip-grid { padding:10px 0; } .chip { font-family:"SFMono-Regular",Consolas,monospace; } .obsolete .chip { color:var(--danger); }
+.lab-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .lab-editor,.lab-preview,.tree-panel { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel2); } #lab-input { display:block; width:100%; min-height:340px; resize:vertical; border:0; outline:0; background:var(--code); color:var(--soft); padding:14px; font-size:12px; line-height:1.45; } #lab-frame { display:block; width:100%; height:340px; border:0; background:white; } .tree-panel { margin-top:12px; } .tree-view { padding:12px; overflow:auto; font:12px/1.45 "SFMono-Regular",Consolas,monospace; } .tree-node { margin-left:14px; padding-left:10px; border-left:1px solid var(--line); } .tree-tag { color:var(--accent); } .muted { color:var(--muted); }
+.empty { border:1px dashed var(--line); padding:20px; border-radius:12px; color:var(--muted); text-align:center; }
+.mobile-menu { display:none; }
+@media (max-width:1050px) { .substrate-grid,.workflow { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:820px) { .layout { display:block; } .sidebar { display:none; position:fixed; z-index:40; inset:52px 0 0 0; height:auto; } .sidebar.open { display:block; } .mobile-menu { display:inline-block; } .brand { min-width:0; } .brand span:last-child { display:none; } .two-col,.three-col,.source-grid,.lab-grid { grid-template-columns:1fr; } .chapter-head { display:block; } .done { display:block; margin-top:8px; } .key { display:none; } .hero { padding-top:38px; } }
+@media print { .topbar,.sidebar,.done,.code-head,.lab-grid,.tree-panel { display:none!important; } .layout { display:block; } .hero { padding:20px; } .chapter { box-shadow:none; break-inside:avoid; } body { background:white; color:black; } }
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="html">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="html" data-library-root="../../">
+<header class="topbar">
+  <button type="button" class="icon-btn mobile-menu" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+  <div class="brand"><span class="brand-mark">H</span><span>HTML · A TO Z FIELD MANUAL</span></div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="Search concepts, elements, attributes, patterns..." autocomplete="off"><span class="key">/</span></div>
+  <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box"><strong>Review progress</strong><div><span id="progress-text">0 / 27</span></div><div class="progress-line"><span id="progress-bar"></span></div></div>
+    <h2>Filter chapters</h2>
+    <div class="filters" id="filters">
+      <button type="button" class="active" data-filter="all">All chapters</button>
+      <button type="button" data-filter="foundation">Foundation</button>
+      <button type="button" data-filter="intermediate">Intermediate</button>
+      <button type="button" data-filter="advanced">Advanced</button>
+      <button type="button" data-filter="accessibility">Accessibility lane</button>
+      <button type="button" data-filter="data">Data lane</button>
+      <button type="button" data-filter="security">Security lane</button>
+      <button type="button" data-filter="reference">Reference</button>
+    </div>
+    <h2>Contents</h2>
+    <nav class="nav" id="nav" aria-label="Guide chapters"><a href="#orientation" data-nav="orientation">00 · Orientation: HTML as the meaning substrate</a><a href="#first-document" data-nav="first-document">01 · First document: the irreducible skeleton</a><a href="#grammar" data-nav="grammar">02 · Grammar: elements, attributes, nodes, and content models</a><a href="#semantic-structure" data-nav="semantic-structure">03 · Semantic structure: sections, headings, and landmarks</a><a href="#text-semantics" data-nav="text-semantics">04 · Text semantics: encode meaning below the paragraph level</a><a href="#links-navigation" data-nav="links-navigation">05 · Links, navigation, and URL architecture</a><a href="#media" data-nav="media">06 · Images, figures, audio, video, and responsive media</a><a href="#lists-tables" data-nav="lists-tables">07 · Lists, tables, and explicit relationships</a><a href="#forms" data-nav="forms">08 · Forms: HTML as an input-contract language</a><a href="#metadata" data-nav="metadata">09 · The head: metadata, linking, and document-level contracts</a><a href="#data-structures" data-nav="data-structures">10 · Data structures in HTML: tree, sequence, relation, and embedded metadata</a><a href="#recursion" data-nav="recursion">11 · Recursion: the DOM is recursive even when HTML syntax is not</a><a href="#native-interaction" data-nav="native-interaction">12 · Native interaction: use browser primitives before rebuilding them</a><a href="#templates-components" data-nav="templates-components">13 · Templates, slots, Web Components, and declarative shadow DOM</a><a href="#accessibility" data-nav="accessibility">14 · Accessibility: semantics first, ARIA second</a><a href="#performance" data-nav="performance">15 · Performance: author markup that helps the browser help you</a><a href="#security" data-nav="security">16 · Security: HTML injection is a code-execution boundary</a><a href="#internationalization" data-nav="internationalization">17 · Internationalization and machine-readable detail</a><a href="#underused" data-nav="underused">18 · Underused elements and attributes worth knowing</a><a href="#antipatterns" data-nav="antipatterns">19 · Anti-patterns: convenient locally, expensive systemically</a><a href="#architecture-patterns" data-nav="architecture-patterns">20 · Architecture patterns: HTML as a durable boundary layer</a><a href="#workflow" data-nav="workflow">21 · Professional workflow: author, inspect, validate, test, measure</a><a href="#element-atlas" data-nav="element-atlas">22 · Element atlas</a><a href="#attribute-atlas" data-nav="attribute-atlas">23 · Global-attribute atlas</a><a href="#deprecated" data-nav="deprecated">24 · Deprecated watchlist</a><a href="#lab" data-nav="lab">25 · Browser lab</a><a href="#sources" data-nav="sources">26 · References</a></nav>
+  </aside>
+  <main class="main" id="main">
+    <section class="hero">
+      <span class="eyebrow">SELF-CONTAINED · SEARCHABLE · OFFLINE-CAPABLE</span>
+      <h1>HTML<br>from A to Z.</h1>
+      <p>A substrate-level manual for writing durable web documents: foundational grammar, semantic structure, forms, data shapes, recursive DOM trees, native interaction, accessibility, performance, security, Web Components, deep cuts, anti-patterns, and an embedded browser lab.</p>
+      <div class="hero-badges"><span class="badge">26 chapters</span><span class="badge">live code preview</span><span class="badge">recursive DOM visualizer</span><span class="badge">element atlas</span><span class="badge">official-source index</span></div>
+    </section>
+    <div class="content">
+      <div id="empty-state" class="empty" hidden>No chapters match the current search and filter.</div>
+      <section id="orientation" class="chapter searchable" data-level="foundation" data-lane="substrate"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · SUBSTRATE</span><h2>00 · Orientation: HTML as the meaning substrate</h2><p>Understand what HTML owns, and what adjacent layers own.</p></div><label class="done"><input type="checkbox" data-progress="orientation"> reviewed</label></header>
+<p class="lead">HTML is the document language of the web. It is not merely a way to place boxes on a screen. It expresses <em>meaning, hierarchy, relationships, input contracts, navigation, fallback behavior, and machine-readable structure</em>. Browsers convert source text into a tree-shaped Document Object Model (DOM), then CSS and JavaScript operate on that tree.</p>
+<div class="substrate-grid">
+  <article><span class="eyebrow">HTML</span><h3>Meaning and structure</h3><p>What is this node? A heading, form, link, table header, article, navigation region, timestamp, or reusable template?</p></article>
+  <article><span class="eyebrow">CSS</span><h3>Presentation and layout</h3><p>How should the semantic structure be rendered across devices, media, themes, and states?</p></article>
+  <article><span class="eyebrow">JavaScript</span><h3>Behavior and state transitions</h3><p>What changes after input? How is data loaded, validated, traversed, rendered, or persisted?</p></article>
+  <article><span class="eyebrow">HTTP + browser APIs</span><h3>Transport and environment</h3><p>Where do resources come from? What security policies, cache rules, and platform APIs govern them?</p></article>
+</div>
+<aside class="callout important"><strong>Core distinction</strong><div><p>HTML syntax has no variables, loops, user-defined functions, or recursion. The <strong>DOM it creates is recursive</strong>: nodes contain child nodes, which can contain child nodes indefinitely. JavaScript, templates, server renderers, and frameworks can traverse or generate that tree recursively.</p></div></aside>
+<h3>Use HTML as an API, not decoration</h3>
+<p>A well-structured document simultaneously serves visual users, keyboard users, screen-reader users, search systems, browser reader modes, automated tests, print styles, feed extractors, and future code you have not written yet. Semantic HTML is a low-cost form of systems architecture.</p>
+<div class="ref-row"><span>Primary references:</span> <a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">WHATWG HTML Living Standard</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements" target="_blank" rel="noopener noreferrer">MDN element reference</a> · <a href="https://www.w3.org/WAI/tutorials/page-structure/" target="_blank" rel="noopener noreferrer">WAI page-structure tutorial</a></div>
+</section><section id="first-document" class="chapter searchable" data-level="foundation" data-lane="authoring"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · AUTHORING</span><h2>01 · First document: the irreducible skeleton</h2><p>Create a valid, useful document skeleton.</p></div><label class="done"><input type="checkbox" data-progress="first-document"> reviewed</label></header>
+<p>Start with a complete document. The skeleton is small because the browser supplies a large amount of default behavior.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;title&gt;Field Notes&lt;/title&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;A concise description of this page.&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Field Notes&lt;/h1&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;article&gt;
+        &lt;h2&gt;First observation&lt;/h2&gt;
+        &lt;p&gt;Meaning first. Styling second. Behavior only where needed.&lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<div class="two-col">
+  <div><h3>Why each line exists</h3><dl class="dense-dl">
+    <dt><code>&lt;!doctype html&gt;</code></dt><dd>Places the browser in standards mode. Keep it first.</dd>
+    <dt><code>lang="en"</code></dt><dd>Declares the primary language for accessibility, translation, typography, and indexing.</dd>
+    <dt><code>charset="utf-8"</code></dt><dd>Declares Unicode encoding early. Keep it near the start of <code>&lt;head&gt;</code>.</dd>
+    <dt><code>viewport</code></dt><dd>Allows responsive layouts to use the device width rather than a legacy virtual viewport.</dd>
+    <dt><code>&lt;title&gt;</code></dt><dd>Names the document in tabs, bookmarks, history, and many search contexts.</dd>
+    <dt><code>&lt;main&gt;</code></dt><dd>Identifies the document's primary content region.</dd>
+  </dl></div>
+  <div><h3>First habits worth locking in</h3><ul class="checklist"><li>Indent nested elements consistently so the tree is visible in source.</li><li>Use a meaningful title and one clear page-level heading.</li><li>Prefer native elements before generic <code>&lt;div&gt;</code> containers.</li><li>Validate early, not only after a page becomes complicated.</li><li>Test keyboard navigation before adding custom interaction.</li></ul></div>
+</div>
+<div class="ref-row"><span>Check your markup:</span> <a href="https://validator.w3.org/nu/" target="_blank" rel="noopener noreferrer">W3C Nu HTML Checker</a></div>
+</section><section id="grammar" class="chapter searchable" data-level="foundation" data-lane="substrate"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · SUBSTRATE</span><h2>02 · Grammar: elements, attributes, nodes, and content models</h2><p>Read HTML source as instructions for building a tree.</p></div><label class="done"><input type="checkbox" data-progress="grammar"> reviewed</label></header>
+<p>HTML is forgiving at runtime but still has a grammar. The browser parser repairs many mistakes, which is useful for users and dangerous for authors: malformed source may appear to work while producing a DOM you did not intend.</p>
+<div class="diagram-flow">
+  <div><strong>Source text</strong><small>tags, text, comments</small></div><b>→</b>
+  <div><strong>HTML parser</strong><small>tokenization + tree construction</small></div><b>→</b>
+  <div><strong>DOM tree</strong><small>nodes with parents and children</small></div><b>→</b>
+  <div><strong>render + accessibility trees</strong><small>platform interpretations</small></div>
+</div>
+<h3>Anatomy of an element</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;a class=&quot;button-link&quot; href=&quot;/guides/html&quot; data-topic=&quot;html&quot;&gt;
+  Read the HTML guide
+&lt;/a&gt;</code></pre></div>
+<table class="matrix"><thead><tr><th>Part</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Start tag</td><td>Begins an element.</td><td><code>&lt;a ...&gt;</code></td></tr>
+<tr><td>Attribute</td><td>Adds configuration or metadata to an element.</td><td><code>href</code>, <code>class</code>, <code>data-topic</code></td></tr>
+<tr><td>Text node</td><td>Human-readable content inside the element.</td><td><code>Read the HTML guide</code></td></tr>
+<tr><td>End tag</td><td>Closes elements that are not void elements.</td><td><code>&lt;/a&gt;</code></td></tr>
+</tbody></table>
+<h3>Void elements do not have closing tags</h3>
+<p>Examples include <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;meta&gt;</code>, <code>&lt;link&gt;</code>, <code>&lt;br&gt;</code>, and <code>&lt;hr&gt;</code>. Writing XHTML-like trailing slashes is tolerated in HTML source but does not turn HTML into XML.</p>
+<h3>Boolean attributes express presence</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;input required&gt;
+&lt;button disabled&gt;Unavailable&lt;/button&gt;
+&lt;details open&gt;...&lt;/details&gt;</code></pre></div>
+<p>For boolean attributes, presence means true. Do not write <code>disabled="false"</code>; it remains disabled because the attribute is present.</p>
+<h3>Content models matter</h3>
+<p>An element may allow particular descendants and may imply particular semantics. A <code>&lt;ul&gt;</code> expects list items; a <code>&lt;table&gt;</code> has specialized structure; an interactive control should not be nested inside another interactive control. Conformance checking catches many errors that visual inspection misses.</p>
+<div class="ref-row"><span>Reference:</span> <a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">WHATWG standard</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes" target="_blank" rel="noopener noreferrer">MDN attributes</a></div>
+</section><section id="semantic-structure" class="chapter searchable" data-level="foundation" data-lane="accessibility"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · ACCESSIBILITY</span><h2>03 · Semantic structure: sections, headings, and landmarks</h2><p>Construct a document outline that remains useful without styling.</p></div><label class="done"><input type="checkbox" data-progress="semantic-structure"> reviewed</label></header>
+<p>Use elements that describe why content exists, not how you expect it to look. Headings expose document hierarchy. Landmarks provide high-level navigation. These are not cosmetic preferences.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;body&gt;
+  &lt;header&gt;
+    &lt;a href=&quot;/&quot;&gt;Acme Field Lab&lt;/a&gt;
+    &lt;nav aria-label=&quot;Primary&quot;&gt;
+      &lt;a href=&quot;/guides&quot;&gt;Guides&lt;/a&gt;
+      &lt;a href=&quot;/reference&quot;&gt;Reference&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;article&gt;
+      &lt;header&gt;
+        &lt;h1&gt;Understanding coastal erosion&lt;/h1&gt;
+        &lt;p&gt;Published &lt;time datetime=&quot;2026-06-02&quot;&gt;June 2, 2026&lt;/time&gt;&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;section aria-labelledby=&quot;mechanisms&quot;&gt;
+        &lt;h2 id=&quot;mechanisms&quot;&gt;Mechanisms&lt;/h2&gt;
+        &lt;p&gt;...&lt;/p&gt;
+      &lt;/section&gt;
+    &lt;/article&gt;
+
+    &lt;aside aria-labelledby=&quot;related&quot;&gt;
+      &lt;h2 id=&quot;related&quot;&gt;Related notes&lt;/h2&gt;
+      &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;/notes/tides&quot;&gt;Tides&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+    &lt;/aside&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;...&lt;/footer&gt;
+&lt;/body&gt;</code></pre></div>
+<div class="three-col">
+<article><h3>Landmark elements</h3><p><code>header</code>, <code>nav</code>, <code>main</code>, <code>aside</code>, <code>footer</code>, and named regions created by some sections or forms help users traverse the page.</p></article>
+<article><h3>Sectioning elements</h3><p><code>article</code> is independently meaningful; <code>section</code> groups a thematic part of a document, usually with a heading; <code>div</code> is neutral.</p></article>
+<article><h3>Heading discipline</h3><p>Use headings to reflect actual hierarchy. Do not choose <code>h4</code> because its default font size happens to look right.</p></article>
+</div>
+<aside class="callout note"><strong>Underused rule</strong><div><p>When a page has multiple navigation regions, distinguish them with accessible labels such as <code>aria-label="Primary"</code> and <code>aria-label="Breadcrumb"</code>.</p></div></aside>
+<div class="ref-row"><span>Accessibility references:</span> <a href="https://www.w3.org/WAI/tutorials/page-structure/" target="_blank" rel="noopener noreferrer">WAI page structure</a></div>
+</section><section id="text-semantics" class="chapter searchable" data-level="foundation" data-lane="authoring"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · AUTHORING</span><h2>04 · Text semantics: encode meaning below the paragraph level</h2><p>Use precise inline elements instead of generic spans.</p></div><label class="done"><input type="checkbox" data-progress="text-semantics"> reviewed</label></header>
+<p>Inline elements are small semantic operators. Many are underused because generic spans are easier to reach for, but a precise element can improve accessibility, extraction, styling hooks, and maintainability.</p>
+<table class="matrix"><thead><tr><th>Intent</th><th>Element</th><th>Use</th><th>Avoid confusing with</th></tr></thead><tbody>
+<tr><td>Stress emphasis</td><td><code>&lt;em&gt;</code></td><td>Changes the meaning or stress of a phrase.</td><td><code>&lt;i&gt;</code>, which marks alternate voice, taxonomy, idiom, or offset text.</td></tr>
+<tr><td>Strong importance</td><td><code>&lt;strong&gt;</code></td><td>Marks importance, seriousness, or urgency.</td><td><code>&lt;b&gt;</code>, which draws attention without added importance.</td></tr>
+<tr><td>Machine-readable value</td><td><code>&lt;data value="..."&gt;</code></td><td>Pairs human text with a machine-readable value.</td><td><code>&lt;time&gt;</code>, specialized for dates and times.</td></tr>
+<tr><td>Code and output</td><td><code>&lt;code&gt;</code>, <code>&lt;samp&gt;</code>, <code>&lt;kbd&gt;</code>, <code>&lt;var&gt;</code></td><td>Separate source code, sample output, user input, and variables.</td><td>Styling every monospace fragment with a generic span.</td></tr>
+<tr><td>Definition</td><td><code>&lt;dfn&gt;</code>, <code>&lt;abbr&gt;</code></td><td>Mark a defining instance or abbreviation.</td><td>Tooltips as the only explanation.</td></tr>
+<tr><td>Direction isolation</td><td><code>&lt;bdi&gt;</code>, <code>&lt;bdo&gt;</code></td><td>Protect bidirectional text or override direction deliberately.</td><td>Assuming every username follows page direction.</td></tr>
+<tr><td>Soft line-break opportunity</td><td><code>&lt;wbr&gt;</code></td><td>Allows wrapping in long identifiers or URLs.</td><td>Inserting visible punctuation that changes copied text.</td></tr>
+</tbody></table>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;p&gt;Press &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;S&lt;/kbd&gt; to save.&lt;/p&gt;
+&lt;p&gt;The function returns &lt;samp&gt;200 OK&lt;/samp&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;data value=&quot;SKU-31415&quot;&gt;Copper field notebook&lt;/data&gt;&lt;/p&gt;
+&lt;p&gt;Last reviewed: &lt;time datetime=&quot;2026-06-02&quot;&gt;June 2, 2026&lt;/time&gt;&lt;/p&gt;
+&lt;p&gt;User: &lt;bdi&gt;إيان&lt;/bdi&gt;&lt;/p&gt;</code></pre></div>
+</section><section id="links-navigation" class="chapter searchable" data-level="foundation" data-lane="authoring"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · AUTHORING</span><h2>05 · Links, navigation, and URL architecture</h2><p>Use links for navigation and buttons for actions.</p></div><label class="done"><input type="checkbox" data-progress="links-navigation"> reviewed</label></header>
+<p>The anchor element is one of HTML's most powerful primitives. A link should navigate. A button should trigger an action. Styling can make either look however the design requires; semantics should follow behavior.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;nav aria-label=&quot;Breadcrumb&quot;&gt;
+  &lt;ol&gt;
+    &lt;li&gt;&lt;a href=&quot;/&quot;&gt;Home&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;/guides&quot;&gt;Guides&lt;/a&gt;&lt;/li&gt;
+    &lt;li aria-current=&quot;page&quot;&gt;HTML&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;
+
+&lt;a href=&quot;/reports/field-notes.pdf&quot; download&gt;Download report&lt;/a&gt;
+&lt;a href=&quot;mailto:lab@example.com&quot;&gt;Email the lab&lt;/a&gt;
+&lt;a href=&quot;#forms&quot;&gt;Jump to forms&lt;/a&gt;
+&lt;a href=&quot;https://example.org&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;External reference&lt;/a&gt;</code></pre></div>
+<div class="two-col"><div><h3>Prefer stable URL structure</h3><p>Links are durable edges in the web graph. Use clear, descriptive link text. Avoid “click here” when the context can be encoded directly in the label.</p></div><div><h3>Use fragments deliberately</h3><p>IDs form addressable points inside a page. They power skip links, table-of-contents links, deep links, labels, and some accessibility relationships.</p></div></div>
+<aside class="callout warning"><strong>Common failure</strong><div><p>A clickable <code>&lt;div&gt;</code> usually recreates only part of a button or link. Native elements already supply focus behavior, keyboard activation, platform semantics, and predictable form behavior.</p></div></aside>
+</section><section id="media" class="chapter searchable" data-level="intermediate" data-lane="performance"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · PERFORMANCE</span><h2>06 · Images, figures, audio, video, and responsive media</h2><p>Treat media markup as a meaning, accessibility, and performance contract.</p></div><label class="done"><input type="checkbox" data-progress="media"> reviewed</label></header>
+<p>Images are content, layout participants, and network requests. Good markup gives the browser enough information to reserve space, choose an appropriate source, and expose a useful text alternative.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;figure&gt;
+  &lt;picture&gt;
+    &lt;source type=&quot;image/avif&quot; srcset=&quot;coast-640.avif 640w, coast-1280.avif 1280w&quot;&gt;
+    &lt;source type=&quot;image/webp&quot; srcset=&quot;coast-640.webp 640w, coast-1280.webp 1280w&quot;&gt;
+    &lt;img
+      src=&quot;coast-640.jpg&quot;
+      srcset=&quot;coast-640.jpg 640w, coast-1280.jpg 1280w&quot;
+      sizes=&quot;(min-width: 60rem) 50rem, 92vw&quot;
+      width=&quot;1280&quot;
+      height=&quot;853&quot;
+      alt=&quot;Layered coastal cliff above a narrow beach&quot;
+      loading=&quot;lazy&quot;
+      decoding=&quot;async&quot;&gt;
+  &lt;/picture&gt;
+  &lt;figcaption&gt;Erosion layers visible after the spring storm.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre></div>
+<div class="three-col">
+<article><h3><code>alt</code> is contextual</h3><p>Describe the information or function the image contributes. Decorative images generally use an empty <code>alt=""</code>, not a missing attribute.</p></article>
+<article><h3>Reserve layout space</h3><p>Provide intrinsic <code>width</code> and <code>height</code> so the browser can calculate an aspect ratio before the image finishes loading.</p></article>
+<article><h3>Do not lazy-load the hero blindly</h3><p>Below-the-fold images often benefit from <code>loading="lazy"</code>. A likely largest-contentful image may deserve eager loading and possibly <code>fetchpriority="high"</code>.</p></article>
+</div>
+<h3>Accessible media skeleton</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;video controls width=&quot;720&quot; poster=&quot;interview-poster.jpg&quot;&gt;
+  &lt;source src=&quot;interview.webm&quot; type=&quot;video/webm&quot;&gt;
+  &lt;source src=&quot;interview.mp4&quot; type=&quot;video/mp4&quot;&gt;
+  &lt;track kind=&quot;captions&quot; src=&quot;interview.en.vtt&quot; srclang=&quot;en&quot; label=&quot;English&quot; default&gt;
+  &lt;p&gt;&lt;a href=&quot;interview-transcript.html&quot;&gt;Read the transcript&lt;/a&gt;.&lt;/p&gt;
+&lt;/video&gt;</code></pre></div>
+<div class="ref-row"><span>References:</span> <a href="https://www.w3.org/WAI/tutorials/images/" target="_blank" rel="noopener noreferrer">WAI images tutorial</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img" target="_blank" rel="noopener noreferrer">MDN img reference</a></div>
+</section><section id="lists-tables" class="chapter searchable" data-level="foundation" data-lane="data"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · DATA</span><h2>07 · Lists, tables, and explicit relationships</h2><p>Represent repeated and relational data with native structures.</p></div><label class="done"><input type="checkbox" data-progress="lists-tables"> reviewed</label></header>
+<p>HTML includes native structures for repeated items, key-description pairs, menus, and multidimensional data. Use the structure that matches the relationship.</p>
+<div class="three-col">
+<article><h3><code>ul</code></h3><p>Use when sequence is not meaningful: features, tags, related links, ingredients without order.</p></article>
+<article><h3><code>ol</code></h3><p>Use when sequence or ranking matters: procedures, priorities, stages, ordered results.</p></article>
+<article><h3><code>dl</code></h3><p>Use for name-value or term-description groups: metadata, glossaries, configuration summaries.</p></article>
+</div>
+<h3>Tables are for relational data, not page layout</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;table&gt;
+  &lt;caption&gt;Sensor calibration status&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope=&quot;col&quot;&gt;Sensor&lt;/th&gt;
+      &lt;th scope=&quot;col&quot;&gt;Last calibrated&lt;/th&gt;
+      &lt;th scope=&quot;col&quot;&gt;Status&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope=&quot;row&quot;&gt;Humidity A&lt;/th&gt;
+      &lt;td&gt;&lt;time datetime=&quot;2026-05-29&quot;&gt;May 29&lt;/time&gt;&lt;/td&gt;
+      &lt;td&gt;Nominal&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre></div>
+<aside class="callout note"><strong>Advanced table rule</strong><div><p>For complex tables with multiple header levels, use deliberate header relationships. For simpler tables, <code>scope="col"</code> and <code>scope="row"</code> often make the relationship explicit enough.</p></div></aside>
+<div class="ref-row"><span>Reference:</span> <a href="https://www.w3.org/WAI/tutorials/tables/" target="_blank" rel="noopener noreferrer">WAI tables tutorial</a></div>
+</section><section id="forms" class="chapter searchable" data-level="intermediate" data-lane="data"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · DATA</span><h2>08 · Forms: HTML as an input-contract language</h2><p>Use native form semantics as a declarative input contract.</p></div><label class="done"><input type="checkbox" data-progress="forms"> reviewed</label></header>
+<p>Forms are one of the clearest examples of HTML acting as a declarative API. A form can name values, constrain input, guide virtual keyboards, support autofill, submit data without JavaScript, and expose control relationships to assistive technology.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;form action=&quot;/api/observations&quot; method=&quot;post&quot;&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;New field observation&lt;/legend&gt;
+
+    &lt;label for=&quot;species&quot;&gt;Species&lt;/label&gt;
+    &lt;input id=&quot;species&quot; name=&quot;species&quot; required autocomplete=&quot;off&quot; list=&quot;species-options&quot;&gt;
+    &lt;datalist id=&quot;species-options&quot;&gt;
+      &lt;option value=&quot;Danaus plexippus&quot;&gt;
+      &lt;option value=&quot;Bombus impatiens&quot;&gt;
+    &lt;/datalist&gt;
+
+    &lt;label for=&quot;count&quot;&gt;Observed count&lt;/label&gt;
+    &lt;input id=&quot;count&quot; name=&quot;count&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;999&quot; step=&quot;1&quot; inputmode=&quot;numeric&quot; required&gt;
+
+    &lt;label for=&quot;notes&quot;&gt;Notes&lt;/label&gt;
+    &lt;textarea id=&quot;notes&quot; name=&quot;notes&quot; rows=&quot;5&quot; maxlength=&quot;1200&quot;&gt;&lt;/textarea&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;Save observation&lt;/button&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</code></pre></div>
+<h3>Design forms from the transport contract backward</h3>
+<table class="matrix"><thead><tr><th>Question</th><th>HTML mechanism</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td>What key is submitted?</td><td><code>name</code></td><td>Controls without a name usually do not contribute a submitted name-value pair.</td></tr>
+<tr><td>What values are valid?</td><td><code>type</code>, <code>required</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>pattern</code>, <code>maxlength</code></td><td>Express constraints near the source of truth. Server validation is still required.</td></tr>
+<tr><td>What should the browser remember?</td><td><code>autocomplete</code></td><td>Can improve usability and reduce errors when used accurately.</td></tr>
+<tr><td>What keyboard is useful?</td><td><code>inputmode</code>, <code>enterkeyhint</code></td><td>Guides virtual keyboard configuration without replacing validation.</td></tr>
+<tr><td>How are controls grouped?</td><td><code>fieldset</code>, <code>legend</code></td><td>Exposes conceptual groups, especially for radio buttons and checkboxes.</td></tr>
+<tr><td>How does a control get its name?</td><td><code>label</code> + <code>for</code>/<code>id</code></td><td>Improves targeting, comprehension, and accessibility.</td></tr>
+</tbody></table>
+<h3>Underused output elements</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;form oninput=&quot;total.value = Number(quantity.value) * Number(price.value)&quot;&gt;
+  &lt;label&gt;Quantity &lt;input name=&quot;quantity&quot; type=&quot;number&quot; value=&quot;2&quot; min=&quot;0&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Price &lt;input name=&quot;price&quot; type=&quot;number&quot; value=&quot;8&quot; min=&quot;0&quot;&gt;&lt;/label&gt;
+  &lt;p&gt;Total: $&lt;output name=&quot;total&quot; for=&quot;quantity price&quot;&gt;16&lt;/output&gt;&lt;/p&gt;
+&lt;/form&gt;
+
+&lt;label for=&quot;storage&quot;&gt;Storage used&lt;/label&gt;
+&lt;meter id=&quot;storage&quot; min=&quot;0&quot; max=&quot;100&quot; low=&quot;60&quot; high=&quot;85&quot; optimum=&quot;25&quot; value=&quot;72&quot;&gt;72%&lt;/meter&gt;
+
+&lt;label for=&quot;upload&quot;&gt;Upload progress&lt;/label&gt;
+&lt;progress id=&quot;upload&quot; max=&quot;100&quot; value=&quot;48&quot;&gt;48%&lt;/progress&gt;</code></pre></div>
+<div class="ref-row"><span>Reference:</span> <a href="https://www.w3.org/WAI/tutorials/forms/" target="_blank" rel="noopener noreferrer">WAI forms tutorial</a></div>
+</section><section id="metadata" class="chapter searchable" data-level="intermediate" data-lane="architecture"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · ARCHITECTURE</span><h2>09 · The head: metadata, linking, and document-level contracts</h2><p>Treat the document head as a set of browser and platform contracts.</p></div><label class="done"><input type="checkbox" data-progress="metadata"> reviewed</label></header>
+<p>The document head is not filler. It establishes encoding, viewport behavior, identity, description, canonical URLs, resource relationships, icons, social previews, and sometimes structured data.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Coastal Erosion Field Notes&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Field observations and reference data for coastal erosion studies.&quot;&gt;
+
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://example.org/field-notes/coastal-erosion&quot;&gt;
+  &lt;link rel=&quot;icon&quot; href=&quot;/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/styles/site.css&quot;&gt;
+
+  &lt;meta property=&quot;og:title&quot; content=&quot;Coastal Erosion Field Notes&quot;&gt;
+  &lt;meta property=&quot;og:description&quot; content=&quot;Field observations and reference data.&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;https://example.org/images/coast-card.jpg&quot;&gt;
+&lt;/head&gt;</code></pre></div>
+<p><strong>Boundary note:</strong> Open Graph metadata is widely used but is not part of core HTML semantics. Treat it as a platform-integration layer built on HTML metadata.</p>
+<h3>Script loading is architectural</h3>
+<table class="matrix"><thead><tr><th>Pattern</th><th>Behavior</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><code>&lt;script src="app.js" defer&gt;</code></td><td>Downloads while parsing; executes after parsing, before <code>DOMContentLoaded</code>, in document order.</td><td>Classic scripts that depend on parsed DOM.</td></tr>
+<tr><td><code>&lt;script type="module" src="app.js"&gt;</code></td><td>Module scripts are deferred by default and support imports.</td><td>Modern modular application code.</td></tr>
+<tr><td><code>&lt;script src="metrics.js" async&gt;</code></td><td>Downloads in parallel and executes when available, without preserving order.</td><td>Independent scripts only.</td></tr>
+</tbody></table>
+</section><section id="data-structures" class="chapter searchable" data-level="intermediate" data-lane="data"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · DATA</span><h2>10 · Data structures in HTML: tree, sequence, relation, and embedded metadata</h2><p>Map HTML primitives to useful data-shape patterns.</p></div><label class="done"><input type="checkbox" data-progress="data-structures"> reviewed</label></header>
+<p>HTML does not declare general-purpose data structures the way Python or Rust does. It still exposes several useful structural primitives. The most important is the DOM tree itself.</p>
+<table class="matrix"><thead><tr><th>Structure</th><th>HTML representation</th><th>Best fit</th><th>Limits</th></tr></thead><tbody>
+<tr><td>Tree / hierarchy</td><td>Nested elements</td><td>Documents, navigation, category trees, nested comments, outlines</td><td>Large dynamic trees are usually generated by code.</td></tr>
+<tr><td>Sequence</td><td><code>ol</code>, <code>ul</code>, repeated children</td><td>Steps, rankings, collections</td><td>Use CSS for presentation, not list meaning.</td></tr>
+<tr><td>Key-description pairs</td><td><code>dl</code> with <code>dt</code>/<code>dd</code></td><td>Metadata and glossaries</td><td>Not a generic replacement for every two-column layout.</td></tr>
+<tr><td>Grid / relation</td><td><code>table</code></td><td>Rows and columns with header relationships</td><td>Not for page layout.</td></tr>
+<tr><td>Control-value mapping</td><td><code>form</code> controls with <code>name</code></td><td>User input submitted as named values</td><td>Server-side validation remains necessary.</td></tr>
+<tr><td>Element-local metadata</td><td><code>data-*</code></td><td>Small script-facing facts associated with a node</td><td>Do not use it as a hidden database.</td></tr>
+<tr><td>Machine-readable entities</td><td>Microdata, RDFa, JSON-LD script blocks</td><td>Structured data for external consumers</td><td>Use a defined vocabulary and validate.</td></tr>
+<tr><td>Reusable inert fragment</td><td><code>template</code></td><td>Cloneable markup for JavaScript or declarative shadow roots</td><td>Template contents are not rendered as ordinary content.</td></tr>
+</tbody></table>
+<h3>Element-local metadata with <code>data-*</code></h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;article class=&quot;observation&quot;
+         data-observation-id=&quot;obs-184&quot;
+         data-confidence=&quot;0.86&quot;
+         data-status=&quot;reviewed&quot;&gt;
+  &lt;h2&gt;Monarch sighting&lt;/h2&gt;
+&lt;/article&gt;
+
+&lt;script&gt;
+  const card = document.querySelector(&#x27;.observation&#x27;);
+  console.log(card.dataset.observationId); // &quot;obs-184&quot;
+  console.log(Number(card.dataset.confidence)); // 0.86
+&lt;/script&gt;</code></pre></div>
+<aside class="callout note"><strong>Use data attributes selectively</strong><div><p><code>data-*</code> is appropriate for small facts tightly coupled to a node. If the page needs queryable, normalized, frequently updated state, keep the source of truth in JavaScript state, a server response, or a database and render a view of it.</p></div></aside>
+<h3>Machine-readable entities with JSON-LD</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@type&quot;: &quot;HowTo&quot;,
+  &quot;name&quot;: &quot;Build a semantic HTML document&quot;,
+  &quot;step&quot;: [
+    {&quot;@type&quot;: &quot;HowToStep&quot;, &quot;text&quot;: &quot;Declare the document skeleton.&quot;},
+    {&quot;@type&quot;: &quot;HowToStep&quot;, &quot;text&quot;: &quot;Add semantic regions and headings.&quot;}
+  ]
+}
+&lt;/script&gt;</code></pre></div>
+<p>JSON-LD is embedded in HTML but uses JSON syntax. Microdata instead annotates visible elements with attributes such as <code>itemscope</code>, <code>itemtype</code>, and <code>itemprop</code>.</p>
+<div class="ref-row"><span>References:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes" target="_blank" rel="noopener noreferrer">MDN data attributes</a> · <a href="https://schema.org/docs/gs.html" target="_blank" rel="noopener noreferrer">Schema.org getting started</a></div>
+</section><section id="recursion" class="chapter searchable" data-level="advanced" data-lane="substrate"><header class="chapter-head"><div><span class="eyebrow">ADVANCED · SUBSTRATE</span><h2>11 · Recursion: the DOM is recursive even when HTML syntax is not</h2><p>Understand exactly where recursion enters HTML-centered work.</p></div><label class="done"><input type="checkbox" data-progress="recursion"> reviewed</label></header>
+<p>HTML source expresses nesting. The browser converts nesting into a recursive object graph: each node can have child nodes, and each child can have children. Recursion becomes useful when JavaScript traverses or generates that tree.</p>
+<div class="two-col">
+<div>
+<h3>Recursive document shape</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;nav aria-label=&quot;Knowledge tree&quot;&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Biology
+      &lt;ul&gt;
+        &lt;li&gt;Ecology
+          &lt;ul&gt;
+            &lt;li&gt;Pollination networks&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre></div>
+</div>
+<div>
+<h3>Recursive data shape</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">const tree = {
+  label: &quot;Biology&quot;,
+  children: [
+    {
+      label: &quot;Ecology&quot;,
+      children: [
+        { label: &quot;Pollination networks&quot;, children: [] }
+      ]
+    }
+  ]
+};</code></pre></div>
+</div>
+</div>
+<h3>Recursive rendering paired with HTML</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">function renderNode(node, depth = 0) {
+  if (depth &gt; 20) throw new Error(&quot;Tree depth limit exceeded&quot;);
+
+  const item = document.createElement(&quot;li&quot;);
+  item.textContent = node.label;
+
+  if (node.children?.length) {
+    const list = document.createElement(&quot;ul&quot;);
+    for (const child of node.children) {
+      list.append(renderNode(child, depth + 1));
+    }
+    item.append(list);
+  }
+
+  return item;
+}
+
+const root = document.querySelector(&quot;#tree&quot;);
+root.append(renderNode(tree));</code></pre></div>
+<h3>Recursive traversal of an existing DOM subtree</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">function walk(element, depth = 0) {
+  console.log(&quot;  &quot;.repeat(depth) + element.tagName.toLowerCase());
+
+  for (const child of element.children) {
+    walk(child, depth + 1);
+  }
+}
+
+walk(document.body);</code></pre></div>
+<div class="three-col">
+<article><h3>Base case</h3><p>A leaf node has no children. Without a base case or bounded input, recursive algorithms can fail.</p></article>
+<article><h3>Depth guard</h3><p>Untrusted or malformed trees may be unexpectedly deep. Apply depth limits where the input boundary requires them.</p></article>
+<article><h3>Prefer iteration when useful</h3><p>A stack-based loop can be safer for very deep trees. Recursion is a model, not a ritual.</p></article>
+</div>
+<h3>Try the tree visualizer</h3>
+<p>The lab near the end of this guide converts entered HTML into a visible recursive tree. It is intentionally simple: it surfaces element hierarchy rather than every DOM node type.</p>
+</section><section id="native-interaction" class="chapter searchable" data-level="intermediate" data-lane="architecture"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · ARCHITECTURE</span><h2>12 · Native interaction: use browser primitives before rebuilding them</h2><p>Prefer stable native controls before writing custom widgets.</p></div><label class="done"><input type="checkbox" data-progress="native-interaction"> reviewed</label></header>
+<p>Modern HTML can express more interaction than many older tutorials acknowledge. Native primitives generally preserve more platform behavior than custom replacements.</p>
+<h3>Disclosure with <code>details</code> and <code>summary</code></h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;details&gt;
+  &lt;summary&gt;Show calibration notes&lt;/summary&gt;
+  &lt;p&gt;Sensor A was recalibrated after a 4% drift.&lt;/p&gt;
+&lt;/details&gt;</code></pre></div>
+<h3>Popover without custom overlay plumbing</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;button type=&quot;button&quot; popovertarget=&quot;filter-help&quot;&gt;Explain filters&lt;/button&gt;
+&lt;div id=&quot;filter-help&quot; popover&gt;
+  &lt;p&gt;Filters narrow the visible record set without deleting data.&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+<h3>Modal dialog with an explicit close path</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;button type=&quot;button&quot; id=&quot;open-dialog&quot;&gt;Review deletion&lt;/button&gt;
+&lt;dialog id=&quot;confirm-dialog&quot;&gt;
+  &lt;form method=&quot;dialog&quot;&gt;
+    &lt;h2&gt;Delete observation?&lt;/h2&gt;
+    &lt;p&gt;This action cannot be undone.&lt;/p&gt;
+    &lt;button value=&quot;cancel&quot;&gt;Cancel&lt;/button&gt;
+    &lt;button value=&quot;confirm&quot;&gt;Delete&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+&lt;script&gt;
+  const dialog = document.querySelector(&#x27;#confirm-dialog&#x27;);
+  document.querySelector(&#x27;#open-dialog&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    dialog.showModal();
+  });
+&lt;/script&gt;</code></pre></div>
+<h3>Inert fragments and findable collapsed content</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;main&gt;
+  &lt;section&gt;Primary workspace&lt;/section&gt;
+  &lt;section inert&gt;
+    &lt;p&gt;This subtree is temporarily non-interactive.&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section hidden=&quot;until-found&quot;&gt;
+    &lt;h2&gt;Archived calibration notes&lt;/h2&gt;
+    &lt;p&gt;Find-in-page can reveal this section in supporting browsers.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</code></pre></div>
+<aside class="callout note"><strong>Separate behavior from semantics</strong><div><p>The <code>popover</code> attribute supplies overlay behavior. It does not automatically answer what the content means. Choose appropriate semantics for the content inside it.</p></div></aside>
+<div class="ref-row"><span>References:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API" target="_blank" rel="noopener noreferrer">MDN Popover API</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/template" target="_blank" rel="noopener noreferrer">MDN template</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes" target="_blank" rel="noopener noreferrer">MDN global attributes</a></div>
+</section><section id="templates-components" class="chapter searchable" data-level="advanced" data-lane="architecture"><header class="chapter-head"><div><span class="eyebrow">ADVANCED · ARCHITECTURE</span><h2>13 · Templates, slots, Web Components, and declarative shadow DOM</h2><p>Use templates and component boundaries deliberately, not reflexively.</p></div><label class="done"><input type="checkbox" data-progress="templates-components"> reviewed</label></header>
+<p>HTML can carry reusable inert markup and, increasingly, encapsulated component structure. The broader Web Components model spans HTML and JavaScript: custom elements, shadow DOM, templates, and slots.</p>
+<h3>Clone an inert template</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;template id=&quot;observation-card&quot;&gt;
+  &lt;article class=&quot;card&quot;&gt;
+    &lt;h2 class=&quot;card__title&quot;&gt;&lt;/h2&gt;
+    &lt;p class=&quot;card__body&quot;&gt;&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/template&gt;
+
+&lt;div id=&quot;cards&quot;&gt;&lt;/div&gt;
+
+&lt;script type=&quot;module&quot;&gt;
+  const template = document.querySelector(&#x27;#observation-card&#x27;);
+  const fragment = template.content.cloneNode(true);
+  fragment.querySelector(&#x27;.card__title&#x27;).textContent = &#x27;Monarch sighting&#x27;;
+  fragment.querySelector(&#x27;.card__body&#x27;).textContent = &#x27;Confidence: 0.86&#x27;;
+  document.querySelector(&#x27;#cards&#x27;).append(fragment);
+&lt;/script&gt;</code></pre></div>
+<h3>Autonomous custom element</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">class StatusBadge extends HTMLElement {
+  connectedCallback() {
+    const status = this.getAttribute(&#x27;status&#x27;) ?? &#x27;unknown&#x27;;
+    this.textContent = status;
+    this.setAttribute(&#x27;aria-label&#x27;, `Status: ${status}`);
+  }
+}
+
+customElements.define(&#x27;status-badge&#x27;, StatusBadge);</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;status-badge status=&quot;reviewed&quot;&gt;&lt;/status-badge&gt;</code></pre></div>
+<h3>Declarative shadow root</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;observation-card&gt;
+  &lt;template shadowrootmode=&quot;open&quot;&gt;
+    &lt;style&gt;
+      :host { display: block; border: 1px solid currentColor; padding: 1rem; }
+    &lt;/style&gt;
+    &lt;h2&gt;&lt;slot name=&quot;title&quot;&gt;Untitled&lt;/slot&gt;&lt;/h2&gt;
+    &lt;div&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/div&gt;
+  &lt;/template&gt;
+  &lt;span slot=&quot;title&quot;&gt;Monarch sighting&lt;/span&gt;
+  &lt;p&gt;Observed near milkweed at 08:10.&lt;/p&gt;
+&lt;/observation-card&gt;</code></pre></div>
+<p>In supporting browsers, a parser can create a shadow root from a <code>&lt;template shadowrootmode="open"&gt;</code>. Treat this as an advanced tool: encapsulation helps component boundaries, but it can also complicate styling, debugging, and accessibility testing.</p>
+<div class="ref-row"><span>References:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components" target="_blank" rel="noopener noreferrer">MDN Web Components</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM" target="_blank" rel="noopener noreferrer">MDN shadow DOM</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/template" target="_blank" rel="noopener noreferrer">MDN template</a></div>
+</section><section id="accessibility" class="chapter searchable" data-level="intermediate" data-lane="accessibility"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · ACCESSIBILITY</span><h2>14 · Accessibility: semantics first, ARIA second</h2><p>Build accessibility into the element choice itself.</p></div><label class="done"><input type="checkbox" data-progress="accessibility"> reviewed</label></header>
+<p>Accessible HTML begins with the right native element. ARIA can communicate additional states and relationships, but it should not be used to erase or needlessly recreate native semantics.</p>
+<div class="two-col"><div>
+<h3>Reliable baseline checklist</h3>
+<ul class="checklist"><li>Set the page language with <code>lang</code>.</li><li>Use headings to reflect hierarchy.</li><li>Use real links and buttons.</li><li>Give form controls persistent labels.</li><li>Provide useful image alternatives.</li><li>Keep keyboard focus visible.</li><li>Use table headers for data relationships.</li><li>Add a skip link when repeated navigation precedes the main content.</li><li>Test zoom, reflow, keyboard-only use, and a screen reader workflow.</li></ul>
+</div><div>
+<h3>Skip-link skeleton</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;a class=&quot;skip-link&quot; href=&quot;#main&quot;&gt;Skip to main content&lt;/a&gt;
+&lt;header&gt;...&lt;/header&gt;
+&lt;main id=&quot;main&quot; tabindex=&quot;-1&quot;&gt;...&lt;/main&gt;</code></pre></div>
+<h3>State relationship example</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;button type=&quot;button&quot;
+        aria-expanded=&quot;false&quot;
+        aria-controls=&quot;filters&quot;&gt;
+  Filters
+&lt;/button&gt;
+&lt;section id=&quot;filters&quot; hidden&gt;...&lt;/section&gt;</code></pre></div>
+</div></div>
+<aside class="callout important"><strong>Rule of thumb</strong><div><p>If a native element already supplies the required role, state model, and keyboard behavior, use it. A <code>&lt;button&gt;</code> is not verbose; it is a compact bundle of platform behavior.</p></div></aside>
+<div class="ref-row"><span>References:</span> <a href="https://www.w3.org/WAI/tutorials/page-structure/" target="_blank" rel="noopener noreferrer">WAI page structure</a> · <a href="https://www.w3.org/WAI/tutorials/forms/" target="_blank" rel="noopener noreferrer">WAI forms</a> · <a href="https://www.w3.org/WAI/tutorials/images/" target="_blank" rel="noopener noreferrer">WAI images</a> · <a href="https://www.w3.org/WAI/tutorials/tables/" target="_blank" rel="noopener noreferrer">WAI tables</a></div>
+</section><section id="performance" class="chapter searchable" data-level="advanced" data-lane="performance"><header class="chapter-head"><div><span class="eyebrow">ADVANCED · PERFORMANCE</span><h2>15 · Performance: author markup that helps the browser help you</h2><p>Use markup to expose layout and loading intent.</p></div><label class="done"><input type="checkbox" data-progress="performance"> reviewed</label></header>
+<p>HTML affects performance before JavaScript runs. Resource order, image hints, stylesheet links, script modes, embedded document loading, and DOM size all influence page behavior.</p>
+<table class="matrix"><thead><tr><th>Problem</th><th>HTML-level move</th><th>Reasoning</th></tr></thead><tbody>
+<tr><td>Layout shifts from images</td><td>Add intrinsic <code>width</code> and <code>height</code>.</td><td>Allows aspect-ratio space reservation before load completion.</td></tr>
+<tr><td>Oversized images</td><td>Use <code>srcset</code>, <code>sizes</code>, and optionally <code>picture</code>.</td><td>Lets the browser select a more suitable candidate.</td></tr>
+<tr><td>Below-fold network contention</td><td>Use <code>loading="lazy"</code> selectively on images and iframes.</td><td>Defers work that is not immediately needed.</td></tr>
+<tr><td>Critical-image delay</td><td>Consider <code>fetchpriority="high"</code> for an actual priority image.</td><td>Provides a browser priority hint; overuse defeats the signal.</td></tr>
+<tr><td>Parser blocking</td><td>Use <code>defer</code> or module scripts for application code when appropriate.</td><td>Avoids unnecessary parser interruption.</td></tr>
+<tr><td>Huge initial DOM</td><td>Render only meaningful initial structure; use templates or staged rendering where justified.</td><td>Every node has parse, style, layout, and maintenance costs.</td></tr>
+</tbody></table>
+<aside class="callout warning"><strong>Do not cargo-cult hints</strong><div><p>A performance hint is not a decoration. Measure before and after. Lazy-loading a visible hero image or marking every resource high priority can make outcomes worse.</p></div></aside>
+<div class="ref-row"><span>Reference:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img" target="_blank" rel="noopener noreferrer">MDN img reference</a></div>
+</section><section id="security" class="chapter searchable" data-level="advanced" data-lane="security"><header class="chapter-head"><div><span class="eyebrow">ADVANCED · SECURITY</span><h2>16 · Security: HTML injection is a code-execution boundary</h2><p>Treat string-to-HTML conversion as an explicit security boundary.</p></div><label class="done"><input type="checkbox" data-progress="security"> reviewed</label></header>
+<p>When text from an untrusted source is interpreted as HTML, the problem is not merely visual corruption. It can become cross-site scripting (XSS): attacker-controlled code executes as though it belongs to the site.</p>
+<div class="two-col"><div>
+<h3>Safer default: write text as text</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">const message = document.querySelector(&#x27;#message&#x27;);
+message.textContent = userSuppliedText;</code></pre></div>
+</div><div>
+<h3>Dangerous boundary: interpret a string as markup</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">// Do not do this with untrusted input.
+message.innerHTML = userSuppliedText;</code></pre></div>
+</div></div>
+<h3>Prefer explicit DOM construction</h3>
+<div class="code-wrap"><div class="code-head"><span>JS</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-js">const card = document.createElement(&#x27;article&#x27;);
+const title = document.createElement(&#x27;h2&#x27;);
+title.textContent = observation.title;
+card.append(title);</code></pre></div>
+<p>When an application truly needs to accept HTML, use a well-designed sanitization boundary and apply browser defenses such as Content Security Policy and Trusted Types where supported. Modern browser APIs are also developing safe sanitization methods; compatibility and deployment requirements still need deliberate checking.</p>
+<h3>Security posture for embedded content</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button></div></div><pre><code class="language-html">&lt;iframe
+  src=&quot;https://example.org/embed/report&quot;
+  title=&quot;Embedded report&quot;
+  loading=&quot;lazy&quot;
+  sandbox=&quot;allow-scripts&quot;&gt;
+&lt;/iframe&gt;</code></pre></div>
+<p>The <code>sandbox</code> attribute can constrain an iframe. Add capabilities only when required; each token broadens the embedded document's power.</p>
+<aside class="callout important"><strong>Do not rely on HTML escaping alone in every context</strong><div><p>Output encoding is context-sensitive. Text nodes, attribute values, URLs, CSS, and JavaScript strings have different hazards. Use framework-safe defaults and narrowly audited escape or sanitization boundaries.</p></div></aside>
+<div class="ref-row"><span>References:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS" target="_blank" rel="noopener noreferrer">MDN XSS overview</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API" target="_blank" rel="noopener noreferrer">MDN Trusted Types</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTML_Sanitizer_API" target="_blank" rel="noopener noreferrer">MDN HTML Sanitizer API</a></div>
+</section><section id="internationalization" class="chapter searchable" data-level="intermediate" data-lane="accessibility"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · ACCESSIBILITY</span><h2>17 · Internationalization and machine-readable detail</h2><p>Use built-in language and direction tools before improvised spans.</p></div><label class="done"><input type="checkbox" data-progress="internationalization"> reviewed</label></header>
+<p>HTML contains compact tools for language, directionality, dates, pronunciation annotations, and machine-readable values. They are cheap to add early and expensive to retrofit across a large content system.</p>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;html lang=&quot;en&quot;&gt;
+  &lt;body&gt;
+    &lt;p lang=&quot;fr&quot;&gt;Bonjour tout le monde.&lt;/p&gt;
+    &lt;p&gt;User &lt;bdi&gt;إيان&lt;/bdi&gt; scored 42 points.&lt;/p&gt;
+    &lt;p&gt;&lt;time datetime=&quot;2026-06-02T14:30:00-04:00&quot;&gt;June 2 at 2:30 PM&lt;/time&gt;&lt;/p&gt;
+    &lt;p&gt;&lt;data value=&quot;USD&quot;&gt;US dollars&lt;/data&gt;&lt;/p&gt;
+    &lt;ruby&gt;漢&lt;rp&gt;(&lt;/rp&gt;&lt;rt&gt;かん&lt;/rt&gt;&lt;rp&gt;)&lt;/rp&gt;&lt;/ruby&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<table class="matrix"><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody>
+<tr><td><code>lang</code></td><td>Declare the language of the document or a subtree.</td></tr>
+<tr><td><code>dir</code></td><td>Declare text direction when needed: <code>ltr</code>, <code>rtl</code>, or <code>auto</code>.</td></tr>
+<tr><td><code>bdi</code></td><td>Isolate a span whose direction may differ from surrounding text, such as user-generated names.</td></tr>
+<tr><td><code>time datetime</code></td><td>Expose a machine-readable date or time while rendering human-friendly text.</td></tr>
+<tr><td><code>data value</code></td><td>Pair a visible phrase with a machine-readable value.</td></tr>
+<tr><td><code>ruby</code>, <code>rt</code>, <code>rp</code></td><td>Annotate pronunciation or related text in appropriate writing systems.</td></tr>
+</tbody></table>
+</section><section id="underused" class="chapter searchable" data-level="intermediate" data-lane="field-notes"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · FIELD-NOTES</span><h2>18 · Underused elements and attributes worth knowing</h2><p>Reach for durable native primitives before custom replacements.</p></div><label class="done"><input type="checkbox" data-progress="underused"> reviewed</label></header>
+<p>Many teams reach immediately for JavaScript components or generic containers. The following primitives are often a better first move.</p>
+<table class="matrix"><thead><tr><th>Primitive</th><th>Use it for</th><th>Why it is underused</th><th>Caution</th></tr></thead><tbody>
+<tr><td><code>details</code> + <code>summary</code></td><td>Disclosures, FAQs, optional detail</td><td>Older component libraries predate it.</td><td>Use a meaningful summary label.</td></tr>
+<tr><td><code>dialog</code></td><td>Dialogs and modal dialogs</td><td>Teams historically rebuilt focus and overlay logic.</td><td>Use a close path and test focus behavior.</td></tr>
+<tr><td><code>popover</code></td><td>Top-layer, light-dismiss overlays</td><td>It is comparatively recent.</td><td>Behavior is not semantics; name the content appropriately.</td></tr>
+<tr><td><code>template</code></td><td>Inert reusable markup</td><td>Framework abstractions hide it.</td><td>Clone intentionally; contents do not render normally.</td></tr>
+<tr><td><code>output</code></td><td>Calculated form results</td><td>Results are often rendered as generic text.</td><td>Keep updates understandable to assistive technology.</td></tr>
+<tr><td><code>datalist</code></td><td>Suggested values while allowing free entry</td><td>Design systems often prefer custom autocomplete.</td><td>Native UI varies; verify it fits the use case.</td></tr>
+<tr><td><code>fieldset</code> + <code>legend</code></td><td>Conceptual form groups</td><td>Visual grouping is mistaken for semantic grouping.</td><td>Especially important for radio groups.</td></tr>
+<tr><td><code>meter</code></td><td>A scalar measurement within a known range</td><td>Progress bars are used for every gauge.</td><td>Use <code>progress</code> for task completion instead.</td></tr>
+<tr><td><code>bdi</code></td><td>Unknown-direction user strings</td><td>Bidirectional edge cases are overlooked.</td><td>Particularly useful in mixed-direction interfaces.</td></tr>
+<tr><td><code>hidden="until-found"</code></td><td>Collapsed but findable content</td><td>It is a newer capability.</td><td>Check browser support and layout implications.</td></tr>
+<tr><td><code>search</code></td><td>A region containing search or filtering controls</td><td>Many tutorials only mention generic forms.</td><td>Use it when the region actually performs search/filtering.</td></tr>
+</tbody></table>
+</section><section id="antipatterns" class="chapter searchable" data-level="intermediate" data-lane="field-notes"><header class="chapter-head"><div><span class="eyebrow">INTERMEDIATE · FIELD-NOTES</span><h2>19 · Anti-patterns: convenient locally, expensive systemically</h2><p>Avoid abstractions that erase browser capabilities.</p></div><label class="done"><input type="checkbox" data-progress="antipatterns"> reviewed</label></header>
+<table class="matrix"><thead><tr><th>Anti-pattern</th><th>Why it fails</th><th>Better default</th></tr></thead><tbody>
+<tr><td>Clickable <code>div</code> with custom keyboard patches</td><td>Reimplements incomplete button or link semantics.</td><td>Start with <code>button</code> or <code>a</code>.</td></tr>
+<tr><td>Heading tags chosen by font size</td><td>Corrupts the document outline.</td><td>Choose hierarchy semantically; style with CSS.</td></tr>
+<tr><td>Placeholder used as the only form label</td><td>Disappears during entry and is not a reliable persistent name.</td><td>Use a real <code>label</code>.</td></tr>
+<tr><td>Tables used for layout</td><td>Creates misleading relationships and brittle layouts.</td><td>Use CSS Grid or Flexbox for layout.</td></tr>
+<tr><td>Every container is a <code>div</code></td><td>Erases meaningful regions and relationships.</td><td>Use native semantics where they match intent.</td></tr>
+<tr><td>Every small fact stored in <code>data-*</code></td><td>Turns the DOM into an accidental database.</td><td>Keep state in a dedicated model and render what the view needs.</td></tr>
+<tr><td>Raw user data inserted with <code>innerHTML</code></td><td>Creates an injection boundary.</td><td>Use <code>textContent</code>, DOM construction, and audited sanitization when markup is necessary.</td></tr>
+<tr><td>ARIA used to replace native HTML</td><td>Rebuilds semantics while often missing native behavior.</td><td>Use semantic elements first; layer ARIA only where needed.</td></tr>
+<tr><td>Lazy loading applied mechanically to every image</td><td>Can delay above-the-fold content.</td><td>Apply loading strategy based on actual position and importance.</td></tr>
+<tr><td>HTML treated as generated noise</td><td>Build pipelines can ship inaccessible or malformed structures hidden behind visual correctness.</td><td>Inspect generated DOM, validate output, and test interactions.</td></tr>
+</tbody></table>
+</section><section id="architecture-patterns" class="chapter searchable" data-level="advanced" data-lane="architecture"><header class="chapter-head"><div><span class="eyebrow">ADVANCED · ARCHITECTURE</span><h2>20 · Architecture patterns: HTML as a durable boundary layer</h2><p>Preserve meaning across redesigns and implementation layers.</p></div><label class="done"><input type="checkbox" data-progress="architecture-patterns"> reviewed</label></header>
+<p>The strongest HTML is not the most ornate. It is the structure that survives redesign, framework migration, crawler changes, assistive technologies, partial JavaScript failure, and future maintenance.</p>
+<div class="three-col">
+<article><h3>Progressive enhancement</h3><p>Begin with a useful document or form. Add CSS for presentation. Add JavaScript for higher-order behavior without making the baseline meaningless.</p></article>
+<article><h3>Server-rendered first paint</h3><p>Render stable content and landmarks in HTML when possible. Client code can enhance or hydrate specific regions rather than inventing the entire document late.</p></article>
+<article><h3>Component boundaries with semantics intact</h3><p>A reusable component should preserve the native element appropriate to its role. A visual “button” component should generally render a button when it acts like one.</p></article>
+</div>
+<h3>A layered example: semantic baseline, enhanced behavior</h3>
+<div class="code-wrap"><div class="code-head"><span>HTML</span><div><button class="mini copy-code" type="button">Copy</button><button class="mini load-lab" type="button">Load in Lab</button></div></div><pre><code class="language-html" data-load-lab="true">&lt;form action=&quot;/search&quot; method=&quot;get&quot; role=&quot;search&quot;&gt;
+  &lt;label for=&quot;q&quot;&gt;Search observations&lt;/label&gt;
+  &lt;input id=&quot;q&quot; name=&quot;q&quot; type=&quot;search&quot;&gt;
+  &lt;button type=&quot;submit&quot;&gt;Search&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script type=&quot;module&quot;&gt;
+  // Optional enhancement: update results without a full navigation.
+  // The form remains meaningful if this script fails or is unavailable.
+&lt;/script&gt;</code></pre></div>
+<h3>Use HTML to retain epistemic structure</h3>
+<p>In data-heavy interfaces, represent the relationships that remain true independently of styling: headings for hierarchy, tables for relational comparisons, definition lists for metadata, forms for named inputs, timestamps with machine-readable values, links for durable edges, and status text that does not rely on color alone.</p>
+</section><section id="workflow" class="chapter searchable" data-level="foundation" data-lane="workflow"><header class="chapter-head"><div><span class="eyebrow">FOUNDATION · WORKFLOW</span><h2>21 · Professional workflow: author, inspect, validate, test, measure</h2><p>Use a repeatable, systems-oriented authoring workflow.</p></div><label class="done"><input type="checkbox" data-progress="workflow"> reviewed</label></header>
+<div class="workflow">
+  <article><b>1</b><h3>Model the content</h3><p>Identify headings, regions, lists, relationships, media, inputs, and actions before choosing wrappers.</p></article>
+  <article><b>2</b><h3>Author the semantic baseline</h3><p>Write the smallest useful HTML document. Keep it coherent without CSS.</p></article>
+  <article><b>3</b><h3>Add presentation</h3><p>Use CSS to control layout and visual hierarchy without corrupting the semantic outline.</p></article>
+  <article><b>4</b><h3>Add behavior</h3><p>Enhance with JavaScript only where the browser's native model is insufficient.</p></article>
+  <article><b>5</b><h3>Inspect the generated DOM</h3><p>Framework templates can generate a different tree than source code suggests.</p></article>
+  <article><b>6</b><h3>Validate and test</h3><p>Run a conformance checker, keyboard navigation, zoom/reflow, screen reader workflows, and automated checks.</p></article>
+  <article><b>7</b><h3>Measure performance</h3><p>Confirm that loading hints and DOM decisions improve actual outcomes.</p></article>
+</div>
+<h3>Definition of done</h3>
+<ul class="checklist"><li>Document has a useful title, language, and primary heading.</li><li>Heading order matches content relationships.</li><li>Interactive controls are reachable and operable by keyboard.</li><li>Images have context-appropriate alternatives and intrinsic dimensions.</li><li>Forms have labels, names, and server-side validation.</li><li>Tables expose header relationships.</li><li>User-supplied text is not interpreted as HTML without an audited boundary.</li><li>Generated markup passes a modern HTML checker or has documented exceptions.</li><li>The page remains intelligible when CSS or optional JavaScript is unavailable.</li></ul>
+<div class="ref-row"><span>Validate:</span> <a href="https://validator.w3.org/nu/" target="_blank" rel="noopener noreferrer">W3C Nu HTML Checker</a></div>
+</section><section id="element-atlas" class="chapter searchable" data-level="reference" data-lane="reference"><header class="chapter-head"><div><span class="eyebrow">REFERENCE</span><h2>22 · Element atlas: current semantic inventory</h2><p>Use the search field above to filter this atlas. This is a compact inventory, not a replacement for the per-element standard.</p></div><label class="done"><input type="checkbox" data-progress="element-atlas"> reviewed</label></header><details open class="atlas-group"><summary>Document root <small>1 elements</small></summary><div class="chip-grid"><span class="chip">&lt;html&gt;</span></div></details><details open class="atlas-group"><summary>Metadata <small>6 elements</small></summary><div class="chip-grid"><span class="chip">&lt;base&gt;</span><span class="chip">&lt;head&gt;</span><span class="chip">&lt;link&gt;</span><span class="chip">&lt;meta&gt;</span><span class="chip">&lt;style&gt;</span><span class="chip">&lt;title&gt;</span></div></details><details open class="atlas-group"><summary>Sectioning and landmarks <small>16 elements</small></summary><div class="chip-grid"><span class="chip">&lt;address&gt;</span><span class="chip">&lt;article&gt;</span><span class="chip">&lt;aside&gt;</span><span class="chip">&lt;footer&gt;</span><span class="chip">&lt;header&gt;</span><span class="chip">&lt;h1&gt;</span><span class="chip">&lt;h2&gt;</span><span class="chip">&lt;h3&gt;</span><span class="chip">&lt;h4&gt;</span><span class="chip">&lt;h5&gt;</span><span class="chip">&lt;h6&gt;</span><span class="chip">&lt;hgroup&gt;</span><span class="chip">&lt;main&gt;</span><span class="chip">&lt;nav&gt;</span><span class="chip">&lt;search&gt;</span><span class="chip">&lt;section&gt;</span></div></details><details open class="atlas-group"><summary>Text blocks <small>14 elements</small></summary><div class="chip-grid"><span class="chip">&lt;blockquote&gt;</span><span class="chip">&lt;dd&gt;</span><span class="chip">&lt;div&gt;</span><span class="chip">&lt;dl&gt;</span><span class="chip">&lt;dt&gt;</span><span class="chip">&lt;figcaption&gt;</span><span class="chip">&lt;figure&gt;</span><span class="chip">&lt;hr&gt;</span><span class="chip">&lt;li&gt;</span><span class="chip">&lt;menu&gt;</span><span class="chip">&lt;ol&gt;</span><span class="chip">&lt;p&gt;</span><span class="chip">&lt;pre&gt;</span><span class="chip">&lt;ul&gt;</span></div></details><details open class="atlas-group"><summary>Inline text semantics <small>29 elements</small></summary><div class="chip-grid"><span class="chip">&lt;a&gt;</span><span class="chip">&lt;abbr&gt;</span><span class="chip">&lt;b&gt;</span><span class="chip">&lt;bdi&gt;</span><span class="chip">&lt;bdo&gt;</span><span class="chip">&lt;br&gt;</span><span class="chip">&lt;cite&gt;</span><span class="chip">&lt;code&gt;</span><span class="chip">&lt;data&gt;</span><span class="chip">&lt;dfn&gt;</span><span class="chip">&lt;em&gt;</span><span class="chip">&lt;i&gt;</span><span class="chip">&lt;kbd&gt;</span><span class="chip">&lt;mark&gt;</span><span class="chip">&lt;q&gt;</span><span class="chip">&lt;rp&gt;</span><span class="chip">&lt;rt&gt;</span><span class="chip">&lt;ruby&gt;</span><span class="chip">&lt;s&gt;</span><span class="chip">&lt;samp&gt;</span><span class="chip">&lt;small&gt;</span><span class="chip">&lt;span&gt;</span><span class="chip">&lt;strong&gt;</span><span class="chip">&lt;sub&gt;</span><span class="chip">&lt;sup&gt;</span><span class="chip">&lt;time&gt;</span><span class="chip">&lt;u&gt;</span><span class="chip">&lt;var&gt;</span><span class="chip">&lt;wbr&gt;</span></div></details><details open class="atlas-group"><summary>Images and media <small>6 elements</small></summary><div class="chip-grid"><span class="chip">&lt;area&gt;</span><span class="chip">&lt;audio&gt;</span><span class="chip">&lt;img&gt;</span><span class="chip">&lt;map&gt;</span><span class="chip">&lt;track&gt;</span><span class="chip">&lt;video&gt;</span></div></details><details open class="atlas-group"><summary>Embedded content <small>5 elements</small></summary><div class="chip-grid"><span class="chip">&lt;embed&gt;</span><span class="chip">&lt;iframe&gt;</span><span class="chip">&lt;object&gt;</span><span class="chip">&lt;picture&gt;</span><span class="chip">&lt;source&gt;</span></div></details><details open class="atlas-group"><summary>Scripting and graphics <small>3 elements</small></summary><div class="chip-grid"><span class="chip">&lt;canvas&gt;</span><span class="chip">&lt;noscript&gt;</span><span class="chip">&lt;script&gt;</span></div></details><details open class="atlas-group"><summary>Edits <small>2 elements</small></summary><div class="chip-grid"><span class="chip">&lt;del&gt;</span><span class="chip">&lt;ins&gt;</span></div></details><details open class="atlas-group"><summary>Tables <small>10 elements</small></summary><div class="chip-grid"><span class="chip">&lt;caption&gt;</span><span class="chip">&lt;col&gt;</span><span class="chip">&lt;colgroup&gt;</span><span class="chip">&lt;table&gt;</span><span class="chip">&lt;tbody&gt;</span><span class="chip">&lt;td&gt;</span><span class="chip">&lt;tfoot&gt;</span><span class="chip">&lt;th&gt;</span><span class="chip">&lt;thead&gt;</span><span class="chip">&lt;tr&gt;</span></div></details><details open class="atlas-group"><summary>Forms <small>14 elements</small></summary><div class="chip-grid"><span class="chip">&lt;button&gt;</span><span class="chip">&lt;datalist&gt;</span><span class="chip">&lt;fieldset&gt;</span><span class="chip">&lt;form&gt;</span><span class="chip">&lt;input&gt;</span><span class="chip">&lt;label&gt;</span><span class="chip">&lt;legend&gt;</span><span class="chip">&lt;meter&gt;</span><span class="chip">&lt;optgroup&gt;</span><span class="chip">&lt;option&gt;</span><span class="chip">&lt;output&gt;</span><span class="chip">&lt;progress&gt;</span><span class="chip">&lt;select&gt;</span><span class="chip">&lt;textarea&gt;</span></div></details><details open class="atlas-group"><summary>Interactive <small>3 elements</small></summary><div class="chip-grid"><span class="chip">&lt;details&gt;</span><span class="chip">&lt;dialog&gt;</span><span class="chip">&lt;summary&gt;</span></div></details><details open class="atlas-group"><summary>Web Components <small>2 elements</small></summary><div class="chip-grid"><span class="chip">&lt;slot&gt;</span><span class="chip">&lt;template&gt;</span></div></details><details open class="atlas-group"><summary>Foreign content roots <small>2 elements</small></summary><div class="chip-grid"><span class="chip">&lt;svg&gt;</span><span class="chip">&lt;math&gt;</span></div></details><div class="ref-row"><span>Canonical browsing references:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements" target="_blank" rel="noopener noreferrer">MDN elements</a> · <a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">WHATWG standard</a></div></section><section id="attribute-atlas" class="chapter searchable" data-level="reference" data-lane="reference"><header class="chapter-head"><div><span class="eyebrow">REFERENCE</span><h2>23 · Global-attribute atlas</h2><p>Global attributes may appear on HTML elements, though their practical effect depends on the element and context. Element-specific attributes remain equally important.</p></div><label class="done"><input type="checkbox" data-progress="attribute-atlas"> reviewed</label></header><details open class="atlas-group"><summary>Identity and styling hooks <small>6 entries</small></summary><div class="chip-grid"><span class="chip">&lt;id&gt;</span><span class="chip">&lt;class&gt;</span><span class="chip">&lt;style&gt;</span><span class="chip">&lt;part&gt;</span><span class="chip">&lt;exportparts&gt;</span><span class="chip">&lt;slot&gt;</span></div></details><details open class="atlas-group"><summary>Language and text input <small>9 entries</small></summary><div class="chip-grid"><span class="chip">&lt;lang&gt;</span><span class="chip">&lt;dir&gt;</span><span class="chip">&lt;translate&gt;</span><span class="chip">&lt;spellcheck&gt;</span><span class="chip">&lt;contenteditable&gt;</span><span class="chip">&lt;inputmode&gt;</span><span class="chip">&lt;enterkeyhint&gt;</span><span class="chip">&lt;autocapitalize&gt;</span><span class="chip">&lt;writingsuggestions&gt;</span></div></details><details open class="atlas-group"><summary>Interaction and focus <small>7 entries</small></summary><div class="chip-grid"><span class="chip">&lt;tabindex&gt;</span><span class="chip">&lt;autofocus&gt;</span><span class="chip">&lt;accesskey&gt;</span><span class="chip">&lt;inert&gt;</span><span class="chip">&lt;hidden&gt;</span><span class="chip">&lt;popover&gt;</span><span class="chip">&lt;draggable&gt;</span></div></details><details open class="atlas-group"><summary>Data and extensibility <small>7 entries</small></summary><div class="chip-grid"><span class="chip">&lt;data-*&gt;</span><span class="chip">&lt;is&gt;</span><span class="chip">&lt;itemid&gt;</span><span class="chip">&lt;itemprop&gt;</span><span class="chip">&lt;itemref&gt;</span><span class="chip">&lt;itemscope&gt;</span><span class="chip">&lt;itemtype&gt;</span></div></details><details open class="atlas-group"><summary>Security and policy <small>1 entries</small></summary><div class="chip-grid"><span class="chip">&lt;nonce&gt;</span></div></details><details open class="atlas-group"><summary>Accessibility layer <small>2 entries</small></summary><div class="chip-grid"><span class="chip">&lt;aria-*&gt;</span><span class="chip">&lt;role&gt;</span></div></details><div class="ref-row"><span>Reference:</span> <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes" target="_blank" rel="noopener noreferrer">MDN global attributes</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes" target="_blank" rel="noopener noreferrer">MDN all attributes</a></div></section><section id="deprecated" class="chapter searchable" data-level="reference" data-lane="reference"><header class="chapter-head"><div><span class="eyebrow">REFERENCE</span><h2>24 · Obsolete and deprecated element watchlist</h2><p>Legacy markup still appears in old documents. Recognize it, but do not build new systems around it.</p></div><label class="done"><input type="checkbox" data-progress="deprecated"> reviewed</label></header><div class="chip-grid obsolete"><span class="chip">&lt;acronym&gt;</span><span class="chip">&lt;applet&gt;</span><span class="chip">&lt;basefont&gt;</span><span class="chip">&lt;bgsound&gt;</span><span class="chip">&lt;big&gt;</span><span class="chip">&lt;blink&gt;</span><span class="chip">&lt;center&gt;</span><span class="chip">&lt;content&gt;</span><span class="chip">&lt;dir&gt;</span><span class="chip">&lt;font&gt;</span><span class="chip">&lt;frame&gt;</span><span class="chip">&lt;frameset&gt;</span><span class="chip">&lt;image&gt;</span><span class="chip">&lt;keygen&gt;</span><span class="chip">&lt;marquee&gt;</span><span class="chip">&lt;menuitem&gt;</span><span class="chip">&lt;nobr&gt;</span><span class="chip">&lt;noembed&gt;</span><span class="chip">&lt;noframes&gt;</span><span class="chip">&lt;param&gt;</span><span class="chip">&lt;plaintext&gt;</span><span class="chip">&lt;rb&gt;</span><span class="chip">&lt;rtc&gt;</span><span class="chip">&lt;shadow&gt;</span><span class="chip">&lt;spacer&gt;</span><span class="chip">&lt;strike&gt;</span><span class="chip">&lt;tt&gt;</span><span class="chip">&lt;xmp&gt;</span></div><p>When maintaining old documents, replace obsolete presentation elements with semantic HTML and CSS. Confirm behavior carefully before automated migrations.</p></section><section id="lab" class="chapter searchable" data-level="lab" data-lane="lab"><header class="chapter-head"><div><span class="eyebrow">INTERACTIVE LAB</span><h2>25 · Browser lab: edit markup, preview it, inspect the tree</h2><p>Load any guide example into the editor or enter your own. The preview runs inside a sandboxed iframe. The tree view recursively renders the parsed element hierarchy.</p></div><label class="done"><input type="checkbox" data-progress="lab"> used</label></header>
+<div class="lab-grid">
+  <div class="lab-editor">
+    <div class="lab-toolbar"><strong>Editable HTML</strong><div><button type="button" class="mini" id="lab-reset">Reset</button><button type="button" class="mini" id="lab-render">Render</button></div></div>
+    <textarea id="lab-input" spellcheck="false" aria-label="Editable HTML source"><main>
+  <article>
+    <h1>HTML is a tree</h1>
+    <p>Edit this markup, then inspect the recursive structure.</p>
+    <details>
+      <summary>Reveal a nested list</summary>
+      <ul>
+        <li>Parent
+          <ul><li>Child</li></ul>
+        </li>
+      </ul>
+    </details>
+  </article>
+</main></textarea>
+  </div>
+  <div class="lab-preview">
+    <div class="lab-toolbar"><strong>Sandboxed preview</strong><span class="muted">scripts isolated</span></div>
+    <iframe id="lab-frame" title="HTML lab preview" sandbox="allow-scripts"></iframe>
+  </div>
+</div>
+<div class="tree-panel"><div class="lab-toolbar"><strong>Recursive DOM tree view</strong><button type="button" class="mini" id="tree-refresh">Refresh tree</button></div><div id="tree-view" class="tree-view"></div></div>
+</section><section id="sources" class="chapter searchable" data-level="reference" data-lane="reference"><header class="chapter-head"><div><span class="eyebrow">SOURCE INDEX</span><h2>26 · Active references and verification paths</h2><p>Use the living standard for normative detail, MDN for practical reference and compatibility context, WAI for accessibility techniques, Schema.org for structured data vocabulary, and the Nu checker for conformance testing.</p></div><label class="done"><input type="checkbox" data-progress="sources"> reviewed</label></header>
+<div class="source-grid">
+<article><h3>Normative substrate</h3><p><a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">WHATWG HTML Living Standard</a></p><p>The maintained HTML standard. Use it when exact parser behavior, conformance language, or element definitions matter.</p></article>
+<article><h3>Practical element reference</h3><p><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements" target="_blank" rel="noopener noreferrer">MDN HTML element reference</a></p><p>Grouped element inventory with examples, browser context, and related APIs.</p></article>
+<article><h3>Attribute reference</h3><p><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes" target="_blank" rel="noopener noreferrer">MDN HTML attributes</a></p><p>Element-specific and global attributes, including current additions.</p></article>
+<article><h3>Accessibility workflows</h3><p><a href="https://www.w3.org/WAI/tutorials/" target="_blank" rel="noopener noreferrer">WAI tutorials</a></p><p>Task-oriented guidance for structure, images, tables, forms, and related accessible authoring patterns.</p></article>
+<article><h3>Structured data</h3><p><a href="https://schema.org/docs/gs.html" target="_blank" rel="noopener noreferrer">Schema.org getting started</a></p><p>Vocabulary and examples for Microdata, RDFa, and JSON-LD-based structured data.</p></article>
+<article><h3>Conformance checking</h3><p><a href="https://validator.w3.org/nu/" target="_blank" rel="noopener noreferrer">W3C Nu HTML Checker</a></p><p>Validate modern HTML output while authoring and before release.</p></article>
+<article><h3>Security boundary</h3><p><a href="https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS" target="_blank" rel="noopener noreferrer">MDN XSS overview</a></p><p>Review before accepting or injecting user-controlled markup.</p></article>
+<article><h3>Modern component layer</h3><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components" target="_blank" rel="noopener noreferrer">MDN Web Components</a></p><p>Templates, slots, shadow DOM, and custom-element architecture.</p></article>
+</div></section>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const chapters = $$('.chapter');
+  const search = document.querySelector('#search');
+  const sidebar = document.querySelector('#sidebar');
+  const storageKey = 'html-a-to-z-review-progress-v1';
+  let activeFilter = 'all';
+  const memoryStorage = new Map();
+  const safeStorage = {
+    getItem(key) { try { return localStorage.getItem(key); } catch { return memoryStorage.get(key) ?? null; } },
+    setItem(key, value) { try { localStorage.setItem(key, value); } catch { memoryStorage.set(key, String(value)); } }
+  };
+
+  const progress = JSON.parse(safeStorage.getItem(storageKey) || '{}');
+  $$('[data-progress]').forEach(box => {
+    box.checked = Boolean(progress[box.dataset.progress]);
+    box.addEventListener('change', () => {
+      progress[box.dataset.progress] = box.checked;
+      safeStorage.setItem(storageKey, JSON.stringify(progress));
+      updateProgress();
+    });
+  });
+  function updateProgress() {
+    const boxes = $$('[data-progress]');
+    const done = boxes.filter(box => box.checked).length;
+    document.querySelector('#progress-text').textContent = `${done} / ${boxes.length}`;
+    document.querySelector('#progress-bar').style.width = `${boxes.length ? (done / boxes.length) * 100 : 0}%`;
+  }
+  updateProgress();
+
+  function applyFilter() {
+    const term = search.value.trim().toLowerCase();
+    let visible = 0;
+    chapters.forEach(chapter => {
+      const lane = chapter.dataset.lane;
+      const level = chapter.dataset.level;
+      const filterMatch = activeFilter === 'all' || level === activeFilter || lane === activeFilter;
+      const textMatch = !term || chapter.textContent.toLowerCase().includes(term);
+      const show = filterMatch && textMatch;
+      chapter.hidden = !show;
+      if (show) visible += 1;
+    });
+    document.querySelector('#empty-state').hidden = visible > 0;
+  }
+  search.addEventListener('input', applyFilter);
+  $$('#filters button').forEach(button => button.addEventListener('click', () => {
+    $$('#filters button').forEach(b => b.classList.remove('active'));
+    button.classList.add('active');
+    activeFilter = button.dataset.filter;
+    applyFilter();
+  }));
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && document.activeElement !== search && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) { event.preventDefault(); search.focus(); }
+    if (event.key === 'Escape' && document.activeElement === search) { search.value=''; search.blur(); applyFilter(); }
+  });
+
+  document.querySelector('#theme-toggle').addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    document.documentElement.dataset.theme = light ? '' : 'light';
+    safeStorage.setItem('html-guide-theme', light ? 'dark' : 'light');
+  });
+  if (safeStorage.getItem('html-guide-theme') === 'light') document.documentElement.dataset.theme = 'light';
+  document.querySelector('#menu-toggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+  $$('#nav a').forEach(link => link.addEventListener('click', () => sidebar.classList.remove('open')));
+
+  function sourceFrom(button) { return button.closest('.code-wrap').querySelector('code').textContent; }
+  $$('.copy-code').forEach(button => button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(sourceFrom(button)); button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy', 900); }
+    catch { button.textContent = 'Select text'; setTimeout(() => button.textContent = 'Copy', 1100); }
+  }));
+
+  const labInput = document.querySelector('#lab-input');
+  const labFrame = document.querySelector('#lab-frame');
+  const treeView = document.querySelector('#tree-view');
+  const initialLab = labInput.value;
+  function renderTreeFromSource(source) {
+    const doc = new DOMParser().parseFromString(source, 'text/html');
+    treeView.replaceChildren();
+    function branch(element, depth = 0) {
+      const node = document.createElement('div');
+      node.className = 'tree-node';
+      const label = document.createElement('span');
+      label.className = 'tree-tag';
+      const id = element.id ? `#${element.id}` : '';
+      const classes = element.classList.length ? '.' + [...element.classList].join('.') : '';
+      label.textContent = `<${element.tagName.toLowerCase()}${id}${classes}>`;
+      node.append(label);
+      for (const child of element.children) node.append(branch(child, depth + 1));
+      return node;
+    }
+    treeView.append(branch(doc.documentElement));
+  }
+  function renderLab() {
+    labFrame.srcdoc = labInput.value;
+    renderTreeFromSource(labInput.value);
+  }
+  document.querySelector('#lab-render').addEventListener('click', renderLab);
+  document.querySelector('#tree-refresh').addEventListener('click', () => renderTreeFromSource(labInput.value));
+  document.querySelector('#lab-reset').addEventListener('click', () => { labInput.value = initialLab; renderLab(); });
+  $$('.load-lab').forEach(button => button.addEventListener('click', () => {
+    labInput.value = sourceFrom(button);
+    renderLab();
+    document.querySelector('#lab').scrollIntoView({behavior:'smooth'});
+  }));
+  renderLab();
+
+  const navLinks = $$('#nav a');
+  const observed = chapters.map(chapter => chapter.id ? chapter : null).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    navLinks.forEach(a => a.classList.toggle('current', a.dataset.nav === visible.target.id));
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: [0, .1, .4] });
+  observed.forEach(chapter => observer.observe(chapter));
+})();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C A-to-Z Interactive Systems Guide</title>
+<style>
+:root{--bg:#0b0f14;--panel:#111823;--panel2:#172233;--ink:#e7edf5;--muted:#a8b4c3;--accent:#7dd3fc;--accent2:#fbbf24;--good:#86efac;--bad:#fca5a5;--line:#2b3a4f;--code:#07111f;--purple:#c4b5fd}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,#080b10,#101827 45%,#0b0f14);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}.wrap{display:grid;grid-template-columns:300px 1fr;min-height:100vh}nav{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(8,13,21,.94);border-right:1px solid var(--line);padding:22px}nav h1{font-size:18px;margin:0 0 8px;color:white}nav .sub{font-size:12px;color:var(--muted);margin-bottom:14px}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0d1624;color:var(--ink);margin:8px 0 14px}.toc a{display:block;color:#cbd5e1;text-decoration:none;padding:7px 8px;border-radius:8px;font-size:13px}.toc a:hover{background:#162033;color:white}main{padding:32px;max-width:1250px}.hero{border:1px solid var(--line);border-radius:22px;padding:28px;background:radial-gradient(circle at 20% 0%,rgba(125,211,252,.18),transparent 40%),linear-gradient(180deg,#121b29,#0e1520);box-shadow:0 20px 80px rgba(0,0,0,.35)}h2{margin-top:42px;border-top:1px solid var(--line);padding-top:28px;font-size:30px}h3{margin-top:24px;color:#f8fafc}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{background:rgba(17,24,35,.84);border:1px solid var(--line);border-radius:16px;padding:16px}.pill{display:inline-block;border:1px solid var(--line);padding:4px 9px;border-radius:999px;font-size:12px;color:#dbeafe;background:#0f1a2b;margin:3px}code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;background:#101827;border:1px solid #243246;padding:1px 5px;border-radius:5px}pre{background:var(--code);border:1px solid #23324a;border-radius:14px;padding:15px;overflow:auto;position:relative}pre code{background:transparent;border:0;padding:0;color:#dbeafe}.copy{position:absolute;right:10px;top:10px;border:1px solid var(--line);background:#142033;color:var(--ink);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:12px}table{width:100%;border-collapse:collapse;margin:12px 0;background:#0f1724;border-radius:12px;overflow:hidden}th,td{border:1px solid #25344a;padding:9px;text-align:left;vertical-align:top}th{background:#162237;color:#f8fafc}.diagram{font-family:ui-monospace,Consolas,monospace;background:#07111f;border:1px solid #26364d;border-radius:16px;padding:16px;white-space:pre;overflow:auto;color:#c7d2fe}.lane{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}.box{border:1px solid #334155;border-radius:14px;background:#0f172a;padding:12px;min-width:150px;flex:1}.arrow{align-self:center;color:var(--accent);font-size:28px}.note{border-left:4px solid var(--accent);background:#0c1828;padding:12px 14px;border-radius:10px;margin:12px 0}.warn{border-left-color:var(--bad);background:#221317}.ok{border-left-color:var(--good);background:#102017}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tab{border:1px solid var(--line);background:#101827;color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer}.tab.active{background:#1e3a5f;border-color:#60a5fa}.tabpane{display:none}.tabpane.active{display:block}.quiz button,.toggle{border:1px solid var(--line);background:#101827;color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;margin:4px}.answer{display:none;background:#0d1b2b;border:1px solid #29405e;border-radius:10px;padding:10px;margin-top:8px}.memory{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0}.cell{border:1px solid #334155;border-radius:6px;min-height:46px;padding:4px;font-size:11px;text-align:center;background:#0f172a}.cell.hot{background:#3b1f1f}.cell.ptr{background:#1d2c4d}.cell.stack{background:#17301f}.cell.heap{background:#33270b}.small{font-size:13px;color:var(--muted)}.kbdrow kbd{margin:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.wrap{display:block}nav{height:auto;position:relative}main{padding:18px}.two{grid-template-columns:1fr}}.print{position:fixed;right:16px;bottom:16px;z-index:5;background:#1e3a5f;border:1px solid #60a5fa;color:white;padding:10px 14px;border-radius:999px;cursor:pointer}@media print{nav,.print,.copy,.search{display:none}.wrap{display:block}body{background:white;color:black}main{max-width:none}.card,.hero,pre,.diagram{break-inside:avoid;color:black;background:white;border-color:#999}code,kbd{color:black;background:#eee}.answer{display:block;color:black;background:white}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="c">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="c" data-library-root="../../">
+<button class="print" onclick="window.print()">Print / PDF</button>
+<div class="wrap">
+<nav>
+<h1>C A-to-Z Guide</h1><div class="sub">From machine model to production C.</div>
+<input class="search" id="search" placeholder="Filter sections..." />
+<div class="toc" id="toc">
+<a href="#map">0. C as substrate</a><a href="#setup">1. Setup</a><a href="#compile">2. Compile pipeline</a><a href="#syntax">3. Syntax core</a><a href="#types">4. Types and representation</a><a href="#control">5. Control flow</a><a href="#functions">6. Functions and ABI</a><a href="#memory">7. Memory model</a><a href="#pointers">8. Pointers</a><a href="#arrays">9. Arrays and strings</a><a href="#structs">10. Structs, unions, enums</a><a href="#preprocessor">11. Preprocessor</a><a href="#io">12. I/O and files</a><a href="#errors">13. Errors</a><a href="#build">14. Multi-file builds</a><a href="#debug">15. Debugging</a><a href="#safety">16. Secure C</a><a href="#algorithms">17. Data structures</a><a href="#systems">18. POSIX systems C</a><a href="#concurrency">19. Threads and atomics</a><a href="#advanced">20. Advanced C</a><a href="#c23">21. C23</a><a href="#projects">22. Projects</a><a href="#refs">23. References</a>
+</div>
+</nav>
+<main>
+<section class="hero">
+<h1>Interactive C Programming Guide: Simple to Advanced</h1>
+<p>C is a small language placed close to the machine. It does not hide memory, representation, lifetime, or undefined behavior. That is its power and its cost. This guide treats C as a substrate language: a tool for operating systems, embedded firmware, runtimes, interpreters, databases, network services, language tooling, and performance-critical infrastructure.</p>
+<div class="grid"><div class="card"><b>Core mental model</b><br>C source becomes object code. Objects live in storage. Expressions read and write bytes through typed access. The compiler assumes the program obeys the abstract machine.</div><div class="card"><b>Learning route</b><br>Compile first, then types, pointers, memory, structs, files, build systems, debugging, security, POSIX, and concurrency.</div><div class="card"><b>Danger zone</b><br>Undefined behavior, unchecked bounds, integer overflow, lifetime errors, aliasing violations, format bugs, and concurrency races.</div></div>
+</section>
+<section id="map" class="sect"><h2>0. C as substrate</h2><p>C is not merely a syntax. It is a contract between source text, compiler, linker, runtime, operating system, CPU, and memory. Good C programming means knowing where each layer begins and where your assumptions stop.</p><div class="lane"><div class="box"><b>Source</b><br><code>.c</code>, <code>.h</code></div><div class="arrow">→</div><div class="box"><b>Preprocess</b><br>macros, includes</div><div class="arrow">→</div><div class="box"><b>Compile</b><br>translation unit → assembly/object</div><div class="arrow">→</div><div class="box"><b>Link</b><br>symbols → executable</div><div class="arrow">→</div><div class="box"><b>Run</b><br>process, stack, heap, syscalls</div></div><h3>Where C is strongest</h3><table><tr><th>Domain</th><th>Why C fits</th><th>Cost</th></tr><tr><td>Operating systems</td><td>Direct control over memory layout, ABI, hardware registers, syscalls.</td><td>You own safety and portability.</td></tr><tr><td>Embedded systems</td><td>Predictable output, tiny runtime, direct register access.</td><td>Toolchain and hardware-specific behavior matter.</td></tr><tr><td>Databases / runtimes</td><td>Cache-aware data structures, manual allocation, stable ABI.</td><td>Memory corruption bugs can be catastrophic.</td></tr><tr><td>Language tooling</td><td>Parsers, interpreters, VMs, native extensions.</td><td>Complex build/link boundaries.</td></tr></table></section>
+<section id="setup" class="sect"><h2>1. Setup</h2><div class="grid"><div class="card"><h3>Linux</h3><pre><button class="copy">copy</button><code>sudo apt update
+sudo apt install build-essential gdb valgrind clang clang-tidy make cmake pkg-config</code></pre></div><div class="card"><h3>macOS</h3><pre><button class="copy">copy</button><code>xcode-select --install
+brew install gcc llvm cmake gdb valgrind cppcheck</code></pre></div><div class="card"><h3>Windows</h3><pre><button class="copy">copy</button><code># Option A: MSYS2/MinGW-w64
+pacman -S --needed base-devel mingw-w64-ucrt-x86_64-gcc gdb make cmake
+
+# Option B: Visual Studio Build Tools
+cl /W4 /EHsc main.c</code></pre></div></div><h3>Recommended compiler flags</h3><pre><button class="copy">copy</button><code>cc -std=c17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes \
+   -fsanitize=address,undefined -g3 -O1 main.c -o app</code></pre><div class="note"><b>Practical default:</b> learn with <code>-std=c17</code> or <code>-std=c23</code> where supported, maximum warnings, debug symbols, and sanitizers. For release builds, use optimization plus a separate test/sanitizer pipeline.</div></section>
+<section id="compile" class="sect"><h2>2. Compile pipeline</h2><p>A C program is compiled one translation unit at a time. A <b>translation unit</b> is a source file after headers and macros have been expanded.</p><div class="diagram">main.c + included headers
+        │
+        ▼
+[ preprocessor ]  expands #include, #define, #if
+        │
+        ▼
+[ compiler ]      parses, type-checks, optimizes
+        │
+        ▼
+main.o            relocatable object, unresolved external symbols
+        │
+        ▼
+[ linker ]        combines .o files and libraries
+        │
+        ▼
+executable        process image loaded by OS</div><pre><button class="copy">copy</button><code>cc -E main.c &gt; main.i      # preprocess only
+cc -S main.c               # assembly
+cc -c main.c               # object file
+cc main.o util.o -o app     # link</code></pre><h3>Common compiler/linker failures</h3><table><tr><th>Message type</th><th>Meaning</th><th>Fix</th></tr><tr><td>syntax error</td><td>Compiler cannot parse source.</td><td>Check delimiters, declarations, semicolons.</td></tr><tr><td>implicit declaration</td><td>Function used without visible prototype.</td><td>Include correct header or add declaration.</td></tr><tr><td>undefined reference</td><td>Linker cannot find implementation.</td><td>Compile/link the missing <code>.c</code> or library.</td></tr><tr><td>multiple definition</td><td>Same global object/function defined twice.</td><td>Use <code>extern</code> declarations in headers, one definition in a <code>.c</code>.</td></tr></table></section>
+<section id="syntax" class="sect"><h2>3. Syntax core</h2><pre><button class="copy">copy</button><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int answer = 42;
+    printf("answer = %d\n", answer);
+    return 0;
+}</code></pre><div class="tabs"><button class="tab active" data-tab="decl">Declarations</button><button class="tab" data-tab="expr">Expressions</button><button class="tab" data-tab="stmt">Statements</button></div><div id="decl" class="tabpane active"><p>A declaration introduces a name and type. A definition also allocates storage or provides a function body.</p><pre><button class="copy">copy</button><code>extern int shared;     // declaration, no storage here
+int shared = 10;       // definition, storage exists here
+static int hidden = 5; // internal linkage</code></pre></div><div id="expr" class="tabpane"><p>Expressions compute values and may produce side effects.</p><pre><button class="copy">copy</button><code>i++        // value is old i, side effect increments i
+++i        // increments first, value is new i
+a = b + c  // assignment expression writes to a</code></pre></div><div id="stmt" class="tabpane"><p>Statements control execution: expression statements, compound blocks, selection, loops, jumps.</p><pre><button class="copy">copy</button><code>if (x &gt; 0) { puts("positive"); }
+for (size_t i = 0; i &lt; n; ++i) { total += a[i]; }
+while (read_next(&item)) { process(item); }</code></pre></div></section>
+<section id="types" class="sect"><h2>4. Types and representation</h2><p>C types describe how bytes are interpreted. The standard leaves many sizes implementation-defined, so portable C uses <code>&lt;stdint.h&gt;</code>, <code>&lt;stddef.h&gt;</code>, and <code>&lt;limits.h&gt;</code>.</p><table><tr><th>Family</th><th>Examples</th><th>Use</th></tr><tr><td>Integer</td><td><code>int</code>, <code>long</code>, <code>uint32_t</code>, <code>size_t</code></td><td>Counts, indexes, bit fields, protocol fields.</td></tr><tr><td>Floating</td><td><code>float</code>, <code>double</code>, <code>long double</code></td><td>Real-valued approximate arithmetic.</td></tr><tr><td>Pointer</td><td><code>int *</code>, <code>void *</code></td><td>Object addresses and indirection.</td></tr><tr><td>Aggregate</td><td><code>struct</code>, <code>union</code>, arrays</td><td>Data layout and grouping.</td></tr></table><div class="diagram">Object representation example: uint32_t x = 0x12345678
+
+Little-endian memory:  [78] [56] [34] [12]
+Big-endian memory:     [12] [34] [56] [78]
+
+The value is abstract. The byte order is machine representation.</div><pre><button class="copy">copy</button><code>#include &lt;stdint.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("sizeof(size_t) = %zu\n", sizeof(size_t));
+    printf("sizeof(uint64_t) = %zu\n", sizeof(uint64_t));
+}</code></pre></section>
+<section id="control" class="sect"><h2>5. Control flow</h2><div class="grid"><div class="card"><h3>if / else</h3><pre><button class="copy">copy</button><code>if (errno_code == 0) {
+    ok();
+} else {
+    fail(errno_code);
+}</code></pre></div><div class="card"><h3>switch</h3><pre><button class="copy">copy</button><code>switch (token.kind) {
+case TOK_INT: parse_int(); break;
+case TOK_ID:  parse_id();  break;
+default:      error();
+}</code></pre></div><div class="card"><h3>loop</h3><pre><button class="copy">copy</button><code>for (size_t i = 0; i &lt; len; ++i) {
+    buf[i] = transform(buf[i]);
+}</code></pre></div></div><div class="warn note"><b>Rule:</b> prefer one clear ownership/cleanup exit path for functions that acquire resources. <code>goto cleanup;</code> is often correct C when used narrowly for error unwinding.</div><pre><button class="copy">copy</button><code>int do_work(void) {
+    FILE *f = fopen("data.bin", "rb");
+    if (!f) return -1;
+    char *buf = malloc(4096);
+    if (!buf) { fclose(f); return -1; }
+
+    int rc = 0;
+    if (fread(buf, 1, 4096, f) == 0 && ferror(f)) rc = -1;
+
+    free(buf);
+    fclose(f);
+    return rc;
+}</code></pre></section>
+<section id="functions" class="sect"><h2>6. Functions and ABI thinking</h2><p>A function boundary is a contract: parameter types, return type, ownership, error behavior, and side effects.</p><pre><button class="copy">copy</button><code>// Good: explicit length, explicit output, return status.
+int parse_u32(const char *s, uint32_t *out);
+
+// Weak: hidden allocation? where is length? how are errors reported?
+int parse(char *s);</code></pre><h3>Pass by value vs address</h3><div class="two"><div class="card"><b>By value</b><pre><button class="copy">copy</button><code>void move(Point p); // copy of p</code></pre></div><div class="card"><b>By pointer</b><pre><button class="copy">copy</button><code>void move(Point *p); // can mutate caller object</code></pre></div></div><div class="note"><b>API habit:</b> document whether a pointer may be <code>NULL</code>, whether the function stores it, whether the caller owns the memory, and how long the pointed-to data must remain alive.</div></section>
+<section id="memory" class="sect"><h2>7. Memory model: storage, lifetime, ownership</h2><p>C gives you object lifetimes but not automatic ownership tracking. Most hard C bugs are lifetime bugs: use-after-free, double-free, leaked allocation, returning address of a local, or writing beyond the object.</p><div class="memory"><div class="cell stack">stack<br>local a</div><div class="cell stack">stack<br>local b</div><div class="cell ptr">ptr<br>&heap</div><div class="cell heap">heap<br>malloc</div><div class="cell heap">heap<br>bytes</div><div class="cell hot">freed<br>invalid</div><div class="cell">static<br>global</div><div class="cell">text<br>code</div></div><table><tr><th>Storage duration</th><th>Example</th><th>Lifetime</th></tr><tr><td>Automatic</td><td>local variable in block</td><td>Until block exits.</td></tr><tr><td>Static</td><td>global, <code>static</code> local</td><td>Entire program.</td></tr><tr><td>Allocated</td><td><code>malloc</code></td><td>Until <code>free</code>.</td></tr><tr><td>Thread</td><td><code>_Thread_local</code></td><td>Lifetime of thread.</td></tr></table><pre><button class="copy">copy</button><code>int *bad(void) {
+    int x = 5;
+    return &x; // wrong: x dies when function returns
+}
+
+int *good(void) {
+    int *p = malloc(sizeof *p);
+    if (p) *p = 5;
+    return p; // caller must free
+}</code></pre><div class="quiz"><b>Check:</b> What is wrong with <code>char *p = malloc(10); p[10] = '\0';</code>? <button onclick="toggleAnswer('a1')">Show answer</button><div id="a1" class="answer">Valid indexes are <code>0..9</code>. Writing <code>p[10]</code> writes one byte past the allocation. Allocate 11 bytes for a 10-character string plus terminator.</div></div></section>
+<section id="pointers" class="sect"><h2>8. Pointers</h2><p>A pointer value designates an object, one-past an array object, a function, or no object (<code>NULL</code>). Pointer arithmetic is scaled by the pointed-to type and is only defined inside the same array object or one past it.</p><pre><button class="copy">copy</button><code>int a[4] = {10, 20, 30, 40};
+int *p = &a[0];
+printf("%d\n", *(p + 2)); // 30</code></pre><div class="diagram">a:      [10] [20] [30] [40]
+address 100  104  108  112   if sizeof(int)=4
+p=&a[0]
+p+2 points to address 108, not 102</div><h3>Const pointer grammar</h3><table><tr><th>Form</th><th>Meaning</th></tr><tr><td><code>const int *p</code></td><td>Pointer to const int. Cannot mutate <code>*p</code> through p.</td></tr><tr><td><code>int * const p</code></td><td>Const pointer to mutable int. Cannot reassign p.</td></tr><tr><td><code>const int * const p</code></td><td>Const pointer to const int.</td></tr></table><h3>Function pointers</h3><pre><button class="copy">copy</button><code>typedef int (*cmp_fn)(const void *, const void *);
+
+int cmp_int(const void *a, const void *b) {
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (x &gt; y) - (x &lt; y);
+}</code></pre></section>
+<section id="arrays" class="sect"><h2>9. Arrays and strings</h2><p>Arrays are contiguous objects. In most expressions, an array expression converts to a pointer to its first element. Strings are arrays of <code>char</code> terminated by <code>'\0'</code>.</p><pre><button class="copy">copy</button><code>char s[] = "cat";
+// memory: 'c' 'a' 't' '\0'
+
+size_t len = strlen(s);       // 3, excludes terminator
+size_t cap = sizeof s;        // 4, includes terminator</code></pre><div class="warn note"><b>Classic trap:</b> once passed to a function, an array parameter is adjusted to pointer type. <code>sizeof arr</code> inside the function gives the pointer size, not the original array length.</div><pre><button class="copy">copy</button><code>void fill(int *a, size_t n) {
+    for (size_t i = 0; i &lt; n; ++i) a[i] = 0;
+}</code></pre></section>
+<section id="structs" class="sect"><h2>10. Structs, unions, enums</h2><p>Structs define layout. Padding exists for alignment. Do not assume packed wire format unless you explicitly serialize.</p><pre><button class="copy">copy</button><code>typedef struct {
+    uint32_t id;
+    uint16_t flags;
+    uint8_t kind;
+} Header;</code></pre><div class="diagram">Possible layout:
+[id id id id] [flags flags] [kind] [padding]
+ 4 bytes        2 bytes       1 byte   1 byte maybe</div><table><tr><th>Construct</th><th>Meaning</th><th>Use</th></tr><tr><td><code>struct</code></td><td>All fields exist at once.</td><td>Records, nodes, handles.</td></tr><tr><td><code>union</code></td><td>Fields overlap same storage.</td><td>Tagged variants, protocol parsing with care.</td></tr><tr><td><code>enum</code></td><td>Named integer constants.</td><td>States, token kinds, modes.</td></tr></table><pre><button class="copy">copy</button><code>typedef enum { JSON_NULL, JSON_BOOL, JSON_NUM, JSON_STR } JsonKind;
+
+typedef struct Json {
+    JsonKind kind;
+    union {
+        bool b;
+        double n;
+        char *s;
+    } as;
+} Json;</code></pre></section>
+<section id="preprocessor" class="sect"><h2>11. Preprocessor</h2><p>The preprocessor is token-level metaprogramming before compilation. Use it for inclusion, conditional compilation, constants, and carefully designed generic patterns. Avoid opaque macro magic in normal application code.</p><pre><button class="copy">copy</button><code>#ifndef VEC_H
+#define VEC_H
+
+#include &lt;stddef.h&gt;
+
+typedef struct { size_t len, cap; int *data; } Vec;
+int vec_push(Vec *v, int x);
+void vec_free(Vec *v);
+
+#endif</code></pre><h3>Macro hygiene</h3><pre><button class="copy">copy</button><code>#define SQUARE_BAD(x) x * x
+#define SQUARE(x) ((x) * (x))
+
+int a = SQUARE(1 + 2); // 9
+// Still unsafe for side effects: SQUARE(i++) increments twice.</code></pre></section>
+<section id="io" class="sect"><h2>12. I/O and files</h2><pre><button class="copy">copy</button><code>FILE *f = fopen("input.txt", "r");
+if (!f) { perror("fopen"); return 1; }
+
+char line[256];
+while (fgets(line, sizeof line, f)) {
+    fputs(line, stdout);
+}
+
+if (ferror(f)) perror("read");
+fclose(f);</code></pre><h3>Binary I/O</h3><pre><button class="copy">copy</button><code>uint32_t x = 0x12345678u;
+FILE *f = fopen("out.bin", "wb");
+if (f) {
+    fwrite(&x, sizeof x, 1, f); // writes machine representation, not portable wire format
+    fclose(f);
+}</code></pre><div class="note">Portable file formats should explicitly define byte order, field widths, alignment, version, and validation rules. Do not dump raw structs as durable formats unless the format is intentionally machine-local.</div></section>
+<section id="errors" class="sect"><h2>13. Errors</h2><p>C does not have exceptions. Typical strategies are return codes, sentinel values, <code>errno</code>, output parameters, and structured result types.</p><pre><button class="copy">copy</button><code>typedef enum { PARSE_OK, PARSE_EMPTY, PARSE_RANGE, PARSE_TRAILING } ParseStatus;
+
+typedef struct {
+    ParseStatus status;
+    uint32_t value;
+} ParseU32Result;</code></pre><table><tr><th>Pattern</th><th>Good for</th><th>Hazard</th></tr><tr><td><code>int</code> status</td><td>Simple APIs</td><td>Caller may ignore it.</td></tr><tr><td><code>errno</code></td><td>Library/system style</td><td>Only meaningful after documented failure.</td></tr><tr><td>result struct</td><td>Explicit data + status</td><td>More boilerplate.</td></tr><tr><td>callback error sink</td><td>Parsers/compilers</td><td>Complex control flow.</td></tr></table></section>
+<section id="build" class="sect"><h2>14. Multi-file builds</h2><p>Headers declare interfaces. Source files define implementations. Do not put non-<code>static</code> function or object definitions in headers unless you are intentionally building header-only code with internal linkage or inline semantics.</p><div class="two"><div class="card"><h3>vec.h</h3><pre><button class="copy">copy</button><code>#ifndef VEC_H
+#define VEC_H
+#include &lt;stddef.h&gt;
+typedef struct { size_t len, cap; int *data; } Vec;
+int vec_push(Vec *v, int x);
+void vec_free(Vec *v);
+#endif</code></pre></div><div class="card"><h3>Makefile</h3><pre><button class="copy">copy</button><code>CC=cc
+CFLAGS=-std=c17 -Wall -Wextra -Wpedantic -g3
+app: main.o vec.o
+	$(CC) $(CFLAGS) $^ -o $@
+%.o: %.c
+	$(CC) $(CFLAGS) -c $&lt;
+clean:
+	rm -f app *.o</code></pre></div></div></section>
+<section id="debug" class="sect"><h2>15. Debugging</h2><div class="grid"><div class="card"><h3>GDB</h3><pre><button class="copy">copy</button><code>gdb ./app
+break main
+run
+next
+print variable
+bt</code></pre></div><div class="card"><h3>Sanitizers</h3><pre><button class="copy">copy</button><code>cc -fsanitize=address,undefined -g main.c -o app
+./app</code></pre></div><div class="card"><h3>Valgrind</h3><pre><button class="copy">copy</button><code>valgrind --leak-check=full ./app</code></pre></div></div><h3>Debugging ladder</h3><ol><li>Reproduce with the smallest input.</li><li>Compile with warnings and sanitizers.</li><li>Assert invariants near the failure.</li><li>Inspect ownership and bounds.</li><li>Reduce optimization if needed; inspect with debugger.</li><li>Add regression test before fixing.</li></ol></section>
+<section id="safety" class="sect"><h2>16. Secure C</h2><p>Secure C is mostly disciplined C: bounded operations, explicit ownership, integer checks, initialization, narrow interfaces, and tool-assisted verification.</p><table><tr><th>Bug class</th><th>Example</th><th>Countermeasure</th></tr><tr><td>Buffer overflow</td><td><code>strcpy(dst, src)</code> into unknown capacity</td><td>Track capacities; use bounded functions; validate lengths.</td></tr><tr><td>Integer overflow</td><td><code>n * sizeof *p</code></td><td>Check before allocation; use C23 checked arithmetic where available.</td></tr><tr><td>Use-after-free</td><td>Access after <code>free(p)</code></td><td>Clear ownership, single free path, sanitizers.</td></tr><tr><td>Format string</td><td><code>printf(user)</code></td><td><code>printf("%s", user)</code>.</td></tr><tr><td>Uninitialized read</td><td>Reading automatic object before assignment</td><td>Initialize at declaration or before every path.</td></tr></table><pre><button class="copy">copy</button><code>bool checked_mul_size(size_t a, size_t b, size_t *out) {
+    if (a != 0 && b &gt; SIZE_MAX / a) return false;
+    *out = a * b;
+    return true;
+}</code></pre></section>
+<section id="algorithms" class="sect"><h2>17. Data structures in C</h2><h3>Dynamic vector</h3><pre><button class="copy">copy</button><code>typedef struct {
+    size_t len;
+    size_t cap;
+    int *data;
+} IntVec;
+
+int intvec_push(IntVec *v, int x) {
+    if (v-&gt;len == v-&gt;cap) {
+        size_t next = v-&gt;cap ? v-&gt;cap * 2 : 8;
+        int *p = realloc(v-&gt;data, next * sizeof *p);
+        if (!p) return -1;
+        v-&gt;data = p;
+        v-&gt;cap = next;
+    }
+    v-&gt;data[v-&gt;len++] = x;
+    return 0;
+}</code></pre><h3>Linked list tradeoff</h3><div class="diagram">Array/vector:   [A][B][C][D]      cache-friendly, resize cost
+Linked list:    [A|*] → [B|*] → [C|*]   easy insertion, poor locality</div><p>In modern C, vectors often beat linked lists because CPU caches dominate. Use linked structures when stable node addresses, intrusive lists, or frequent middle insert/delete operations truly matter.</p></section>
+<section id="systems" class="sect"><h2>18. POSIX systems C</h2><p>ISO C covers the language and standard library. POSIX adds the Unix operating-system interface: file descriptors, processes, signals, pipes, sockets, directories, permissions, and threads.</p><h3>File descriptors</h3><pre><button class="copy">copy</button><code>#include &lt;fcntl.h&gt;
+#include &lt;unistd.h&gt;
+
+int fd = open("data.txt", O_RDONLY);
+if (fd == -1) return 1;
+char buf[4096];
+ssize_t n = read(fd, buf, sizeof buf);
+close(fd);</code></pre><h3>Process model</h3><div class="diagram">parent process
+   │ fork()
+   ├── parent: waitpid(child)
+   └── child:  execve("/bin/ls", ...)</div><pre><button class="copy">copy</button><code>#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+pid_t pid = fork();
+if (pid == 0) {
+    execlp("ls", "ls", "-la", (char *)NULL);
+    _exit(127);
+} else if (pid &gt; 0) {
+    int status;
+    waitpid(pid, &status, 0);
+}</code></pre></section>
+<section id="concurrency" class="sect"><h2>19. Threads and atomics</h2><p>Concurrency in C requires explicit synchronization. A data race is undefined behavior. Use mutexes for shared mutable state unless you have a clear reason and expertise to use atomics.</p><pre><button class="copy">copy</button><code>#include &lt;threads.h&gt;
+
+mtx_t lock;
+int counter;
+
+int worker(void *arg) {
+    (void)arg;
+    mtx_lock(&lock);
+    ++counter;
+    mtx_unlock(&lock);
+    return 0;
+}</code></pre><h3>Atomics</h3><pre><button class="copy">copy</button><code>#include &lt;stdatomic.h&gt;
+
+atomic_int ready = 0;
+atomic_store(&ready, 1);
+if (atomic_load(&ready)) { /* visible according to memory order */ }</code></pre><div class="warn note"><b>Do not start with lock-free programming.</b> It is easy to write code that seems correct on your machine and is invalid under the language memory model.</div></section>
+<section id="advanced" class="sect"><h2>20. Advanced C</h2><div class="grid"><div class="card"><h3>Strict aliasing</h3><p>The compiler assumes incompatible pointer types do not refer to the same object, except for permitted cases such as character types. Violating this can miscompile optimized code.</p></div><div class="card"><h3>Alignment</h3><p>Objects may require addresses divisible by a specific boundary. Misaligned access can be slow, trap, or require special handling.</p></div><div class="card"><h3>Undefined behavior</h3><p>UB lets the compiler assume impossible paths never happen. Signed integer overflow, out-of-bounds access, invalid pointer dereference, and data races are common sources.</p></div><div class="card"><h3>FFI and ABI</h3><p>C is the lingua franca for native interfaces. Stable ABI design requires fixed layout, calling convention awareness, symbol visibility, and versioning.</p></div></div><h3>Opaque handle pattern</h3><pre><button class="copy">copy</button><code>// database.h
+#ifndef DATABASE_H
+#define DATABASE_H
+typedef struct Database Database;
+Database *db_open(const char *path);
+void db_close(Database *db);
+int db_get(Database *db, const char *key, char **out_value);
+#endif
+
+// database.c
+struct Database { int fd; /* private fields */ };</code></pre><h3>Generic selection</h3><pre><button class="copy">copy</button><code>#define ABS(x) _Generic((x), \
+    int: abs, \
+    long: labs, \
+    double: fabs \
+)(x)</code></pre></section>
+<section id="c23" class="sect"><h2>21. C23 and modern C</h2><p>C23 is the current major ISO C revision line. Compiler support varies by feature and implementation. Treat <code>-std=c23</code> / <code>-std=gnu23</code> as useful where your toolchain supports it, but confirm feature availability for production targets.</p><table><tr><th>Feature area</th><th>Examples</th><th>Practical use</th></tr><tr><td>Syntax</td><td>Attributes, empty initializer, binary literals, digit separators.</td><td>Clearer intent and better diagnostics.</td></tr><tr><td>Types</td><td><code>_BitInt</code>, <code>nullptr_t</code>, improved <code>bool</code> usage.</td><td>Precise integer widths and cleaner null pointer expression.</td></tr><tr><td>Library</td><td><code>memset_explicit</code>, <code>strdup</code>, <code>strndup</code>, <code>&lt;stdbit.h&gt;</code>, checked arithmetic.</td><td>Safer common operations and bit manipulation.</td></tr></table><pre><button class="copy">copy</button><code>// C23 examples where supported
+unsigned x = 0b1010'0110;
+int a[4] = {};
+[[nodiscard]] int compute(void);</code></pre></section>
+<section id="projects" class="sect"><h2>22. Project ladder</h2><table><tr><th>Level</th><th>Project</th><th>Concepts forced</th></tr><tr><td>Beginner</td><td>Unit converter CLI</td><td>functions, parsing, errors</td></tr><tr><td>Beginner+</td><td>Line counter like <code>wc</code></td><td>files, buffers, loops</td></tr><tr><td>Intermediate</td><td>Dynamic vector library</td><td>structs, malloc/realloc/free, headers</td></tr><tr><td>Intermediate</td><td>INI parser</td><td>strings, ownership, error reporting</td></tr><tr><td>Advanced</td><td>Mini shell</td><td>fork, exec, pipes, signals, parsing</td></tr><tr><td>Advanced</td><td>Allocator arena</td><td>alignment, pointer arithmetic, lifetime regions</td></tr><tr><td>Advanced+</td><td>Tiny bytecode VM</td><td>instruction dispatch, memory model, debugging</td></tr><tr><td>Systems</td><td>HTTP server</td><td>sockets, concurrency, protocol parsing, security</td></tr></table><h3>Minimum professional C checklist</h3><div class="grid"><div class="card">Every allocation has one owner and one cleanup path.</div><div class="card">Every buffer has length and capacity tracked.</div><div class="card">Every public function has documented nullability, ownership, and errors.</div><div class="card">Warnings are clean under strict flags.</div><div class="card">Sanitizers run in CI or pre-release checks.</div><div class="card">Tests include boundary sizes: 0, 1, max, malformed, truncated.</div></div></section>
+<section id="refs" class="sect"><h2>23. Reference index</h2><p>This guide was built against the current public C ecosystem as of June 2026: WG14 tracks ISO C standardization; cppreference summarizes C language/library features including C23; GCC documents dialect flags such as <code>-std=c17</code>, <code>-std=c23</code>, and <code>-std=gnu23</code>; SEI CERT C remains a primary secure-coding reference.</p><ul><li>ISO/IEC JTC1/SC22/WG14: C standardization home.</li><li>cppreference C: language, library, compiler-support tables.</li><li>GCC manual: standards and C dialect options.</li><li>SEI CERT C Coding Standard: safe, reliable, secure C rules.</li><li>POSIX Programmer's Manual: Unix interface for systems C.</li><li>Beej's Guide to C Programming and Beej's networking guide: approachable systems practice.</li><li>Kernighan and Ritchie, <i>The C Programming Language</i>: historical core text, not sufficient alone for modern secure C.</li></ul></section>
+</main></div>
+<script>
+document.querySelectorAll('.copy').forEach(btn=>{btn.addEventListener('click',()=>{const code=btn.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900);});});
+document.querySelectorAll('.tab').forEach(btn=>{btn.addEventListener('click',()=>{const group=btn.parentElement;group.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));document.getElementById(btn.dataset.tab).classList.add('active');});});
+function toggleAnswer(id){const el=document.getElementById(id);el.style.display=el.style.display==='block'?'none':'block';}
+const search=document.getElementById('search');search.addEventListener('input',()=>{const q=search.value.toLowerCase();document.querySelectorAll('.sect').forEach(s=>{s.style.display=s.innerText.toLowerCase().includes(q)||q===''?'block':'none';});});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

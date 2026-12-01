@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Erlang from First Principles to OTP Systems · Interactive A-to-Z Guide</title><meta name="description" content="Dense interactive Erlang guide covering syntax, BEAM processes, OTP, supervision, tooling, operations, and architecture.">
+<style>
+:root{--bg:#071015;--panel:#0c1820;--panel2:#10232d;--ink:#e8f1ee;--muted:#9eb4b2;--faint:#6e8989;--line:#23424b;--accent:#56d6a6;--accent2:#f1b766;--danger:#ff8f8f;--note:#84c8ff;--shadow:0 15px 45px rgba(0,0,0,.22);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}:root[data-theme="paper"]{--bg:#edf3ef;--panel:#fff;--panel2:#f5faf7;--ink:#15312e;--muted:#466c68;--faint:#64827f;--line:#c7ddd6;--accent:#087f66;--accent2:#a25c08;--danger:#a23232;--note:#176fac;--shadow:0 13px 35px rgba(25,56,50,.1)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.62}a{color:var(--accent)}code,pre{font-family:var(--mono)}code{font-size:.91em}button,select,input{font:inherit}button{cursor:pointer}.top-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:100}.top-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1720px;margin:auto}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--bg);padding:22px 18px}.brand{padding:10px 7px 18px}.brand b{display:block;letter-spacing:.18em;text-transform:uppercase;font-size:.8rem;color:var(--accent)}.brand h1{margin:.3rem 0;font-size:1.38rem;line-height:1.2}.brand p{margin:0;color:var(--muted);font-size:.8rem}.sidebar input{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin:8px 0 12px}.nav{display:flex;flex-direction:column;gap:3px}.nav a{display:grid;grid-template-columns:28px 1fr;gap:8px;color:var(--muted);text-decoration:none;font-size:.78rem;padding:7px;border-radius:8px;line-height:1.3}.nav a span{color:var(--faint);font-family:var(--mono)}.nav a:hover,.nav a.active{background:var(--panel2);color:var(--ink)}.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.side-actions button{padding:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font-size:.76rem}main{min-width:0}.hero{padding:92px clamp(24px,6vw,96px) 54px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 70% 10%,rgba(86,214,166,.12),transparent 40%)}.hero .eyebrow,.chapter-kicker{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-size:.72rem}.hero h1{font-size:clamp(2.7rem,7vw,6.4rem);line-height:.95;margin:.55rem 0 1.2rem;letter-spacing:-.07em;max-width:1100px}.hero p{max-width:900px;font-size:1.14rem;color:var(--muted)}.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px;max-width:1100px}.hero-grid article{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:13px}.hero-grid b{font-size:1.25rem;display:block;color:var(--accent2)}.hero-grid span{font-size:.78rem;color:var(--muted)}.content{max-width:1260px;padding:18px clamp(20px,5vw,76px) 90px}.chapter{padding:60px 0;border-bottom:1px solid var(--line);scroll-margin-top:22px}.chapter.hidden{display:none}.chapter-kicker{display:flex;justify-content:space-between;gap:20px}.chapter-kicker .level{color:var(--accent2)}h2{font-size:clamp(2rem,4vw,3.35rem);line-height:1.04;letter-spacing:-.05em;margin:.65rem 0 1rem}h3{line-height:1.18;margin:.3rem 0 .65rem}h4{margin:.2rem 0 .6rem}p{margin:.45rem 0 .85rem}.lead{color:var(--muted);font-size:1.08rem;max-width:960px;margin-bottom:24px}.grid{display:grid;gap:13px;margin:14px 0}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}.card p{color:var(--muted)}.metric b{display:block;color:var(--accent);font-size:1.1rem}.metric span{color:var(--muted);font-size:.9rem}.danger{border-color:var(--danger)}.code-shell{background:#071014;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:13px 0}:root[data-theme="paper"] .code-shell{background:#f4f8f7}.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;color:var(--faint);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}.copy-btn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:7px;padding:3px 9px;font-size:.68rem}pre{overflow:auto;margin:0;padding:14px 16px;color:var(--ink);font-size:.84rem;line-height:1.56;tab-size:2}.callout{border-left:4px solid var(--note);padding:12px 15px;background:var(--panel);margin:16px 0;border-radius:0 12px 12px 0}.callout strong{display:block;margin-bottom:4px}.callout div{color:var(--muted)}.warning{border-color:var(--danger)}.tip{border-color:var(--accent)}.note{border-color:var(--note)}.visual-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:16px 0;overflow:auto}.visual-title{font-family:var(--mono);font-size:.72rem;color:var(--faint);text-transform:uppercase;letter-spacing:.1em}svg{width:100%;min-width:690px;height:auto;color:var(--accent)}.svg-node rect{fill:var(--panel2);stroke:var(--line);stroke-width:2}.svg-node.accent rect{stroke:var(--accent)}.svg-node text{fill:var(--ink);font-size:18px;text-anchor:middle;font-weight:700}.svg-node .small,.svg-label text{fill:var(--muted);font-size:13px;font-weight:500}.svg-arrow path{fill:none;stroke:var(--accent);stroke-width:2.5;marker-end:url(#arr)}.svg-lines path{fill:none;stroke:var(--line);stroke-width:2}.svg-label text{text-anchor:middle}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}table{width:100%;border-collapse:collapse;min-width:650px;background:var(--panel)}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:.86rem;vertical-align:top}th{color:var(--accent);font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase;font-size:.73rem}td{color:var(--muted)}tr:last-child td{border-bottom:0}.source-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.source-row a{text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:99px;font-size:.72rem}.source-row a:hover{color:var(--accent);border-color:var(--accent)}details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:13px 0}summary{cursor:pointer;font-weight:700}details p,details li{color:var(--muted)}.interactive,.progress-card{background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:15px;margin:16px 0}.lab-head{display:flex;flex-direction:column;margin-bottom:10px}.lab-head span{font-size:.83rem;color:var(--muted)}.lab-controls,.choice-grid,.chip-row{display:flex;flex-wrap:wrap;gap:8px}.lab-controls button,.choice-grid button,.chip-row button,#gradeQuiz{padding:8px 11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px}.lab-controls button:hover,.choice-grid button:hover,.chip-row button:hover,#gradeQuiz:hover{border-color:var(--accent)}output{display:block;color:var(--accent2);font-family:var(--mono);font-size:.82rem;margin-top:11px;white-space:pre-wrap}.mail-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.mail-grid>div{border:1px solid var(--line);padding:12px;border-radius:10px;min-height:150px;background:var(--panel)}.state-number{font-family:var(--mono);font-size:4rem;color:var(--accent)}.worker-row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.worker{display:inline-flex;padding:10px 14px;border:1px solid var(--accent);border-radius:99px;background:var(--panel);font-family:var(--mono);font-size:.83rem}.worker.restarting{animation:pulse .8s ease-in-out 2;background:var(--panel2)}@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 8px rgba(86,214,166,.12)}}.workflow{display:grid;gap:9px}.step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:12px}.step>b{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);color:var(--accent);font-family:var(--mono)}.step p{color:var(--muted)}.roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.roadmap article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.roadmap span{color:var(--accent);font-family:var(--mono);font-size:.72rem;text-transform:uppercase}.roadmap p,.roadmap label{color:var(--muted);font-size:.85rem}.progress-track{height:12px;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}.cheat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.quiz{display:grid;gap:11px}.quiz-item{background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:12px}.quiz-item label{display:block;color:var(--muted);margin:7px 0}.quiz-item.correct{border-color:var(--accent)}.quiz-item.incorrect{border-color:var(--danger)}#gradeQuiz{width:max-content;margin-top:7px}.glossary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.glossary article{background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:10px}.glossary b{color:var(--accent)}.glossary p{font-size:.82rem;color:var(--muted)}.source-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.source-groups li{margin:4px 0;color:var(--muted)}.fineprint{font-size:.78rem;color:var(--faint)}.mobile-nav{display:none}.no-results{display:none;background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:12px;color:var(--muted);margin:20px 0}@media(max-width:980px){.layout{display:block}.sidebar{position:fixed;z-index:50;left:0;top:0;width:290px;transform:translateX(-104%);transition:transform .2s;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.mobile-nav{display:flex;position:fixed;z-index:60;right:15px;bottom:15px;gap:7px}.mobile-nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 12px;border-radius:10px;box-shadow:var(--shadow)}}@media(max-width:760px){.two,.three,.roadmap,.cheat-grid,.glossary,.source-groups,.mail-grid,.hero-grid{grid-template-columns:1fr}.hero h1{font-size:3.7rem}.content{padding-inline:18px}.hero{padding-inline:20px}}@media print{.sidebar,.mobile-nav,.top-progress,.copy-btn{display:none!important}.layout{display:block}body{background:white;color:#122}.chapter{break-inside:avoid}.card,.visual-card,.code-shell,details{box-shadow:none}}
+</style>
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="erlang">
+<!-- CLL_SHARED_NAV_END -->
+</head><body data-library-guide-id="erlang" data-library-root="../../"><div class="top-progress"><span id="topProgress"></span></div><div class="layout"><aside class="sidebar" id="sidebar"><div class="brand"><b>Erlang / OTP 29</b><h1>A-to-Z systems guide</h1><p>Interactive, self-contained, context-dense.</p></div><input id="searchInput" type="search" placeholder="Filter chapters…" aria-label="Filter chapters"><div class="side-actions"><button id="themeBtn">Paper mode</button><button id="expandBtn">Expand notes</button></div><nav class="nav"><a href="#orientation"><span>00</span>What Erlang is optimizing for</a><a href="#setup"><span>01</span>Install, enter the shell, and compile a module</a><a href="#terms"><span>02</span>Terms: Erlang’s data vocabulary</a><a href="#matching"><span>03</span>Single assignment, matching, and guards</a><a href="#functional-core"><span>04</span>Modules, clauses, recursion, and higher-order work</a><a href="#control-flow"><span>05</span>Case, if, try, and maybe</a><a href="#data-design"><span>06</span>Records, maps, binaries, and boundary formats</a><a href="#processes"><span>07</span>Processes, mailboxes, send, and receive</a><a href="#failure"><span>08</span>Failure signals, links, monitors, and recovery boundaries</a><a href="#otp"><span>09</span>Behaviours: reusable shapes for live processes</a><a href="#supervision"><span>10</span>Supervision trees and restart strategies</a><a href="#applications"><span>11</span>OTP applications, releases, and upgrades</a><a href="#rebar"><span>12</span>rebar3: repeatable projects, tests, checks, and releases</a><a href="#types"><span>13</span>Specs, types, Dialyzer, and explicit contracts</a><a href="#testing"><span>14</span>EUnit, Common Test, properties, and fault injection</a><a href="#state"><span>15</span>Process state, ETS, DETS, Mnesia, and ownership</a><a href="#distribution"><span>16</span>Nodes, names, cookies, and partition-aware design</a><a href="#operations"><span>17</span>Logging, tracing, Observer, and live introspection</a><a href="#performance"><span>18</span>Performance reasoning on the BEAM</a><a href="#architecture"><span>19</span>Design an Erlang service from first principles</a><a href="#worked-project"><span>20</span>Build a supervised rate-limited job service</a><a href="#pitfalls"><span>21</span>Mistakes that look reasonable until the system is live</a><a href="#roadmap"><span>22</span>A deliberate route to production literacy</a><a href="#cheatsheet"><span>23</span>Compact Erlang cheat sheet</a><a href="#quiz"><span>24</span>Knowledge checkpoint</a><a href="#glossary"><span>25</span>Glossary</a><a href="#sources"><span>26</span>Official source map and further study</a></nav></aside><main><header class="hero"><div class="eyebrow">Language · BEAM · OTP · live systems</div><h1>Erlang from first shell to fault-tolerant systems.</h1><p>A dense manual for learning Erlang as an operating discipline: immutable terms, matching, lightweight processes, mailbox semantics, failure relationships, OTP behaviours, supervision trees, releases, verification, runtime introspection, and advanced architecture.</p><div class="hero-grid"><article><b>27</b><span>structured chapters</span></article><article><b>7</b><span>inline diagrams</span></article><article><b>5</b><span>interactive labs</span></article><article><b>1</b><span>worked service</span></article></div></header><div class="content"><div class="no-results" id="noResults">No chapter matches that filter.</div><section class="chapter" id="orientation" data-title="What Erlang is optimizing for"><div class="chapter-kicker"><span>00 · Orientation</span><span class="level">Foundation</span></div><h2>What Erlang is optimizing for</h2><p class="lead">Erlang is a general-purpose functional language and runtime environment designed around concurrency, distribution, and fault tolerance. Its center of gravity is the behavior of live systems under load and partial failure.</p><div class="grid two">
+ <article class="card"><h3>Language, runtime, discipline</h3><p>The language provides terms, matching, functions, and process primitives. The BEAM runtime schedules isolated lightweight processes. OTP supplies reusable behaviours, supervision trees, applications, and release conventions.</p></article>
+ <article class="card"><h3>The question Erlang keeps asking</h3><p>Which activity owns this state? What happens if it stops? Who is allowed to restart it? Can work accumulate faster than it is consumed? What remains available when one component fails?</p></article>
+</div>
+<div class="visual-card"><div class="visual-title">The Erlang stack</div>
+<svg viewBox="0 0 980 270" role="img" aria-label="Erlang language BEAM OTP system diagram">
+ <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="currentColor"/></marker></defs>
+ <g class="svg-node"><rect x="40" y="82" width="170" height="105" rx="20"/><text x="125" y="125">Language</text><text class="small" x="125" y="154">terms · patterns · funcs</text></g>
+ <g class="svg-node accent"><rect x="290" y="55" width="190" height="160" rx="20"/><text x="385" y="111">BEAM VM</text><text class="small" x="385" y="143">processes · mailboxes</text><text class="small" x="385" y="165">schedulers · code loading</text></g>
+ <g class="svg-node"><rect x="560" y="82" width="170" height="105" rx="20"/><text x="645" y="125">OTP</text><text class="small" x="645" y="154">behaviours · trees · apps</text></g>
+ <g class="svg-node"><rect x="810" y="82" width="135" height="105" rx="20"/><text x="877" y="125">System</text><text class="small" x="877" y="154">live · recoverable</text></g>
+ <g class="svg-arrow"><path d="M210 135 H280"/><path d="M480 135 H550"/><path d="M730 135 H800"/></g>
+</svg></div>
+<div class="grid three"><article class="metric card"><b>Process</b><span>isolated unit with a mailbox</span></article><article class="metric card"><b>Message</b><span>immutable Erlang term</span></article><article class="metric card"><b>Supervisor</b><span>recovery policy as structure</span></article></div>
+<aside class="callout note"><strong>Documentation baseline</strong><div>This guide is aligned to the official Erlang/OTP 29.0.1 documentation surface. Stable language features are treated as defaults. Experimental features are labeled.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/docs" target="_blank">Official documentation</a><a href="https://www.erlang.org/faq/introduction.html" target="_blank">What is Erlang?</a><a href="https://www.erlang.org/doc/system/design_principles.html" target="_blank">OTP design principles</a></div></section><section class="chapter" id="setup" data-title="Install, enter the shell, and compile a module"><div class="chapter-kicker"><span>01 · Setup</span><span class="level">Foundation</span></div><h2>Install, enter the shell, and compile a module</h2><p class="lead">The Erlang shell is the first laboratory. Expressions terminate with a period. Source modules compile to BEAM bytecode and load into a running runtime system.</p><div class="grid two">
+ <article class="card"><h3>Open the shell</h3>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>erl
+Erlang/OTP 29 [...]
+Eshell V[...]  (abort with ^G)
+1&gt; 40 + 2.
+42</code></pre></div>
+</article>
+ <article class="card"><h3>Smallest useful module</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>%% hello.erl
+-module(hello).
+-export([greet/1]).
+
+greet(Name) -&gt;
+    io:format(&quot;Hello, ~s!~n&quot;, [Name]).</code></pre></div>
+</article>
+</div>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>1&gt; c(hello).
+{ok,hello}
+2&gt; hello:greet(&quot;Paul&quot;).
+Hello, Paul!
+ok</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Purpose</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>.erl</code></td><td>source module</td><td>usually one module per file</td></tr>
+<tr><td><code>.beam</code></td><td>compiled bytecode</td><td>loaded by the runtime code server</td></tr>
+<tr><td><code>.hrl</code></td><td>header include</td><td>commonly records and macros</td></tr>
+<tr><td><code>rebar.config</code></td><td>project configuration</td><td>dependencies, profiles, releases</td></tr>
+</tbody></table></div>
+<div class="interactive" data-terminal><div class="lab-head"><b>Shell punctuation lab</b><span>Choose the expression that evaluates successfully.</span></div><div class="choice-grid"><button data-answer="wrong"><code>2 + 3</code></button><button data-answer="correct"><code>2 + 3.</code></button><button data-answer="wrong"><code>2 + 3;</code></button></div><output>Awaiting selection.</output></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/install.html" target="_blank">Build and install OTP 29</a><a href="https://www.erlang.org/doc/system/getting_started.html" target="_blank">Official quick start</a></div></section><section class="chapter" id="terms" data-title="Terms: Erlang’s data vocabulary"><div class="chapter-kicker"><span>02 · Terms</span><span class="level">Foundation</span></div><h2>Terms: Erlang’s data vocabulary</h2><p class="lead">Everything moving through Erlang code is a term. Terms are immutable values. Composite structures are built from the runtime vocabulary rather than mutable objects.</p><div class="visual-card"><div class="visual-title">Term taxonomy</div>
+<svg viewBox="0 0 980 345" role="img" aria-label="Erlang term taxonomy">
+ <g class="svg-node accent"><rect x="420" y="18" width="140" height="55" rx="15"/><text x="490" y="53">term()</text></g>
+ <g class="svg-lines"><path d="M490 73 V110 M490 110 H130 M490 110 H850 M130 110 V145 M310 110 V145 M490 110 V145 M670 110 V145 M850 110 V145"/></g>
+ <g class="svg-node"><rect x="55" y="145" width="150" height="58" rx="14"/><text x="130" y="179">Scalars</text></g>
+ <g class="svg-node"><rect x="235" y="145" width="150" height="58" rx="14"/><text x="310" y="179">Sequences</text></g>
+ <g class="svg-node"><rect x="415" y="145" width="150" height="58" rx="14"/><text x="490" y="179">Products</text></g>
+ <g class="svg-node"><rect x="595" y="145" width="150" height="58" rx="14"/><text x="670" y="179">Identity</text></g>
+ <g class="svg-node"><rect x="775" y="145" width="150" height="58" rx="14"/><text x="850" y="179">Callable</text></g>
+ <g class="svg-label"><text x="130" y="240">integer · float · atom</text><text x="130" y="265">reference</text><text x="310" y="240">list · binary</text><text x="310" y="265">bitstring</text><text x="490" y="240">tuple · map</text><text x="490" y="265">record representation</text><text x="670" y="240">pid · port</text><text x="850" y="240">fun</text></g>
+</svg></div>
+<div class="grid two">
+<article class="card"><h3>Atoms</h3><p>Atoms are symbolic constants. Use them for bounded vocabularies. Do not create atoms from uncontrolled input.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>ok
+error
+&#x27;needs spaces&#x27;
+user_created</code></pre></div>
+</article>
+<article class="card"><h3>Numbers</h3><p>Integers are arbitrary precision. Floats represent floating-point values. Base notation and character codes are available.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>42
+16#FF      %% 255
+$A         %% 65
+3.14159
+1.0e-3</code></pre></div>
+</article>
+<article class="card"><h3>Tuples</h3><p>Tuples commonly encode tagged alternatives and fixed-shape structures.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{ok, 200, &lt;&lt;&quot;done&quot;&gt;&gt;}
+{error, timeout}
+{user, 17, &lt;&lt;&quot;Ada&quot;&gt;&gt;}</code></pre></div>
+</article>
+<article class="card"><h3>Maps</h3><p><code>=&gt;</code> inserts or replaces. <code>:=</code> requires the key to exist during update.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>User0 = #{id =&gt; 17, name =&gt; &lt;&lt;&quot;Ada&quot;&gt;&gt;},
+User1 = User0#{name := &lt;&lt;&quot;Grace&quot;&gt;&gt;},
+#{name := Name} = User1.</code></pre></div>
+</article>
+<article class="card"><h3>Lists and charlists</h3><p>Lists are linked cons cells. A double-quoted literal is traditionally a list of integer code points unless written as a binary literal.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[a, b, c]
+[Head | Tail]
+&quot;ABC&quot; =:= [65,66,67]
+[1,2] ++ [3,4]</code></pre></div>
+</article>
+<article class="card"><h3>Binaries and bitstrings</h3><p>Binaries are bitstrings whose size is divisible by eight. They are central at protocol and I/O boundaries.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;&lt;&quot;ABC&quot;&gt;&gt;
+&lt;&lt;10, 20&gt;&gt;
+&lt;&lt;Version:4, Flags:4, Size:16&gt;&gt;
+&lt;&lt;1:1, 0:1&gt;&gt;</code></pre></div>
+</article>
+</div>
+<aside class="callout warning"><strong>Atom safety</strong><div>The atom table is finite. Prefer binaries for unconstrained external text and only convert to existing atoms when a bounded vocabulary is justified.</div></aside>
+<div class="interactive"><div class="lab-head"><b>Term classifier</b><span>Click a term to inspect its structural role.</span></div><div class="chip-row" id="termChips"><button data-term="atom">ok</button><button data-term="tuple">{ok, 42}</button><button data-term="list">[a,b,c]</button><button data-term="binary">&lt;&lt;"hi"&gt;&gt;</button><button data-term="map">#{id =&gt; 7}</button><button data-term="pid">&lt;0.91.0&gt;</button></div><output id="termOutput">Select a term.</output></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/data_types.html" target="_blank">Official data types</a><a href="https://www.erlang.org/doc/system/typespec.html" target="_blank">Types and specs</a></div></section><section class="chapter" id="matching" data-title="Single assignment, matching, and guards"><div class="chapter-kicker"><span>03 · Core mechanics</span><span class="level">Foundation</span></div><h2>Single assignment, matching, and guards</h2><p class="lead">Pattern matching binds variables, checks shapes, destructures values, selects clauses, and validates protocol frames. It is the central organizing mechanism of ordinary Erlang code.</p><div class="grid two"><article class="card"><h3>Variables bind once</h3>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>1&gt; X = 10.
+10
+2&gt; X = 10.
+10
+3&gt; X = 11.
+** exception error: no match of right hand side value 11</code></pre></div>
+<p>An Erlang variable is not a mutable slot.</p></article><article class="card"><h3>Destructure directly</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{ok, #{name := Name, age := Age}} =
+    {ok, #{name =&gt; &lt;&lt;&quot;Lin&quot;&gt;&gt;, age =&gt; 33}},
+{Name, Age}.</code></pre></div>
+<p>Matching makes assumptions local and inspectable.</p></article></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(classify).
+-export([kind/1, safe_divide/2]).
+
+kind([]) -&gt; empty_list;
+kind([_ | _]) -&gt; nonempty_list;
+kind(#{id := _}) -&gt; identified_map;
+kind(N) when is_integer(N), N &gt;= 0 -&gt; nonnegative_integer;
+kind(_) -&gt; other.
+
+safe_divide(_, 0) -&gt; {error, division_by_zero};
+safe_divide(A, B) when is_number(A), is_number(B) -&gt; {ok, A / B}.</code></pre></div>
+<div class="grid three"><article class="card"><h3><code>=</code></h3><p>Match operator. It binds an unbound variable or asserts a previously bound value.</p></article><article class="card"><h3><code>==</code> and <code>/=</code></h3><p>Loose numeric equality and inequality: <code>1 == 1.0</code> is true.</p></article><article class="card"><h3><code>=:=</code> and <code>=/=</code></h3><p>Exact equality and inequality: <code>1 =:= 1.0</code> is false.</p></article></div>
+<details><summary>Guard discipline</summary><p>Guards are intentionally restricted so clause selection stays predictable. Put general computation in the clause body.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>eligible(#{age := Age, active := true})
+  when is_integer(Age), Age &gt;= 18 -&gt; yes;
+eligible(_) -&gt; no.</code></pre></div>
+</details>
+<div class="interactive"><div class="lab-head"><b>Clause routing simulator</b><span>Route values through ordered clauses.</span></div><div class="choice-grid"><button data-route="[]">[]</button><button data-route="[1,2]">[1,2]</button><button data-route="#{id => 9}">#{id =&gt; 9}</button><button data-route="-3">-3</button></div><output id="routeOutput">No value routed yet.</output></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/expressions.html" target="_blank">Expressions</a><a href="https://www.erlang.org/doc/system/ref_man_functions.html" target="_blank">Functions</a></div></section><section class="chapter" id="functional-core" data-title="Modules, clauses, recursion, and higher-order work"><div class="chapter-kicker"><span>04 · Functional core</span><span class="level">Foundation</span></div><h2>Modules, clauses, recursion, and higher-order work</h2><p class="lead">Functions are identified by name and arity. Multiple clauses form ordered pattern-driven decisions. Recursion and library combinators replace imperative loops.</p><div class="grid two"><article class="card"><h3>Name and arity</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-export([sum/1, sum/2]).
+
+sum(List) -&gt; sum(List, 0).
+
+sum([], Acc) -&gt; Acc;
+sum([H | T], Acc) -&gt; sum(T, Acc + H).</code></pre></div>
+</article><article class="card"><h3>Functions are values</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>Scale = 3,
+Tripler = fun(N) -&gt; N * Scale end,
+lists:map(Tripler, [1,2,3]).
+%% [3,6,9]</code></pre></div>
+</article></div>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Idiomatic option</th><th>Example</th></tr></thead><tbody><tr><td>transform</td><td><code>lists:map/2</code></td><td><code>lists:map(fun(X) -&gt; X*2 end, L)</code></td></tr><tr><td>retain</td><td><code>lists:filter/2</code></td><td><code>lists:filter(fun is_even/1, L)</code></td></tr><tr><td>aggregate</td><td><code>lists:foldl/3</code></td><td><code>lists:foldl(fun erlang:'+'/2, 0, L)</code></td></tr><tr><td>derive list</td><td>comprehension</td><td><code>[X*X || X &lt;- L, X rem 2 =:= 0]</code></td></tr></tbody></table></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(stats).
+-export([mean/1, squares_of_evens/1]).
+
+mean([]) -&gt; {error, empty};
+mean(Numbers) -&gt; {ok, lists:sum(Numbers) / length(Numbers)}.
+
+squares_of_evens(Numbers) -&gt;
+    [N * N || N &lt;- Numbers, N rem 2 =:= 0].</code></pre></div>
+<aside class="callout tip"><strong>Recursive style</strong><div>Prefer clear structural recursion. Tail recursion is useful when an accumulator fits the data flow, but clarity matters more than mechanically rewriting every function.</div></aside>
+<details><summary>Practice: write <code>reverse/1</code></summary>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>reverse(List) -&gt; reverse(List, []).
+reverse([], Acc) -&gt; Acc;
+reverse([H | T], Acc) -&gt; reverse(T, [H | Acc]).</code></pre></div>
+</details>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/ref_man_functions.html" target="_blank">Functions</a><a href="https://www.erlang.org/doc/system/list_comprehensions.html" target="_blank">List comprehensions</a></div></section><section class="chapter" id="control-flow" data-title="Case, if, try, and maybe"><div class="chapter-kicker"><span>05 · Control flow</span><span class="level">Core</span></div><h2>Case, if, try, and maybe</h2><p class="lead">Erlang control flow is expression-oriented: every branch returns a value. Matching usually communicates more than booleans alone.</p><div class="grid two"><article class="card"><h3><code>case</code></h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>normalize(Result) -&gt;
+    case Result of
+        {ok, Value} -&gt; Value;
+        {error, not_found} -&gt; undefined;
+        {error, Reason} -&gt; erlang:error({upstream, Reason})
+    end.</code></pre></div>
+</article><article class="card"><h3><code>if</code></h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>label(N) -&gt;
+    if
+        N &lt; 0 -&gt; negative;
+        N =:= 0 -&gt; zero;
+        true -&gt; positive
+    end.</code></pre></div>
+<p><code>if</code> branches are guards. Prefer <code>case</code> when shapes matter.</p></article></div>
+<div class="grid two"><article class="card"><h3><code>try ... catch ... after</code></h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>read_json(Path) -&gt;
+    try file:read_file(Path) of
+        {ok, Bin} -&gt; decode(Bin);
+        {error, Reason} -&gt; {error, Reason}
+    catch
+        error:badarg:Stack -&gt; {error, {bad_input, Stack}}
+    after
+        audit_read(Path)
+    end.</code></pre></div>
+</article><article class="card"><h3><code>maybe</code> chains</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>authorize(UserId) -&gt;
+    maybe
+        {ok, User} ?= find_user(UserId),
+        {ok, Roles} ?= load_roles(User),
+        true ?= lists:member(admin, Roles),
+        {ok, User}
+    else
+        false -&gt; {error, forbidden};
+        {error, Reason} -&gt; {error, Reason}
+    end.</code></pre></div>
+</article></div>
+<aside class="callout tip"><strong>Branching rule</strong><div>Use function clauses for stable outer contracts, <code>case</code> for local shape analysis, guards for narrow predicates, and exceptions for exceptional failure rather than routine alternatives.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/expressions.html" target="_blank">Expression reference</a><a href="https://www.erlang.org/doc/system/errors.html" target="_blank">Errors</a></div></section><section class="chapter" id="data-design" data-title="Records, maps, binaries, and boundary formats"><div class="chapter-kicker"><span>06 · Data design</span><span class="level">Core</span></div><h2>Records, maps, binaries, and boundary formats</h2><p class="lead">Maps work well for evolving keyed structures. Traditional records provide compile-time field names over a fixed representation. Binaries provide compact protocol boundaries.</p><div class="grid two"><article class="card"><h3>Traditional records</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>%% include/domain.hrl
+-record(user, {id, name, active = true}).
+
+U0 = #user{id = 7, name = &lt;&lt;&quot;Ada&quot;&gt;&gt;},
+U1 = U0#user{active = false},
+Name = U1#user.name.</code></pre></div>
+<p>Traditional records expand at compile time.</p></article><article class="card"><h3>Maps</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>new_user(Id, Name) -&gt;
+    #{id =&gt; Id, name =&gt; Name, active =&gt; true}.
+
+deactivate(#{active := _} = User) -&gt;
+    User#{active := false}.</code></pre></div>
+</article></div>
+<div class="grid two"><article class="card"><h3>Construct a binary frame</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>encode(Version, Flags, Payload) -&gt;
+    Size = byte_size(Payload),
+    &lt;&lt;Version:4, Flags:4, Size:16/big, Payload/binary&gt;&gt;.</code></pre></div>
+</article><article class="card"><h3>Parse by matching</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>decode(&lt;&lt;Version:4, Flags:4, Size:16/big,
+         Payload:Size/binary, Rest/binary&gt;&gt;) -&gt;
+    {ok, #{version =&gt; Version, flags =&gt; Flags,
+           payload =&gt; Payload}, Rest};
+decode(_) -&gt;
+    {error, malformed_frame}.</code></pre></div>
+</article></div>
+<aside class="callout note"><strong>OTP 29 experimental feature</strong><div>Native records described by EEP-79 are experimental in Erlang/OTP 29. Treat them as an advanced opt-in area, not the default teaching baseline.</div></aside>
+<div class="table-wrap"><table><thead><tr><th>Structure</th><th>Prefer when</th><th>Main caution</th></tr></thead><tbody><tr><td>tuple</td><td>tagged alternatives and small stable forms</td><td>positions become opaque as shape grows</td></tr><tr><td>map</td><td>keyed state, evolving messages, partial matches</td><td>define required keys at boundaries</td></tr><tr><td>traditional record</td><td>internal fixed-shape state shared by compiled modules</td><td>compile-time include coupling</td></tr><tr><td>binary</td><td>network frames, files, compact text</td><td>validate sizes before trusting payloads</td></tr></tbody></table></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/data_types.html" target="_blank">Binaries and types</a><a href="https://www.erlang.org/doc/system/records.html" target="_blank">Records</a><a href="https://www.erlang.org/doc/apps/dialyzer/notes.html" target="_blank">Dialyzer 6.0 notes</a></div></section><section class="chapter" id="processes" data-title="Processes, mailboxes, send, and receive"><div class="chapter-kicker"><span>07 · Concurrency</span><span class="level">Core</span></div><h2>Processes, mailboxes, send, and receive</h2><p class="lead">Erlang processes are lightweight isolated activities scheduled by the runtime. They share no mutable state. Each process owns a mailbox and consumes messages through pattern matching.</p><div class="visual-card"><div class="visual-title">Asynchronous message flow</div>
+<svg viewBox="0 0 980 300" role="img" aria-label="client mailbox server message diagram">
+ <g class="svg-node accent"><rect x="65" y="92" width="190" height="95" rx="20"/><text x="160" y="130">Client process</text><text class="small" x="160" y="158">Pid A</text></g>
+ <g class="svg-node"><rect x="395" y="62" width="170" height="155" rx="20"/><text x="480" y="103">Mailbox</text><text class="small" x="480" y="134">{request, A, Ref}</text><text class="small" x="480" y="158">{healthcheck}</text><text class="small" x="480" y="182">...</text></g>
+ <g class="svg-node accent"><rect x="735" y="92" width="190" height="95" rx="20"/><text x="830" y="130">Server process</text><text class="small" x="830" y="158">Pid B</text></g>
+ <g class="svg-arrow"><path d="M255 122 C315 82,330 82,385 112"/><path d="M565 112 C625 82,660 82,725 122"/><path d="M735 172 C640 260,340 260,245 177"/></g>
+ <g class="svg-label"><text x="320" y="76">send (!)</text><text x="640" y="76">receive match</text><text x="480" y="280">reply message</text></g>
+</svg></div>
+<div class="grid two"><article class="card"><h3>Spawn</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>Pid = spawn(fun() -&gt; loop(0) end).</code></pre></div>
+<p><code>spawn/1</code> returns a process identifier.</p></article><article class="card"><h3>Send and await reply</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>Pid ! {increment, 5},
+Pid ! {get, self()},
+receive
+    {count, N} -&gt; N
+after 1000 -&gt;
+    timeout
+end.</code></pre></div>
+</article></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(counter).
+-export([start/0, increment/2, value/1]).
+
+start() -&gt; spawn(fun() -&gt; loop(0) end).
+
+increment(Pid, Amount) -&gt;
+    Pid ! {increment, Amount}, ok.
+
+value(Pid) -&gt;
+    Ref = make_ref(),
+    Pid ! {get, self(), Ref},
+    receive
+        {count, Ref, N} -&gt; {ok, N}
+    after 1000 -&gt;
+        {error, timeout}
+    end.
+
+loop(Count) -&gt;
+    receive
+        {increment, Amount} when is_integer(Amount) -&gt;
+            loop(Count + Amount);
+        {get, From, Ref} -&gt;
+            From ! {count, Ref, Count},
+            loop(Count);
+        stop -&gt; ok;
+        _Unexpected -&gt; loop(Count)
+    end.</code></pre></div>
+<div class="interactive"><div class="lab-head"><b>Mailbox simulator</b><span>Queue messages and let the process consume them.</span></div><div class="lab-controls"><button data-msg="increment:5">Send +5</button><button data-msg="increment:2">Send +2</button><button data-msg="get">Send get</button><button data-msg="noise">Send noise</button><button id="consumeMsg">Consume next</button><button id="resetMailbox">Reset</button></div><div class="mail-grid"><div><h4>Mailbox</h4><ol id="mailboxList"></ol></div><div><h4>Server state</h4><div class="state-number" id="counterState">0</div><output id="mailboxOutput">No messages queued.</output></div></div></div>
+<aside class="callout warning"><strong>Mailbox health</strong><div>Selective receive scans for matching messages. Do not allow a mailbox to become an accidental unbounded queue. Design admission control, rejection, backpressure, and load shedding where required.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/ref_man_processes.html" target="_blank">Processes</a><a href="https://www.erlang.org/doc/system/conc_prog.html" target="_blank">Concurrent programming</a></div></section><section class="chapter" id="failure" data-title="Failure signals, links, monitors, and recovery boundaries"><div class="chapter-kicker"><span>08 · Reliability</span><span class="level">Core</span></div><h2>Failure signals, links, monitors, and recovery boundaries</h2><p class="lead">Erlang does not mean ignoring errors. It means isolating damage, making failure observable, and placing restart decisions at the correct responsibility boundary.</p><div class="grid two"><article class="card"><h3>Links</h3><p>A link is bidirectional. Abnormal termination propagates an exit signal unless handling semantics alter the outcome.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>process_flag(trap_exit, true),
+Pid = spawn_link(fun worker/0),
+receive
+    {&#x27;EXIT&#x27;, Pid, Reason} -&gt; handle_exit(Reason)
+end.</code></pre></div>
+</article><article class="card"><h3>Monitors</h3><p>A monitor is one-way observation. The observer receives a <code>DOWN</code> message without sharing fate.</p>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>Ref = monitor(process, Pid),
+receive
+    {&#x27;DOWN&#x27;, Ref, process, Pid, Reason} -&gt;
+        {worker_stopped, Reason}
+end.</code></pre></div>
+</article></div>
+<div class="table-wrap"><table><thead><tr><th>Mechanism</th><th>Direction</th><th>Use when</th></tr></thead><tbody><tr><td><code>link/1</code></td><td>bidirectional fate relationship</td><td>lifecycles belong together</td></tr><tr><td><code>monitor/2</code></td><td>one-way observation</td><td>notification without shared fate</td></tr><tr><td><code>process_flag(trap_exit, true)</code></td><td>convert most linked exits to messages</td><td>special lifecycle logic</td></tr><tr><td>supervisor</td><td>policy boundary</td><td>production child management</td></tr></tbody></table></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>%% Routine alternative: return tagged data.
+fetch(Id) -&gt;
+    case lookup(Id) of
+        {ok, Value} -&gt; {ok, Value};
+        not_found -&gt; {error, not_found}
+    end.
+
+%% Broken internal invariant: fail visibly.
+apply_transition(State, impossible) -&gt;
+    erlang:error({invalid_transition, State}).</code></pre></div>
+<aside class="callout tip"><strong>Classify failure</strong><div>Return tagged error values for expected alternatives. Crash on broken invariants or corrupted internal state. Supervision is not a substitute for boundary validation.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/ref_man_processes.html" target="_blank">Links and monitors</a><a href="https://www.erlang.org/doc/system/errors.html" target="_blank">Error handling</a></div></section><section class="chapter" id="otp" data-title="Behaviours: reusable shapes for live processes"><div class="chapter-kicker"><span>09 · OTP</span><span class="level">Intermediate</span></div><h2>Behaviours: reusable shapes for live processes</h2><p class="lead">OTP packages lifecycle conventions around recurring system patterns. The first behaviour most applications need is gen_server.</p><div class="grid two"><article class="card"><h3>Why behaviours?</h3><p>A handwritten loop can work. A behaviour adds a standard callback contract, lifecycle semantics, tracing hooks, error reporting, and supervision-tree integration.</p></article><article class="card"><h3>Call versus cast</h3><p><code>gen_server:call/2</code> expects a reply and makes waiting explicit. <code>gen_server:cast/2</code> is asynchronous. API shape should expose the intended semantics.</p></article></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(kv_server).
+-behaviour(gen_server).
+-export([start_link/0, put/2, get/1]).
+-export([init/1, handle_call/3, handle_cast/2]).
+
+start_link() -&gt;
+    gen_server:start_link({local, ?MODULE}, ?MODULE, #{}, []).
+
+put(Key, Value) -&gt; gen_server:cast(?MODULE, {put, Key, Value}).
+get(Key) -&gt; gen_server:call(?MODULE, {get, Key}).
+
+init(#{} = Initial) -&gt; {ok, Initial}.
+
+handle_cast({put, Key, Value}, State) -&gt;
+    {noreply, State#{Key =&gt; Value}}.
+
+handle_call({get, Key}, _From, State) -&gt;
+    {reply, maps:find(Key, State), State}.</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Behaviour</th><th>Primary job</th><th>Example</th></tr></thead><tbody><tr><td><code>gen_server</code></td><td>stateful request/reply or message server</td><td>cache owner, coordinator</td></tr><tr><td><code>gen_statem</code></td><td>event-driven state machine</td><td>protocol or connection lifecycle</td></tr><tr><td><code>supervisor</code></td><td>start, stop, restart children</td><td>recovery tree</td></tr><tr><td><code>application</code></td><td>start and stop component</td><td>top-level application callback</td></tr></tbody></table></div>
+<aside class="callout note"><strong>Prefer gen_statem for true state machines</strong><div>The official documentation states that <code>gen_statem</code> replaces <code>gen_fsm</code> for new code.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/apps/stdlib/gen_server.html" target="_blank">gen_server</a><a href="https://www.erlang.org/doc/apps/stdlib/gen_statem.html" target="_blank">gen_statem</a><a href="https://www.erlang.org/doc/system/gen_server_concepts.html" target="_blank">gen_server concepts</a></div></section><section class="chapter" id="supervision" data-title="Supervision trees and restart strategies"><div class="chapter-kicker"><span>10 · OTP</span><span class="level">Intermediate</span></div><h2>Supervision trees and restart strategies</h2><p class="lead">Supervisors encode recovery as topology. Workers perform work. Supervisors observe child exits and apply an explicit restart strategy.</p><div class="visual-card"><div class="visual-title">Supervision tree</div>
+<svg viewBox="0 0 980 390" role="img" aria-label="OTP supervision tree">
+ <g class="svg-node accent"><rect x="390" y="28" width="200" height="62" rx="18"/><text x="490" y="66">app_sup</text></g>
+ <g class="svg-lines"><path d="M490 90 V145 M490 145 H240 M490 145 H740 M240 145 V185 M490 145 V185 M740 145 V185"/></g>
+ <g class="svg-node"><rect x="145" y="185" width="190" height="62" rx="18"/><text x="240" y="223">listener</text></g>
+ <g class="svg-node"><rect x="395" y="185" width="190" height="62" rx="18"/><text x="490" y="223">session_sup</text></g>
+ <g class="svg-node"><rect x="645" y="185" width="190" height="62" rx="18"/><text x="740" y="223">metrics</text></g>
+ <g class="svg-lines"><path d="M490 247 V292 M490 292 H410 M490 292 H590 M410 292 V325 M590 292 V325"/></g>
+ <g class="svg-node"><rect x="325" y="325" width="170" height="52" rx="16"/><text x="410" y="357">session A</text></g>
+ <g class="svg-node"><rect x="505" y="325" width="170" height="52" rx="16"/><text x="590" y="357">session B</text></g>
+</svg></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(app_sup).
+-behaviour(supervisor).
+-export([start_link/0, init/1]).
+
+start_link() -&gt;
+    supervisor:start_link({local, ?MODULE}, ?MODULE, []).
+
+init([]) -&gt;
+    Flags = #{strategy =&gt; one_for_one, intensity =&gt; 5, period =&gt; 10},
+    Children = [#{id =&gt; kv_server,
+                  start =&gt; {kv_server, start_link, []},
+                  restart =&gt; permanent,
+                  shutdown =&gt; 5000,
+                  type =&gt; worker,
+                  modules =&gt; [kv_server]}],
+    {ok, {Flags, Children}}.</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Effect when one child fails</th><th>Use when</th></tr></thead><tbody><tr><td><code>one_for_one</code></td><td>restart failed child</td><td>siblings are independent</td></tr><tr><td><code>one_for_all</code></td><td>restart every child</td><td>children form one coupled unit</td></tr><tr><td><code>rest_for_one</code></td><td>restart failed child and later siblings</td><td>later children depend on earlier children</td></tr></tbody></table></div>
+<div class="interactive"><div class="lab-head"><b>Restart strategy simulator</b><span>Select a strategy and crash a child.</span></div><div class="lab-controls"><select id="strategySelect"><option>one_for_one</option><option>one_for_all</option><option>rest_for_one</option></select><button data-crash="listener">Crash listener</button><button data-crash="cache">Crash cache</button><button data-crash="api">Crash api</button></div><div class="worker-row"><span class="worker" data-worker="listener">listener</span><span class="worker" data-worker="cache">cache</span><span class="worker" data-worker="api">api</span></div><output id="supervisorOutput">All children running.</output></div>
+<aside class="callout warning"><strong>Restart intensity matters</strong><div>A restart loop can amplify failure. Supervisors have restart-intensity limits so repeated child failure escalates instead of churning forever.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/sup_princ.html" target="_blank">Supervision principles</a><a href="https://www.erlang.org/doc/apps/stdlib/supervisor.html" target="_blank">supervisor behaviour</a></div></section><section class="chapter" id="applications" data-title="OTP applications, releases, and upgrades"><div class="chapter-kicker"><span>11 · Packaging</span><span class="level">Intermediate</span></div><h2>OTP applications, releases, and upgrades</h2><p class="lead">An OTP application is a component with metadata, dependencies, and an optional lifecycle callback. A release is a deployable assembly of applications and runtime instructions.</p><div class="grid two"><article class="card"><h3>Application callback</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(my_app).
+-behaviour(application).
+-export([start/2, stop/1]).
+
+start(_StartType, _Args) -&gt; app_sup:start_link().
+stop(_State) -&gt; ok.</code></pre></div>
+</article><article class="card"><h3>Application resource</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{application, my_app,
+ [{description, &quot;Example service&quot;},
+  {vsn, &quot;0.1.0&quot;},
+  {modules, []},
+  {registered, []},
+  {applications, [kernel, stdlib]},
+  {mod, {my_app, []}}]}.</code></pre></div>
+</article></div>
+<div class="visual-card"><div class="visual-title">From source to live node</div><svg viewBox="0 0 980 210" role="img" aria-label="release pipeline"><g class="svg-node"><rect x="25" y="70" width="150" height="70" rx="18"/><text x="100" y="112">source</text></g><g class="svg-node"><rect x="225" y="70" width="150" height="70" rx="18"/><text x="300" y="112">.beam</text></g><g class="svg-node"><rect x="425" y="70" width="150" height="70" rx="18"/><text x="500" y="112">application</text></g><g class="svg-node accent"><rect x="625" y="70" width="150" height="70" rx="18"/><text x="700" y="112">release</text></g><g class="svg-node"><rect x="825" y="70" width="130" height="70" rx="18"/><text x="890" y="112">node</text></g><g class="svg-arrow"><path d="M175 105 H215"/><path d="M375 105 H415"/><path d="M575 105 H615"/><path d="M775 105 H815"/></g></svg></div>
+<aside class="callout note"><strong>Upgrade restraint</strong><div>Hot code loading is a capability, not a universal requirement. Use ordinary restart, rolling replacement, or blue-green deployment unless live upgrade is justified and tested.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/apps/kernel/application.html" target="_blank">application behaviour</a><a href="https://www.erlang.org/doc/system/release_structure.html" target="_blank">Release structure</a><a href="https://www.erlang.org/doc/system/appup_cookbook.html" target="_blank">Appup cookbook</a><a href="https://www.erlang.org/doc/apps/kernel/code.html" target="_blank">Code server</a></div></section><section class="chapter" id="rebar" data-title="rebar3: repeatable projects, tests, checks, and releases"><div class="chapter-kicker"><span>12 · Workflow</span><span class="level">Intermediate</span></div><h2>rebar3: repeatable projects, tests, checks, and releases</h2><p class="lead">Use rebar3 so compilation, verification, analysis, and release assembly become ordinary commands rather than local conventions.</p><div class="grid two"><article class="card"><h3>Create a project</h3>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>rebar3 new app ledger
+cd ledger
+rebar3 compile
+rebar3 shell</code></pre></div>
+</article><article class="card"><h3>Routine loop</h3>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>rebar3 compile
+rebar3 eunit
+rebar3 ct
+rebar3 dialyzer
+rebar3 xref
+rebar3 release</code></pre></div>
+</article></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>%% rebar.config
+{erl_opts, [debug_info, warnings_as_errors]}.
+{deps, []}.
+
+{profiles, [
+  {test, [{erl_opts, [debug_info]},
+          {cover_enabled, true}]}
+]}.
+
+{relx, [
+  {release, {ledger, &quot;0.1.0&quot;}, [ledger]},
+  {dev_mode, false},
+  {include_erts, true}
+]}.</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>Role</th></tr></thead><tbody><tr><td><code>compile</code></td><td>compile app and dependencies</td></tr><tr><td><code>shell</code></td><td>application-aware shell</td></tr><tr><td><code>eunit</code></td><td>focused tests</td></tr><tr><td><code>ct</code></td><td>Common Test suites</td></tr><tr><td><code>dialyzer</code></td><td>success-typing analysis</td></tr><tr><td><code>xref</code></td><td>call-graph checks</td></tr><tr><td><code>release</code></td><td>assemble runnable release</td></tr></tbody></table></div>
+<div class="source-row"><a href="https://rebar3.org/docs/commands/" target="_blank">rebar3 commands</a><a href="https://rebar3.org/docs/configuration/configuration/" target="_blank">rebar3 configuration</a><a href="https://rebar3.org/docs/workflow/" target="_blank">Workflow</a></div></section><section class="chapter" id="types" data-title="Specs, types, Dialyzer, and explicit contracts"><div class="chapter-kicker"><span>13 · Correctness</span><span class="level">Intermediate</span></div><h2>Specs, types, Dialyzer, and explicit contracts</h2><p class="lead">Erlang is dynamically typed but not structureless. Type specifications document contracts and enable Dialyzer to find discrepancies using success typing.</p><div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(accounts).
+-export([deposit/2]).
+
+-type account_id() :: binary().
+-type cents() :: non_neg_integer().
+-type account() :: #{id := account_id(), balance := cents()}.
+
+-spec deposit(account(), cents()) -&gt; account().
+deposit(#{balance := Balance} = Account, Amount)
+  when is_integer(Amount), Amount &gt;= 0 -&gt;
+    Account#{balance := Balance + Amount}.</code></pre></div>
+<div class="grid two"><article class="card"><h3>What specs do</h3><p>Expose assumptions, improve generated documentation, guide readers, and provide a surface for static analysis.</p></article><article class="card"><h3>What specs do not do</h3><p>They do not validate external inputs automatically, create nominal class semantics, or replace tests and runtime checks.</p></article></div>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>rebar3 dialyzer</code></pre></div>
+<div class="grid three"><article class="card"><h3>Validate boundaries</h3><p>Decode external payloads into validated internal forms.</p></article><article class="card"><h3>Tag alternatives</h3><p>Use <code>{ok, Value}</code> and <code>{error, Reason}</code> for routine outcomes.</p></article><article class="card"><h3>Keep contracts visible</h3><p>Document shape, optionality, and failure expectations.</p></article></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/typespec.html" target="_blank">Types and function specs</a><a href="https://www.erlang.org/doc/apps/dialyzer/notes.html" target="_blank">Dialyzer release notes</a></div></section><section class="chapter" id="testing" data-title="EUnit, Common Test, properties, and fault injection"><div class="chapter-kicker"><span>14 · Verification</span><span class="level">Intermediate</span></div><h2>EUnit, Common Test, properties, and fault injection</h2><p class="lead">Test pure functions directly, process APIs through observable behavior, and supervision through controlled failure. Live systems require failure-path verification.</p><div class="grid two"><article class="card"><h3>EUnit</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(stats_tests).
+-include_lib(&quot;eunit/include/eunit.hrl&quot;).
+
+sum_test() -&gt; ?assertEqual(6, lists:sum([1,2,3])).
+empty_mean_test() -&gt; ?assertEqual({error, empty}, stats:mean([])).</code></pre></div>
+</article><article class="card"><h3>Common Test</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(ledger_SUITE).
+-export([all/0, deposit_is_visible/1]).
+
+all() -&gt; [deposit_is_visible].
+
+deposit_is_visible(_Config) -&gt;
+    ok = ledger:deposit(&lt;&lt;&quot;a&quot;&gt;&gt;, 100),
+    {ok, 100} = ledger:balance(&lt;&lt;&quot;a&quot;&gt;&gt;).</code></pre></div>
+</article></div>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Verify</th><th>Examples</th></tr></thead><tbody><tr><td>pure</td><td>transformations and edge cases</td><td>matching, recursion, codec round trips</td></tr><tr><td>process API</td><td>reply and timeout semantics</td><td>calls, casts, ordering, shutdown</td></tr><tr><td>supervision</td><td>recovery boundaries</td><td>crash child, verify restart and escalation</td></tr><tr><td>distributed</td><td>disconnect behavior</td><td>partition, retry, stale data, idempotency</td></tr><tr><td>operations</td><td>release and telemetry</td><td>logs, health, rollback, overload</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Property candidates</strong><div>Encode/decode round trips, invariant preservation across command sequences, and idempotency under retries are high-value properties.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/apps/eunit/chapter.html" target="_blank">EUnit</a><a href="https://www.erlang.org/doc/apps/common_test/users_guide.html" target="_blank">Common Test</a></div></section><section class="chapter" id="state" data-title="Process state, ETS, DETS, Mnesia, and ownership"><div class="chapter-kicker"><span>15 · State</span><span class="level">Advanced</span></div><h2>Process state, ETS, DETS, Mnesia, and ownership</h2><p class="lead">State is not forbidden. Shared mutable state is constrained and made explicit. Always know which process or subsystem controls mutation and what durability guarantees exist.</p><div class="grid three"><article class="card"><h3>Process state</h3><p>Default for coordinated mutable state. Clear ownership, serialized transitions, natural OTP lifecycle.</p></article><article class="card"><h3>ETS</h3><p>In-memory term tables for runtime sharing patterns. Tables have owners and lifetime semantics.</p></article><article class="card"><h3>DETS / Mnesia</h3><p>Use DETS for local disk-backed term storage and Mnesia when its transaction and distribution model actually fit.</p></article></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(cache).
+-export([new/0, put/3, get/2]).
+
+new() -&gt; ets:new(?MODULE, [set, public]).
+
+put(Table, Key, Value) -&gt;
+    true = ets:insert(Table, {Key, Value}), ok.
+
+get(Table, Key) -&gt;
+    case ets:lookup(Table, Key) of
+        [{Key, Value}] -&gt; {ok, Value};
+        [] -&gt; not_found
+    end.</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Mechanism</th><th>Memory</th><th>Durable</th><th>Default question</th></tr></thead><tbody><tr><td>process state</td><td>yes</td><td>no</td><td>Can one owner serialize this?</td></tr><tr><td>ETS</td><td>yes</td><td>no</td><td>Do concurrent readers or writers need a shared table?</td></tr><tr><td>DETS</td><td>disk-backed</td><td>yes</td><td>Is a local term store enough?</td></tr><tr><td>Mnesia</td><td>configurable</td><td>configurable</td><td>Does its model fit the workload?</td></tr><tr><td>external DB</td><td>external</td><td>external</td><td>Should durability and query behavior live outside the node?</td></tr></tbody></table></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/apps/stdlib/ets.html" target="_blank">ETS reference</a><a href="https://www.erlang.org/doc/apps/mnesia/mnesia_chap4.html" target="_blank">Mnesia transactions</a></div></section><section class="chapter" id="distribution" data-title="Nodes, names, cookies, and partition-aware design"><div class="chapter-kicker"><span>16 · Distribution</span><span class="level">Advanced</span></div><h2>Nodes, names, cookies, and partition-aware design</h2><p class="lead">A runtime becomes a distributed Erlang node when named. Nodes can connect and monitor one another. Connectivity is a capability layer, not a complete distributed architecture.</p><div class="grid two"><article class="card"><h3>Start named shells</h3>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code># terminal A
+erl -sname alpha -setcookie demo_cookie
+
+# terminal B
+erl -sname beta -setcookie demo_cookie</code></pre></div>
+</article><article class="card"><h3>Connect and send</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>net_adm:ping(alpha@hostname).
+%% pong
+
+{server, alpha@hostname} ! {hello, self()}.</code></pre></div>
+</article></div>
+<div class="visual-card"><div class="visual-title">Distribution needs explicit assumptions</div><svg viewBox="0 0 980 250" role="img" aria-label="distributed Erlang nodes"><g class="svg-node accent"><rect x="70" y="70" width="220" height="110" rx="24"/><text x="180" y="112">alpha@host-a</text><text class="small" x="180" y="144">processes · apps · mailbox</text></g><g class="svg-node accent"><rect x="690" y="70" width="220" height="110" rx="24"/><text x="800" y="112">beta@host-b</text><text class="small" x="800" y="144">processes · apps · mailbox</text></g><g class="svg-arrow"><path d="M290 105 H680"/><path d="M690 155 H300"/></g><g class="svg-label"><text x="490" y="84">messages · monitors · links</text><text x="490" y="199">cookie authentication is not a full security architecture</text></g></svg></div>
+<div class="grid three"><article class="card"><h3>Assume disconnects</h3><p>Remote processes become unreachable. Specify timeout and retry behavior.</p></article><article class="card"><h3>Separate trust zones</h3><p>Do not expose distributed Erlang casually across untrusted networks.</p></article><article class="card"><h3>Use stable external protocols</h3><p>Keep independent system boundaries explicit and versionable.</p></article></div>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/overview.html" target="_blank">Distributed overview</a><a href="https://www.erlang.org/doc/apps/kernel/net_adm.html" target="_blank">net_adm</a></div></section><section class="chapter" id="operations" data-title="Logging, tracing, Observer, and live introspection"><div class="chapter-kicker"><span>17 · Operations</span><span class="level">Advanced</span></div><h2>Logging, tracing, Observer, and live introspection</h2><p class="lead">A running node is inspectable. Observe queue depth, reductions, memory, restarts, and latency. Introspection must reveal load without creating a new load problem.</p><div class="grid two"><article class="card"><h3>Structured logging</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>logger:info(&quot;processed request&quot;,
+            #{request_id =&gt; Ref,
+              account_id =&gt; AccountId,
+              latency_ms =&gt; Latency}).</code></pre></div>
+</article><article class="card"><h3>Inspect a process</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>process_info(Pid, [message_queue_len,
+                   memory,
+                   reductions,
+                   current_function]).</code></pre></div>
+</article></div>
+<div class="table-wrap"><table><thead><tr><th>Signal</th><th>Why it matters</th><th>Operational use</th></tr></thead><tbody><tr><td>message queue length</td><td>backlog and overload precursor</td><td>alert on sustained growth</td></tr><tr><td>reductions</td><td>scheduler work proxy</td><td>identify hot processes</td></tr><tr><td>memory</td><td>heap, binary, and table pressure</td><td>track retention and growth</td></tr><tr><td>restarts</td><td>recovery churn</td><td>distinguish resilience from failure loops</td></tr><tr><td>tail latency</td><td>user-visible degradation</td><td>correlate with queue and dependency health</td></tr></tbody></table></div>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>%% local environment with GUI support
+observer:start().</code></pre></div>
+<aside class="callout warning"><strong>Trace carefully</strong><div>Tracing can be expensive. Constrain by process, event, duration, and environment. Broad tracing can become an operational incident.</div></aside>
+<div class="source-row"><a href="https://www.erlang.org/doc/apps/kernel/logger.html" target="_blank">Logger</a><a href="https://www.erlang.org/doc/apps/observer/observer.html" target="_blank">Observer</a><a href="https://www.erlang.org/doc/apps/erts/crash_dump.html" target="_blank">Crash dumps</a></div></section><section class="chapter" id="performance" data-title="Performance reasoning on the BEAM"><div class="chapter-kicker"><span>18 · Performance</span><span class="level">Advanced</span></div><h2>Performance reasoning on the BEAM</h2><p class="lead">Optimize measured constraints. The process model helps structure concurrency, but it does not abolish memory pressure, mailbox backlog, scheduler work, serialization cost, or slow dependencies.</p><div class="grid two"><article class="card"><h3>Start with topology</h3><p>Look for unnecessary serialization, oversized coordinators, unbounded mailbox growth, slow I/O inside gen_servers, and retry amplification.</p></article><article class="card"><h3>Then inspect representation</h3><p>Use binaries for binary payloads, understand retained large binaries, and introduce ETS only when table semantics solve a measured constraint.</p></article></div>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Questions</th><th>First response</th></tr></thead><tbody><tr><td>rising mailbox</td><td>arrival rate? handling time? bounded admission?</td><td>measure queue trend and classify messages</td></tr><tr><td>high CPU</td><td>hot loop? serialization? tracing?</td><td>sample reductions and profile targeted code</td></tr><tr><td>memory growth</td><td>mailboxes? ETS? retained binaries?</td><td>separate process, binary, and table memory</td></tr><tr><td>latency spikes</td><td>GC? dependency? retries? overload?</td><td>correlate tails with queues and restarts</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Load shedding is a feature</strong><div>A system that rejects excess work predictably can be more available than one that accepts everything and fails globally.</div></aside>
+<details><summary>Native-code caution</summary><p>A slow or unsafe NIF can damage runtime responsiveness or stability. Prefer ports or external processes when isolation matters more than call overhead. Keep NIF work bounded and reviewed.</p></details>
+<div class="source-row"><a href="https://www.erlang.org/doc/system/efficiency_guide.html" target="_blank">Efficiency guide</a><a href="https://www.erlang.org/doc/apps/erts/erl_nif.html" target="_blank">NIF reference</a></div></section><section class="chapter" id="architecture" data-title="Design an Erlang service from first principles"><div class="chapter-kicker"><span>19 · Architecture</span><span class="level">Advanced</span></div><h2>Design an Erlang service from first principles</h2><p class="lead">A process is not a class. Create a process where independent ownership, concurrency, lifecycle, or failure containment justifies one.</p><div class="workflow"><div class="step"><b>1</b><div><h3>Name the domain contract</h3><p>Commands, queries, events, routine errors, and broken invariants.</p></div></div><div class="step"><b>2</b><div><h3>Choose ownership</h3><p>Which mutable state needs a single owner? Which state belongs outside the node?</p></div></div><div class="step"><b>3</b><div><h3>Choose concurrency boundaries</h3><p>Separate activities that should progress and fail independently.</p></div></div><div class="step"><b>4</b><div><h3>Encode recovery structure</h3><p>Group children by dependencies and restart semantics.</p></div></div><div class="step"><b>5</b><div><h3>Add admission control</h3><p>Specify queue limits, timeouts, cancellation, retries, and overload responses.</p></div></div><div class="step"><b>6</b><div><h3>Instrument constraints</h3><p>Expose depth, latency, restarts, errors, capacity, and dependency health.</p></div></div></div>
+<div class="visual-card"><div class="visual-title">Bounded job service</div><svg viewBox="0 0 980 330" role="img" aria-label="bounded job service architecture"><g class="svg-node"><rect x="30" y="130" width="150" height="70" rx="18"/><text x="105" y="172">API edge</text></g><g class="svg-node accent"><rect x="245" y="100" width="190" height="130" rx="20"/><text x="340" y="145">admission</text><text class="small" x="340" y="175">capacity · timeout</text><text class="small" x="340" y="198">reject · enqueue</text></g><g class="svg-node"><rect x="505" y="35" width="180" height="70" rx="18"/><text x="595" y="77">worker A</text></g><g class="svg-node"><rect x="505" y="130" width="180" height="70" rx="18"/><text x="595" y="172">worker B</text></g><g class="svg-node"><rect x="505" y="225" width="180" height="70" rx="18"/><text x="595" y="267">worker C</text></g><g class="svg-node"><rect x="760" y="130" width="180" height="70" rx="18"/><text x="850" y="172">dependency</text></g><g class="svg-arrow"><path d="M180 165 H235"/><path d="M435 145 C475 90,480 70,495 70"/><path d="M435 165 H495"/><path d="M435 185 C475 240,480 260,495 260"/><path d="M685 165 H750"/></g></svg></div>
+<div class="grid two"><article class="card"><h3>Good process boundary</h3><p>A connection session, bounded worker, registry owner, protocol machine, or supervised external-resource adapter.</p></article><article class="card"><h3>Bad process boundary</h3><p>A passive value object, every database row, or an abstraction created only because object-oriented habits expect an object.</p></article></div></section><section class="chapter" id="worked-project" data-title="Build a supervised rate-limited job service"><div class="chapter-kicker"><span>20 · Worked project</span><span class="level">Advanced</span></div><h2>Build a supervised rate-limited job service</h2><p class="lead">This compact service combines a public API, gen_server state owner, bounded admission, monitoring, and a supervisor. It is intentionally small enough to inspect.</p><h3>1. Public contract</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(job_queue).
+-export([submit/1, stats/0]).
+
+submit(Job) -&gt; gen_server:call(job_queue_server, {submit, Job}, 1000).
+stats() -&gt; gen_server:call(job_queue_server, stats).</code></pre></div>
+<h3>2. State owner</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(job_queue_server).
+-behaviour(gen_server).
+-export([start_link/1]).
+-export([init/1, handle_call/3, handle_info/2]).
+
+start_link(Limit) -&gt;
+    gen_server:start_link({local, ?MODULE}, ?MODULE, Limit, []).
+
+init(Limit) when is_integer(Limit), Limit &gt; 0 -&gt;
+    {ok, #{limit =&gt; Limit, inflight =&gt; 0,
+           accepted =&gt; 0, rejected =&gt; 0}}.
+
+handle_call({submit, _Job}, _From,
+            #{limit := Limit, inflight := N} = S) when N &gt;= Limit -&gt;
+    {reply, {error, overloaded}, bump(rejected, S)};
+handle_call({submit, Job}, _From, S) -&gt;
+    {_Pid, _Ref} = spawn_monitor(fun() -&gt; worker:execute(Job) end),
+    S1 = bump(accepted, S),
+    {reply, ok, S1#{inflight := maps:get(inflight, S1) + 1}};
+handle_call(stats, _From, S) -&gt;
+    {reply, S, S}.
+
+handle_info({&#x27;DOWN&#x27;, _Ref, process, _Pid, _Reason}, S) -&gt;
+    {noreply, S#{inflight := maps:get(inflight, S) - 1}}.
+
+bump(Key, S) -&gt; S#{Key := maps:get(Key, S) + 1}.</code></pre></div>
+<h3>3. Supervisor</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(job_queue_sup).
+-behaviour(supervisor).
+-export([start_link/0, init/1]).
+
+start_link() -&gt; supervisor:start_link({local, ?MODULE}, ?MODULE, []).
+
+init([]) -&gt;
+    Child = #{id =&gt; job_queue_server,
+              start =&gt; {job_queue_server, start_link, [100]},
+              restart =&gt; permanent,
+              shutdown =&gt; 5000,
+              type =&gt; worker},
+    {ok, {#{strategy =&gt; one_for_one, intensity =&gt; 3, period =&gt; 10},
+          [Child]}}.</code></pre></div>
+<div class="grid two"><article class="card"><h3>Teaching simplification</h3><p>This example spawns monitored workers directly. A production version should decide whether it needs a dynamic supervisor, worker pool, explicit queue discipline, cancellation, and retry policy.</p></article><article class="card"><h3>Instrument the constraint</h3><p>Expose accepted, rejected, inflight, duration, failure categories, and downstream health.</p></article></div>
+<details><summary>Design exercises</summary><ol><li>Add per-job timeout handling.</li><li>Move work under a bounded dynamic supervisor or pool.</li><li>Add idempotency keys for retry safety.</li><li>Split overload from downstream-unavailable failure.</li><li>Test recovery by crashing the state owner.</li></ol></details></section><section class="chapter" id="pitfalls" data-title="Mistakes that look reasonable until the system is live"><div class="chapter-kicker"><span>21 · Pitfalls</span><span class="level">Advanced</span></div><h2>Mistakes that look reasonable until the system is live</h2><p class="lead">Most Erlang failures are not punctuation errors. They emerge from hidden load, unclear ownership, unbounded queues, weak recovery topology, and treating connectivity as correctness.</p><div class="grid two">
+<article class="card danger"><h3>Unbounded mailbox as queue</h3><p>Requests accumulate without a load signal until latency and memory collapse.</p><b>Patch:</b><p>Bound admission, reject explicitly, use timeouts, and monitor trends.</p></article>
+<article class="card danger"><h3>Supervisor as retry machine</h3><p>A child restarts instantly and repeatedly, amplifying failure.</p><b>Patch:</b><p>Use intensity limits and escalation.</p></article>
+<article class="card danger"><h3>Dynamic atoms from input</h3><p>Uncontrolled identifiers consume a finite VM resource.</p><b>Patch:</b><p>Use validated binaries and bounded vocabularies.</p></article>
+<article class="card danger"><h3>Process-per-object cargo cult</h3><p>Processes are used for passive data without lifecycle justification.</p><b>Patch:</b><p>Use values for data and processes for ownership or isolation.</p></article>
+<article class="card danger"><h3>Blocking coordinator</h3><p>A gen_server performs slow I/O while every caller waits behind it.</p><b>Patch:</b><p>Delegate slow work to bounded workers.</p></article>
+<article class="card danger"><h3>Remote call without partition semantics</h3><p>Code assumes a remote node behaves like a local function call.</p><b>Patch:</b><p>Design timeout, retry, idempotency, and stale-state behavior.</p></article>
+</div></section><section class="chapter" id="roadmap" data-title="A deliberate route to production literacy"><div class="chapter-kicker"><span>22 · Roadmap</span><span class="level">All levels</span></div><h2>A deliberate route to production literacy</h2><p class="lead">Advance through capability gates. Do not skip the failure model of the layer beneath you.</p><div class="roadmap">
+<article><span>Phase 1</span><h3>Syntax and terms</h3><p>Shell, modules, clauses, matching, guards, recursion, lists, maps, binaries.</p><label><input type="checkbox" data-progress> I can compile small pure modules.</label></article>
+<article><span>Phase 2</span><h3>Processes</h3><p>spawn, send, receive, timeout, links, monitors, mailbox behavior.</p><label><input type="checkbox" data-progress> I can explain a mailbox loop.</label></article>
+<article><span>Phase 3</span><h3>OTP core</h3><p>gen_server, gen_statem, supervisor strategies, application lifecycle.</p><label><input type="checkbox" data-progress> I can encode a recovery tree.</label></article>
+<article><span>Phase 4</span><h3>Tooling</h3><p>rebar3, EUnit, Common Test, specs, Dialyzer, xref, releases.</p><label><input type="checkbox" data-progress> I can run repeatable checks.</label></article>
+<article><span>Phase 5</span><h3>Operations</h3><p>Logger, Observer, tracing restraint, queue telemetry, crash dumps.</p><label><input type="checkbox" data-progress> I can inspect a live node safely.</label></article>
+<article><span>Phase 6</span><h3>Distribution</h3><p>Nodes, trust, disconnects, consistency, retries, and idempotency.</p><label><input type="checkbox" data-progress> I can state partition semantics.</label></article>
+</div>
+<div class="progress-card"><b>Roadmap completion</b><div class="progress-track"><span id="roadmapBar"></span></div><output id="roadmapOutput">0 / 6 capability gates checked.</output></div></section><section class="chapter" id="cheatsheet" data-title="Compact Erlang cheat sheet"><div class="chapter-kicker"><span>23 · Reference</span><span class="level">Reference</span></div><h2>Compact Erlang cheat sheet</h2><p class="lead">Use this as a recall surface after working through the guide.</p><div class="cheat-grid">
+<article class="card"><h3>Module</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-module(name).
+-export([f/1]).
+f(X) -&gt; X.</code></pre></div>
+</article><article class="card"><h3>Pattern clauses</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>kind([]) -&gt; empty;
+kind([_|_]) -&gt; list;
+kind(_) -&gt; other.</code></pre></div>
+</article><article class="card"><h3>Map</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>M = #{id =&gt; 7},
+#{id := Id} = M,
+M2 = M#{id := 8}.</code></pre></div>
+</article><article class="card"><h3>Comprehension</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[X*X || X &lt;- L, X rem 2 =:= 0].</code></pre></div>
+</article><article class="card"><h3>Binary</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;&lt;Len:16/big, Payload:Len/binary, Rest/binary&gt;&gt;.</code></pre></div>
+</article><article class="card"><h3>Process</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>Pid = spawn(fun loop/0),
+Pid ! {hello, self()}.</code></pre></div>
+</article><article class="card"><h3>Timeout</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>receive Msg -&gt; Msg
+after 1000 -&gt; timeout
+end.</code></pre></div>
+</article><article class="card"><h3>Monitor</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>Ref = monitor(process, Pid).</code></pre></div>
+</article><article class="card"><h3>gen_server</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>gen_server:call(Name, Request).</code></pre></div>
+</article><article class="card"><h3>Spec</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>-spec find(binary()) -&gt; {ok, term()} | not_found.</code></pre></div>
+</article><article class="card"><h3>rebar3 loop</h3>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>rebar3 compile
+rebar3 eunit
+rebar3 dialyzer</code></pre></div>
+</article><article class="card"><h3>Inspect queue</h3>
+<div class="code-shell"><div class="code-head"><span>erlang</span><button class="copy-btn" type="button">Copy</button></div><pre><code>process_info(Pid, message_queue_len).</code></pre></div>
+</article></div></section><section class="chapter" id="quiz" data-title="Knowledge checkpoint"><div class="chapter-kicker"><span>24 · Checkpoint</span><span class="level">All levels</span></div><h2>Knowledge checkpoint</h2><p class="lead">Use the checkpoint to identify gaps. These questions test system behavior rather than trivia.</p><div class="quiz" id="quiz">
+<article class="quiz-item" data-correct="b"><h3>1. Why is a gen_server mailbox not automatically a safe production queue?</h3><label><input type="radio" name="q1" value="a"> Messages are mutable.</label><label><input type="radio" name="q1" value="b"> Work can arrive faster than it is handled unless admission and overload behavior are designed.</label><label><input type="radio" name="q1" value="c"> A gen_server cannot receive asynchronous messages.</label></article>
+<article class="quiz-item" data-correct="c"><h3>2. Which relationship observes another process without sharing fate?</h3><label><input type="radio" name="q2" value="a"> record</label><label><input type="radio" name="q2" value="b"> link</label><label><input type="radio" name="q2" value="c"> monitor</label></article>
+<article class="quiz-item" data-correct="a"><h3>3. Which restart strategy restarts a failed child and children started after it?</h3><label><input type="radio" name="q3" value="a"> rest_for_one</label><label><input type="radio" name="q3" value="b"> one_for_one</label><label><input type="radio" name="q3" value="c"> one_for_all</label></article>
+<article class="quiz-item" data-correct="b"><h3>4. Safest default for unconstrained external text identifiers?</h3><label><input type="radio" name="q4" value="a"> dynamic atoms</label><label><input type="radio" name="q4" value="b"> validated binaries</label><label><input type="radio" name="q4" value="c"> process identifiers</label></article>
+<article class="quiz-item" data-correct="c"><h3>5. What should determine whether something becomes a process?</h3><label><input type="radio" name="q5" value="a"> whether it is a noun</label><label><input type="radio" name="q5" value="b"> whether it has fields</label><label><input type="radio" name="q5" value="c"> whether it needs ownership, concurrency, lifecycle, or failure isolation</label></article>
+<button id="gradeQuiz">Grade checkpoint</button><output id="quizOutput">No score yet.</output></div></section><section class="chapter" id="glossary" data-title="Glossary"><div class="chapter-kicker"><span>25 · Reference</span><span class="level">Reference</span></div><h2>Glossary</h2><p class="lead">The vocabulary is compact once the pieces are separated cleanly.</p><div class="glossary">
+<article><b>arity</b><p>Number of arguments. Part of function identity.</p></article><article><b>atom</b><p>Symbolic constant such as <code>ok</code>.</p></article><article><b>BEAM</b><p>The Erlang runtime virtual machine.</p></article><article><b>behaviour</b><p>Reusable callback contract such as <code>gen_server</code>.</p></article><article><b>binary</b><p>Bitstring divisible by eight bits.</p></article><article><b>clause</b><p>One ordered pattern-selected branch.</p></article><article><b>ETS</b><p>Runtime in-memory term storage tables.</p></article><article><b>link</b><p>Bidirectional failure relationship.</p></article><article><b>mailbox</b><p>Per-process message queue.</p></article><article><b>monitor</b><p>One-way process observation.</p></article><article><b>node</b><p>Named Erlang runtime participating in distribution.</p></article><article><b>OTP</b><p>Libraries and design principles for robust systems.</p></article><article><b>process</b><p>Lightweight isolated activity with a mailbox.</p></article><article><b>release</b><p>Deployable assembly of applications and runtime instructions.</p></article><article><b>supervision tree</b><p>Hierarchical recovery structure.</p></article><article><b>term</b><p>Any Erlang value.</p></article>
+</div></section><section class="chapter" id="sources" data-title="Official source map and further study"><div class="chapter-kicker"><span>26 · Sources</span><span class="level">Reference</span></div><h2>Official source map and further study</h2><p class="lead">This guide is a learning layer over primary documentation. Use the manuals below when exact version-specific behavior matters.</p><div class="source-groups"><article class="card"><h3>Language</h3><ul><li><a href="https://www.erlang.org/docs" target="_blank">Documentation index</a></li><li><a href="https://www.erlang.org/doc/system/getting_started.html" target="_blank">Getting Started</a></li><li><a href="https://www.erlang.org/doc/system/reference_manual.html" target="_blank">Reference Manual</a></li><li><a href="https://www.erlang.org/doc/system/data_types.html" target="_blank">Data Types</a></li><li><a href="https://www.erlang.org/doc/system/expressions.html" target="_blank">Expressions</a></li><li><a href="https://www.erlang.org/doc/system/ref_man_processes.html" target="_blank">Processes</a></li></ul></article><article class="card"><h3>OTP</h3><ul><li><a href="https://www.erlang.org/doc/system/design_principles.html" target="_blank">Design Principles</a></li><li><a href="https://www.erlang.org/doc/apps/stdlib/gen_server.html" target="_blank">gen_server</a></li><li><a href="https://www.erlang.org/doc/apps/stdlib/gen_statem.html" target="_blank">gen_statem</a></li><li><a href="https://www.erlang.org/doc/system/sup_princ.html" target="_blank">Supervision</a></li><li><a href="https://www.erlang.org/doc/apps/kernel/application.html" target="_blank">application</a></li></ul></article><article class="card"><h3>Correctness and operations</h3><ul><li><a href="https://www.erlang.org/doc/system/typespec.html" target="_blank">Types and Specs</a></li><li><a href="https://www.erlang.org/doc/system/errors.html" target="_blank">Errors</a></li><li><a href="https://www.erlang.org/doc/apps/stdlib/ets.html" target="_blank">ETS</a></li><li><a href="https://www.erlang.org/doc/apps/kernel/logger.html" target="_blank">Logger</a></li><li><a href="https://www.erlang.org/doc/apps/observer/observer.html" target="_blank">Observer</a></li></ul></article><article class="card"><h3>Workflow</h3><ul><li><a href="https://rebar3.org/docs/commands/" target="_blank">rebar3 commands</a></li><li><a href="https://rebar3.org/docs/configuration/configuration/" target="_blank">rebar3 config</a></li><li><a href="https://www.erlang.org/doc/apps/eunit/chapter.html" target="_blank">EUnit</a></li><li><a href="https://www.erlang.org/doc/apps/common_test/users_guide.html" target="_blank">Common Test</a></li></ul></article></div>
+<p class="fineprint">Self-contained learning artifact. External links are primary documentation references. Stable defaults and experimental areas are deliberately separated.</p></section></div></main></div><div class="mobile-nav"><button id="menuBtn">Contents</button><button id="topBtn">Top</button></div>
+<script>
+const qs=(s,r=document)=>r.querySelector(s),qsa=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,sidebar=qs('#sidebar');const chapters=qsa('.chapter'),links=qsa('.nav a');function updateProgress(){const y=window.scrollY,m=document.documentElement.scrollHeight-window.innerHeight;qs('#topProgress').style.width=(m?y/m*100:0)+'%';let cur=chapters[0]?.id;for(const ch of chapters)if(ch.offsetTop-100<=y)cur=ch.id;links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur))}window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();qs('#themeBtn').addEventListener('click',()=>{const p=root.dataset.theme==='paper';if(p)delete root.dataset.theme;else root.dataset.theme='paper';qs('#themeBtn').textContent=p?'Paper mode':'Dark mode'});qs('#searchInput').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();let n=0;chapters.forEach(ch=>{const ok=!t||ch.textContent.toLowerCase().includes(t)||ch.dataset.title.toLowerCase().includes(t);ch.classList.toggle('hidden',!ok);if(ok)n++});qs('#noResults').style.display=n?'none':'block'});let expanded=false;qs('#expandBtn').addEventListener('click',()=>{expanded=!expanded;qsa('details').forEach(d=>d.open=expanded);qs('#expandBtn').textContent=expanded?'Collapse notes':'Expand notes'});qsa('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{const text=btn.closest('.code-shell').querySelector('code').innerText;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}catch{btn.textContent='Select'}}));qsa('[data-terminal] [data-answer]').forEach(b=>b.addEventListener('click',()=>qs('[data-terminal] output').textContent=b.dataset.answer==='correct'?'Correct: shell expressions terminate with a period.':'Not this one. Erlang shell expressions terminate with a period.'));const termInfo={atom:'atom: symbolic constant. Use atoms for bounded vocabularies.',tuple:'tuple: fixed-size product, commonly tagged in position 1.',list:'list: linked cons-cell sequence.',binary:'binary: byte-aligned bitstring for compact boundaries.',map:'map: keyed structure supporting partial matches.',pid:'pid: identity term used to address a process.'};qsa('#termChips button').forEach(b=>b.addEventListener('click',()=>qs('#termOutput').textContent=termInfo[b.dataset.term]));const routes={'[]':'clause 1 → empty_list','[1,2]':'clause 2 → nonempty_list','#{id => 9}':'clause 3 → identified_map','-3':'fallback → other'};qsa('[data-route]').forEach(b=>b.addEventListener('click',()=>qs('#routeOutput').textContent=routes[b.dataset.route]));let mailbox=[],count=0;function renderMailbox(msg=''){qs('#mailboxList').innerHTML=mailbox.map(x=>`<li><code>${x}</code></li>`).join('');qs('#counterState').textContent=count;qs('#mailboxOutput').textContent=msg||(mailbox.length?mailbox.length+' message(s) queued.':'No messages queued.')}qsa('[data-msg]').forEach(b=>b.addEventListener('click',()=>{mailbox.push(b.dataset.msg);renderMailbox('Queued '+b.dataset.msg+'.')}));qs('#consumeMsg').addEventListener('click',()=>{if(!mailbox.length)return renderMailbox('Mailbox empty.');const m=mailbox.shift();if(m.startsWith('increment:')){count+=Number(m.split(':')[1]);renderMailbox('Consumed '+m+'; state updated.')}else if(m==='get')renderMailbox('Consumed get; would reply with count='+count+'.');else renderMailbox('Consumed noise; catch-all ignored it.')});qs('#resetMailbox').addEventListener('click',()=>{mailbox=[];count=0;renderMailbox('Simulator reset.')});renderMailbox();qsa('[data-crash]').forEach(b=>b.addEventListener('click',()=>{const order=['listener','cache','api'],failed=b.dataset.crash,strat=qs('#strategySelect').value;let restart=[];if(strat==='one_for_one')restart=[failed];if(strat==='one_for_all')restart=[...order];if(strat==='rest_for_one')restart=order.slice(order.indexOf(failed));qsa('.worker').forEach(w=>w.classList.remove('restarting'));restart.forEach(id=>qs(`[data-worker="${id}"]`).classList.add('restarting'));qs('#supervisorOutput').textContent=`${failed} crashed. ${strat} restarts: ${restart.join(', ')}.`}));const boxes=qsa('[data-progress]');try{const saved=JSON.parse(localStorage.getItem('erlangRoadmap')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i])}catch{}function updateRoadmap(){const done=boxes.filter(b=>b.checked).length;qs('#roadmapBar').style.width=done/boxes.length*100+'%';qs('#roadmapOutput').textContent=`${done} / ${boxes.length} capability gates checked.`;try{localStorage.setItem('erlangRoadmap',JSON.stringify(boxes.map(b=>b.checked)))}catch{}}boxes.forEach(b=>b.addEventListener('change',updateRoadmap));updateRoadmap();qs('#gradeQuiz').addEventListener('click',()=>{let score=0;const items=qsa('.quiz-item');items.forEach(item=>{const selected=qs('input:checked',item)?.value,ok=selected===item.dataset.correct;item.classList.toggle('correct',ok);item.classList.toggle('incorrect',!ok);if(ok)score++});qs('#quizOutput').textContent=`Score: ${score} / ${items.length}. Review highlighted items.`});qs('#menuBtn').addEventListener('click',()=>sidebar.classList.toggle('open'));qs('#topBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));links.forEach(a=>a.addEventListener('click',()=>sidebar.classList.remove('open')));
+</script>
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

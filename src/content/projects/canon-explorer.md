@@ -15,6 +15,10 @@ sourceVisibility: public
 
 > **TL;DR:** Canon Explorer is a visual systems lab. It uses cellular automata to make persistence, collapse, and changing system state easy to see.
 
+## What the signals measure
+
+The viability and stability measures are defined for these constructed cellular-automaton runs. Use them to compare behavior within the simulation. Applying them to real operations would require separate validation.
+
 ## What it is
 
 Cellular automata are useful because they make state evolution visible. Small local rules can produce stable patterns, turbulence, propagation, or collapse.

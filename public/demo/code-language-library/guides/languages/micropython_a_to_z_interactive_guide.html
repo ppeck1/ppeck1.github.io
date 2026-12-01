@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MicroPython A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#182343;--ink:#edf2ff;--muted:#b7c2dd;--accent:#62d4ff;--accent2:#a78bfa;--good:#6ee7b7;--warn:#fbbf24;--bad:#fb7185;--code:#07111f;--border:#2a3a66;--shadow:0 18px 60px rgba(0,0,0,.35)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at top left,#18234d 0,#0b1020 38%,#070b16 100%);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55} a{color:var(--accent)}
+header{position:sticky;top:0;z-index:10;background:rgba(7,11,22,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+nav{display:flex;gap:.5rem;overflow:auto;padding:.7rem 1rem;white-space:nowrap} nav a{padding:.45rem .7rem;border:1px solid var(--border);border-radius:999px;text-decoration:none;color:var(--ink);font-size:.9rem} nav a:hover{background:var(--panel2)}
+.hero{padding:3.5rem 1.3rem 2rem;max-width:1220px;margin:auto}.hero h1{font-size:clamp(2.2rem,5vw,5rem);line-height:.95;margin:.2rem 0;background:linear-gradient(90deg,#fff,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{max-width:900px;color:var(--muted);font-size:1.08rem}.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.badge{border:1px solid var(--border);background:rgba(255,255,255,.04);border-radius:999px;padding:.35rem .65rem;color:var(--muted)}
+main{max-width:1220px;margin:auto;padding:0 1.1rem 5rem}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem}.card{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.025));border:1px solid var(--border);border-radius:20px;padding:1rem;box-shadow:var(--shadow)}@media(min-width:850px){.half{grid-column:span 6}.third{grid-column:span 4}.two{grid-column:span 8}.four{grid-column:span 4}}
+h2{font-size:2rem;margin:2.4rem 0 1rem;border-bottom:1px solid var(--border);padding-bottom:.45rem} h3{margin:1.25rem 0 .45rem;color:#dce7ff} h4{margin:.8rem 0 .35rem;color:#d8c8ff} p,li{color:var(--muted)} strong{color:var(--ink)}
+pre{background:var(--code);border:1px solid #1d2b4d;border-radius:14px;padding:1rem;overflow:auto;color:#d8f3ff;position:relative} code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.92rem}.copy{position:absolute;right:.6rem;top:.55rem;border:1px solid var(--border);background:#101a33;color:var(--ink);border-radius:8px;padding:.25rem .45rem;cursor:pointer}
+.kbd{font-family:ui-monospace,monospace;background:#0c1428;border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;padding:.05rem .35rem;color:#fff}.note{border-left:4px solid var(--accent);padding:.75rem 1rem;background:rgba(98,212,255,.08);border-radius:12px;color:var(--muted)}.warn{border-left-color:var(--warn);background:rgba(251,191,36,.08)}.danger{border-left-color:var(--bad);background:rgba(251,113,133,.08)}.ok{border-left-color:var(--good);background:rgba(110,231,183,.08)}
+.diagram{background:#081121;border:1px solid var(--border);border-radius:16px;padding:1rem;overflow:auto}.flow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.box{padding:.7rem .9rem;border-radius:12px;background:var(--panel2);border:1px solid var(--border);min-width:130px;text-align:center}.arrow{color:var(--accent);font-weight:800}.pinout{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.pin{display:flex;justify-content:space-between;background:#0c1428;border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem}.pin span:last-child{color:var(--accent)}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}.tab{border:1px solid var(--border);background:#101a33;color:var(--ink);border-radius:999px;padding:.45rem .7rem;cursor:pointer}.tab.active{background:linear-gradient(90deg,var(--accent2),#2563eb);border-color:transparent}.panel{display:none}.panel.active{display:block}.quiz button,.tool button{border:1px solid var(--border);background:var(--panel2);color:var(--ink);border-radius:10px;padding:.5rem .75rem;margin:.25rem;cursor:pointer}.quiz .answer{margin-top:.5rem;color:var(--good)}
+.table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:12px} .table th,.table td{border:1px solid var(--border);padding:.6rem;text-align:left;vertical-align:top}.table th{background:#101a33;color:#fff}.table td{color:var(--muted)}
+.searchbar{width:100%;padding:.8rem 1rem;border-radius:14px;border:1px solid var(--border);background:#081121;color:var(--ink);margin:.4rem 0 1rem}.callout-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+footer{max-width:1220px;margin:auto;padding:2rem 1rem 4rem;color:var(--muted);border-top:1px solid var(--border)}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="micropython">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="micropython" data-library-root="../../">
+<header><nav>
+<a href="#map">Map</a><a href="#setup">Setup</a><a href="#python">Python Core</a><a href="#hardware">Hardware</a><a href="#io">I/O</a><a href="#network">Network</a><a href="#async">uasyncio</a><a href="#storage">Storage</a><a href="#power">Power</a><a href="#architecture">Architecture</a><a href="#advanced">Advanced</a><a href="#reference">Reference</a>
+</nav></header>
+<section class="hero">
+<div class="badges"><span class="badge">Microcontrollers</span><span class="badge">Python 3 subset</span><span class="badge">ESP32</span><span class="badge">RP2040 / RP2350</span><span class="badge">STM32</span><span class="badge">IoT</span><span class="badge">Robotics</span></div>
+<h1>MicroPython A-to-Z Interactive Guide</h1>
+<p>A dense practical guide from first flash to production-minded embedded systems: REPL, firmware, board ports, Python subset rules, GPIO, ADC, PWM, I2C, SPI, UART, networking, async scheduling, file systems, memory, power, packaging, debugging, and deployment patterns.</p>
+<div class="note"><strong>Core mental model:</strong> MicroPython is not “desktop Python on a tiny computer.” It is a compact Python runtime living beside direct hardware control, constrained RAM, flash wear, board-specific peripherals, timing hazards, and power budgets.</div>
+</section>
+<main>
+<section id="map"><h2>1. The Whole Map</h2><div class="grid">
+<div class="card two"><h3>Execution stack</h3><div class="diagram flow"><div class="box">Your .py files</div><div class="arrow">→</div><div class="box">MicroPython VM</div><div class="arrow">→</div><div class="box">Port layer</div><div class="arrow">→</div><div class="box">MCU peripherals</div><div class="arrow">→</div><div class="box">Sensors / motors / network</div></div><p>The VM executes bytecode and exposes compact modules. The port layer binds Python objects to hardware capabilities. Your code must respect both Python semantics and electrical reality.</p></div>
+<div class="card four"><h3>Use it when</h3><ul><li>Fast iteration matters more than bare-metal maximum speed.</li><li>You need GPIO, sensors, Wi-Fi, BLE, displays, motors, or data logging.</li><li>You want readable firmware and interactive debugging.</li></ul></div>
+<div class="card third"><h3>Beginner lane</h3><p>Install firmware, open REPL, blink LED, read a button, save <code>main.py</code>.</p></div>
+<div class="card third"><h3>Builder lane</h3><p>Use modules, drivers, interrupts, timers, storage, networking, and async tasks.</p></div>
+<div class="card third"><h3>Production lane</h3><p>Memory discipline, watchdogs, config separation, OTA-like updates, logging, safe pins, brownout planning.</p></div>
+</div></section>
+
+<section id="setup"><h2>2. Setup: Board → Firmware → REPL → Files</h2><div class="grid">
+<div class="card half"><h3>Board choice matrix</h3><table class="table"><tr><th>Board family</th><th>Best for</th><th>Cautions</th></tr><tr><td>ESP32 / ESP32-S3 / C3</td><td>Wi‑Fi, BLE, IoT, cheap dev boards, many peripherals.</td><td>Pin naming differs by board. Some pins are boot straps or flash/PSRAM pins.</td></tr><tr><td>Raspberry Pi Pico / Pico W / Pico 2</td><td>Beginner-friendly UF2 flashing, deterministic GPIO, PIO on RP2040/RP2350.</td><td>Pico without W lacks Wi‑Fi. Network module availability depends on firmware.</td></tr><tr><td>Pyboard / STM32</td><td>Canonical MicroPython heritage, real-time-ish control, robust peripherals.</td><td>Usually more expensive. Board-specific docs matter.</td></tr><tr><td>Unix / Windows port</td><td>Testing logic on a computer before hardware deployment.</td><td>Hardware modules are simulated or missing.</td></tr></table></div>
+<div class="card half"><h3>Install flow</h3><div class="diagram flow"><div class="box">Download firmware</div><div class="arrow">→</div><div class="box">Bootloader mode</div><div class="arrow">→</div><div class="box">Flash .bin/.uf2</div><div class="arrow">→</div><div class="box">Open serial REPL</div><div class="arrow">→</div><div class="box">Upload files</div></div><p>ESP boards usually use <code>esptool.py</code>. Pico-family boards commonly use BOOTSEL and drag/drop UF2. Then use Thonny, mpremote, rshell, ampy, or a serial terminal.</p></div>
+<div class="card"><h3>Common commands</h3><pre><button class="copy">copy</button><code># Install tools on your computer
+python -m pip install --upgrade esptool mpremote
+
+# ESP32: erase and flash. Replace PORT and FIRMWARE.bin.
+esptool.py --chip esp32 --port COM5 erase_flash
+esptool.py --chip esp32 --port COM5 --baud 460800 write_flash -z 0x1000 FIRMWARE.bin
+
+# Connect to REPL and inspect board
+mpremote connect COM5 repl
+
+# Copy files to board
+mpremote connect COM5 fs cp main.py :main.py
+mpremote connect COM5 fs ls
+mpremote connect COM5 reset</code></pre></div>
+<div class="card half"><h3>REPL essentials</h3><pre><button class="copy">copy</button><code>&gt;&gt;&gt; import sys, os, gc
+&gt;&gt;&gt; sys.implementation
+&gt;&gt;&gt; os.listdir()
+&gt;&gt;&gt; gc.mem_free()
+&gt;&gt;&gt; help('modules')</code></pre><p><span class="kbd">Ctrl+C</span> interrupts running code. <span class="kbd">Ctrl+D</span> soft-resets. <span class="kbd">Ctrl+E</span> paste mode on many ports.</p></div>
+<div class="card half"><h3>Boot files</h3><pre><button class="copy">copy</button><code># boot.py: early board setup, usually minimal
+# main.py: application entry point
+
+# boot.py
+import gc
+gc.collect()
+
+# main.py
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+while True:
+    led.toggle()
+    time.sleep_ms(500)</code></pre><p>Keep <code>boot.py</code> boring. A broken boot script can make the board annoying to recover.</p></div>
+</div></section>
+
+<section id="python"><h2>3. MicroPython Language Core</h2><div class="grid">
+<div class="card half"><h3>Python you can rely on</h3><ul><li>Functions, classes, exceptions, comprehensions, generators, context managers.</li><li>Core containers: <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>, <code>bytes</code>, <code>bytearray</code>.</li><li>Useful modules: <code>sys</code>, <code>os</code>, <code>time</code>, <code>math</code>, <code>json</code>, <code>struct</code>, <code>gc</code>.</li></ul></div>
+<div class="card half"><h3>Differences that matter</h3><ul><li>Standard library coverage is partial and firmware-dependent.</li><li>Memory allocation is visible. Fragmentation and garbage collection matter.</li><li>Floating point may be limited or slower depending on MCU.</li><li>Threads are port-dependent. Prefer event loops and state machines unless you know the port.</li><li>Some objects and modules have MicroPython-specific names or subsets.</li></ul></div>
+<div class="card"><h3>Memory-first style</h3><pre><button class="copy">copy</button><code>from micropython import const
+import gc
+
+SAMPLE_COUNT = const(64)       # compile-time constant where supported
+buf = bytearray(SAMPLE_COUNT)  # preallocate; avoid growing lists in hot loops
+
+def sample(adc):
+    for i in range(SAMPLE_COUNT):
+        buf[i] = adc.read_u16() & 0xff
+    return sum(buf) // SAMPLE_COUNT
+
+gc.collect()</code></pre></div>
+<div class="card third"><h3>Good embedded Python</h3><p>Preallocate buffers, keep interrupt handlers tiny, separate config from logic, use explicit states, fail safe.</p></div>
+<div class="card third"><h3>Risky embedded Python</h3><p>Dynamic imports inside loops, string concatenation in hot paths, unbounded queues, blocking network calls inside control loops.</p></div>
+<div class="card third"><h3>When speed matters</h3><p>Use <code>const</code>, <code>array</code>, <code>bytearray</code>, <code>memoryview</code>, native/viper emitters where available, or move hot paths to C modules.</p></div>
+</div></section>
+
+<section id="hardware"><h2>4. Hardware Control: Pins, Time, Electrical Reality</h2><div class="grid">
+<div class="card half"><h3>Pin object model</h3><pre><button class="copy">copy</button><code>from machine import Pin
+
+led = Pin(2, Pin.OUT)
+button = Pin(0, Pin.IN, Pin.PULL_UP)
+
+led.value(1)
+print(button.value())
+led.toggle()</code></pre></div>
+<div class="card half"><h3>Pin survival rules</h3><ul><li>Check board pinout before wiring. Chip GPIO number is not always header label.</li><li>Do not exceed voltage limits. Many MCUs are 3.3 V only.</li><li>Use resistors for LEDs and pull-ups/pull-downs where needed.</li><li>Some pins affect boot mode. Avoid them for random external circuits.</li><li>Motors, relays, solenoids, and high-current LEDs need drivers, not direct GPIO.</li></ul></div>
+<div class="card half"><h3>Timer and debounce</h3><pre><button class="copy">copy</button><code>from machine import Pin
+import time
+
+btn = Pin(0, Pin.IN, Pin.PULL_UP)
+last = 1
+last_ms = time.ticks_ms()
+
+while True:
+    now = btn.value()
+    if now != last and time.ticks_diff(time.ticks_ms(), last_ms) &gt; 30:
+        last = now
+        last_ms = time.ticks_ms()
+        if now == 0:
+            print('pressed')
+    time.sleep_ms(5)</code></pre></div>
+<div class="card half"><h3>Interrupt pattern</h3><pre><button class="copy">copy</button><code>from machine import Pin
+import micropython
+
+micropython.alloc_emergency_exception_buf(100)
+event = False
+
+def irq_handler(pin):
+    global event
+    event = True       # no allocation, no print, no network, no file I/O
+
+pin = Pin(0, Pin.IN, Pin.PULL_UP)
+pin.irq(trigger=Pin.IRQ_FALLING, handler=irq_handler)
+
+while True:
+    if event:
+        event = False
+        print('handle event outside IRQ')</code></pre></div>
+</div></section>
+
+<section id="io"><h2>5. Peripheral I/O: ADC, PWM, I2C, SPI, UART, OneWire</h2><div class="grid">
+<div class="card third"><h3>ADC</h3><pre><button class="copy">copy</button><code>from machine import ADC, Pin
+adc = ADC(Pin(26))
+raw = adc.read_u16()
+volts = raw * 3.3 / 65535</code></pre><p>Use for potentiometers, light sensors, battery dividers. Calibrate; ADC linearity varies.</p></div>
+<div class="card third"><h3>PWM</h3><pre><button class="copy">copy</button><code>from machine import Pin, PWM
+pwm = PWM(Pin(15))
+pwm.freq(1000)
+pwm.duty_u16(32768)</code></pre><p>Use for LED dimming, buzzers, simple motor speed via a driver.</p></div>
+<div class="card third"><h3>UART</h3><pre><button class="copy">copy</button><code>from machine import UART
+uart = UART(1, baudrate=9600, tx=17, rx=16)
+uart.write(b'AT\r\n')
+print(uart.read())</code></pre><p>Use for GPS, modems, serial sensors, debug channels.</p></div>
+<div class="card half"><h3>I2C sensor scan</h3><pre><button class="copy">copy</button><code>from machine import Pin, I2C
+
+i2c = I2C(0, scl=Pin(5), sda=Pin(4), freq=400_000)
+print([hex(x) for x in i2c.scan()])
+
+# Read two bytes from register 0x00 at address 0x76
+data = i2c.readfrom_mem(0x76, 0x00, 2)</code></pre><p>I2C is address-based and wire-efficient. It needs pull-up resistors. Long cables are unreliable.</p></div>
+<div class="card half"><h3>SPI display / flash / radio pattern</h3><pre><button class="copy">copy</button><code>from machine import Pin, SPI
+
+spi = SPI(1, baudrate=10_000_000, polarity=0, phase=0,
+          sck=Pin(10), mosi=Pin(11), miso=Pin(12))
+cs = Pin(13, Pin.OUT, value=1)
+
+cs(0)
+spi.write(b'\x9f')
+resp = spi.read(3)
+cs(1)
+print(resp)</code></pre><p>SPI is fast but uses more pins. Every device needs chip select discipline.</p></div>
+</div></section>
+
+<section id="network"><h2>6. Networking and IoT</h2><div class="grid"><div class="card half"><h3>Wi‑Fi station pattern</h3><pre><button class="copy">copy</button><code>import network, time
+
+SSID = 'your-wifi'
+PASSWORD = 'your-password'
+
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+wlan.connect(SSID, PASSWORD)
+
+deadline = time.ticks_add(time.ticks_ms(), 15000)
+while not wlan.isconnected():
+    if time.ticks_diff(deadline, time.ticks_ms()) &lt;= 0:
+        raise RuntimeError('wifi timeout')
+    time.sleep_ms(250)
+
+print('ip:', wlan.ifconfig()[0])</code></pre></div>
+<div class="card half"><h3>HTTP GET with socket</h3><pre><button class="copy">copy</button><code>import socket
+
+addr = socket.getaddrinfo('example.com', 80)[0][-1]
+s = socket.socket()
+s.settimeout(5)
+s.connect(addr)
+s.send(b'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n')
+while True:
+    data = s.recv(256)
+    if not data:
+        break
+    print(data)
+s.close()</code></pre></div>
+<div class="card"><h3>IoT design rules</h3><ul><li>Never hard-code real secrets in a public repo. Use <code>secrets.py</code> and exclude it.</li><li>Use timeouts on every network operation.</li><li>Design for reconnects. Wi‑Fi will fail.</li><li>Batch data to reduce power and connection overhead.</li><li>Prefer simple protocols first: HTTP, MQTT, UDP beaconing, or raw socket only when appropriate.</li><li>Use TLS only after measuring memory headroom. Certificates and handshakes cost RAM.</li></ul></div></div></section>
+
+<section id="async"><h2>7. uasyncio and Cooperative Multitasking</h2><div class="grid"><div class="card half"><h3>Why async</h3><p>Embedded programs often need to blink, sample, read buttons, serve network requests, and update displays at the same time. Blocking loops make one task starve the others. <code>uasyncio</code> lets tasks yield intentionally.</p><div class="diagram flow"><div class="box">Task A samples</div><div class="arrow">↔</div><div class="box">Task B blinks</div><div class="arrow">↔</div><div class="box">Task C network</div><div class="arrow">↔</div><div class="box">Event loop</div></div></div>
+<div class="card half"><h3>Async blink + button</h3><pre><button class="copy">copy</button><code>import uasyncio as asyncio
+from machine import Pin
+
+led = Pin(2, Pin.OUT)
+btn = Pin(0, Pin.IN, Pin.PULL_UP)
+
+async def blink():
+    while True:
+        led.toggle()
+        await asyncio.sleep_ms(500)
+
+async def watch_button():
+    last = btn.value()
+    while True:
+        now = btn.value()
+        if now != last:
+            last = now
+            print('button:', now)
+        await asyncio.sleep_ms(20)
+
+async def main():
+    asyncio.create_task(blink())
+    await watch_button()
+
+asyncio.run(main())</code></pre></div>
+<div class="card"><h3>Async rules</h3><ul><li>Every long-running task must <code>await</code> regularly.</li><li>Do not use <code>time.sleep()</code> inside async tasks. Use <code>await asyncio.sleep_ms()</code>.</li><li>Interrupts should signal; async tasks should handle.</li><li>Use queues/events where available, but remember memory limits.</li><li>Blocking socket calls can still block the loop unless wrapped carefully or replaced by async-compatible APIs available on your port.</li></ul></div></div></section>
+
+<section id="storage"><h2>8. Files, Config, Data Logging, and Flash Wear</h2><div class="grid"><div class="card half"><h3>Filesystem basics</h3><pre><button class="copy">copy</button><code>import os, json
+
+print(os.listdir())
+
+config = {'sample_ms': 1000, 'device': 'greenhouse-01'}
+with open('config.json', 'w') as f:
+    json.dump(config, f)
+
+with open('config.json') as f:
+    loaded = json.load(f)
+print(loaded)</code></pre></div><div class="card half"><h3>Logging safely</h3><pre><button class="copy">copy</button><code>import time
+
+def append_log(temp_c, humidity):
+    line = '{},{:.2f},{:.2f}\n'.format(time.time(), temp_c, humidity)
+    with open('data.csv', 'a') as f:
+        f.write(line)
+
+# Better: buffer readings and flush periodically, not every loop tick.</code></pre><p>Flash has finite write endurance. Buffer logs, rotate files, and avoid rewriting large JSON files every second.</p></div><div class="card"><h3>Recommended project layout</h3><pre><button class="copy">copy</button><code>/boot.py              # minimal boot behavior
+/main.py              # starts app
+/config.py            # pin map, constants, feature flags; no secrets in repo
+/secrets.py           # Wi-Fi/API secrets; ignored by git
+/drivers/bme280.py    # sensor/display/radio drivers
+/app/state.py         # state machine
+/app/net.py           # network handling
+/app/storage.py       # config/log persistence
+/tests/               # host-side tests where possible
+/tools/deploy.py      # mpremote wrapper</code></pre></div></div></section>
+
+<section id="power"><h2>9. Power, Sleep, Reliability</h2><div class="grid"><div class="card third"><h3>Power budget</h3><p>Wi‑Fi radios, LEDs, sensors, regulators, pull-ups, and sleep leakage dominate battery life. Measure current instead of guessing.</p></div><div class="card third"><h3>Sleep pattern</h3><pre><button class="copy">copy</button><code>import machine, time
+
+# Do work
+print('sample and transmit')
+time.sleep_ms(200)
+
+# Port-specific wake config may be required
+machine.deepsleep(60_000)</code></pre></div><div class="card third"><h3>Watchdog</h3><pre><button class="copy">copy</button><code>from machine import WDT
+import time
+
+wdt = WDT(timeout=5000)
+while True:
+    # perform bounded work
+    wdt.feed()
+    time.sleep_ms(500)</code></pre></div><div class="card"><h3>Reliability checklist</h3><ul><li>Brownout-safe power supply with enough peak current.</li><li>Startup path works when sensors are missing or network is down.</li><li>All external calls have timeouts.</li><li>Watchdog only after the app has stable bounded loops.</li><li>Config has defaults and validation.</li><li>Critical outputs default to safe states at boot and after reset.</li></ul></div></div></section>
+
+<section id="architecture"><h2>10. Application Architecture</h2><div class="grid"><div class="card half"><h3>State machine over tangled loops</h3><pre><button class="copy">copy</button><code>STATE_BOOT = 'boot'
+STATE_SAMPLE = 'sample'
+STATE_SEND = 'send'
+STATE_SLEEP = 'sleep'
+STATE_ERROR = 'error'
+
+state = STATE_BOOT
+
+while True:
+    try:
+        if state == STATE_BOOT:
+            init_hardware(); state = STATE_SAMPLE
+        elif state == STATE_SAMPLE:
+            reading = read_sensors(); state = STATE_SEND
+        elif state == STATE_SEND:
+            send(reading); state = STATE_SLEEP
+        elif state == STATE_SLEEP:
+            low_power_wait(); state = STATE_SAMPLE
+    except Exception as exc:
+        log_error(exc); state = STATE_ERROR</code></pre></div><div class="card half"><h3>Layer diagram</h3><div class="diagram"><div class="flow"><div class="box">Domain logic</div><div class="arrow">↓</div><div class="box">Drivers</div><div class="arrow">↓</div><div class="box">machine/network/os</div><div class="arrow">↓</div><div class="box">Hardware</div></div></div><p>Keep domain logic independent from raw pins. A greenhouse controller should speak in “temperature” and “pump on,” not only GPIO numbers.</p></div><div class="card"><h3>Example: sensor node skeleton</h3><pre><button class="copy">copy</button><code>import gc, time
+from machine import Pin, ADC
+
+class SensorNode:
+    def __init__(self, adc_pin, led_pin):
+        self.adc = ADC(Pin(adc_pin))
+        self.led = Pin(led_pin, Pin.OUT)
+        self.failures = 0
+
+    def read(self):
+        raw = self.adc.read_u16()
+        return {'raw': raw, 'pct': raw / 65535}
+
+    def publish(self, reading):
+        print('publish', reading)  # replace with MQTT/HTTP/storage
+
+    def run_once(self):
+        self.led(1)
+        reading = self.read()
+        self.publish(reading)
+        self.led(0)
+        gc.collect()
+
+node = SensorNode(adc_pin=26, led_pin=2)
+while True:
+    try:
+        node.run_once()
+    except Exception as exc:
+        node.failures += 1
+        print('error', exc)
+    time.sleep(5)</code></pre></div></div></section>
+
+<section id="advanced"><h2>11. Advanced MicroPython</h2><div class="grid"><div class="card half"><h3>Performance tactics</h3><ul><li>Measure with <code>time.ticks_us()</code> and <code>gc.mem_free()</code>.</li><li>Avoid heap allocation in fast paths.</li><li>Use <code>memoryview</code> for buffer slicing without copying.</li><li>Use binary protocols with <code>struct</code> instead of verbose strings.</li><li>Freeze modules into firmware for larger projects and faster import where appropriate.</li><li>Use native/viper emitters only when you understand portability costs.</li></ul></div><div class="card half"><h3>Binary packet example</h3><pre><button class="copy">copy</button><code>import struct
+
+# type:1 byte, temp: signed int16 centi-degrees, humidity:uint16 centi-percent
+packet = struct.pack('&gt;Bhh', 1, 2345, 5012)
+kind, temp_centi, hum_centi = struct.unpack('&gt;Bhh', packet)
+print(kind, temp_centi / 100, hum_centi / 100)</code></pre></div><div class="card half"><h3>Driver design contract</h3><pre><button class="copy">copy</button><code>class Driver:
+    def __init__(self, bus, address=0x76):
+        self.bus = bus
+        self.address = address
+
+    def init(self):
+        """Configure device registers. Safe to call twice."""
+
+    def read(self):
+        """Return plain Python data, not raw register clutter."""
+        return {'temperature_c': 0.0}</code></pre></div><div class="card half"><h3>Testing without hardware</h3><pre><button class="copy">copy</button><code>class FakePin:
+    OUT = 1
+    def __init__(self): self.v = 0
+    def value(self, v=None):
+        if v is None: return self.v
+        self.v = v
+
+class Lamp:
+    def __init__(self, pin): self.pin = pin
+    def on(self): self.pin.value(1)
+    def off(self): self.pin.value(0)
+
+p = FakePin(); lamp = Lamp(p)
+lamp.on(); assert p.value() == 1</code></pre></div></div></section>
+
+<section id="interactive"><h2>12. Interactive Workbench</h2><div class="grid"><div class="card half tool"><h3>Board workflow chooser</h3><p>Select your target and get a minimal path.</p><div class="tabs"><button class="tab active" onclick="showBoard('esp')">ESP32</button><button class="tab" onclick="showBoard('pico')">Pico / Pico W</button><button class="tab" onclick="showBoard('stm')">STM32 / Pyboard</button></div><div id="boardOut" class="note"></div></div><div class="card half quiz"><h3>Diagnostic quiz</h3><p>Symptom: your board runs once, then disappears or behaves randomly after wiring a relay module. Most likely first check?</p><button onclick="answer('Power supply and flyback/driver isolation. Relays often draw more current than USB or GPIO can safely provide.')">Power and relay driver</button><button onclick="answer('Less likely. Baud rate affects serial text, not random resets under load.')">Baud rate</button><button onclick="answer('Possible only after basics. Check electrical load first.')">Python syntax</button><div class="answer" id="ans"></div></div><div class="card"><h3>Search within guide</h3><input id="search" class="searchbar" placeholder="Type: PWM, flash wear, uasyncio, watchdog, I2C..." oninput="filterCards()"><p id="count"></p></div></div></section>
+
+<section id="reference"><h2>13. Dense Reference Tables</h2><div class="grid"><div class="card"><h3>Module map</h3><table class="table"><tr><th>Module</th><th>Purpose</th><th>Typical use</th></tr><tr><td><code>machine</code></td><td>Hardware control</td><td>Pin, ADC, PWM, I2C, SPI, UART, timers, reset, sleep, WDT.</td></tr><tr><td><code>network</code></td><td>Network interface control</td><td>Wi‑Fi station/AP, Ethernet where supported.</td></tr><tr><td><code>socket</code></td><td>Network communication</td><td>HTTP, TCP, UDP, protocols.</td></tr><tr><td><code>uasyncio</code></td><td>Cooperative multitasking</td><td>Multiple loops without blocking each other.</td></tr><tr><td><code>gc</code></td><td>Garbage collection</td><td>Inspect/free memory; run collections at predictable times.</td></tr><tr><td><code>micropython</code></td><td>Implementation controls</td><td><code>const</code>, emergency exception buffer, schedule where available.</td></tr><tr><td><code>os</code></td><td>Filesystem subset</td><td>List, remove, rename, stat files.</td></tr><tr><td><code>struct</code></td><td>Binary packing</td><td>Compact packets and device register parsing.</td></tr></table></div>
+<div class="card half"><h3>Troubleshooting ladder</h3><ol><li>Can you open the serial REPL?</li><li>Can you soft reset with <span class="kbd">Ctrl+D</span>?</li><li>Does <code>help('modules')</code> show the module you expect?</li><li>Does a minimal blink work with no external wiring?</li><li>Does the voltage stay stable under load?</li><li>Are pins correct for this board, not another tutorial’s board?</li><li>Are all network calls bounded by timeout?</li><li>Is heap memory falling over time?</li></ol></div><div class="card half"><h3>Production checklist</h3><ul><li>Document board model, firmware version, pin map, and power assumptions.</li><li>Store secrets outside source control.</li><li>Use a watchdog only after bounded error handling exists.</li><li>Provide recovery path for bad <code>main.py</code>.</li><li>Log reset causes and last error if storage allows.</li><li>Design OTA/update path or physical service path.</li><li>Include electrical schematic with pullups, regulators, drivers, fuses.</li></ul></div>
+<div class="card"><h3>Official references used</h3><ul><li>MicroPython downloads and firmware list: micropython.org/download/</li><li>MicroPython latest library documentation: docs.micropython.org/en/latest/library/</li><li><code>machine</code> module documentation: docs.micropython.org/en/latest/library/machine.html</li><li><code>network</code> module documentation: docs.micropython.org/en/latest/library/network.html</li><li>ESP32 getting started tutorial: docs.micropython.org/en/latest/esp32/tutorial/intro.html</li><li>Raspberry Pi MicroPython documentation: raspberrypi.com/documentation/microcontrollers/micropython.html</li></ul></div></div></section>
+</main>
+<footer>MicroPython A-to-Z Interactive Guide. Built as a standalone local HTML reference. Board-specific behavior must be verified against the firmware and board revision you actually flash.</footer>
+<script>
+function copyText(btn){const code=btn.nextElementSibling.innerText;navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>copyText(b)));
+const boardData={esp:'ESP32 path: choose the exact board or generic chip firmware, install esptool and mpremote, erase flash, write .bin at the documented offset, open REPL, confirm sys.implementation, then upload boot.py/main.py. Treat pinout and boot strap pins as board-specific.',pico:'Pico path: hold BOOTSEL while plugging in, drag the correct UF2 firmware onto the mounted drive, reconnect, open REPL through Thonny or mpremote, then copy files. Pico W/Pico 2 W are the normal path when Wi‑Fi is required.',stm:'STM32/Pyboard path: follow the board bootloader mode, flash the correct DFU or board-specific image, then use USB serial/storage or mpremote. These boards reward careful reading of the official quick reference.'};
+function showBoard(k){document.querySelectorAll('.tool .tab').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');document.getElementById('boardOut').textContent=boardData[k]} showBoard('esp');
+function answer(t){document.getElementById('ans').textContent=t}
+function filterCards(){const q=document.getElementById('search').value.toLowerCase();let n=0;document.querySelectorAll('.card').forEach(c=>{const hit=!q||c.innerText.toLowerCase().includes(q);c.style.display=hit?'block':'none';if(hit)n++});document.getElementById('count').textContent=q?`${n} matching panels shown.`:''}
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -111,4 +111,6 @@ The purpose is personal and practical: make mathematics easier to explore as a l
 
 - [Open the Mathematical Expression Atlas](https://ppeck.me/mathcards/?v=0.34.0&build=5f57f939)
 - [Source code on GitHub](https://github.com/ppeck1/mathcards)
+- [Build manifest](https://github.com/ppeck1/mathcards/blob/main/dist/build-manifest.json) and [v0.34.0 release record](https://github.com/ppeck1/mathcards/blob/main/docs/RELEASE_0_34_0.md)
 - [Read why I started building it](/blog/math-as-description/)
+- [Explore the Code Language Library](/demo/code-language-library/) for a separate offline reference on languages, runtimes, and tools.

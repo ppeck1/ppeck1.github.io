@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zig A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a32;--panel2:#18213f;--text:#eef3ff;--muted:#aeb9d6;--accent:#f7c843;--accent2:#65d6ff;--border:#2f3d68;--good:#87e09a;--bad:#ff7a7a;}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(135deg,#07101f,#141832 45%,#1c1530);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55} 
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline} 
+header{padding:42px 24px 24px;border-bottom:1px solid var(--border);background:radial-gradient(circle at top left,rgba(247,200,67,.22),transparent 35%),rgba(0,0,0,.18)}
+header h1{font-size:clamp(2rem,5vw,4.8rem);line-height:1;margin:0 0 10px} .subtitle{max-width:1000px;color:var(--muted);font-size:1.1rem}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0} nav{position:sticky;top:0;height:100vh;overflow:auto;padding:18px;background:rgba(10,14,30,.86);border-right:1px solid var(--border)}
+nav a{display:block;padding:8px 10px;margin:3px 0;border-radius:8px;color:#dce6ff;font-size:.9rem} nav a.active, nav a:hover{background:var(--panel2);text-decoration:none;color:white}
+main{padding:24px;max-width:1180px} section{background:rgba(18,26,50,.82);border:1px solid var(--border);border-radius:18px;margin:0 0 22px;padding:24px;box-shadow:0 12px 28px rgba(0,0,0,.22)}
+h2{margin-top:0;color:var(--accent);font-size:1.65rem} h3{color:#fff;margin-bottom:8px} p{color:#e7edff} small,.muted{color:var(--muted)}
+code{background:#080d1b;color:#ffeaa0;border:1px solid #28365e;border-radius:5px;padding:.1em .35em} pre{background:#070b16;border:1px solid #2b385e;border-radius:14px;padding:16px;overflow:auto;position:relative} pre code{background:none;border:0;color:#eaf1ff;padding:0;font-size:.92rem}
+button.copy{position:absolute;right:10px;top:10px;background:#24345f;color:white;border:1px solid #445582;border-radius:8px;padding:4px 8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:12px 0;overflow:hidden;border-radius:10px} th,td{border:1px solid var(--border);padding:10px;vertical-align:top} th{background:#1f2b52;color:#fff} td{background:rgba(8,13,28,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px} .cards>div,.callout{background:rgba(8,13,28,.42);border:1px solid var(--border);border-radius:14px;padding:14px} .callout{border-left:5px solid var(--accent)} .danger{border-left-color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px} .diagram{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0} .node{background:#101a36;border:1px solid #435585;border-radius:16px;padding:14px 18px;min-width:120px;text-align:center;box-shadow:inset 0 0 18px rgba(101,214,255,.08)} .arrow{font-size:1.6rem;color:var(--accent)}
+.memoryviz{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0} .memoryviz>div{border:1px solid var(--border);border-radius:14px;padding:14px;background:#0b1226} .memoryviz span{display:block;color:var(--muted);margin-top:6px}
+.accordion button{display:block;width:100%;text-align:left;background:#172348;color:white;border:1px solid var(--border);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer;font-weight:700} .accordion button+div{display:none;padding:8px 0} .accordion button.open+div{display:block}
+.roadmap li{margin:8px 0} .quiz .q{background:#0b1226;border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0} .quiz button{margin:5px;padding:8px 10px;background:#1a284e;color:white;border:1px solid #3a4d7c;border-radius:8px;cursor:pointer} .quiz button.correct{background:#1f5c35} .quiz button.wrong{background:#6b2222}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px} .toolbar input{flex:1;min-width:240px;background:#07101f;color:white;border:1px solid var(--border);border-radius:10px;padding:10px} .toolbar button{background:var(--accent);border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+mark{background:#ffec7a;color:#111;border-radius:3px;padding:0 2px} footer{padding:30px;color:var(--muted);border-top:1px solid var(--border)}
+@media(max-width:900px){.layout{grid-template-columns:1fr} nav{position:relative;height:auto} .two,.memoryviz{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="zig">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="zig" data-library-root="../../">
+<header><h1>⚡ Zig A-to-Z Interactive Guide</h1><p class="subtitle">Dense, from first install to advanced comptime, allocator discipline, build graphs, C interop, Wasm, testing, and production patterns. Built as a self-contained offline HTML reference.</p><div class="toolbar"><input id="search" placeholder="Search this guide: allocator, comptime, slice, build.zig, C interop…"><button onclick="expandAll()">Expand recipes</button><button onclick="collapseAll()">Collapse recipes</button><button onclick="window.print()">Print / PDF</button></div></header>
+<div class="layout"><nav id="toc"><a href="#orientation">0. Orientation: What Zig is for</a>
+<a href="#install">1. Install, tools, project shape</a>
+<a href="#syntax">2. Syntax and declarations</a>
+<a href="#types">3. Type system: primitive to composite</a>
+<a href="#control">4. Control flow, labels, switching</a>
+<a href="#errors">5. Errors, optionals, and cleanup</a>
+<a href="#memory">6. Memory: stack, heap, slices, ownership</a>
+<a href="#pointers">7. Pointers, arrays, slices, sentinels</a>
+<a href="#comptime">8. Comptime: Zig’s metaprogramming core</a>
+<a href="#stdlib">9. Standard library survival map</a>
+<a href="#build">10. Build system and packages</a>
+<a href="#cinterop">11. C interop and Zig as a C/C++ toolchain</a>
+<a href="#advanced">12. Advanced language features</a>
+<a href="#wasm">13. WebAssembly, embedded, freestanding</a>
+<a href="#patterns">14. Practical patterns and recipes</a>
+<a href="#debug">15. Testing, debugging, safety modes</a>
+<a href="#pitfalls">16. Pitfalls, idioms, and style</a>
+<a href="#roadmap">17. A-to-Z learning roadmap</a>
+<a href="#quiz">18. Interactive checks</a></nav><main id="main"><section id="orientation"><h2>0. Orientation: What Zig is for</h2>
+<p>Zig is a systems programming language and toolchain aimed at robust, optimal, reusable, maintainable software. Treat it as a C replacement candidate, a cross-compilation toolchain, a build system, a C/C++ compiler wrapper, and a language with explicit memory control and compile-time execution.</p>
+<div class="grid cards">
+<div><h3>Design pressure</h3><p>No hidden control flow, no hidden allocation, no macro/preprocessor layer, explicit error paths, explicit allocator flow, and first-class cross compilation.</p></div>
+<div><h3>Mental model</h3><p>Zig does not try to hide machine constraints. It makes constraints named: memory ownership, target, ABI, safety mode, error set, optional nullability, alignment, sentinel status, and compile-time/runtime boundary.</p></div>
+<div><h3>Best use cases</h3><p>CLIs, embedded software, game/runtime code, compilers, tooling, C interop, cross-platform native software, Wasm, libraries needing predictable performance, and systems where allocator policy matters.</p></div>
+</div>
+<div class="diagram">
+<div class="node">Source<br><small>.zig</small></div><div class="arrow">→</div><div class="node">Comptime<br><small>types as values</small></div><div class="arrow">→</div><div class="node">Build graph<br><small>zig build</small></div><div class="arrow">→</div><div class="node">Target binary<br><small>native/cross/Wasm</small></div>
+</div>
+</section>
+<section id="install"><h2>1. Install, tools, project shape</h2>
+<p>Use a release bundle from Zig's official download page, extract it, and put the directory containing <code>zig</code> on <code>PATH</code>. The current official homepage lists 0.16.0 as the latest release as of this guide generation.</p>
+<pre><code># Check installation
+zig version
+zig env
+zig help
+
+# Common commands
+zig init          # create a starter project
+zig build         # run project build graph
+zig build run     # if build.zig defines a run step
+zig test src/root.zig
+zig build-exe main.zig
+zig build-lib src/lib.zig
+zig build-obj src/file.zig
+zig targets       # list target triples and features
+zig std           # local stdlib docs server</code></pre>
+<h3>Canonical project skeleton</h3>
+<pre><code>myapp/
+  build.zig
+  build.zig.zon
+  src/
+    main.zig
+    root.zig
+  test/
+  README.md
+  .gitignore   # include .zig-cache and zig-out</code></pre>
+<div class="callout"><b>Rule:</b> <code>.zig-cache</code> and <code>zig-out</code> are generated. Do not treat them as source. The build graph and source files are the durable substrate.</div>
+</section>
+<section id="syntax"><h2>2. Syntax and declarations</h2>
+<p>Zig syntax is intentionally small. Files are containers. Top-level declarations are discovered by import/build context. Semicolons terminate statements; declarations inside containers use semicolons after fields/declarations where required.</p>
+<pre><code>const std = @import(&quot;std&quot;);
+
+const Point = struct {
+    x: f64,
+    y: f64,
+
+    pub fn len(self: Point) f64 {
+        return @sqrt(self.x * self.x + self.y * self.y);
+    }
+};
+
+pub fn main() !void {
+    const p = Point{ .x = 3, .y = 4 };
+    try std.fs.File.stdout().writer().print(&quot;len={d}
+&quot;, .{p.len()});
+}</code></pre>
+<div class="two"><div><h3>Important tokens</h3><table><tr><th>Token</th><th>Meaning</th></tr><tr><td><code>const</code></td><td>immutable binding</td></tr><tr><td><code>var</code></td><td>mutable binding</td></tr><tr><td><code>pub</code></td><td>export declaration from container</td></tr><tr><td><code>!</code></td><td>error union marker</td></tr><tr><td><code>?</code></td><td>optional marker</td></tr><tr><td><code>*</code></td><td>single-item pointer</td></tr><tr><td><code>[]</code></td><td>slice</td></tr><tr><td><code>[_]</code></td><td>infer array length</td></tr><tr><td><code>.{}</code></td><td>anonymous literal or init syntax</td></tr></table></div><div><h3>Comments</h3><pre><code>// ordinary line comment
+/// doc comment for next declaration
+//! top-level doc comment for current container
+
+// Zig intentionally has no /* block comments */.</code></pre></div></div>
+</section>
+<section id="types"><h2>3. Type system: primitive to composite</h2>
+<p>Zig types are values available at compile time. The common direction is: choose exact integer width, explicit float width, array/slice/pointer shape, and explicit null/error behavior.</p>
+<table><tr><th>Kind</th><th>Examples</th><th>Notes</th></tr>
+<tr><td>Integers</td><td><code>u8</code>, <code>i32</code>, <code>usize</code>, <code>u1</code>, <code>i128</code></td><td>Arbitrary bit widths are allowed. Overflow rules depend on build mode/operator.</td></tr>
+<tr><td>Floats</td><td><code>f16</code>, <code>f32</code>, <code>f64</code>, <code>f80</code>, <code>f128</code></td><td>Use explicit casts for lossy transitions.</td></tr>
+<tr><td>Arrays</td><td><code>[4]u8</code>, <code>[_]u8{1,2}</code></td><td>Length is part of type.</td></tr>
+<tr><td>Slices</td><td><code>[]u8</code>, <code>[]const u8</code></td><td>Pointer + length. Most string APIs use slices.</td></tr>
+<tr><td>Pointers</td><td><code>*T</code>, <code>[*]T</code>, <code>[:0]u8</code></td><td>Shape matters: single pointer, many pointer, sentinel pointer/slice.</td></tr>
+<tr><td>Structs</td><td><code>struct { field: T }</code></td><td>Fields plus namespace methods. Methods are functions receiving self.</td></tr>
+<tr><td>Enums</td><td><code>enum { red, blue }</code></td><td>Closed named variants; can have integer tags.</td></tr>
+<tr><td>Unions</td><td><code>union(enum) { a: i32, b: f32 }</code></td><td>Tagged unions model sum types.</td></tr>
+<tr><td>Errors</td><td><code>error{NoSpace}</code>, <code>!T</code></td><td>Typed error sets and error unions.</td></tr>
+<tr><td>Optional</td><td><code>?T</code></td><td>Explicit nullability.</td></tr></table>
+<pre><code>const User = struct {
+    id: u64,
+    name: []const u8,
+    email: ?[]const u8 = null,
+};
+
+const Status = enum { pending, active, disabled };
+
+const Token = union(enum) {
+    number: i64,
+    word: []const u8,
+    eof,
+};</code></pre>
+</section>
+<section id="control"><h2>4. Control flow, labels, switching</h2>
+<p>Zig control flow is expression-oriented in key places. <code>if</code>, <code>switch</code>, blocks, and loops can yield values. Switches are exhaustive, which is central to Zig's safety style.</p>
+<pre><code>fn classify(n: i32) []const u8 {
+    return switch (n) {
+        0 =&gt; &quot;zero&quot;,
+        1...9 =&gt; &quot;small positive&quot;,
+        -9...-1 =&gt; &quot;small negative&quot;,
+        else =&gt; &quot;large&quot;,
+    };
+}
+
+fn firstEven(xs: []const i32) ?i32 {
+    for (xs) |x| {
+        if (@mod(x, 2) == 0) return x;
+    }
+    return null;
+}
+
+test &quot;labeled break value&quot; {
+    const x = blk: {
+        var acc: i32 = 0;
+        acc += 10;
+        break :blk acc * 2;
+    };
+    try @import(&quot;std&quot;).testing.expectEqual(@as(i32, 20), x);
+}</code></pre>
+<div class="diagram"><div class="node">condition</div><div class="arrow">→</div><div class="node">value or branch</div><div class="arrow">→</div><div class="node">exhaustive result</div></div>
+</section>
+<section id="errors"><h2>5. Errors, optionals, and cleanup</h2>
+<p>Zig separates absence (<code>?T</code>) from failure (<code>!T</code>). This one distinction prevents many API ambiguities.</p>
+<pre><code>const std = @import(&quot;std&quot;);
+
+const ParseError = error{ Empty, InvalidDigit };
+
+fn parseOneDigit(s: []const u8) ParseError!u8 {
+    if (s.len == 0) return error.Empty;
+    const c = s[0];
+    if (c &lt; &#x27;0&#x27; or c &gt; &#x27;9&#x27;) return error.InvalidDigit;
+    return c - &#x27;0&#x27;;
+}
+
+fn demo(allocator: std.mem.Allocator) !void {
+    var buf = try allocator.alloc(u8, 128);
+    defer allocator.free(buf);
+
+    var scratch = try allocator.alloc(u8, 64);
+    errdefer allocator.free(scratch); // only runs if function exits with error before ownership transfer
+
+    const n = parseOneDigit(&quot;7&quot;) catch |err| switch (err) {
+        error.Empty =&gt; 0,
+        error.InvalidDigit =&gt; 255,
+    };
+    _ = n;
+}</code></pre>
+<div class="grid cards"><div><h3><code>try</code></h3><p>Return error upward, otherwise unwrap success.</p></div><div><h3><code>catch</code></h3><p>Handle or replace an error locally.</p></div><div><h3><code>defer</code></h3><p>Always run at scope exit.</p></div><div><h3><code>errdefer</code></h3><p>Run only when scope exits with error.</p></div></div>
+</section>
+<section id="memory"><h2>6. Memory: stack, heap, slices, ownership</h2>
+<p>Zig does not hide allocation. Standard library APIs that allocate usually require an explicit <code>std.mem.Allocator</code>. This forces ownership into function signatures.</p>
+<div class="memoryviz"><div class="stack"><b>Stack</b><span>locals</span><span>arrays with fixed lifetime</span><span>defer cleanup</span></div><div class="heap"><b>Heap</b><span>allocator owns policy</span><span>caller frees</span><span>fallible allocation</span></div><div class="slice"><b>Slice</b><span>ptr + len</span><span>not ownership by itself</span></div></div>
+<pre><code>const std = @import(&quot;std&quot;);
+
+fn duplicateUpper(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
+    const out = try allocator.alloc(u8, input.len);
+    errdefer allocator.free(out);
+    for (input, out) |c, *dest| {
+        dest.* = std.ascii.toUpper(c);
+    }
+    return out; // caller now owns returned allocation
+}
+
+test &quot;ownership&quot; {
+    const allocator = std.testing.allocator;
+    const s = try duplicateUpper(allocator, &quot;zig&quot;);
+    defer allocator.free(s);
+    try std.testing.expectEqualStrings(&quot;ZIG&quot;, s);
+}</code></pre>
+<h3>Allocator selection</h3><table><tr><th>Allocator</th><th>Use</th><th>Warning</th></tr><tr><td><code>std.testing.allocator</code></td><td>Tests; leak detection</td><td>Do not use in production code.</td></tr><tr><td>Fixed buffer allocator</td><td>No heap, bounded working memory</td><td>Fails when buffer exhausted.</td></tr><tr><td>Arena allocator</td><td>Bulk free after phase/request</td><td>Individual frees are usually not meaningful.</td></tr><tr><td>General purpose / debug allocator</td><td>Development heap allocation</td><td>Costs more, useful diagnostics.</td></tr><tr><td>Page allocator</td><td>Large OS pages, low-level cases</td><td>Not general-purpose for many small allocations.</td></tr></table>
+</section>
+<section id="pointers"><h2>7. Pointers, arrays, slices, sentinels</h2>
+<p>Zig makes pointer shape explicit. This is one of the main places C programmers need to slow down.</p>
+<pre><code>var x: i32 = 5;
+const px: *i32 = &amp;x;       // single-item pointer
+px.* += 1;                 // dereference
+
+var arr = [_]u8{ 1, 2, 3, 4 };
+const slice: []u8 = arr[1..3]; // ptr + len, values 2,3
+slice[0] = 9;
+
+const c_string: [:0]const u8 = &quot;hello&quot;; // sentinel-terminated slice</code></pre>
+<table><tr><th>Type</th><th>Meaning</th></tr><tr><td><code>*T</code></td><td>Pointer to one T.</td></tr><tr><td><code>[*]T</code></td><td>Many-item pointer; no length.</td></tr><tr><td><code>[]T</code></td><td>Slice; pointer plus length.</td></tr><tr><td><code>[N]T</code></td><td>Array; length is compile-time part of type.</td></tr><tr><td><code>[:x]T</code></td><td>Sentinel-terminated slice.</td></tr><tr><td><code>?*T</code></td><td>Nullable pointer.</td></tr></table>
+<div class="callout danger"><b>Common bug:</b> Returning a slice of a local stack array creates a dangling reference. Return owned heap memory, write into caller-provided buffer, or return a fixed array by value.</div>
+</section>
+<section id="comptime"><h2>8. Comptime: Zig’s metaprogramming core</h2>
+<p><code>comptime</code> is ordinary Zig executed during compilation. Types are values, functions can run at compile time, and generic functions commonly accept <code>comptime T: type</code>.</p>
+<pre><code>fn Vec(comptime T: type, comptime N: usize) type {
+    return struct {
+        data: [N]T,
+
+        pub fn dot(a: @This(), b: @This()) T {
+            var acc: T = 0;
+            inline for (0..N) |i| {
+                acc += a.data[i] * b.data[i];
+            }
+            return acc;
+        }
+    };
+}
+
+const Vec3f = Vec(f32, 3);
+
+test &quot;generic vector&quot; {
+    const a = Vec3f{ .data = .{ 1, 2, 3 } };
+    const b = Vec3f{ .data = .{ 4, 5, 6 } };
+    try @import(&quot;std&quot;).testing.expectEqual(@as(f32, 32), a.dot(b));
+}</code></pre>
+<div class="diagram"><div class="node">comptime params<br><small>T, N</small></div><div class="arrow">→</div><div class="node">generate type</div><div class="arrow">→</div><div class="node">monomorphized code</div><div class="arrow">→</div><div class="node">runtime binary</div></div>
+<h3>Use comptime for</h3><p>Generic containers, reflection, format-string validation, protocol table generation, static assertions, compile-time parsing, finite-state tables, and platform specialization.</p>
+</section>
+<section id="stdlib"><h2>9. Standard library survival map</h2>
+<p>The standard library is broad but intentionally systems-oriented. The fastest way to learn it is to group by pressure: bytes, files, processes, data structures, formatting, testing, and concurrency.</p>
+<div class="grid cards"><div><h3><code>std.mem</code></h3><p>Byte/slice operations, equality, tokenization, alloc helpers.</p></div><div><h3><code>std.ArrayList</code></h3><p>Dynamic array requiring allocator on mutating calls in current API style.</p></div><div><h3><code>std.AutoHashMap</code></h3><p>Hash map with explicit allocator ownership.</p></div><div><h3><code>std.fs</code></h3><p>Files, directories, paths, stdout/stderr interfaces.</p></div><div><h3><code>std.process</code></h3><p>Args, environment, child processes.</p></div><div><h3><code>std.fmt</code></h3><p>Formatting, parsing, custom format hooks.</p></div><div><h3><code>std.testing</code></h3><p>Test expectations, test allocator, temp dirs.</p></div><div><h3><code>std.Thread</code></h3><p>Threads, mutexes, condition variables, atomics support.</p></div></div>
+<pre><code>const std = @import(&quot;std&quot;);
+
+test &quot;array list current style&quot; {
+    const allocator = std.testing.allocator;
+    var list: std.ArrayList(u32) = .empty;
+    defer list.deinit(allocator);
+
+    try list.append(allocator, 10);
+    try list.append(allocator, 20);
+    try std.testing.expectEqual(@as(usize, 2), list.items.len);
+}</code></pre>
+</section>
+<section id="build"><h2>10. Build system and packages</h2>
+<p><code>build.zig</code> is executable build logic written in Zig. The build system models steps as a DAG, supports caching/concurrency, exposes project options, wires tests, examples, generated files, modules, and dependencies.</p>
+<pre><code>const std = @import(&quot;std&quot;);
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
+
+    const exe = b.addExecutable(.{
+        .name = &quot;app&quot;,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path(&quot;src/main.zig&quot;),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    b.installArtifact(exe);
+
+    const run = b.addRunArtifact(exe);
+    if (b.args) |args| run.addArgs(args);
+    const run_step = b.step(&quot;run&quot;, &quot;Run the app&quot;);
+    run_step.dependOn(&amp;run.step);
+
+    const tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path(&quot;src/root.zig&quot;),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    const test_run = b.addRunArtifact(tests);
+    const test_step = b.step(&quot;test&quot;, &quot;Run unit tests&quot;);
+    test_step.dependOn(&amp;test_run.step);
+}</code></pre>
+<h3>Build commands</h3>
+<pre><code>zig build
+zig build run
+zig build test
+zig build -Doptimize=ReleaseFast
+zig build -Dtarget=x86_64-linux-musl
+zig build --summary all
+zig build --help</code></pre>
+<div class="callout"><b>Package reality:</b> Zig package management is build-system-centered. <code>build.zig.zon</code> carries package metadata and dependency declarations; <code>build.zig</code> wires modules/artifacts into the build graph.</div>
+</section>
+<section id="cinterop"><h2>11. C interop and Zig as a C/C++ toolchain</h2>
+<p>Zig can call C, translate C headers, export C ABI symbols, link object files, and act as <code>cc</code>/<code>c++</code> with strong cross-compilation ergonomics.</p>
+<pre><code># Compile C with Zig&#x27;s toolchain
+zig cc hello.c -o hello
+zig c++ main.cpp -o app
+
+# Cross compile C without separate cross toolchain
+zig cc hello.c -target x86_64-linux-musl -O2 -o hello-linux
+
+# Translate C header to Zig-ish declarations
+zig translate-c include/demo.h &gt; demo.zig</code></pre>
+<pre><code>// Export a Zig function with C ABI
+export fn add(a: c_int, b: c_int) c_int {
+    return a + b;
+}
+
+// In build.zig, you can add C source files / libraries to an artifact.
+// Prefer build-system wiring for durable C integration.</code></pre>
+<div class="two"><div><h3>Interop checklist</h3><ol><li>Identify ownership of memory crossing the boundary.</li><li>Pin ABI and target.</li><li>Represent C strings as sentinel-terminated pointers/slices where appropriate.</li><li>Keep translated headers generated or version-controlled deliberately.</li><li>Write tests at the boundary, not only inside Zig.</li></ol></div><div><h3>Hazards</h3><p>Nullability, alignment, packed structs, integer widths, C macro translation limits, callback lifetimes, allocator mismatch, and platform-specific libc behavior.</p></div></div>
+</section>
+<section id="advanced"><h2>12. Advanced language features</h2>
+<h3>Tagged unions as algebraic data types</h3>
+<pre><code>const Expr = union(enum) {
+    lit: i64,
+    add: struct { left: *const Expr, right: *const Expr },
+
+    fn eval(self: Expr) i64 {
+        return switch (self) {
+            .lit =&gt; |n| n,
+            .add =&gt; |p| p.left.eval() + p.right.eval(),
+        };
+    }
+};</code></pre>
+<h3>Reflection with <code>@typeInfo</code></h3>
+<pre><code>fn fieldCount(comptime T: type) usize {
+    return switch (@typeInfo(T)) {
+        .@&quot;struct&quot; =&gt; |s| s.fields.len,
+        else =&gt; @compileError(&quot;expected struct&quot;),
+    };
+}</code></pre>
+<h3>Vectors and SIMD-shaped code</h3>
+<pre><code>const V = @Vector(4, f32);
+const a: V = .{ 1, 2, 3, 4 };
+const b: V = .{ 10, 20, 30, 40 };
+const c = a + b;</code></pre>
+<h3>Atomics</h3>
+<pre><code>const std = @import(&quot;std&quot;);
+var counter: std.atomic.Value(u64) = .init(0);
+
+fn bump() void {
+    _ = counter.fetchAdd(1, .monotonic);
+}</code></pre>
+</section>
+<section id="wasm"><h2>13. WebAssembly, embedded, freestanding</h2>
+<p>Zig is useful for constrained targets because allocator choice, panic behavior, entry point, libc dependency, and target features are explicit.</p>
+<pre><code>// Minimal exported Wasm function
+export fn add(a: i32, b: i32) i32 {
+    return a + b;
+}
+
+# Build example
+zig build-exe src/wasm.zig -target wasm32-freestanding -fno-entry -rdynamic -O ReleaseSmall</code></pre>
+<h3>Freestanding checklist</h3><ol><li>No accidental OS dependency.</li><li>Define panic behavior if needed.</li><li>Use fixed buffers or caller-provided memory where possible.</li><li>Avoid APIs requiring filesystem/process/thread unless target provides them.</li><li>Test both native logic and target artifact generation.</li></ol>
+</section>
+<section id="patterns"><h2>14. Practical patterns and recipes</h2>
+<div class="accordion">
+<button>CLI argument parser pattern</button><div><pre><code>const std = @import(&quot;std&quot;);
+
+pub fn main() !void {
+    var args = std.process.args();
+    _ = args.next(); // executable name
+    while (args.next()) |arg| {
+        std.debug.print(&quot;arg: {s}
+&quot;, .{arg});
+    }
+}</code></pre></div>
+<button>Read entire file with allocator</button><div><pre><code>const std = @import(&quot;std&quot;);
+
+fn readFileAlloc(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
+    return try std.fs.cwd().readFileAlloc(allocator, path, 10 * 1024 * 1024);
+}</code></pre></div>
+<button>Parser cursor</button><div><pre><code>const Cursor = struct {
+    input: []const u8,
+    pos: usize = 0,
+
+    fn peek(self: Cursor) ?u8 {
+        if (self.pos &gt;= self.input.len) return null;
+        return self.input[self.pos];
+    }
+
+    fn advance(self: *Cursor) ?u8 {
+        const c = self.peek() orelse return null;
+        self.pos += 1;
+        return c;
+    }
+};</code></pre></div>
+<button>Generic bounded stack</button><div><pre><code>fn Stack(comptime T: type, comptime N: usize) type {
+    return struct {
+        items: [N]T = undefined,
+        len: usize = 0,
+
+        pub fn push(self: *@This(), value: T) !void {
+            if (self.len == N) return error.Full;
+            self.items[self.len] = value;
+            self.len += 1;
+        }
+
+        pub fn pop(self: *@This()) ?T {
+            if (self.len == 0) return null;
+            self.len -= 1;
+            return self.items[self.len];
+        }
+    };
+}</code></pre></div>
+</div>
+</section>
+<section id="debug"><h2>15. Testing, debugging, safety modes</h2>
+<p>Zig's test runner is first-class. Use it aggressively. Build modes change safety/performance tradeoffs.</p>
+<pre><code>test &quot;basic expectation&quot; {
+    const std = @import(&quot;std&quot;);
+    try std.testing.expect(2 + 2 == 4);
+    try std.testing.expectEqual(@as(u8, 4), 4);
+    try std.testing.expectEqualStrings(&quot;zig&quot;, &quot;zig&quot;);
+}
+
+# Common workflows
+zig test src/root.zig
+zig build test
+zig build -Doptimize=Debug
+zig build -Doptimize=ReleaseSafe
+zig build -Doptimize=ReleaseFast
+zig build -Doptimize=ReleaseSmall</code></pre>
+<table><tr><th>Mode</th><th>Intent</th></tr><tr><td>Debug</td><td>Maximum safety/debug diagnostics, slower.</td></tr><tr><td>ReleaseSafe</td><td>Optimized but retains safety checks.</td></tr><tr><td>ReleaseFast</td><td>Performance, fewer runtime safety checks.</td></tr><tr><td>ReleaseSmall</td><td>Size-oriented release.</td></tr></table>
+<div class="callout"><b>Practice:</b> run tests under Debug and at least one release mode. Safety bugs can hide behind assumptions that only surface when checks or optimizations change.</div>
+</section>
+<section id="pitfalls"><h2>16. Pitfalls, idioms, and style</h2>
+<table><tr><th>Pitfall</th><th>Better pattern</th></tr>
+<tr><td>Assuming slice means ownership.</td><td>Document owner; return owned allocation only when caller frees it.</td></tr>
+<tr><td>Using <code>var</code> when value is not mutated.</td><td>Use <code>const</code>; Zig enforces meaningful mutability.</td></tr>
+<tr><td>Ignoring allocator errors.</td><td>Propagate with <code>try</code> or explicitly recover.</td></tr>
+<tr><td>Overusing comptime.</td><td>Use comptime where it removes duplication or validates invariants, not for cleverness.</td></tr>
+<tr><td>Confusing optional with error.</td><td><code>?T</code> means absence; <code>!T</code> means failure.</td></tr>
+<tr><td>Returning references to locals.</td><td>Return by value, allocate with caller-owned allocator, or write into caller buffer.</td></tr>
+<tr><td>Assuming current APIs never change.</td><td>Zig is still pre-1.0; pin compiler version per project.</td></tr>
+</table>
+<h3>Style compression</h3><p>Prefer direct names, small functions, explicit errors, allocator-first APIs where allocation occurs, tests near code, and build options that expose target/optimization rather than hardcoding environment assumptions.</p>
+</section>
+<section id="roadmap"><h2>17. A-to-Z learning roadmap</h2>
+<ol class="roadmap"><li><b>Day 1:</b> install, hello world, <code>zig test</code>, primitive types, arrays/slices.</li><li><b>Day 2:</b> structs, enums, switch, optionals, errors, defer/errdefer.</li><li><b>Day 3:</b> allocators, ArrayList, HashMap, file IO, CLI args.</li><li><b>Day 4:</b> build.zig, run/test steps, build options, cross targets.</li><li><b>Day 5:</b> comptime generics, tagged unions, reflection.</li><li><b>Day 6:</b> C interop, translate-c, exporting functions, linking.</li><li><b>Day 7:</b> write a real CLI: parse args, read files, transform data, test failure cases, release builds.</li><li><b>Then:</b> choose a pressure: embedded, Wasm, compiler/tooling, game runtime, network service, or C migration.</li></ol>
+<h3>Capstone project</h3><p>Build <b>ziggrep</b>: a cross-platform grep-like CLI with allocator-injected file reading, streaming mode, tests, build options, release artifacts, and optional Wasm core function.</p>
+</section>
+<section id="quiz"><h2>18. Interactive checks</h2>
+<div id="quizBox" class="quiz"></div>
+</section><section id="refs"><h2>References used</h2><ul>
+<li>Official Zig homepage: latest release, language goals, simple language/comptime/toolchain positioning.</li>
+<li>Official Zig Language Reference 0.16.0: syntax, types, errors, comptime, memory, C, Wasm, targets, style.</li>
+<li>Official Zig Build System guide: build graph, install artifacts, run steps, options, libraries, generated files.</li>
+<li>Official Zig Download page: release bundles, signatures, master/dev builds, automation notes.</li>
+</ul></section></main></div>
+<footer>Generated guide. Pin your project to a Zig version because Zig is still pre-1.0 and APIs can change.</footer>
+<script>
+const qs=[
+{q:'What does []u8 represent?',a:['An array with compile-time length','A slice: pointer plus length','A nullable pointer','An error union'],c:1},
+{q:'Which construct runs only when a scope exits with error?',a:['defer','errdefer','catch','switch'],c:1},
+{q:'What is comptime primarily?',a:['A macro preprocessor','Runtime reflection','Compile-time execution of Zig code','A package registry'],c:2},
+{q:'What should an allocating function usually accept?',a:['A global hidden allocator','std.mem.Allocator from caller','Only a file path','A C malloc pointer always'],c:1},
+{q:'What does !T mean?',a:['Nullable T','Pointer to T','Error union returning T or error','Array of T'],c:2},
+{q:'What does zig build.zig represent?',a:['Nothing; build.zig is run by zig build','A required shell script','A JSON package file','A compiled binary only'],c:0}
+];
+function renderQuiz(){const box=document.getElementById('quizBox'); box.innerHTML=''; qs.forEach((it,i)=>{const d=document.createElement('div'); d.className='q'; d.innerHTML='<b>'+escapeHtml((i+1)+'. '+it.q)+'</b><br>'; it.a.forEach((ans,j)=>{const b=document.createElement('button'); b.textContent=ans; b.onclick=()=>{[...d.querySelectorAll('button')].forEach(x=>x.disabled=true); b.classList.add(j===it.c?'correct':'wrong'); if(j!==it.c)d.querySelectorAll('button')[it.c].classList.add('correct');}; d.appendChild(b);}); box.appendChild(d);})}
+function escapeHtml(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button'); b.className='copy'; b.textContent='copy'; b.onclick=()=>navigator.clipboard.writeText(pre.innerText.replace(/^copy
+/,'')); pre.appendChild(b);});
+document.querySelectorAll('.accordion button').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+function expandAll(){document.querySelectorAll('.accordion button').forEach(b=>b.classList.add('open'))} function collapseAll(){document.querySelectorAll('.accordion button').forEach(b=>b.classList.remove('open'))}
+const links=[...document.querySelectorAll('nav a')]; const secs=links.map(a=>document.querySelector(a.getAttribute('href'))); window.addEventListener('scroll',()=>{let idx=0; secs.forEach((s,i)=>{if(s && s.getBoundingClientRect().top<140)idx=i}); links.forEach(a=>a.classList.remove('active')); links[idx]?.classList.add('active');});
+let last=''; document.getElementById('search').addEventListener('input',e=>{const term=e.target.value.trim(); document.querySelectorAll('mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent))); if(term.length<2) return; const walker=document.createTreeWalker(document.getElementById('main'),NodeFilter.SHOW_TEXT); const nodes=[]; while(walker.nextNode()){const n=walker.currentNode; if(n.nodeValue.toLowerCase().includes(term.toLowerCase()))nodes.push(n)} nodes.slice(0,80).forEach(n=>{const span=document.createElement('span'); const re=new RegExp('('+term.replace(/[.*+?^${}()|[\]\]/g,'\$&')+')','ig'); span.innerHTML=escapeHtml(n.nodeValue).replace(re,'<mark>$1</mark>'); n.replaceWith(span);}); document.querySelector('mark')?.scrollIntoView({behavior:'smooth',block:'center'});});
+renderQuiz();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

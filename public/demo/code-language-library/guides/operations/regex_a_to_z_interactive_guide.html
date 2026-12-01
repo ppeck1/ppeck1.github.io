@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regular Expressions A–Z | Interactive Field Guide</title>
+<meta name="description" content="A dense, standalone, interactive A-to-Z guide to regular expressions: concepts, syntax, visual explanations, live JavaScript lab, flavor comparison, performance, security, exercises, and reference tables.">
+<style>
+:root{
+  --bg:#071019;--panel:#0d1a25;--panel2:#122433;--ink:#e7f0f5;--muted:#9db2bf;
+  --line:#284252;--accent:#57d8b2;--accent2:#78a8ff;--warn:#ffca6a;--bad:#ff7b86;
+  --code:#07151f;--shadow:0 14px 38px rgba(0,0,0,.26);--radius:16px;
+  --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+[data-theme="light"]{--bg:#eef6f7;--panel:#fff;--panel2:#f3f9fa;--ink:#142832;--muted:#52717d;--line:#c8dce1;--accent:#087c62;--accent2:#275fc0;--warn:#9a6200;--bad:#b5283d;--code:#edf6f7;--shadow:0 12px 28px rgba(25,58,70,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.58}a{color:var(--accent2)}code,kbd,pre{font-family:var(--mono)}code{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:.12rem .35rem;color:var(--accent)}pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:1rem;overflow:auto;line-height:1.45;white-space:pre-wrap}.shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:rgba(7,16,25,.94);padding:1.05rem}.sidebar h1{font-size:1.06rem;letter-spacing:.12em;text-transform:uppercase;margin:.2rem 0}.sidebar p{color:var(--muted);font-size:.8rem;margin:.35rem 0 1rem}.toc{display:grid;gap:.16rem}.toc a{display:block;padding:.34rem .48rem;text-decoration:none;color:var(--muted);font-size:.82rem;border-radius:7px;border-left:3px solid transparent}.toc a:hover,.toc a.active{color:var(--ink);background:var(--panel2);border-left-color:var(--accent)}.sidebar-actions{display:grid;gap:.48rem;margin:.8rem 0}.main{max-width:1580px;padding:1.35rem 2.2rem 5rem}.hero{padding:1.5rem 0 1rem;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:1rem}.hero h2{font-size:clamp(2rem,5vw,4.6rem);letter-spacing:-.06em;line-height:.95;margin:.2rem 0 1rem}.hero .lead{font-size:1.03rem;color:var(--muted);max-width:880px}.hero-card,.card,.visual,.module,.lab,.ref-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.hero-card{padding:1rem}.hero-card .stat{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:.42rem 0;font-size:.85rem}.hero-card .stat:last-child{border:none}.eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-weight:700}.controls{display:flex;gap:.5rem;flex-wrap:wrap}.btn,button,select,input,textarea{font:inherit}.btn,button{cursor:pointer;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem}.btn:hover,button:hover{border-color:var(--accent)}.primary{background:var(--accent);color:#05251c;border-color:var(--accent);font-weight:800}.danger{color:var(--bad)}.grid{display:grid;gap:1rem}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.module{padding:1.2rem;margin:1rem 0;scroll-margin-top:1rem}.module h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.04em;margin:.2rem 0 .7rem}.module h3{font-size:1.04rem;margin:1.25rem 0 .35rem}.module p{margin:.45rem 0}.muted{color:var(--muted)}.callout{padding:.85rem 1rem;border-left:4px solid var(--accent2);background:var(--panel2);border-radius:0 10px 10px 0;margin:.8rem 0}.callout.warn{border-left-color:var(--warn)}.callout.bad{border-left-color:var(--bad)}.card,.visual,.ref-card{padding:1rem}.card h3,.visual h3,.ref-card h3{margin:.05rem 0 .55rem}.pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:.18rem .52rem;color:var(--muted);font-size:.75rem;gap:.3rem;align-items:center}.pill.good{color:var(--accent)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}.token-line{display:flex;flex-wrap:wrap;gap:.45rem;padding:.8rem;background:var(--code);border:1px solid var(--line);border-radius:10px}.token{display:grid;gap:.1rem;padding:.42rem .55rem;border-radius:8px;border:1px solid var(--line);background:var(--panel2);min-width:62px}.token strong{font-family:var(--mono);color:var(--accent);font-size:.92rem}.token span{font-size:.65rem;color:var(--muted)}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{padding:.58rem .66rem;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{position:sticky;top:0;background:var(--panel2);z-index:1;color:var(--accent)}tr:last-child td{border-bottom:none}.lab{padding:1rem;margin-top:.6rem}.lab-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:1rem}.field{display:grid;gap:.3rem;margin:.55rem 0}.field label{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}.field input,.field textarea,.field select{width:100%;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.62rem;font-family:var(--mono)}textarea{min-height:150px;resize:vertical}.flags{display:flex;gap:.44rem;flex-wrap:wrap}.flag{display:flex;gap:.28rem;align-items:center;border:1px solid var(--line);padding:.22rem .42rem;border-radius:7px;color:var(--muted);font-family:var(--mono);font-size:.8rem}.flag input{width:auto}.match-output{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:.8rem;min-height:130px;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.9rem}.match{background:rgba(87,216,178,.23);outline:1px solid var(--accent);border-radius:3px}.match.alt{background:rgba(120,168,255,.25);outline-color:var(--accent2)}.error{color:var(--bad);white-space:pre-wrap}.compact{font-size:.8rem}.rail{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.75rem;min-height:70px;border:1px dashed var(--line);border-radius:10px;background:var(--code)}.rail-node{border:1px solid var(--line);border-radius:9px;padding:.4rem .48rem;background:var(--panel2);font-family:var(--mono);font-size:.82rem}.rail-arrow{color:var(--muted)}.legend{display:flex;gap:.55rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin:.5rem 0}.dot{width:.7rem;height:.7rem;border-radius:50%;display:inline-block;margin-right:.22rem;background:var(--accent)}.dot.b{background:var(--accent2)}.dot.w{background:var(--warn)}.dot.r{background:var(--bad)}.quiz{display:grid;gap:.75rem}.question{padding:.9rem;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.question h4{margin:.05rem 0 .4rem}.question label{display:block;margin:.25rem 0}.feedback{font-size:.8rem;color:var(--muted);margin-top:.3rem}.progress{height:9px;border-radius:999px;border:1px solid var(--line);overflow:hidden;background:var(--code)}.progress>div{height:100%;background:var(--accent);width:0%}.filter{width:100%;background:var(--code);border:1px solid var(--line);padding:.62rem;color:var(--ink);border-radius:8px}.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:.7rem}.ref-card{font-size:.84rem}.ref-card h3{font-size:.95rem;color:var(--accent)}.ref-card ul{padding-left:1.15rem;margin:.45rem 0}.ref-card li{margin:.18rem 0}.kbd{border:1px solid var(--line);border-bottom-width:3px;background:var(--panel2);border-radius:5px;padding:.08rem .28rem;font-family:var(--mono);font-size:.74rem}.source-list li{margin:.4rem 0}.footer{color:var(--muted);font-size:.78rem;padding:1rem 0}.hidden{display:none!important}.only-print{display:none}svg{max-width:100%;height:auto}.path{stroke:var(--line);stroke-width:3;fill:none}.node{fill:var(--panel2);stroke:var(--accent);stroke-width:2}.nodeText{fill:var(--ink);font-family:var(--mono);font-size:14px}.edgeText{fill:var(--muted);font-family:var(--mono);font-size:12px}.checklist{display:grid;gap:.34rem}.checklist label{display:flex;align-items:flex-start;gap:.48rem}.checklist input{margin-top:.35rem}.details{border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;background:var(--panel2);margin:.55rem 0}.details summary{cursor:pointer;font-weight:700;color:var(--accent)}.code-tabs{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}.code-tab.active{border-color:var(--accent);color:var(--accent)}
+@media(max-width:1100px){.shell{display:block}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}.toc{display:flex;overflow:auto}.toc a{white-space:nowrap}.main{padding:1.1rem}.hero{grid-template-columns:1fr}.lab-grid,.two,.three,.four{grid-template-columns:1fr}}
+@media print{.sidebar,.controls,.lab button,.quiz button{display:none!important}.shell{display:block}.main{max-width:none;padding:.2in}.module,.card,.visual,.ref-card,.lab{box-shadow:none;break-inside:avoid}.only-print{display:block}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="regex">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="regex" data-library-root="../../">
+<div class="shell">
+<aside class="sidebar">
+  <h1>Regex A–Z</h1>
+  <p>Interactive field guide · ECMAScript lab · multi-flavor reference</p>
+  <div class="sidebar-actions">
+    <button id="themeBtn">Toggle theme</button>
+    <button id="resetProgress">Reset progress</button>
+    <button onclick="window.print()">Print / save PDF</button>
+  </div>
+  <div class="compact muted">Course progress</div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="compact muted" id="progressText">0 / 18 modules marked complete</div>
+  <nav class="toc" id="toc">
+    <a href="#orientation">00 Orientation</a><a href="#mental-model">01 Mental model</a><a href="#syntax">02 Syntax atoms</a><a href="#classes">03 Character classes</a><a href="#quantifiers">04 Quantifiers</a><a href="#anchors">05 Anchors & boundaries</a><a href="#groups">06 Groups & captures</a><a href="#alternation">07 Alternation</a><a href="#lookaround">08 Lookaround</a><a href="#flags">09 Flags & modes</a><a href="#lab">10 Live lab</a><a href="#workflows">11 Workflows</a><a href="#flavors">12 Flavor differences</a><a href="#unicode">13 Unicode</a><a href="#performance">14 Performance</a><a href="#security">15 Validation & security</a><a href="#advanced">16 Advanced constructs</a><a href="#practice">17 Practice</a><a href="#reference">18 Reference</a><a href="#sources">Sources</a>
+  </nav>
+</aside>
+<main class="main">
+<section class="hero">
+  <div>
+    <div class="eyebrow">Regular expressions · from first literal to production constraints</div>
+    <h2>Pattern language<br>for text.</h2>
+    <p class="lead">A regular expression is a compact program for recognizing, locating, extracting, splitting, or transforming text. This guide starts with literal matching, builds a formal mental model, then moves through practical patterns, engine behavior, portability, Unicode, and security.</p>
+    <div class="controls"><a class="btn primary" href="#lab">Open live lab</a><a class="btn" href="#reference">Jump to cheat sheet</a><a class="btn" href="#practice">Run exercises</a></div>
+  </div>
+  <aside class="hero-card">
+    <div class="eyebrow">Scope</div>
+    <div class="stat"><span>Core modules</span><strong>18</strong></div>
+    <div class="stat"><span>Live pattern presets</span><strong>14</strong></div>
+    <div class="stat"><span>Flavor families</span><strong>8</strong></div>
+    <div class="stat"><span>Lab runtime</span><strong>Browser JavaScript</strong></div>
+    <div class="stat"><span>Dependencies</span><strong>None</strong></div>
+    <p class="compact muted">The live lab executes ECMAScript <code>RegExp</code>. Syntax that belongs to PCRE2, .NET, Python, Java, RE2, or POSIX is labeled separately.</p>
+  </aside>
+</section>
+
+<section class="module" id="orientation" data-module>
+<div class="eyebrow">00 · Orientation</div><h2>What regex is for, and what it is not</h2>
+<div class="two grid">
+<div><p>Use regex when the structure is local and textual: identify tokens, enforce a narrow format, capture fields, remove noise, normalize whitespace, or search a corpus. A pattern can be as small as <code>cat</code> or as structured as <code>^(?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2})-(?&lt;day&gt;\d{2})$</code>.</p>
+<p>Regex is not a universal parser. Nested languages, rich grammars, HTML, arbitrary JSON, and complex source code usually deserve a parser. Regex remains useful around the edges: preprocessing, quick detection, lint rules, and extracting bounded fragments.</p></div>
+<div class="card"><h3>Four common jobs</h3><table><tr><th>Job</th><th>Example</th></tr><tr><td>Find</td><td><code>error|warning</code></td></tr><tr><td>Validate</td><td><code>^[A-Z]{2}-\d{4}$</code></td></tr><tr><td>Extract</td><td><code>(?&lt;key>\w+)=(?&lt;value>[^&amp;]+)</code></td></tr><tr><td>Replace</td><td><code>\s+</code> → one space</td></tr></table></div>
+</div>
+<div class="callout"><strong>Terminology:</strong> “regex,” “regexp,” “RE,” and “regular expression” usually refer to the same pattern notation. Exact syntax depends on the engine.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="mental-model" data-module>
+<div class="eyebrow">01 · Mental model</div><h2>A pattern is a route through possible text</h2>
+<p>Read a regex from left to right as a set of constraints. Concatenation means “then.” Alternation means “or.” A quantifier changes how many times the immediately preceding atom may repeat. Groups package atoms into a unit.</p>
+<div class="visual"><h3>Visual route: <code>^cat(s)?$</code></h3>
+<svg viewBox="0 0 980 180" role="img" aria-label="State route for matching cat or cats">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor"/></marker></defs>
+<path class="path" marker-end="url(#arrow)" d="M65 90 H170"/><path class="path" marker-end="url(#arrow)" d="M250 90 H355"/><path class="path" marker-end="url(#arrow)" d="M435 90 H540"/><path class="path" marker-end="url(#arrow)" d="M620 90 H725"/><path class="path" marker-end="url(#arrow)" d="M805 90 H915"/>
+<path class="path" marker-end="url(#arrow)" d="M580 124 C635 168 735 168 765 124"/>
+<circle class="node" cx="35" cy="90" r="26"/><circle class="node" cx="210" cy="90" r="40"/><circle class="node" cx="395" cy="90" r="40"/><circle class="node" cx="580" cy="90" r="40"/><circle class="node" cx="765" cy="90" r="40"/><circle class="node" cx="945" cy="90" r="26"/>
+<text class="nodeText" x="22" y="95">^</text><text class="nodeText" x="202" y="95">c</text><text class="nodeText" x="387" y="95">a</text><text class="nodeText" x="572" y="95">t</text><text class="nodeText" x="757" y="95">s?</text><text class="nodeText" x="938" y="95">$</text>
+<text class="edgeText" x="638" y="168">optional branch: skip s</text>
+</svg></div>
+<div class="three grid">
+<div class="card"><h3>Regular-language core</h3><p>Literals, concatenation, alternation, and repetition describe regular languages. Finite automata can recognize this core.</p></div>
+<div class="card"><h3>Practical extensions</h3><p>Backreferences and some lookaround constructs extend many real-world engines beyond the classical regular-language core.</p></div>
+<div class="card"><h3>Engine matters</h3><p>A backtracking engine and a finite-automaton-oriented engine can accept similar syntax while having different performance guarantees.</p></div>
+</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="syntax" data-module>
+<div class="eyebrow">02 · Syntax atoms</div><h2>The smallest useful pieces</h2>
+<div class="token-line" aria-label="regex anatomy">
+  <div class="token"><strong>^</strong><span>start anchor</span></div><div class="token"><strong>[A-Z]</strong><span>one capital</span></div><div class="token"><strong>{2}</strong><span>repeat twice</span></div><div class="token"><strong>-</strong><span>literal dash</span></div><div class="token"><strong>\d</strong><span>one digit</span></div><div class="token"><strong>{4}</strong><span>repeat four</span></div><div class="token"><strong>$</strong><span>end anchor</span></div>
+</div>
+<p>The pattern <code>^[A-Z]{2}-\d{4}$</code> validates identifiers such as <code>AB-2048</code>. Anchors require the whole input to conform. Without anchors, the same pattern could merely find a conforming substring inside a larger string.</p>
+<div class="two grid">
+<div class="card"><h3>Literal characters</h3><p>Most characters match themselves: <code>cat</code> matches the substring “cat.” Case sensitivity is normally on unless a flag changes it.</p></div>
+<div class="card"><h3>Metacharacters</h3><p>Characters such as <code>. ^ $ * + ? { } [ ] \ | ( )</code> can have structural meaning. Escape one when you need its literal form: <code>\.</code> matches a period.</p></div>
+</div>
+<div class="callout warn"><strong>Host-language escaping:</strong> regex escaping and string-literal escaping are separate layers. In JavaScript regex-literal syntax, <code>/\d+/</code> is direct. In a JavaScript string passed to <code>new RegExp()</code>, write <code>"\\d+"</code>. In Python, raw strings such as <code>r"\d+"</code> reduce collisions.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="classes" data-module>
+<div class="eyebrow">03 · Character classes</div><h2>Match one character from a set</h2>
+<div class="two grid"><div><p>A character class consumes one character. <code>[aeiou]</code> matches one lowercase vowel. <code>[^0-9]</code> matches one character that is not an ASCII digit. Ranges are compact: <code>[A-Fa-f0-9]</code> matches one hexadecimal digit.</p><p>Shorthands such as <code>\d</code>, <code>\w</code>, and <code>\s</code> vary subtly by flavor and Unicode mode. Treat them as engine-dependent conveniences, not universal definitions.</p></div>
+<div class="card"><h3>Core classes</h3><table><tr><th>Pattern</th><th>Meaning</th></tr><tr><td><code>.</code></td><td>Any character except line terminators unless dot-all mode changes behavior</td></tr><tr><td><code>[abc]</code></td><td>One of a, b, or c</td></tr><tr><td><code>[^abc]</code></td><td>One character other than a, b, or c</td></tr><tr><td><code>[a-z]</code></td><td>One character in a range</td></tr><tr><td><code>\d \D</code></td><td>Digit / non-digit shorthand</td></tr><tr><td><code>\s \S</code></td><td>Whitespace / non-whitespace shorthand</td></tr><tr><td><code>\w \W</code></td><td>Word / non-word shorthand</td></tr></table></div></div>
+<div class="callout"><strong>Production habit:</strong> when the accepted alphabet matters, write it explicitly. For an ASCII slug, <code>[a-z0-9-]</code> is clearer than <code>\w</code>.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="quantifiers" data-module>
+<div class="eyebrow">04 · Quantifiers</div><h2>Control repetition without losing control</h2>
+<div class="table-wrap"><table><tr><th>Quantifier</th><th>Meaning</th><th>Example</th><th>Matches</th></tr><tr><td><code>*</code></td><td>zero or more</td><td><code>ab*</code></td><td>a, ab, abbb</td></tr><tr><td><code>+</code></td><td>one or more</td><td><code>ab+</code></td><td>ab, abbb</td></tr><tr><td><code>?</code></td><td>zero or one</td><td><code>colou?r</code></td><td>color, colour</td></tr><tr><td><code>{n}</code></td><td>exactly n</td><td><code>\d{4}</code></td><td>2048</td></tr><tr><td><code>{n,}</code></td><td>n or more</td><td><code>\w{3,}</code></td><td>cat, regex</td></tr><tr><td><code>{n,m}</code></td><td>between n and m</td><td><code>[A-Z]{2,4}</code></td><td>US, NATO</td></tr></table></div>
+<div class="two grid">
+<div class="card"><h3>Greedy by default</h3><p><code>&lt;.*&gt;</code> tries to consume as much as possible while still permitting a match. Against <code>&lt;b&gt;x&lt;/b&gt;</code>, it can span the entire string.</p></div>
+<div class="card"><h3>Lazy when suffixed by <code>?</code></h3><p><code>&lt;.*?&gt;</code> tries the shortest permitted span. It is useful, but a negated class such as <code>&lt;[^&gt;]*&gt;</code> is often more precise.</p></div>
+</div>
+<div class="visual"><h3>Greedy vs lazy vs bounded</h3><div class="token-line"><div class="token"><strong>.*</strong><span>wide appetite</span></div><div class="token"><strong>.*?</strong><span>shortest viable</span></div><div class="token"><strong>[^&gt;]*</strong><span>cannot cross &gt;</span></div><div class="token"><strong>.{0,80}</strong><span>explicit bound</span></div></div></div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="anchors" data-module>
+<div class="eyebrow">05 · Anchors & boundaries</div><h2>Match positions, not characters</h2>
+<p>Assertions such as anchors and boundaries do not consume input. They require a position to satisfy a condition.</p>
+<div class="table-wrap"><table><tr><th>Construct</th><th>Typical meaning</th><th>Use</th></tr><tr><td><code>^</code></td><td>start of input; often start of line in multiline mode</td><td>validation and line processing</td></tr><tr><td><code>$</code></td><td>end of input; often end of line in multiline mode</td><td>validation and line processing</td></tr><tr><td><code>\b</code></td><td>word boundary</td><td><code>\bcat\b</code> avoids matching “concatenate”</td></tr><tr><td><code>\B</code></td><td>not a word boundary</td><td>internal token positions</td></tr><tr><td><code>\A</code>, <code>\z</code></td><td>absolute input anchors in some flavors</td><td>avoid multiline ambiguity</td></tr></table></div>
+<div class="callout warn"><strong>Boundary caveat:</strong> word-boundary behavior is coupled to the engine’s idea of a word character. That can be ASCII-oriented or Unicode-aware depending on flavor and mode.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="groups" data-module>
+<div class="eyebrow">06 · Groups & captures</div><h2>Package structure and retain submatches</h2>
+<div class="three grid"><div class="card"><h3>Capturing</h3><p><code>(\d{4})-(\d{2})-(\d{2})</code></p><p class="muted">Stores year, month, and day by position.</p></div><div class="card"><h3>Named capture</h3><p><code>(?&lt;year&gt;\d{4})</code></p><p class="muted">Stores a submatch under an explicit name. Syntax differs in some flavors.</p></div><div class="card"><h3>Non-capturing</h3><p><code>(?:cat|dog)s?</code></p><p class="muted">Groups without allocating a capture slot.</p></div></div>
+<p>A backreference matches text captured earlier. For duplicate adjacent words, a common browser-compatible pattern is <code>\b(?&lt;word&gt;\w+)\s+\k&lt;word&gt;\b</code> with the case-insensitive flag if desired.</p>
+<div class="callout"><strong>Prefer names in maintained patterns.</strong> Positional captures become brittle when a group is inserted or reordered. Named groups clarify both extraction and replacement.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="alternation" data-module>
+<div class="eyebrow">07 · Alternation</div><h2>Express branches deliberately</h2>
+<p><code>cat|dog</code> means cat or dog. Alternation has relatively low precedence, so parentheses are often necessary: <code>^(?:cat|dog)s?$</code> validates cat, cats, dog, or dogs.</p>
+<div class="two grid"><div class="card"><h3>Broad branch</h3><pre>^GET|POST /api</pre><p class="muted">Usually wrong: this means either a string beginning with GET, or any string containing POST /api.</p></div><div class="card"><h3>Scoped branch</h3><pre>^(?:GET|POST) /api</pre><p class="muted">The anchor applies to both method alternatives.</p></div></div>
+<div class="callout warn"><strong>Order matters in backtracking engines:</strong> a branch placed first may win before a later, more specific alternative is attempted. Prefer structure that makes intent obvious.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="lookaround" data-module>
+<div class="eyebrow">08 · Lookaround</div><h2>Require context without consuming it</h2>
+<div class="table-wrap"><table><tr><th>Construct</th><th>Name</th><th>Interpretation</th><th>Example</th></tr><tr><td><code>(?=...)</code></td><td>positive lookahead</td><td>next text must match</td><td><code>\d+(?= USD)</code></td></tr><tr><td><code>(?!...)</code></td><td>negative lookahead</td><td>next text must not match</td><td><code>foo(?!bar)</code></td></tr><tr><td><code>(?&lt;=...)</code></td><td>positive lookbehind</td><td>preceding text must match</td><td><code>(?&lt;=\$)\d+</code></td></tr><tr><td><code>(?&lt;!...)</code></td><td>negative lookbehind</td><td>preceding text must not match</td><td><code>(?&lt;!-)\b\d+\b</code></td></tr></table></div>
+<p>Lookaround is excellent for filtering context and locating insertion points. It is not universally supported. RE2 intentionally omits lookaround; portability-sensitive patterns should not assume it exists.</p>
+<div class="callout"><strong>Password example, with caveat:</strong> lookaheads can express multiple format rules, such as requiring upper, lower, and numeric characters. In real authentication systems, length and breach resistance matter more than elaborate composition rules.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="flags" data-module>
+<div class="eyebrow">09 · Flags & modes</div><h2>Change the engine’s interpretation</h2>
+<div class="table-wrap"><table><tr><th>JavaScript flag</th><th>Meaning</th><th>Practical note</th></tr><tr><td><code>g</code></td><td>global search</td><td>find all matches rather than stopping after the first</td></tr><tr><td><code>i</code></td><td>ignore case</td><td>case-insensitive matching</td></tr><tr><td><code>m</code></td><td>multiline</td><td><code>^</code> and <code>$</code> can operate per line</td></tr><tr><td><code>s</code></td><td>dot all</td><td><code>.</code> also matches line terminators</td></tr><tr><td><code>u</code></td><td>Unicode-aware interpretation</td><td>handles code points and Unicode escapes more correctly</td></tr><tr><td><code>v</code></td><td>Unicode sets</td><td>enhanced Unicode-set behavior; incompatible with <code>u</code></td></tr><tr><td><code>y</code></td><td>sticky</td><td>match must begin at <code>lastIndex</code>; useful for tokenizers</td></tr><tr><td><code>d</code></td><td>indices</td><td>include capture start/end indices in match results</td></tr></table></div>
+<p class="muted compact">Other engines expose different mode letters and API-level options. For example, PCRE2 and .NET offer extended/free-spacing modes; .NET also exposes API options beyond common inline flags.</p>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="lab" data-module>
+<div class="eyebrow">10 · Live lab</div><h2>Build, inspect, replace, and export</h2>
+<p class="muted">This lab runs in the browser with JavaScript <code>RegExp</code>. A syntax error here may still represent valid syntax in another flavor, and the inverse is also possible.</p>
+<div class="lab">
+<div class="controls"><select id="preset"></select><button id="loadPreset">Load preset</button><button id="runLab" class="primary">Run pattern</button><button id="copyPattern">Copy pattern</button></div>
+<div class="lab-grid">
+<div>
+  <div class="field"><label>Pattern · omit surrounding slashes</label><input id="pattern" value="\b(?<word>\w+)\s+\k<word>\b"></div>
+  <div class="field"><label>Flags</label><div class="flags" id="flagBox"></div></div>
+  <div class="field"><label>Input text</label><textarea id="inputText">This sentence sentence has a duplicated word. This one does not. Regex regex can find repeated repeated tokens.</textarea></div>
+  <div class="field"><label>Replacement template</label><input id="replacement" value="$<word>"></div>
+  <div class="controls"><button id="replaceBtn">Preview replace</button><button id="clearBtn">Clear text</button></div>
+</div>
+<div>
+  <div class="field"><label>Highlighted matches</label><div id="highlight" class="match-output"></div></div>
+  <div class="field"><label>Match summary</label><div id="summary" class="compact muted"></div></div>
+  <div class="field"><label>Visual token rail</label><div id="tokenRail" class="rail"></div></div>
+</div>
+</div>
+<div class="field"><label>Matches and capture groups</label><div class="table-wrap"><table><thead><tr><th>#</th><th>Span</th><th>Full match</th><th>Captures</th></tr></thead><tbody id="matchRows"></tbody></table></div></div>
+<div class="field"><label>Host-language snippets</label><div class="code-tabs"><button class="code-tab active" data-lang="js">JavaScript</button><button class="code-tab" data-lang="python">Python</button><button class="code-tab" data-lang="java">Java</button><button class="code-tab" data-lang="grep">grep</button></div><pre id="snippet"></pre></div>
+</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="workflows" data-module>
+<div class="eyebrow">11 · Workflows</div><h2>Patterns become reliable through method</h2>
+<div class="four grid"><div class="card"><h3>1. State the contract</h3><p>Define accepted and rejected examples. Decide whether you need search, extraction, transformation, or whole-string validation.</p></div><div class="card"><h3>2. Start explicit</h3><p>Prefer narrow alphabets and bounded repetition. Write the simplest pattern that encodes the contract.</p></div><div class="card"><h3>3. Test adversarially</h3><p>Use empty input, oversized input, Unicode, newlines, delimiters, near misses, and hostile repetition cases.</p></div><div class="card"><h3>4. Document flavor</h3><p>Record the engine, mode flags, expected input length, and whether user-controlled input reaches the pattern.</p></div></div>
+<h3>Common production recipes</h3>
+<div class="table-wrap"><table><tr><th>Goal</th><th>Pattern</th><th>Notes</th></tr><tr><td>Trim repeated horizontal whitespace</td><td><code>[ \t]+</code></td><td>Replace with one space; deliberately does not merge lines.</td></tr><tr><td>Extract key-value pairs</td><td><code>(?&lt;key>[A-Za-z_][\w.-]*)=(?&lt;value>[^&amp;]*)</code></td><td>Appropriate for a bounded ad-hoc format, not a complete URL parser.</td></tr><tr><td>Find ISO-like dates</td><td><code>\b\d{4}-\d{2}-\d{2}\b</code></td><td>Finds shape only. Calendar validity needs additional logic.</td></tr><tr><td>Slug validation</td><td><code>^[a-z0-9]+(?:-[a-z0-9]+)*$</code></td><td>Avoids leading, trailing, and repeated dashes.</td></tr><tr><td>Log-level extraction</td><td><code>\b(?:TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\b</code></td><td>Use a case-insensitive mode only if the source format permits it.</td></tr><tr><td>Repeated adjacent word</td><td><code>\b(?&lt;word>\w+)\s+\k&lt;word>\b</code></td><td>JavaScript syntax; add <code>i</code> for case-insensitive duplicates.</td></tr></table></div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="flavors" data-module>
+<div class="eyebrow">12 · Flavor differences</div><h2>Regex is a family of related languages</h2>
+<p>No single pattern language is universal. The browser lab uses ECMAScript. A server may use PCRE2, Python <code>re</code>, Java <code>Pattern</code>, .NET <code>Regex</code>, Rust’s <code>regex</code> crate, RE2, or a POSIX tool. Always bind documentation to the actual engine.</p>
+<input class="filter" id="flavorFilter" placeholder="Filter the matrix: lookbehind, named groups, atomic, POSIX, RE2 ...">
+<div class="table-wrap" style="margin-top:.6rem"><table id="flavorTable"><thead><tr><th>Flavor</th><th>Named captures</th><th>Lookbehind</th><th>Backreferences</th><th>Atomic / possessive</th><th>Design note</th></tr></thead><tbody>
+<tr><td>ECMAScript</td><td><code>(?&lt;name&gt;...)</code></td><td>supported in modern engines</td><td><code>\k&lt;name&gt;</code>, numeric</td><td>not a general JS feature</td><td>Browser lab runtime; flags include <code>d g i m s u v y</code>.</td></tr>
+<tr><td>Python <code>re</code></td><td><code>(?P&lt;name&gt;...)</code></td><td>supported; constraints apply</td><td><code>(?P=name)</code>, numeric</td><td>atomic groups and possessive quantifiers in modern Python</td><td>Raw strings usually improve readability.</td></tr>
+<tr><td>PCRE2</td><td>multiple syntaxes</td><td>supported</td><td>supported</td><td>supported</td><td>Feature-rich Perl-compatible family.</td></tr>
+<tr><td>.NET</td><td><code>(?&lt;name&gt;...)</code></td><td>supported</td><td>supported</td><td>atomic grouping supported</td><td>Rich API options, including timeout support.</td></tr>
+<tr><td>Java <code>Pattern</code></td><td><code>(?&lt;name&gt;...)</code></td><td>supported</td><td>supported</td><td>supported</td><td>Compile a reusable <code>Pattern</code>, then create matchers.</td></tr>
+<tr><td>RE2</td><td>supported syntax varies by binding</td><td>not supported</td><td>not supported</td><td>not supported</td><td>Designed as a safe alternative to backtracking engines.</td></tr>
+<tr><td>Rust <code>regex</code></td><td><code>(?P&lt;name&gt;...)</code></td><td>not supported</td><td>not supported</td><td>not supported</td><td>Restricts features to preserve predictable performance properties.</td></tr>
+<tr><td>POSIX BRE / ERE</td><td>no named groups</td><td>no</td><td>BRE backrefs; ERE portability varies</td><td>no</td><td>Common in Unix text tools; syntax differs from Perl-style flavors.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Portable subset:</strong> literals, bracket classes, anchors, grouping, alternation, and bounded quantifiers travel best. Lookaround, named-group syntax, Unicode properties, atomic constructs, conditionals, and recursion require engine-specific review.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="unicode" data-module>
+<div class="eyebrow">13 · Unicode</div><h2>Characters are more complicated than ASCII</h2>
+<div class="two grid"><div><p>Text can contain code points outside the basic Latin alphabet, combining marks, emoji sequences, different normalization forms, and scripts with no ASCII-like word boundary. A visible grapheme may consist of more than one code point.</p><p>In JavaScript, Unicode-aware modes matter. The <code>u</code> flag improves code-point interpretation. The newer <code>v</code> flag expands Unicode-set capabilities and cannot be combined with <code>u</code>. Unicode property escapes such as <code>\p{Letter}</code> require a Unicode-aware mode.</p></div><div class="card"><h3>Examples</h3><table><tr><th>Goal</th><th>ECMAScript pattern</th></tr><tr><td>letters across scripts</td><td><code>\p{Letter}+</code> with <code>u</code> or <code>v</code></td></tr><tr><td>decimal numbers across scripts</td><td><code>\p{Decimal_Number}+</code> with <code>u</code> or <code>v</code></td></tr><tr><td>ASCII identifier</td><td><code>[A-Za-z_][A-Za-z0-9_]*</code></td></tr><tr><td>emoji-like symbols</td><td>Use a dedicated Unicode-aware strategy; visible emoji can be multi-code-point sequences.</td></tr></table></div></div>
+<div class="callout warn"><strong>Decide explicitly:</strong> is the input contract ASCII-only, Unicode-aware by code point, or human-text-aware by grapheme cluster? Regex support differs across engines, and normalization may need a separate step.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="performance" data-module>
+<div class="eyebrow">14 · Performance</div><h2>Backtracking can become explosive</h2>
+<p>Many popular regex engines try alternatives and repetition paths speculatively. When a near match fails late, the engine may revisit many choices. Nested ambiguous quantifiers are a classic danger signal.</p>
+<div class="visual"><h3>Visual intuition: ambiguous repetition</h3>
+<div class="two grid"><div><pre>Risky shape
+^(a+)+$</pre><p class="muted">A long run of <code>a</code> characters followed by a non-matching suffix can force many partitions of the same text to be reconsidered.</p></div><div><pre>Constrained shape
+^a+$</pre><p class="muted">One repetition describes the same intended language without nested ambiguity.</p></div></div>
+<svg viewBox="0 0 980 220" aria-label="backtracking tree illustration">
+<path class="path" d="M100 38 L270 90 M100 38 L270 150 M270 90 L470 65 M270 90 L470 115 M270 150 L470 145 M270 150 L470 195 M470 65 L700 45 M470 65 L700 75 M470 115 L700 105 M470 115 L700 135 M470 145 L700 165 M470 195 L700 195"/>
+<circle class="node" cx="100" cy="38" r="24"/><circle class="node" cx="270" cy="90" r="24"/><circle class="node" cx="270" cy="150" r="24"/><circle class="node" cx="470" cy="65" r="24"/><circle class="node" cx="470" cy="115" r="24"/><circle class="node" cx="470" cy="145" r="24"/><circle class="node" cx="470" cy="195" r="24"/><circle class="node" cx="700" cy="45" r="18"/><circle class="node" cx="700" cy="75" r="18"/><circle class="node" cx="700" cy="105" r="18"/><circle class="node" cx="700" cy="135" r="18"/><circle class="node" cx="700" cy="165" r="18"/><circle class="node" cx="700" cy="195" r="18"/>
+<text class="nodeText" x="85" y="43">a+</text><text class="edgeText" x="744" y="115">many candidate partitions</text>
+</svg></div>
+<div class="three grid"><div class="card"><h3>Prefer</h3><p>Explicit alphabets, bounded quantifiers, mutually exclusive branches, and non-overlapping delimiters.</p></div><div class="card"><h3>Review</h3><p>Nested repetitions, overlapping alternation, repeated wildcards, and expensive assertions inside repetition.</p></div><div class="card"><h3>Control</h3><p>Limit input size, use engine timeouts where available, and select linear-time-oriented engines where the feature trade-off fits.</p></div></div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="security" data-module>
+<div class="eyebrow">15 · Validation & security</div><h2>Validation is a contract, not a puzzle</h2>
+<p>OWASP describes Regular Expression Denial of Service (ReDoS) as a denial-of-service risk arising when crafted input drives some regex implementations into extremely slow behavior. OWASP’s input-validation guidance also recommends defining allowed characters and minimum and maximum lengths.</p>
+<div class="two grid"><div class="card"><h3>Safer validation checklist</h3><div class="checklist"><label><input type="checkbox"> Anchor the entire contract when validating.</label><label><input type="checkbox"> Define an explicit allowed alphabet.</label><label><input type="checkbox"> Set minimum and maximum length.</label><label><input type="checkbox"> Reject or cap oversized input before matching.</label><label><input type="checkbox"> Test hostile near misses and repeated input.</label><label><input type="checkbox"> Avoid user-supplied patterns unless isolated and constrained.</label><label><input type="checkbox"> Use a timeout or safer engine where appropriate.</label></div></div><div class="card"><h3>Regex does not prove semantic validity</h3><table><tr><th>Shape check</th><th>Separate semantic step</th></tr><tr><td><code>\d{4}-\d{2}-\d{2}</code></td><td>Does the calendar date exist?</td></tr><tr><td>email-like shape</td><td>Can the address receive mail?</td></tr><tr><td>URL-like shape</td><td>Is the scheme permitted? Is the destination safe?</td></tr><tr><td>identifier shape</td><td>Is it authorized and unique?</td></tr></table></div></div>
+<div class="callout bad"><strong>Do not paste a complex internet regex into a security boundary without review.</strong> Establish the accepted language, test hostile inputs, and inspect engine-specific behavior.</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="advanced" data-module>
+<div class="eyebrow">16 · Advanced constructs</div><h2>Useful power tools, with portability costs</h2>
+<div class="ref-grid">
+<div class="ref-card"><h3>Atomic groups</h3><p><code>(?&gt;...)</code> in engines that support them. Once the group matches, the engine does not backtrack inside it.</p></div>
+<div class="ref-card"><h3>Possessive quantifiers</h3><p><code>*+</code>, <code>++</code>, <code>?+</code>, <code>{n,m}+</code> in supporting engines. They refuse to give characters back during backtracking.</p></div>
+<div class="ref-card"><h3>Free-spacing / extended mode</h3><p>Often <code>x</code>. Allows whitespace and comments for maintainable multi-line patterns. Exact rules vary.</p></div>
+<div class="ref-card"><h3>Conditionals</h3><p>Supported in some feature-rich engines. A branch can depend on whether a group participated or another assertion succeeds.</p></div>
+<div class="ref-card"><h3>Subroutines and recursion</h3><p>PCRE-family features can express patterns beyond the portable subset, including some nested structures. Review complexity carefully.</p></div>
+<div class="ref-card"><h3>Sticky tokenization</h3><p>JavaScript’s <code>y</code> flag requires the next match to start at <code>lastIndex</code>. This is useful when scanning a language sequentially.</p></div>
+</div>
+<details class="details"><summary>Example: readable free-spacing pattern</summary><pre># PCRE2 / Python-like x-mode concept
+(?x)
+^ 
+(?&lt;year&gt;  \d{4} ) -
+(?&lt;month&gt; \d{2} ) -
+(?&lt;day&gt;   \d{2} )
+$</pre><p class="muted compact">JavaScript does not provide a general free-spacing flag. Build carefully from strings or use comments outside the literal.</p></details>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="practice" data-module>
+<div class="eyebrow">17 · Practice</div><h2>Exercises from simple to advanced</h2>
+<div class="two grid">
+<div><h3>Build patterns</h3><div id="exerciseList"></div></div>
+<div><h3>Knowledge check</h3><div class="quiz" id="quiz"></div><button id="scoreQuiz" class="primary" style="margin-top:.8rem">Score quiz</button><div id="quizScore" class="callout hidden"></div></div>
+</div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="reference" data-module>
+<div class="eyebrow">18 · Reference</div><h2>Searchable cheat sheet</h2>
+<input class="filter" id="refFilter" placeholder="Filter syntax: capture, boundary, digit, lazy, Unicode, lookahead ...">
+<div class="ref-grid" id="refGrid" style="margin-top:.7rem"></div>
+<h3>Debugging sequence</h3>
+<div class="card"><ol><li>Confirm the engine and flags.</li><li>Reduce the input to the smallest failing example.</li><li>Reduce the pattern until the issue disappears.</li><li>Check escaping at both regex and host-language layers.</li><li>Inspect anchors, quantifier scope, branch grouping, and newline behavior.</li><li>Add adversarial cases before restoring complexity.</li></ol></div>
+<label class="pill good"><input type="checkbox" class="done"> Mark module complete</label>
+</section>
+
+<section class="module" id="sources">
+<div class="eyebrow">Primary sources</div><h2>Documentation basis</h2>
+<p>The guide uses ECMAScript syntax for the embedded lab and separates flavor-specific constructs. The following primary or standards-adjacent sources are appropriate next references:</p>
+<ul class="source-list">
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions" target="_blank" rel="noopener">MDN: JavaScript regular expressions guide</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Cheatsheet" target="_blank" rel="noopener">MDN: JavaScript regex cheat sheet</a></li>
+<li><a href="https://docs.python.org/3/library/re.html" target="_blank" rel="noopener">Python: <code>re</code> module documentation</a></li>
+<li><a href="https://www.pcre.org/current/doc/html/pcre2syntax.html" target="_blank" rel="noopener">PCRE2: syntax quick reference</a></li>
+<li><a href="https://www.pcre.org/current/doc/html/pcre2pattern.html" target="_blank" rel="noopener">PCRE2: full pattern specification</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expressions" target="_blank" rel="noopener">Microsoft Learn: .NET regular expressions</a></li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html" target="_blank" rel="noopener">Oracle Java SE 21: <code>Pattern</code> API</a></li>
+<li><a href="https://github.com/google/re2/wiki/syntax" target="_blank" rel="noopener">Google RE2: syntax and supported subset</a></li>
+<li><a href="https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener">OWASP: Regular Expression Denial of Service</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP: Input Validation Cheat Sheet</a></li>
+</ul>
+</section>
+<footer class="footer">Standalone interactive guide. The live runner uses the browser’s JavaScript regular-expression engine. Verify any production pattern in its target engine.</footer>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeStore={get(k,fallback=null){try{return localStorage.getItem(k)??fallback}catch{return fallback}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const presets=[
+ {name:'Duplicate adjacent words',pattern:'\\b(?<word>\\w+)\\s+\\k<word>\\b',flags:'gi',text:'This sentence sentence has a duplicated word. Regex regex can find repeated repeated tokens.',replacement:'$<word>'},
+ {name:'ISO-like date extraction',pattern:'\\b(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})\\b',flags:'g',text:'Deployments: 2026-06-02, 2026-07-14. Invalid shape: 26-7-1.',replacement:'$<month>/$<day>/$<year>'},
+ {name:'ASCII slug validator',pattern:'^[a-z0-9]+(?:-[a-z0-9]+)*$',flags:'',text:'regex-field-guide',replacement:''},
+ {name:'Log levels',pattern:'\\b(?:TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\b',flags:'g',text:'2026-06-02 INFO boot\n2026-06-02 WARN cache near limit\n2026-06-02 ERROR timeout',replacement:'[$&]'},
+ {name:'Key=value pairs',pattern:'(?<key>[A-Za-z_][\\w.-]*)=(?<value>[^&\\s]*)',flags:'g',text:'mode=dark retries=3 feature.regex=true',replacement:'$<key>: $<value>'},
+ {name:'Words across scripts',pattern:'\\p{Letter}+',flags:'gu',text:'Regex Ελληνικά 日本語 café naïve 123',replacement:'<$&>'},
+ {name:'Dollar amounts using lookbehind',pattern:'(?<=\\$)\\d+(?:\\.\\d{2})?',flags:'g',text:'Items cost $12.99, $4, and EUR 8.50.',replacement:'USD $&'},
+ {name:'HTML-like tags: negated delimiter',pattern:'<[^>]*>',flags:'g',text:'<b>bold</b> and <a href="/">link</a>',replacement:''},
+ {name:'Lines beginning ERROR',pattern:'^ERROR:.*$',flags:'gm',text:'INFO: ready\nERROR: disk full\nWARN: retry\nERROR: unavailable',replacement:'[ALERT] $&'},
+ {name:'US ZIP-like shape',pattern:'^\\d{5}(?:-\\d{4})?$',flags:'',text:'32806-5471',replacement:''},
+ {name:'Quoted strings, basic',pattern:'"(?:\\\\.|[^"\\\\])*"',flags:'g',text:'name="Metis" note="escaped quote: \\" okay"',replacement:'[$&]'},
+ {name:'Repeated horizontal space',pattern:'[ \\t]+',flags:'g',text:'Compress    these\t\tspaces, but\nkeep lines.',replacement:' '},
+ {name:'Simple identifier',pattern:'^[A-Za-z_][A-Za-z0-9_]*$',flags:'',text:'regex_engine_2',replacement:''},
+ {name:'Token scan demo',pattern:'(?<number>\\d+)|(?<word>[A-Za-z_]+)|(?<punct>[^\\w\\s])',flags:'g',text:'sum(total_1, 42);',replacement:'[$&]'}
+];
+const flags=['g','i','m','s','u','v','y','d'];
+const flagNames={g:'all matches',i:'ignore case',m:'multiline',s:'dot all',u:'Unicode',v:'Unicode sets',y:'sticky',d:'indices'};
+function setupFlags(){ $('#flagBox').innerHTML=flags.map(f=>`<label class="flag"><input type="checkbox" value="${f}"> ${f} <span class="muted">${flagNames[f]}</span></label>`).join(''); }
+function setFlags(fs){$$('#flagBox input').forEach(x=>x.checked=fs.includes(x.value));}
+function getFlags(){return $$('#flagBox input:checked').map(x=>x.value).join('');}
+function safeRegex(forceGlobal=true){let fs=getFlags(); if(forceGlobal && !fs.includes('g') && !fs.includes('y'))fs+='g'; return new RegExp($('#pattern').value,fs)}
+function getMatches(regex,text){const out=[]; let m; if(!regex.global && !regex.sticky){m=regex.exec(text);if(m)out.push(m);return out;} regex.lastIndex=0; while((m=regex.exec(text))!==null){out.push(m);if(m[0]==='')regex.lastIndex++; if(out.length>1000)break;} return out;}
+function highlightText(text,matches){let cursor=0;return matches.map((m,i)=>{const start=m.index,end=start+m[0].length;const chunk=escapeHtml(text.slice(cursor,start))+`<span class="match ${i%2?'alt':''}" title="match ${i+1}: ${start}–${end}">${escapeHtml(m[0]||'∅')}</span>`;cursor=end;return chunk}).join('')+escapeHtml(text.slice(cursor));}
+function groupsText(m){const items=[];for(let i=1;i<m.length;i++)items.push(`${i}: ${m[i]===undefined?'∅':JSON.stringify(m[i])}`); if(m.groups)Object.entries(m.groups).forEach(([k,v])=>items.push(`${k}: ${v===undefined?'∅':JSON.stringify(v)}`));return items.length?items.join('<br>'):'—';}
+function tokenize(pattern){const out=[];let i=0;while(i<pattern.length){let c=pattern[i],token=c,type='literal';if(c==='\\'){token=pattern.slice(i,i+2);type='escape';i+=2}else if(c==='['){let j=i+1,esc=false;while(j<pattern.length){if(!esc&&pattern[j]===']'){j++;break}esc=!esc&&pattern[j]==='\\';if(pattern[j]!=='\\')esc=false;j++}token=pattern.slice(i,j);type='class';i=j}else if(c==='('){let j=i+1;if(pattern.slice(i,i+4)==='(?<='||pattern.slice(i,i+4)==='(?<!')j=i+4;else if(pattern.slice(i,i+3)==='(?:'||pattern.slice(i,i+3)==='(?='||pattern.slice(i,i+3)==='(?!')j=i+3;else if(pattern.slice(i,i+3)==='(?<'){j=pattern.indexOf('>',i)+1;if(j===0)j=i+1}token=pattern.slice(i,j);type='group';i=j}else if(c==='{' ){let j=pattern.indexOf('}',i);if(j!==-1){token=pattern.slice(i,j+1);type='quantifier';i=j+1}else{i++}}else if('*+?'.includes(c)){token=c;type='quantifier';i++}else if('^$'.includes(c)){type='anchor';i++}else if(c==='|'){type='alternation';i++}else if(c===')'){type='group';i++}else{i++}out.push({token,type})}return out;}
+function renderRail(){const toks=tokenize($('#pattern').value);$('#tokenRail').innerHTML=toks.length?toks.map((t,i)=>`${i?'<span class="rail-arrow">→</span>':''}<span class="rail-node" title="${t.type}">${escapeHtml(t.token)}<small class="muted"> · ${t.type}</small></span>`).join(''):'<span class="muted">Enter a pattern.</span>';}
+function runLab(){const text=$('#inputText').value;$('#matchRows').innerHTML='';$('#summary').className='compact muted';try{const regex=safeRegex(true);const ms=getMatches(regex,text);$('#highlight').innerHTML=highlightText(text,ms);$('#matchRows').innerHTML=ms.map((m,i)=>`<tr><td>${i+1}</td><td>${m.index}–${m.index+m[0].length}</td><td><code>${escapeHtml(m[0]||'∅')}</code></td><td>${groupsText(m)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No matches.</td></tr>';$('#summary').textContent=`${ms.length} match${ms.length===1?'':'es'} · runtime flags /${regex.flags} · input ${text.length} characters`;renderRail();renderSnippet();}catch(e){$('#highlight').innerHTML=`<span class="error">${escapeHtml(e.message)}</span>`;$('#summary').textContent='Pattern could not be compiled by this browser’s ECMAScript engine.';$('#matchRows').innerHTML='<tr><td colspan="4" class="error">Compile error. Review syntax and flags.</td></tr>';renderRail();renderSnippet();}}
+function replacePreview(){try{const rx=safeRegex(true);const before=$('#inputText').value;const after=before.replace(rx,$('#replacement').value);$('#highlight').innerHTML=escapeHtml(after);$('#summary').textContent='Replacement preview rendered. Run pattern to restore highlighted matches.';}catch(e){$('#highlight').innerHTML=`<span class="error">${escapeHtml(e.message)}</span>`}}
+function jsString(s){return JSON.stringify(s)}
+function renderSnippet(){const lang=document.querySelector('.code-tab.active')?.dataset.lang||'js';const p=$('#pattern').value,f=getFlags(),t=$('#inputText').value;let snippet='';if(lang==='js')snippet=`const pattern = new RegExp(${jsString(p)}, ${jsString(f)});\nconst text = ${jsString(t)};\nconst matches = [...text.matchAll(pattern.global ? pattern : new RegExp(pattern, pattern.flags + "g"))];\nconsole.log(matches);`;
+if(lang==='python')snippet=`import re\n\npattern = re.compile(r${jsString(p)})  # translate named-group syntax if needed\ntext = ${jsString(t)}\nfor match in pattern.finditer(text):\n    print(match.span(), match.groupdict(), match.group(0))`;
+if(lang==='java')snippet=`import java.util.regex.*;\n\nPattern pattern = Pattern.compile(${jsString(p)}); // review escaping for Java strings\nMatcher matcher = pattern.matcher(${jsString(t)});\nwhile (matcher.find()) {\n    System.out.println(matcher.start() + "–" + matcher.end() + ": " + matcher.group());\n}`;
+if(lang==='grep')snippet=`# Review portability: grep -E uses an ERE-style dialect.\nprintf '%s\\n' ${jsString(t)} | grep -E ${jsString(p)}`;$('#snippet').textContent=snippet;}
+function loadPreset(){const p=presets[+$('#preset').value];$('#pattern').value=p.pattern;setFlags(p.flags);$('#inputText').value=p.text;$('#replacement').value=p.replacement;runLab();}
+function setupLab(){setupFlags();$('#preset').innerHTML=presets.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)}</option>`).join('');setFlags('gi');$('#loadPreset').onclick=loadPreset;$('#runLab').onclick=runLab;$('#replaceBtn').onclick=replacePreview;$('#clearBtn').onclick=()=>{$('#inputText').value='';runLab()};$('#copyPattern').onclick=async()=>{const text=`/${$('#pattern').value}/${getFlags()}`;try{if(!navigator.clipboard)throw new Error('clipboard unavailable');await navigator.clipboard.writeText(text);$('#copyPattern').textContent='Copied'}catch{$('#copyPattern').textContent='Copy unavailable'}setTimeout(()=>$('#copyPattern').textContent='Copy pattern',1000)};['pattern','inputText','replacement'].forEach(id=>$('#'+id).addEventListener('input',runLab));$$('#flagBox input').forEach(x=>x.onchange=runLab);$$('.code-tab').forEach(b=>b.onclick=()=>{$$('.code-tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSnippet()});runLab();}
+const exercises=[
+ ['Literal and class','Match the words “cat” and “cut,” but not “cot.”','c[au]t'],
+ ['Optional segment','Validate either “color” or “colour.”','^colou?r$'],
+ ['Bounded digits','Validate exactly four ASCII digits.','^[0-9]{4}$'],
+ ['Scoped alternation','Validate cat, cats, dog, or dogs.','^(?:cat|dog)s?$'],
+ ['Named extraction','Extract year, month, and day from an ISO-like date.','(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})'],
+ ['Delimiter-safe capture','Capture text inside one pair of angle brackets without crossing the next closing bracket.','<[^>]*>'],
+ ['Context assertion','Find a number only when it is immediately preceded by a dollar sign.','(?<=\\$)\\d+(?:\\.\\d{2})?'],
+ ['Safe simplification','Simplify the dangerous language-equivalent pattern ^(a+)+$ .','^a+$']
+];
+function setupExercises(){ $('#exerciseList').innerHTML=exercises.map((e,i)=>`<details class="details"><summary>${i+1}. ${e[0]}</summary><p>${e[1]}</p><button onclick="document.querySelector('#answer${i}').classList.toggle('hidden')">Show answer</button><pre id="answer${i}" class="hidden">${escapeHtml(e[2])}</pre></details>`).join(''); }
+const quiz=[
+ {q:'Which construct validates the start of input?',opts:['^','?','|','\\d'],a:0,why:'^ is the common start anchor.'},
+ {q:'Which pattern most directly matches one or more ASCII digits?',opts:['[0-9]+','[0-9]?','[^0-9]+','[0-9]*?'],a:0,why:'+ means one or more.'},
+ {q:'Why prefer <[^>]*> over <.*?> for one simple tag-like fragment?',opts:['It cannot cross the closing delimiter','It enables recursion','It adds a capture','It is Unicode-only'],a:0,why:'The negated class encodes the delimiter boundary explicitly.'},
+ {q:'Which is a classic performance warning sign?',opts:['Nested ambiguous repetition','A literal dash','A start anchor','A single explicit class'],a:0,why:'Nested ambiguous quantifiers can force expensive backtracking.'},
+ {q:'What does a lookahead normally consume?',opts:['Nothing; it asserts context','The whole input','One code point','The next capture only'],a:0,why:'Lookaround tests a condition without consuming its context.'},
+ {q:'What should be confirmed before moving a pattern between languages?',opts:['The target engine and flags','Only filename extension','Whether the string contains spaces','Whether the pattern uses lowercase'],a:0,why:'Regex syntax and behavior vary by flavor and mode.'}
+];
+function setupQuiz(){ $('#quiz').innerHTML=quiz.map((x,i)=>`<div class="question"><h4>${i+1}. ${x.q}</h4>${x.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${escapeHtml(o)}</label>`).join('')}<div class="feedback" id="feedback${i}"></div></div>`).join('');$('#scoreQuiz').onclick=()=>{let score=0;quiz.forEach((x,i)=>{const pick=document.querySelector(`input[name=q${i}]:checked`);const ok=pick&&+pick.value===x.a;if(ok)score++;$('#feedback'+i).textContent=(ok?'Correct. ':'Review. ')+x.why;$('#feedback'+i).style.color=ok?'var(--accent)':'var(--warn)'});$('#quizScore').classList.remove('hidden');$('#quizScore').innerHTML=`<strong>${score} / ${quiz.length}</strong> correct. ${score===quiz.length?'The core model is sound.':'Review the explanations and rerun the lab presets.'}`;};}
+const ref=[
+ ['Literals & escaping',['<code>a</code> literal a','<code>\\.</code> literal period','<code>\\\\</code> literal backslash at regex layer','Escape again when the host-language string requires it']],
+ ['Classes',['<code>.</code> wildcard','<code>[abc]</code> one listed character','<code>[^abc]</code> one unlisted character','<code>[a-z]</code> range','<code>\\d \\D \\s \\S \\w \\W</code> shorthands']],
+ ['Quantifiers',['<code>*</code> zero or more','<code>+</code> one or more','<code>?</code> zero or one','<code>{n}</code>, <code>{n,}</code>, <code>{n,m}</code>','Suffix with <code>?</code> for lazy behavior in Perl-like flavors']],
+ ['Anchors & boundaries',['<code>^</code> start','<code>$</code> end','<code>\\b</code> word boundary','<code>\\B</code> non-boundary','Absolute-anchor syntax varies by flavor']],
+ ['Grouping',['<code>(...)</code> capture','<code>(?:...)</code> non-capturing group','<code>(?&lt;name&gt;...)</code> ECMAScript named capture','<code>\\k&lt;name&gt;</code> ECMAScript named backreference','Syntax differs in Python and some other flavors']],
+ ['Alternation',['<code>a|b</code> match a or b','Group alternation when neighboring tokens or anchors should apply to all branches']],
+ ['Lookaround',['<code>(?=...)</code> positive lookahead','<code>(?!...)</code> negative lookahead','<code>(?&lt;=...)</code> positive lookbehind','<code>(?&lt;!...)</code> negative lookbehind','Not supported in every engine']],
+ ['JavaScript flags',['<code>g</code> global','<code>i</code> ignore case','<code>m</code> multiline','<code>s</code> dot all','<code>u</code> Unicode','<code>v</code> Unicode sets','<code>y</code> sticky','<code>d</code> indices']],
+ ['Unicode',['<code>\\p{Letter}</code> Unicode property escape in supporting modes','<code>u</code> and <code>v</code> are incompatible in ECMAScript','Code points and visible graphemes are not identical concepts']],
+ ['Performance',['Avoid nested ambiguous repetition','Prefer bounded quantifiers where possible','Prefer negated delimiters over broad wildcards','Cap input size','Use timeouts or linear-time-oriented engines where appropriate']],
+ ['Validation',['Anchor whole-input contracts','Define the allowed alphabet','Set min and max length','Separate syntactic shape from semantic checks','Test near misses and hostile input']],
+ ['Portability',['Confirm engine and version','Confirm flags / options','Review named-group syntax','Review Unicode semantics','Review lookaround, backrefs, atomic constructs, recursion, and replacement syntax']]
+];
+function setupRef(){const draw=()=>{const q=$('#refFilter').value.toLowerCase();$('#refGrid').innerHTML=ref.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="ref-card"><h3>${x[0]}</h3><ul>${x[1].map(y=>`<li>${y}</li>`).join('')}</ul></div>`).join('')};$('#refFilter').oninput=draw;draw();}
+function setupFlavorFilter(){ $('#flavorFilter').oninput=()=>{const q=$('#flavorFilter').value.toLowerCase();$$('#flavorTable tbody tr').forEach(r=>r.classList.toggle('hidden',!r.textContent.toLowerCase().includes(q)));}; }
+function setupProgress(){const key='regex-guide-done-v1';let done=[];try{done=JSON.parse(safeStore.get(key,'[]'))}catch{}$$('[data-module] .done').forEach((x,i)=>{x.checked=!!done[i];x.onchange=save});function save(){const state=$$('[data-module] .done').map(x=>x.checked);safeStore.set(key,JSON.stringify(state));const n=state.filter(Boolean).length,total=state.length;$('#progressBar').style.width=(100*n/total)+'%';$('#progressText').textContent=`${n} / ${total} modules marked complete`;}$('#resetProgress').onclick=()=>{$$('[data-module] .done').forEach(x=>x.checked=false);save()};save();}
+function setupTheme(){const set=t=>{document.documentElement.dataset.theme=t;safeStore.set('regex-guide-theme',t)};set(safeStore.get('regex-guide-theme','dark'));$('#themeBtn').onclick=()=>set(document.documentElement.dataset.theme==='light'?'dark':'light');}
+function setupToc(){const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('.toc a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-20% 0px -68% 0px'});$$('section[id]').forEach(s=>obs.observe(s));}
+setupTheme();setupLab();setupExercises();setupQuiz();setupRef();setupFlavorFilter();setupProgress();setupToc();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust A-to-Z Interactive Systems Guide</title>
+<style>
+:root{--bg:#0d1117;--panel:#151b23;--panel2:#1f2630;--text:#e6edf3;--muted:#9aa7b4;--accent:#f97316;--accent2:#fb923c;--good:#22c55e;--warn:#eab308;--danger:#ef4444;--code:#0b1020;--border:#303946;}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top left,#2a160b 0,#0d1117 34rem);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif} 
+a{color:#93c5fd} code{background:#111827;border:1px solid #263243;border-radius:5px;padding:.1rem .25rem;color:#fed7aa} pre{background:var(--code);border:1px solid var(--border);border-radius:14px;padding:1rem;overflow:auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)} pre code{background:transparent;border:0;padding:0;color:#dbeafe}
+header{position:sticky;top:0;z-index:5;background:rgba(13,17,23,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)} .top{display:flex;gap:1rem;align-items:center;padding:1rem 1.25rem;max-width:1500px;margin:auto} h1{font-size:1.25rem;margin:0;letter-spacing:.02em} .sub{color:var(--muted);font-size:.9rem} .meter{height:9px;background:#111827;border:1px solid var(--border);border-radius:99px;overflow:hidden;min-width:160px;flex:1} #bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#facc15)}
+.layout{display:grid;grid-template-columns:310px 1fr;gap:1rem;max-width:1500px;margin:auto;padding:1rem} aside{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 95px);overflow:auto;background:rgba(21,27,35,.9);border:1px solid var(--border);border-radius:16px;padding:1rem} aside button,.toolbtn{display:block;width:100%;text-align:left;margin:.25rem 0;padding:.55rem .65rem;border:1px solid #2f3b4b;border-radius:10px;background:#111827;color:var(--text);cursor:pointer} aside button:hover,.toolbtn:hover{border-color:var(--accent);background:#1c2532} .filters{display:flex;gap:.4rem;flex-wrap:wrap;margin:.75rem 0} .filters button{width:auto;font-size:.78rem}
+main{min-width:0} .hero{border:1px solid var(--border);background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(21,27,35,.95));border-radius:22px;padding:1.5rem;margin-bottom:1rem} .hero h2{font-size:2rem;margin:.2rem 0} .herogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1rem} .herogrid div,.card,.callout,.lesson{background:rgba(21,27,35,.92);border:1px solid var(--border);border-radius:16px;padding:1rem} .lesson{margin-bottom:1rem} .lesson h2{margin-top:0;color:#fed7aa} .lesson.hidden{display:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem} .triad,.matrix,.cheats,.heapviz,.arch{display:grid;gap:.75rem;margin:1rem 0} .triad{grid-template-columns:repeat(3,1fr)} .matrix{grid-template-columns:repeat(4,1fr)} .matrix.tall{grid-template-columns:repeat(4,1fr)} .triad div,.matrix div,.cheats div,.heapviz div,.arch div{background:#111827;border:1px solid var(--border);border-radius:14px;padding:1rem} .triad span,.matrix span,.heapviz span,.arch small,.cheats span{display:block;color:var(--muted);font-size:.88rem;margin-top:.25rem} .callout{border-left:4px solid var(--accent)} .warn{border-left-color:var(--warn)} .danger{border-left-color:var(--danger)}
+.ownershipViz{display:flex;align-items:center;gap:1rem;margin:1rem 0;flex-wrap:wrap} .box{min-width:150px;padding:1rem;border-radius:14px;background:#172554;border:1px solid #3b82f6;text-align:center;transition:.25s} .box.owner{background:#3b1d0b;border-color:var(--accent);transform:scale(1.06)} .box.muted{opacity:.55} .ownershipViz button,.borrowPanel button{padding:.65rem 1rem;border:1px solid var(--accent);border-radius:999px;background:#1f2937;color:var(--text);cursor:pointer} .vizText{margin-top:1rem;padding:1rem;background:#111827;border:1px solid var(--border);border-radius:12px} .borrowPanel{margin:1rem 0} .heapviz{grid-template-columns:repeat(3,1fr)} .arch{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;text-align:center} .arch span{font-size:1.5rem;color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:#111827;border-radius:14px;overflow:hidden} th,td{border:1px solid var(--border);padding:.75rem;vertical-align:top} th{background:#1f2937;color:#fed7aa} .roadmap li{margin:.45rem 0} .cheats{grid-template-columns:repeat(4,1fr)} .cheats code{display:block;margin:.4rem 0 .1rem}
+.search{width:100%;padding:.7rem;border-radius:10px;border:1px solid var(--border);background:#0b1020;color:var(--text)} footer{max-width:1500px;margin:1rem auto 3rem;padding:1rem;color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr} aside{position:static;max-height:none} .herogrid,.triad,.matrix,.matrix.tall,.cheats,.grid2,.heapviz,.arch{grid-template-columns:1fr} .arch span{display:none}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="rust">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="rust" data-library-root="../../">
+<header><div class="top"><div><h1>Rust A-to-Z Interactive Systems Guide</h1><div class="sub">Beginner → advanced Rust, ownership, async, unsafe, architecture, tooling, and applied systems work.</div></div><div class="meter"><div id="bar"></div></div></div></header>
+<div class="layout"><aside><input id="search" class="search" placeholder="Search sections, e.g. lifetimes, async, traits..." oninput="searchSections()"><div class="filters"><button onclick="filterLevel('all')">All</button><button onclick="filterLevel('beginner')">Beginner</button><button onclick="filterLevel('core')">Core</button><button onclick="filterLevel('intermediate')">Intermediate</button><button onclick="filterLevel('advanced')">Advanced</button></div><button class="toolbtn" onclick="expandAll()">Show all sections</button><button class="toolbtn" onclick="collapseToFirst()">Focus first section</button><hr style="border-color:#303946"><button onclick="showSection(0)">0. Mental Model: What Rust Is For</button><button onclick="showSection(1)">1. Setup: rustup, cargo, rustc, editor loop</button><button onclick="showSection(2)">2. First Program and Cargo Anatomy</button><button onclick="showSection(3)">3. Primitive Types, Expressions, and Control Flow</button><button onclick="showSection(4)">4. Ownership: The Load-Bearing Idea</button><button onclick="showSection(5)">5. Borrowing and References</button><button onclick="showSection(6)">6. Slices and Strings</button><button onclick="showSection(7)">7. Structs, Enums, and Algebraic Data Modeling</button><button onclick="showSection(8)">8. Pattern Matching and Exhaustiveness</button><button onclick="showSection(9)">9. Option and Result: Error-Aware Control Flow</button><button onclick="showSection(10)">10. Collections and Iterators</button><button onclick="showSection(11)">11. Functions, Closures, and Higher-Order Design</button><button onclick="showSection(12)">12. Traits: Interfaces Without Inheritance</button><button onclick="showSection(13)">13. Generics, Bounds, Associated Types, and Newtypes</button><button onclick="showSection(14)">14. Lifetimes: Borrow Validity as Type Information</button><button onclick="showSection(15)">15. Modules, Crates, Workspaces, and API Surfaces</button><button onclick="showSection(16)">16. Testing: Unit, Integration, Doc, Property</button><button onclick="showSection(17)">17. Error Architecture</button><button onclick="showSection(18)">18. Memory Layout: Stack, Heap, Box, Rc, Arc</button><button onclick="showSection(19)">19. Concurrency: Threads, Send, Sync, Channels</button><button onclick="showSection(20)">20. Async Rust: Futures, Tokio, Streams</button><button onclick="showSection(21)">21. Macros: Declarative and Procedural</button><button onclick="showSection(22)">22. Unsafe Rust: The Escape Hatch</button><button onclick="showSection(23)">23. FFI and Systems Boundaries</button><button onclick="showSection(24)">24. WebAssembly, Embedded, and no_std</button><button onclick="showSection(25)">25. Serialization, Config, CLI, HTTP, Databases</button><button onclick="showSection(26)">26. Project Architecture Patterns</button><button onclick="showSection(27)">27. Performance, Profiling, and Binary Size</button><button onclick="showSection(28)">28. Security and Supply Chain</button><button onclick="showSection(29)">29. Rust Anti-Patterns and Correction Table</button><button onclick="showSection(30)">30. A-to-Z Learning Path</button><button onclick="showSection(31)">31. Dense Cheat Sheet</button></aside><main><div class="hero"><div class="sub">Edition baseline: Rust 2024 idioms. Use rustup stable unless a crate or platform requires otherwise.</div><h2>Rust as a governed systems language</h2><p>This guide is intentionally dense. It teaches Rust as a substrate for safe systems: how values move, how memory is represented, how APIs encode authority, how failures become types, and how concurrent programs remain auditable.</p><div class="herogrid"><div><b>Safety</b><br><span class="sub">ownership, borrowing, lifetimes</span></div><div><b>Speed</b><br><span class="sub">zero-cost abstractions</span></div><div><b>Scale</b><br><span class="sub">cargo, crates, workspaces</span></div><div><b>Systems</b><br><span class="sub">FFI, async, no_std, unsafe</span></div></div></div><section class="lesson foundation" data-title="0. mental model: what rust is for"><h2>0. Mental Model: What Rust Is For</h2>
+<p>Rust is a systems programming language designed around one central contract: <strong>memory safety and data-race safety without a garbage collector</strong>. It is used where control, predictability, correctness, and performance all matter: CLIs, web services, embedded firmware, operating systems, game engines, WebAssembly, networking, cryptography, compilers, database internals, and infrastructure tools.</p>
+<div class="triad"><div><b>C/C++ substrate</b><span>Manual control, layout, FFI, zero-cost abstractions.</span></div><div><b>ML/Haskell influence</b><span>Algebraic data types, pattern matching, Option/Result, traits.</span></div><div><b>Modern tooling</b><span>Cargo, rustup, clippy, rustfmt, crates.io, docs.rs.</span></div></div>
+<div class="callout"><b>Core thesis:</b> Rust turns many runtime failures into compile-time negotiation. The compiler is not merely checking syntax; it is enforcing ownership, aliasing, lifetime, thread-safety, exhaustiveness, and type-state constraints.</div>
+</section><section class="lesson beginner" data-title="1. setup: rustup, cargo, rustc, editor loop"><h2>1. Setup: rustup, cargo, rustc, editor loop</h2>
+<p>Install Rust with <code>rustup</code>. Rustup manages compiler toolchains, targets, components, and documentation. Cargo is the package manager, build system, test runner, benchmark harness entry point, documentation builder, formatter gateway, and publishing tool.</p>
+<pre><code class="language-bash"># macOS / Linux / WSL
+curl --proto &#x27;=https&#x27; --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source &quot;$HOME/.cargo/env&quot;
+rustc --version
+cargo --version
+
+# Windows
+# Download rustup-init.exe from rustup.rs; install Visual Studio C++ Build Tools if prompted.
+
+# Daily workflow
+cargo new hello_rust
+cd hello_rust
+cargo run
+cargo test
+cargo fmt
+cargo clippy -- -D warnings
+cargo doc --open
+rustup update
+rustup doc</code></pre>
+<div class="grid2"><div class="card"><h3>Recommended editor stack</h3><ul><li>VS Code or RustRover</li><li>rust-analyzer</li><li>CodeLLDB or native debugger</li><li>crates extension optional</li></ul></div><div class="card"><h3>Project files</h3><ul><li><code>Cargo.toml</code>: package manifest</li><li><code>src/main.rs</code>: binary entry</li><li><code>src/lib.rs</code>: library entry</li><li><code>tests/</code>: integration tests</li><li><code>benches/</code>: benchmarks</li></ul></div></div>
+</section><section class="lesson beginner" data-title="2. first program and cargo anatomy"><h2>2. First Program and Cargo Anatomy</h2>
+<pre><code class="language-rust">fn main() {
+    let name = &quot;Paul&quot;;
+    println!(&quot;Hello, {name}. Rust is checking more than syntax.&quot;);
+}</code></pre>
+<p>A Rust package can contain one library crate and many binary crates. Cargo resolves dependencies, locks versions, builds profiles, runs tests, and coordinates features.</p>
+<pre><code class="language-toml">[package]
+name = &quot;rust_a_to_z&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }
+thiserror = &quot;1&quot;
+
+[dev-dependencies]
+proptest = &quot;1&quot;
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = &quot;abort&quot;</code></pre>
+</section><section class="lesson beginner" data-title="3. primitive types, expressions, and control flow"><h2>3. Primitive Types, Expressions, and Control Flow</h2>
+<p>Rust is expression-oriented: blocks, <code>if</code>, <code>match</code>, and loops can produce values. Semicolons usually suppress expression return.</p>
+<pre><code class="language-rust">fn classify(n: i32) -&gt; &amp;&#x27;static str {
+    if n &lt; 0 { &quot;negative&quot; }
+    else if n == 0 { &quot;zero&quot; }
+    else { &quot;positive&quot; }
+}
+
+fn sum_until(limit: i32) -&gt; i32 {
+    let mut acc = 0;
+    for i in 0..=limit {
+        acc += i;
+    }
+    acc
+}
+
+fn loop_value() -&gt; i32 {
+    let mut x = 0;
+    loop {
+        x += 1;
+        if x == 3 { break x * 10; }
+    }
+}</code></pre>
+<div class="matrix"><div><b>Scalar</b><span>bool, char, i/u integers, f32/f64</span></div><div><b>Compound</b><span>tuple, array, slice, string slice</span></div><div><b>Heap-backed</b><span>String, Vec&lt;T&gt;, Box&lt;T&gt;, HashMap</span></div><div><b>Control</b><span>if, match, loop, while, for</span></div></div>
+</section><section class="lesson core" data-title="4. ownership: the load-bearing idea"><h2>4. Ownership: The Load-Bearing Idea</h2>
+<p>Every value has one owner. When the owner goes out of scope, the value is dropped. Assignment usually moves ownership unless the type implements <code>Copy</code>. Borrowing allows temporary access without transferring ownership.</p>
+<div class="ownershipViz"><div id="ownerA" class="box">s: String<br><small>owner</small></div><button onclick="moveOwnership()">Move ownership</button><div id="ownerB" class="box muted">t<br><small>not owner yet</small></div></div>
+<pre><code class="language-rust">fn main() {
+    let s = String::from(&quot;owned heap data&quot;);
+    let t = s;          // move: t is now owner
+    // println!(&quot;{s}&quot;); // error: value borrowed after move
+    println!(&quot;{t}&quot;);
+}
+
+fn copy_example() {
+    let a = 5;          // i32 implements Copy
+    let b = a;          // copied, not moved
+    println!(&quot;{a} {b}&quot;);
+}</code></pre>
+<div class="callout warn"><b>Rule:</b> Ownership is not about ceremony. It is Rust’s static resource accounting system. Memory, files, sockets, locks, buffers, and state transitions can all be modeled as owned resources.</div>
+</section><section class="lesson core" data-title="5. borrowing and references"><h2>5. Borrowing and References</h2>
+<p>Borrowing allows access without ownership transfer. Rust enforces either many immutable references or one mutable reference at a time. This prevents aliasing bugs and data races.</p>
+<pre><code class="language-rust">fn len(s: &amp;String) -&gt; usize {
+    s.len()
+}
+
+fn push_suffix(s: &amp;mut String) {
+    s.push_str(&quot;::suffix&quot;);
+}
+
+fn main() {
+    let mut value = String::from(&quot;node&quot;);
+    let a = &amp;value;
+    let b = &amp;value;
+    println!(&quot;{a} {b}&quot;);
+
+    let c = &amp;mut value;
+    c.push_str(&quot;-updated&quot;);
+    println!(&quot;{c}&quot;);
+}</code></pre>
+<div class="borrowPanel"><button onclick="borrowMode('shared')">Shared borrows</button><button onclick="borrowMode('mutable')">Mutable borrow</button><button onclick="borrowMode('conflict')">Conflict</button><div id="borrowViz" class="vizText">Click a borrow mode.</div></div>
+</section><section class="lesson core" data-title="6. slices and strings"><h2>6. Slices and Strings</h2>
+<p><code>String</code> owns UTF-8 heap text. <code>&str</code> is a borrowed string slice. Prefer <code>&str</code> for function inputs when ownership is not needed.</p>
+<pre><code class="language-rust">fn first_word(s: &amp;str) -&gt; &amp;str {
+    for (i, b) in s.bytes().enumerate() {
+        if b == b&#x27; &#x27; { return &amp;s[..i]; }
+    }
+    s
+}
+
+fn main() {
+    let owned = String::from(&quot;hello rust&quot;);
+    let borrowed = first_word(&amp;owned);
+    println!(&quot;{borrowed}&quot;);
+}</code></pre>
+<div class="callout"><b>String rule:</b> indexing by integer is disallowed because UTF-8 characters have variable byte length. Use bytes, chars, grapheme crates, or slices on valid boundaries.</div>
+</section><section class="lesson core" data-title="7. structs, enums, and algebraic data modeling"><h2>7. Structs, Enums, and Algebraic Data Modeling</h2>
+<p>Rust’s <code>struct</code> and <code>enum</code> system makes illegal states harder to represent. Enums carry data, so a domain model can encode alternatives explicitly.</p>
+<pre><code class="language-rust">#[derive(Debug, Clone)]
+struct PatientId(String);
+
+#[derive(Debug)]
+struct Reading {
+    id: PatientId,
+    systolic: u16,
+    diastolic: u16,
+}
+
+#[derive(Debug)]
+enum IntakeEvent {
+    BloodPressure(Reading),
+    Note { author: String, body: String },
+    Cancelled { reason: String },
+}
+
+fn route(event: IntakeEvent) {
+    match event {
+        IntakeEvent::BloodPressure(r) if r.systolic &gt; 180 =&gt; println!(&quot;urgent: {r:?}&quot;),
+        IntakeEvent::BloodPressure(r) =&gt; println!(&quot;store: {r:?}&quot;),
+        IntakeEvent::Note { author, body } =&gt; println!(&quot;note from {author}: {body}&quot;),
+        IntakeEvent::Cancelled { reason } =&gt; println!(&quot;cancelled: {reason}&quot;),
+    }
+}</code></pre>
+</section><section class="lesson core" data-title="8. pattern matching and exhaustiveness"><h2>8. Pattern Matching and Exhaustiveness</h2>
+<p><code>match</code> is a control-flow and correctness tool. The compiler requires all variants to be handled unless a wildcard is used.</p>
+<pre><code class="language-rust">enum Permission { Read, Write, Admin }
+
+fn can_delete(p: Permission) -&gt; bool {
+    match p {
+        Permission::Admin =&gt; true,
+        Permission::Read | Permission::Write =&gt; false,
+    }
+}
+
+fn parse_port(input: Option&lt;&amp;str&gt;) -&gt; Result&lt;u16, String&gt; {
+    match input {
+        Some(s) =&gt; s.parse::&lt;u16&gt;().map_err(|_| format!(&quot;invalid port: {s}&quot;)),
+        None =&gt; Ok(8080),
+    }
+}</code></pre>
+</section><section class="lesson core" data-title="9. option and result: error-aware control flow"><h2>9. Option and Result: Error-Aware Control Flow</h2>
+<p>Rust avoids null by using <code>Option&lt;T&gt;</code>. Fallible operations use <code>Result&lt;T, E&gt;</code>. The <code>?</code> operator propagates errors while preserving type information.</p>
+<pre><code class="language-rust">use std::fs;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+enum ConfigError {
+    Io(std::io::Error),
+    Parse(ParseIntError),
+}
+
+impl From&lt;std::io::Error&gt; for ConfigError {
+    fn from(e: std::io::Error) -&gt; Self { Self::Io(e) }
+}
+impl From&lt;ParseIntError&gt; for ConfigError {
+    fn from(e: ParseIntError) -&gt; Self { Self::Parse(e) }
+}
+
+fn read_port(path: &amp;str) -&gt; Result&lt;u16, ConfigError&gt; {
+    let text = fs::read_to_string(path)?;
+    let port = text.trim().parse::&lt;u16&gt;()?;
+    Ok(port)
+}</code></pre>
+<div class="matrix"><div><b>Option</b><span>Some(T) or None</span></div><div><b>Result</b><span>Ok(T) or Err(E)</span></div><div><b>?</b><span>early return on Err/None-compatible flow</span></div><div><b>thiserror/anyhow</b><span>common ecosystem helpers</span></div></div>
+</section><section class="lesson core" data-title="10. collections and iterators"><h2>10. Collections and Iterators</h2>
+<p>Rust iterators are lazy, composable, and usually compile to efficient loops. Use iterator adapters to express transformations while retaining performance.</p>
+<pre><code class="language-rust">use std::collections::{HashMap, BTreeMap, VecDeque, HashSet};
+
+fn word_counts(text: &amp;str) -&gt; HashMap&lt;String, usize&gt; {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace().map(str::to_lowercase) {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+    counts
+}
+
+fn pipeline(nums: &amp;[i32]) -&gt; Vec&lt;i32&gt; {
+    nums.iter()
+        .copied()
+        .filter(|n| n % 2 == 0)
+        .map(|n| n * n)
+        .collect()
+}</code></pre>
+</section><section class="lesson intermediate" data-title="11. functions, closures, and higher-order design"><h2>11. Functions, Closures, and Higher-Order Design</h2>
+<pre><code class="language-rust">fn apply_twice&lt;F&gt;(mut f: F, value: i32) -&gt; i32
+where
+    F: FnMut(i32) -&gt; i32,
+{
+    let once = f(value);
+    f(once)
+}
+
+fn main() {
+    let mut calls = 0;
+    let result = apply_twice(|x| {
+        calls += 1;
+        x + calls
+    }, 10);
+    println!(&quot;{result}&quot;);
+}</code></pre>
+<p>Closure traits form a capability ladder: <code>Fn</code> borrows immutably, <code>FnMut</code> mutates captured state, and <code>FnOnce</code> consumes captured values.</p>
+</section><section class="lesson intermediate" data-title="12. traits: interfaces without inheritance"><h2>12. Traits: Interfaces Without Inheritance</h2>
+<p>Traits define shared behavior. They support static dispatch through generics and dynamic dispatch through trait objects.</p>
+<pre><code class="language-rust">trait Render {
+    fn render(&amp;self) -&gt; String;
+}
+
+struct Button { label: String }
+struct Slider { value: f32 }
+
+impl Render for Button {
+    fn render(&amp;self) -&gt; String { format!(&quot;[{}]&quot;, self.label) }
+}
+impl Render for Slider {
+    fn render(&amp;self) -&gt; String { format!(&quot;&lt;{}&gt;&quot;, self.value) }
+}
+
+fn render_static&lt;T: Render&gt;(x: &amp;T) -&gt; String { x.render() }
+fn render_dynamic(x: &amp;dyn Render) -&gt; String { x.render() }
+
+fn screen(widgets: Vec&lt;Box&lt;dyn Render&gt;&gt;) -&gt; String {
+    widgets.iter().map(|w| w.render()).collect::&lt;Vec&lt;_&gt;&gt;().join(&quot;
+&quot;)
+}</code></pre>
+<div class="grid2"><div class="card"><h3>Static dispatch</h3><p>Monomorphized at compile time. Fast, larger binaries possible.</p></div><div class="card"><h3>Dynamic dispatch</h3><p>Uses vtable through <code>dyn Trait</code>. Flexible heterogeneous collections.</p></div></div>
+</section><section class="lesson intermediate" data-title="13. generics, bounds, associated types, and newtypes"><h2>13. Generics, Bounds, Associated Types, and Newtypes</h2>
+<pre><code class="language-rust">use std::fmt::Display;
+
+fn print_all&lt;T&gt;(items: &amp;[T])
+where
+    T: Display,
+{
+    for item in items { println!(&quot;{item}&quot;); }
+}
+
+trait Store {
+    type Key;
+    type Value;
+    fn get(&amp;self, key: &amp;Self::Key) -&gt; Option&lt;&amp;Self::Value&gt;;
+}
+
+struct Meters(f64);
+struct Feet(f64);
+
+fn walk(distance: Meters) {
+    println!(&quot;walking {} meters&quot;, distance.0);
+}</code></pre>
+<p>Newtypes prevent unit confusion, hide internals, implement external traits for external types through wrapper ownership, and encode domain meaning cheaply.</p>
+</section><section class="lesson intermediate" data-title="14. lifetimes: borrow validity as type information"><h2>14. Lifetimes: Borrow Validity as Type Information</h2>
+<p>Lifetimes describe relationships between references. They usually do not extend life; they document and constrain how long borrows must remain valid.</p>
+<pre><code class="language-rust">fn longest&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+
+struct View&lt;&#x27;a&gt; {
+    title: &amp;&#x27;a str,
+    body: &amp;&#x27;a str,
+}
+
+impl&lt;&#x27;a&gt; View&lt;&#x27;a&gt; {
+    fn summary(&amp;self) -&gt; &amp;&#x27;a str { self.title }
+}</code></pre>
+<div class="callout warn"><b>Practical rule:</b> When lifetimes become difficult, first ask whether the object should own its data. Many beginner lifetime problems are actually ownership design problems.</div>
+</section><section class="lesson intermediate" data-title="15. modules, crates, workspaces, and api surfaces"><h2>15. Modules, Crates, Workspaces, and API Surfaces</h2>
+<pre><code class="language-text">my_app/
+  Cargo.toml          # workspace root
+  crates/
+    core_model/
+      Cargo.toml
+      src/lib.rs
+    api/
+      Cargo.toml
+      src/lib.rs
+    cli/
+      Cargo.toml
+      src/main.rs
+
+# workspace Cargo.toml
+[workspace]
+members = [&quot;crates/core_model&quot;, &quot;crates/api&quot;, &quot;crates/cli&quot;]
+resolver = &quot;2&quot;</code></pre>
+<pre><code class="language-rust">// src/lib.rs
+pub mod parser;
+mod internal;
+
+pub use parser::{parse, ParseError};
+
+// src/parser.rs
+pub fn parse(input: &amp;str) -&gt; Result&lt;(), ParseError&gt; { Ok(()) }
+
+#[derive(Debug)]
+pub struct ParseError;</code></pre>
+<p>Use <code>pub</code> sparingly. A small API surface gives you room to change internals without breaking users.</p>
+</section><section class="lesson intermediate" data-title="16. testing: unit, integration, doc, property"><h2>16. Testing: Unit, Integration, Doc, Property</h2>
+<pre><code class="language-rust">pub fn add(a: i32, b: i32) -&gt; i32 { a + b }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_positive_numbers() {
+        assert_eq!(add(2, 3), 5);
+    }
+}
+
+/// Doubles a number.
+///
+/// ```
+/// assert_eq!(my_crate::double(4), 8);
+/// ```
+pub fn double(x: i32) -&gt; i32 { x * 2 }</code></pre>
+<pre><code class="language-rust">// tests/api_contract.rs
+#[test]
+fn public_contract_holds() {
+    let value = my_crate::double(10);
+    assert_eq!(value, 20);
+}</code></pre>
+<p>For deeper invariants, use property testing with <code>proptest</code> or <code>quickcheck</code>: generate many inputs and assert laws.</p>
+</section><section class="lesson intermediate" data-title="17. error architecture"><h2>17. Error Architecture</h2>
+<p>Prefer domain-specific errors in libraries. Use <code>anyhow</code> for application boundaries where user-facing context matters more than typed recovery.</p>
+<pre><code class="language-rust">use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum AuthError {
+    #[error(&quot;missing token&quot;)]
+    MissingToken,
+    #[error(&quot;token expired at {expired_at}&quot;)]
+    Expired { expired_at: String },
+    #[error(&quot;storage error: {0}&quot;)]
+    Storage(#[from] std::io::Error),
+}
+
+type Result&lt;T&gt; = std::result::Result&lt;T, AuthError&gt;;</code></pre>
+<div class="matrix"><div><b>Library</b><span>typed errors</span></div><div><b>Application</b><span>contextual errors</span></div><div><b>Panic</b><span>bug/invariant breach</span></div><div><b>Result</b><span>expected failure path</span></div></div>
+</section><section class="lesson advanced" data-title="18. memory layout: stack, heap, box, rc, arc"><h2>18. Memory Layout: Stack, Heap, Box, Rc, Arc</h2>
+<p>Rust gives explicit tools for allocation and sharing. <code>Box&lt;T&gt;</code> owns heap data. <code>Rc&lt;T&gt;</code> enables single-thread reference-counted sharing. <code>Arc&lt;T&gt;</code> enables atomic cross-thread sharing. Interior mutability uses <code>Cell</code>, <code>RefCell</code>, <code>Mutex</code>, or <code>RwLock</code>.</p>
+<pre><code class="language-rust">use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+
+fn heap_node() {
+    let boxed = Box::new([0u8; 1024]);
+    println!(&quot;{}&quot;, boxed.len());
+}
+
+fn shared_single_thread() {
+    let a = Rc::new(String::from(&quot;shared&quot;));
+    let b = Rc::clone(&amp;a);
+    println!(&quot;{} {}&quot;, a, b);
+}
+
+fn shared_threads() {
+    let counter = Arc::new(Mutex::new(0));
+    let c = Arc::clone(&amp;counter);
+    std::thread::spawn(move || *c.lock().unwrap() += 1).join().unwrap();
+}</code></pre>
+<div class="heapviz"><div>Stack<br><span>known size, lexical lifetime</span></div><div>Heap<br><span>owned through pointer-like types</span></div><div>Drop<br><span>deterministic cleanup</span></div></div>
+</section><section class="lesson advanced" data-title="19. concurrency: threads, send, sync, channels"><h2>19. Concurrency: Threads, Send, Sync, Channels</h2>
+<p>Rust’s type system prevents many concurrency errors. <code>Send</code> means a type can move to another thread. <code>Sync</code> means references to it can be shared across threads.</p>
+<pre><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        tx.send(String::from(&quot;work complete&quot;)).unwrap();
+    });
+
+    let msg = rx.recv().unwrap();
+    println!(&quot;{msg}&quot;);
+}</code></pre>
+<pre><code class="language-rust">use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn increment_many() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Arc::clone(&amp;counter);
+        handles.push(thread::spawn(move || {
+            *counter.lock().unwrap() += 1;
+        }));
+    }
+
+    for h in handles { h.join().unwrap(); }
+    println!(&quot;{}&quot;, *counter.lock().unwrap());
+}</code></pre>
+</section><section class="lesson advanced" data-title="20. async rust: futures, tokio, streams"><h2>20. Async Rust: Futures, Tokio, Streams</h2>
+<p>Async Rust is cooperative concurrency built around <code>Future</code>. Calling an async function returns a future; work progresses when the future is polled by a runtime such as Tokio.</p>
+<pre><code class="language-rust">use tokio::time::{sleep, Duration};
+
+#[tokio::main]
+async fn main() {
+    let a = fetch(&quot;alpha&quot;);
+    let b = fetch(&quot;beta&quot;);
+    let (ra, rb) = tokio::join!(a, b);
+    println!(&quot;{ra} {rb}&quot;);
+}
+
+async fn fetch(name: &amp;str) -&gt; String {
+    sleep(Duration::from_millis(100)).await;
+    format!(&quot;done:{name}&quot;)
+}</code></pre>
+<div class="callout"><b>Async rule:</b> async does not automatically make CPU work faster. It is primarily for many concurrent waits: network, disk, timers, sockets, subprocesses. Use Rayon or threads for CPU parallelism.</div>
+</section><section class="lesson advanced" data-title="21. macros: declarative and procedural"><h2>21. Macros: Declarative and Procedural</h2>
+<p>Macros generate code before type checking. Declarative macros are pattern-based. Procedural macros operate on token streams and power derives like <code>Serialize</code>, <code>Error</code>, and web framework routes.</p>
+<pre><code class="language-rust">macro_rules! hashmap {
+    ($($key:expr =&gt; $value:expr),* $(,)?) =&gt; {{
+        let mut map = std::collections::HashMap::new();
+        $( map.insert($key, $value); )*
+        map
+    }};
+}
+
+fn main() {
+    let m = hashmap! { &quot;a&quot; =&gt; 1, &quot;b&quot; =&gt; 2 };
+    println!(&quot;{:?}&quot;, m);
+}</code></pre>
+<div class="matrix"><div><b>macro_rules!</b><span>pattern expansion</span></div><div><b>derive macro</b><span>impl generation</span></div><div><b>attribute macro</b><span>annotated item transform</span></div><div><b>function-like proc macro</b><span>custom syntax</span></div></div>
+</section><section class="lesson advanced" data-title="22. unsafe rust: the escape hatch"><h2>22. Unsafe Rust: The Escape Hatch</h2>
+<p><code>unsafe</code> does not disable borrow checking globally. It permits five extra operations: dereferencing raw pointers, calling unsafe functions, accessing mutable statics, implementing unsafe traits, and accessing union fields. The goal is to build safe abstractions around carefully audited unsafe cores.</p>
+<pre><code class="language-rust">fn split_at_mut_manual&lt;T&gt;(slice: &amp;mut [T], mid: usize) -&gt; (&amp;mut [T], &amp;mut [T]) {
+    let len = slice.len();
+    let ptr = slice.as_mut_ptr();
+    assert!(mid &lt;= len);
+
+    unsafe {
+        (
+            std::slice::from_raw_parts_mut(ptr, mid),
+            std::slice::from_raw_parts_mut(ptr.add(mid), len - mid),
+        )
+    }
+}</code></pre>
+<div class="callout danger"><b>Unsafe policy:</b> isolate it, document invariants, test boundary behavior, fuzz if possible, prefer standard-library safe APIs, and never use unsafe merely to silence the borrow checker.</div>
+</section><section class="lesson advanced" data-title="23. ffi and systems boundaries"><h2>23. FFI and Systems Boundaries</h2>
+<p>Rust interoperates with C through <code>extern</code> functions, C-compatible layout, and build scripts. Use <code>#[repr(C)]</code> for stable layout across FFI boundaries.</p>
+<pre><code class="language-rust">#[repr(C)]
+pub struct Point {
+    pub x: f64,
+    pub y: f64,
+}
+
+unsafe extern &quot;C&quot; {
+    fn hypot(x: f64, y: f64) -&gt; f64;
+}
+
+pub fn distance(p: Point) -&gt; f64 {
+    unsafe { hypot(p.x, p.y) }
+}</code></pre>
+<p>For real projects, use <code>bindgen</code> for C headers, <code>cbindgen</code> to expose Rust to C/C++, and define ownership rules at the ABI boundary.</p>
+</section><section class="lesson advanced" data-title="24. webassembly, embedded, and no_std"><h2>24. WebAssembly, Embedded, and no_std</h2>
+<p>Rust can target WebAssembly and embedded environments. <code>no_std</code> removes dependence on the standard library while retaining <code>core</code> and optionally <code>alloc</code>.</p>
+<pre><code class="language-rust">#![no_std]
+
+use core::fmt::Write;
+
+pub fn checksum(bytes: &amp;[u8]) -&gt; u8 {
+    bytes.iter().fold(0u8, |acc, b| acc.wrapping_add(*b))
+}</code></pre>
+<pre><code class="language-bash"># WebAssembly sketch
+rustup target add wasm32-unknown-unknown
+cargo build --target wasm32-unknown-unknown --release
+
+# Embedded sketch
+rustup target add thumbv7em-none-eabihf
+cargo build --target thumbv7em-none-eabihf</code></pre>
+</section><section class="lesson applied" data-title="25. serialization, config, cli, http, databases"><h2>25. Serialization, Config, CLI, HTTP, Databases</h2>
+<p>Common Rust application crates:</p>
+<div class="matrix tall"><div><b>serde</b><span>Serialize/deserialize JSON, TOML, YAML, binary formats.</span></div><div><b>clap</b><span>Command-line parsing.</span></div><div><b>reqwest</b><span>HTTP client.</span></div><div><b>axum</b><span>Web server framework built on Tower/Tokio.</span></div><div><b>sqlx</b><span>Async SQL with compile-time checked queries.</span></div><div><b>tracing</b><span>Structured logging and spans.</span></div><div><b>rayon</b><span>Data parallelism for CPU work.</span></div><div><b>criterion</b><span>Benchmarking.</span></div></div>
+<pre><code class="language-rust">use clap::Parser;
+use serde::{Deserialize, Serialize};
+
+#[derive(Parser)]
+struct Args {
+    #[arg(short, long)]
+    input: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Config {
+    name: String,
+    retries: u8,
+}
+
+fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let args = Args::parse();
+    let text = std::fs::read_to_string(args.input)?;
+    let config: Config = toml::from_str(&amp;text)?;
+    println!(&quot;{config:#?}&quot;);
+    Ok(())
+}</code></pre>
+</section><section class="lesson applied" data-title="26. project architecture patterns"><h2>26. Project Architecture Patterns</h2>
+<p>Rust rewards explicit boundaries. Separate pure domain logic from IO, runtime, persistence, and transport.</p>
+<div class="arch"><div>domain<br><small>types, invariants, pure functions</small></div><span>→</span><div>ports<br><small>traits for storage/network/time</small></div><span>→</span><div>adapters<br><small>sqlx, reqwest, filesystem</small></div><span>→</span><div>entrypoints<br><small>CLI, HTTP, workers</small></div></div>
+<pre><code class="language-rust">// domain
+pub struct UserId(String);
+pub struct User { id: UserId, email: String }
+
+pub trait UserRepo {
+    type Error;
+    fn find(&amp;self, id: &amp;UserId) -&gt; Result&lt;Option&lt;User&gt;, Self::Error&gt;;
+}
+
+pub fn activate_user&lt;R: UserRepo&gt;(repo: &amp;R, id: &amp;UserId) -&gt; Result&lt;bool, R::Error&gt; {
+    Ok(repo.find(id)?.is_some())
+}</code></pre>
+<div class="callout"><b>Architecture heuristic:</b> push ownership inward and side effects outward. Domain crates should know less than application crates.</div>
+</section><section class="lesson advanced" data-title="27. performance, profiling, and binary size"><h2>27. Performance, Profiling, and Binary Size</h2>
+<p>Rust is fast by default, but not magically optimal. Measure before changing design. Use release builds, flamegraphs, criterion, allocation inspection, and realistic workloads.</p>
+<pre><code class="language-bash"># build optimized
+cargo build --release
+
+# quick binary size checks
+cargo bloat --release
+cargo tree -d
+
+# benchmark harness with criterion usually lives in benches/
+cargo bench
+
+# flamegraph, platform permitting
+cargo flamegraph --bin my_app</code></pre>
+<ul><li>Avoid unnecessary clones in hot paths.</li><li>Prefer borrowing for read-only access.</li><li>Use <code>SmallVec</code>, arenas, or interning only when measurement supports it.</li><li>Use <code>Cow&lt;'a, str&gt;</code> for sometimes-owned data.</li><li>Use <code>Bytes</code> for cheap shared network buffers.</li></ul>
+</section><section class="lesson advanced" data-title="28. security and supply chain"><h2>28. Security and Supply Chain</h2>
+<p>Rust prevents many memory bugs, not all security bugs. Validate inputs, cap resource use, audit dependencies, pin toolchains where needed, and protect secrets.</p>
+<pre><code class="language-bash"># dependency and advisory hygiene
+cargo tree
+cargo deny check
+cargo audit
+cargo outdated
+
+# reproducibility controls
+rustup toolchain install stable
+rustup override set stable
+cargo generate-lockfile
+cargo update -p some_crate --precise 1.2.3</code></pre>
+<div class="matrix"><div><b>Memory safety</b><span>strong by default</span></div><div><b>Logic safety</b><span>still your job</span></div><div><b>Supply chain</b><span>audit crates</span></div><div><b>Secrets</b><span>avoid logs, use zeroize when needed</span></div></div>
+</section><section class="lesson reference" data-title="29. rust anti-patterns and correction table"><h2>29. Rust Anti-Patterns and Correction Table</h2>
+<table><thead><tr><th>Problem</th><th>Beginner impulse</th><th>Better Rust move</th></tr></thead><tbody>
+<tr><td>Borrow checker conflict</td><td>Clone everything</td><td>Shorten borrow scopes, restructure ownership, split data.</td></tr>
+<tr><td>Lifetime errors</td><td>Add random <code>'a</code></td><td>Identify who owns the data. Return owned values when needed.</td></tr>
+<tr><td>Trait object confusion</td><td>Use <code>Box&lt;dyn Trait&gt;</code> everywhere</td><td>Use generics unless heterogeneity/runtime dispatch is required.</td></tr>
+<tr><td>Error sprawl</td><td>String errors</td><td>Typed library errors, contextual app errors.</td></tr>
+<tr><td>Async blocking</td><td>Call blocking IO inside async tasks</td><td>Use async APIs or <code>spawn_blocking</code>.</td></tr>
+<tr><td>Global mutable state</td><td><code>static mut</code></td><td>OnceLock, LazyLock, Mutex/RwLock, dependency injection.</td></tr>
+<tr><td>Unsafe escape</td><td>Use unsafe to appease compiler</td><td>Redesign ownership; isolate and prove unsafe invariants only when necessary.</td></tr>
+</tbody></table>
+</section><section class="lesson reference" data-title="30. a-to-z learning path"><h2>30. A-to-Z Learning Path</h2>
+<ol class="roadmap"><li><b>Install toolchain:</b> rustup, cargo, rust-analyzer.</li><li><b>Write basic binaries:</b> variables, functions, control flow.</li><li><b>Internalize ownership:</b> move, copy, borrow, mutable borrow.</li><li><b>Model with structs/enums:</b> eliminate impossible states.</li><li><b>Use Result/Option:</b> make failure explicit.</li><li><b>Master iterators:</b> transform collections without verbose loops.</li><li><b>Learn traits/generics:</b> design reusable APIs.</li><li><b>Learn lifetimes by need:</b> not as decoration.</li><li><b>Build a CLI:</b> clap, serde, filesystem.</li><li><b>Build a library:</b> public API, docs, tests.</li><li><b>Build a web service:</b> axum, tokio, tracing.</li><li><b>Build a concurrent worker:</b> channels, Arc, Mutex, cancellation.</li><li><b>Profile:</b> criterion, flamegraphs, cargo bloat.</li><li><b>Audit:</b> cargo deny/audit, fuzz/property tests.</li><li><b>Advance:</b> unsafe, FFI, wasm, no_std, macros.</li></ol>
+</section><section class="lesson reference" data-title="31. dense cheat sheet"><h2>31. Dense Cheat Sheet</h2>
+<div class="cheats"><div><h3>Ownership</h3><code>let b = a;</code><span>move unless Copy</span><code>&x</code><span>shared borrow</span><code>&mut x</code><span>exclusive mutable borrow</span></div><div><h3>Types</h3><code>Option&lt;T&gt;</code><span>absence</span><code>Result&lt;T,E&gt;</code><span>fallibility</span><code>Box&lt;T&gt;</code><span>heap ownership</span></div><div><h3>Traits</h3><code>impl Trait for T</code><span>behavior</span><code>T: Trait</code><span>generic bound</span><code>dyn Trait</code><span>runtime dispatch</span></div><div><h3>Concurrency</h3><code>Send</code><span>movable to thread</span><code>Sync</code><span>shareable by reference</span><code>Arc&lt;Mutex&lt;T&gt;&gt;</code><span>shared mutation</span></div></div>
+</section><section class="lesson reference"><h2>32. Official References and Further Study</h2>
+<ul>
+<li>Official Rust install/rustup documentation: https://www.rust-lang.org/tools/install and https://rustup.rs/</li>
+<li>The Rust Programming Language, official book: https://doc.rust-lang.org/book/</li>
+<li>Rust Edition Guide, Rust 2024: https://doc.rust-lang.org/edition-guide/rust-2024/</li>
+<li>Rustup Book: https://rust-lang.github.io/rustup/</li>
+<li>Cargo Book: https://doc.rust-lang.org/cargo/</li>
+<li>Rust Reference: https://doc.rust-lang.org/reference/</li>
+<li>Rust Standard Library: https://doc.rust-lang.org/std/</li>
+<li>Rustonomicon for unsafe Rust: https://doc.rust-lang.org/nomicon/</li>
+<li>Async Rust Book: https://rust-lang.github.io/async-book/</li>
+<li>Tokio documentation: https://tokio.rs/ and https://docs.rs/tokio</li>
+<li>crates.io registry: https://crates.io/</li>
+<li>docs.rs generated crate docs: https://docs.rs/</li>
+</ul>
+</section></main></div><footer>Generated as a standalone HTML file. No external JavaScript or CSS required.</footer>
+<script>
+const lessons=[...document.querySelectorAll('.lesson')];
+function updateBar(){const visible=lessons.filter(s=>!s.classList.contains('hidden')).length;document.getElementById('bar').style.width=(visible/lessons.length*100)+'%';}
+function showSection(i){lessons.forEach((s,idx)=>s.classList.toggle('hidden',idx!==i));window.scrollTo({top:0,behavior:'smooth'});updateBar();}
+function expandAll(){lessons.forEach(s=>s.classList.remove('hidden'));updateBar();}
+function collapseToFirst(){showSection(0);}
+function filterLevel(level){lessons.forEach(s=>s.classList.toggle('hidden',level!=='all'&&!s.classList.contains(level)));updateBar();}
+function searchSections(){const q=document.getElementById('search').value.toLowerCase().trim();lessons.forEach(s=>s.classList.toggle('hidden',q && !s.textContent.toLowerCase().includes(q)));updateBar();}
+function moveOwnership(){const a=document.getElementById('ownerA'),b=document.getElementById('ownerB');a.classList.toggle('muted');a.classList.toggle('owner');b.classList.toggle('muted');b.classList.toggle('owner');}
+function borrowMode(mode){const el=document.getElementById('borrowViz'); if(mode==='shared') el.innerHTML='✅ Many <code>&T</code> references may coexist because nobody can mutate through them.'; if(mode==='mutable') el.innerHTML='✅ One <code>&mut T</code> reference may exist because exclusive access permits mutation safely.'; if(mode==='conflict') el.innerHTML='⛔ Conflict: shared references plus a mutable reference to the same value in the same active scope are rejected.';}
+updateBar();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

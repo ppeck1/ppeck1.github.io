@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMake A–Z: Build-System Architecture Workbench</title>
+<style>
+:root{--bg:#081016;--panel:#0d1b24;--panel2:#102531;--ink:#e8f1f5;--muted:#9eb2bc;--line:#24404d;--cyan:#56d5e8;--green:#86e68f;--amber:#ffd166;--red:#ff7a90;--violet:#b69cff;--shadow:0 14px 40px rgba(0,0,0,.28);--code:#061017;--sidebar:320px}
+:root.light{--bg:#f4f7f8;--panel:#ffffff;--panel2:#e9f1f4;--ink:#10212a;--muted:#56707c;--line:#c5d7df;--cyan:#057b93;--green:#297a35;--amber:#996900;--red:#b62942;--violet:#6747b4;--shadow:0 10px 30px rgba(31,61,74,.14);--code:#edf4f6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}a{color:var(--cyan)}button,input,select,textarea{font:inherit}.app{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}.side{position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,var(--panel),var(--bg));border-right:1px solid var(--line);padding:18px}.brand{font-weight:900;letter-spacing:.08em;font-size:13px;color:var(--cyan);text-transform:uppercase}.side h1{font-size:28px;line-height:1.05;margin:9px 0}.side .small{font-size:12px;color:var(--muted)}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:13px}.btn:hover,.btn.active{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(86,213,232,.12)}.search{width:100%;border:1px solid var(--line);background:var(--code);color:var(--ink);padding:10px;border-radius:10px;margin:8px 0 12px}.nav{display:grid;gap:4px}.nav a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--muted);padding:7px 8px;border-radius:9px;font-size:13px}.nav a:hover,.nav a.hit{background:var(--panel2);color:var(--ink)}.nav .n{color:var(--cyan);width:22px;font-weight:800}.progress{height:7px;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:12px 0 4px;background:var(--code)}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0}.main{max-width:1480px;padding:26px 32px 80px}.hero{display:grid;grid-template-columns:1.5fr .9fr;gap:18px;margin-bottom:20px}.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.section{margin:16px 0;scroll-margin-top:14px}.section h2{margin:0 0 10px;font-size:27px;line-height:1.15}.section h3{margin:18px 0 7px;font-size:19px;color:var(--cyan)}.section h4{margin:14px 0 5px;font-size:15px;color:var(--amber)}.title{font-size:56px;line-height:.98;margin:10px 0;letter-spacing:-.055em}.subtitle{font-size:17px;color:var(--muted);max-width:850px}.badges,.chips{display:flex;gap:7px;flex-wrap:wrap}.badge,.chip{border:1px solid var(--line);padding:4px 8px;border-radius:999px;color:var(--muted);font-size:12px;background:var(--panel2)}.badge strong{color:var(--cyan)}.chip{cursor:pointer}.chip.active{border-color:var(--cyan);color:var(--ink)}.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi{border:1px solid var(--line);background:var(--panel2);border-radius:13px;padding:12px}.kpi b{display:block;color:var(--cyan);font-size:15px}.mini{font-size:12px;color:var(--muted)}.callout{border-left:4px solid var(--cyan);background:rgba(86,213,232,.08);padding:11px 13px;border-radius:10px;margin:10px 0}.ok{border-left-color:var(--green);background:rgba(134,230,143,.08)}.warn{border-left-color:var(--amber);background:rgba(255,209,102,.08)}.danger{border-left-color:var(--red);background:rgba(255,122,144,.08)}pre{position:relative;white-space:pre;overflow:auto;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--code);font:12.5px/1.52 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}code{font: .93em ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--amber)}.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:4px 7px;cursor:pointer;font-size:11px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{border:1px solid var(--line);padding:9px;vertical-align:top;text-align:left}.table th{background:var(--panel2);color:var(--cyan);position:sticky;top:0}.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:12px 0}.node{flex:1 1 150px;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px;text-align:center}.arrow{align-self:center;color:var(--cyan);font-size:22px;font-weight:900}.stack{display:grid;gap:6px}.layer{padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}.layer b{color:var(--cyan)}details{border:1px solid var(--line);border-radius:11px;margin:8px 0;background:rgba(16,37,49,.45)}summary{cursor:pointer;font-weight:800;padding:10px 12px;color:var(--ink)}details>div{padding:0 12px 12px}.check{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--panel2);font-size:13px}.check input{margin-top:4px}.diagram{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--code);overflow:auto}.diagram svg{min-width:720px;width:100%;height:auto}.svgnode{fill:var(--panel2);stroke:var(--cyan);stroke-width:1.5;cursor:pointer}.svgtext{fill:var(--ink);font:12px ui-sans-serif,system-ui}.svgmuted{fill:var(--muted);font:10px ui-monospace,monospace}.svgedge{stroke:var(--muted);stroke-width:1.5;marker-end:url(#arrow)}.targetInfo{min-height:76px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.controls select,.controls input,.controls textarea{border:1px solid var(--line);background:var(--code);color:var(--ink);border-radius:9px;padding:8px}.controls input{min-width:230px}.terminal{background:#020708;color:#baf4c1;border:1px solid var(--line);padding:13px;border-radius:12px;font:12.5px/1.55 ui-monospace,monospace;overflow:auto}.stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.step{cursor:pointer;text-align:center;padding:9px 5px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px}.step.active{border-color:var(--cyan);color:var(--cyan)}.stepDetail{padding:12px;border:1px solid var(--line);margin-top:8px;border-radius:10px;background:var(--code)}.quizq{border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;background:var(--panel2)}.quizq button{display:block;width:100%;text-align:left;margin:5px 0}.quizq .result{font-size:13px;margin-top:7px}.correct{border-color:var(--green)!important}.wrong{border-color:var(--red)!important}.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:20px;padding:2px 6px;margin:2px;color:var(--muted)}.hidden{display:none!important}.route{display:none}.route.show{display:block}.foot{color:var(--muted);font-size:12px;margin-top:20px}.kbd{font-family:ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;padding:1px 5px;border-radius:5px;background:var(--panel2)}
+@media(max-width:1050px){.app{display:block}.side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{grid-template-columns:repeat(3,1fr)}.main{padding:20px}.hero{grid-template-columns:1fr}.title{font-size:46px}}
+@media(max-width:760px){.nav{grid-template-columns:repeat(2,1fr)}.g2,.g3,.g4{grid-template-columns:1fr}.stepper{grid-template-columns:repeat(3,1fr)}.main{padding:14px}.title{font-size:40px}.section h2{font-size:23px}}
+@media print{.side,.tools,.copy,.controls .btn{display:none}.app{display:block}.main{max-width:none}.section,.card{box-shadow:none;break-inside:avoid}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="cmake">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="cmake" data-library-root="../../">
+<div class="app">
+<aside class="side">
+  <div class="brand">Computer Languages Library</div>
+  <h1>CMake<br><span style="color:var(--cyan)">A–Z Workbench</span></h1>
+  <p class="small">Standalone offline reference · official documentation baseline: CMake 4.3.3 · generated 2026-06-02</p>
+  <div class="progress"><i id="progressBar"></i></div><div class="small" id="progressText">0 checkpoints complete</div>
+  <div class="tools"><button class="btn" id="themeBtn">Light / dark</button><button class="btn" id="resetBtn">Reset progress</button><button class="btn" onclick="window.print()">Print</button><button class="btn" id="expandBtn">Expand notes</button></div>
+  <input class="search" id="search" placeholder="Search sections, terms, commands…">
+  <div class="nav" id="nav"></div>
+</aside>
+<main class="main">
+<section class="hero">
+  <div class="card">
+    <div class="badges"><span class="badge"><strong>configure</strong></span><span class="badge"><strong>generate</strong></span><span class="badge"><strong>build</strong></span><span class="badge"><strong>test</strong></span><span class="badge"><strong>install</strong></span><span class="badge"><strong>package</strong></span></div>
+    <h1 class="title">CMake<br>Build-System Architecture</h1>
+    <p class="subtitle">A dense, interactive field manual for using CMake from first executable to cross-platform library packaging, CI presets, dependency strategy, cross-compilation, and tool-facing build metadata.</p>
+    <div class="callout"><b>Core premise:</b> CMake does not normally compile your program itself. It reads project descriptions and generates a native buildsystem for a selected generator such as Ninja, Makefiles, Visual Studio, or Xcode. The native tool executes the compilation and linking graph.</div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Choose a reading lane</h3>
+    <p class="mini">Each lane highlights the same reference without hiding the rest.</p>
+    <div class="chips" id="laneChips"></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="kpi"><b>Logical center</b>Targets and usage requirements</div>
+      <div class="kpi"><b>Primary files</b>CMakeLists.txt · *.cmake · presets JSON</div>
+      <div class="kpi"><b>Native outputs</b>Ninja · Make · IDE projects</div>
+      <div class="kpi"><b>Companion tools</b>CTest · CPack · File API</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s0" data-title="Mental model system map overview">
+<h2>0. The correct mental model</h2>
+<p>CMake is a cross-platform build-system generator and orchestration language. Your project expresses <b>logical targets</b>, relationships, properties, configuration choices, installation rules, and test registrations. A selected generator translates that model into a native build graph.</p>
+<div class="flow"><div class="node"><b>Source tree</b><br><span class="mini">CMakeLists.txt · code · cmake modules</span></div><div class="arrow">→</div><div class="node"><b>Configure</b><br><span class="mini">interpret listfiles · detect toolchain · create cache</span></div><div class="arrow">→</div><div class="node"><b>Generate</b><br><span class="mini">materialize native graph</span></div><div class="arrow">→</div><div class="node"><b>Native builder</b><br><span class="mini">Ninja · Make · MSBuild · Xcode</span></div><div class="arrow">→</div><div class="node"><b>Artifacts</b><br><span class="mini">executables · libraries · tests · packages</span></div></div>
+<div class="grid g3">
+<div class="kpi"><b>Source tree</b>Human-authored project description and source code. Keep it clean.</div>
+<div class="kpi"><b>Build tree</b>Generated files, cache, compiled objects, binaries. Disposable and configuration-specific.</div>
+<div class="kpi"><b>Install tree</b>Consumer-facing layout: bin, lib, include, package config metadata.</div>
+</div>
+<h3>Pipeline explorer</h3><div class="stepper" id="pipeline"></div><div class="stepDetail" id="pipelineDetail"></div>
+<div class="callout warn"><b>Practical invariant:</b> prefer out-of-source builds. A build directory can be deleted and regenerated. The source tree should not accumulate generator outputs.</div>
+<label class="check"><input type="checkbox" data-check="mental"><span>I can distinguish the source tree, build tree, install tree, CMake generation step, and native build execution step.</span></label>
+</section>
+
+<section class="section" id="s1" data-title="First project quick start executable library commands configure build install">
+<h2>1. First project: executable, library, and build commands</h2>
+<div class="grid g2"><div>
+<h3>Minimal executable</h3>
+<pre><button class="copy">copy</button>cmake_minimum_required(VERSION 3.25)
+project(hello LANGUAGES CXX)
+
+add_executable(hello src/main.cpp)
+target_compile_features(hello PRIVATE cxx_std_20)</pre>
+<p>The <code>project()</code> call establishes project metadata and enables languages. <code>add_executable()</code> creates a target. <code>target_compile_features()</code> asks CMake to arrange the required language-standard support for that target.</p>
+</div><div>
+<h3>Configure and build</h3>
+<div class="terminal">$ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+$ cmake --build build --parallel
+$ ./build/hello</div>
+<p class="mini">For multi-config generators, choose configuration at build time: <code>cmake --build build --config Release</code>.</p>
+</div></div>
+<h3>Add a library and link it</h3>
+<pre><button class="copy">copy</button>add_library(greeter src/greeter.cpp)
+target_include_directories(greeter PUBLIC include)
+target_compile_features(greeter PUBLIC cxx_std_20)
+
+add_executable(hello src/main.cpp)
+target_link_libraries(hello PRIVATE greeter)</pre>
+<div class="callout ok">A target is more than a resulting file. It is a named node carrying build instructions and usage requirements. Downstream consumers should receive requirements by linking to targets, not by manually reconstructing flags.</div>
+<div class="tablewrap"><table class="table"><tr><th>Task</th><th>Command</th><th>Meaning</th></tr><tr><td>Configure + generate</td><td><code>cmake -S . -B build</code></td><td>Read source tree, populate build tree, generate native files.</td></tr><tr><td>Build</td><td><code>cmake --build build</code></td><td>Invoke native builder through CMake's portable wrapper.</td></tr><tr><td>Install</td><td><code>cmake --install build --prefix stage</code></td><td>Copy/install declared artifacts into an install tree.</td></tr><tr><td>Test</td><td><code>ctest --test-dir build --output-on-failure</code></td><td>Run tests registered in that build tree.</td></tr><tr><td>Package</td><td><code>cpack --config build/CPackConfig.cmake</code></td><td>Create packages after CPack has been configured.</td></tr></table></div>
+<label class="check"><input type="checkbox" data-check="first"><span>I can create an executable target, add a library target, configure into a separate build directory, and build through <code>cmake --build</code>.</span></label>
+</section>
+
+<section class="section" id="s2" data-title="Language fundamentals variables lists scope functions macros modules include add_subdirectory cache options policies">
+<h2>2. CMake language fundamentals</h2>
+<p>CMake input files are listfiles: root and directory-level <code>CMakeLists.txt</code> files, reusable <code>.cmake</code> modules, and script-mode files executed with <code>cmake -P</code>. The syntax looks simple but has historically unusual list, scope, and string semantics.</p>
+<div class="grid g3">
+<div class="kpi"><b>Commands</b><code>name(arg1 arg2)</code><br>Command names are case-insensitive. Style usually uses lowercase.</div>
+<div class="kpi"><b>Variables</b><code>${name}</code><br>Most values are strings. Lists are semicolon-separated strings.</div>
+<div class="kpi"><b>Generator expressions</b><code>$&lt;...&gt;</code><br>Deferred expressions evaluated while generating or consuming build properties.</div>
+</div>
+<div class="grid g2"><div>
+<h3>Variables and lists</h3><pre><button class="copy">copy</button>set(MODE "strict")
+set(SOURCES main.cpp parser.cpp lexer.cpp)
+list(APPEND SOURCES diagnostics.cpp)
+
+foreach(src IN LISTS SOURCES)
+  message(STATUS "source: ${src}")
+endforeach()</pre>
+<h3>Options and cache variables</h3><pre><button class="copy">copy</button>option(BUILD_TOOLS "Build command-line tools" ON)
+set(PROJECT_WARNINGS "strict" CACHE STRING "Warning profile")
+set_property(CACHE PROJECT_WARNINGS PROPERTY STRINGS strict relaxed off)</pre>
+</div><div>
+<h3>Functions versus macros</h3><pre><button class="copy">copy</button>function(enable_strict_warnings target)
+  target_compile_options(${target} PRIVATE
+    $&lt;$&lt;CXX_COMPILER_ID:GNU,Clang&gt;:-Wall;-Wextra;-Wpedantic&gt;
+    $&lt;$&lt;CXX_COMPILER_ID:MSVC&gt;:/W4&gt;)
+endfunction()
+
+enable_strict_warnings(myapp)</pre><p><b>Prefer functions</b> for reusable abstractions because they introduce a scope. Macros perform textual-like argument substitution in the caller's scope and can create harder-to-reason-about behavior.</p>
+</div></div>
+<h3>Scopes and directory structure</h3>
+<div class="diagram"><svg viewBox="0 0 900 250" role="img"><defs><marker id="arrscope" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="currentColor"/></marker></defs><rect class="svgnode" x="30" y="80" width="200" height="80" rx="12"/><text class="svgtext" x="55" y="112">root CMakeLists.txt</text><text class="svgmuted" x="55" y="135">directory scope</text><line class="svgedge" x1="230" y1="120" x2="350" y2="60"/><line class="svgedge" x1="230" y1="120" x2="350" y2="180"/><rect class="svgnode" x="350" y="25" width="220" height="72" rx="12"/><text class="svgtext" x="375" y="57">add_subdirectory(lib)</text><text class="svgmuted" x="375" y="78">child directory scope</text><rect class="svgnode" x="350" y="145" width="220" height="72" rx="12"/><text class="svgtext" x="375" y="177">include(cmake/Tools.cmake)</text><text class="svgmuted" x="375" y="198">included in caller scope</text><line class="svgedge" x1="570" y1="60" x2="700" y2="60"/><rect class="svgnode" x="700" y="25" width="170" height="72" rx="12"/><text class="svgtext" x="723" y="57">function(...)</text><text class="svgmuted" x="723" y="78">local function scope</text></svg></div>
+<details><summary>Policy handling: use a range deliberately</summary><div><p>CMake policies preserve compatibility while behavior changes. Policies are migration mechanisms, not feature flags. A modern project can state a true runtime minimum while enabling newer policy behavior through a range:</p><pre><button class="copy">copy</button>cmake_minimum_required(VERSION 3.25...4.3)</pre><p>That means: require at least 3.25, but declare that project policy behavior has been reviewed through 4.3. Test the range against actual supported versions.</p></div></details>
+<label class="check"><input type="checkbox" data-check="language"><span>I understand listfiles, semicolon-list behavior, cache options, function scope, directory scope, modules, and policies.</span></label>
+</section>
+
+<section class="section" id="s3" data-title="Configure cache generators build configurations Ninja Make Visual Studio Xcode multi config single config cache variables">
+<h2>3. Configure phase, cache, and generators</h2>
+<p>Exactly one generator is selected for a build tree. The generator writes the inputs for a native buildsystem. A build tree is therefore bound to major configuration choices such as generator and toolchain.</p>
+<div class="grid g2"><div>
+<h3>Single-configuration generators</h3><div class="kpi"><b>Ninja · Unix Makefiles</b><code>CMAKE_BUILD_TYPE=Debug</code> or <code>Release</code> is normally chosen during configure.</div>
+<pre><button class="copy">copy</button>cmake -S . -B build/debug -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/debug</pre>
+</div><div>
+<h3>Multi-configuration generators</h3><div class="kpi"><b>Visual Studio · Xcode · Ninja Multi-Config</b>Several configurations coexist in one generated tree. Select with <code>--config</code>.</div>
+<pre><button class="copy">copy</button>cmake -S . -B build/vs -G "Visual Studio 17 2022"
+cmake --build build/vs --config Release
+ctest --test-dir build/vs -C Release</pre>
+</div></div>
+<h3>Cache hygiene</h3><div class="grid g3"><div class="kpi"><b>CMakeCache.txt</b>Persisted configure decisions and discovered values. Inspect it, but do not treat it as portable project configuration.</div><div class="kpi"><b>Reconfigure</b>Rerun <code>cmake -S . -B build</code> after edits. Native build tools usually trigger regeneration when required.</div><div class="kpi"><b>Clean reset</b>Delete the build tree when changing generator/toolchain or when investigating contaminated cache state.</div></div>
+<div class="callout warn">Do not place machine-specific absolute paths or developer-local choices in the committed project file when they belong in presets, toolchain files, environment setup, or user-local configuration.</div>
+<label class="check"><input type="checkbox" data-check="configure"><span>I can choose a generator, explain single-config versus multi-config behavior, and know when to discard a build tree.</span></label>
+</section>
+
+<section class="section" id="s4" data-title="Targets build graph executable static shared module object interface imported alias custom target graph">
+<h2>4. Targets: the load-bearing abstraction</h2>
+<p>A CMake buildsystem is organized around high-level logical targets. Targets may produce binaries, represent build steps, forward usage requirements, or model artifacts built elsewhere.</p>
+<div class="tablewrap"><table class="table"><tr><th>Target kind</th><th>Created by</th><th>Produces artifact?</th><th>Primary use</th></tr><tr><td>Executable</td><td><code>add_executable()</code></td><td>Yes</td><td>Programs and tools.</td></tr><tr><td>STATIC / SHARED / MODULE library</td><td><code>add_library()</code></td><td>Yes</td><td>Archives, shared libraries, dynamically loaded modules.</td></tr><tr><td>OBJECT library</td><td><code>add_library(... OBJECT)</code></td><td>Object files</td><td>Reuse compilation units and usage requirements without creating an archive.</td></tr><tr><td>INTERFACE library</td><td><code>add_library(... INTERFACE)</code></td><td>No</td><td>Forward header-only or policy-like usage requirements.</td></tr><tr><td>IMPORTED target</td><td><code>add_library(... IMPORTED)</code> or package config</td><td>Existing artifact</td><td>Represent external binaries with target metadata.</td></tr><tr><td>ALIAS target</td><td><code>add_library(ns::name ALIAS name)</code></td><td>No</td><td>Stable namespaced reference to another target.</td></tr><tr><td>Custom target</td><td><code>add_custom_target()</code></td><td>Optional outputs</td><td>Named build action or grouping point.</td></tr></table></div>
+<h3>Interactive target graph</h3><p class="mini">Select a node. Solid arrows mean “links to / consumes.” Requirements flow toward the consuming target according to scope.</p>
+<div class="diagram"><svg viewBox="0 0 980 380" id="targetGraph"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9eb2bc"/></marker></defs>
+<line class="svgedge" x1="190" y1="85" x2="390" y2="85"/><line class="svgedge" x1="580" y1="85" x2="770" y2="185"/><line class="svgedge" x1="190" y1="260" x2="390" y2="260"/><line class="svgedge" x1="580" y1="260" x2="770" y2="185"/><line class="svgedge" x1="485" y1="125" x2="485" y2="220"/>
+<g data-target="fmt::fmt"><rect class="svgnode" x="35" y="45" width="155" height="80" rx="13"/><text class="svgtext" x="58" y="78">fmt::fmt</text><text class="svgmuted" x="58" y="99">IMPORTED target</text></g>
+<g data-target="core"><rect class="svgnode" x="390" y="45" width="190" height="80" rx="13"/><text class="svgtext" x="420" y="78">core</text><text class="svgmuted" x="420" y="99">STATIC library</text></g>
+<g data-target="warnings"><rect class="svgnode" x="35" y="220" width="155" height="80" rx="13"/><text class="svgtext" x="58" y="253">project_warnings</text><text class="svgmuted" x="58" y="274">INTERFACE library</text></g>
+<g data-target="cli"><rect class="svgnode" x="390" y="220" width="190" height="80" rx="13"/><text class="svgtext" x="420" y="253">cli</text><text class="svgmuted" x="420" y="274">STATIC library</text></g>
+<g data-target="app"><rect class="svgnode" x="770" y="145" width="175" height="80" rx="13"/><text class="svgtext" x="805" y="178">myapp</text><text class="svgmuted" x="805" y="199">EXECUTABLE</text></g></svg></div>
+<div class="targetInfo callout" id="targetInfo">Select a target node to inspect its role.</div>
+<pre><button class="copy">copy</button>add_library(project_warnings INTERFACE)
+target_compile_options(project_warnings INTERFACE
+  $&lt;$&lt;CXX_COMPILER_ID:GNU,Clang&gt;:-Wall;-Wextra;-Wpedantic&gt;)
+
+add_library(core src/core.cpp)
+target_link_libraries(core PUBLIC fmt::fmt PRIVATE project_warnings)
+
+add_library(cli src/cli.cpp)
+target_link_libraries(cli PUBLIC core PRIVATE project_warnings)
+
+add_executable(myapp src/main.cpp)
+target_link_libraries(myapp PRIVATE cli)</pre>
+<label class="check"><input type="checkbox" data-check="targets"><span>I can classify executable, binary library, object, interface, imported, alias, and custom targets, and I treat targets as graph nodes rather than file paths.</span></label>
+</section>
+
+<section class="section" id="s5" data-title="Usage requirements PUBLIC PRIVATE INTERFACE include directories compile definitions options features link libraries transitive simulator">
+<h2>5. Usage requirements: PUBLIC, PRIVATE, INTERFACE</h2>
+<p>Modern CMake works best when requirements are attached to the target that owns them. Consumers receive the required include directories, compile features, definitions, options, and link dependencies transitively by linking targets.</p>
+<div class="grid g2"><div>
+<h3>Scope rule</h3>
+<table class="table"><tr><th>Keyword</th><th>Used to build owner?</th><th>Propagates to consumers?</th></tr><tr><td><code>PRIVATE</code></td><td>Yes</td><td>No</td></tr><tr><td><code>PUBLIC</code></td><td>Yes</td><td>Yes</td></tr><tr><td><code>INTERFACE</code></td><td>No</td><td>Yes</td></tr></table>
+</div><div>
+<h3>Scope simulator</h3><div class="controls"><label>Dependency scope <select id="scopeSel"><option>PRIVATE</option><option selected>PUBLIC</option><option>INTERFACE</option></select></label><button class="btn" id="scopeRun">Evaluate</button></div><div id="scopeOut" class="stack"></div>
+</div></div>
+<h3>Common target-scoped commands</h3><div class="tablewrap"><table class="table"><tr><th>Command</th><th>Typical use</th><th>Example</th></tr><tr><td><code>target_link_libraries</code></td><td>Express target dependencies and link interface.</td><td><code>target_link_libraries(app PRIVATE core)</code></td></tr><tr><td><code>target_include_directories</code></td><td>Declare header search paths, often separate build/install views.</td><td><code>PUBLIC $&lt;BUILD_INTERFACE:...&gt; $&lt;INSTALL_INTERFACE:...&gt;</code></td></tr><tr><td><code>target_compile_features</code></td><td>Request compiler feature or standard level.</td><td><code>PUBLIC cxx_std_20</code></td></tr><tr><td><code>target_compile_definitions</code></td><td>Declare preprocessor definitions.</td><td><code>PRIVATE CORE_BUILDING</code></td></tr><tr><td><code>target_compile_options</code></td><td>Compiler flags with controlled propagation.</td><td><code>PRIVATE -Wall</code></td></tr><tr><td><code>target_link_options</code></td><td>Linker options, distinct from libraries.</td><td><code>PRIVATE "LINKER:-z,defs"</code></td></tr><tr><td><code>target_sources</code></td><td>Add source files and file sets.</td><td><code>PUBLIC FILE_SET HEADERS ...</code></td></tr></table></div>
+<h3>Build-tree and install-tree interfaces</h3><pre><button class="copy">copy</button>target_include_directories(core PUBLIC
+  $&lt;BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include&gt;
+  $&lt;INSTALL_INTERFACE:include&gt;
+)</pre>
+<div class="callout danger"><b>Frequent failure:</b> global commands such as <code>include_directories()</code>, <code>add_definitions()</code>, and broad global flag mutation create invisible coupling. Prefer target-scoped requirements unless working with legacy constraints.</div>
+<label class="check"><input type="checkbox" data-check="usage"><span>I can decide whether a requirement is PRIVATE, PUBLIC, or INTERFACE and attach it to the owning target.</span></label>
+</section>
+
+<section class="section" id="s6" data-title="Project architecture directory layout add_subdirectory modules options namespaced alias install layout library author application author">
+<h2>6. Scalable project architecture</h2>
+<div class="grid g2"><div><h3>Recommended layout</h3><pre><button class="copy">copy</button>myproject/
+├── CMakeLists.txt
+├── CMakePresets.json
+├── cmake/
+│   ├── ProjectOptions.cmake
+│   └── myprojectConfig.cmake.in
+├── include/myproject/
+│   └── core.hpp
+├── src/
+│   ├── CMakeLists.txt
+│   └── core.cpp
+├── app/
+│   ├── CMakeLists.txt
+│   └── main.cpp
+└── tests/
+    ├── CMakeLists.txt
+    └── core_tests.cpp</pre></div><div><h3>Top-level orchestration</h3><pre><button class="copy">copy</button>cmake_minimum_required(VERSION 3.25...4.3)
+project(myproject VERSION 1.2.0 LANGUAGES CXX)
+
+include(CTest) # defines BUILD_TESTING
+add_subdirectory(src)
+add_subdirectory(app)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()</pre><div class="callout ok"><b>Design goal:</b> directory structure should aid ownership and navigation, but dependency semantics should be target-based. Link targets across directories rather than relying on ambient directory state.</div></div></div>
+<h3>Namespacing</h3><pre><button class="copy">copy</button>add_library(myproject_core src/core.cpp)
+add_library(myproject::core ALIAS myproject_core)
+
+# Consumers use a stable, namespaced identity
+target_link_libraries(myapp PRIVATE myproject::core)</pre>
+<div class="grid g3"><div class="kpi"><b>App author</b>Optimize developer configure/build/test loop. Exporting may be optional.</div><div class="kpi"><b>Library author</b>Design clean usage requirements and install/export metadata as part of the public interface.</div><div class="kpi"><b>Monorepo author</b>Keep target ownership explicit; resist ambient flags and uncontrolled option collisions.</div></div>
+<label class="check"><input type="checkbox" data-check="architecture"><span>I can structure a multi-directory project while keeping dependency and configuration behavior explicit.</span></label>
+</section>
+
+<section class="section" id="s7" data-title="Dependencies find_package FetchContent ExternalProject imported targets config mode module mode package managers provider decision tree">
+<h2>7. Dependency strategy</h2>
+<p>The primary CMake mechanisms for bringing dependencies into a build are <code>find_package()</code> for available packages and <code>FetchContent</code> for content populated during configure. Dependency providers can integrate package managers with these workflows.</p>
+<div class="grid g2"><div>
+<h3>Decision helper</h3><div class="controls"><label>Dependency situation <select id="depSel"><option value="installed">Pre-built package should be supplied externally</option><option value="source">Pin and build source as part of this configure</option><option value="super">Separate external configure/build/install pipeline</option><option value="system">Non-CMake system package via pkg-config</option></select></label><button class="btn" id="depRun">Recommend</button></div><div class="callout" id="depOut"></div>
+</div><div><h3>Preference order</h3><div class="stack"><div class="layer"><b>1. Config package targets</b><br><span class="mini">Package supplies accurate imported targets such as <code>Foo::Foo</code>.</span></div><div class="layer"><b>2. Find module</b><br><span class="mini">Heuristic adapter when a dependency does not ship CMake package metadata.</span></div><div class="layer"><b>3. FetchContent</b><br><span class="mini">Bring source into the current configure graph when deliberate.</span></div><div class="layer"><b>4. ExternalProject</b><br><span class="mini">Separate build lifecycle, often superbuild-style.</span></div></div></div></div>
+<h3>Use a pre-built package</h3><pre><button class="copy">copy</button>find_package(fmt CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE fmt::fmt)</pre>
+<h3>Populate pinned source during configure</h3><pre><button class="copy">copy</button>include(FetchContent)
+FetchContent_Declare(
+  Catch2
+  GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+  GIT_TAG        v3.8.1 # pin a tag or commit intentionally
+)
+FetchContent_MakeAvailable(Catch2)
+
+target_link_libraries(unit_tests PRIVATE Catch2::Catch2WithMain)</pre>
+<div class="callout warn"><b>Reproducibility rule:</b> pin dependencies deliberately. Avoid mutable branches in deterministic CI paths. Decide whether dependency resolution belongs to the package manager, environment provisioning layer, configure step, or superbuild.</div>
+<label class="check"><input type="checkbox" data-check="deps"><span>I can choose among config packages, find modules, FetchContent, and ExternalProject based on dependency ownership and lifecycle.</span></label>
+</section>
+
+<section class="section" id="s8" data-title="CMakePresets JSON configure build test package workflow presets user presets CI generator toolchain preset generator">
+<h2>8. Presets: repeatable developer and CI entry points</h2>
+<p><code>CMakePresets.json</code> is intended for project-wide checked-in configuration. <code>CMakeUserPresets.json</code> is for local developer configuration and should normally remain untracked. Presets can describe configure, build, test, package, and workflow operations.</p>
+<div class="grid g2"><div>
+<h3>Preset generator</h3><div class="controls"><label>Generator <select id="presetGen"><option>Ninja</option><option>Ninja Multi-Config</option><option>Unix Makefiles</option></select></label><label>Build type <select id="presetType"><option>Debug</option><option>Release</option><option>RelWithDebInfo</option></select></label><label><input type="checkbox" id="presetTests" checked> tests</label><button class="btn" id="presetRun">Generate JSON</button></div><pre id="presetOut"></pre>
+</div><div>
+<h3>CLI flow</h3><div class="terminal">$ cmake --list-presets
+$ cmake --preset dev
+$ cmake --build --preset dev
+$ ctest --preset dev
+$ cmake --workflow --preset ci</div>
+<div class="callout ok">Presets reduce undocumented command-line folklore. They make common configure/build/test paths visible to developers, IDEs, and CI.</div>
+</div></div>
+<details><summary>Preset design guidance</summary><div><p>Use hidden base presets to share defaults. Keep project presets portable. Put personal paths, local compilers, and private environment details in <code>CMakeUserPresets.json</code>. Keep CI workflows explicit enough to reproduce failures locally.</p></div></details>
+<label class="check"><input type="checkbox" data-check="presets"><span>I can explain the difference between project and user presets and use configure/build/test/workflow presets as stable entry points.</span></label>
+</section>
+
+<section class="section" id="s9" data-title="Generator expressions genex deferred build interface install interface config compiler id target file playground">
+<h2>9. Generator expressions: deferred context-sensitive logic</h2>
+<p>Generator expressions use <code>$&lt;...&gt;</code> syntax. They are evaluated after listfile interpretation in generator- or consumer-specific contexts. They are useful for configuration-dependent, compiler-dependent, and build-versus-install interface requirements.</p>
+<div class="grid g2"><div>
+<h3>Common forms</h3><pre><button class="copy">copy</button>$&lt;CONFIG:Debug&gt;
+$&lt;CXX_COMPILER_ID:GNU,Clang&gt;
+$&lt;BOOL:${BUILD_TOOLS}&gt;
+$&lt;BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include&gt;
+$&lt;INSTALL_INTERFACE:include&gt;
+$&lt;TARGET_FILE:myapp&gt;
+$&lt;IF:$&lt;CONFIG:Debug&gt;,debug_value,other_value&gt;</pre>
+</div><div>
+<h3>Mini evaluator</h3><p class="mini">This intentionally models a small subset for learning; it is not a CMake interpreter.</p><div class="controls"><label>Context <select id="genContext"><option value="build-debug-gnu">build · Debug · GNU</option><option value="build-release-msvc">build · Release · MSVC</option><option value="install-release-clang">install · Release · Clang</option></select></label><button class="btn" id="genRun">Evaluate examples</button></div><div class="terminal" id="genOut"></div>
+</div></div>
+<div class="callout warn"><b>Readability boundary:</b> generator expressions are powerful but can become write-only logic. Use helper interface targets, variables, or functions when composition becomes difficult to audit.</div>
+<label class="check"><input type="checkbox" data-check="genex"><span>I know why generator expressions exist, when they are evaluated, and where overuse becomes a maintenance problem.</span></label>
+</section>
+
+<section class="section" id="s10" data-title="Generated files configure_file file generate custom command add_custom_command add_custom_target byproducts depends code generation">
+<h2>10. Generated files and custom commands</h2>
+<div class="grid g2"><div>
+<h3>Configure-time file generation</h3><pre><button class="copy">copy</button>configure_file(
+  include/myproject/version.hpp.in
+  generated/myproject/version.hpp
+  @ONLY
+)</pre><p>Use when substitutions are known during configure.</p>
+</div><div>
+<h3>Generation-time file generation</h3><pre><button class="copy">copy</button>file(GENERATE
+  OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/config-$&lt;CONFIG&gt;.txt"
+  CONTENT "config=$&lt;CONFIG&gt;\n"
+)</pre><p>Use when generator expressions or per-configuration output matter.</p>
+</div></div>
+<h3>Build-time code generation</h3><pre><button class="copy">copy</button>add_custom_command(
+  OUTPUT generated/schema.cpp generated/schema.hpp
+  COMMAND schema_compiler
+          --input  ${CMAKE_CURRENT_SOURCE_DIR}/schema.idl
+          --cpp-out ${CMAKE_CURRENT_BINARY_DIR}/generated
+  DEPENDS schema_compiler schema.idl
+  BYPRODUCTS generated/schema.hpp
+  VERBATIM
+)
+
+add_library(schema generated/schema.cpp generated/schema.hpp)
+target_include_directories(schema PUBLIC
+  $&lt;BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated&gt;)
+</pre>
+<div class="grid g3"><div class="kpi"><b>OUTPUT</b>The file(s) whose production rule is described.</div><div class="kpi"><b>DEPENDS</b>Inputs and target-level dependencies that trigger ordering or rebuild.</div><div class="kpi"><b>BYPRODUCTS</b>Additional generated files that native tools need to understand.</div></div>
+<div class="callout danger"><b>Failure mode:</b> a custom target with side effects but no declared outputs/dependencies breaks incremental builds and parallel correctness. Model generated artifacts explicitly.</div>
+<label class="check"><input type="checkbox" data-check="generated"><span>I can choose configure-time, generate-time, or build-time generation and declare outputs, dependencies, and byproducts.</span></label>
+</section>
+
+<section class="section" id="s11" data-title="CTest testing enable_testing add_test labels fixtures resource locks test presets output on failure parallel CI">
+<h2>11. Testing with CTest</h2>
+<p>CTest is CMake's test driver. Build trees gain testing support when the project enables testing and registers tests.</p>
+<div class="grid g2"><div>
+<h3>Register tests</h3><pre><button class="copy">copy</button>include(CTest)
+
+if(BUILD_TESTING)
+  add_executable(core_tests tests/core_tests.cpp)
+  target_link_libraries(core_tests PRIVATE myproject::core)
+
+  add_test(NAME core.unit COMMAND core_tests)
+  set_tests_properties(core.unit PROPERTIES
+    LABELS "unit;fast"
+    TIMEOUT 20
+  )
+endif()</pre>
+</div><div>
+<h3>Run tests</h3><div class="terminal">$ ctest --test-dir build --output-on-failure
+$ ctest --test-dir build -L unit --parallel 8
+$ ctest --preset dev
+$ ctest --test-dir build --rerun-failed --output-on-failure
+$ ctest --test-dir build --output-junit junit.xml</div>
+</div></div>
+<h3>Testing toolbox</h3><div class="grid g4"><div class="kpi"><b>Labels</b>Partition unit, integration, slow, smoke, platform-specific suites.</div><div class="kpi"><b>Fixtures</b>Coordinate setup, dependent tests, and cleanup.</div><div class="kpi"><b>Resource locks</b>Avoid concurrency collisions around scarce resources.</div><div class="kpi"><b>Presets</b>Make developer and CI test invocations reproducible.</div></div>
+<div class="callout ok">Keep test registration in the project graph. A build-system target and its validation path should be discoverable together.</div>
+<label class="check"><input type="checkbox" data-check="ctest"><span>I can register tests, attach labels and timeouts, and run filtered parallel test suites with failure output.</span></label>
+</section>
+
+<section class="section" id="s12" data-title="Install export packaging library package config version config GNUInstallDirs file sets CPack consumers find_package">
+<h2>12. Install, export, consume, package</h2>
+<p>Installation translates artifacts from the source/build trees into a consumer-facing install layout. Export metadata reconstructs usable targets for downstream CMake consumers.</p>
+<div class="flow"><div class="node"><b>Producer targets</b><br><span class="mini">myproject_core</span></div><div class="arrow">→</div><div class="node"><b>install(TARGETS)</b><br><span class="mini">artifacts · headers · export set</span></div><div class="arrow">→</div><div class="node"><b>install tree</b><br><span class="mini">bin · lib · include · lib/cmake</span></div><div class="arrow">→</div><div class="node"><b>find_package()</b><br><span class="mini">myproject::core</span></div></div>
+<div class="grid g2"><div>
+<h3>Producer: target, headers, export</h3><pre><button class="copy">copy</button>include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+add_library(myproject_core src/core.cpp)
+add_library(myproject::core ALIAS myproject_core)
+
+target_sources(myproject_core PUBLIC
+  FILE_SET HEADERS
+  BASE_DIRS include
+  FILES include/myproject/core.hpp
+)
+
+target_include_directories(myproject_core PUBLIC
+  $&lt;BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include&gt;
+  $&lt;INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}&gt;
+)
+
+install(TARGETS myproject_core
+  EXPORT myprojectTargets
+  FILE_SET HEADERS
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+
+install(EXPORT myprojectTargets
+  NAMESPACE myproject::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/myproject
+)</pre>
+</div><div>
+<h3>Consumer</h3><pre><button class="copy">copy</button>find_package(myproject CONFIG REQUIRED)
+add_executable(consumer main.cpp)
+target_link_libraries(consumer PRIVATE myproject::core)</pre>
+<h3>Package with CPack</h3><pre><button class="copy">copy</button>set(CPACK_PACKAGE_VENDOR "Example Org")
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+include(CPack)</pre><div class="terminal">$ cmake --build --preset release
+$ cmake --install build/release --prefix stage
+$ cpack --config build/release/CPackConfig.cmake -G ZIP</div>
+</div></div>
+<details><summary>Complete config package metadata</summary><div><pre><button class="copy">copy</button>configure_package_config_file(
+  cmake/myprojectConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/myprojectConfig.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/myproject
+)
+
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/myprojectConfigVersion.cmake
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion
+)
+
+install(FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/myprojectConfig.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/myprojectConfigVersion.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/myproject
+)</pre><p>Template <code>cmake/myprojectConfig.cmake.in</code>:</p><pre><button class="copy">copy</button>@PACKAGE_INIT@
+include("${CMAKE_CURRENT_LIST_DIR}/myprojectTargets.cmake")
+check_required_components(myproject)</pre></div></details>
+<div class="callout warn"><b>Library-author boundary:</b> validate the installed package from a separate consumer project. A target that works only inside its own build tree is not yet a reliable package.</div>
+<label class="check"><input type="checkbox" data-check="install"><span>I can explain install trees, export sets, namespaced imported targets, config packages, and CPack's role.</span></label>
+</section>
+
+<section class="section" id="s13" data-title="Toolchains cross compilation compiler sysroot find root path Android embedded Emscripten CMAKE_TOOLCHAIN_FILE presets">
+<h2>13. Toolchains and cross-compilation</h2>
+<p>CMake uses toolchain utilities to compile, link, archive, and perform other build tasks. Host builds are normally discovered automatically. Cross-compilation uses a toolchain file to describe the target environment and tool locations.</p>
+<div class="grid g2"><div>
+<h3>Toolchain file</h3><pre><button class="copy">copy</button># cmake/toolchains/aarch64-linux.cmake
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR aarch64)
+
+set(CMAKE_C_COMPILER   aarch64-linux-gnu-gcc)
+set(CMAKE_CXX_COMPILER aarch64-linux-gnu-g++)
+set(CMAKE_SYSROOT /opt/sysroots/aarch64)
+
+set(CMAKE_FIND_ROOT_PATH /opt/sysroots/aarch64)
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)</pre>
+</div><div>
+<h3>Configure with toolchain</h3><pre><button class="copy">copy</button>cmake -S . -B build/aarch64 \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/aarch64-linux.cmake \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build/aarch64</pre>
+<div class="callout warn"><b>Ordering rule:</b> set the toolchain before the first configure of a build tree. Treat toolchain selection as a build-tree identity decision.</div>
+</div></div>
+<h3>Host versus target reasoning</h3><div class="grid g3"><div class="kpi"><b>Host machine</b>Runs CMake and native build tool.</div><div class="kpi"><b>Build tools</b>Compilers, linkers, generators, code generators. Some run on host; some emit target artifacts.</div><div class="kpi"><b>Target platform</b>Runs the resulting binaries. Libraries and headers must generally be resolved for this platform.</div></div>
+<div class="callout danger"><b>Common cross-build trap:</b> accidentally finding host libraries or trying to execute a target-built code generator on the host. Separate host tools from target artifacts explicitly.</div>
+<label class="check"><input type="checkbox" data-check="toolchain"><span>I can explain toolchain files, host versus target, sysroots, find-root behavior, and why toolchain changes require a clean build tree.</span></label>
+</section>
+
+<section class="section" id="s14" data-title="CI reproducibility workflows configure build test install package matrix sanitizers warnings presets lock dependencies reproducible builds">
+<h2>14. CI and reproducibility</h2>
+<div class="grid g2"><div><h3>Portable workflow</h3><pre><button class="copy">copy</button>cmake --workflow --preset ci-linux-debug
+cmake --workflow --preset ci-linux-release</pre><p>Workflow presets can group configure, build, test, and package steps into a named repeatable flow.</p></div><div><h3>Explicit manual sequence</h3><pre><button class="copy">copy</button>cmake --preset ci-debug
+cmake --build --preset ci-debug --parallel
+ctest --preset ci-debug --output-on-failure
+cmake --install build/ci-debug --prefix stage
+cpack --config build/ci-debug/CPackConfig.cmake</pre></div></div>
+<h3>CI matrix dimensions</h3><div class="grid g4"><div class="kpi"><b>Platform</b>Linux · Windows · macOS</div><div class="kpi"><b>Compiler</b>GCC · Clang · MSVC · vendor toolchains</div><div class="kpi"><b>Configuration</b>Debug · Release · RelWithDebInfo</div><div class="kpi"><b>Quality lane</b>Unit · integration · install consumer · sanitizer · package smoke</div></div>
+<h3>Reproducibility checklist</h3><div class="grid g2"><label class="check"><input type="checkbox" data-check="ci-pins"><span>Dependencies are pinned or resolved by a controlled package-lock/environment process.</span></label><label class="check"><input type="checkbox" data-check="ci-presets"><span>CI commands are represented by presets or exact documented commands.</span></label><label class="check"><input type="checkbox" data-check="ci-install"><span>Library CI validates a fresh external consumer against the installed package.</span></label><label class="check"><input type="checkbox" data-check="ci-clean"><span>At least one CI path configures from a clean build tree.</span></label></div>
+<label class="check"><input type="checkbox" data-check="ci"><span>I can define a CI matrix that tests configure, build, test, installation consumption, and packaging deliberately.</span></label>
+</section>
+
+<section class="section" id="s15" data-title="Diagnostics debugging trace expand list cache configure log compile commands verbose graphviz troubleshoot find package debug">
+<h2>15. Diagnostics and troubleshooting</h2>
+<div class="grid g3"><div class="kpi"><b>See configure decisions</b><code>cmake -S . -B build --log-level=VERBOSE</code></div><div class="kpi"><b>Trace listfile execution</b><code>cmake -S . -B build --trace-expand</code></div><div class="kpi"><b>Inspect native commands</b><code>cmake --build build --verbose</code></div><div class="kpi"><b>Package search debug</b><code>cmake -S . -B build --debug-find</code></div><div class="kpi"><b>Compile database</b><code>-DCMAKE_EXPORT_COMPILE_COMMANDS=ON</code></div><div class="kpi"><b>Fresh variable listing</b><code>cmake -S . -B build -LAH</code></div></div>
+<h3>Troubleshooting matrix</h3><input class="search" id="troubleSearch" placeholder="Filter: include, link, package, cache, cross, generated…"><div class="tablewrap"><table class="table"><thead><tr><th>Symptom</th><th>Likely layer</th><th>What to inspect</th><th>Typical correction</th></tr></thead><tbody id="troubleRows"></tbody></table></div>
+<div class="callout">Debug from the graph outward: identify the failing target, inspect the exact native compile/link invocation, then trace which target property or dependency interface contributed the missing or unexpected behavior.</div>
+<label class="check"><input type="checkbox" data-check="debug"><span>I can inspect cache state, trace configuration, reveal native commands, debug package discovery, and reason backward from a failing target.</span></label>
+</section>
+
+<section class="section" id="s16" data-title="Advanced file API IDE integration instrumentation C++ modules dependency providers package registry configure log workflow modern CMake">
+<h2>16. Advanced surfaces: IDEs, File API, instrumentation, and evolving capabilities</h2>
+<p>CMake is also a machine-facing coordination substrate. IDEs and tools can query semantic build information through the file-based API rather than scraping generator-specific files.</p>
+<div class="grid g2"><div>
+<h3>File API flow</h3><div class="stack"><div class="layer"><b>Client writes query</b><br><code>&lt;build&gt;/.cmake/api/v1/query/...</code></div><div class="layer"><b>CMake configures and generates</b><br><span class="mini">Queries are read as part of buildsystem generation.</span></div><div class="layer"><b>CMake writes indexed reply JSON</b><br><code>&lt;build&gt;/.cmake/api/v1/reply/index-*.json</code></div><div class="layer"><b>Client consumes object kinds</b><br><span class="mini">codemodel · cache · cmakeFiles · toolchains · configureLog</span></div></div>
+</div><div>
+<h3>Representative advanced areas</h3><table class="table"><tr><th>Area</th><th>Use</th></tr><tr><td>File API</td><td>IDE and tool semantic integration.</td></tr><tr><td>Configure log</td><td>Structured information about configure checks.</td></tr><tr><td>Instrumentation</td><td>Observe command execution and build behavior.</td></tr><tr><td>C++ modules support</td><td>Toolchain-aware scanning and module metadata workflows.</td></tr><tr><td>Dependency providers</td><td>Package-manager or custom interception of dependency resolution.</td></tr><tr><td>Workflow presets</td><td>Declarative multi-step developer and CI operations.</td></tr></table>
+</div></div>
+<h3>Minimal File API request illustration</h3><pre><button class="copy">copy</button># Ask for codemodel v2 in a configured build tree
+mkdir -p build/.cmake/api/v1/query
+touch build/.cmake/api/v1/query/codemodel-v2
+cmake -S . -B build
+# Read build/.cmake/api/v1/reply/index-*.json</pre>
+<div class="callout warn">Advanced features are version-sensitive. State your minimum supported CMake version deliberately, read the exact version's documentation, and use policies as migration markers rather than accidental defaults.</div>
+<label class="check"><input type="checkbox" data-check="advanced"><span>I recognize CMake as an integration surface for IDEs and tooling, not only a human-authored build description.</span></label>
+</section>
+
+<section class="section" id="s17" data-title="Patterns anti patterns modern CMake best practices avoid global flags glob source build install target based">
+<h2>17. Production patterns and anti-patterns</h2>
+<div class="tablewrap"><table class="table"><tr><th>Prefer</th><th>Avoid</th><th>Why</th></tr><tr><td>Target-scoped commands</td><td>Global compile/link/include mutation</td><td>Local ownership and transitive semantics remain visible.</td></tr><tr><td>Out-of-source build trees</td><td>Generated files in source tree</td><td>Disposable configuration-specific state stays isolated.</td></tr><tr><td>Namespaced imported/config-package targets</td><td>Raw path and flag reconstruction</td><td>Consumers receive accurate metadata.</td></tr><tr><td>Explicit sources or deliberate regeneration strategy</td><td>Unexamined source globbing</td><td>Build graph changes remain predictable.</td></tr><tr><td>Presets and toolchain files</td><td>Copy-pasted command folklore</td><td>Developer and CI entry points are repeatable.</td></tr><tr><td>Installed-package consumer test</td><td>Only testing inside producer build tree</td><td>Export and install errors surface before release.</td></tr><tr><td>Pin dependency versions</td><td>Mutable dependency branches in CI</td><td>Rebuilds remain explainable.</td></tr><tr><td>Small auditable generator expressions</td><td>Dense nested genex puzzles</td><td>Context-specific logic remains maintainable.</td></tr></table></div>
+<h3>Architecture review questions</h3><div class="grid g2"><div class="kpi"><b>Ownership</b>Which target owns each include path, compile feature, definition, and link dependency?</div><div class="kpi"><b>Boundary</b>Does this belong in project source, a preset, a toolchain file, or environment provisioning?</div><div class="kpi"><b>Consumer contract</b>Can an external project use the installed package with one <code>find_package()</code> and target link?</div><div class="kpi"><b>Reproducibility</b>Can a clean CI worker reconstruct the intended graph from named inputs?</div></div>
+<label class="check"><input type="checkbox" data-check="patterns"><span>I can identify legacy ambient-state patterns and replace them with target-owned, reproducible architecture.</span></label>
+</section>
+
+<section class="section" id="s18" data-title="Cheat sheet command reference glossary vocabulary reference index">
+<h2>18. Cheat sheet and glossary</h2>
+<h3>Command map</h3><div class="tablewrap"><table class="table"><tr><th>Intent</th><th>Core commands</th></tr><tr><td>Declare project</td><td><code>cmake_minimum_required</code> · <code>project</code></td></tr><tr><td>Create graph nodes</td><td><code>add_executable</code> · <code>add_library</code> · <code>add_custom_target</code></td></tr><tr><td>Attach requirements</td><td><code>target_link_libraries</code> · <code>target_include_directories</code> · <code>target_compile_features</code> · <code>target_compile_definitions</code> · <code>target_compile_options</code> · <code>target_link_options</code> · <code>target_sources</code></td></tr><tr><td>Compose directories/modules</td><td><code>add_subdirectory</code> · <code>include</code> · <code>list(APPEND)</code></td></tr><tr><td>Dependencies</td><td><code>find_package</code> · <code>include(FetchContent)</code> · <code>FetchContent_MakeAvailable</code></td></tr><tr><td>Generation</td><td><code>configure_file</code> · <code>file(GENERATE)</code> · <code>add_custom_command</code></td></tr><tr><td>Testing</td><td><code>include(CTest)</code> · <code>enable_testing</code> · <code>add_test</code> · <code>set_tests_properties</code></td></tr><tr><td>Distribution</td><td><code>install</code> · <code>export</code> · <code>configure_package_config_file</code> · <code>include(CPack)</code></td></tr></table></div>
+<h3>Glossary cards</h3><div class="grid g3" id="glossary"></div>
+<label class="check"><input type="checkbox" data-check="glossary"><span>I can use the command map as a practical index and define the central CMake vocabulary.</span></label>
+</section>
+
+<section class="section" id="s19" data-title="Labs quiz exercises checkpoints learning path practice">
+<h2>19. Labs and knowledge checks</h2>
+<h3>Progressive labs</h3><div class="grid g2"><label class="check"><input type="checkbox" data-check="lab1"><span><b>Lab 1:</b> build a C++ executable in an out-of-source Ninja build tree and switch Debug/Release correctly.</span></label><label class="check"><input type="checkbox" data-check="lab2"><span><b>Lab 2:</b> extract a library, propagate public headers and <code>cxx_std_20</code>, and link an app to the library target.</span></label><label class="check"><input type="checkbox" data-check="lab3"><span><b>Lab 3:</b> add CTest unit tests with labels, timeout, parallel execution, and JUnit output.</span></label><label class="check"><input type="checkbox" data-check="lab4"><span><b>Lab 4:</b> create a project preset and a user-local derived preset without committing local paths.</span></label><label class="check"><input type="checkbox" data-check="lab5"><span><b>Lab 5:</b> install/export the library and validate it from a separate consumer project using <code>find_package()</code>.</span></label><label class="check"><input type="checkbox" data-check="lab6"><span><b>Lab 6:</b> add a generated header or code-generation command with explicit outputs, dependencies, and byproducts.</span></label><label class="check"><input type="checkbox" data-check="lab7"><span><b>Lab 7:</b> create a toolchain file and explain host/target resolution, even if the cross-compiler is not installed.</span></label><label class="check"><input type="checkbox" data-check="lab8"><span><b>Lab 8:</b> produce a File API codemodel query and inspect the reply index.</span></label></div>
+<h3>Quiz</h3><div id="quiz"></div>
+<label class="check"><input type="checkbox" data-check="quizdone"><span>I completed the knowledge check and reviewed the explanations for any incorrect responses.</span></label>
+</section>
+
+<section class="section" id="s20" data-title="Sources official documentation references CMake 4.3.3">
+<h2>20. Primary sources and version notes</h2>
+<p>This guide is an offline learning artifact synthesized from the official CMake 4.3.3 documentation. CMake behavior is version-sensitive. For implementation decisions, verify the manual page for the exact minimum and deployed versions used by your project.</p>
+<div class="tablewrap"><table class="table"><tr><th>Topic</th><th>Official source</th></tr>
+<tr><td>Reference documentation</td><td><a href="https://cmake.org/cmake/help/latest/index.html">CMake Reference Documentation</a></td></tr>
+<tr><td>Downloads and current release</td><td><a href="https://cmake.org/download/">Download CMake</a></td></tr>
+<tr><td>Official tutorial</td><td><a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">CMake Tutorial</a></td></tr>
+<tr><td>Buildsystem targets</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-buildsystem.7.html">cmake-buildsystem(7)</a></td></tr>
+<tr><td>Language syntax and listfiles</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-language.7.html">cmake-language(7)</a></td></tr>
+<tr><td>Generators</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html">cmake-generators(7)</a></td></tr>
+<tr><td>Target linkage and scopes</td><td><a href="https://cmake.org/cmake/help/latest/command/target_link_libraries.html">target_link_libraries()</a></td></tr>
+<tr><td>Dependencies</td><td><a href="https://cmake.org/cmake/help/latest/guide/using-dependencies/index.html">Using Dependencies Guide</a></td></tr>
+<tr><td>FetchContent</td><td><a href="https://cmake.org/cmake/help/latest/module/FetchContent.html">FetchContent module</a></td></tr>
+<tr><td>Presets</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html">cmake-presets(7)</a></td></tr>
+<tr><td>Generator expressions</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html">cmake-generator-expressions(7)</a></td></tr>
+<tr><td>Policies</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-policies.7.html">cmake-policies(7)</a></td></tr>
+<tr><td>Toolchains</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html">cmake-toolchains(7)</a></td></tr>
+<tr><td>Installation</td><td><a href="https://cmake.org/cmake/help/latest/command/install.html">install()</a></td></tr>
+<tr><td>Importing and exporting</td><td><a href="https://cmake.org/cmake/help/latest/guide/importing-exporting/index.html">Importing and Exporting Guide</a></td></tr>
+<tr><td>CTest</td><td><a href="https://cmake.org/cmake/help/latest/manual/ctest.1.html">ctest(1)</a></td></tr>
+<tr><td>CPack</td><td><a href="https://cmake.org/cmake/help/latest/manual/cpack.1.html">cpack(1)</a></td></tr>
+<tr><td>File API</td><td><a href="https://cmake.org/cmake/help/latest/manual/cmake-file-api.7.html">cmake-file-api(7)</a></td></tr>
+</table></div>
+<p class="foot">This HTML file contains no external JavaScript, fonts, or runtime dependencies. Interactions and saved progress run locally in the browser using standard Web APIs.</p>
+<label class="check"><input type="checkbox" data-check="sources"><span>I know where to verify behavior against official documentation for the project version I actually support.</span></label>
+</section>
+</main></div>
+<script>
+const sections=[
+['s0','Mental model'],['s1','First project'],['s2','Language'],['s3','Configure + generators'],['s4','Targets'],['s5','Usage requirements'],['s6','Architecture'],['s7','Dependencies'],['s8','Presets'],['s9','Generator expressions'],['s10','Generated files'],['s11','CTest'],['s12','Install + package'],['s13','Toolchains'],['s14','CI'],['s15','Diagnostics'],['s16','Advanced surfaces'],['s17','Patterns'],['s18','Cheat sheet'],['s19','Labs + quiz'],['s20','Sources']
+];
+const lanes={
+'all':{label:'Full atlas',ids:sections.map(x=>x[0])},
+'beginner':{label:'Beginner',ids:['s0','s1','s2','s3','s4','s5','s19']},
+'app':{label:'Application author',ids:['s0','s1','s3','s4','s5','s6','s7','s8','s11','s14','s15','s17']},
+'library':{label:'Library author',ids:['s4','s5','s6','s7','s9','s12','s14','s17']},
+'ci':{label:'CI / release',ids:['s3','s7','s8','s11','s12','s13','s14','s15']},
+'tooling':{label:'IDE / tooling',ids:['s3','s4','s9','s10','s13','s15','s16']}
+};
+const nav=document.getElementById('nav');sections.forEach(([id,label],i)=>{nav.insertAdjacentHTML('beforeend',`<a href="#${id}" data-for="${id}"><span class="n">${String(i).padStart(2,'0')}</span><span>${label}</span></a>`) });
+const laneChips=document.getElementById('laneChips');Object.entries(lanes).forEach(([key,v],i)=>laneChips.insertAdjacentHTML('beforeend',`<button class="chip ${i===0?'active':''}" data-lane="${key}">${v.label}</button>`));
+laneChips.onclick=e=>{if(!e.target.matches('.chip'))return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');const ids=lanes[e.target.dataset.lane].ids;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('route',!ids.includes(s.id)));document.querySelectorAll('.nav a').forEach(a=>a.style.opacity=ids.includes(a.dataset.for)?'1':'.38')};
+const pipelineData=[
+['1. Describe','CMakeLists.txt declares project targets, properties, dependencies, tests, install rules, and optional modules.'],
+['2. Configure','CMake interprets listfiles, evaluates normal language logic, detects the toolchain, resolves packages, and records cache state.'],
+['3. Generate','CMake writes generator-specific native build files. Deferred generator expressions are resolved in appropriate contexts.'],
+['4. Build','Ninja, Make, MSBuild, Xcode, or another native tool compiles, links, and runs declared build steps incrementally.'],
+['5. Validate','CTest executes tests registered in the build tree. CI can filter, parallelize, emit JUnit, and use presets.'],
+['6. Distribute','Install rules create a consumer-facing tree. Export metadata enables find_package(). CPack can produce packages.']
+];
+const pipeline=document.getElementById('pipeline'), pipelineDetail=document.getElementById('pipelineDetail');pipelineData.forEach((x,i)=>pipeline.insertAdjacentHTML('beforeend',`<button class="step ${i===0?'active':''}" data-step="${i}">${x[0]}</button>`));function showStep(i){document.querySelectorAll('.step').forEach(x=>x.classList.toggle('active',+x.dataset.step===+i));pipelineDetail.innerHTML=`<b>${pipelineData[i][0]}</b><br>${pipelineData[i][1]}`};pipeline.onclick=e=>{if(e.target.matches('.step'))showStep(e.target.dataset.step)};showStep(0);
+const targetData={
+'fmt::fmt':'Imported dependency target. It models a library provided by a package and carries usage requirements for consumers.',
+'core':'Static library. It publicly links fmt::fmt, so its consumers inherit the dependency interface. Its warning target is private.',
+'warnings':'Interface library. It produces no artifact; it forwards compiler-warning policy to targets that opt into it.',
+'cli':'Static library. It publicly links core, so app receives the transitive core and fmt interfaces. Warnings remain private.',
+'app':'Executable leaf target. It privately consumes cli. Requirements needed to compile/link app arrive transitively through target interfaces.'};
+document.getElementById('targetGraph').onclick=e=>{const g=e.target.closest('[data-target]');if(!g)return;document.getElementById('targetInfo').innerHTML=`<b>${g.dataset.target}</b><br>${targetData[g.dataset.target]}`};
+function renderScope(){const v=document.getElementById('scopeSel').value;let owner=v!=='INTERFACE',consumer=v!=='PRIVATE';document.getElementById('scopeOut').innerHTML=`<div class="layer"><b>Owner target uses dependency?</b> ${owner?'Yes':'No'}</div><div class="layer"><b>Direct consumer inherits dependency?</b> ${consumer?'Yes':'No'}</div><div class="layer"><b>Interpretation</b> ${v==='PRIVATE'?'Implementation detail of the owner.':v==='PUBLIC'?'Required by the owner and by downstream consumers.':'Consumer-only usage requirement; owner does not use it for its own build.'}</div>`};document.getElementById('scopeRun').onclick=renderScope;renderScope();
+const depData={installed:['Use find_package()','Prefer config mode and imported targets shipped by the package. Let environment provisioning or a package manager supply the artifact.'],source:['Use FetchContent deliberately','Populate pinned source during configure so it can join the current target graph through add_subdirectory()-style integration.'],super:['Use ExternalProject or a superbuild','Keep the dependency lifecycle separate: download, configure, build, install, and then consume its installed outputs.'],system:['Use FindPkgConfig when appropriate','Use pkg-config metadata for non-CMake packages, while recognizing that its integration is less target-rich than a good config package.']};function renderDep(){const d=depData[document.getElementById('depSel').value];document.getElementById('depOut').innerHTML=`<b>${d[0]}</b><br>${d[1]}`};document.getElementById('depRun').onclick=renderDep;renderDep();
+function preset(){const gen=document.getElementById('presetGen').value,type=document.getElementById('presetType').value,tests=document.getElementById('presetTests').checked;const multi=gen.includes('Multi');const obj={version:10,configurePresets:[{name:'dev',displayName:`Developer ${type}`,generator:gen,binaryDir:'${sourceDir}/build/${presetName}',cacheVariables:{CMAKE_EXPORT_COMPILE_COMMANDS:true,BUILD_TESTING:tests}}],buildPresets:[{name:'dev',configurePreset:'dev'}],testPresets:[{name:'dev',configurePreset:'dev',output:{outputOnFailure:true}}],workflowPresets:[{name:'dev',steps:[{type:'configure',name:'dev'},{type:'build',name:'dev'},{type:'test',name:'dev'}]}]};if(!multi)obj.configurePresets[0].cacheVariables.CMAKE_BUILD_TYPE=type;else {obj.buildPresets[0].configuration=type;obj.testPresets[0].configuration=type};document.getElementById('presetOut').textContent=JSON.stringify(obj,null,2)}document.getElementById('presetRun').onclick=preset;preset();
+function genEval(){const c=document.getElementById('genContext').value;const isBuild=c.startsWith('build'),debug=c.includes('debug'),compiler=c.endsWith('gnu')?'GNU':c.endsWith('msvc')?'MSVC':'Clang';document.getElementById('genOut').textContent=[`context: ${c}`,`$<CONFIG:Debug>                       => ${debug?1:0}`,`$<CXX_COMPILER_ID:GNU,Clang>         => ${['GNU','Clang'].includes(compiler)?1:0}`,`$<BUILD_INTERFACE:source/include>    => ${isBuild?'source/include':''}`,`$<INSTALL_INTERFACE:include>         => ${isBuild?'':'include'}`,`$<IF:$<CONFIG:Debug>,trace,optimized> => ${debug?'trace':'optimized'}`].join('\n')}document.getElementById('genRun').onclick=genEval;genEval();
+const trouble=[
+['header not found while compiling consumer','usage requirements / install interface','Verbose compile command; INTERFACE_INCLUDE_DIRECTORIES; BUILD_INTERFACE versus INSTALL_INTERFACE','Attach public headers/include paths to owning target; install header file set; use install-relative interface path.'],
+['undefined reference or unresolved external symbol','link graph','Verbose link line; target_link_libraries scopes; library order/native tool output','Link required target; correct PUBLIC/PRIVATE propagation; ensure symbol is built/exported.'],
+['find_package cannot locate package','dependency discovery','--debug-find; CMAKE_PREFIX_PATH; package install layout; config file name','Install package metadata correctly or supply prefix/package-manager integration.'],
+['wrong Debug/Release artifacts','configuration model','Generator type; CMAKE_BUILD_TYPE; --config; imported target configurations','Use configure-time build type for single-config generators and build-time --config for multi-config.'],
+['custom generator races or stale files','generated files','OUTPUT, DEPENDS, BYPRODUCTS, target dependencies, native verbose graph','Declare build-time outputs and dependency edges explicitly; avoid side-effect-only commands.'],
+['cross-build links host library','toolchain discovery','Toolchain file; sysroot; find-root modes; package paths','Restrict package/library/include lookup to target roots; separate host tools from target artifacts.'],
+['changing compiler has no effect','cache / build-tree identity','CMakeCache.txt; selected generator and toolchain','Create a fresh build tree for compiler/toolchain changes.'],
+['works in repository but installed consumer fails','export/install contract','Installed config file; exported targets; interface paths; transitive dependencies','Test a separate consumer against cmake --install output and fix export metadata.'],
+['flags leak into unrelated targets','ambient directory state','Directory-level compile options, include_directories, add_definitions','Move behavior onto interface or concrete targets using target_* commands.'],
+['IDE sees stale target structure','configure/generate or File API','Reconfigure output; File API reply index; IDE CMake integration logs','Trigger configure/generate and inspect current reply index rather than stale generator files.']
+];function troubleRender(){const q=document.getElementById('troubleSearch').value.toLowerCase();document.getElementById('troubleRows').innerHTML=trouble.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')};document.getElementById('troubleSearch').oninput=troubleRender;troubleRender();
+const glossary=[['Build tree','Generated configuration-specific directory holding cache, native build files, object files, and artifacts.'],['Cache','Persisted configure-time key/value state stored primarily in CMakeCache.txt.'],['Config package','Package-provided CMake metadata used by find_package() config mode to recreate imported targets.'],['Configure','Interpret listfiles, detect toolchain, resolve settings, and prepare build model.'],['CPack','CMake companion packaging program that creates installer or archive formats through package generators.'],['CTest','CMake companion test driver for registered tests in generated build trees.'],['File API','Versioned JSON query/reply interface used by tools to inspect semantic build information.'],['Generator','Backend that writes inputs for a native buildsystem such as Ninja or Visual Studio.'],['Generator expression','Deferred $<...> expression evaluated in a generation or consumer context.'],['IMPORTED target','Logical target representing an artifact built or installed elsewhere.'],['Install tree','Consumer-facing deployed layout created by install rules.'],['Interface library','Artifact-free target that forwards usage requirements.'],['Listfile','CMake language input: CMakeLists.txt or a .cmake module/script.'],['Native build tool','Tool such as Ninja, Make, MSBuild, or Xcode that performs actual incremental build steps.'],['Policy','Compatibility migration mechanism for behavior changes across CMake versions.'],['Preset','Named JSON configuration for repeatable configure/build/test/package/workflow invocation.'],['Source tree','Human-authored project directory containing code and CMake descriptions.'],['Target','Named logical graph node representing a binary, library, interface, imported artifact, or custom operation.'],['Toolchain file','Early-loaded CMake file describing target platform compilers, sysroot, and lookup behavior.'],['Usage requirement','Target-owned compile/link/include requirement that may propagate transitively to consumers.']];document.getElementById('glossary').innerHTML=glossary.map(([a,b])=>`<div class="kpi"><b>${a}</b>${b}</div>`).join('');
+const quiz=[
+['What does CMake normally generate?',['A native buildsystem for a selected generator','Machine code directly','Only Makefiles','A package manager lockfile'],0,'CMake models the project and generates native build files. The selected native tool performs actual build steps.'],
+['Which scope means a dependency is used by the owner and propagated to consumers?',['PRIVATE','PUBLIC','INTERFACE','CACHE'],1,'PUBLIC combines owner use with consumer propagation.'],
+['Where should personal machine-specific preset details normally live?',['Committed root CMakeLists.txt','CMakeUserPresets.json','Installed package config','CTestTestfile.cmake'],1,'Project presets are shareable; user presets are intended for local developer details and normally stay untracked.'],
+['Which tool runs registered tests from a generated build tree?',['CPack','CTest','Ninja only','FetchContent'],1,'CTest is the test driver.'],
+['What should happen when changing a toolchain in an existing build tree?',['Only rerun cmake --build','Prefer a fresh build tree','Edit generated Ninja files','Change the install prefix'],1,'Toolchain and generator selection are build-tree identity decisions. Clean regeneration avoids contaminated cache state.'],
+['Which mechanism is most appropriate for package-provided imported targets already available on the system?',['find_package() config mode','add_custom_target()','file(GENERATE)','enable_testing()'],0,'Config-mode package metadata is normally the most reliable package integration because it ships with the package.'],
+['Which phase is appropriate for a source-code generator executable that must run during compilation?',['Build time via add_custom_command()','Only configure time via set()','Install time only','CPack time only'],0,'Build-time generators should be modeled with outputs, dependencies, and byproducts.'],
+['Why test an installed package from a separate consumer project?',['To verify export and install interfaces','To change the compiler automatically','To avoid writing tests','To regenerate documentation'],0,'Internal success does not prove that installed target metadata is correct for downstream users.']
+];const quizBox=document.getElementById('quiz');quiz.forEach((q,qi)=>{quizBox.insertAdjacentHTML('beforeend',`<div class="quizq" data-q="${qi}"><b>${qi+1}. ${q[0]}</b><div>${q[1].map((a,ai)=>`<button class="btn" data-a="${ai}">${a}</button>`).join('')}</div><div class="result mini"></div></div>`)});quizBox.onclick=e=>{if(!e.target.matches('[data-a]'))return;const box=e.target.closest('.quizq'),qi=+box.dataset.q,ai=+e.target.dataset.a;box.querySelectorAll('button').forEach(b=>b.classList.remove('correct','wrong'));e.target.classList.add(ai===quiz[qi][2]?'correct':'wrong');box.querySelector('.result').innerHTML=`<b>${ai===quiz[qi][2]?'Correct.':'Review:'}</b> ${quiz[qi][3]}`};
+function addCopyButtons(){document.querySelectorAll('pre').forEach(pre=>{if(pre.querySelector('.copy'))return;const b=document.createElement('button');b.className='copy';b.textContent='copy';pre.prepend(b)});document.body.addEventListener('click',async e=>{if(!e.target.matches('.copy'))return;const pre=e.target.closest('pre');const text=pre.innerText.replace(/^copy\s*/,'');try{await navigator.clipboard.writeText(text);e.target.textContent='copied';setTimeout(()=>e.target.textContent='copy',900)}catch{e.target.textContent='select';setTimeout(()=>e.target.textContent='copy',900)}})}addCopyButtons();
+const memoryStore={};const safeStorage={get(k){try{return localStorage.getItem(k)}catch{return memoryStore[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch{memoryStore[k]=v}},remove(k){try{localStorage.removeItem(k)}catch{delete memoryStore[k]}}};
+const storageKey='cmake-az-progress-v1';const saved=JSON.parse(safeStorage.get(storageKey)||'{}');document.querySelectorAll('[data-check]').forEach(c=>{c.checked=!!saved[c.dataset.check];c.addEventListener('change',()=>{saved[c.dataset.check]=c.checked;safeStorage.set(storageKey,JSON.stringify(saved));progress()})});function progress(){const c=[...document.querySelectorAll('[data-check]')],n=c.filter(x=>x.checked).length,p=Math.round(100*n/c.length);document.getElementById('progressBar').style.width=p+'%';document.getElementById('progressText').textContent=`${n}/${c.length} checkpoints complete · ${p}%`};progress();
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset all locally saved guide progress?')){safeStorage.remove(storageKey);document.querySelectorAll('[data-check]').forEach(c=>c.checked=false);progress()}};
+const themeKey='cmake-az-theme';if(safeStorage.get(themeKey)==='light')document.documentElement.classList.add('light');document.getElementById('themeBtn').onclick=()=>{document.documentElement.classList.toggle('light');safeStorage.set(themeKey,document.documentElement.classList.contains('light')?'light':'dark')};
+let expanded=false;document.getElementById('expandBtn').onclick=()=>{expanded=!expanded;document.querySelectorAll('details').forEach(d=>d.open=expanded);document.getElementById('expandBtn').textContent=expanded?'Collapse notes':'Expand notes'};
+document.getElementById('search').oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.section').forEach(s=>s.classList.toggle('hidden',q&&!s.innerText.toLowerCase().includes(q)&&!s.dataset.title.toLowerCase().includes(q)));document.querySelectorAll('.nav a').forEach(a=>{const s=document.getElementById(a.dataset.for);a.classList.toggle('hit',q&&s.innerText.toLowerCase().includes(q))})};
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

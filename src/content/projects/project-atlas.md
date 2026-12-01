@@ -7,8 +7,10 @@ github: "https://github.com/ppeck1/project-atlas"
 repo: "ppeck1/project-atlas"
 pinned: true
 status: active
-image: "/assets/project-shots/project-atlas/today.png"
-imageAlt: "Project Atlas Today screen showing focus work, overdue items, phone queue, and blocked work."
+demo: "https://github.com/ppeck1/project-atlas/releases/tag/v1.4.2"
+demoLabel: "Download for Windows"
+image: "/assets/project-shots/project-atlas/capsule.png"
+imageAlt: "Project Atlas Capsule showing the accepted state and next action for a synthetic demo project."
 featured: true
 priority: 2
 portfolioGroup: selected
@@ -30,9 +32,13 @@ Human edits to accepted project truth retain revision history and reject stale s
 - Which local sources support a project and when they were last observed.
 - Which optional integration is allowed to see or change which fields.
 
-![Earlier Project Atlas project view](/assets/project-shots/project-atlas/projects.png)
+## From the project record to the next action
 
-This retained portfolio capture shows an earlier project view. The [current repository screenshots and capture manifest](https://github.com/ppeck1/project-atlas/tree/main/docs/screenshots) are the source for the latest interface and its public-safe demo evidence.
+I open Capsule to see which decisions and risks are already accepted and what action the available evidence supports. From there, Workboard shows which items I can start and which still need review, a decision, or a dependency to clear.
+
+![Project Atlas Workboard showing ready work, decisions, blocked items, and work in progress for synthetic projects.](/assets/project-shots/project-atlas/workboard.png)
+
+Both screenshots come from a synthetic workspace captured with the 1.4.2+3 Windows build. The [capture manifest](https://github.com/ppeck1/project-atlas/blob/main/docs/screenshots/capture_manifest.json) records the fixture and build. The [v1.4.2 release](https://github.com/ppeck1/project-atlas/releases/tag/v1.4.2) includes the Windows download.
 
 ## Data and integration boundaries
 

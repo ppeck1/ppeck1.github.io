@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HCL / Terraform A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#182240;--ink:#ecf2ff;--muted:#aeb9d2;--accent:#8fd3ff;--accent2:#b69cff;--ok:#78e0a2;--warn:#ffd37e;--bad:#ff8d8d;--line:#2c3a62;--code:#08101f;--shadow:0 16px 40px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top left,#18254a 0,#0b1020 42%,#070b16 100%);color:var(--ink);line-height:1.58}a{color:var(--accent)}
+header{padding:56px 28px 28px;max-width:1280px;margin:auto}h1{font-size:clamp(2.1rem,4.8vw,4.9rem);line-height:.98;margin:0 0 12px;letter-spacing:-.06em}.subtitle{font-size:1.15rem;color:var(--muted);max-width:920px}.badge{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:6px 10px;border-radius:999px;color:var(--muted);font-size:.85rem;margin:4px 6px 4px 0}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:22px;max-width:1280px;margin:auto;padding:0 24px 60px}nav{position:sticky;top:12px;align-self:start;background:rgba(18,26,51,.92);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);max-height:94vh;overflow:auto}nav input{width:100%;padding:11px 12px;border-radius:12px;background:var(--code);border:1px solid var(--line);color:var(--ink);margin-bottom:10px}nav a{display:block;text-decoration:none;color:var(--muted);padding:8px 9px;border-radius:10px;font-size:.94rem}nav a:hover{background:var(--panel2);color:var(--ink)}main{min-width:0}.card{background:linear-gradient(180deg,rgba(24,34,64,.95),rgba(18,26,51,.95));border:1px solid var(--line);border-radius:22px;padding:24px;margin:0 0 22px;box-shadow:var(--shadow)}h2{font-size:2rem;letter-spacing:-.035em;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{font-size:1.35rem;margin:28px 0 8px;color:#fff}h4{margin:20px 0 8px;color:var(--accent)}p,li{color:#dbe5fb}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.mini{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:14px}.mini strong{color:#fff}.callout{border-left:4px solid var(--accent);background:rgba(143,211,255,.08);padding:14px 16px;border-radius:12px;margin:14px 0}.warn{border-left-color:var(--warn);background:rgba(255,211,126,.08)}.bad{border-left-color:var(--bad);background:rgba(255,141,141,.08)}.ok{border-left-color:var(--ok);background:rgba(120,224,162,.08)}
+pre{background:var(--code);border:1px solid #223153;border-radius:16px;padding:16px;overflow:auto;position:relative;white-space:pre}code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:#f5f8ff}.copy{position:absolute;right:10px;top:10px;background:#223153;color:#fff;border:1px solid #3a4e83;border-radius:9px;padding:5px 9px;cursor:pointer}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tab{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);padding:8px 12px;border-radius:999px;cursor:pointer}.tab.active{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#08101f;border-color:transparent}.tabPanel{display:none}.tabPanel.active{display:block}.diagram{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:center;margin:16px 0}.node{padding:12px;text-align:center;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:14px;font-size:.9rem}.arrow{text-align:center;color:var(--accent);font-size:1.4rem}.quiz button,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:10px;margin:4px;cursor:pointer}.quiz button.correct{background:rgba(120,224,162,.25);border-color:var(--ok)}.quiz button.wrong{background:rgba(255,141,141,.22);border-color:var(--bad)}table{width:100%;border-collapse:collapse;margin:12px 0;overflow:hidden;border-radius:12px}th,td{border:1px solid var(--line);padding:9px 10px;vertical-align:top}th{background:#172447;color:#fff}td{color:#dbe5fb}.pill{display:inline-block;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:.78rem}.kbd{font-family:ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 5px;background:var(--code)}
+.checklist label{display:block;padding:8px;border-bottom:1px solid rgba(255,255,255,.06)}.checklist input{margin-right:8px}.progress{height:10px;background:#071024;border:1px solid var(--line);border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent))}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.svgwrap{background:#091225;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:auto}.small{font-size:.9rem}@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}.split{grid-template-columns:1fr}}
+mark{background:rgba(255,211,126,.28);color:#fff;border-radius:4px;padding:0 2px}.hidden{display:none!important}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="hcl-terraform">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="hcl-terraform" data-library-root="../../">
+<header>
+  <span class="badge">HCL</span><span class="badge">Terraform</span><span class="badge">OpenTofu-compatible concepts</span><span class="badge">IaC from simple to advanced</span>
+  <h1>HCL / Terraform A-to-Z Interactive Guide</h1>
+  <p class="subtitle">A dense, practical field guide to writing, operating, reviewing, scaling, and governing Terraform-style infrastructure as code. Designed as an interactive reference: scan the map, copy examples, test concepts, and use the checklists as operational gates.</p>
+</header>
+<div class="layout">
+<nav>
+  <input id="search" placeholder="Filter sections…" />
+  <a href="#mental-model">1. Mental model</a>
+  <a href="#install">2. Install and project setup</a>
+  <a href="#hcl">3. HCL syntax</a>
+  <a href="#tf-language">4. Terraform language</a>
+  <a href="#workflow">5. CLI workflow</a>
+  <a href="#state">6. State and backends</a>
+  <a href="#providers">7. Providers</a>
+  <a href="#variables">8. Variables, locals, outputs</a>
+  <a href="#resources">9. Resources and data</a>
+  <a href="#expressions">10. Expressions and functions</a>
+  <a href="#meta">11. Meta-arguments</a>
+  <a href="#modules">12. Modules</a>
+  <a href="#filestructure">13. File structure</a>
+  <a href="#envs">14. Environments</a>
+  <a href="#testing">15. Validation and testing</a>
+  <a href="#security">16. Security</a>
+  <a href="#ci">17. CI/CD</a>
+  <a href="#patterns">18. Advanced patterns</a>
+  <a href="#anti">19. Anti-patterns</a>
+  <a href="#labs">20. Labs</a>
+  <a href="#quiz">21. Quiz</a>
+  <a href="#refs">22. References</a>
+</nav>
+<main>
+<section id="mental-model" class="card searchable">
+<h2>1. Mental model: what Terraform is actually doing</h2>
+<p><strong>Terraform is a graph-based reconciler.</strong> HCL describes desired infrastructure. Providers expose real-world APIs. Terraform compares desired configuration, remembered state, and observed remote objects, then proposes a change plan.</p>
+<div class="diagram">
+  <div class="node">HCL configuration<br><span class="muted">desired state</span></div><div class="arrow">→</div>
+  <div class="node">Dependency graph<br><span class="muted">order + edges</span></div><div class="arrow">→</div>
+  <div class="node">Plan / apply<br><span class="muted">API operations</span></div>
+</div>
+<div class="grid">
+<div class="mini"><strong>Configuration</strong><br>Human-authored .tf files. Declare providers, variables, resources, data sources, modules, outputs, backend, and constraints.</div>
+<div class="mini"><strong>State</strong><br>Terraform’s map between resource addresses and real objects. Without state, Terraform cannot reliably know what it manages.</div>
+<div class="mini"><strong>Provider</strong><br>A plugin that knows one API domain: AWS, Azure, GCP, GitHub, Kubernetes, Cloudflare, Datadog, etc.</div>
+<div class="mini"><strong>Plan</strong><br>A proposed diff: create, update, replace, delete, or no-op. Plan is the central safety artifact.</div>
+</div>
+<div class="callout ok"><strong>Core invariant:</strong> Terraform does not “run scripts” in sequence. It builds a dependency graph and converges remote systems toward declared state.</div>
+</section>
+
+<section id="install" class="card searchable">
+<h2>2. Install and project setup</h2>
+<p>Use Terraform CLI or OpenTofu CLI. Terraform is HashiCorp’s product; OpenTofu is a community-driven fork designed as a drop-in replacement for many Terraform workflows. Most HCL concepts here apply to both.</p>
+<div class="tabs"><button class="tab active" data-tab="install-mac">macOS</button><button class="tab" data-tab="install-win">Windows</button><button class="tab" data-tab="install-linux">Linux</button></div>
+<div id="install-mac" class="tabPanel active"><pre><button class="copy">copy</button><code># Terraform via Homebrew
+brew tap hashicorp/tap
+brew install hashicorp/tap/terraform
+terraform -version
+
+# OpenTofu alternative
+brew install opentofu
+tofu -version</code></pre></div>
+<div id="install-win" class="tabPanel"><pre><button class="copy">copy</button><code># Terraform via winget
+winget install Hashicorp.Terraform
+terraform -version
+
+# OpenTofu via winget, if available in your registry
+winget search OpenTofu
+winget install OpenTofu.Tofu</code></pre></div>
+<div id="install-linux" class="tabPanel"><pre><button class="copy">copy</button><code># Common pattern: install from official package repo for your distro.
+# Then verify:
+terraform -version
+terraform -help
+
+# OpenTofu:
+tofu -version
+tofu -help</code></pre></div>
+<h3>Minimal working project</h3>
+<pre><button class="copy">copy</button><code>mkdir learn-terraform && cd learn-terraform
+cat > main.tf <<'HCL'
+terraform {
+  required_version = ">= 1.6.0"
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.5"
+    }
+  }
+}
+
+resource "local_file" "hello" {
+  filename = "hello.txt"
+  content  = "Hello from Terraform/HCL\n"
+}
+HCL
+
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+cat hello.txt
+terraform destroy</code></pre>
+</section>
+
+<section id="hcl" class="card searchable">
+<h2>3. HCL syntax from atoms to structures</h2>
+<p>HCL native syntax is built from <strong>blocks</strong>, <strong>arguments</strong>, and <strong>expressions</strong>. Terraform uses HCL as its configuration language, but HCL itself is more general.</p>
+<div class="split"><div><h3>Block shape</h3><pre><button class="copy">copy</button><code>block_type "label_one" "label_two" {
+  argument = expression
+
+  nested_block {
+    argument = expression
+  }
+}</code></pre></div><div><h3>Terraform resource example</h3><pre><button class="copy">copy</button><code>resource "aws_s3_bucket" "logs" {
+  bucket = "my-company-prod-logs"
+
+  tags = {
+    Environment = "prod"
+    ManagedBy   = "terraform"
+  }
+}</code></pre></div></div>
+<table><tr><th>Construct</th><th>Meaning</th><th>Example</th></tr><tr><td>Argument</td><td>Name equals value inside a block.</td><td><code>region = "us-east-1"</code></td></tr><tr><td>Block</td><td>Container with type, optional labels, body.</td><td><code>resource "aws_vpc" "main" {}</code></td></tr><tr><td>String</td><td>Quoted text with interpolation support.</td><td><code>"app-${var.env}"</code></td></tr><tr><td>Number</td><td>Integer or decimal.</td><td><code>3</code>, <code>10.5</code></td></tr><tr><td>Bool</td><td>True or false.</td><td><code>true</code></td></tr><tr><td>List/Tuple</td><td>Ordered collection.</td><td><code>["a", "b"]</code></td></tr><tr><td>Map/Object</td><td>Key-value collection.</td><td><code>{ name = "api" }</code></td></tr><tr><td>Null</td><td>Omitted/unset value signal.</td><td><code>null</code></td></tr></table>
+<h3>Strings, heredocs, comments</h3>
+<pre><button class="copy">copy</button><code># Single-line comment
+// Also single-line
+/* Multi-line comment */
+
+name = "api-${var.environment}"
+
+policy = <<-JSON
+{
+  "Version": "2012-10-17",
+  "Statement": []
+}
+JSON</code></pre>
+<div class="callout warn"><strong>Important:</strong> HCL is not YAML. Indentation improves readability but braces and equals signs define structure.</div>
+</section>
+
+<section id="tf-language" class="card searchable">
+<h2>4. Terraform language building blocks</h2>
+<div class="grid">
+<div class="mini"><strong>terraform</strong><br>Version constraints, provider requirements, backend config, experiments/cloud settings.</div>
+<div class="mini"><strong>provider</strong><br>Configures a plugin instance: region, endpoints, aliases, credentials behavior.</div>
+<div class="mini"><strong>resource</strong><br>Declares infrastructure Terraform manages directly.</div>
+<div class="mini"><strong>data</strong><br>Reads external existing infrastructure or computed provider facts.</div>
+<div class="mini"><strong>variable</strong><br>Input contract for a module.</div>
+<div class="mini"><strong>locals</strong><br>Internal named expressions.</div>
+<div class="mini"><strong>output</strong><br>Exported values from a root or child module.</div>
+<div class="mini"><strong>module</strong><br>Calls another Terraform configuration as a reusable unit.</div>
+</div>
+<pre><button class="copy">copy</button><code>terraform {
+  required_version = ">= 1.6.0, < 2.0.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+}
+
+variable "aws_region" {
+  type        = string
+  description = "AWS region for this stack."
+  default     = "us-east-1"
+}
+
+locals {
+  common_tags = {
+    ManagedBy = "terraform"
+    System    = "example"
+  }
+}</code></pre>
+</section>
+
+<section id="workflow" class="card searchable">
+<h2>5. CLI workflow: from init to destroy</h2>
+<div class="diagram"><div class="node">init</div><div class="arrow">→</div><div class="node">fmt</div><div class="arrow">→</div><div class="node">validate</div></div>
+<div class="diagram"><div class="node">plan</div><div class="arrow">→</div><div class="node">review</div><div class="arrow">→</div><div class="node">apply</div></div>
+<table><tr><th>Command</th><th>Purpose</th><th>Operational note</th></tr><tr><td><code>terraform init</code></td><td>Initialize backend, download providers/modules.</td><td>Run after cloning or changing providers/modules/backend.</td></tr><tr><td><code>terraform fmt -recursive</code></td><td>Canonical formatting.</td><td>Use in pre-commit and CI.</td></tr><tr><td><code>terraform validate</code></td><td>Static configuration validation.</td><td>Does not prove cloud permissions or business correctness.</td></tr><tr><td><code>terraform plan</code></td><td>Shows proposed operations.</td><td>Save plans for controlled apply: <code>-out=tfplan</code>.</td></tr><tr><td><code>terraform apply</code></td><td>Executes plan.</td><td>Prefer applying a reviewed saved plan in CI.</td></tr><tr><td><code>terraform destroy</code></td><td>Deprovisions managed objects.</td><td>Dangerous in shared/prod environments.</td></tr></table>
+<pre><button class="copy">copy</button><code>terraform init -upgrade
+terraform fmt -recursive -check
+terraform validate
+terraform plan -out=tfplan
+terraform show -no-color tfplan > plan.txt
+terraform apply tfplan</code></pre>
+<div class="callout bad"><strong>Production gate:</strong> never treat “plan succeeded” as “safe.” Review replacements, deletes, IAM changes, public exposure, networking blast radius, and state changes.</div>
+</section>
+
+<section id="state" class="card searchable">
+<h2>6. State and backends</h2>
+<p>State maps Terraform addresses to remote objects and stores metadata needed for planning. Local state is acceptable for learning. Team or production work needs a remote backend with locking, access control, encryption, and backup.</p>
+<svg class="svgwrap" width="100%" height="170" viewBox="0 0 900 170" role="img" aria-label="State model diagram">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#8fd3ff"/></marker></defs>
+<rect x="20" y="35" width="190" height="90" rx="16" fill="#182240" stroke="#2c3a62"/><text x="115" y="72" fill="#fff" text-anchor="middle">Configuration</text><text x="115" y="96" fill="#aeb9d2" text-anchor="middle">.tf desired state</text>
+<rect x="355" y="35" width="190" height="90" rx="16" fill="#182240" stroke="#2c3a62"/><text x="450" y="72" fill="#fff" text-anchor="middle">State</text><text x="450" y="96" fill="#aeb9d2" text-anchor="middle">address ↔ object</text>
+<rect x="690" y="35" width="190" height="90" rx="16" fill="#182240" stroke="#2c3a62"/><text x="785" y="72" fill="#fff" text-anchor="middle">Remote APIs</text><text x="785" y="96" fill="#aeb9d2" text-anchor="middle">cloud reality</text>
+<line x1="215" y1="80" x2="345" y2="80" stroke="#8fd3ff" stroke-width="3" marker-end="url(#arrow)"/><line x1="550" y1="80" x2="680" y2="80" stroke="#8fd3ff" stroke-width="3" marker-end="url(#arrow)"/>
+</svg>
+<h3>Remote backend example: S3</h3>
+<pre><button class="copy">copy</button><code>terraform {
+  backend "s3" {
+    bucket         = "my-org-terraform-state"
+    key            = "prod/network/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "terraform-locks" # older/common locking pattern
+    encrypt        = true
+  }
+}</code></pre>
+<h3>State commands</h3>
+<table><tr><th>Command</th><th>Use</th><th>Risk</th></tr><tr><td><code>state list</code></td><td>Show managed addresses.</td><td>Low.</td></tr><tr><td><code>state show</code></td><td>Inspect one state object.</td><td>May reveal secrets.</td></tr><tr><td><code>import</code></td><td>Adopt existing object into state.</td><td>Medium; config must match reality.</td></tr><tr><td><code>state mv</code></td><td>Rename/move object address without recreation.</td><td>Medium-high.</td></tr><tr><td><code>state rm</code></td><td>Forget object without deleting it.</td><td>High.</td></tr></table>
+<div class="callout warn"><strong>State is sensitive.</strong> It may contain IDs, generated passwords, tokens, rendered user data, and provider-returned secrets. Protect it like production configuration data.</div>
+</section>
+
+<section id="providers" class="card searchable">
+<h2>7. Providers and aliases</h2>
+<p>Providers are plugins. A required provider says what plugin is needed. A provider block configures a specific instance of that plugin.</p>
+<pre><button class="copy">copy</button><code>terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+}
+
+provider "aws" {
+  alias  = "west"
+  region = "us-west-2"
+}
+
+resource "aws_s3_bucket" "east" {
+  bucket = "example-east-bucket-123"
+}
+
+resource "aws_s3_bucket" "west" {
+  provider = aws.west
+  bucket   = "example-west-bucket-123"
+}</code></pre>
+<div class="callout"><strong>Credentials principle:</strong> prefer provider-native environment variables, workload identity, OIDC, or short-lived credentials. Avoid static secrets in <code>.tf</code>, <code>.tfvars</code>, or state.</div>
+</section>
+
+<section id="variables" class="card searchable">
+<h2>8. Variables, locals, and outputs</h2>
+<p>A mature module has an explicit input contract, internal normalization, and carefully limited outputs.</p>
+<pre><button class="copy">copy</button><code>variable "environment" {
+  description = "Deployment environment."
+  type        = string
+
+  validation {
+    condition     = contains(["dev", "stage", "prod"], var.environment)
+    error_message = "environment must be dev, stage, or prod."
+  }
+}
+
+variable "services" {
+  type = map(object({
+    port       = number
+    public     = bool
+    replicas   = optional(number, 1)
+    extra_tags  = optional(map(string), {})
+  }))
+}
+
+locals {
+  name_prefix = "${var.environment}-platform"
+  common_tags = merge({
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }, var.extra_tags)
+}
+
+output "service_names" {
+  value       = keys(var.services)
+  description = "Names of declared services."
+}</code></pre>
+<h3>Input precedence, simplified</h3>
+<ol><li>Explicit <code>-var</code> and <code>-var-file</code> flags</li><li><code>*.auto.tfvars</code> and <code>*.auto.tfvars.json</code></li><li><code>terraform.tfvars</code></li><li>Environment variables like <code>TF_VAR_environment</code></li><li>Variable defaults</li></ol>
+</section>
+
+<section id="resources" class="card searchable">
+<h2>9. Resources and data sources</h2>
+<p><strong>Resources</strong> create/manage objects. <strong>Data sources</strong> read objects or provider-computed facts. Do not use data sources as a substitute for ownership boundaries.</p>
+<div class="split"><div><h3>Resource</h3><pre><button class="copy">copy</button><code>resource "aws_security_group" "web" {
+  name        = "web-sg"
+  description = "Allow HTTP"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}</code></pre></div><div><h3>Data source</h3><pre><button class="copy">copy</button><code>data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"]
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-*-amd64-server-*"]
+  }
+}</code></pre></div></div>
+<div class="callout warn"><strong>Data source hazard:</strong> “latest AMI” or “most recent image” can cause unreviewed drift. Pin versions in production or promote versions through environments.</div>
+</section>
+
+<section id="expressions" class="card searchable">
+<h2>10. Expressions and functions</h2>
+<p>Terraform expressions are declarative. Use them to shape input data into provider arguments, not to hide imperative workflows.</p>
+<h3>For expressions</h3>
+<pre><button class="copy">copy</button><code>locals {
+  ports = [80, 443, 8080]
+
+  port_names = [for p in local.ports : "tcp-${p}"]
+
+  public_services = {
+    for name, svc in var.services : name => svc
+    if svc.public
+  }
+}</code></pre>
+<h3>Splat and conditionals</h3>
+<pre><button class="copy">copy</button><code>locals {
+  instance_ids = aws_instance.web[*].id
+  size         = var.environment == "prod" ? "large" : "small"
+}</code></pre>
+<h3>Useful functions</h3>
+<table><tr><th>Category</th><th>Functions</th><th>Use</th></tr><tr><td>Collection</td><td><code>concat</code>, <code>merge</code>, <code>flatten</code>, <code>zipmap</code>, <code>toset</code></td><td>Normalize shapes.</td></tr><tr><td>String</td><td><code>format</code>, <code>join</code>, <code>split</code>, <code>replace</code>, <code>lower</code></td><td>Names, IDs, tags.</td></tr><tr><td>Encoding</td><td><code>jsonencode</code>, <code>yamldecode</code>, <code>templatefile</code></td><td>Policies, manifests, cloud-init.</td></tr><tr><td>Safety</td><td><code>try</code>, <code>can</code>, <code>coalesce</code>, <code>lookup</code></td><td>Handle optional or uncertain shapes.</td></tr><tr><td>Filesystem</td><td><code>file</code>, <code>fileset</code>, <code>abspath</code></td><td>Read local templates/config.</td></tr></table>
+</section>
+
+<section id="meta" class="card searchable">
+<h2>11. Meta-arguments: shaping the graph</h2>
+<table><tr><th>Meta-argument</th><th>Where</th><th>Purpose</th><th>Preferred use</th></tr><tr><td><code>count</code></td><td>resource/module</td><td>Create N indexed instances.</td><td>Simple homogeneous replicas.</td></tr><tr><td><code>for_each</code></td><td>resource/module</td><td>Create keyed instances.</td><td>Most collections; stable identity.</td></tr><tr><td><code>depends_on</code></td><td>resource/module/output</td><td>Force dependency edge.</td><td>Rare; when implicit refs are insufficient.</td></tr><tr><td><code>provider</code></td><td>resource/data/module</td><td>Select provider instance.</td><td>Multi-region/account.</td></tr><tr><td><code>lifecycle</code></td><td>resource</td><td>Modify create/update/delete behavior.</td><td>Guard rails, replacement ordering.</td></tr></table>
+<h3>for_each beats count for identity</h3>
+<pre><button class="copy">copy</button><code>variable "buckets" {
+  type = map(object({
+    versioning = bool
+  }))
+}
+
+resource "aws_s3_bucket" "this" {
+  for_each = var.buckets
+  bucket   = each.key
+}
+
+resource "aws_s3_bucket_versioning" "this" {
+  for_each = var.buckets
+  bucket   = aws_s3_bucket.this[each.key].id
+
+  versioning_configuration {
+    status = each.value.versioning ? "Enabled" : "Suspended"
+  }
+}</code></pre>
+<h3>Lifecycle guardrails</h3>
+<pre><button class="copy">copy</button><code>resource "aws_db_instance" "prod" {
+  # ...
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [password]
+  }
+}</code></pre>
+<div class="callout bad"><strong>Do not abuse <code>ignore_changes</code>.</strong> It can hide drift. Use it only when another system legitimately owns that attribute.</div>
+</section>
+
+<section id="modules" class="card searchable">
+<h2>12. Modules: reusable infrastructure contracts</h2>
+<p>Every Terraform directory is a module. The root module is the working directory. Child modules are called with <code>module</code> blocks.</p>
+<pre><button class="copy">copy</button><code>module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "~> 5.0"
+
+  name = "prod"
+  cidr = "10.0.0.0/16"
+
+  azs             = ["us-east-1a", "us-east-1b"]
+  private_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
+  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24"]
+}</code></pre>
+<h3>Module design rules</h3>
+<div class="grid"><div class="mini"><strong>Inputs are contracts</strong><br>Use precise types, validation, descriptions, and sane defaults.</div><div class="mini"><strong>Outputs are boundaries</strong><br>Expose IDs and integration surfaces, not every internal detail.</div><div class="mini"><strong>Composition over mega-modules</strong><br>Prefer small modules with clear responsibility.</div><div class="mini"><strong>Version modules</strong><br>Pin registry or git module versions. Avoid floating branches in production.</div></div>
+<h3>Child module skeleton</h3>
+<pre><button class="copy">copy</button><code>modules/network/
+  main.tf       # resources
+  variables.tf  # input contract
+  outputs.tf    # exported integration points
+  versions.tf   # terraform/provider constraints
+  README.md     # usage and examples</code></pre>
+</section>
+
+<section id="filestructure" class="card searchable">
+<h2>13. File structure</h2>
+<p>Terraform loads all <code>.tf</code> files in a directory as one module. Filenames are for humans, not execution order.</p>
+<pre><button class="copy">copy</button><code>infra/
+  modules/
+    network/
+    service/
+    database/
+  live/
+    dev/
+      main.tf
+      providers.tf
+      variables.tf
+      terraform.tfvars
+      backend.tf
+    prod/
+      main.tf
+      providers.tf
+      variables.tf
+      terraform.tfvars
+      backend.tf</code></pre>
+<table><tr><th>File</th><th>Typical contents</th></tr><tr><td><code>versions.tf</code></td><td>Terraform and provider version constraints.</td></tr><tr><td><code>providers.tf</code></td><td>Provider configuration.</td></tr><tr><td><code>backend.tf</code></td><td>Backend block. Often partially configured.</td></tr><tr><td><code>main.tf</code></td><td>Main resources/modules.</td></tr><tr><td><code>variables.tf</code></td><td>Input variables.</td></tr><tr><td><code>locals.tf</code></td><td>Internal normalized values.</td></tr><tr><td><code>outputs.tf</code></td><td>Module outputs.</td></tr></table>
+</section>
+
+<section id="envs" class="card searchable">
+<h2>14. Environments, workspaces, and promotion</h2>
+<p>Environment strategy is an architecture decision. Avoid making it accidental.</p>
+<table><tr><th>Strategy</th><th>Good for</th><th>Risk</th></tr><tr><td>Directory per environment</td><td>Clear prod/dev separation; explicit backends.</td><td>Duplication unless modules are disciplined.</td></tr><tr><td>Terraform workspaces</td><td>Same config, many similar instances.</td><td>Easy to apply to wrong workspace; weaker visible separation.</td></tr><tr><td>Branch per environment</td><td>Legacy workflows.</td><td>Drift, merge confusion, hidden differences.</td></tr><tr><td>Stack orchestration tools</td><td>Large estates.</td><td>Another tool and governance layer.</td></tr></table>
+<div class="callout ok"><strong>Recommended default:</strong> modules for reuse, separate root directories and state per environment, explicit promotion of versions from dev → stage → prod.</div>
+</section>
+
+<section id="testing" class="card searchable">
+<h2>15. Validation, testing, and policy</h2>
+<div class="grid"><div class="mini"><strong>fmt</strong><br>Style gate.</div><div class="mini"><strong>validate</strong><br>Static syntax/schema gate.</div><div class="mini"><strong>plan review</strong><br>Human + automated semantic gate.</div><div class="mini"><strong>terraform test</strong><br>Native tests for modules/config behavior where supported.</div><div class="mini"><strong>tflint</strong><br>Linting and provider rules.</div><div class="mini"><strong>tfsec/checkov/trivy</strong><br>Security scanning.</div><div class="mini"><strong>OPA/Sentinel</strong><br>Policy-as-code gates.</div><div class="mini"><strong>Terratest</strong><br>Integration tests using Go.</div></div>
+<pre><button class="copy">copy</button><code># Common local verification chain
+terraform fmt -recursive
+terraform init -backend=false
+terraform validate
+tflint --recursive
+checkov -d .
+terraform plan -out=tfplan</code></pre>
+<h3>Example policy thinking</h3>
+<ul><li>No public S3 buckets unless explicitly tagged with approved exception.</li><li>No production destroy without break-glass approval.</li><li>No unpinned provider or module versions.</li><li>No security group ingress from <code>0.0.0.0/0</code> except 80/443 and approved load balancers.</li><li>No state backend without locking/encryption/access control.</li></ul>
+</section>
+
+<section id="security" class="card searchable">
+<h2>16. Security and operational safety</h2>
+<div class="checklist" id="securityList">
+<label><input type="checkbox"> Remote state encrypted and access-controlled.</label>
+<label><input type="checkbox"> State locking enabled where backend supports it.</label>
+<label><input type="checkbox"> Provider credentials are short-lived or externally injected.</label>
+<label><input type="checkbox"> Secrets are not committed in <code>.tfvars</code>.</label>
+<label><input type="checkbox"> Production applies require reviewed plan artifact.</label>
+<label><input type="checkbox"> Destructive changes require explicit approval.</label>
+<label><input type="checkbox"> Provider and module versions are pinned.</label>
+<label><input type="checkbox"> Drift detection exists for critical stacks.</label>
+<label><input type="checkbox"> Break-glass process is documented.</label>
+</div><div class="progress"><div class="bar" id="secbar"></div></div>
+<h3>Secret handling</h3>
+<pre><button class="copy">copy</button><code># Good: data source reads from a secrets manager at apply time.
+data "aws_secretsmanager_secret_version" "db" {
+  secret_id = "prod/db/password"
+}
+
+# Better in many systems: pass secret references to workloads,
+# not raw secret values through Terraform state.</code></pre>
+<div class="callout bad"><strong>High-risk pattern:</strong> putting passwords, private keys, kubeconfigs, or rendered cloud-init secrets into Terraform values can place them into plan output and state.</div>
+</section>
+
+<section id="ci" class="card searchable">
+<h2>17. CI/CD workflow</h2>
+<p>A safe pipeline separates speculative planning from privileged applying.</p>
+<pre><button class="copy">copy</button><code>pull request:
+  - terraform fmt -check
+  - terraform init -backend=false
+  - terraform validate
+  - tflint/checkov/security scans
+  - terraform plan against target workspace/backend
+  - publish plan summary
+
+main branch merge:
+  - re-plan from exact merged commit
+  - require approval for prod
+  - apply saved plan
+  - archive plan, logs, commit SHA, operator, outputs</code></pre>
+<h3>GitHub Actions sketch</h3>
+<pre><button class="copy">copy</button><code>name: terraform
+on: [pull_request]
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -recursive -check
+      - run: terraform init
+      - run: terraform validate
+      - run: terraform plan -no-color</code></pre>
+<div class="callout"><strong>OIDC principle:</strong> CI should assume cloud roles with short-lived identity federation, not store long-lived cloud keys as repository secrets where possible.</div>
+</section>
+
+<section id="patterns" class="card searchable">
+<h2>18. Advanced patterns</h2>
+<h3>Moved blocks: refactor without recreation</h3>
+<pre><button class="copy">copy</button><code>moved {
+  from = aws_s3_bucket.logs
+  to   = module.logging.aws_s3_bucket.logs
+}</code></pre>
+<h3>Import blocks: declare adoption</h3>
+<pre><button class="copy">copy</button><code>import {
+  to = aws_s3_bucket.existing
+  id = "existing-prod-logs-bucket"
+}</code></pre>
+<h3>Dynamic blocks</h3>
+<pre><button class="copy">copy</button><code>resource "aws_security_group" "this" {
+  name = "example"
+
+  dynamic "ingress" {
+    for_each = var.ingress_rules
+    content {
+      from_port   = ingress.value.from
+      to_port     = ingress.value.to
+      protocol    = ingress.value.protocol
+      cidr_blocks = ingress.value.cidr_blocks
+    }
+  }
+}</code></pre>
+<h3>Preconditions and postconditions</h3>
+<pre><button class="copy">copy</button><code>resource "aws_instance" "app" {
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  lifecycle {
+    precondition {
+      condition     = startswith(var.ami_id, "ami-")
+      error_message = "ami_id must look like an AWS AMI id."
+    }
+  }
+}</code></pre>
+<h3>Provider ownership boundaries</h3>
+<p>Use Terraform to own slow-changing infrastructure boundaries: networks, IAM roles, DNS, buckets, databases, clusters, and platform primitives. Be more cautious with high-churn runtime objects, app deploys, or resources controlled by autoscalers/controllers.</p>
+</section>
+
+<section id="anti" class="card searchable">
+<h2>19. Anti-patterns and failure modes</h2>
+<table><tr><th>Anti-pattern</th><th>Why it fails</th><th>Better pattern</th></tr><tr><td>One giant root module for everything</td><td>Huge blast radius, slow plans, tangled ownership.</td><td>Split stacks by lifecycle and authority boundary.</td></tr><tr><td>Unpinned providers/modules</td><td>Uncontrolled changes.</td><td>Version constraints + lock file review.</td></tr><tr><td>Using Terraform as a deployment script</td><td>Declarative graph fights imperative flow.</td><td>Use app deployment tools for release orchestration.</td></tr><tr><td>Manual cloud console edits</td><td>Creates drift and surprise replacements.</td><td>Change through code or explicitly import/ignore ownership.</td></tr><tr><td>Overusing modules</td><td>Opaque abstraction and variable explosion.</td><td>Abstract only repeated, stable patterns.</td></tr><tr><td>Overusing <code>depends_on</code></td><td>Hides missing data dependencies.</td><td>Reference real attributes when possible.</td></tr><tr><td>Secrets in state</td><td>State becomes a credential vault accidentally.</td><td>Secret references, external managers, minimized outputs.</td></tr></table>
+</section>
+
+<section id="labs" class="card searchable">
+<h2>20. Hands-on labs</h2>
+<div class="tabs"><button class="tab active" data-tab="lab1">Lab 1: Local</button><button class="tab" data-tab="lab2">Lab 2: Module</button><button class="tab" data-tab="lab3">Lab 3: for_each</button><button class="tab" data-tab="lab4">Lab 4: State refactor</button></div>
+<div id="lab1" class="tabPanel active"><h3>Lab 1: local file resource</h3><pre><button class="copy">copy</button><code>terraform {
+  required_providers {
+    local = { source = "hashicorp/local", version = "~> 2.5" }
+  }
+}
+resource "local_file" "note" {
+  filename = "note.txt"
+  content  = "Terraform wrote this."
+}</code></pre></div>
+<div id="lab2" class="tabPanel"><h3>Lab 2: create a naming module</h3><pre><button class="copy">copy</button><code># modules/namer/variables.tf
+variable "system" { type = string }
+variable "env" { type = string }
+variable "component" { type = string }
+
+# modules/namer/outputs.tf
+output "name" {
+  value = lower(join("-", [var.system, var.env, var.component]))
+}
+
+# root main.tf
+module "api_name" {
+  source    = "./modules/namer"
+  system    = "athena"
+  env       = "dev"
+  component = "api"
+}</code></pre></div>
+<div id="lab3" class="tabPanel"><h3>Lab 3: keyed resources with for_each</h3><pre><button class="copy">copy</button><code>variable "files" {
+  type = map(string)
+  default = {
+    alpha = "Alpha content"
+    beta  = "Beta content"
+  }
+}
+
+resource "local_file" "docs" {
+  for_each = var.files
+  filename = "${each.key}.txt"
+  content  = each.value
+}</code></pre></div>
+<div id="lab4" class="tabPanel"><h3>Lab 4: safe rename with moved block</h3><pre><button class="copy">copy</button><code># Old address:
+# resource "local_file" "note" {}
+
+# New address:
+resource "local_file" "readme" {
+  filename = "note.txt"
+  content  = "Terraform wrote this."
+}
+
+moved {
+  from = local_file.note
+  to   = local_file.readme
+}</code></pre></div>
+</section>
+
+<section id="quiz" class="card searchable">
+<h2>21. Quick concept check</h2>
+<div class="quiz" data-answer="b"><p><strong>1.</strong> Which object maps Terraform resource addresses to real infrastructure?</p><button>a. Provider</button><button>b. State</button><button>c. Variable</button><button>d. Backend block only</button></div>
+<div class="quiz" data-answer="c"><p><strong>2.</strong> Which is usually safer for keyed collections?</p><button>a. count</button><button>b. depends_on</button><button>c. for_each</button><button>d. templatefile</button></div>
+<div class="quiz" data-answer="a"><p><strong>3.</strong> What should be reviewed most carefully before production apply?</p><button>a. The plan</button><button>b. File order</button><button>c. Comment style</button><button>d. Variable names only</button></div>
+</section>
+
+<section id="refs" class="card searchable">
+<h2>22. References and further reading</h2>
+<ul>
+<li>Terraform language overview and syntax documentation.</li>
+<li>Terraform provider, backend, state, plan, apply, destroy, and CLI workflow documentation.</li>
+<li>Terraform Registry for providers and modules.</li>
+<li>HashiCorp HCL repository for native syntax and JSON variant details.</li>
+<li>OpenTofu documentation for fork/compatibility context.</li>
+</ul>
+<p class="muted small">This guide intentionally teaches the shared operational substrate: HCL syntax, Terraform-style graph planning, state, providers, modules, and governance. Provider-specific details change quickly; always verify provider arguments against the current provider docs before production use.</p>
+</section>
+</main>
+</div>
+<script>
+function initTabs(){document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{let group=btn.parentElement;group.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');let id=btn.dataset.tab;let container=group.parentElement;container.querySelectorAll(':scope > .tabPanel').forEach(p=>p.classList.remove('active'));let panel=document.getElementById(id);if(panel)panel.classList.add('active')}))}
+function initCopy(){document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{let code=b.parentElement.querySelector('code').innerText;try{await navigator.clipboard.writeText(code);b.textContent='copied';setTimeout(()=>b.textContent='copy',900)}catch(e){b.textContent='select';}}))}
+function initSearch(){let s=document.getElementById('search');s.addEventListener('input',()=>{let q=s.value.toLowerCase().trim();document.querySelectorAll('.searchable').forEach(sec=>{sec.classList.toggle('hidden',q && !sec.innerText.toLowerCase().includes(q))})})}
+function initQuiz(){let letters=['a','b','c','d'];document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{q.querySelectorAll('button').forEach(x=>x.classList.remove('correct','wrong'));if(letters[i]===q.dataset.answer)b.classList.add('correct');else b.classList.add('wrong')}))})}
+function initChecklist(){let list=document.getElementById('securityList');let bar=document.getElementById('secbar');if(!list)return;list.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{let all=[...list.querySelectorAll('input')];let done=all.filter(x=>x.checked).length;bar.style.width=(done/all.length*100)+'%'}))}
+initTabs();initCopy();initSearch();initQuiz();initChecklist();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

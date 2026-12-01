@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scala A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0f1220;--panel:#171b2e;--panel2:#202641;--ink:#f4f7ff;--muted:#aeb8d6;--accent:#de3423;--accent2:#6bd6ff;--ok:#65d46e;--warn:#ffd166;--bad:#ff6b6b;--code:#0b1020;--border:#333b63;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0f1220,#10182c 55%,#160f1f);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:var(--accent2)}
+header{position:sticky;top:0;z-index:20;background:rgba(15,18,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.wrap{max-width:1240px;margin:auto;padding:18px}h1{font-size:clamp(2rem,4vw,4rem);line-height:1;margin:16px 0 10px}h2{font-size:2rem;margin:40px 0 14px;border-bottom:1px solid var(--border);padding-bottom:8px}h3{font-size:1.35rem;margin:28px 0 10px}h4{margin:18px 0 8px;color:#fff}.subtitle{color:var(--muted);max-width:900px;font-size:1.1rem}.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.card{background:linear-gradient(180deg,var(--panel),#12162a);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow)}.mini{padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border)}
+nav{display:flex;gap:8px;flex-wrap:wrap}.pill,button{border:1px solid var(--border);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer}.pill:hover,button:hover{border-color:var(--accent2)}.hero{padding:38px 18px 24px}.badge{display:inline-block;background:rgba(222,52,35,.16);border:1px solid rgba(222,52,35,.5);color:#ffb4ad;border-radius:999px;padding:5px 10px;margin:4px 6px 4px 0;font-size:.9rem}.kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#030712;border:1px solid #3b4264;border-bottom-width:3px;border-radius:7px;padding:1px 6px}.code{position:relative;background:var(--code);border:1px solid #2b3153;border-radius:14px;padding:14px;overflow:auto}.code pre{margin:0;white-space:pre;tab-size:2}.copy{position:absolute;top:8px;right:8px;font-size:.8rem;padding:4px 8px}.kw{color:#ff8a80}.ty{color:#8be9fd}.st{color:#f1fa8c}.cm{color:#78909c}.fn{color:#b9f6ca}.op{color:#c792ea}.num{color:#ffd166}.diagram{background:#0b1020;border:1px solid var(--border);border-radius:18px;padding:18px;overflow:auto}.node{fill:#202641;stroke:#6bd6ff;stroke-width:2}.nodered{fill:#2b1720;stroke:#de3423}.edge{stroke:#aeb8d6;stroke-width:2;marker-end:url(#arrow)}.label{fill:#f4f7ff;font-size:13px;font-family:system-ui}.muted{color:var(--muted)}.toc{columns:2;column-gap:28px}.toc a{display:block;margin:6px 0;text-decoration:none}.progress{height:9px;background:#0b1020;border-radius:99px;overflow:hidden;border:1px solid var(--border)}#bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{border-radius:10px}.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}.tabpane{display:none}.tabpane.active{display:block}.accordion summary{cursor:pointer;font-weight:700;padding:12px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;margin-top:8px}.accordion div{padding:12px}.quiz q{display:block;font-weight:700;margin-bottom:10px}.choice{display:block;width:100%;text-align:left;margin:7px 0;border-radius:10px}.choice.correct{border-color:var(--ok);background:rgba(101,212,110,.15)}.choice.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}.flash{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.2rem}.timeline{border-left:3px solid var(--accent2);padding-left:18px}.timeline div{margin:12px 0}.warn{border-left:4px solid var(--warn)}.ok{border-left:4px solid var(--ok)}.bad{border-left:4px solid var(--bad)}table{width:100%;border-collapse:collapse;overflow:auto}th,td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}th{background:var(--panel2)}.search{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#0b1020;color:var(--ink)}footer{color:var(--muted);padding:36px 18px;border-top:1px solid var(--border);margin-top:40px}@media(max-width:720px){.toc{columns:1}.wrap{padding:12px}.code{font-size:.85rem}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="scala">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="scala" data-library-root="../../">
+<header><div class="wrap"><nav><a class="pill" href="#start">Start</a><a class="pill" href="#syntax">Syntax</a><a class="pill" href="#fp">FP</a><a class="pill" href="#oop">OOP</a><a class="pill" href="#types">Types</a><a class="pill" href="#effects">Effects</a><a class="pill" href="#build">Build</a><a class="pill" href="#advanced">Advanced</a><a class="pill" href="#quiz">Quiz</a></nav><div class="progress"><div id="bar"></div></div></div></header>
+<main class="wrap">
+<section class="hero card"><span class="badge">Scala 3 centered</span><span class="badge">JVM + JS + Native</span><span class="badge">Functional + Object-Oriented</span><span class="badge">A-to-Z</span><h1>Scala A-to-Z Interactive Guide</h1><p class="subtitle">A dense, self-contained Scala guide from first program to advanced type-level design, contextual abstractions, effect systems, sbt, Scala CLI, testing, performance, interop, and production architecture.</p></section>
+<section class="card"><h2>How to use this guide</h2><div class="grid g3"><div class="mini"><b>1. Read path</b><br>Move top to bottom if Scala is new.</div><div class="mini"><b>2. Use as reference</b><br>Search terms below and jump to dense sections.</div><div class="mini"><b>3. Practice</b><br>Convert each example into tiny files and run with Scala CLI or sbt.</div></div><p><input id="filter" class="search" placeholder="Filter visible section headings: traits, givens, for-comprehension, cats, zio, sbt, macros..." /></p><div class="toc" id="toc"></div></section>
+<section id="start" class="card searchable"><h2>1. Mental model: what Scala is</h2><p>Scala is a statically typed language that fuses object-oriented programming, functional programming, algebraic data modeling, pattern matching, type inference, and JVM interoperability. Scala 3 is the modern dialect. It keeps Scala’s core power but cleans up syntax and replaces much of older implicit machinery with clearer contextual abstractions: <code>given</code>, <code>using</code>, extension methods, opaque types, enums, and improved type inference.</p><div class="diagram"><svg width="920" height="240" viewBox="0 0 920 240"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#aeb8d6"/></marker></defs><rect class="node" x="40" y="60" width="150" height="70" rx="14"/><text class="label" x="75" y="92">Values</text><text class="label" x="67" y="112">Expressions</text><rect class="node" x="250" y="60" width="150" height="70" rx="14"/><text class="label" x="288" y="92">Types</text><text class="label" x="280" y="112">Inference</text><rect class="node" x="460" y="60" width="150" height="70" rx="14"/><text class="label" x="495" y="92">Functions</text><text class="label" x="493" y="112">Effects</text><rect class="nodered" x="670" y="60" width="180" height="70" rx="14"/><text class="label" x="707" y="92">Programs</text><text class="label" x="700" y="112">JVM / JS / Native</text><line class="edge" x1="190" y1="95" x2="250" y2="95"/><line class="edge" x1="400" y1="95" x2="460" y2="95"/><line class="edge" x1="610" y1="95" x2="670" y2="95"/><text class="label" x="50" y="180">Scala rule: nearly everything is an expression, every value has a type, and behavior can be modeled as data + functions.</text></svg></div><h3>When Scala is a good fit</h3><table><tr><th>Good fit</th><th>Poor fit</th></tr><tr><td>Backend services, data platforms, distributed systems, DSLs, type-safe business rules, Spark, Akka/Pekko, Cats Effect, ZIO, compiler-like tools.</td><td>Very small scripts where startup time matters, teams unwilling to learn types, codebases that need only simple CRUD and no strong domain modeling.</td></tr></table></section>
+<section id="install" class="card searchable"><h2>2. Install and first run</h2><p>Use <b>Scala CLI</b> for learning, scripts, and small/single-module projects. Use <b>sbt</b> for long-lived multi-module projects, cross-building, and larger production builds.</p><div class="tabs"><button class="tab active" data-tab="cli">Scala CLI</button><button class="tab" data-tab="sbt">sbt</button><button class="tab" data-tab="repl">REPL</button></div><div id="cli" class="tabpane active"><div class="code"><button class="copy">copy</button><pre>//> using scala "3.7.0"
+@main def hello(name: String = "Scala") =
+  println(s"Hello, $name")
+
+// run:
+// scala-cli Hello.scala -- Paul</pre></div></div><div id="sbt" class="tabpane"><div class="code"><button class="copy">copy</button><pre>// build.sbt
+ThisBuild / scalaVersion := "3.7.0"
+lazy val root = project.in(file("."))
+  .settings(name := "scala-a-to-z")
+
+// src/main/scala/Main.scala
+@main def run() = println("Hello from sbt")
+
+// terminal: sbt run</pre></div></div><div id="repl" class="tabpane"><div class="code"><button class="copy">copy</button><pre>$ scala-cli repl
+scala> val x = 40 + 2
+scala> def double(n: Int) = n * 2
+scala> double(x)</pre></div></div></section>
+<section id="syntax" class="card searchable"><h2>3. Core syntax: values, expressions, control flow</h2><div class="grid g2"><div><h3>Values and variables</h3><div class="code"><button class="copy">copy</button><pre><span class="kw">val</span> immutable: <span class="ty">Int</span> = <span class="num">42</span>
+<span class="kw">var</span> mutable = <span class="num">0</span>
+mutable += <span class="num">1</span>
+
+<span class="kw">val</span> inferred = <span class="st">"type inferred as String"</span></pre></div><p><code>val</code> is preferred. <code>var</code> is local escape hatch, not a default design tool.</p></div><div><h3>Everything expression-shaped</h3><div class="code"><button class="copy">copy</button><pre><span class="kw">val</span> status = <span class="kw">if</span> score >= <span class="num">90</span> <span class="kw">then</span> <span class="st">"excellent"</span>
+             <span class="kw">else if</span> score >= <span class="num">70</span> <span class="kw">then</span> <span class="st">"ok"</span>
+             <span class="kw">else</span> <span class="st">"needs work"</span>
+
+<span class="kw">val</span> text = status <span class="kw">match</span>
+  <span class="kw">case</span> <span class="st">"excellent"</span> => <span class="st">"ship it"</span>
+  <span class="kw">case</span> other       => s<span class="st">"review: $other"</span></pre></div></div></div><h3>Functions</h3><div class="code"><button class="copy">copy</button><pre><span class="kw">def</span> <span class="fn">add</span>(a: <span class="ty">Int</span>, b: <span class="ty">Int</span>): <span class="ty">Int</span> = a + b
+<span class="kw">val</span> inc: <span class="ty">Int</span> => <span class="ty">Int</span> = n => n + <span class="num">1</span>
+<span class="kw">val</span> add3 = add(<span class="num">3</span>, _: <span class="ty">Int</span>)
+
+<span class="kw">def</span> <span class="fn">retry</span>(times: <span class="ty">Int</span>)(action: => <span class="ty">String</span>): <span class="ty">String</span> =
+  <span class="kw">if</span> times <= <span class="num">1</span> <span class="kw">then</span> action <span class="kw">else</span> retry(times - <span class="num">1</span>)(action)</pre></div></section>
+<section id="collections" class="card searchable"><h2>4. Collections: the daily workhorse</h2><p>Scala collections are expressive and strongly typed. Start with immutable collections: <code>List</code>, <code>Vector</code>, <code>Map</code>, <code>Set</code>, <code>Option</code>, <code>Either</code>.</p><div class="code"><button class="copy">copy</button><pre><span class="kw">val</span> nums = <span class="ty">Vector</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>)
+
+<span class="kw">val</span> result = nums
+  .filter(_ % <span class="num">2</span> == <span class="num">0</span>)
+  .map(_ * <span class="num">10</span>)
+  .foldLeft(<span class="num">0</span>)(_ + _)
+
+<span class="kw">val</span> grouped = nums.groupBy(n => <span class="kw">if</span> n % <span class="num">2</span> == <span class="num">0</span> <span class="kw">then</span> <span class="st">"even"</span> <span class="kw">else</span> <span class="st">"odd"</span>)</pre></div><table><tr><th>Operation</th><th>Meaning</th><th>Example</th></tr><tr><td><code>map</code></td><td>Transform each element</td><td><code>xs.map(_.name)</code></td></tr><tr><td><code>flatMap</code></td><td>Transform and flatten</td><td><code>xs.flatMap(_.children)</code></td></tr><tr><td><code>foldLeft</code></td><td>Accumulate deterministically</td><td><code>xs.foldLeft(0)(_ + _)</code></td></tr><tr><td><code>collect</code></td><td>Filter + transform by pattern</td><td><code>xs.collect { case Some(x) => x }</code></td></tr><tr><td><code>groupMapReduce</code></td><td>Group, map values, combine</td><td><code>orders.groupMapReduce(_.sku)(_.qty)(_ + _)</code></td></tr></table></section>
+<section id="oop" class="card searchable"><h2>5. Object-oriented Scala</h2><p>Scala has classes, traits, objects, inheritance, composition, visibility modifiers, and Java interop. Idiomatic Scala uses OOP for modules and domain boundaries, and FP for data transformations and effects.</p><div class="code"><button class="copy">copy</button><pre><span class="kw">trait</span> <span class="ty">Repository</span>[A]:
+  <span class="kw">def</span> <span class="fn">find</span>(id: <span class="ty">String</span>): <span class="ty">Option</span>[A]
+
+<span class="kw">final case class</span> <span class="ty">User</span>(id: <span class="ty">String</span>, email: <span class="ty">String</span>)
+
+<span class="kw">final class</span> <span class="ty">InMemoryUserRepo</span>(users: <span class="ty">Map</span>[<span class="ty">String</span>, <span class="ty">User</span>]) <span class="kw">extends</span> <span class="ty">Repository</span>[<span class="ty">User</span>]:
+  <span class="kw">def</span> <span class="fn">find</span>(id: <span class="ty">String</span>) = users.get(id)
+
+<span class="kw">object</span> <span class="ty">User</span>:
+  <span class="kw">def</span> <span class="fn">fromEmail</span>(email: <span class="ty">String</span>) = <span class="ty">User</span>(java.util.UUID.randomUUID.toString, email)</pre></div><div class="mini warn"><b>Rule:</b> prefer <code>final case class</code> for immutable data, <code>trait</code> for capabilities, <code>object</code> for singleton modules/companions, and composition over inheritance.</div></section>
+<section id="fp" class="card searchable"><h2>6. Functional Scala</h2><p>Functional Scala means explicit data flow, immutable state, pure functions where possible, and effect values for impure work. The goal is not academic purity; it is local reasoning, testability, concurrency safety, and fewer hidden side effects.</p><div class="grid g2"><div class="mini ok"><b>Pure</b><br><code>def price(qty: Int, unit: BigDecimal): BigDecimal = qty * unit</code></div><div class="mini bad"><b>Impure</b><br><code>def price(): BigDecimal = readDb() * randomDiscount()</code></div></div><h3>Option, Either, Try</h3><div class="code"><button class="copy">copy</button><pre><span class="kw">def</span> <span class="fn">parseInt</span>(s: <span class="ty">String</span>): <span class="ty">Either</span>[<span class="ty">String</span>, <span class="ty">Int</span>] =
+  s.toIntOption.toRight(s<span class="st">"Not an integer: $s"</span>)
+
+<span class="kw">val</span> answer = <span class="kw">for</span>
+  a <- parseInt(<span class="st">"40"</span>)
+  b <- parseInt(<span class="st">"2"</span>)
+<span class="kw">yield</span> a + b</pre></div><h3>For-comprehension desugaring</h3><div class="diagram"><svg width="880" height="200" viewBox="0 0 880 200"><defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#aeb8d6"/></marker></defs><rect class="node" x="35" y="45" width="190" height="80" rx="14"/><text class="label" x="65" y="80">for a &lt;- fa</text><text class="label" x="65" y="105">b &lt;- fb(a)</text><rect class="node" x="330" y="45" width="190" height="80" rx="14"/><text class="label" x="363" y="80">fa.flatMap</text><text class="label" x="363" y="105">a =&gt; fb(a).map</text><rect class="nodered" x="625" y="45" width="190" height="80" rx="14"/><text class="label" x="660" y="80">Same shape</text><text class="label" x="660" y="105">Option/Either/Future/IO</text><line class="edge" x1="225" y1="85" x2="330" y2="85"/><line class="edge" x1="520" y1="85" x2="625" y2="85"/></svg></div></section>
+<section id="types" class="card searchable"><h2>7. Types: from basic to advanced</h2><p>Scala’s type system lets you encode domain invariants directly. Use this power to remove illegal states, not to impress the compiler.</p><div class="accordion"><details open><summary>Algebraic data types with enums and case classes</summary><div><div class="code"><button class="copy">copy</button><pre><span class="kw">enum</span> <span class="ty">PaymentStatus</span>:
+  <span class="kw">case</span> Pending, Authorized, Captured, Failed(reason: <span class="ty">String</span>)
+
+<span class="kw">final case class</span> <span class="ty">Money</span>(amount: <span class="ty">BigDecimal</span>, currency: <span class="ty">String</span>)
+
+<span class="kw">def</span> <span class="fn">canShip</span>(s: <span class="ty">PaymentStatus</span>): <span class="ty">Boolean</span> = s <span class="kw">match</span>
+  <span class="kw">case</span> PaymentStatus.Captured => <span class="kw">true</span>
+  <span class="kw">case</span> _ => <span class="kw">false</span></pre></div></div></details><details><summary>Opaque types: zero-cost domain wrappers</summary><div><div class="code"><button class="copy">copy</button><pre><span class="kw">object</span> <span class="ty">Email</span>:
+  <span class="kw">opaque type</span> <span class="ty">Email</span> = <span class="ty">String</span>
+
+  <span class="kw">def</span> <span class="fn">from</span>(s: <span class="ty">String</span>): <span class="ty">Either</span>[<span class="ty">String</span>, <span class="ty">Email</span>] =
+    <span class="kw">if</span> s.contains(<span class="st">"@"</span>) <span class="kw">then</span> Right(s) <span class="kw">else</span> Left(<span class="st">"invalid email"</span>)
+
+  <span class="kw">extension</span> (e: <span class="ty">Email</span>)
+    <span class="kw">def</span> <span class="fn">domain</span>: <span class="ty">String</span> = e.split(<span class="st">"@"</span>).last</pre></div><p>Outside the defining scope, callers cannot treat <code>Email</code> as arbitrary <code>String</code>, while runtime representation remains a <code>String</code>.</p></div></details><details><summary>Generics, variance, and bounds</summary><div><div class="code"><button class="copy">copy</button><pre><span class="kw">trait</span> <span class="ty">Source</span>[+A]: <span class="cm">// covariant: Source[Dog] is Source[Animal]</span>
+  <span class="kw">def</span> <span class="fn">next</span>: A
+
+<span class="kw">trait</span> <span class="ty">Sink</span>[-A]: <span class="cm">// contravariant: Sink[Animal] can consume Dog</span>
+  <span class="kw">def</span> <span class="fn">put</span>(a: A): <span class="ty">Unit</span>
+
+<span class="kw">def</span> <span class="fn">head</span>[A](xs: <span class="ty">List</span>[A]): <span class="ty">Option</span>[A] = xs.headOption</pre></div></div></details></div></section>
+<section id="context" class="card searchable"><h2>8. Contextual abstractions: given, using, type classes</h2><p>Scala 3 replaces much old implicit ceremony with named contextual mechanisms. Use them for capabilities, type class instances, dependency context, and extension behavior. Avoid using them as invisible global state.</p><div class="code"><button class="copy">copy</button><pre><span class="kw">trait</span> <span class="ty">JsonEncoder</span>[A]:
+  <span class="kw">def</span> <span class="fn">encode</span>(a: A): <span class="ty">String</span>
+
+<span class="kw">final case class</span> <span class="ty">User</span>(id: <span class="ty">String</span>, email: <span class="ty">String</span>)
+
+<span class="kw">given</span> <span class="ty">JsonEncoder</span>[<span class="ty">User</span>] <span class="kw">with</span>
+  <span class="kw">def</span> <span class="fn">encode</span>(u: <span class="ty">User</span>) = s<span class="st">"{\"id\":\"${u.id}\",\"email\":\"${u.email}\"}"</span>
+
+<span class="kw">def</span> <span class="fn">toJson</span>[A](a: A)(<span class="kw">using</span> enc: <span class="ty">JsonEncoder</span>[A]): <span class="ty">String</span> = enc.encode(a)
+
+<span class="kw">extension</span> [A](a: A)
+  <span class="kw">def</span> <span class="fn">asJson</span>(<span class="kw">using</span> enc: <span class="ty">JsonEncoder</span>[A]): <span class="ty">String</span> = enc.encode(a)</pre></div><div class="diagram"><svg width="900" height="220" viewBox="0 0 900 220"><defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#aeb8d6"/></marker></defs><rect class="node" x="40" y="60" width="190" height="80" rx="14"/><text class="label" x="70" y="92">toJson(user)</text><text class="label" x="70" y="115">needs encoder</text><rect class="node" x="350" y="35" width="190" height="70" rx="14"/><text class="label" x="383" y="75">given User encoder</text><rect class="nodered" x="670" y="60" width="190" height="80" rx="14"/><text class="label" x="700" y="92">encoded String</text><text class="label" x="700" y="115">resolved at compile time</text><line class="edge" x1="230" y1="95" x2="350" y2="75"/><line class="edge" x1="540" y1="75" x2="670" y2="95"/></svg></div></section>
+<section id="effects" class="card searchable"><h2>9. Effects, concurrency, and error handling</h2><p>Scala programs often model impure work as values: <code>Future[A]</code>, <code>IO[A]</code>, <code>ZIO[R,E,A]</code>, or similar. This separates describing work from running work.</p><table><tr><th>Tool</th><th>Best use</th><th>Caution</th></tr><tr><td><code>Future</code></td><td>Standard-library async interop</td><td>Eager; starts when created; error channel is throwable-based.</td></tr><tr><td>Cats Effect IO</td><td>Pure FP services, resource safety, concurrency</td><td>Requires learning type classes and effect style.</td></tr><tr><td>ZIO</td><td>Typed environment + error + success, integrated ecosystem</td><td>Different mental model from standard Scala.</td></tr></table><h3>Future example</h3><div class="code"><button class="copy">copy</button><pre><span class="kw">import</span> scala.concurrent.{Future, ExecutionContext}
+<span class="kw">import</span> scala.util.{Success, Failure}
+
+<span class="kw">given</span> ExecutionContext = ExecutionContext.global
+
+<span class="kw">def</span> <span class="fn">fetchUser</span>(id: <span class="ty">String</span>): <span class="ty">Future</span>[<span class="ty">User</span>] =
+  Future(User(id, <span class="st">"p@example.com"</span>))</pre></div><h3>Resource safety shape</h3><div class="code"><button class="copy">copy</button><pre><span class="cm">// Conceptual Cats Effect shape</span>
+<span class="kw">def</span> <span class="fn">program</span>: <span class="ty">IO</span>[<span class="ty">Unit</span>] =
+  <span class="ty">Resource</span>.make(openConnection)(conn => closeConnection(conn))
+    .use(conn => runQuery(conn))</pre></div></section>
+<section id="build" class="card searchable"><h2>10. Project structure, sbt, dependencies, testing</h2><div class="grid g2"><div><h3>Standard layout</h3><div class="code"><button class="copy">copy</button><pre>project/
+  build.sbt
+  project/plugins.sbt
+  src/main/scala/com/acme/Main.scala
+  src/test/scala/com/acme/MainSuite.scala</pre></div></div><div><h3>Typical build.sbt</h3><div class="code"><button class="copy">copy</button><pre>ThisBuild / scalaVersion := "3.7.0"
+ThisBuild / organization := "com.acme"
+
+lazy val root = project.in(file("."))
+  .settings(
+    name := "acme-service",
+    libraryDependencies ++= Seq(
+      "org.scalameta" %% "munit" % "1.1.1" % Test
+    )
+  )</pre></div></div></div><h3>Testing</h3><div class="code"><button class="copy">copy</button><pre><span class="kw">class</span> <span class="ty">MathSuite</span> <span class="kw">extends</span> munit.FunSuite:
+  test(<span class="st">"addition is stable"</span>) {
+    assertEquals(<span class="num">40</span> + <span class="num">2</span>, <span class="num">42</span>)
+  }</pre></div><h3>Production checks</h3><div class="grid g3"><div class="mini">Compile with warnings strict enough to matter.</div><div class="mini">Keep public APIs typed explicitly.</div><div class="mini">Separate pure domain from effectful edges.</div><div class="mini">Use property tests for algebraic laws and parsers.</div><div class="mini">Keep dependency injection boring.</div><div class="mini">Document contextual givens and imports.</div></div></section>
+<section id="interop" class="card searchable"><h2>11. Java interop and ecosystem</h2><p>Scala runs on the JVM and can call Java libraries directly. This is one of its strongest production advantages.</p><div class="code"><button class="copy">copy</button><pre><span class="kw">import</span> java.time.Instant
+<span class="kw">import</span> java.util.concurrent.CompletableFuture
+<span class="kw">import</span> scala.jdk.FutureConverters.*
+
+<span class="kw">val</span> now: <span class="ty">Instant</span> = Instant.now()
+
+<span class="kw">def</span> <span class="fn">fromJava</span>[A](cf: CompletableFuture[A]) = cf.asScala</pre></div><table><tr><th>Domain</th><th>Common Scala ecosystem choices</th></tr><tr><td>HTTP</td><td>http4s, Tapir, Pekko HTTP, Play</td></tr><tr><td>JSON</td><td>Circe, zio-json, uPickle, Play JSON</td></tr><tr><td>Streaming</td><td>fs2, Akka/Pekko Streams, ZIO Streams</td></tr><tr><td>Database</td><td>Doobie, Skunk, Slick, Quill</td></tr><tr><td>Big data</td><td>Apache Spark</td></tr></table></section>
+<section id="advanced" class="card searchable"><h2>12. Advanced Scala: what matters after fluency</h2><div class="accordion"><details open><summary>Path-dependent types and dependent methods</summary><div><p>Types can depend on values. This is useful for module designs, precise APIs, and avoiding invalid cross-wiring.</p><div class="code"><button class="copy">copy</button><pre><span class="kw">trait</span> <span class="ty">Database</span>:
+  <span class="kw">type</span> <span class="ty">Connection</span>
+  <span class="kw">def</span> <span class="fn">connect</span>: <span class="ty">Connection</span>
+
+<span class="kw">def</span> <span class="fn">use</span>(db: <span class="ty">Database</span>)(conn: db.Connection) =
+  <span class="st">"connection belongs to this db instance"</span></pre></div></div></details><details><summary>Match types</summary><div><div class="code"><button class="copy">copy</button><pre><span class="kw">type</span> <span class="ty">Elem</span>[X] = X <span class="kw">match</span>
+  <span class="kw">case</span> <span class="ty">String</span> => <span class="ty">Char</span>
+  <span class="kw">case</span> <span class="ty">Array</span>[t] => t
+  <span class="kw">case</span> <span class="ty">Iterable</span>[t] => t
+
+<span class="kw">val</span> c: <span class="ty">Elem</span>[<span class="ty">String</span>] = <span class="st">'x'</span></pre></div></div></details><details><summary>Inline and compile-time programming</summary><div><div class="code"><button class="copy">copy</button><pre><span class="kw">inline def</span> <span class="fn">assertConst</span>(inline cond: <span class="ty">Boolean</span>): <span class="ty">Unit</span> =
+  <span class="kw">inline if</span> cond <span class="kw">then</span> ()
+  <span class="kw">else</span> error(<span class="st">"compile-time assertion failed"</span>)</pre></div><p>Macros and compile-time reflection are for library authors and code generation boundaries. They are powerful but should be quarantined behind simple public APIs.</p></div></details><details><summary>Type-level design rule</summary><div><p>Move invariants into types when the invariant is domain-critical, stable, and repeatedly checked. Keep it as runtime validation when the rule changes frequently or depends on external state.</p></div></details></div></section>
+<section id="patterns" class="card searchable"><h2>13. Design patterns in Scala form</h2><table><tr><th>Problem</th><th>Scala-native solution</th><th>Shape</th></tr><tr><td>Invalid states</td><td>ADT with enum/case class</td><td><code>PaymentStatus = Pending | Captured | Failed</code></td></tr><tr><td>Runtime wrapper overhead</td><td>Opaque type</td><td><code>opaque type UserId = UUID</code></td></tr><tr><td>Serialization behavior</td><td>Type class</td><td><code>given Encoder[A]</code></td></tr><tr><td>Dependency boundary</td><td>Trait algebra</td><td><code>trait UserRepo[F[_]]</code></td></tr><tr><td>Resource lifetime</td><td>Resource/Scope</td><td><code>Resource.make(acquire)(release)</code></td></tr><tr><td>Domain pipeline</td><td>Pure functions + effect shell</td><td><code>validate -> price -> persist</code></td></tr></table><h3>Layered architecture</h3><div class="diagram"><svg width="900" height="320" viewBox="0 0 900 320"><rect x="80" y="40" width="740" height="55" rx="12" fill="#202641" stroke="#6bd6ff"/><text class="label" x="370" y="74">HTTP / CLI / Message Consumer</text><rect x="120" y="115" width="660" height="55" rx="12" fill="#202641" stroke="#6bd6ff"/><text class="label" x="365" y="149">Service / Use Case Layer</text><rect x="160" y="190" width="580" height="55" rx="12" fill="#2b1720" stroke="#de3423"/><text class="label" x="365" y="224">Pure Domain Model</text><rect x="200" y="265" width="500" height="45" rx="12" fill="#202641" stroke="#6bd6ff"/><text class="label" x="335" y="293">DB / APIs / Files / Runtime Effects</text></svg></div></section>
+<section id="pitfalls" class="card searchable"><h2>14. Pitfalls and corrections</h2><table><tr><th>Pitfall</th><th>Correction</th></tr><tr><td>Overusing implicits/givens</td><td>Use givens only for canonical, unsurprising context. Pass ordinary parameters for business choices.</td></tr><tr><td>Everything abstracted with higher-kinded types</td><td>Use concrete effects until abstraction pays rent.</td></tr><tr><td>Deep inheritance</td><td>Use final data + traits + composition.</td></tr><tr><td>Pattern matching everywhere</td><td>Centralize interpretation at boundaries; add methods when behavior belongs to the type.</td></tr><tr><td>Ignoring Java interop costs</td><td>Convert collections/futures deliberately and isolate nulls.</td></tr><tr><td>Making type puzzles</td><td>Prefer illegal-state prevention over cleverness.</td></tr></table></section>
+<section id="roadmap" class="card searchable"><h2>15. A-to-Z roadmap</h2><div class="timeline"><div><b>A. First week:</b> syntax, val/def, case classes, enums, pattern matching, collections.</div><div><b>B. Second week:</b> Option/Either, for-comprehensions, traits, objects, sbt/Scala CLI, tests.</div><div><b>C. Third week:</b> type classes with given/using, extension methods, opaque types, Java interop.</div><div><b>D. Fourth week:</b> Futures, IO/ZIO/Cats Effect, resource safety, JSON/HTTP/database basics.</div><div><b>E. After fluency:</b> variance, HKTs, match types, macros, cross-platform Scala.js/Native, performance profiling.</div></div></section>
+<section id="flashcards" class="card searchable"><h2>16. Flashcards</h2><div class="flash mini" id="flash">Click next to study.</div><p><button id="prev">Previous</button> <button id="flip">Flip</button> <button id="next">Next</button></p></section>
+<section id="quiz" class="card searchable quiz"><h2>17. Interactive quiz</h2><div id="quizBox"></div><p><button id="resetQuiz">Reset quiz</button> <span id="score" class="muted"></span></p></section>
+<section id="refs" class="card searchable"><h2>18. References and next study targets</h2><p>This guide is intentionally dense but not a replacement for official references. Primary sources to keep nearby: Scala 3 Book and Reference, Scala CLI docs, sbt docs, library docs for your chosen stack, and compiler messages.</p><div class="grid g2"><div class="mini"><b>Core language</b><br>Scala 3 Book, Scala 3 Reference, standard library API.</div><div class="mini"><b>Build</b><br>Scala CLI for learning/scripts; sbt for large projects.</div><div class="mini"><b>Service stack</b><br>Pick one coherent lane: Typelevel/http4s/Cats Effect or ZIO ecosystem.</div><div class="mini"><b>Data stack</b><br>Spark remains a major Scala use case; learn collections before distributed dataframes.</div></div></section>
+</main><footer class="wrap">Scala A-to-Z Interactive Guide. Standalone HTML. Generated for dense learning, reference, and practice.</footer>
+<script>
+const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
+window.addEventListener('scroll',()=>{const h=document.documentElement; $('#bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+$$('h2').forEach(h=>{const id=h.parentElement.id||h.textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-');h.parentElement.id=id; const a=document.createElement('a');a.href='#'+id;a.textContent=h.textContent;$('#toc').appendChild(a)});
+$('#filter').addEventListener('input',e=>{const q=e.target.value.toLowerCase(); $$('.searchable').forEach(sec=>{sec.style.display=sec.textContent.toLowerCase().includes(q)?'block':'none'})});
+$$('.tab').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.tab; $$('.tab').forEach(b=>b.classList.remove('active')); $$('.tabpane').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); $('#'+id).classList.add('active')}));
+$$('.copy').forEach(b=>b.addEventListener('click',async()=>{const txt=b.parentElement.querySelector('pre').innerText; await navigator.clipboard.writeText(txt); const old=b.textContent; b.textContent='copied'; setTimeout(()=>b.textContent=old,900)}));
+const cards=[['What is a case class?','An immutable data-oriented class with generated equals, hashCode, copy, apply/unapply support.'],['What is an opaque type?','A type alias hidden outside its defining scope, giving domain distinction without runtime wrapper overhead.'],['What does for-comprehension compile to?','map, flatMap, withFilter, and foreach calls depending on shape.'],['What is a given?','A contextual value the compiler can supply to a using parameter.'],['When should you use Either?','When a computation may fail and the failure should be represented as an explicit value.'],['What is variance?','A type parameter relationship rule: covariant +A, contravariant -A, invariant A.'],['What is a trait algebra?','An interface describing capabilities, often parameterized by an effect type F[_].']];
+let ci=0,front=true;function renderCard(){ $('#flash').textContent=front?cards[ci][0]:cards[ci][1]} $('#next').onclick=()=>{ci=(ci+1)%cards.length;front=true;renderCard()}; $('#prev').onclick=()=>{ci=(ci-1+cards.length)%cards.length;front=true;renderCard()}; $('#flip').onclick=()=>{front=!front;renderCard()};renderCard();
+const questions=[{q:'Which construct is preferred for immutable domain data?',a:['final case class','var class','abstract object'],c:0},{q:'Which Scala 3 feature replaces much old implicit parameter ceremony?',a:['given/using','goto','checked exceptions'],c:0},{q:'What does opaque type primarily provide?',a:['Runtime subclassing','Domain distinction with hidden representation','Reflection-only fields'],c:1},{q:'Which operation transforms and flattens?',a:['map','flatMap','foldLeft'],c:1},{q:'What should contain most business rules?',a:['Pure domain layer','Random controller code','Build file'],c:0},{q:'Which tool is usually better for larger multi-module Scala builds?',a:['sbt','grep','curl'],c:0}];
+let answered=0,correct=0;function renderQuiz(){const box=$('#quizBox');box.innerHTML='';questions.forEach((qq,i)=>{const div=document.createElement('div');div.className='mini';div.innerHTML='<q>'+(i+1)+'. '+qq.q+'</q>';qq.a.forEach((ans,j)=>{const b=document.createElement('button');b.className='choice';b.textContent=ans;b.onclick=()=>{if(b.dataset.done)return; [...div.querySelectorAll('button')].forEach(x=>x.dataset.done=1); if(j===qq.c){b.classList.add('correct');correct++} else {b.classList.add('wrong'); div.querySelectorAll('button')[qq.c].classList.add('correct')} answered++; $('#score').textContent=`Score: ${correct}/${answered}`};div.appendChild(b)});box.appendChild(div)})}$('#resetQuiz').onclick=()=>{answered=0;correct=0;$('#score').textContent='';renderQuiz()};renderQuiz();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerShell A-to-Z: Interactive Systems Guide</title>
+<meta name="description" content="A dense, interactive A-to-Z guide to PowerShell 7.6 LTS, from first commands through object pipelines, modules, recursion, remoting, security, ASTs, testing, and production engineering.">
+<style>
+:root{
+  --bg:#071019;--panel:#0d1823;--panel2:#101f2c;--panel3:#132737;--line:#244052;
+  --text:#e6f0f5;--muted:#a5bac7;--dim:#78909d;--accent:#5ed6c0;--accent2:#9d8cff;
+  --warn:#ffc86b;--bad:#ff8795;--good:#8fe388;--code:#08131c;--shadow:0 12px 32px rgba(0,0,0,.24);
+  --sidebar:310px;--rightbar:285px;
+}
+body.light{
+  --bg:#eef5f8;--panel:#ffffff;--panel2:#f7fbfd;--panel3:#eef7fa;--line:#c7dbe3;
+  --text:#152934;--muted:#496672;--dim:#66808b;--accent:#067e78;--accent2:#634bc4;
+  --warn:#a66800;--bad:#ba3146;--good:#27752b;--code:#eaf3f6;--shadow:0 10px 28px rgba(44,82,96,.12);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.58}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}.mono,code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,Liberation Mono,monospace}
+header{position:relative;padding:42px 42px 28px;background:linear-gradient(135deg,var(--panel),var(--panel2));border-bottom:1px solid var(--line);overflow:hidden}
+header:before{content:"PS>";position:absolute;right:38px;top:-30px;font:900 170px/1 ui-monospace,monospace;color:var(--accent);opacity:.055;transform:rotate(-6deg)}
+.kicker{color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-weight:800;font-size:.76rem}.title{font-size:clamp(2rem,4vw,4.2rem);line-height:1.02;margin:8px 0 12px;max-width:1050px}.subtitle{max-width:1000px;color:var(--muted);font-size:1.02rem}.header-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--panel3);border-radius:999px;padding:5px 10px;font-size:.75rem;color:var(--muted)}.pill b{color:var(--text)}
+.controls{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.controls input{flex:1;min-width:210px;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.controls select,.controls button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer}.controls button:hover{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr) var(--rightbar);max-width:1900px;margin:auto}.sidebar,.rightbar{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:16px 14px}.sidebar{border-right:1px solid var(--line)}.rightbar{border-left:1px solid var(--line)}main{padding:20px 26px 80px;min-width:0}.nav-title,.small-title{text-transform:uppercase;letter-spacing:.13em;color:var(--dim);font-size:.66rem;font-weight:800;margin:9px 4px 8px}.nav a{display:block;border-left:2px solid transparent;color:var(--muted);font-size:.83rem;padding:5px 8px;margin:1px 0;border-radius:0 6px 6px 0}.nav a:hover,.nav a.active{background:var(--panel2);border-left-color:var(--accent);color:var(--text);text-decoration:none}.right-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;font-size:.78rem}.right-card h4{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 7px}.right-card ul{margin:0;padding-left:17px;color:var(--muted)}
+section.chapter{scroll-margin-top:72px;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:0 0 17px;box-shadow:var(--shadow);overflow:hidden}.chapter-head{display:flex;gap:12px;align-items:start;padding:17px 19px 14px;background:linear-gradient(90deg,var(--panel2),var(--panel));cursor:pointer}.chapter-num{font:800 .76rem/1 ui-monospace,monospace;color:var(--accent);border:1px solid var(--line);border-radius:7px;padding:7px 8px;background:var(--code)}.chapter h2{margin:0;font-size:1.25rem}.chapter-intro{color:var(--muted);font-size:.88rem;margin-top:3px}.chev{margin-left:auto;color:var(--dim);font-size:1.1rem}.chapter-body{padding:18px 19px 22px}.collapsed .chapter-body{display:none}.collapsed .chev{transform:rotate(-90deg)}
+h3{font-size:1.03rem;color:var(--accent);margin:24px 0 8px}h4{font-size:.93rem;margin:16px 0 6px}p{margin:6px 0 11px}ul,ol{margin:6px 0 12px;padding-left:21px}.muted{color:var(--muted)}.dim{color:var(--dim)}.tiny{font-size:.74rem}.note,.warning,.insight{padding:11px 13px;border-radius:8px;margin:12px 0;border-left:3px solid}.note{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:var(--accent)}.warning{background:color-mix(in srgb,var(--warn) 10%,var(--panel));border-color:var(--warn)}.insight{background:color-mix(in srgb,var(--accent2) 10%,var(--panel));border-color:var(--accent2)}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px}.card h4{margin:0 0 6px;color:var(--text)}.card p,.card li{font-size:.84rem;color:var(--muted)}.tag{display:inline-block;font-size:.66rem;line-height:1;border-radius:99px;padding:4px 6px;margin:2px 3px 2px 0;background:var(--panel3);border:1px solid var(--line);color:var(--muted)}.tag.beginner{color:var(--good)}.tag.intermediate{color:var(--warn)}.tag.advanced{color:var(--accent2)}.tag.deep{color:var(--bad)}
+pre{position:relative;overflow:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0 15px;color:var(--text);font-size:.79rem;line-height:1.48;tab-size:2}code.inline{background:var(--code);border:1px solid var(--line);padding:1px 5px;border-radius:4px;font-size:.83em}.copy{position:absolute;right:7px;top:7px;border:1px solid var(--line);background:var(--panel3);color:var(--muted);border-radius:6px;font-size:.65rem;padding:4px 7px;cursor:pointer}.copy:hover{color:var(--text);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:10px 0 15px;font-size:.8rem}th,td{border:1px solid var(--line);padding:8px 9px;vertical-align:top}th{background:var(--panel3);color:var(--accent);text-align:left}td{color:var(--muted)}
+.diagram{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.node{background:var(--panel3);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:105px;text-align:center;font-size:.8rem}.arrow{color:var(--accent);font-weight:900}.interactive{border:1px dashed var(--accent2);background:color-mix(in srgb,var(--accent2) 7%,var(--panel));border-radius:10px;padding:13px;margin:14px 0}.interactive h4{color:var(--accent2);margin:0 0 7px}.interactive button,.interactive select,.interactive input{background:var(--code);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 8px;margin:3px;cursor:pointer}.stage{opacity:.38}.stage.on{opacity:1;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent)}
+.stack{display:flex;flex-direction:column-reverse;gap:5px;margin:10px 0}.frame{background:var(--panel3);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:6px 9px;font: .76rem ui-monospace,monospace}.checkrow{display:flex;gap:8px;align-items:start;margin:6px 0;color:var(--muted);font-size:.82rem}.checkrow input{margin-top:4px}.progress{height:7px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line)}.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+.command-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.command{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:.78rem}.command b{color:var(--accent)}.command span{display:block;color:var(--muted);margin-top:3px}.hidden{display:none!important}.hl{outline:2px solid var(--warn)}
+.ref-list a{display:block;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.79rem}.ref-list a:last-child{border-bottom:0}.letter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}.letter{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px}.letter b{color:var(--accent);font:900 1rem ui-monospace,monospace}.letter span{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+@media(max-width:1280px){.layout{grid-template-columns:265px minmax(0,1fr)}.rightbar{display:none}}@media(max-width:850px){.layout{display:block}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{columns:2}.nav a{break-inside:avoid}.controls{top:0}main{padding:14px}.title{font-size:2.3rem}header{padding:30px 20px 21px}}@media print{.controls,.sidebar,.rightbar,.copy{display:none!important}.layout{display:block}main{padding:0}.chapter{box-shadow:none;break-inside:avoid}.collapsed .chapter-body{display:block}body{background:white;color:black}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="powershell">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="powershell" data-library-root="../../">
+<header id="top">
+  <div class="kicker">Systems Operator Field Manual</div>
+  <h1 class="title">PowerShell A-to-Z<br><span style="color:var(--accent)">Interactive Systems Guide</span></h1>
+  <p class="subtitle">A dense, progressive guide to PowerShell as a shell, language, object-processing runtime, automation substrate, and systems engineering tool. The default lane is PowerShell 7.6 LTS. Windows PowerShell 5.1 is treated as a compatibility branch where behavior differs.</p>
+  <div class="header-meta">
+    <span class="pill"><b>Baseline</b> PowerShell 7.6 LTS</span>
+    <span class="pill"><b>Compatibility</b> Windows PowerShell 5.1</span>
+    <span class="pill"><b>Scope</b> Syntax → production engineering</span>
+    <span class="pill"><b>Mode</b> Offline, searchable, self-contained</span>
+  </div>
+</header>
+<div class="controls">
+  <input id="search" aria-label="Search guide" placeholder="Search concepts, examples, commands, uncommon patterns...">
+  <select id="levelFilter" aria-label="Filter by depth"><option value="all">All depths</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="deep">Deep internals</option></select>
+  <button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button><button id="theme">Light mode</button><button onclick="window.print()">Print / PDF</button>
+</div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="nav-title">Guide Map</div>
+  <nav class="nav" id="nav">
+    <a href="#ch0">00 Mental model</a><a href="#ch1">01 Setup and discovery</a><a href="#ch2">02 Syntax substrate</a><a href="#ch3">03 Commands and pipelines</a><a href="#ch4">04 Data structures</a><a href="#ch5">05 Flow and recursion</a><a href="#ch6">06 Functions as interfaces</a><a href="#ch7">07 Objects and .NET</a><a href="#ch8">08 Scripts and modules</a><a href="#ch9">09 Files, data, APIs</a><a href="#ch10">10 Errors and diagnostics</a><a href="#ch11">11 Concurrency and remoting</a><a href="#ch12">12 Security boundaries</a><a href="#ch13">13 Production engineering</a><a href="#ch14">14 Underused capabilities</a><a href="#ch15">15 Misuse boundaries</a><a href="#ch16">16 Pattern library</a><a href="#ch17">17 A-to-Z index</a><a href="#ch18">18 Command atlas</a><a href="#ch19">19 Learning route</a><a href="#ch20">20 Official references</a>
+  </nav>
+</aside>
+<main>
+<section class="chapter" id="ch0" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">00</span><div><h2>Mental model: PowerShell is not Bash with Windows commands</h2><div class="chapter-intro">Start with the runtime model. Everything else becomes easier once the object pipeline is clear.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<p>PowerShell is three things at once: a command-line shell, a scripting language, and an automation framework. Its central distinction is that commands normally emit <strong>.NET objects</strong>, not unstructured text. Formatting is a presentation layer applied near the end of the pipeline, not the underlying data model.</p>
+<div class="diagram"><div class="node">Command<br><span class="tiny muted">Get-Process</span></div><span class="arrow">→</span><div class="node">Objects<br><span class="tiny muted">Process instances</span></div><span class="arrow">→</span><div class="node">Transform<br><span class="tiny muted">Where / Select</span></div><span class="arrow">→</span><div class="node">Objects<br><span class="tiny muted">Projected shape</span></div><span class="arrow">→</span><div class="node">Format or serialize<br><span class="tiny muted">Table / JSON / CSV</span></div></div>
+<div class="interactive" id="pipelineDemo"><h4>Interactive: reveal an object pipeline one stage at a time</h4><button onclick="pipelineStep(-1)">Reset</button><button onclick="pipelineStep(1)">Next stage</button><div class="diagram"><div class="node stage">Get-Process</div><span class="arrow">→</span><div class="node stage">Where-Object CPU -gt 10</div><span class="arrow">→</span><div class="node stage">Sort-Object CPU -Descending</div><span class="arrow">→</span><div class="node stage">Select-Object -First 5 Name, CPU</div></div><pre><code>Get-Process |
+  Where-Object CPU -gt 10 |
+  Sort-Object CPU -Descending |
+  Select-Object -First 5 Name, CPU</code></pre><div id="pipeExplain" class="muted tiny">Reset state. No stage has executed.</div></div>
+<div class="g3 grid">
+<div class="card"><h4>Use PowerShell when</h4><p>You need to discover, inspect, reshape, reconcile, or orchestrate systems through objects, files, registries, APIs, services, cloud resources, or command-line tools.</p></div>
+<div class="card"><h4>Its strongest substrate</h4><p>Administrative automation, repeatable operations, systems integration, configuration inspection, deployment glue, CI/CD tasks, and incident triage.</p></div>
+<div class="card"><h4>Core design law</h4><p>Preserve objects as long as possible. Format only for humans at the edge. Serialize only when crossing a boundary.</p></div>
+</div>
+<h3>History in one pass</h3>
+<table><tr><th>Era</th><th>Meaning</th><th>Practical consequence</th></tr><tr><td>Windows PowerShell 1.0 to 5.1</td><td>Windows-centric engine built on .NET Framework.</td><td>Still common for legacy Windows modules, older servers, and Windows-only automation.</td></tr><tr><td>PowerShell 6+</td><td>Open-source, cross-platform branch rebuilt on .NET Core.</td><td>Runs on Windows, macOS, and Linux. Some legacy module assumptions no longer hold.</td></tr><tr><td>PowerShell 7.6 LTS</td><td>Current LTS documentation lane, built on .NET 10.</td><td>Prefer <code class="inline">pwsh</code> for new work unless a legacy dependency requires Windows PowerShell 5.1.</td></tr></table>
+<div class="note"><strong>Compatibility habit:</strong> inspect <code class="inline">$PSVersionTable</code>, <code class="inline">$IsWindows</code>, and module availability before assuming that a script is portable.</div>
+</div></section>
+
+<section class="chapter" id="ch1" data-level="beginner intermediate">
+<div class="chapter-head"><span class="chapter-num">01</span><div><h2>Setup, terminal orientation, and discovery</h2><div class="chapter-intro">Learn the built-in discovery loop before memorizing command lists.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Start by inspecting your runtime</h3>
+<pre><code>$PSVersionTable
+$PSVersionTable.PSVersion
+$PSVersionTable.PSEdition
+$IsWindows; $IsLinux; $IsMacOS
+Get-ExecutionPolicy -List
+$PROFILE | Format-List *</code></pre>
+<p>Use <code class="inline">pwsh</code> for PowerShell 7+. Windows PowerShell 5.1 is typically launched with <code class="inline">powershell.exe</code>. Side-by-side installation is normal on Windows.</p>
+<h3>The discovery loop</h3>
+<div class="g3 grid"><div class="card"><h4>Find commands</h4><pre><code>Get-Command *service*
+Get-Command -Verb Get
+Get-Command -Noun Process
+Get-Command Get-ChildItem -Syntax</code></pre></div><div class="card"><h4>Read help</h4><pre><code>Get-Help Get-ChildItem
+Get-Help Get-ChildItem -Examples
+Get-Help Get-ChildItem -Full
+Update-Help</code></pre></div><div class="card"><h4>Inspect objects</h4><pre><code>Get-Process | Get-Member
+Get-Service | Select-Object -First 1 | Format-List *
+Get-Command Get-Process | Format-List *</code></pre></div></div>
+<h3>Profile as a controlled bootstrap</h3>
+<pre><code>if (-not (Test-Path $PROFILE)) {
+  New-Item -ItemType File -Path $PROFILE -Force | Out-Null
+}
+notepad $PROFILE
+
+# Good profile contents: prompt tweaks, aliases for interactive use,
+# PSReadLine configuration, and imports you genuinely want every session.
+# Avoid expensive network calls or hidden state mutations.</code></pre>
+<div class="warning"><strong>Do not confuse convenience with reproducibility.</strong> Scripts should not silently depend on aliases, profile state, current working directory, or modules that were imported manually earlier in the session.</div>
+<h3>Basic installation and package vocabulary</h3>
+<table><tr><th>Artifact</th><th>Purpose</th><th>Typical command</th></tr><tr><td>PowerShell engine</td><td>The <code>pwsh</code> executable and runtime.</td><td><code>winget install --id Microsoft.PowerShell --source winget</code></td></tr><tr><td>Module</td><td>Reusable PowerShell commands, script code, data, and metadata.</td><td><code>Import-Module</code>, <code>Get-Module -ListAvailable</code></td></tr><tr><td>PSResource</td><td>A module or script managed by modern package tooling.</td><td><code>Find-PSResource</code>, <code>Install-PSResource</code></td></tr><tr><td>Profile</td><td>Your interactive-shell bootstrap script.</td><td><code>$PROFILE</code></td></tr></table>
+</div></section>
+
+<section class="chapter" id="ch2" data-level="beginner intermediate advanced">
+<div class="chapter-head"><span class="chapter-num">02</span><div><h2>Syntax substrate: values, strings, operators, streams</h2><div class="chapter-intro">PowerShell is forgiving at the prompt. Production scripts should be explicit.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Variables and type intent</h3>
+<pre><code>$name = 'Metis'                 # dynamically typed variable
+[int]$retryCount = 3            # constrained assignment
+[datetime]$deadline = '2026-06-30'
+[string[]]$planes = 'governance','grace','load'
+$null = Remove-Item .\temp.txt -ErrorAction SilentlyContinue # explicit discard</code></pre>
+<p>PowerShell variables begin with <code class="inline">$</code>. A type annotation constrains conversion and communicates intent. Use it at interfaces, configuration boundaries, and places where accidental coercion would be costly.</p>
+<h3>Quoting rules</h3>
+<table><tr><th>Form</th><th>Behavior</th><th>Use</th></tr><tr><td><code>'single quotes'</code></td><td>Literal string. No variable expansion.</td><td>Paths, regexes, templates where interpolation is unwanted.</td></tr><tr><td><code>"double quotes"</code></td><td>Expands variables and subexpressions.</td><td>Human-facing messages and deliberate interpolation.</td></tr><tr><td><code>@' ... '@</code></td><td>Literal here-string.</td><td>Multiline text without interpolation.</td></tr><tr><td><code>@" ... "@</code></td><td>Interpolated here-string.</td><td>Multiline generated configuration or payloads.</td></tr></table>
+<pre><code>$node = 'alpha'
+"Node: $node"                  # Node: alpha
+"Count: $($items.Count)"       # subexpression for properties or expressions
+'Node: $node'                  # literal text
+"Use braces when adjacent: ${node}_archive"</code></pre>
+<h3>Operators worth learning early</h3>
+<table><tr><th>Family</th><th>Examples</th><th>Notes</th></tr><tr><td>Comparison</td><td><code>-eq -ne -gt -ge -lt -le</code></td><td>Case-insensitive by default. Prefix with <code>c</code> for case-sensitive forms such as <code>-ceq</code>.</td></tr><tr><td>Collection containment</td><td><code>-contains -notcontains -in -notin</code></td><td>Direction matters. <code>$array -contains $value</code>; <code>$value -in $array</code>.</td></tr><tr><td>Pattern</td><td><code>-like -match -replace -split</code></td><td><code>-like</code> uses wildcards. <code>-match</code> uses regex.</td></tr><tr><td>Logic</td><td><code>-and -or -xor -not</code></td><td>Use parentheses when mixing conditions.</td></tr><tr><td>Type</td><td><code>-is -isnot -as</code></td><td>Inspect or attempt conversion.</td></tr><tr><td>Pipeline chain</td><td><code>&amp;&amp; ||</code></td><td>Execute the next pipeline based on success of the previous pipeline.</td></tr><tr><td>Null coalescing</td><td><code>?? ??=</code></td><td>Fallback and assign-if-null patterns in modern PowerShell.</td></tr></table>
+<h3>Output streams are separate channels</h3>
+<table><tr><th>Stream</th><th>Number</th><th>Typical writer</th><th>Purpose</th></tr><tr><td>Success</td><td>1</td><td><code>Write-Output</code>, implicit output</td><td>Data contract of a function or pipeline.</td></tr><tr><td>Error</td><td>2</td><td><code>Write-Error</code></td><td>Failures and error records.</td></tr><tr><td>Warning</td><td>3</td><td><code>Write-Warning</code></td><td>Risk that does not stop execution.</td></tr><tr><td>Verbose</td><td>4</td><td><code>Write-Verbose</code></td><td>Optional operational detail.</td></tr><tr><td>Debug</td><td>5</td><td><code>Write-Debug</code></td><td>Developer diagnostics.</td></tr><tr><td>Information</td><td>6</td><td><code>Write-Information</code>, <code>Write-Host</code></td><td>Human-facing informational messages.</td></tr></table>
+<div class="insight"><strong>Underused rule:</strong> do not emit status text into the success stream from functions that are supposed to return objects. Use verbose, information, warning, or error streams. Mixed output is one of the most common causes of fragile PowerShell automation.</div>
+<h3>Strict mode and null discipline</h3>
+<pre><code>Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+# Put $null on the left to avoid collection comparison surprises.
+if ($null -eq $result) { 'No result' }
+
+# Normalize a pipeline result as an array when cardinality can vary.
+$items = @(Get-ChildItem -File)
+$items.Count</code></pre>
+</div></section>
+
+<section class="chapter" id="ch3" data-level="beginner intermediate advanced">
+<div class="chapter-head"><span class="chapter-num">03</span><div><h2>Commands and pipelines: preserve structure</h2><div class="chapter-intro">PowerShell's pipeline is a typed transformation graph, not merely a textual pipe.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>The Verb-Noun surface</h3>
+<pre><code>Get-Verb
+Get-Command -Verb Get -Noun Process
+Get-Command -Module Microsoft.PowerShell.Management
+Get-Alias dir
+Get-Alias | Sort-Object Name</code></pre>
+<p>Aliases are useful at an interactive prompt but harmful in shared scripts. Prefer discoverable command names such as <code class="inline">Get-ChildItem</code> rather than <code class="inline">gci</code>, <code class="inline">ls</code>, or <code class="inline">dir</code>.</p>
+<h3>Pipeline binding</h3>
+<p>Commands can accept objects from the pipeline by value or by property name. Inspect a cmdlet's help to see what binds. This is why deliberate property naming in your own objects makes downstream composition easier.</p>
+<pre><code>Get-Help Stop-Process -Full
+
+Get-Process notepad | Stop-Process -WhatIf
+
+[pscustomobject]@{ Name = 'notepad' } |
+  Stop-Process -WhatIf</code></pre>
+<h3>Transformations you should internalize</h3>
+<table><tr><th>Intent</th><th>Command</th><th>Rule</th></tr><tr><td>Filter</td><td><code>Where-Object</code></td><td>Filter early to reduce downstream work.</td></tr><tr><td>Project shape</td><td><code>Select-Object</code></td><td>Create an intentional output contract.</td></tr><tr><td>Apply logic</td><td><code>ForEach-Object</code> or <code>foreach</code></td><td>Use statement <code>foreach</code> for speed when you already hold the collection; use pipeline form for streaming.</td></tr><tr><td>Sort</td><td><code>Sort-Object</code></td><td>Sort only when needed; it buffers input.</td></tr><tr><td>Aggregate</td><td><code>Measure-Object</code>, <code>Group-Object</code></td><td>Summarize without discarding object semantics too early.</td></tr><tr><td>Format</td><td><code>Format-Table</code>, <code>Format-List</code></td><td>Use only at the display edge. Formatting objects are not your original objects.</td></tr></table>
+<pre><code>Get-ChildItem -File -Recurse |
+  Where-Object Length -gt 10MB |
+  Select-Object FullName, Length, LastWriteTime,
+    @{ Name = 'SizeMB'; Expression = { [math]::Round($_.Length / 1MB, 2) } } |
+  Sort-Object SizeMB -Descending</code></pre>
+<h3>Member-access enumeration</h3>
+<pre><code>$files = Get-ChildItem -File
+$files.Name          # PowerShell enumerates Name across the collection
+$files.Length        # Returns each Length, not the collection length
+$files.Count         # Collection Count property</code></pre>
+<div class="warning"><strong>Formatting boundary:</strong> this is wrong for data export: <code class="inline">Get-Process | Format-Table | Export-Csv</code>. The formatter replaces your process objects with formatting metadata. Export the objects directly.</div>
+</div></section>
+
+<section class="chapter" id="ch4" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">04</span><div><h2>Data structures: choose a shape that matches the operation</h2><div class="chapter-intro">Arrays and hashtables are the start, not the entire collection model.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<div class="interactive"><h4>Interactive: data-structure recommender</h4><label class="tiny muted">Primary operation</label><select id="dsNeed" onchange="recommendDS()"><option value="ordered">Ordered sequence</option><option value="lookup">Key-based lookup</option><option value="records">Rows with named fields</option><option value="unique">Unique membership checks</option><option value="fifo">First-in, first-out work queue</option><option value="lifo">Last-in, first-out stack</option><option value="typed">Typed high-volume mutable list</option><option value="graph">Graph or nested state map</option></select><div id="dsAnswer" class="note"></div></div>
+<h3>Core structures</h3>
+<table><tr><th>Structure</th><th>Create</th><th>Strength</th><th>Weakness / caution</th></tr><tr><td>Scalar</td><td><code>$x = 42</code></td><td>One value. Can still be a rich object.</td><td>Pipeline cardinality can unexpectedly shift between zero, one, and many.</td></tr><tr><td>Array</td><td><code>$a = @(1,2,3)</code></td><td>Simple ordered collection.</td><td>Fixed-size semantics under the hood. Repeated mutation can be less ideal than a mutable list.</td></tr><tr><td>Hashtable</td><td><code>$h = @{ key = 'value' }</code></td><td>Fast key lookup, configuration maps, splatting.</td><td>Default key order is not a contract. Use <code>[ordered]</code> when order matters.</td></tr><tr><td>Ordered dictionary</td><td><code>$h = [ordered]@{ a=1; b=2 }</code></td><td>Stable key order for human-facing or deterministic output.</td><td>Still a map, not a record type.</td></tr><tr><td>PSCustomObject</td><td><code>[pscustomobject]@{ Name='A'; State='ok' }</code></td><td>Readable records with named properties. Excellent pipeline currency.</td><td>Not a strong domain type by itself.</td></tr><tr><td>Generic list</td><td><code>[Collections.Generic.List[object]]::new()</code></td><td>Mutable collection with efficient append semantics and optional typing.</td><td>More syntax. Choose a specific generic type when practical.</td></tr><tr><td>HashSet</td><td><code>[Collections.Generic.HashSet[string]]::new()</code></td><td>Fast uniqueness and membership tests.</td><td>Not inherently ordered.</td></tr><tr><td>Queue</td><td><code>[Collections.Generic.Queue[object]]::new()</code></td><td>FIFO work orchestration.</td><td>Explicit enqueue/dequeue model.</td></tr><tr><td>Stack</td><td><code>[Collections.Generic.Stack[object]]::new()</code></td><td>LIFO traversal, parsers, depth-first algorithms.</td><td>Explicit push/pop model.</td></tr><tr><td>Class</td><td><code>class Node { [string]$Name }</code></td><td>Reusable invariant-bearing domain objects.</td><td>More rigid, with module reload caveats during iterative development.</td></tr></table>
+<h3>Array patterns</h3>
+<pre><code>$numbers = 1,2,3,4
+$single = ,42                  # unary comma forces a one-item array
+$normalized = @($possiblyMany)
+$first, $rest = 1,2,3,4       # destructuring: first=1; rest=2,3,4
+
+$list = [Collections.Generic.List[string]]::new()
+$list.Add('alpha')
+$list.AddRange([string[]]('beta','gamma'))</code></pre>
+<h3>Hashtable, ordered map, and splatting</h3>
+<pre><code>$config = [ordered]@{
+  Name        = 'alpha'
+  RetryCount  = 3
+  Tags        = @('core','demo')
+  Features    = @{ Audit = $true; Parallel = $false }
+}
+
+$params = @{
+  Path        = '.\archive'
+  ItemType    = 'Directory'
+  Force       = $true
+  ErrorAction = 'Stop'
+}
+New-Item @params</code></pre>
+<h3>PSCustomObject as pipeline currency</h3>
+<pre><code>$record = [pscustomobject]@{
+  PSTypeName = 'Atlas.NodeStatus'
+  Name       = 'alpha'
+  Viability  = 0.92
+  UpdatedAt  = [datetime]::UtcNow
+}
+$record | Format-Table
+$record | ConvertTo-Json -Depth 5</code></pre>
+<h3>Typed domain object</h3>
+<pre><code>enum NodeState { Unknown; Healthy; Degraded; Failed }
+
+class NodeStatus {
+  [string]$Name
+  [NodeState]$State = [NodeState]::Unknown
+  [datetime]$UpdatedAt = [datetime]::UtcNow
+
+  NodeStatus([string]$name) { $this.Name = $name }
+
+  [bool] IsCurrent([timespan]$maxAge) {
+    return ([datetime]::UtcNow - $this.UpdatedAt) -le $maxAge
+  }
+}
+
+$status = [NodeStatus]::new('alpha')
+$status.State = [NodeState]::Healthy
+$status.IsCurrent([timespan]::FromMinutes(5))</code></pre>
+<h3>Serialization trap: JSON depth and type loss</h3>
+<pre><code>$nested = @{ a = @{ b = @{ c = @{ d = 'e' } } } }
+$nested | ConvertTo-Json -Depth 10
+
+# JSON crossing turns rich objects into a JSON-compatible representation.
+# Use Export-Clixml / Import-Clixml when PowerShell-oriented fidelity matters.
+$nested | Export-Clixml .\state.clixml
+$restored = Import-Clixml .\state.clixml</code></pre>
+</div></section>
+
+<section class="chapter" id="ch5" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">05</span><div><h2>Control flow, traversal, and recursion</h2><div class="chapter-intro">Use recursion deliberately. Prefer iterative traversal when depth or external input is unbounded.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Conditionals and loops</h3>
+<pre><code>if ($score -ge 0.8) { 'healthy' }
+elseif ($score -ge 0.5) { 'degraded' }
+else { 'failed' }
+
+foreach ($item in $items) {
+  if ($item.Disabled) { continue }
+  if ($item.Name -eq 'stop') { break }
+  $item
+}
+
+for ($i = 0; $i -lt 3; $i++) { $i }
+while ($queue.Count -gt 0) { $queue.Dequeue() }
+do { $attempt++ } until ($attempt -ge $limit)</code></pre>
+<h3><code>switch</code> is substantially richer than a basic case statement</h3>
+<pre><code>switch -Regex ($line) {
+  '^ERROR:' { [pscustomobject]@{ Level='error'; Text=$line }; break }
+  '^WARN:'  { [pscustomobject]@{ Level='warn';  Text=$line }; break }
+  default   { [pscustomobject]@{ Level='info';  Text=$line } }
+}
+
+switch -Wildcard -File .\events.log {
+  '*timeout*' { $_ }
+}</code></pre>
+<h3>Recursion: a tree walk</h3>
+<pre><code>function Get-NodeDepthFirst {
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory)] [hashtable]$Node,
+    [int]$Depth = 0,
+    [int]$MaxDepth = 50
+  )
+
+  if ($Depth -gt $MaxDepth) { throw "Maximum traversal depth exceeded." }
+
+  [pscustomobject]@{
+    Name  = $Node.Name
+    Depth = $Depth
+  }
+
+  foreach ($child in @($Node.Children)) {
+    Get-NodeDepthFirst -Node $child -Depth ($Depth + 1) -MaxDepth $MaxDepth
+  }
+}</code></pre>
+<div class="interactive"><h4>Interactive: recursion call-stack visualizer</h4><label class="tiny muted">Depth: <span id="depthLabel">4</span></label><input id="depthSlider" type="range" min="0" max="12" value="4" oninput="renderStack()"><div class="stack" id="stack"></div><div class="tiny muted">Each frame waits for the deeper call to return. Explicit maximum depth protects scripts from malformed or cyclic input.</div></div>
+<h3>Iterative traversal with an explicit stack</h3>
+<pre><code>function Get-NodeIterative {
+  param([hashtable]$Root)
+
+  $stack = [Collections.Generic.Stack[object]]::new()
+  $stack.Push([pscustomobject]@{ Node = $Root; Depth = 0 })
+
+  while ($stack.Count -gt 0) {
+    $frame = $stack.Pop()
+    [pscustomobject]@{ Name = $frame.Node.Name; Depth = $frame.Depth }
+
+    foreach ($child in @($frame.Node.Children)) {
+      $stack.Push([pscustomobject]@{ Node = $child; Depth = $frame.Depth + 1 })
+    }
+  }
+}</code></pre>
+<div class="insight"><strong>Systems view:</strong> recursion is not a special PowerShell construct. It is a function calling itself while preserving suspended frames. The practical question is whether implicit call-stack storage or an explicit queue/stack better exposes your constraints.</div>
+</div></section>
+
+<section class="chapter" id="ch6" data-level="intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">06</span><div><h2>Functions as governed interfaces</h2><div class="chapter-intro">A good function is an object contract with explicit parameters, streams, risk controls, and help.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Advanced function anatomy</h3>
+<pre><code>function Remove-StaleArtifact {
+  [CmdletBinding(SupportsShouldProcess, ConfirmImpact='Medium')]
+  param(
+    [Parameter(Mandatory, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [Alias('FullName')]
+    [ValidateNotNullOrEmpty()]
+    [string[]]$Path,
+
+    [ValidateRange(1,365)]
+    [int]$OlderThanDays = 30
+  )
+
+  begin {
+    $cutoff = [datetime]::UtcNow.AddDays(-$OlderThanDays)
+    Write-Verbose "Cutoff: $cutoff"
+  }
+
+  process {
+    foreach ($itemPath in $Path) {
+      $item = Get-Item -LiteralPath $itemPath -ErrorAction Stop
+      if ($item.LastWriteTimeUtc -lt $cutoff -and
+          $PSCmdlet.ShouldProcess($item.FullName, 'Remove stale artifact')) {
+        Remove-Item -LiteralPath $item.FullName -Force -ErrorAction Stop
+      }
+    }
+  }
+}</code></pre>
+<h3>Interface checklist</h3>
+<div class="g3 grid"><div class="card"><h4>Input</h4><ul><li>Typed parameters where coercion risk matters</li><li>Validation attributes</li><li>Pipeline binding only when semantics are clear</li><li>Literal paths for user-controlled paths</li></ul></div><div class="card"><h4>Behavior</h4><ul><li>Idempotent where feasible</li><li><code>-WhatIf</code> and <code>-Confirm</code> for destructive actions</li><li>Verbose operational detail</li><li>Errors that preserve context</li></ul></div><div class="card"><h4>Output</h4><ul><li>Structured objects</li><li>Stable property names</li><li>No accidental human chatter in success output</li><li>Formatting deferred to caller</li></ul></div></div>
+<h3><code>begin</code>, <code>process</code>, <code>end</code>, and <code>clean</code></h3>
+<table><tr><th>Block</th><th>Runs</th><th>Use</th></tr><tr><td><code>begin</code></td><td>Once before pipeline items</td><td>Initialize state, create clients, validate environmental assumptions.</td></tr><tr><td><code>process</code></td><td>Once per pipeline input item</td><td>Streaming transformation or work.</td></tr><tr><td><code>end</code></td><td>Once after input is exhausted</td><td>Emit aggregates or finalize work.</td></tr><tr><td><code>clean</code></td><td>When pipeline execution exits, including several interruption cases</td><td>Cleanup resources in newer PowerShell versions. Use version awareness.</td></tr></table>
+<h3>Closures and scriptblocks</h3>
+<pre><code>function New-Multiplier {
+  param([int]$Factor)
+  return { param([int]$Value) $Value * $Factor }.GetNewClosure()
+}
+$triple = New-Multiplier -Factor 3
+& $triple 14   # 42</code></pre>
+<h3>Splatting for readable composition</h3>
+<pre><code>$invoke = @{
+  Uri         = 'https://api.example.test/nodes'
+  Method      = 'Get'
+  Headers     = @{ Accept = 'application/json' }
+  ErrorAction = 'Stop'
+}
+Invoke-RestMethod @invoke</code></pre>
+<div class="note"><strong>Production habit:</strong> use approved verbs from <code class="inline">Get-Verb</code>. It improves discoverability and aligns your commands with the PowerShell ecosystem.</div>
+</div></section>
+
+<section class="chapter" id="ch7" data-level="intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">07</span><div><h2>Objects, .NET, and the Extended Type System</h2><div class="chapter-intro">PowerShell is a dynamic shell on top of .NET with an extensible object presentation layer.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Inspect before guessing</h3>
+<pre><code>$p = Get-Process | Select-Object -First 1
+$p.GetType().FullName
+$p | Get-Member
+$p | Format-List *
+
+[datetime]::UtcNow
+[math]::Round(3.14159, 2)
+[System.IO.Path]::GetExtension('report.csv')</code></pre>
+<h3>Constructors and generic types</h3>
+<pre><code>$uri = [uri]::new('https://example.test/path?x=1')
+$set = [Collections.Generic.HashSet[string]]::new(
+  [StringComparer]::OrdinalIgnoreCase
+)
+$set.Add('alpha') | Out-Null
+$set.Contains('ALPHA')  # True</code></pre>
+<h3>Extended Type System (ETS)</h3>
+<p>PowerShell can add properties, methods, aliases, formatting views, and type metadata without changing the underlying CLR type. This is why objects can feel richer inside PowerShell than they do from raw .NET.</p>
+<pre><code>$file = Get-Item .\example.txt
+$file | Add-Member -NotePropertyName Classification -NotePropertyValue 'demo'
+$file.Classification
+
+Update-TypeData -TypeName System.IO.FileInfo `
+  -MemberType ScriptProperty `
+  -MemberName SizeMB `
+  -Value { [math]::Round($this.Length / 1MB, 2) } `
+  -Force</code></pre>
+<h3>Type accelerators</h3>
+<p>Names such as <code class="inline">[xml]</code>, <code class="inline">[regex]</code>, <code class="inline">[pscustomobject]</code>, <code class="inline">[ordered]</code>, <code class="inline">[datetime]</code>, and <code class="inline">[uri]</code> are concise routes to .NET or PowerShell-oriented types.</p>
+<h3>AST parsing: PowerShell can analyze PowerShell</h3>
+<pre><code>$tokens = $null
+$errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile(
+  '.\script.ps1', [ref]$tokens, [ref]$errors
+)
+$errors
+$ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) |
+  ForEach-Object { $_.GetCommandName() }</code></pre>
+<div class="insight"><strong>Underused capability:</strong> the AST makes PowerShell suitable for script inventory, policy checks, migration analysis, documentation extraction, and controlled code generation. Avoid naive regex when you need to reason about PowerShell syntax.</div>
+</div></section>
+
+<section class="chapter" id="ch8" data-level="intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">08</span><div><h2>Scripts, modules, manifests, and package boundaries</h2><div class="chapter-intro">Move repeated logic out of loose scripts and into explicit modules.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Artifact map</h3>
+<table><tr><th>Extension</th><th>Role</th></tr><tr><td><code>.ps1</code></td><td>Executable script.</td></tr><tr><td><code>.psm1</code></td><td>Script module containing functions, variables, aliases, and module initialization logic.</td></tr><tr><td><code>.psd1</code></td><td>PowerShell data file. Commonly used for module manifests and configuration data.</td></tr><tr><td><code>.ps1xml</code></td><td>Type or formatting extension data.</td></tr><tr><td><code>.Tests.ps1</code></td><td>Common Pester test naming convention.</td></tr></table>
+<h3>Recommended module layout</h3>
+<pre><code>Atlas.Tools/
+├── Atlas.Tools.psd1
+├── Atlas.Tools.psm1
+├── Public/
+│   ├── Get-AtlasNode.ps1
+│   └── Test-AtlasNode.ps1
+├── Private/
+│   └── ConvertTo-AtlasNodeRecord.ps1
+├── Classes/
+│   └── NodeStatus.ps1
+├── Data/
+│   └── defaults.psd1
+└── Tests/
+    └── Atlas.Tools.Tests.ps1</code></pre>
+<h3>Module loader pattern</h3>
+<pre><code># Atlas.Tools.psm1
+$public  = Get-ChildItem "$PSScriptRoot/Public/*.ps1" -ErrorAction SilentlyContinue
+$private = Get-ChildItem "$PSScriptRoot/Private/*.ps1" -ErrorAction SilentlyContinue
+foreach ($file in @($private) + @($public)) { . $file.FullName }
+Export-ModuleMember -Function $public.BaseName</code></pre>
+<h3>Create and test a manifest</h3>
+<pre><code>New-ModuleManifest `
+  -Path .\Atlas.Tools.psd1 `
+  -RootModule 'Atlas.Tools.psm1' `
+  -ModuleVersion '0.1.0' `
+  -Author 'Your Name' `
+  -FunctionsToExport @('Get-AtlasNode','Test-AtlasNode')
+
+Test-ModuleManifest .\Atlas.Tools.psd1
+Import-Module .\Atlas.Tools.psd1 -Force -Verbose</code></pre>
+<h3>Module design laws</h3>
+<ul><li>Export intentionally. Keep implementation helpers private.</li><li>Separate configuration data from procedural code.</li><li>Do not hide environmental prerequisites. Declare them in documentation and manifests where applicable.</li><li>Version outputs and behavior, not just files.</li><li>Keep module import fast and low-side-effect.</li><li>Prefer comment-based help for public functions and Pester tests for contracts.</li></ul>
+<div class="warning"><strong>Class reload caveat:</strong> PowerShell class definitions can be awkward to reload during iterative development in the same session. Restart the session or structure development workflows to avoid stale class definitions.</div>
+</div></section>
+
+<section class="chapter" id="ch9" data-level="beginner intermediate advanced">
+<div class="chapter-head"><span class="chapter-num">09</span><div><h2>Files, providers, structured data, and APIs</h2><div class="chapter-intro">PowerShell is strongest when it crosses boundaries without discarding structure.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Paths: prefer literal paths for untrusted input</h3>
+<pre><code>Join-Path $PSScriptRoot 'Data/defaults.psd1'
+Resolve-Path -LiteralPath '.\folder[1]\file.txt'
+Test-Path -LiteralPath $path -PathType Leaf
+Get-ChildItem -LiteralPath $root -File -Recurse</code></pre>
+<h3>Providers: one navigation grammar across different stores</h3>
+<pre><code>Get-PSProvider
+Get-PSDrive
+Get-ChildItem Env:
+Get-ChildItem Variable:
+Get-ChildItem Function:
+Get-ChildItem Alias:
+# Windows only:
+Get-ChildItem HKLM:\SOFTWARE</code></pre>
+<h3>CSV, JSON, XML, CLI XML, and data files</h3>
+<table><tr><th>Format</th><th>Best use</th><th>Boundary caution</th></tr><tr><td>CSV</td><td>Flat tabular interchange.</td><td>Types often return as strings. Nested data does not fit naturally.</td></tr><tr><td>JSON</td><td>APIs and portable nested structures.</td><td>Control <code>-Depth</code>. Expect type flattening across the boundary.</td></tr><tr><td>XML</td><td>Structured documents, legacy integrations, configuration formats.</td><td>Namespaces and schema complexity can be substantial.</td></tr><tr><td>CLI XML</td><td>PowerShell-oriented serialization with better fidelity.</td><td>Useful within PowerShell ecosystems, less portable elsewhere.</td></tr><tr><td>PSD1 data file</td><td>Trusted PowerShell configuration data.</td><td>Use <code>Import-PowerShellDataFile</code>. Do not treat arbitrary code as data.</td></tr></table>
+<pre><code>$nodes | Export-Csv .\nodes.csv -NoTypeInformation
+$nodes = Import-Csv .\nodes.csv
+
+$payload = $nodes | ConvertTo-Json -Depth 8
+$payload | Set-Content .\nodes.json -Encoding utf8
+$restored = Get-Content .\nodes.json -Raw | ConvertFrom-Json
+
+$config = Import-PowerShellDataFile .\Data\defaults.psd1</code></pre>
+<h3>REST APIs</h3>
+<pre><code>$headers = @{ Authorization = "Bearer $token"; Accept = 'application/json' }
+$response = Invoke-RestMethod `
+  -Uri 'https://api.example.test/v1/nodes' `
+  -Headers $headers `
+  -Method Get `
+  -ErrorAction Stop
+
+$response.items |
+  Select-Object id, name, state</code></pre>
+<h3>Native command boundary</h3>
+<pre><code># Native tools usually exchange text, exit codes, and files rather than .NET objects.
+git status --porcelain
+if ($LASTEXITCODE -ne 0) { throw "git status failed: $LASTEXITCODE" }
+
+# For robust cross-platform automation, treat quoting and exit-code handling explicitly.</code></pre>
+<div class="insight"><strong>Underused design pattern:</strong> PowerShell can normalize inconsistent boundary formats into a stable internal object contract, then emit JSON, CSV, or human formatting only at the edge. Treat it as an adapter layer.</div>
+</div></section>
+
+<section class="chapter" id="ch10" data-level="intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">10</span><div><h2>Errors, diagnostics, logging, and observability</h2><div class="chapter-intro">PowerShell distinguishes terminating and non-terminating errors. Handle both intentionally.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>The error-handling trap</h3>
+<p>Many cmdlets emit non-terminating errors by default. A <code class="inline">try/catch</code> block only catches terminating errors. At a boundary where failure must stop the operation, use <code class="inline">-ErrorAction Stop</code> or set a scoped preference deliberately.</p>
+<pre><code>try {
+  $item = Get-Item -LiteralPath $path -ErrorAction Stop
+}
+catch [System.Management.Automation.ItemNotFoundException] {
+  Write-Warning "Missing path: $path"
+}
+catch {
+  throw "Failed to inspect '$path': $($_.Exception.Message)"
+}
+finally {
+  Write-Verbose 'Inspection attempt complete.'
+}</code></pre>
+<h3>Error record inspection</h3>
+<pre><code>$Error[0] | Format-List * -Force
+$Error[0].Exception
+$Error[0].InvocationInfo
+$Error[0].ScriptStackTrace
+$Error.Clear()</code></pre>
+<h3>Structured operational logging</h3>
+<pre><code>function Write-OperationEvent {
+  param(
+    [string]$Event,
+    [ValidateSet('debug','info','warn','error')] [string]$Level = 'info',
+    [hashtable]$Data = @{}
+  )
+  [pscustomobject]@{
+    timestamp = [datetime]::UtcNow.ToString('o')
+    level     = $Level
+    event     = $Event
+    data      = $Data
+  } | ConvertTo-Json -Compress -Depth 8 | Add-Content .\operations.jsonl
+}
+Write-OperationEvent -Event 'node.checked' -Data @{ node='alpha'; state='healthy' }</code></pre>
+<h3>Diagnostic tools</h3>
+<table><tr><th>Tool</th><th>Use</th></tr><tr><td><code>Set-PSDebug -Trace 1</code></td><td>Trace script execution. Noisy, but useful for focused diagnosis.</td></tr><tr><td><code>Write-Verbose</code> with <code>-Verbose</code></td><td>Optional operational detail without polluting success output.</td></tr><tr><td><code>Start-Transcript</code></td><td>Capture interactive session output for auditing or troubleshooting.</td></tr><tr><td><code>Measure-Command</code></td><td>Measure runtime of a scriptblock.</td></tr><tr><td><code>Trace-Command</code></td><td>Inspect lower-level behavior such as parameter binding.</td></tr><tr><td><code>Get-PSCallStack</code></td><td>Inspect active function calls while debugging.</td></tr></table>
+<div class="note"><strong>Rule:</strong> logging is a data-model decision. JSON Lines, event records, or structured objects are more useful than decorated human strings when downstream tooling must analyze behavior.</div>
+</div></section>
+
+<section class="chapter" id="ch11" data-level="intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">11</span><div><h2>Concurrency, jobs, runspaces, and remoting</h2><div class="chapter-intro">Parallelism adds isolation, serialization, and coordination costs. Choose the smallest adequate mechanism.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Mechanism matrix</h3>
+<table><tr><th>Mechanism</th><th>Isolation</th><th>Use</th><th>Caution</th></tr><tr><td><code>Start-Job</code></td><td>Separate process</td><td>Background work with process isolation.</td><td>Higher overhead. Output crosses a serialization boundary.</td></tr><tr><td><code>Start-ThreadJob</code></td><td>Separate thread in current process</td><td>Lighter background work.</td><td>Shared process risk. Thread-safety matters.</td></tr><tr><td><code>ForEach-Object -Parallel</code></td><td>Runspace-based parallel execution</td><td>Parallelize independent per-item work.</td><td>Throttle deliberately. Use <code>$using:</code> for captured variables.</td></tr><tr><td>Runspace pool</td><td>Custom in-process execution contexts</td><td>Fine-grained orchestration and reusable worker pools.</td><td>Advanced lifecycle and synchronization management.</td></tr><tr><td><code>Invoke-Command</code></td><td>Remote session or local remoting context</td><td>Execute scriptblocks on remote machines.</td><td>Transport, authentication, remoting configuration, and deserialized output matter.</td></tr><tr><td><code>PSSession</code></td><td>Persistent remote session</td><td>Reuse a remote connection and state across calls.</td><td>State drift and cleanup must be governed.</td></tr></table>
+<h3>Parallel per-item work</h3>
+<pre><code>$timeout = 2
+$hosts | ForEach-Object -Parallel {
+  Test-Connection -TargetName $_ -Count 1 -TimeoutSeconds $using:timeout -Quiet
+} -ThrottleLimit 8</code></pre>
+<h3>Jobs</h3>
+<pre><code>$job = Start-ThreadJob -ScriptBlock {
+  Get-ChildItem $HOME -File -Recurse -ErrorAction SilentlyContinue |
+    Measure-Object Length -Sum
+}
+Wait-Job $job | Out-Null
+Receive-Job $job
+Remove-Job $job</code></pre>
+<h3>Persistent remote session</h3>
+<pre><code>$session = New-PSSession -HostName 'server.example.test' -UserName 'operator'
+try {
+  Invoke-Command -Session $session -ScriptBlock {
+    $PSVersionTable.PSVersion
+    Get-Service | Where-Object Status -eq 'Running'
+  }
+}
+finally {
+  Remove-PSSession $session
+}</code></pre>
+<div class="warning"><strong>Serialization boundary:</strong> remote output often returns as deserialized representations. Methods may be absent even when properties remain. Design remote commands to do important work on the remote side and return intentional records.</div>
+<h3>Throttle law</h3>
+<p>More parallel workers are not automatically better. External API limits, CPU, memory, network saturation, file locks, remote host load, and service throttles determine a safe concurrency window. Make it configurable and observable.</p>
+</div></section>
+
+<section class="chapter" id="ch12" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">12</span><div><h2>Security boundaries: do not mistake policy for isolation</h2><div class="chapter-intro">Treat PowerShell as a powerful code-execution environment. Govern trust, identity, scope, and supply chain.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Execution policy is not a complete security boundary</h3>
+<p>Execution policy helps control script-loading behavior and user expectations, especially on Windows. It should not be treated as a sandbox. Use actual platform security controls, code signing where appropriate, least privilege, constrained endpoints, application control, and secrets discipline.</p>
+<h3>Security layers</h3>
+<table><tr><th>Layer</th><th>Purpose</th><th>PowerShell relevance</th></tr><tr><td>Identity and least privilege</td><td>Limit what the process can do.</td><td>Run with the minimum account rights required. Avoid routine elevation.</td></tr><tr><td>Script signing</td><td>Establish publisher integrity and trust workflows.</td><td>Use Authenticode where organizational policy requires it.</td></tr><tr><td>AMSI on Windows</td><td>Submit script-related content for antimalware inspection.</td><td>PowerShell integrates with AMSI on supported Windows environments.</td></tr><tr><td>Constrained Language Mode</td><td>Restrict language capabilities and allowed .NET types.</td><td>Useful as part of a broader application-control design.</td></tr><tr><td>App Control / AppLocker</td><td>Control executable and script trust at the platform level.</td><td>Can drive PowerShell lockdown behavior on Windows.</td></tr><tr><td>JEA endpoints</td><td>Expose a constrained administrative surface.</td><td>Provide narrow commands rather than broad shell authority.</td></tr><tr><td>Secret management</td><td>Avoid plaintext credentials in code or logs.</td><td>Use approved vaults, secret stores, managed identity, or credential mechanisms.</td></tr></table>
+<h3>Credential parameter pattern</h3>
+<pre><code>function Invoke-NodeProbe {
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory)] [uri]$Uri,
+    [Parameter()] [pscredential]$Credential
+  )
+  $params = @{ Uri = $Uri; Method = 'Get'; ErrorAction = 'Stop' }
+  if ($Credential) { $params.Credential = $Credential }
+  Invoke-RestMethod @params
+}</code></pre>
+<h3>Avoid arbitrary evaluation</h3>
+<pre><code># Avoid this with untrusted input:
+Invoke-Expression $userSuppliedText
+
+# Prefer explicit dispatch:
+switch ($operation) {
+  'status' { Get-Service }
+  'files'  { Get-ChildItem -File }
+  default  { throw 'Unsupported operation.' }
+}</code></pre>
+<h3>Supply-chain habit</h3>
+<ul><li>Inspect module provenance, ownership, version, and repository before installation.</li><li>Pin or constrain versions for reproducible systems.</li><li>Separate exploratory workstation installs from production deployment paths.</li><li>Audit scripts before executing code copied from chat, issue threads, or random repositories.</li><li>Never log secrets, tokens, or credential material.</li></ul>
+</div></section>
+
+<section class="chapter" id="ch13" data-level="intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">13</span><div><h2>Production engineering: make scripts observable, idempotent, and testable</h2><div class="chapter-intro">Automation that works once is a demonstration. Automation that can be audited and safely rerun is a system.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<h3>Production checklist</h3>
+<div class="g3 grid"><div class="card"><h4>Determinism</h4><ul><li>Explicit paths</li><li>Explicit dependencies</li><li>Stable input and output schemas</li><li>Versioned configuration</li></ul></div><div class="card"><h4>Safety</h4><ul><li><code>SupportsShouldProcess</code></li><li>Idempotent transitions</li><li>Boundary validation</li><li>Least privilege</li></ul></div><div class="card"><h4>Observability</h4><ul><li>Structured events</li><li>Meaningful verbose traces</li><li>Duration and result metrics</li><li>Correlation IDs</li></ul></div><div class="card"><h4>Testability</h4><ul><li>Functions with narrow responsibilities</li><li>Dependency seams</li><li>Pester tests</li><li>Fixtures and temporary paths</li></ul></div><div class="card"><h4>Portability</h4><ul><li>Runtime detection</li><li>Platform checks</li><li>Path APIs</li><li>Module compatibility checks</li></ul></div><div class="card"><h4>Performance</h4><ul><li>Filter early</li><li>Avoid unnecessary pipeline stages in hot loops</li><li>Use native cmdlet filtering parameters</li><li>Measure before optimizing</li></ul></div></div>
+<h3>Idempotent ensure-state pattern</h3>
+<pre><code>function Ensure-Directory {
+  [CmdletBinding(SupportsShouldProcess)]
+  param([Parameter(Mandatory)] [string]$Path)
+
+  if (Test-Path -LiteralPath $Path -PathType Container) {
+    return [pscustomobject]@{ Path=$Path; Changed=$false; State='present' }
+  }
+  if ($PSCmdlet.ShouldProcess($Path, 'Create directory')) {
+    New-Item -ItemType Directory -Path $Path -Force | Out-Null
+    return [pscustomobject]@{ Path=$Path; Changed=$true; State='created' }
+  }
+}</code></pre>
+<h3>Pester contract sketch</h3>
+<pre><code>Describe 'Ensure-Directory' {
+  It 'creates a missing directory exactly once' {
+    $path = Join-Path $TestDrive 'alpha'
+    $first = Ensure-Directory -Path $path
+    $second = Ensure-Directory -Path $path
+    $first.Changed | Should -BeTrue
+    $second.Changed | Should -BeFalse
+  }
+}</code></pre>
+<h3>Performance notes</h3>
+<ul><li>Use cmdlet-native filters where possible: <code class="inline">Get-ChildItem -Filter</code> can be better than retrieving everything and filtering later.</li><li>Statement <code class="inline">foreach</code> is often faster than repeatedly entering the pipeline for hot in-memory loops.</li><li>Use a typed mutable list when append-heavy work requires it. PowerShell 7.5 improved array addition, but algorithmic and compatibility reasoning still matter.</li><li>Avoid repeated remote calls when one remote scriptblock can collect and shape data in one trip.</li><li>Use <code class="inline">Measure-Command</code> and realistic fixtures. Do not optimize by folklore.</li></ul>
+<div class="insight"><strong>Boundary-first engineering:</strong> most production failures occur at edges: missing files, malformed config, unavailable modules, incompatible runtimes, auth expiration, remote serialization, API throttling, or unexpected cardinality. Test the boundaries explicitly.</div>
+</div></section>
+
+<section class="chapter" id="ch14" data-level="advanced deep">
+<div class="chapter-head"><span class="chapter-num">14</span><div><h2>Underused capabilities and uncommon applications</h2><div class="chapter-intro">PowerShell is frequently used below its actual ceiling.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<div class="g2 grid">
+<div class="card"><h4>1. AST-backed script analysis</h4><p>Parse scripts into syntax trees to inventory commands, enforce policy, inspect dependencies, produce documentation, or support migration. This is more reliable than regex-based source inspection.</p></div>
+<div class="card"><h4>2. Small internal DSLs</h4><p>Use hashtables, scriptblocks, classes, and validation to build readable configuration languages for build steps, governance rules, or orchestration maps. Keep trust boundaries explicit.</p></div>
+<div class="card"><h4>3. Provider-style navigation</h4><p>PowerShell providers reveal a broader design idea: expose non-filesystem stores through a familiar drive and path grammar. This can reduce cognitive switching for operator tools.</p></div>
+<div class="card"><h4>4. Projection layers</h4><p>Use calculated properties, custom types, formatting views, and type data to create human-readable operator surfaces while preserving machine-readable records beneath them.</p></div>
+<div class="card"><h4>5. Cross-platform adapter shell</h4><p>Normalize structured API responses, native command text, filesystem metadata, environment state, and platform-specific commands into one internal object schema.</p></div>
+<div class="card"><h4>6. Code generation with constraints</h4><p>Generate repetitive files, manifests, configuration, or boilerplate from structured inputs. Validate the model before writing output. Do not concatenate arbitrary code fragments from untrusted input.</p></div>
+<div class="card"><h4>7. State-machine automation</h4><p>Represent transitions as explicit records with current state, desired state, preconditions, action, result, and trace metadata. This is stronger than procedural scripts with hidden state.</p></div>
+<div class="card"><h4>8. Terminal-native operations consoles</h4><p>Build focused interactive tools with argument completers, prompts, structured views, and safe dispatch. A small operator console can expose narrow workflows without building a full web application.</p></div>
+</div>
+<h3>Declarative orchestration sketch</h3>
+<pre><code>$plan = @(
+  @{ Name='config';  Test={ Test-Path .\config.json }; Apply={ New-Item .\config.json -ItemType File } },
+  @{ Name='archive'; Test={ Test-Path .\archive };     Apply={ New-Item .\archive -ItemType Directory } }
+)
+
+foreach ($step in $plan) {
+  if (-not (& $step.Test)) {
+    Write-Verbose "Applying: $($step.Name)"
+    & $step.Apply | Out-Null
+  }
+}</code></pre>
+<h3>Argument completer sketch</h3>
+<pre><code>Register-ArgumentCompleter -CommandName Get-AtlasNode -ParameterName State -ScriptBlock {
+  param($commandName, $parameterName, $wordToComplete)
+  'healthy','degraded','failed' |
+    Where-Object { $_ -like "$wordToComplete*" } |
+    ForEach-Object { [CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+}</code></pre>
+<div class="note"><strong>Use judgment:</strong> underused does not mean universally advisable. PowerShell is a strong orchestration language. It is not always the right substrate for CPU-intensive algorithms, complex long-running services, or application front ends.</div>
+</div></section>
+
+<section class="chapter" id="ch15" data-level="beginner intermediate advanced">
+<div class="chapter-head"><span class="chapter-num">15</span><div><h2>Misuse boundaries: where PowerShell should not be forced</h2><div class="chapter-intro">Use it as an orchestrator, adapter, and operator surface. Do not demand that it become every layer.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<table><tr><th>Problem</th><th>PowerShell fit</th><th>Better substrate when complexity grows</th></tr><tr><td>System setup, deployment glue, API orchestration</td><td><strong style="color:var(--good)">Strong</strong></td><td>Keep PowerShell unless scale or service requirements demand another layer.</td></tr><tr><td>Cross-platform administrative CLI</td><td><strong style="color:var(--good)">Strong</strong></td><td>PowerShell module or a compiled CLI if startup and distribution constraints dominate.</td></tr><tr><td>High-throughput numerical computing</td><td><strong style="color:var(--bad)">Weak</strong></td><td>Python numerical stack, Julia, Rust, C++, or another compute-oriented layer.</td></tr><tr><td>Long-lived web service</td><td><strong style="color:var(--bad)">Usually weak</strong></td><td>C#, Go, Java, Rust, Python, TypeScript, or another service-oriented runtime.</td></tr><tr><td>Browser user interface</td><td><strong style="color:var(--bad)">Wrong layer</strong></td><td>HTML, CSS, JavaScript / TypeScript.</td></tr><tr><td>Complex data transformation at warehouse scale</td><td><strong style="color:var(--warn)">Limited</strong></td><td>SQL, Python, Spark, dbt, or dedicated data tooling.</td></tr><tr><td>Windows registry, services, event logs, administrative APIs</td><td><strong style="color:var(--good)">Strong</strong></td><td>PowerShell is often the most direct operator substrate.</td></tr></table>
+<h3>Common failure patterns</h3>
+<ul><li>Parsing formatted console output when structured objects were available.</li><li>Using <code class="inline">Write-Host</code> or bare strings inside functions that should return records.</li><li>Using aliases in production code.</li><li>Building paths by manual string concatenation instead of path APIs.</li><li>Using <code class="inline">Invoke-Expression</code> where explicit dispatch would be safer.</li><li>Assuming one-item and many-item pipeline output behave identically without normalization.</li><li>Adding parallelism before measuring the actual constraint.</li><li>Treating execution policy as a security sandbox.</li><li>Encoding hidden dependencies in profile state or current working directory.</li><li>Formatting before serialization.</li></ul>
+</div></section>
+
+<section class="chapter" id="ch16" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">16</span><div><h2>Pattern library: copyable operator primitives</h2><div class="chapter-intro">Small patterns that recur across real scripts.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<div class="g2 grid">
+<div class="card"><h4>Normalize cardinality</h4><pre><code>$items = @(Get-Something)
+if ($items.Count -eq 0) { return }</code></pre></div>
+<div class="card"><h4>Safe temporary directory</h4><pre><code>$temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
+New-Item -ItemType Directory -Path $temp | Out-Null
+try { # work }
+finally { Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue }</code></pre></div>
+<div class="card"><h4>Retry with bounded backoff</h4><pre><code>for ($attempt=1; $attempt -le 4; $attempt++) {
+  try { return Invoke-RestMethod @params }
+  catch {
+    if ($attempt -eq 4) { throw }
+    Start-Sleep -Seconds ([math]::Pow(2,$attempt-1))
+  }
+}</code></pre></div>
+<div class="card"><h4>Correlation ID</h4><pre><code>$correlationId = [guid]::NewGuid().ToString('n')
+[pscustomobject]@{ correlationId=$correlationId; event='start' }</code></pre></div>
+<div class="card"><h4>Platform branch</h4><pre><code>if ($IsWindows) { Get-Service }
+elseif ($IsLinux) { &amp; systemctl --type=service --state=running }
+else { Write-Warning 'Unsupported platform.' }</code></pre></div>
+<div class="card"><h4>Configuration defaults merged with override</h4><pre><code>$config = @{ Timeout=10; Retry=3 }
+foreach ($key in $override.Keys) { $config[$key] = $override[$key] }</code></pre></div>
+<div class="card"><h4>Literal path discipline</h4><pre><code>if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+  throw "Missing file: $path"
+}
+Get-Content -LiteralPath $path -Raw</code></pre></div>
+<div class="card"><h4>Intentional record output</h4><pre><code>[pscustomobject]@{
+  PSTypeName='Ops.Result'
+  Target=$target; Changed=$changed; State=$state
+}</code></pre></div>
+<div class="card"><h4>Native exit code guard</h4><pre><code>&amp; git rev-parse --is-inside-work-tree
+if ($LASTEXITCODE -ne 0) { throw 'Not a git repository.' }</code></pre></div>
+<div class="card"><h4>Import guarded dependency</h4><pre><code>if (-not (Get-Module Pester -ListAvailable)) {
+  throw 'Pester module is required.'
+}
+Import-Module Pester -ErrorAction Stop</code></pre></div>
+<div class="card"><h4>Case-insensitive unique set</h4><pre><code>$seen = [Collections.Generic.HashSet[string]]::new(
+  [StringComparer]::OrdinalIgnoreCase)
+$seen.Add('Alpha') | Out-Null</code></pre></div>
+<div class="card"><h4>Use <code>$PSScriptRoot</code></h4><pre><code>$configPath = Join-Path $PSScriptRoot 'Data/config.psd1'
+$config = Import-PowerShellDataFile $configPath</code></pre></div>
+</div>
+</div></section>
+
+<section class="chapter" id="ch17" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">17</span><div><h2>A-to-Z index</h2><div class="chapter-intro">Twenty-six anchor concepts for quick orientation.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body"><div class="letter-grid">
+<div class="letter"><b>A</b><span>Arrays, ASTs, aliases, automatic variables, argument completers.</span></div><div class="letter"><b>B</b><span>Begin/process/end blocks, boolean coercion, break, background jobs.</span></div><div class="letter"><b>C</b><span>Classes, cmdlets, common parameters, closures, constrained language.</span></div><div class="letter"><b>D</b><span>Data files, dictionaries, debugging, deserialized remote objects, dot-sourcing.</span></div><div class="letter"><b>E</b><span>Error records, execution policy, enums, environment provider, ETS.</span></div><div class="letter"><b>F</b><span>Functions, filtering, formatting boundary, foreach, filesystem provider.</span></div><div class="letter"><b>G</b><span>Get-Command, Get-Help, Get-Member, generic collections, grouping.</span></div><div class="letter"><b>H</b><span>Hashtables, here-strings, help comments, HashSet, host output.</span></div><div class="letter"><b>I</b><span>Idempotency, Import-Module, Invoke-RestMethod, information stream, interfaces.</span></div><div class="letter"><b>J</b><span>Jobs, JSON depth, Join-Path, JEA, JSON Lines logging.</span></div><div class="letter"><b>K</b><span>Keys, key lookup, known-state checks, keeping formatting late.</span></div><div class="letter"><b>L</b><span>Lists, literal paths, language modes, logging, loops.</span></div><div class="letter"><b>M</b><span>Modules, manifests, methods, Measure-Command, member enumeration.</span></div><div class="letter"><b>N</b><span>Native commands, null discipline, named properties, namespaces.</span></div><div class="letter"><b>O</b><span>Objects, output streams, operators, ordered dictionaries, orchestration.</span></div><div class="letter"><b>P</b><span>Pipelines, parameters, profiles, providers, PSCustomObject, Pester.</span></div><div class="letter"><b>Q</b><span>Queues, quoting rules, query shaping, quiet reusable modules.</span></div><div class="letter"><b>R</b><span>Recursion, remoting, runspaces, regex, retries, records.</span></div><div class="letter"><b>S</b><span>Scopes, splatting, scriptblocks, serialization, signing, switch.</span></div><div class="letter"><b>T</b><span>Types, threads, try/catch/finally, throttling, transcripts, tracing.</span></div><div class="letter"><b>U</b><span>Using scope, Update-TypeData, UTC timestamps, unit tests.</span></div><div class="letter"><b>V</b><span>Variables, validation attributes, verbose stream, version checks.</span></div><div class="letter"><b>W</b><span>Where-Object, WhatIf, warnings, wildcards, Write-* streams.</span></div><div class="letter"><b>X</b><span>XML, execution context, cross-platform boundaries.</span></div><div class="letter"><b>Y</b><span>Yield-like pipeline behavior: emit objects incrementally from process blocks.</span></div><div class="letter"><b>Z</b><span>Zero/one/many cardinality, zipped artifacts, zero-trust boundary habits.</span></div>
+</div></div></section>
+
+<section class="chapter" id="ch18" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">18</span><div><h2>Command atlas</h2><div class="chapter-intro">Search a curated working vocabulary. Learn families, not isolated commands.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body"><input id="commandSearch" placeholder="Filter commands..." style="width:100%;padding:10px;background:var(--code);border:1px solid var(--line);color:var(--text);border-radius:7px;margin-bottom:10px"><div class="command-grid" id="commandGrid"></div></div></section>
+
+<section class="chapter" id="ch19" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">19</span><div><h2>Learning route and self-check</h2><div class="chapter-intro">Track a practical sequence. Progress is stored locally in this browser.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body"><div class="progress"><div id="progressBar"></div></div><p class="tiny muted"><span id="progressText"></span></p><div id="checklist"></div>
+<h3>Minimum viable competence</h3><p>You are ready to write useful scripts when you can discover commands, inspect objects, filter and project records, choose arrays versus hashtables versus PSCustomObject, write an advanced function with validation, handle errors deliberately, read and write structured formats, and avoid formatting until the display edge.</p>
+<h3>Production competence</h3><p>You are ready to maintain shared automation when you can package a module, write Pester tests, support <code class="inline">-WhatIf</code>, design idempotent operations, structure logs, manage secrets, understand runtime compatibility, reason about remote serialization, and measure before parallelizing.</p>
+</div></section>
+
+<section class="chapter" id="ch20" data-level="beginner intermediate advanced deep">
+<div class="chapter-head"><span class="chapter-num">20</span><div><h2>Official references and active documentation map</h2><div class="chapter-intro">Use the Microsoft Learn version selector. Documentation behavior can differ across 7.6 LTS, 7.5, 7.4 LTS, and Windows PowerShell 5.1.</div></div><span class="chev">▾</span></div>
+<div class="chapter-body">
+<div class="ref-list">
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/overview?view=powershell-7.6">Microsoft Learn: What is PowerShell?</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/how-to-use-docs?view=powershell-7.6">Microsoft Learn: How to use the PowerShell documentation</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/what-s-new-in-powershell-76?view=powershell-7.6">Microsoft Learn: What's New in PowerShell 7.6</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell?view=powershell-7.6">Microsoft Learn: Differences between Windows PowerShell 5.1 and PowerShell 7.x</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about?view=powershell-7.6">Microsoft Learn: Complete about_* topics index</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines?view=powershell-7.6">Microsoft Learn: about_Pipelines</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_arrays?view=powershell-7.6">Microsoft Learn: about_Arrays</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_hash_tables?view=powershell-7.6">Microsoft Learn: about_Hash_Tables</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-arrays?view=powershell-7.6">Microsoft Learn deep dive: Everything about arrays</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-hashtable?view=powershell-7.6">Microsoft Learn deep dive: Everything about hashtables</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-pscustomobject?view=powershell-7.6">Microsoft Learn deep dive: Everything about PSCustomObject</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-null?view=powershell-7.6">Microsoft Learn deep dive: Everything about $null</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_advanced?view=powershell-7.6">Microsoft Learn: about_Functions_Advanced</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_classes?view=powershell-7.6">Microsoft Learn: about_Classes</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_scopes?view=powershell-7.6">Microsoft Learn: about_Scopes</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_script_blocks?view=powershell-7.6">Microsoft Learn: about_Script_Blocks</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_splatting?view=powershell-7.6">Microsoft Learn: about_Splatting</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally?view=powershell-7.6">Microsoft Learn: about_Try_Catch_Finally</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_thread_jobs?view=powershell-7.6">Microsoft Learn: about_Thread_Jobs</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote?view=powershell-7.6">Microsoft Learn: about_Remote</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/security/security-features?view=powershell-7.6">Microsoft Learn: PowerShell security features</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/developer/module/how-to-write-a-powershell-script-module?view=powershell-7.6">Microsoft Learn: How to write a PowerShell script module</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/developer/module/how-to-write-a-powershell-module-manifest?view=powershell-7.6">Microsoft Learn: How to write a PowerShell module manifest</a>
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/powershell/scripting/dev-cross-plat/performance/script-authoring-considerations?view=powershell-7.6">Microsoft Learn: PowerShell scripting performance considerations</a>
+<a target="_blank" rel="noopener" href="https://github.com/PowerShell/PowerShell">GitHub: PowerShell repository</a>
+<a target="_blank" rel="noopener" href="https://github.com/PowerShell/PowerShell/releases">GitHub: PowerShell releases</a>
+</div>
+<h3>Version note</h3><p class="muted">This manual was authored against the PowerShell 7.6 LTS documentation lane and the PowerShell 7.6.2 release state visible in May 2026. Check the official documentation selector and release page before adopting version-specific behavior in a production baseline.</p>
+</div></section>
+</main>
+<aside class="rightbar">
+<div class="right-card"><h4>Core invariant</h4><p>Keep objects structured until the last responsible moment. Format for humans only at the edge.</p></div>
+<div class="right-card"><h4>First commands</h4><ul><li><code>Get-Command</code></li><li><code>Get-Help</code></li><li><code>Get-Member</code></li><li><code>$PSVersionTable</code></li><li><code>Get-Verb</code></li></ul></div>
+<div class="right-card"><h4>Script hygiene</h4><ul><li>Use full command names</li><li>Use literal paths</li><li>Normalize cardinality</li><li>Handle native exit codes</li><li>Emit records, not chatter</li><li>Measure before parallelizing</li></ul></div>
+<div class="right-card"><h4>Compatibility lane</h4><p>New code: prefer <code>pwsh</code>. Legacy module constraint: test Windows PowerShell 5.1 explicitly.</p></div>
+<div class="right-card"><h4>Keyboard</h4><ul><li><code>Ctrl+F</code>: browser search</li><li>Guide search: semantic text filter</li><li>Click chapter headers to fold</li><li>Copy buttons appear on examples</li></ul></div>
+</aside>
+</div>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')];
+chapters.forEach(ch=>ch.querySelector('.chapter-head').addEventListener('click',e=>{if(!e.target.closest('a,button,input,select'))ch.classList.toggle('collapsed')}));
+document.getElementById('expandAll').onclick=()=>chapters.forEach(x=>x.classList.remove('collapsed'));
+document.getElementById('collapseAll').onclick=()=>chapters.forEach(x=>x.classList.add('collapsed'));
+document.getElementById('theme').onclick=()=>{document.body.classList.toggle('light');document.getElementById('theme').textContent=document.body.classList.contains('light')?'Dark mode':'Light mode'};
+
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=async()=>{const text=pre.querySelector('code')?.innerText||pre.innerText;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text)}else{throw new Error('clipboard unavailable')}}catch{const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove()}b.textContent='copied';setTimeout(()=>b.textContent='copy',1000)};pre.appendChild(b)});
+
+function applyFilters(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const lvl=document.getElementById('levelFilter').value;
+ chapters.forEach(ch=>{const okQ=!q||ch.innerText.toLowerCase().includes(q);const okL=lvl==='all'||ch.dataset.level.includes(lvl);ch.classList.toggle('hidden',!(okQ&&okL)); if(q&&okQ) ch.classList.remove('collapsed')});
+}
+document.getElementById('search').addEventListener('input',applyFilters);document.getElementById('levelFilter').addEventListener('change',applyFilters);
+
+let pipe=-1;const pipeText=['Source command emits process objects.','Filter keeps process objects whose CPU property exceeds 10.','Sort buffers the remaining objects and orders them descending.','Select projects a small, deliberate output shape.'];
+function pipelineStep(delta){const stages=[...document.querySelectorAll('#pipelineDemo .stage')];if(delta<0)pipe=-1;else pipe=Math.min(pipe+1,stages.length-1);stages.forEach((s,i)=>s.classList.toggle('on',i<=pipe));document.getElementById('pipeExplain').textContent=pipe<0?'Reset state. No stage has executed.':pipeText[pipe]}
+
+const ds={ordered:['Array or generic List[T]','Use an array for simple immutable-ish sequences. Use List[T] when append-heavy mutable work or element typing matters.'],lookup:['Hashtable or Dictionary[K,V]','Use a hashtable for ordinary lookup and configuration. Use Dictionary[K,V] when stronger typing or explicit comparer behavior matters.'],records:['PSCustomObject or class','Use PSCustomObject for lightweight pipeline records. Use a class when invariants, methods, or reusable domain semantics justify stronger structure.'],unique:['HashSet[T]','Use HashSet[T] for fast membership checks and deduplication. Select an explicit comparer when casing rules matter.'],fifo:['Queue[T]','Use a queue for breadth-first traversal, rate-limited work dispatch, or ordered task consumption.'],lifo:['Stack[T]','Use a stack for depth-first traversal, parser-like workflows, undo-style state, or replacing implicit recursion.'],typed:['List[T]','Use a typed generic list when you need many appends and a stable element type.'],graph:['Hashtable + PSCustomObject, or classes','Use maps for adjacency lookup and PSCustomObject records for node metadata. Introduce classes only when invariants and methods genuinely help.']};
+function recommendDS(){const [a,b]=ds[document.getElementById('dsNeed').value];document.getElementById('dsAnswer').innerHTML='<strong>'+a+'</strong><br>'+b}recommendDS();
+function renderStack(){const n=+document.getElementById('depthSlider').value;document.getElementById('depthLabel').textContent=n;const stack=document.getElementById('stack');stack.innerHTML='';for(let i=0;i<=n;i++){const f=document.createElement('div');f.className='frame';f.textContent='Get-NodeDepthFirst(depth='+i+')'+(i===n?'  ← active frame':'  ← suspended');stack.appendChild(f)}}renderStack();
+
+const commands=[
+['Get-Command','Discovery','Find commands, aliases, syntax, modules, and parameter surfaces.'],['Get-Help','Discovery','Read local help, examples, detailed parameter docs, and conceptual topics.'],['Get-Member','Discovery','Inspect object properties, methods, aliases, and type information.'],['Get-Verb','Discovery','List approved PowerShell verbs for discoverable function names.'],['Get-ChildItem','Files / providers','Enumerate children in filesystem and provider drives.'],['Get-Item','Files / providers','Retrieve a specific item.'],['Test-Path','Files / providers','Test whether a path exists and optionally whether it is a leaf or container.'],['Join-Path','Files / providers','Compose paths safely.'],['Resolve-Path','Files / providers','Resolve existing paths.'],['Where-Object','Pipeline','Filter objects.'],['Select-Object','Pipeline','Project properties, calculate fields, and limit records.'],['ForEach-Object','Pipeline','Apply per-object logic, including parallel mode in modern PowerShell.'],['Sort-Object','Pipeline','Order objects.'],['Group-Object','Pipeline','Group records by properties or expressions.'],['Measure-Object','Pipeline','Count and aggregate numeric properties.'],['Format-Table','Presentation','Render a tabular view for humans. Use at the display edge.'],['Format-List','Presentation','Render a list view for humans. Use at the display edge.'],['ConvertTo-Json','Serialization','Serialize objects to JSON. Set Depth deliberately.'],['ConvertFrom-Json','Serialization','Parse JSON into PowerShell objects.'],['Export-Csv','Serialization','Write flat tabular records.'],['Import-Csv','Serialization','Read CSV rows into objects.'],['Export-Clixml','Serialization','Persist PowerShell-oriented serialized records.'],['Import-Clixml','Serialization','Restore PowerShell-oriented serialized records.'],['Import-PowerShellDataFile','Configuration','Load trusted PSD1 configuration data.'],['Invoke-RestMethod','HTTP / APIs','Call REST endpoints and deserialize common structured responses.'],['Invoke-WebRequest','HTTP / APIs','Perform lower-level web requests and inspect response content.'],['New-Object','Objects','Construct objects, especially older syntax; prefer ::new() where clear.'],['Add-Member','Objects','Attach ETS members to objects.'],['Update-TypeData','Objects','Extend PowerShell type metadata.'],['Start-Job','Concurrency','Launch process-isolated background work.'],['Start-ThreadJob','Concurrency','Launch thread-based background work.'],['Get-Job','Concurrency','Inspect jobs.'],['Receive-Job','Concurrency','Collect job output.'],['New-PSSession','Remoting','Create persistent remote sessions.'],['Invoke-Command','Remoting','Execute scriptblocks locally or remotely.'],['Remove-PSSession','Remoting','Clean up remote sessions.'],['Get-ExecutionPolicy','Security','Inspect execution-policy scopes.'],['Get-AuthenticodeSignature','Security','Inspect script or file signature information.'],['Start-Transcript','Diagnostics','Capture interactive session output.'],['Measure-Command','Diagnostics','Measure scriptblock duration.'],['Trace-Command','Diagnostics','Trace selected internal behaviors such as parameter binding.'],['Get-PSCallStack','Diagnostics','Inspect the current call stack while debugging.'],['New-ModuleManifest','Modules','Create a PSD1 module manifest template.'],['Test-ModuleManifest','Modules','Validate a module manifest.'],['Import-Module','Modules','Load module commands into a session.'],['Get-Module','Modules','Inspect loaded or available modules.'],['Find-PSResource','Packages','Find modules and scripts in configured repositories.'],['Install-PSResource','Packages','Install modules and scripts with modern resource tooling.'],['Get-Process','System','Retrieve process objects.'],['Get-Service','System','Retrieve service objects.'],['Get-WinEvent','Windows system','Query Windows event logs efficiently.'],['Get-CimInstance','System management','Query CIM/WMI-backed management surfaces.'],['Register-ArgumentCompleter','UX','Create contextual tab completion for commands and parameters.']
+];
+const grid=document.getElementById('commandGrid');function renderCommands(){const q=document.getElementById('commandSearch').value.toLowerCase();grid.innerHTML='';commands.filter(x=>x.join(' ').toLowerCase().includes(q)).forEach(([n,f,d])=>{const e=document.createElement('div');e.className='command';e.innerHTML='<b>'+n+'</b><span>'+f+'</span><span>'+d+'</span>';grid.appendChild(e)})}document.getElementById('commandSearch').addEventListener('input',renderCommands);renderCommands();
+
+const lessons=['Inspect $PSVersionTable and runtime edition','Use Get-Command, Get-Help, and Get-Member fluently','Filter and project object pipelines','Explain why formatting belongs at the edge','Choose arrays, hashtables, PSCustomObject, sets, queues, and lists appropriately','Write an advanced function with validation and -WhatIf','Use try/catch with terminating-error discipline','Serialize JSON with intentional depth','Package functions in a module and test its manifest','Write a basic Pester contract test','Handle native exit codes explicitly','Explain thread jobs versus process jobs versus remoting','Design an idempotent ensure-state operation','Apply least-privilege and secret-management discipline','Use AST parsing for script analysis'];
+const volatileStore={};const safeStore={getItem(k){try{return localStorage.getItem(k)}catch{return volatileStore[k]??null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{volatileStore[k]=v}}};
+const checklist=document.getElementById('checklist');function renderChecklist(){checklist.innerHTML='';let done=0;lessons.forEach((x,i)=>{const checked=safeStore.getItem('psguide-'+i)==='1';if(checked)done++;const row=document.createElement('label');row.className='checkrow';row.innerHTML='<input type="checkbox" '+(checked?'checked':'')+'><span>'+x+'</span>';row.querySelector('input').onchange=e=>{safeStore.setItem('psguide-'+i,e.target.checked?'1':'0');renderChecklist()};checklist.appendChild(row)});const pct=Math.round(done/lessons.length*100);document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressText').textContent=done+' / '+lessons.length+' checkpoints complete ('+pct+'%)'}renderChecklist();
+
+const navLinks=[...document.querySelectorAll('.nav a')];const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-15% 0px -75% 0px'});chapters.forEach(ch=>observer.observe(ch));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

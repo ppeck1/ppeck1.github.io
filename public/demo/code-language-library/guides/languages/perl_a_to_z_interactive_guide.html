@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perl A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0e1118;--panel:#151b26;--panel2:#1b2432;--ink:#e8edf4;--muted:#aab7c8;--line:#2d3a4d;--accent:#62d2a2;--accent2:#70a5ff;--warn:#ffcc66;--danger:#ff7b86;--code:#0b0f15;--shadow:0 12px 30px rgba(0,0,0,.24)}
+:root.light{--bg:#f4f7fb;--panel:#ffffff;--panel2:#edf3fa;--ink:#182231;--muted:#52647b;--line:#ccd8e5;--accent:#087f5b;--accent2:#245ec7;--warn:#9a6400;--danger:#b42335;--code:#f4f7fb;--shadow:0 10px 26px rgba(35,53,78,.12)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} a{color:var(--accent2)}
+button,input{font:inherit} button{cursor:pointer} code,kbd{font-family:"Cascadia Code","SFMono-Regular",Consolas,monospace} code{color:#b8e1ff} .light code{color:#134e83}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1500px;margin:auto;padding:10px 18px;display:flex;gap:12px;align-items:center}.brand{font-weight:800;letter-spacing:.03em}.brand span{color:var(--accent)}.top input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;min-width:120px}.icon-btn,.small-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 10px}.small-btn{font-size:.82rem;padding:6px 9px}.icon-btn:hover,.small-btn:hover{border-color:var(--accent)}
+.progress-track{height:3px;background:var(--panel2)}.progress-bar{height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.layout{max-width:1500px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;padding:20px 18px 70px}.side{position:sticky;top:63px;height:calc(100vh - 76px);overflow:auto;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:11px;box-shadow:var(--shadow)}
+.side h3{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:7px 7px 9px}.nav a{display:flex;gap:8px;text-decoration:none;color:var(--muted);padding:6px 7px;border-radius:8px;font-size:.82rem}.nav a:hover,.nav a.active{color:var(--ink);background:var(--panel2)}.nav .num{color:var(--accent);width:20px}.side-note{font-size:.76rem;color:var(--muted);padding:8px;border-top:1px solid var(--line);margin-top:8px}
+main{min-width:0}.hero{background:radial-gradient(circle at 80% 10%,rgba(98,210,162,.16),transparent 32%),linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:1;margin:0 0 10px;letter-spacing:-.06em}h1 em{color:var(--accent);font-style:normal}.lead{max-width:970px;color:var(--muted);font-size:1.06rem}.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.badge,.pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel2);padding:4px 9px;font-size:.76rem;color:var(--muted)}.badge strong{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.card{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:15px}.card h3,.card h4{margin-top:0}.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}.metric{font-size:1.7rem;font-weight:800;color:var(--accent)}
+section{scroll-margin-top:74px;margin:23px 0;border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:20px;box-shadow:var(--shadow)} section.hidden{display:none}.section-head{display:flex;gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.section-head h2{margin:0;font-size:1.45rem}.section-head .eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}.check{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:.78rem;color:var(--muted);white-space:nowrap}
+h3{margin:18px 0 7px;font-size:1.04rem}h4{margin:14px 0 6px;font-size:.94rem}.muted{color:var(--muted)}.callout{border-left:4px solid var(--accent2);padding:10px 12px;background:var(--panel2);border-radius:0 9px 9px 0;margin:10px 0;color:var(--muted)}.warn{border-left-color:var(--warn)}.danger{border-left-color:var(--danger)}.good{border-left-color:var(--accent)}
+ul.tight,ol.tight{margin-top:6px;padding-left:20px}ul.tight li,ol.tight li{margin:3px 0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;margin:8px 0 12px;font:13px/1.55 "Cascadia Code","SFMono-Regular",Consolas,monospace;color:#dce7f4}.light pre{color:#203244}.code-wrap{position:relative}.copy{position:absolute;top:7px;right:7px;z-index:2;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:.72rem;padding:4px 7px}.copy:hover{color:var(--ink)}.output{display:none;white-space:pre-wrap;background:var(--panel2);border:1px dashed var(--line);border-radius:9px;padding:10px;color:var(--muted);margin:6px 0 12px}.output.open{display:block}.expected{display:flex;gap:8px;align-items:center;margin-top:-5px;margin-bottom:11px}.expected span{font-size:.74rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:var(--accent);font-size:.76rem;text-transform:uppercase;letter-spacing:.07em}.table-scroll{overflow:auto}
+.diagram{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px;overflow:auto}.diagram svg{min-width:650px;width:100%;height:auto}.node{fill:var(--panel);stroke:var(--accent2);stroke-width:2}.node2{fill:var(--panel);stroke:var(--accent);stroke-width:2}.svgtext{fill:var(--ink);font:14px system-ui}.svgmuted{fill:var(--muted);font:12px system-ui}.edge{stroke:var(--muted);stroke-width:2;marker-end:url(#arrow)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.tab{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:7px 10px;border-radius:8px}.tab.active{color:var(--ink);border-color:var(--accent)}.tab-pane{display:none}.tab-pane.active{display:block}
+.context-demo,.quiz,.regex-lab,.flash{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:13px}.demo-result{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-top:8px;color:var(--muted);min-height:48px}.quiz label{display:block;margin:5px 0}.quiz-item{padding:10px 0;border-bottom:1px solid var(--line)}.quiz-item:last-child{border:0}.score{font-weight:800;color:var(--accent);margin-left:9px}.regex-lab input{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px;border-radius:8px;margin:4px 0}.regex-out{margin-top:8px;color:var(--muted);word-break:break-word}.hit{background:rgba(255,204,102,.35);color:var(--ink);border-radius:3px;padding:1px 2px}
+.kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 5px;font-size:.76rem;background:var(--panel2)}.roadmap{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px}.roadmap div{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px;font-size:.82rem}.roadmap strong{display:block;color:var(--accent)}.footer{color:var(--muted);text-align:center;font-size:.8rem;padding:18px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.side{display:none}.span4,.span6,.span8{grid-column:span 12}.roadmap{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){.top-inner{padding:8px}.brand{font-size:.83rem}.hero,section{padding:15px}.two,.three,.four{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.check{font-size:0}.check input{width:17px;height:17px}.top input{max-width:52vw}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="perl">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="perl" data-library-root="../../">
+<header class="top"><div class="top-inner"><div class="brand"><span>PERL</span> A→Z</div><input id="search" placeholder="Filter chapters: regex, CPAN, references, Unicode…"><button class="icon-btn" id="theme" title="Toggle light/dark">◐</button><button class="icon-btn" id="reset" title="Reset completion">↺</button></div><div class="progress-track"><div class="progress-bar" id="progress"></div></div></header>
+<div class="layout">
+<aside class="side"><h3>Contents</h3><nav class="nav" id="nav"></nav><div class="side-note">Use the search bar to narrow the manual. Mark chapters complete to retain progress in this browser. Code buttons reveal expected output; this file does not execute Perl.</div></aside>
+<main>
+<article class="hero" id="top">
+<div class="badge-row"><span class="badge"><strong>Target:</strong>&nbsp;Perl 5.42.2</span><span class="badge"><strong>Format:</strong>&nbsp;offline interactive HTML</span><span class="badge"><strong>Scope:</strong>&nbsp;syntax → production</span><span class="badge"><strong>Style:</strong>&nbsp;modern defaults + legacy literacy</span></div>
+<h1>Perl, <em>from first script to systems work.</em></h1>
+<p class="lead">A dense field manual for reading, writing, debugging, testing, and maintaining Perl. It teaches the language as a set of interacting ideas: sigils, context, list processing, pattern matching, dynamic data structures, modules, CPAN, and operational discipline.</p>
+<div class="roadmap"><div><strong>01–05</strong>Orient and write scripts</div><div><strong>06–10</strong>Master data and control</div><div><strong>11–15</strong>Regex, files, subs, refs</div><div><strong>16–20</strong>Modules, OO, Unicode, OS</div><div><strong>21–25</strong>CPAN, tests, security, tools</div><div><strong>26–30</strong>Cookbook, projects, quiz, sources</div></div>
+</article>
+
+<section id="s01" data-title="01 Orientation: what Perl is"><div class="section-head"><div><div class="eyebrow">01 · Orientation</div><h2>What Perl is, and where it fits</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="grid"><div class="card span4"><div class="metric">5.42.2</div><strong>stable baseline</strong><p class="muted">The official Perl download page recommends the latest stable version. This guide targets the current stable documentation line.</p></div><div class="card span4"><div class="metric">CPAN</div><strong>ecosystem</strong><p class="muted">Perl’s archive supplies reusable modules. Core modules ship with Perl; CPAN modules extend it.</p></div><div class="card span4"><div class="metric">TMTOWTDI</div><strong>flexibility with cost</strong><p class="muted">Multiple valid approaches exist. Production Perl requires deliberate conventions so flexibility does not become ambiguity.</p></div></div>
+<h3>The practical model</h3><p>Perl is a dynamic, general-purpose language with especially strong text processing, regular-expression integration, filesystem work, glue code, automation, and mature library support. Read it as a language of <strong>values</strong>, <strong>containers</strong>, and <strong>context</strong>. The same expression may behave differently depending on whether a caller wants one value, a list of values, or no value.</p>
+<div class="callout good"><strong>Modern default:</strong> begin new scripts with a minimum Perl version, warnings, and strictness. The version declaration activates its feature bundle; explicit pragmata make intent legible.</div>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>#!/usr/bin/env perl
+use v5.42;
+use strict;
+use warnings;
+
+say "Hello, Perl";</code></pre></div>
+<div class="expected"><button class="small-btn reveal">show expected output</button><span>illustrative output</span></div><div class="output">Hello, Perl</div>
+<h3>Use Perl when</h3><div class="two"><div class="card"><ul class="tight"><li>processing logs, files, configuration, and reports</li><li>writing operational scripts and migration tools</li><li>maintaining an established Perl codebase</li><li>using CPAN libraries to integrate systems quickly</li></ul></div><div class="card"><ul class="tight"><li>you need mature regex and text-transformation ergonomics</li><li>you need a compact Unix-friendly CLI</li><li>you need a testable replacement for fragile shell pipelines</li><li>you can enforce team conventions</li></ul></div></div>
+</section>
+
+<section id="s02" data-title="02 Setup, execution, and perldoc"><div class="section-head"><div><div class="eyebrow">02 · Setup</div><h2>Install, execute, inspect, and ask the interpreter</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Confirm the runtime before assuming behavior. System Perls can be old; production dependencies should be pinned and tested against the actual runtime.</p>
+<div class="two"><div><h3>First commands</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>perl -v                   # version banner
+perl -V                   # build configuration
+perl -c script.pl         # syntax check only
+perl -w script.pl         # enable warnings from CLI
+perl -E 'say 2 ** 10'     # one-liner with feature bundle
+perldoc perlintro         # bootstrap tutorial
+perldoc -f open           # builtin function docs
+perldoc -m JSON::PP       # display module source</code></pre></div></div><div><h3>Execution modes</h3><table><tr><th>Mode</th><th>Use</th></tr><tr><td><code>perl file.pl</code></td><td>Run a source file explicitly.</td></tr><tr><td>shebang + executable bit</td><td>Run as an OS command on Unix-like systems.</td></tr><tr><td><code>-e</code> / <code>-E</code></td><td>Execute a compact expression; <code>-E</code> enables a feature bundle.</td></tr><tr><td><code>-n</code> / <code>-p</code></td><td>Wrap an implicit input loop; <code>-p</code> also prints.</td></tr><tr><td><code>-MModule</code></td><td>Load a module for a one-liner.</td></tr></table></div></div>
+<div class="callout"><strong>Documentation habit:</strong> use <code>perldoc</code> continuously. Perl’s official documentation is broad enough to function as an integrated manual, function index, tutorial suite, and operational reference.</div>
+<h3>A controlled one-liner</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>printf 'pear\napple\npear\n' |
+  perl -Mstrict -Mwarnings -ne 'chomp; $count{$_}++; END { say "$_=$count{$_}" for sort keys %count }'</code></pre></div><div class="expected"><button class="small-btn reveal">show expected output</button><span>illustrative output</span></div><div class="output">apple=1
+pear=2</div>
+</section>
+
+<section id="s03" data-title="03 Program anatomy and syntax"><div class="section-head"><div><div class="eyebrow">03 · Syntax</div><h2>Program anatomy: statements, blocks, pragmata, comments</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;       # compile-time version + features
+use strict;      # rejects risky constructs
+use warnings;    # reports suspicious constructs
+
+my $name = "Ada";          # lexical scalar
+if (length $name) {         # block
+    say "Hello, $name";    # statement ends with ;
+}
+
+__END__
+Anything after __END__ is data, not code.</code></pre></div></div><div class="card"><h3>Rules that repay attention</h3><ul class="tight"><li>Semicolons terminate statements, not blocks.</li><li>Whitespace usually separates tokens rather than defining block structure.</li><li>Braces delimit blocks.</li><li><code>my</code> creates lexically scoped variables.</li><li><code>use</code> runs at compile time; <code>require</code> loads at runtime.</li><li><code>BEGIN { ... }</code> executes during compilation.</li></ul></div></div>
+<h3>Pragmata are scoped controls</h3><p>Pragmata such as <code>strict</code>, <code>warnings</code>, <code>feature</code>, <code>utf8</code>, and <code>open</code> alter compilation or runtime behavior. Most are lexical, so a nested block can narrow or override settings deliberately.</p>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>use strict;
+use warnings;
+
+{
+    no warnings 'uninitialized';
+    my $maybe;
+    say $maybe;  # allowed here, but use sparingly
+}</code></pre></div>
+</section>
+
+<section id="s04" data-title="04 Scalars and truth"><div class="section-head"><div><div class="eyebrow">04 · Core values</div><h2>Scalars: strings, numbers, booleans, undef</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="four"><div class="card"><h3><code>$name</code></h3><p>One scalar slot. It may contain a number, string, reference, or <code>undef</code>.</p></div><div class="card"><h3>Numbers</h3><p>Numeric operators coerce toward numeric interpretation.</p></div><div class="card"><h3>Strings</h3><p>String operators and interpolation coerce toward string interpretation.</p></div><div class="card"><h3>Truth</h3><p>False values: <code>undef</code>, <code>""</code>, <code>"0"</code>, numeric <code>0</code>. Most other values are true.</p></div></div>
+<div class="two"><div><h3>Interpolation and quoting</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my $language = 'Perl';
+say "Hello, $language";   # interpolates
+say 'Hello, $language';   # literal
+say qq{Hello, $language}; # custom double-quote form
+say q{Hello, $language};  # custom single-quote form</code></pre></div></div><div><h3>Definedness is not truth</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my $count = 0;
+
+say 'known' if defined $count; # prints
+say 'truthy' if $count;        # does not print
+
+my $label = $maybe // 'fallback'; # defined-or
+$label //= 'fallback';            # assign if undef</code></pre></div></div></div>
+<div class="callout warn"><strong>Common bug:</strong> using truth tests where definedness matters. A legitimate zero or empty string may be silently treated as absent.</div>
+<h3>Numeric versus string comparison</h3><table><tr><th>Numeric</th><th>String</th><th>Purpose</th></tr><tr><td><code>== != &lt; &gt; &lt;= &gt;= &lt;=&gt;</code></td><td><code>eq ne lt gt le ge cmp</code></td><td>Choose based on intended interpretation, not current appearance.</td></tr></table>
+</section>
+
+<section id="s05" data-title="05 Lists and arrays"><div class="section-head"><div><div class="eyebrow">05 · Collections</div><h2>Lists and arrays: ordered sequences</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>my @colors = ('red', 'green', 'blue');
+say $colors[0];      # scalar element
+say @colors;         # interpolation/list behavior varies by context
+say scalar @colors;  # count: 3
+
+push @colors, 'gold';
+my $last = pop @colors;
+my $first = shift @colors;
+unshift @colors, 'violet';</code></pre></div></div><div class="card"><h3>Sigil rule</h3><p>The sigil reflects the value being accessed, not only the variable’s declaration. An array is <code>@colors</code>; one array element is a scalar, so it is <code>$colors[0]</code>. A slice returns a list, so it is <code>@colors[0,2]</code>.</p></div></div>
+<h3>List transformations</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my @nums    = (1, 2, 3, 4, 5);
+my @even    = grep { $_ % 2 == 0 } @nums;
+my @squares = map  { $_ * $_ } @nums;
+my @desc    = sort { $b <=> $a } @nums;
+
+say join ', ', @even;     # 2, 4
+say join ', ', @squares;  # 1, 4, 9, 16, 25</code></pre></div>
+<div class="callout"><strong>Important distinction:</strong> a list is a transient sequence of values; an array is a variable that stores a sequence. Parentheses do not create an array by themselves.</div>
+</section>
+
+<section id="s06" data-title="06 Hashes and lookup"><div class="section-head"><div><div class="eyebrow">06 · Collections</div><h2>Hashes: key/value lookup</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>my %user = (
+    name => 'Ada',
+    role => 'architect',
+    active => 1,
+);
+
+say $user{name};
+$user{language} = 'Perl';
+delete $user{active};
+
+for my $key (sort keys %user) {
+    say "$key=$user{$key}";
+}</code></pre></div></div><div class="card"><h3>Hash essentials</h3><ul class="tight"><li>Keys are strings.</li><li>Hash order is not a stable presentation order.</li><li>Use <code>exists $hash{key}</code> to distinguish missing keys from keys containing <code>undef</code>.</li><li>A hash slice uses <code>@hash{@keys}</code>.</li><li>The fat comma <code>=&gt;</code> behaves like a comma and quotes a simple bareword on its left.</li></ul></div></div>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>my %stock = (apple => 0, pear => undef);
+
+say 'apple key exists' if exists $stock{apple};
+say 'pear key exists'  if exists $stock{pear};
+say 'pear undefined'   if !defined $stock{pear};
+say 'plum missing'     if !exists $stock{plum};</code></pre></div>
+</section>
+
+<section id="s07" data-title="07 Context: scalar, list, void"><div class="section-head"><div><div class="eyebrow">07 · Mental model</div><h2>Context: Perl’s central idea</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Expressions can observe what their caller expects. The three broad cases are scalar context, list context, and void context. This is powerful and a source of subtle bugs.</p>
+<div class="diagram"><svg viewBox="0 0 900 260" role="img" aria-label="Context diagram"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="currentColor"/></marker></defs><rect class="node2" x="330" y="25" rx="14" width="240" height="65"/><text class="svgtext" x="450" y="53" text-anchor="middle">Expression</text><text class="svgmuted" x="450" y="74" text-anchor="middle">evaluates under caller demand</text><line class="edge" x1="360" y1="93" x2="185" y2="158"/><line class="edge" x1="450" y1="93" x2="450" y2="158"/><line class="edge" x1="540" y1="93" x2="715" y2="158"/><rect class="node" x="80" y="165" rx="12" width="210" height="62"/><rect class="node" x="345" y="165" rx="12" width="210" height="62"/><rect class="node" x="610" y="165" rx="12" width="210" height="62"/><text class="svgtext" x="185" y="192" text-anchor="middle">List context</text><text class="svgmuted" x="185" y="212" text-anchor="middle">all values requested</text><text class="svgtext" x="450" y="192" text-anchor="middle">Scalar context</text><text class="svgmuted" x="450" y="212" text-anchor="middle">one value requested</text><text class="svgtext" x="715" y="192" text-anchor="middle">Void context</text><text class="svgmuted" x="715" y="212" text-anchor="middle">result discarded</text></svg></div>
+<div class="two"><div><h3>Examples</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my @items = qw(alpha beta gamma);
+my @copy  = @items;        # list context: all elements
+my $count = @items;        # scalar context: number of elements
+say scalar @items;         # explicit scalar context
+
+my ($first) = @items;      # list assignment: first element
+my $last    = @items;      # count, not last element
+my $actual_last = $items[-1];</code></pre></div></div><div class="context-demo"><h3>Interactive context explorer</h3><p class="muted">Expression: <code>@items</code> where <code>@items = qw(alpha beta gamma)</code></p><div class="tabs" data-context><button class="tab active" data-value="list">list context</button><button class="tab" data-value="scalar">scalar context</button><button class="tab" data-value="void">void context</button></div><div class="demo-result" id="contextResult">Result: <code>('alpha', 'beta', 'gamma')</code><br>Caller receives every element.</div></div></div>
+<div class="callout warn"><strong>Review question:</strong> when a compact expression is surprising, inspect context before inspecting syntax.</div>
+</section>
+
+<section id="s08" data-title="08 Operators, precedence, and special variables"><div class="section-head"><div><div class="eyebrow">08 · Expressions</div><h2>Operators, precedence, and special variables</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Frequent operators</h3><table><tr><th>Group</th><th>Examples</th></tr><tr><td>Arithmetic</td><td><code>+ - * / % **</code></td></tr><tr><td>String</td><td><code>.</code> concatenate, <code>x</code> repeat</td></tr><tr><td>Range</td><td><code>..</code></td></tr><tr><td>Logical</td><td><code>&amp;&amp; || // !</code> and low-precedence <code>and or</code></td></tr><tr><td>Binding</td><td><code>=~ !~</code></td></tr><tr><td>Assignment</td><td><code>= += -= .= //=</code></td></tr><tr><td>Reference</td><td><code>\</code>, <code>-&gt;</code></td></tr></table></div><div><h3>Special variables worth learning</h3><table><tr><th>Variable</th><th>Meaning</th></tr><tr><td><code>$_</code></td><td>Default topic variable used by many operations.</td></tr><tr><td><code>@ARGV</code></td><td>Command-line arguments.</td></tr><tr><td><code>$0</code></td><td>Program name.</td></tr><tr><td><code>$!</code></td><td>Current OS error text/value.</td></tr><tr><td><code>$@</code></td><td>Error from string/block <code>eval</code>.</td></tr><tr><td><code>$/</code></td><td>Input record separator.</td></tr><tr><td><code>$. </code></td><td>Current input line number for last accessed filehandle.</td></tr></table></div></div>
+<div class="callout danger"><strong>Precedence trap:</strong> <code>or</code> and <code>||</code> are not interchangeable in all assignments. Use parentheses or a consistent style when failure handling matters.</div>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>open my $fh, '<', $path
+    or die "Cannot open $path: $!";
+
+my $value = $provided // 'default'; # preserve legitimate 0
+my $text  = 'ab' x 3;               # 'ababab'</code></pre></div>
+</section>
+
+<section id="s09" data-title="09 Control flow and loops"><div class="section-head"><div><div class="eyebrow">09 · Flow</div><h2>Control flow: branches, loops, modifiers</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>if ($score >= 90) {
+    say 'A';
+} elsif ($score >= 80) {
+    say 'B';
+} else {
+    say 'review';
+}
+
+say 'enabled' if $enabled;
+die 'missing input' unless defined $input;</code></pre></div></div><div><div class="code-wrap"><button class="copy">copy</button><pre><code>for my $item (@items) {
+    next if $item eq 'skip';
+    last if $item eq 'stop';
+    say $item;
+}
+
+while (my $line = <$fh>) {
+    chomp $line;
+    say $line;
+}</code></pre></div></div></div>
+<h3>Loop aliases matter</h3><p>In <code>for my $item (@items)</code>, the loop variable aliases the current element. Assigning to <code>$item</code> changes the original array element. This can be useful; make it explicit.</p>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>my @names = qw(ada grace linus);
+$_ = ucfirst $_ for @names;
+say join ', ', @names; # Ada, Grace, Linus</code></pre></div>
+<div class="callout warn"><strong>Legacy literacy:</strong> older Perl may use <code>given</code>/<code>when</code> or smartmatch. Modern feature bundles deliberately move away from relying on these constructs. Prefer explicit branches, hashes of handlers, or dispatch tables.</div>
+</section>
+
+<section id="s10" data-title="10 Regular expressions"><div class="section-head"><div><div class="eyebrow">10 · Text engine</div><h2>Regular expressions: match, capture, substitute, translate</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Core forms</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>if ($text =~ /error/i) { ... }         # match
+my ($id) = $text =~ /id=(\d+)/;       # capture
+$text =~ s/\s+/ /g;                   # substitute
+$text =~ tr/a-z/A-Z/;                 # transliterate
+my @words = $text =~ /([A-Za-z]+)/g;  # global capture list
+my $re = qr/^user:(?<name>\w+)$/;     # compiled regex</code></pre></div></div><div class="card"><h3>Regex checklist</h3><ul class="tight"><li>Anchor with <code>^</code>, <code>$</code>, or <code>\A</code>, <code>\z</code> when validating.</li><li>Use named captures for maintainability.</li><li>Use <code>quotemeta</code> or <code>\Q...\E</code> for literal user text.</li><li>Distinguish validation from search.</li><li>Beware catastrophic backtracking in complex patterns.</li><li>State Unicode expectations.</li></ul></div></div>
+<div class="diagram"><svg viewBox="0 0 960 170" role="img" aria-label="Regex pipeline"><defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="currentColor"/></marker></defs><rect class="node2" x="20" y="50" rx="12" width="180" height="60"/><text class="svgtext" x="110" y="76" text-anchor="middle">Input string</text><text class="svgmuted" x="110" y="97" text-anchor="middle">bytes decoded correctly?</text><line class="edge" x1="205" y1="80" x2="290" y2="80"/><rect class="node" x="300" y="50" rx="12" width="180" height="60"/><text class="svgtext" x="390" y="76" text-anchor="middle">Pattern</text><text class="svgmuted" x="390" y="97" text-anchor="middle">anchors · classes · groups</text><line class="edge" x1="485" y1="80" x2="570" y2="80"/><rect class="node" x="580" y="50" rx="12" width="180" height="60"/><text class="svgtext" x="670" y="76" text-anchor="middle">Match state</text><text class="svgmuted" x="670" y="97" text-anchor="middle">captures · position · flags</text><line class="edge" x1="765" y1="80" x2="850" y2="80"/><rect class="node2" x="855" y="50" rx="12" width="85" height="60"/><text class="svgtext" x="897" y="76" text-anchor="middle">Action</text><text class="svgmuted" x="897" y="97" text-anchor="middle">use result</text></svg></div>
+<h3>Named captures</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my $line = 'user:ada role:admin';
+if ($line =~ /\Auser:(?<user>\w+)\s+role:(?<role>\w+)\z/) {
+    say "$+{user} is $+{role}";
+}</code></pre></div><div class="expected"><button class="small-btn reveal">show expected output</button><span>illustrative output</span></div><div class="output">ada is admin</div>
+<div class="regex-lab"><h3>Browser-side pattern sandbox</h3><p class="muted">This sandbox uses JavaScript regex syntax for quick visualization. It does not execute Perl and should not be used to prove Perl-specific behavior.</p><label>Pattern <input id="regexPattern" value="\\b[A-Z][a-z]+\\b"></label><label>Flags <input id="regexFlags" value="g"></label><label>Text <input id="regexText" value="Ada met Grace and linus."></label><button class="small-btn" id="regexRun">highlight matches</button><div class="regex-out" id="regexOut"></div></div>
+</section>
+
+<section id="s11" data-title="11 Files, streams, and directories"><div class="section-head"><div><div class="eyebrow">11 · I/O</div><h2>Files, streams, and filesystem operations</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Lexical filehandles</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>open my $in,  '<:encoding(UTF-8)', $input
+    or die "Cannot read $input: $!";
+open my $out, '>:encoding(UTF-8)', $output
+    or die "Cannot write $output: $!";
+
+while (my $line = <$in>) {
+    chomp $line;
+    say {$out} uc $line;
+}
+
+close $out or die "Cannot close $output: $!";</code></pre></div></div><div class="card"><h3>Rules</h3><ul class="tight"><li>Use three-argument <code>open</code>.</li><li>Use lexical filehandles.</li><li>Check failures.</li><li>Specify encoding at boundaries.</li><li>Check <code>close</code> on outputs where delayed write failures matter.</li><li>Use modules such as <code>Path::Tiny</code> when they improve clarity, but understand core I/O first.</li></ul></div></div>
+<h3>Useful filesystem primitives</h3><table><tr><th>Task</th><th>Core form</th></tr><tr><td>Inspect metadata</td><td><code>-e -f -d -r -w -s -M</code> file tests</td></tr><tr><td>Rename</td><td><code>rename $old, $new</code></td></tr><tr><td>Delete</td><td><code>unlink $path</code></td></tr><tr><td>Create directory</td><td><code>mkdir $dir</code></td></tr><tr><td>Read directory</td><td><code>opendir</code>, <code>readdir</code>, <code>closedir</code></td></tr><tr><td>Portable paths</td><td><code>File::Spec</code>, <code>File::Basename</code></td></tr></table>
+</section>
+
+<section id="s12" data-title="12 Subroutines, signatures, closures"><div class="section-head"><div><div class="eyebrow">12 · Functions</div><h2>Subroutines, signatures, recursion, and closures</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Modern signature style</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;
+use strict;
+use warnings;
+
+sub greet ($name, $punctuation = '!') {
+    return "Hello, $name$punctuation";
+}
+
+say greet('Ada');
+say greet('Grace', '.');</code></pre></div></div><div><h3>Legacy argument style</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>sub greet {
+    my ($name, $punctuation) = @_;
+    $punctuation //= '!';
+    return "Hello, $name$punctuation";
+}</code></pre></div><p class="muted">You must read this style fluently because it appears throughout existing Perl.</p></div></div>
+<h3>Closures capture lexical state</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>sub make_counter () {
+    my $count = 0;
+    return sub () { ++$count };
+}
+
+my $next = make_counter();
+say $next->(); # 1
+say $next->(); # 2</code></pre></div>
+<div class="callout"><strong>API discipline:</strong> signatures improve legibility, but they do not replace domain validation. Check formats, ranges, allowed values, and object capabilities at boundaries.</div>
+</section>
+
+<section id="s13" data-title="13 References and nested data"><div class="section-head"><div><div class="eyebrow">13 · Data structures</div><h2>References: nested data without confusion</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>References are scalar values that point at other values or structures. They let Perl represent trees, graphs, objects, callbacks, and configuration documents.</p>
+<div class="diagram"><svg viewBox="0 0 940 260" role="img" aria-label="Reference tree"><defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="currentColor"/></marker></defs><rect class="node2" x="360" y="25" rx="13" width="220" height="55"/><text class="svgtext" x="470" y="58" text-anchor="middle">$config  →  hash reference</text><line class="edge" x1="420" y1="82" x2="240" y2="135"/><line class="edge" x1="520" y1="82" x2="700" y2="135"/><rect class="node" x="90" y="143" rx="12" width="280" height="58"/><text class="svgtext" x="230" y="169" text-anchor="middle">database → hash reference</text><text class="svgmuted" x="230" y="190" text-anchor="middle">host · port</text><rect class="node" x="570" y="143" rx="12" width="280" height="58"/><text class="svgtext" x="710" y="169" text-anchor="middle">features → array reference</text><text class="svgmuted" x="710" y="190" text-anchor="middle">search · reports</text></svg></div>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>my $config = {
+    database => {
+        host => 'db.internal',
+        port => 5432,
+    },
+    features => ['search', 'reports'],
+};
+
+say $config->{database}{host};
+say $config->{features}[0];</code></pre></div></div><div class="card"><h3>Reference syntax</h3><table><tr><th>Create</th><th>Access</th></tr><tr><td><code>\$scalar</code></td><td><code>$$scalar_ref</code> or <code>${$ref}</code></td></tr><tr><td><code>[1, 2]</code></td><td><code>$array_ref-&gt;[0]</code></td></tr><tr><td><code>{a =&gt; 1}</code></td><td><code>$hash_ref-&gt;{a}</code></td></tr><tr><td><code>sub { ... }</code></td><td><code>$callback-&gt;(...)</code></td></tr></table></div></div>
+<h3>Inspect with core tools</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use Data::Dumper qw(Dumper);
+say ref $config;       # HASH
+say Dumper($config);   # readable structure dump</code></pre></div>
+</section>
+
+<section id="s14" data-title="14 map grep sort slices and pipelines"><div class="section-head"><div><div class="eyebrow">14 · Data flow</div><h2>List pipelines: <code>map</code>, <code>grep</code>, <code>sort</code>, slices</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>my @users = (
+    { name => 'Ada',   score => 98, active => 1 },
+    { name => 'Grace', score => 91, active => 1 },
+    { name => 'Linus', score => 87, active => 0 },
+);
+
+my @ranked_names = map  { $_->{name} }
+                   sort { $b->{score} <=> $a->{score} }
+                   grep { $_->{active} }
+                   @users;
+
+say join ', ', @ranked_names; # Ada, Grace</code></pre></div>
+<div class="two"><div class="card"><h3>Read pipelines bottom-up</h3><ol class="tight"><li>Start with <code>@users</code>.</li><li>Filter active users with <code>grep</code>.</li><li>Sort by descending score.</li><li>Project names with <code>map</code>.</li></ol></div><div class="card"><h3>Keep it readable</h3><ul class="tight"><li>Use named intermediate arrays when logic is nontrivial.</li><li>Do not mutate inside <code>map</code> unless the mutation is obvious and intentional.</li><li>For large streams, consider iterative processing rather than materializing every intermediate list.</li></ul></div></div>
+<h3>Slices</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my @letters = qw(a b c d);
+my @picked = @letters[0, 3];
+
+my %user = (name => 'Ada', role => 'admin', active => 1);
+my @fields = @user{qw(name role)};</code></pre></div>
+</section>
+
+<section id="s15" data-title="15 Errors, exceptions, and cleanup"><div class="section-head"><div><div class="eyebrow">15 · Reliability</div><h2>Errors, exceptions, and cleanup</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Fail loudly at boundaries</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>open my $fh, '<', $path
+    or die "Cannot open $path: $!";
+
+my $json = eval { decode_json($text) };
+if (my $error = $@) {
+    die "Invalid JSON: $error";
+}</code></pre></div></div><div><h3>Modern <code>try</code> / <code>catch</code></h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;
+use feature 'try';
+
+try {
+    risky_work();
+}
+catch ($error) {
+    warn "Work failed: $error";
+}</code></pre></div><p class="muted"><code>try</code>/<code>catch</code> without <code>finally</code> no longer triggers an experimental warning as of Perl 5.40. Treat <code>finally</code> and <code>defer</code> as version-sensitive features.</p></div></div>
+<div class="callout warn"><strong>Exception rule:</strong> preserve context. An error should state what failed, on which resource, and why the operating system or dependency rejected it.</div>
+<h3>Return values versus exceptions</h3><table><tr><th>Situation</th><th>Preferred signal</th></tr><tr><td>Expected absence, lookup miss, user declined action</td><td>Return an explicit value or result object.</td></tr><tr><td>Invariant violation, dependency failure, impossible state</td><td>Throw an exception with context.</td></tr><tr><td>CLI misuse</td><td>Print concise usage and exit nonzero.</td></tr></table>
+</section>
+
+<section id="s16" data-title="16 Packages, modules, and imports"><div class="section-head"><div><div class="eyebrow">16 · Structure</div><h2>Packages, modules, imports, and POD</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Packages create namespaces. Modules are reusable files, conventionally stored under a path matching their package name. A file <code>lib/My/App/Formatter.pm</code> commonly defines <code>package My::App::Formatter</code>.</p>
+<div class="two"><div><h3>A small module</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>package My::App::Formatter;
+use v5.42;
+use strict;
+use warnings;
+use Exporter 'import';
+
+our @EXPORT_OK = qw(format_name);
+
+sub format_name ($name) {
+    return uc $name;
+}
+
+1;</code></pre></div></div><div><h3>Use it</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use lib 'lib';
+use My::App::Formatter qw(format_name);
+
+say format_name('Ada');</code></pre></div><div class="expected"><button class="small-btn reveal">show expected output</button><span>illustrative output</span></div><div class="output">ADA</div></div></div>
+<div class="callout"><strong>Module return value:</strong> traditional modules end with a true value, commonly <code>1;</code>. A newer <code>module_true</code> feature exists, but the explicit true value remains highly portable and instantly recognizable.</div>
+<h3>POD: documentation beside code</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>=head1 NAME
+
+My::App::Formatter - format application labels
+
+=head1 SYNOPSIS
+
+  use My::App::Formatter qw(format_name);
+
+=head1 DESCRIPTION
+
+Small formatting helpers for command-line reports.
+
+=cut</code></pre></div>
+</section>
+
+<section id="s17" data-title="17 Object-oriented Perl classic"><div class="section-head"><div><div class="eyebrow">17 · Objects</div><h2>Classic object-oriented Perl: bless, methods, inheritance</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Traditional Perl objects are references associated with a package via <code>bless</code>. Methods are package subroutines called through an object or class.</p>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>package Counter;
+use v5.42;
+use strict;
+use warnings;
+
+sub new ($class, %args) {
+    return bless { value => $args{start} // 0 }, $class;
+}
+
+sub increment ($self) { ++$self->{value} }
+sub value     ($self) { $self->{value} }
+
+1;</code></pre></div></div><div><div class="code-wrap"><button class="copy">copy</button><pre><code>use Counter;
+
+my $counter = Counter->new(start => 10);
+$counter->increment;
+say $counter->value; # 11</code></pre></div><div class="card"><h3>Understand the mechanics</h3><ul class="tight"><li><code>Counter-&gt;new</code> passes <code>'Counter'</code> as the first argument.</li><li><code>$counter-&gt;value</code> passes the blessed reference as the first argument.</li><li>Objects are often blessed hash references, but other reference types are valid.</li></ul></div></div></div>
+<div class="callout warn"><strong>Prefer composition:</strong> inheritance is available, but deeper hierarchies create implicit coupling. Use it only when substitutability is real.</div>
+</section>
+
+<section id="s18" data-title="18 Native class feature experimental"><div class="section-head"><div><div class="eyebrow">18 · Modern OO</div><h2>Native <code>class</code>: useful, newer, still experimental</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Recent Perl versions include a native <code>class</code> feature with <code>field</code>, <code>method</code>, and <code>ADJUST</code>. It is clearer than manual <code>bless</code> for some new code, but it remains experimental in the current feature documentation. Use it only when your runtime policy accepts that status.</p>
+<div class="two"><div><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;
+use feature 'class';
+no warnings 'experimental::class';
+
+class Counter {
+    field $value :param = 0;
+
+    method increment () { ++$value }
+    method value ()     { $value }
+}
+
+my $counter = Counter->new(value => 10);
+$counter->increment;
+say $counter->value;</code></pre></div></div><div class="card"><h3>Decision rule</h3><table><tr><th>Need</th><th>Choice</th></tr><tr><td>Broad compatibility, stable conventions</td><td>Classic blessed-reference objects or a mature CPAN OO system.</td></tr><tr><td>Controlled runtime, experimentation accepted</td><td>Evaluate native <code>class</code>.</td></tr><tr><td>Existing framework codebase</td><td>Follow the codebase’s OO system consistently.</td></tr></table></div></div>
+<div class="callout danger"><strong>Do not mix styles casually:</strong> a codebase containing several object systems without a migration boundary becomes expensive to reason about.</div>
+</section>
+
+<section id="s19" data-title="19 Unicode and encodings"><div class="section-head"><div><div class="eyebrow">19 · Text boundaries</div><h2>Unicode: decode inputs, operate on characters, encode outputs</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="diagram"><svg viewBox="0 0 930 170" role="img" aria-label="Unicode boundary model"><defs><marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="currentColor"/></marker></defs><rect class="node" x="30" y="53" rx="12" width="185" height="58"/><text class="svgtext" x="122" y="78" text-anchor="middle">External bytes</text><text class="svgmuted" x="122" y="99" text-anchor="middle">file · network · stdin</text><line class="edge" x1="220" y1="82" x2="330" y2="82"/><text class="svgmuted" x="275" y="67" text-anchor="middle">decode</text><rect class="node2" x="340" y="53" rx="12" width="250" height="58"/><text class="svgtext" x="465" y="78" text-anchor="middle">Perl character strings</text><text class="svgmuted" x="465" y="99" text-anchor="middle">transform · compare · match</text><line class="edge" x1="595" y1="82" x2="705" y2="82"/><text class="svgmuted" x="650" y="67" text-anchor="middle">encode</text><rect class="node" x="715" y="53" rx="12" width="185" height="58"/><text class="svgtext" x="807" y="78" text-anchor="middle">External bytes</text><text class="svgmuted" x="807" y="99" text-anchor="middle">file · network · stdout</text></svg></div>
+<div class="two"><div><h3>File boundaries</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;
+use strict;
+use warnings;
+use utf8; # source code itself is UTF-8
+use open ':std', ':encoding(UTF-8)';
+
+open my $fh, '<:encoding(UTF-8)', $path
+    or die "Cannot open $path: $!";</code></pre></div></div><div><h3>Explicit conversion</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use Encode qw(decode encode);
+
+my $text  = decode('UTF-8', $bytes);
+my $bytes = encode('UTF-8', $text);</code></pre></div></div></div>
+<div class="callout warn"><strong>Boundary invariant:</strong> do not let encoded bytes and decoded character strings drift through the same internal APIs without a clear contract.</div>
+</section>
+
+<section id="s20" data-title="20 CLI, processes, environment, IPC"><div class="section-head"><div><div class="eyebrow">20 · Operating system</div><h2>CLI programs, processes, environment, and IPC</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Arguments and options</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use Getopt::Long qw(GetOptions);
+
+my $verbose = 0;
+my $output  = 'report.txt';
+
+GetOptions(
+    'verbose|v' => \$verbose,
+    'output|o=s' => \$output,
+) or die "Usage: $0 [--verbose] [--output FILE]\n";
+
+my @inputs = @ARGV;</code></pre></div></div><div><h3>Safe subprocess forms</h3><div class="code-wrap"><button class="copy">copy</button><pre><code># Prefer list form: avoids shell interpolation.
+system 'git', 'status', '--short';
+
+die "git failed: $?" if $? != 0;
+
+open my $pipe, '-|', 'git', 'log', '--oneline', '-5'
+    or die "Cannot run git: $!";
+while (<$pipe>) { print }
+close $pipe or die "git log failed: $?";</code></pre></div></div></div>
+<div class="callout danger"><strong>Injection boundary:</strong> avoid constructing shell command strings from untrusted data. Prefer list-form <code>system</code>, list-form piped <code>open</code>, and purpose-built modules.</div>
+<h3>Environment and signals</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my $home = $ENV{HOME} // die 'HOME is not set';
+local $ENV{APP_MODE} = 'test';
+
+local $SIG{INT} = sub {
+    warn "Interrupted\n";
+    exit 130;
+};</code></pre></div>
+</section>
+
+<section id="s21" data-title="21 CPAN and dependencies"><div class="section-head"><div><div class="eyebrow">21 · Ecosystem</div><h2>CPAN, dependency tools, and supply-chain discipline</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>CPAN is Perl’s extension ecosystem. Search MetaCPAN, inspect documentation, check release history, review dependencies, and test in an isolated environment before adopting a module.</p>
+<div class="diagram"><svg viewBox="0 0 960 185" role="img" aria-label="Dependency workflow"><defs><marker id="arrow5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="currentColor"/></marker></defs><rect class="node2" x="25" y="55" rx="12" width="150" height="58"/><text class="svgtext" x="100" y="80" text-anchor="middle">Find module</text><text class="svgmuted" x="100" y="101" text-anchor="middle">MetaCPAN · docs</text><line class="edge" x1="180" y1="84" x2="245" y2="84"/><rect class="node" x="255" y="55" rx="12" width="165" height="58"/><text class="svgtext" x="337" y="80" text-anchor="middle">Evaluate</text><text class="svgmuted" x="337" y="101" text-anchor="middle">maintained · licensed · fit</text><line class="edge" x1="425" y1="84" x2="490" y2="84"/><rect class="node" x="500" y="55" rx="12" width="165" height="58"/><text class="svgtext" x="582" y="80" text-anchor="middle">Pin dependencies</text><text class="svgmuted" x="582" y="101" text-anchor="middle">cpanfile · lock policy</text><line class="edge" x1="670" y1="84" x2="735" y2="84"/><rect class="node2" x="745" y="55" rx="12" width="185" height="58"/><text class="svgtext" x="837" y="80" text-anchor="middle">Test + deploy</text><text class="svgmuted" x="837" y="101" text-anchor="middle">isolated runtime · CI</text></svg></div>
+<div class="two"><div><h3>Core CPAN client</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>cpan Some::Module
+perl -MCPAN -e shell</code></pre></div></div><div><h3>Common lightweight workflow</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>cpanm Some::Module
+cpanm --installdeps .</code></pre></div><p class="muted">Use a current, securely configured installer. Older <code>cpanm</code> releases had an insecure HTTP download issue; validate your tooling and mirror settings.</p></div></div>
+<h3>Dependency declaration with <code>cpanfile</code></h3><div class="code-wrap"><button class="copy">copy</button><pre><code>requires 'JSON::MaybeXS', '>= 1.004008';
+requires 'Path::Tiny',    '>= 0.144';
+
+test_requires 'Test::More', '>= 1.302190';</code></pre></div>
+<div class="callout warn"><strong>Operational rule:</strong> do not install arbitrary modules directly into a production system Perl. Use an isolated runtime, repeatable dependency installation, and CI verification.</div>
+</section>
+
+<section id="s22" data-title="22 Testing with Test More and prove"><div class="section-head"><div><div class="eyebrow">22 · Verification</div><h2>Testing: <code>Test::More</code>, TAP, and <code>prove</code></h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Perl’s testing culture is a major strength. Test scripts conventionally live under <code>t/</code>, emit TAP through testing modules, and run under <code>prove</code> or a build tool.</p>
+<div class="two"><div><h3>Module under test</h3><div class="code-wrap"><button class="copy">copy</button><pre><code># lib/My/Math.pm
+package My::Math;
+use v5.42;
+use Exporter 'import';
+our @EXPORT_OK = qw(add);
+sub add ($a, $b) { $a + $b }
+1;</code></pre></div></div><div><h3>Test file</h3><div class="code-wrap"><button class="copy">copy</button><pre><code># t/math.t
+use v5.42;
+use Test::More;
+use lib 'lib';
+use My::Math qw(add);
+
+is add(2, 3), 5, 'adds positive integers';
+is add(-2, 2), 0, 'adds across zero';
+
+done_testing;</code></pre></div></div></div>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>prove -Ilib -v t/
+prove -Ilib --shuffle t/</code></pre></div>
+<div class="expected"><button class="small-btn reveal">show expected output</button><span>abbreviated output</span></div><div class="output">t/math.t .. ok
+All tests successful.
+Result: PASS</div>
+<h3>Testing layers</h3><table><tr><th>Layer</th><th>What to verify</th></tr><tr><td>Unit</td><td>Pure functions, boundary cases, transformations.</td></tr><tr><td>Integration</td><td>Filesystem, database, network, serialization contracts.</td></tr><tr><td>CLI</td><td>Arguments, exit status, stdout/stderr separation.</td></tr><tr><td>Regression</td><td>Every repaired defect receives a permanent test.</td></tr><tr><td>Security</td><td>Malicious input, path handling, command construction, encoding edges.</td></tr></table>
+</section>
+
+<section id="s23" data-title="23 Security and taint thinking"><div class="section-head"><div><div class="eyebrow">23 · Security</div><h2>Security: distrust boundaries, constrain authority</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="three"><div class="card"><h3>Input</h3><p>Validate external strings, filenames, environment values, network payloads, and command-line arguments.</p></div><div class="card"><h3>Authority</h3><p>Run with the least privilege necessary. Keep write paths narrow. Avoid global mutable state.</p></div><div class="card"><h3>Execution</h3><p>Do not interpolate untrusted input into shell commands, regexes, SQL, HTML, or code evaluation.</p></div></div>
+<h3>Taint mode</h3><p>Perl’s taint mode is a defensive runtime mechanism for programs handling untrusted input. It can force explicit validation before risky operations. Use it as an additional control, not a substitute for secure design.</p>
+<div class="code-wrap"><button class="copy">copy</button><pre><code>#!/usr/bin/env perl -T
+use v5.42;
+use strict;
+use warnings;
+
+my $raw = $ARGV[0] // die "Usage: $0 USERNAME\n";
+my ($safe) = $raw =~ /\A([A-Za-z0-9_]{1,32})\z/
+    or die "Invalid username\n";
+
+say "Accepted: $safe";</code></pre></div>
+<h3>High-risk constructs</h3><table><tr><th>Construct</th><th>Risk</th><th>Preferred response</th></tr><tr><td>String-form <code>system</code>, backticks, shell pipes</td><td>Command injection</td><td>Use list form; validate; avoid shell.</td></tr><tr><td>String <code>eval</code></td><td>Code execution</td><td>Avoid for untrusted content; use parsers or dispatch tables.</td></tr><tr><td>User-provided regex</td><td>Denial of service, unexpected matching</td><td>Treat as code-like input; constrain or avoid.</td></tr><tr><td>Two-argument <code>open</code></td><td>Mode ambiguity and legacy magic</td><td>Use three-argument <code>open</code>.</td></tr><tr><td>Unpinned dependency intake</td><td>Supply-chain instability</td><td>Review, isolate, pin, test.</td></tr></table>
+</section>
+
+<section id="s24" data-title="24 Debugging profiling and observability"><div class="section-head"><div><div class="eyebrow">24 · Diagnostics</div><h2>Debugging, profiling, and observability</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div><h3>Debugger and inspection</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>perl -d script.pl
+perl -MData::Dumper -E 'say Dumper({a => [1,2]})'
+perl -Mdiagnostics script.pl
+perl -c script.pl</code></pre></div><p class="muted">Inside the debugger, learn breakpoint, continue, step, next, list, and variable inspection commands.</p></div><div><h3>Logging shape</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>sub log_event ($level, $message, %fields) {
+    my $tail = join ' ', map { "$_=$fields{$_}" } sort keys %fields;
+    warn "level=$level msg=\"$message\" $tail\n";
+}
+
+log_event('info', 'import complete', rows => 42, file => $path);</code></pre></div></div></div>
+<div class="callout"><strong>Observability rule:</strong> log state transitions and boundary failures, not every line of execution. Include stable field names so logs can be searched and aggregated.</div>
+<h3>Performance method</h3><ol class="tight"><li>Measure before optimizing.</li><li>Find the dominant cost: I/O, regex backtracking, serialization, database round trips, excessive allocation, or algorithmic complexity.</li><li>Change one thing.</li><li>Re-run benchmarks and regression tests.</li><li>Record the reason for any less-obvious code.</li></ol>
+</section>
+
+<section id="s25" data-title="25 Style maintainability and legacy literacy"><div class="section-head"><div><div class="eyebrow">25 · Engineering</div><h2>Style, maintainability, and legacy literacy</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="two"><div class="card"><h3>Prefer in new code</h3><ul class="tight"><li><code>use v5.42;</code>, <code>strict</code>, and <code>warnings</code></li><li>lexical variables and lexical filehandles</li><li>three-argument <code>open</code></li><li>signatures where runtime compatibility allows</li><li>explicit encodings at external boundaries</li><li>small modules with focused APIs</li><li>tests before refactoring legacy behavior</li></ul></div><div class="card"><h3>Read fluently, but scrutinize</h3><ul class="tight"><li>implicit <code>$_</code> and punctuation variables</li><li>two-argument <code>open</code></li><li>symbolic references</li><li>global variables and package state</li><li>prototype-heavy APIs</li><li><code>AUTOLOAD</code>, typeglobs, ties, source filters</li><li>string <code>eval</code> and shell interpolation</li></ul></div></div>
+<h3>Refactoring sequence for inherited Perl</h3><ol class="tight"><li>Establish the actual Perl version and dependency set.</li><li>Add smoke tests around current behavior.</li><li>Enable or tighten warnings in a controlled branch.</li><li>Replace risky boundaries first: shell, file opens, encoding, SQL, global state.</li><li>Extract seams into small modules.</li><li>Add regression tests before simplifying clever expressions.</li><li>Upgrade runtime and dependencies only with a repeatable test matrix.</li></ol>
+<div class="callout warn"><strong>Do not rewrite merely because Perl looks unfamiliar.</strong> First classify the code: stable and clear, compact but safe, obscure but contained, or actively risky. Change the last category first.</div>
+</section>
+
+<section id="s26" data-title="26 Cookbook practical patterns"><div class="section-head"><div><div class="eyebrow">26 · Cookbook</div><h2>Practical patterns</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="tabs" data-tabs="cook"><button class="tab active" data-tab="csv">log summary</button><button class="tab" data-tab="json">JSON config</button><button class="tab" data-tab="dispatch">dispatch table</button><button class="tab" data-tab="walk">directory walk</button></div>
+<div class="tab-pane active" data-pane="csv"><h3>Count log levels</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;
+use strict;
+use warnings;
+
+my %count;
+while (<>) {
+    if (/\blevel=(?<level>debug|info|warn|error)\b/) {
+        $count{$+{level}}++;
+    }
+}
+
+say "$_=$count{$_}" for sort keys %count;</code></pre></div><p class="muted">Run with <code>perl summarize.pl app.log</code> or pipe input through stdin.</p></div>
+<div class="tab-pane" data-pane="json"><h3>Read JSON configuration</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use v5.42;
+use strict;
+use warnings;
+use JSON::PP qw(decode_json);
+
+open my $fh, '<:encoding(UTF-8)', 'config.json'
+    or die "Cannot read config.json: $!";
+local $/;
+my $config = decode_json(<$fh>);
+
+say $config->{service}{endpoint};</code></pre></div></div>
+<div class="tab-pane" data-pane="dispatch"><h3>Replace sprawling branches with a dispatch table</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>my %handler = (
+    start => sub ($name) { say "starting $name" },
+    stop  => sub ($name) { say "stopping $name" },
+);
+
+my ($action, $name) = @ARGV;
+my $run = $handler{$action}
+    or die "Unknown action: $action\n";
+$run->($name);</code></pre></div></div>
+<div class="tab-pane" data-pane="walk"><h3>Walk a directory tree</h3><div class="code-wrap"><button class="copy">copy</button><pre><code>use File::Find qw(find);
+
+find(
+    sub {
+        return unless -f $_;
+        say $File::Find::name if /\.pl\z/;
+    },
+    'lib',
+);</code></pre></div></div>
+</section>
+
+<section id="s27" data-title="27 Advanced topics map"><div class="section-head"><div><div class="eyebrow">27 · Advanced map</div><h2>Advanced topics: know when to descend</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<p>Advanced Perl exposes deep language machinery. Learn these when a codebase, performance target, or integration boundary requires them. Avoid introducing them merely to demonstrate fluency.</p>
+<div class="three"><div class="card"><h3>Language internals</h3><ul class="tight"><li>symbol tables and typeglobs</li><li><code>AUTOLOAD</code></li><li>prototypes versus signatures</li><li>attributes</li><li><code>tie</code></li><li>overloading</li><li>magic variables</li></ul></div><div class="card"><h3>Systems</h3><ul class="tight"><li>signals</li><li>forking and process management</li><li>sockets and IPC</li><li>event loops</li><li>database APIs</li><li>web frameworks</li><li>pack/unpack binary formats</li></ul></div><div class="card"><h3>Extension boundary</h3><ul class="tight"><li>XS and C integration</li><li>embedding Perl</li><li>Perl API internals</li><li>FFI approaches</li><li>profiling hot paths</li><li>distribution metadata</li><li>CI across Perl versions</li></ul></div></div>
+<h3>Prototype versus signature</h3><table><tr><th>Mechanism</th><th>Primary purpose</th><th>Caution</th></tr><tr><td>Signature</td><td>Declare and bind subroutine parameters.</td><td>Use for readable APIs when compatible with your runtime policy.</td></tr><tr><td>Prototype</td><td>Influence how Perl parses calls and supplies context.</td><td>Not a general type or argument validation system. Use only when you understand parser effects.</td></tr></table>
+<div class="callout"><strong>Advanced design criterion:</strong> complexity is justified only when it removes more operational complexity than it introduces.</div>
+</section>
+
+<section id="s28" data-title="28 Project ladder"><div class="section-head"><div><div class="eyebrow">28 · Practice</div><h2>Project ladder: from syntax to production habits</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="grid"><div class="card span4"><h3>1. Text counter</h3><p>Read stdin, normalize lines, count values in a hash, sort results, print report.</p><span class="pill">arrays</span> <span class="pill">hashes</span> <span class="pill">I/O</span></div><div class="card span4"><h3>2. Log analyzer</h3><p>Parse named captures, aggregate by severity, emit JSON, test malformed lines.</p><span class="pill">regex</span> <span class="pill">JSON</span> <span class="pill">tests</span></div><div class="card span4"><h3>3. Filesystem auditor</h3><p>Walk directories, classify files, enforce path rules, report permissions and age.</p><span class="pill">files</span> <span class="pill">security</span></div><div class="card span4"><h3>4. Module distribution</h3><p>Extract code into <code>lib/</code>, document with POD, add <code>t/</code>, run <code>prove</code>.</p><span class="pill">modules</span> <span class="pill">POD</span></div><div class="card span4"><h3>5. API client</h3><p>Call a test service, decode payloads, retry narrowly, separate transport from domain logic.</p><span class="pill">boundaries</span> <span class="pill">errors</span></div><div class="card span4"><h3>6. Legacy hardening pass</h3><p>Take an older script, add tests, remove risky shell construction, tighten encoding and file opens.</p><span class="pill">refactor</span> <span class="pill">governance</span></div></div>
+</section>
+
+<section id="s29" data-title="29 Quick reference"><div class="section-head"><div><div class="eyebrow">29 · Reference</div><h2>Quick reference: scan before searching deeper</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="table-scroll"><table><tr><th>Need</th><th>Form</th><th>Note</th></tr><tr><td>Scalar</td><td><code>my $x = 1;</code></td><td>One value slot.</td></tr><tr><td>Array</td><td><code>my @x = (1, 2);</code></td><td>Ordered values.</td></tr><tr><td>Hash</td><td><code>my %x = (a =&gt; 1);</code></td><td>String-key lookup.</td></tr><tr><td>Array reference</td><td><code>my $r = [1, 2]; $r-&gt;[0]</code></td><td>Nested data.</td></tr><tr><td>Hash reference</td><td><code>my $r = {a =&gt; 1}; $r-&gt;{a}</code></td><td>Objects often use these.</td></tr><tr><td>Defined default</td><td><code>$x // 'fallback'</code></td><td>Preserves zero and empty string.</td></tr><tr><td>Match</td><td><code>$x =~ /pattern/</code></td><td>Returns match result.</td></tr><tr><td>Substitute</td><td><code>$x =~ s/a/b/g</code></td><td>Mutates bound string unless using <code>/r</code>.</td></tr><tr><td>Read file</td><td><code>open my $fh, '&lt;', $path or die $!;</code></td><td>Add encoding layer for text.</td></tr><tr><td>Loop lines</td><td><code>while (my $line = &lt;$fh&gt;) { ... }</code></td><td><code>chomp</code> if needed.</td></tr><tr><td>Transform</td><td><code>map { ... } @items</code></td><td>Produces list.</td></tr><tr><td>Filter</td><td><code>grep { ... } @items</code></td><td>Retains matching values.</td></tr><tr><td>Sort numeric</td><td><code>sort { $a &lt;=&gt; $b } @items</code></td><td>Default sort is lexical.</td></tr><tr><td>Sort strings</td><td><code>sort { $a cmp $b } @items</code></td><td>Often simply <code>sort @items</code>.</td></tr><tr><td>Load module</td><td><code>use Module qw(name);</code></td><td>Compile-time load and import.</td></tr><tr><td>Runtime load</td><td><code>require Module;</code></td><td>No automatic import.</td></tr><tr><td>Test</td><td><code>prove -Ilib -v t/</code></td><td>Run TAP tests.</td></tr><tr><td>Syntax check</td><td><code>perl -c app.pl</code></td><td>Compile without executing main body.</td></tr><tr><td>Docs function</td><td><code>perldoc -f open</code></td><td>Read builtin docs.</td></tr><tr><td>Docs module</td><td><code>perldoc Some::Module</code></td><td>Read installed module docs.</td></tr></table></div>
+<h3>Documentation map</h3><div class="four"><div class="card"><strong><code>perlintro</code></strong><p class="muted">Bootstrap overview.</p></div><div class="card"><strong><code>perlsyn</code></strong><p class="muted">Syntax and control structures.</p></div><div class="card"><strong><code>perldata</code></strong><p class="muted">Variables and data structures.</p></div><div class="card"><strong><code>perlop</code></strong><p class="muted">Operators and precedence.</p></div><div class="card"><strong><code>perlre</code></strong><p class="muted">Regular expressions.</p></div><div class="card"><strong><code>perlref</code></strong><p class="muted">References and nested structures.</p></div><div class="card"><strong><code>perlfunc</code></strong><p class="muted">Builtin functions.</p></div><div class="card"><strong><code>perlvar</code></strong><p class="muted">Predefined variables.</p></div></div>
+</section>
+
+<section id="s30" data-title="30 Knowledge check and official sources"><div class="section-head"><div><div class="eyebrow">30 · Verify</div><h2>Knowledge check and primary sources</h2></div><label class="check"><input type="checkbox"> complete</label></div>
+<div class="quiz" id="quiz"><h3>Ten-question check</h3>
+<div class="quiz-item" data-answer="b"><strong>1. Which operator preserves a legitimate zero while supplying a fallback only for <code>undef</code>?</strong><label><input type="radio" name="q1" value="a"> <code>||</code></label><label><input type="radio" name="q1" value="b"> <code>//</code></label><label><input type="radio" name="q1" value="c"> <code>or</code></label></div>
+<div class="quiz-item" data-answer="c"><strong>2. What does <code>my $n = @items;</code> request?</strong><label><input type="radio" name="q2" value="a"> last element</label><label><input type="radio" name="q2" value="b"> array reference</label><label><input type="radio" name="q2" value="c"> array in scalar context, commonly its count</label></div>
+<div class="quiz-item" data-answer="a"><strong>3. Which open style is preferred?</strong><label><input type="radio" name="q3" value="a"> <code>open my $fh, '&lt;', $path</code></label><label><input type="radio" name="q3" value="b"> <code>open FH, $path</code></label><label><input type="radio" name="q3" value="c"> backticks</label></div>
+<div class="quiz-item" data-answer="b"><strong>4. Which variable commonly holds the default topic?</strong><label><input type="radio" name="q4" value="a"> <code>$!</code></label><label><input type="radio" name="q4" value="b"> <code>$_</code></label><label><input type="radio" name="q4" value="c"> <code>$@</code></label></div>
+<div class="quiz-item" data-answer="c"><strong>5. Which is a safe default for subprocess execution?</strong><label><input type="radio" name="q5" value="a"> interpolate user input into a shell string</label><label><input type="radio" name="q5" value="b"> string <code>eval</code></label><label><input type="radio" name="q5" value="c"> list-form <code>system</code></label></div>
+<div class="quiz-item" data-answer="a"><strong>6. What is <code>$config-&gt;{database}{host}</code> doing?</strong><label><input type="radio" name="q6" value="a"> dereferencing nested hash references</label><label><input type="radio" name="q6" value="b"> declaring a package</label><label><input type="radio" name="q6" value="c"> matching a regex</label></div>
+<div class="quiz-item" data-answer="b"><strong>7. What does <code>prove -Ilib t/</code> do?</strong><label><input type="radio" name="q7" value="a"> publishes a CPAN module</label><label><input type="radio" name="q7" value="b"> runs tests with <code>lib</code> added to the include path</label><label><input type="radio" name="q7" value="c"> profiles memory</label></div>
+<div class="quiz-item" data-answer="c"><strong>8. What is the correct Unicode boundary model?</strong><label><input type="radio" name="q8" value="a"> treat all input as character strings automatically</label><label><input type="radio" name="q8" value="b"> avoid Unicode</label><label><input type="radio" name="q8" value="c"> decode external bytes, operate on characters, encode outputs</label></div>
+<div class="quiz-item" data-answer="a"><strong>9. What is the status of native <code>class</code> in the current docs?</strong><label><input type="radio" name="q9" value="a"> experimental</label><label><input type="radio" name="q9" value="b"> removed</label><label><input type="radio" name="q9" value="c"> required</label></div>
+<div class="quiz-item" data-answer="b"><strong>10. What should happen before simplifying clever legacy code?</strong><label><input type="radio" name="q10" value="a"> rewrite from memory</label><label><input type="radio" name="q10" value="b"> establish behavior with tests</label><label><input type="radio" name="q10" value="c"> disable warnings</label></div>
+<button class="small-btn" id="grade">grade quiz</button><span class="score" id="score"></span></div>
+<h3>Official and primary references</h3><p class="muted">This guide is a structured teaching artifact, not a substitute for version-specific reference documentation. Use these sources for authoritative details and updates.</p>
+<div class="table-scroll"><table><tr><th>Source</th><th>Use</th></tr><tr><td><a href="https://www.perl.org/get.html" target="_blank" rel="noopener">perl.org download page</a></td><td>Current stable release and installation entry points.</td></tr><tr><td><a href="https://perldoc.perl.org/" target="_blank" rel="noopener">Perldoc Browser</a></td><td>Versioned core documentation.</td></tr><tr><td><a href="https://perldoc.perl.org/perlintro" target="_blank" rel="noopener">perlintro</a></td><td>Official bootstrap introduction.</td></tr><tr><td><a href="https://perldoc.perl.org/perlsyn" target="_blank" rel="noopener">perlsyn</a></td><td>Syntax and control flow.</td></tr><tr><td><a href="https://perldoc.perl.org/perlfunc" target="_blank" rel="noopener">perlfunc</a></td><td>Builtin function reference.</td></tr><tr><td><a href="https://perldoc.perl.org/perlref" target="_blank" rel="noopener">perlref</a></td><td>References and nested data.</td></tr><tr><td><a href="https://perldoc.perl.org/perlreref" target="_blank" rel="noopener">perlreref</a></td><td>Regex quick reference.</td></tr><tr><td><a href="https://perldoc.perl.org/feature" target="_blank" rel="noopener">feature</a></td><td>Feature bundles and feature status.</td></tr><tr><td><a href="https://perldoc.perl.org/perlclass" target="_blank" rel="noopener">perlclass</a></td><td>Native class syntax reference.</td></tr><tr><td><a href="https://perldoc.perl.org/Test%3A%3AMore" target="_blank" rel="noopener">Test::More</a></td><td>Testing utilities.</td></tr><tr><td><a href="https://perldoc.perl.org/prove" target="_blank" rel="noopener">prove</a></td><td>Test harness command.</td></tr><tr><td><a href="https://perldoc.perl.org/CPAN" target="_blank" rel="noopener">CPAN</a></td><td>Core module installer documentation.</td></tr><tr><td><a href="https://metacpan.org/" target="_blank" rel="noopener">MetaCPAN</a></td><td>Module search and ecosystem documentation.</td></tr><tr><td><a href="https://security.metacpan.org/2024/08/26/cpanminus-downloads-code-using-insecure-http.html" target="_blank" rel="noopener">MetaCPAN security advisory: cpanminus HTTP issue</a></td><td>Supply-chain caution for older installer configurations.</td></tr></table></div>
+</section>
+<div class="footer">Perl A-to-Z · self-contained interactive field manual · generated June 2026</div>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('section[data-title]')];
+const nav=document.getElementById('nav');
+sections.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;const title=s.dataset.title;const parts=title.split(' ');a.innerHTML=`<span class="num">${parts.shift()}</span><span>${parts.join(' ')}</span>`;nav.appendChild(a);});
+const checks=[...document.querySelectorAll('.check input')];
+const key='perl-a-z-complete-v1';
+let saved=JSON.parse(localStorage.getItem(key)||'{}');
+checks.forEach((c,i)=>{c.checked=!!saved[sections[i].id];c.addEventListener('change',()=>{saved[sections[i].id]=c.checked;localStorage.setItem(key,JSON.stringify(saved));updateProgress();});});
+function updateProgress(){const pct=Math.round(100*checks.filter(c=>c.checked).length/checks.length);document.getElementById('progress').style.width=pct+'%';}
+updateProgress();
+document.getElementById('reset').addEventListener('click',()=>{localStorage.removeItem(key);saved={};checks.forEach(c=>c.checked=false);updateProgress();});
+document.getElementById('theme').addEventListener('click',()=>{document.documentElement.classList.toggle('light');localStorage.setItem('perl-a-z-theme',document.documentElement.classList.contains('light')?'light':'dark');});
+if(localStorage.getItem('perl-a-z-theme')==='light')document.documentElement.classList.add('light');
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();sections.forEach(s=>s.classList.toggle('hidden',q&&!s.innerText.toLowerCase().includes(q)&&!s.dataset.title.toLowerCase().includes(q)));});
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));}})},{rootMargin:'-25% 0px -65% 0px'});sections.forEach(s=>observer.observe(s));
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const code=btn.nextElementSibling.innerText;try{await navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',1000)}catch{btn.textContent='select';}}));
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{const out=btn.parentElement.nextElementSibling;out.classList.toggle('open');btn.textContent=out.classList.contains('open')?'hide output':'show expected output';}));
+document.querySelectorAll('[data-context] .tab').forEach(btn=>btn.addEventListener('click',()=>{btn.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const val=btn.dataset.value;const data={list:"Result: <code>('alpha', 'beta', 'gamma')</code><br>Caller receives every element.",scalar:"Result: <code>3</code><br>Caller receives one scalar: the array length.",void:"Result is discarded.<br>The expression may still execute side effects."};document.getElementById('contextResult').innerHTML=data[val];}));
+document.querySelectorAll('[data-tabs]').forEach(group=>group.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{group.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const section=group.closest('section');section.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.dataset.pane===btn.dataset.tab));})));
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+document.getElementById('regexRun').addEventListener('click',()=>{const pattern=document.getElementById('regexPattern').value;const flags=document.getElementById('regexFlags').value;const text=document.getElementById('regexText').value;const out=document.getElementById('regexOut');try{const re=new RegExp(pattern,flags.includes('g')?flags:flags+'g');let last=0,html='',count=0,m;while((m=re.exec(text))!==null){html+=esc(text.slice(last,m.index))+`<span class="hit">${esc(m[0])}</span>`;last=m.index+m[0].length;count++;if(m[0]==='')re.lastIndex++;}html+=esc(text.slice(last));out.innerHTML=`${html}<br><small>${count} match(es). JavaScript sandbox only.</small>`;}catch(e){out.textContent='Pattern error: '+e.message;}});document.getElementById('regexRun').click();
+document.getElementById('grade').addEventListener('click',()=>{let right=0;document.querySelectorAll('.quiz-item').forEach(item=>{const chosen=item.querySelector('input:checked');if(chosen&&chosen.value===item.dataset.answer)right++;});document.getElementById('score').textContent=`${right}/10 correct`;});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

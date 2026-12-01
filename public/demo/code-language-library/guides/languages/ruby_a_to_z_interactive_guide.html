@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ruby A-to-Z Interactive Field Guide</title>
+<style>
+:root{
+  --bg:#100d12; --panel:#19141b; --panel2:#221925; --ink:#f7eef7; --muted:#cbbacb;
+  --ruby:#e33a43; --ruby2:#ff6a72; --gold:#f4c66b; --cyan:#6ad9db; --green:#83dc9b;
+  --line:#3a2b3d; --code:#0b090d; --shadow:0 16px 50px rgba(0,0,0,.26);
+  --sidebar:292px; --radius:16px; --font:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono:"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+body.light{
+  --bg:#fff9fb; --panel:#ffffff; --panel2:#fff0f3; --ink:#291b2b; --muted:#6f5b70;
+  --line:#ead7e4; --code:#211823; --shadow:0 12px 32px rgba(60,25,48,.09);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.57}
+a{color:var(--cyan)} code,kbd,pre{font-family:var(--mono)}
+button,input,select{font:inherit}.shell{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:var(--sidebar);overflow:auto;background:linear-gradient(180deg,#1d121c,var(--panel));border-right:1px solid var(--line);padding:20px 16px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px 14px}.gem{width:44px;height:40px;filter:drop-shadow(0 6px 10px rgba(227,58,67,.25))}.brand h1{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0}.brand small{display:block;color:var(--muted);letter-spacing:.02em;text-transform:none}
+.search{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);padding:10px 11px;border-radius:10px;margin:7px 0 12px}.nav-title{font-size:10px;color:var(--gold);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin:16px 6px 6px}.nav a{display:flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;padding:7px 7px;border-radius:8px;font-size:12px}.nav a:hover,.nav a.active{background:rgba(227,58,67,.15);color:var(--ink)}.nav .num{min-width:22px;color:var(--ruby2);font-weight:800}.sidebar-foot{font-size:11px;color:var(--muted);margin:18px 6px;padding-top:12px;border-top:1px solid var(--line)}
+.main{grid-column:2;padding:0 32px 80px;max-width:1500px}.toolbar{position:sticky;top:0;z-index:10;display:flex;justify-content:flex-end;gap:8px;padding:12px 0;background:linear-gradient(180deg,var(--bg) 75%,transparent)}
+.btn,.chip{border:1px solid var(--line);color:var(--ink);background:var(--panel);padding:8px 11px;border-radius:10px;cursor:pointer;font-weight:700;font-size:12px}.btn:hover,.chip:hover{border-color:var(--ruby)}.btn.primary{background:var(--ruby);border-color:var(--ruby);color:white}.btn.good{background:rgba(131,220,155,.1);border-color:rgba(131,220,155,.5)}
+.hero{margin:14px 0 24px;background:radial-gradient(circle at 85% 10%,rgba(227,58,67,.24),transparent 33%),linear-gradient(135deg,#251224,var(--panel));border:1px solid var(--line);border-radius:24px;padding:34px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero h2{font-size:clamp(34px,5vw,68px);line-height:.98;margin:6px 0 14px;letter-spacing:-.06em}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);font-weight:900}.hero p{max-width:810px;font-size:17px;color:var(--muted)}.hero-grid,.grid{display:grid;gap:14px}.hero-grid{grid-template-columns:repeat(4,1fr);margin-top:22px}.stat{background:rgba(0,0,0,.16);border:1px solid var(--line);border-radius:13px;padding:13px}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+section{scroll-margin-top:72px;margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}section.hidden-by-search{display:none}.section-head{display:flex;align-items:start;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.section-head h2{margin:0;font-size:25px;letter-spacing:-.03em}.section-head p{margin:6px 0 0;color:var(--muted);max-width:820px}.section-num{font-family:var(--mono);color:var(--ruby2);font-weight:900}.mark{white-space:nowrap}
+h3{font-size:18px;margin:22px 0 9px}h4{margin:14px 0 6px;color:var(--gold)}p{margin:8px 0;color:var(--muted)}strong{color:var(--ink)}ul,ol{color:var(--muted);padding-left:22px}li{margin:4px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:15px}.card h3,.card h4{margin-top:0}.note{border-left:3px solid var(--cyan);padding:10px 13px;background:rgba(106,217,219,.07);border-radius:0 10px 10px 0;color:var(--muted)}.warn{border-left-color:var(--gold);background:rgba(244,198,107,.08)}.ruby-note{border-left-color:var(--ruby2);background:rgba(227,58,67,.08)}
+pre{position:relative;background:var(--code);color:#f9eaf5;border:1px solid #392a3b;border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.52;margin:10px 0 14px;tab-size:2}.copy{position:absolute;right:8px;top:8px;border:1px solid #5a435d;color:#f5e9f4;background:#211924;padding:4px 7px;border-radius:7px;font-size:11px;cursor:pointer}.kw{color:#ff8990}.str{color:#f4c66b}.sym{color:#6ad9db}.com{color:#907f91}.numlit{color:#a8e5b8}.const{color:#d3a4ff}.meth{color:#8edee0}
+.mini{font-size:12px}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;margin:3px 3px 3px 0;font-size:11px;color:var(--muted)}.tag.r{border-color:rgba(227,58,67,.65);color:var(--ruby2)}.tag.g{border-color:rgba(131,220,155,.5);color:var(--green)}
+.diagram{border:1px solid var(--line);background:linear-gradient(135deg,rgba(227,58,67,.08),rgba(106,217,219,.04));padding:16px;border-radius:13px;overflow:auto}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.node{border:1px solid var(--line);background:var(--panel);padding:9px 11px;border-radius:9px;font-size:12px;font-family:var(--mono)}.node.active{border-color:var(--ruby2);box-shadow:0 0 0 3px rgba(227,58,67,.15)}.arrow{color:var(--gold);font-weight:900}.lookup-controls,.pipeline-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.lookup-explain{min-height:58px;color:var(--muted);font-size:13px;padding:10px;background:rgba(0,0,0,.1);border-radius:8px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:rgba(227,58,67,.09);color:var(--gold);text-transform:uppercase;font-size:11px;letter-spacing:.08em}tr:last-child td{border-bottom:0}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12px}.tab.active{background:rgba(227,58,67,.14);color:var(--ink);border-color:var(--ruby)}.tabpane{display:none}.tabpane.active{display:block}
+.quiz-q{margin:12px 0;border:1px solid var(--line);border-radius:11px;padding:13px}.quiz-q p{margin-top:0;color:var(--ink)}.quiz-q label{display:block;color:var(--muted);font-size:13px;padding:3px 0}.quiz-result{font-weight:800;margin-top:10px}.ok{color:var(--green)}.bad{color:var(--ruby2)}
+.play label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.play input,.play select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}.result{background:var(--code);color:#f7eef7;border-radius:10px;padding:12px;margin-top:10px;font-family:var(--mono);font-size:12px;overflow:auto}.density-compact section{padding:18px}.density-compact p,.density-compact li{font-size:13px}.density-compact pre{font-size:12px}.checklist label{display:block;font-size:13px;color:var(--muted);padding:4px}.checklist input{accent-color:var(--ruby)}
+footer{padding:18px 0 30px;color:var(--muted);font-size:12px}.sources a{word-break:break-word}.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel2);font-family:var(--mono);font-size:11px}.mobile-toggle{display:none}
+@media(max-width:980px){:root{--sidebar:260px}.main{padding:0 18px 70px}.hero-grid,.grid.four{grid-template-columns:repeat(2,1fr)}.grid.three{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.shell{display:block}.sidebar{transform:translateX(-104%);transition:.2s;width:min(88vw,320px)}.sidebar.open{transform:translateX(0)}.main{padding:0 12px 60px}.mobile-toggle{display:inline-block}.toolbar{justify-content:space-between}.grid.two,.grid.three,.grid.four,.hero-grid{grid-template-columns:1fr}.hero{padding:23px}.hero h2{font-size:47px}section{padding:18px}.section-head{display:block}.mark{margin-top:10px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="ruby">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="ruby" data-library-root="../../">
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <svg class="gem" viewBox="0 0 100 90" aria-hidden="true"><path fill="#e33a43" d="M50 3 89 24 74 69 50 87 26 69 11 24z"/><path fill="#ff7a80" d="m50 3 16 21-16 63-16-63z"/><path fill="#bf1e34" d="m11 24 23 0 16 63-24-18zM89 24H66L50 87l24-18z"/><path fill="#ffb0b4" d="M34 24 50 3l16 21z"/></svg>
+    <div><h1>Ruby A-to-Z</h1><small>Interactive field guide</small></div>
+  </div>
+  <input class="search" id="search" placeholder="Search chapters…" aria-label="Search chapters" />
+  <div class="nav-title">Learning path</div>
+  <nav class="nav" id="nav">
+    <a href="#orientation"><span class="num">00</span> Orientation</a>
+    <a href="#setup"><span class="num">01</span> Setup and workflow</a>
+    <a href="#model"><span class="num">02</span> Mental model</a>
+    <a href="#syntax"><span class="num">03</span> Syntax and data</a>
+    <a href="#flow"><span class="num">04</span> Control flow</a>
+    <a href="#methods"><span class="num">05</span> Methods and blocks</a>
+    <a href="#collections"><span class="num">06</span> Collections</a>
+    <a href="#objects"><span class="num">07</span> Object model</a>
+    <a href="#errors"><span class="num">08</span> Errors and cleanup</a>
+    <a href="#io"><span class="num">09</span> IO and standard library</a>
+    <a href="#projects"><span class="num">10</span> Projects and gems</a>
+    <a href="#testing"><span class="num">11</span> Testing and debugging</a>
+    <a href="#concurrency"><span class="num">12</span> Concurrency</a>
+    <a href="#meta"><span class="num">13</span> Metaprogramming</a>
+    <a href="#types"><span class="num">14</span> RBS and design</a>
+    <a href="#ruby4"><span class="num">15</span> Ruby 4 landscape</a>
+    <a href="#practice"><span class="num">16</span> Practice ladder</a>
+    <a href="#cheatsheet"><span class="num">17</span> Cheat sheet</a>
+    <a href="#sources"><span class="num">18</span> Sources</a>
+  </nav>
+  <div class="sidebar-foot"><b id="progressText">0 / 19 chapters marked complete</b><br>Progress is stored locally in this browser.</div>
+</aside>
+<main class="main" id="main">
+  <div class="toolbar">
+    <button class="btn mobile-toggle" id="menuBtn">☰ Chapters</button>
+    <div><button class="btn" id="densityBtn">Compact density</button> <button class="btn" id="themeBtn">Light mode</button></div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Ruby 4.0 baseline · language-first · self-contained</div>
+    <h2>Ruby, from first expression to runtime architecture.</h2>
+    <p>A dense, practical guide to writing idiomatic Ruby. Move from syntax and blocks through object lookup, gems, testing, concurrency, metaprogramming, RBS, and the Ruby 4 execution landscape. Use the controls, copy examples, mark chapters complete, and revisit the reference tables as needed.</p>
+    <div class="hero-grid">
+      <div class="stat"><b>19</b><span>chapters</span></div><div class="stat"><b>60+</b><span>worked examples</span></div><div class="stat"><b>6</b><span>interactive tools</span></div><div class="stat"><b>Ruby 4.0</b><span>current stable line</span></div>
+    </div>
+  </header>
+
+  <section id="orientation" data-title="Orientation learning path Ruby philosophy">
+    <div class="section-head"><div><span class="section-num">00</span><h2>Orientation: how Ruby thinks</h2><p>Ruby is optimized for expressive, readable programs. Learn the language as a small set of interacting ideas rather than a bag of punctuation.</p></div><button class="btn mark" data-section="orientation">Mark complete</button></div>
+    <div class="grid three">
+      <div class="card"><h3>Expression-oriented</h3><p>Most constructs produce values. An <code>if</code>, a method call, a block, and a <code>case</code> can participate in assignment.</p><pre><code>label = if score >= 90
+  "excellent"
+else
+  "developing"
+end</code></pre></div>
+      <div class="card"><h3>Objects receive messages</h3><p>Numbers, classes, modules, strings, and even <code>nil</code> are objects. Method calls are message sends with dynamic lookup.</p><pre><code>3.times { puts "tick" }
+"ruby".upcase
+User.new.admin?</code></pre></div>
+      <div class="card"><h3>Blocks are structural</h3><p>Blocks are not decorative callbacks. They are the central mechanism behind iteration, cleanup, DSLs, lazy pipelines, and scoped behavior.</p><pre><code>File.open("notes.txt") do |file|
+  puts file.read
+end</code></pre></div>
+    </div>
+    <h3>Recommended route</h3>
+    <div class="diagram"><div class="flow"><span class="node">Syntax</span><span class="arrow">→</span><span class="node">Methods</span><span class="arrow">→</span><span class="node">Blocks</span><span class="arrow">→</span><span class="node">Collections</span><span class="arrow">→</span><span class="node">Object lookup</span><span class="arrow">→</span><span class="node">Projects</span><span class="arrow">→</span><span class="node">Concurrency</span><span class="arrow">→</span><span class="node">Metaprogramming</span></div></div>
+    <div class="note ruby-note"><strong>Baseline.</strong> The core guide targets Ruby 4.0 semantics while remaining useful for modern Ruby 3.x codebases. Ruby 4-only and experimental material is isolated in Chapters 12 and 15.</div>
+  </section>
+
+  <section id="setup" data-title="Setup install irb ruby bundler workflow windows mac linux">
+    <div class="section-head"><div><span class="section-num">01</span><h2>Setup and daily workflow</h2><p>Install a maintained Ruby, verify the toolchain, and develop with a tight edit-run-inspect loop.</p></div><button class="btn mark" data-section="setup">Mark complete</button></div>
+    <div class="grid two">
+      <div>
+        <h3>Minimal toolchain</h3>
+        <pre><code>ruby --version
+irb
+ruby hello.rb
+gem --version
+bundle --version</code></pre>
+        <p><code>ruby</code> runs a file, <code>irb</code> opens an interactive REPL, <code>gem</code> manages Ruby packages, and <code>bundle</code> resolves project dependencies.</p>
+      </div>
+      <div class="card"><h3>hello.rb</h3><pre><code>name = "Ruby"
+puts "Hello, #{name}!"
+
+3.times do |index|
+  puts "step #{index + 1}"
+end</code></pre><p>Run with <code>ruby hello.rb</code>.</p></div>
+    </div>
+    <h3>Installation options</h3>
+    <div class="table-wrap"><table><thead><tr><th>Context</th><th>Practical path</th><th>Reason</th></tr></thead><tbody>
+      <tr><td>Project work across versions</td><td>Use a Ruby version manager such as <code>mise</code>, <code>rbenv</code> with <code>ruby-build</code>, <code>asdf</code>, or <code>chruby</code>.</td><td>Switch Ruby versions per repository rather than coupling projects to the system runtime.</td></tr>
+      <tr><td>Windows</td><td>Use RubyInstaller with DevKit or a version manager supported on Windows.</td><td>Native extension builds often need the development toolchain.</td></tr>
+      <tr><td>macOS</td><td>Use a manager or Homebrew Ruby rather than relying on the system Ruby.</td><td>System runtimes may lag and are not a good project boundary.</td></tr>
+      <tr><td>Linux</td><td>Use a manager for current releases; distro packages are fine when their version policy fits the project.</td><td>Explicit runtime pinning improves reproducibility.</td></tr>
+    </tbody></table></div>
+    <div class="note"><strong>Working habit.</strong> Keep <code>.ruby-version</code>, <code>Gemfile</code>, and <code>Gemfile.lock</code> under version control for applications. Use <code>bundle exec</code> to run project-scoped commands.</div>
+  </section>
+
+  <section id="model" data-title="mental model objects messages dynamic duck typing self truthiness mutability">
+    <div class="section-head"><div><span class="section-num">02</span><h2>The mental model</h2><p>Ruby becomes predictable when you understand object identity, message dispatch, scope, and mutation.</p></div><button class="btn mark" data-section="model">Mark complete</button></div>
+    <div class="grid two">
+      <div class="card"><h3>Everything is an object</h3><pre><code>42.class          # => Integer
+nil.class         # => NilClass
+true.class        # => TrueClass
+String.class      # => Class
+Class.superclass  # => Module</code></pre><p>A class is itself an object. A method call asks the receiver to handle a message.</p></div>
+      <div class="card"><h3>Truthiness is narrow</h3><pre><code>!!nil    # => false
+!!false  # => false
+!!0      # => true
+!!""     # => true
+!![]     # => true</code></pre><p>Only <code>false</code> and <code>nil</code> are falsey. Empty collections and zero are truthy.</p></div>
+      <div class="card"><h3>Variables hold references</h3><pre><code>a = [1, 2]
+b = a
+b << 3
+p a # => [1, 2, 3]
+
+c = a.dup
+c << 4
+p a # => [1, 2, 3]</code></pre><p>Assignment binds a name to an object. It does not copy the object.</p></div>
+      <div class="card"><h3>Duck typing</h3><pre><code>def render(item)
+  item.to_s
+end
+
+render(42)
+render(:status)
+render([1, 2, 3])</code></pre><p>Design around supported behavior, not compulsory inheritance.</p></div>
+    </div>
+    <h3><code>self</code>: the current receiver</h3>
+    <pre><code>class Counter
+  def initialize
+    @value = 0
+  end
+
+  def increment
+    self.value = value + 1  # explicit receiver required for writer
+  end
+
+  attr_accessor :value
+end</code></pre>
+    <div class="note warn"><strong>Mutation boundary.</strong> Learn which methods mutate. Ruby often uses a trailing <code>!</code> to signal a more dangerous variant, but the convention is not universal: <code>Array#push</code> mutates without a bang.</div>
+  </section>
+
+  <section id="syntax" data-title="syntax variables constants symbols strings arrays hashes ranges regexp literals keyword arguments splat">
+    <div class="section-head"><div><span class="section-num">03</span><h2>Syntax and core data</h2><p>Ruby syntax aims for readable defaults. The important distinctions are semantic: reference type, mutability, scope, and conversion behavior.</p></div><button class="btn mark" data-section="syntax">Mark complete</button></div>
+    <div class="tabs" data-tabs="syntax-tabs"><button class="tab active" data-tab="literals">Literals</button><button class="tab" data-tab="variables">Variables</button><button class="tab" data-tab="operators">Operators</button><button class="tab" data-tab="strings">Strings</button></div>
+    <div class="tabpane active" data-pane="literals">
+      <pre><code>count   = 42
+ratio   = 0.75
+active  = true
+missing = nil
+name    = "Ada"
+role    = :admin
+items   = ["tea", "code", "notes"]
+user    = { name: "Ada", active: true }
+span    = 1..5
+regex   = /ruby/i</code></pre>
+      <div class="grid three">
+        <div class="card"><h4>Symbol</h4><p>A compact identifier-like value: <code>:status</code>. Frequently used as hash keys, method names, and semantic labels.</p></div>
+        <div class="card"><h4>Range</h4><p><code>1..5</code> includes the end. <code>1...5</code> excludes it. Ranges work in iteration, slicing, and case matching.</p></div>
+        <div class="card"><h4>Hash</h4><p>Maps unique keys to values. Symbol-key shorthand <code>{ role: :admin }</code> means <code>{ :role =&gt; :admin }</code>.</p></div>
+      </div>
+    </div>
+    <div class="tabpane" data-pane="variables">
+      <div class="table-wrap"><table><thead><tr><th>Form</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+        <tr><td><code>local_name</code></td><td>Local variable</td><td><code>total = 8</code></td></tr>
+        <tr><td><code>@name</code></td><td>Instance variable scoped to an object</td><td><code>@email = email</code></td></tr>
+        <tr><td><code>@@name</code></td><td>Class variable shared through hierarchy; generally avoid</td><td><code>@@count += 1</code></td></tr>
+        <tr><td><code>CONSTANT</code></td><td>Constant resolved lexically and through ancestry</td><td><code>DEFAULT_LIMIT = 20</code></td></tr>
+        <tr><td><code>$name</code></td><td>Global variable; generally avoid</td><td><code>$stdout</code></td></tr>
+      </tbody></table></div>
+      <div class="note warn"><strong>Prefer explicit ownership.</strong> Reach for instance variables, constants, or injected dependencies before class variables and globals.</div>
+    </div>
+    <div class="tabpane" data-pane="operators">
+      <pre><code>2 + 3 * 4        # => 14
+5.even?          # => false
+name ||= "guest" # assign only when falsey
+items&.first     # safe navigation
+value.nil?       # predicate convention
+score.between?(70, 100)</code></pre>
+      <p>Many operators are method calls in disguise. <code>a + b</code> is broadly analogous to <code>a.+(b)</code>. This supports domain-specific value objects.</p>
+    </div>
+    <div class="tabpane" data-pane="strings">
+      <pre><code>name = "Ada"
+"Hello, #{name}"      # interpolation
+'Hello, #{name}'      # literal characters
+%Q(Hello, #{name})    # alternate delimiters
+%w[alpha beta gamma]  # array of strings
+%i[queued running]    # array of symbols
+<<~TEXT
+  multi-line text
+  with dedentation
+TEXT</code></pre>
+      <p>Ruby strings are mutable unless frozen. Use <code># frozen_string_literal: true</code> at the top of a file when immutable literals are desirable.</p>
+    </div>
+    <h3>Destructuring and splats</h3>
+    <pre><code>first, second, *rest = [10, 20, 30, 40]
+# first => 10, second => 20, rest => [30, 40]
+
+options = { timeout: 3, retries: 2 }
+client.call(**options)
+
+head, *middle, tail = %w[a b c d]
+# head => "a", middle => ["b", "c"], tail => "d"</code></pre>
+  </section>
+
+  <section id="flow" data-title="control flow if unless case pattern matching loops while until begin end modifier">
+    <div class="section-head"><div><span class="section-num">04</span><h2>Control flow and pattern matching</h2><p>Prefer readable branches, collection transformations, and structural matching. Use loops when the loop itself is the clearest model.</p></div><button class="btn mark" data-section="flow">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Branches are expressions</h3><pre><code>access = if user.admin?
+  :full
+elsif user.member?
+  :limited
+else
+  :none
+end
+
+return unless access</code></pre></div>
+      <div><h3><code>case</code> uses <code>===</code></h3><pre><code>case value
+when Integer
+  :number
+when 1..10
+  :small_range
+when /ruby/i
+  :matching_text
+else
+  :other
+end</code></pre></div>
+    </div>
+    <h3>Structural pattern matching</h3>
+    <pre><code>event = { type: :created, payload: { id: 42, name: "Ada" } }
+
+case event
+in { type: :created, payload: { id:, name: } }
+  puts "created #{id}: #{name}"
+in { type: :deleted, payload: { id: } }
+  puts "deleted #{id}"
+else
+  puts "unknown event"
+end</code></pre>
+    <div class="grid two">
+      <div class="card play"><h3>Pattern matching inspector</h3><label>Event type</label><select id="eventType"><option value="created">created</option><option value="deleted">deleted</option><option value="unknown">unknown</option></select><label style="margin-top:8px">ID</label><input id="eventId" value="42"><button class="btn primary" id="matchBtn" style="margin-top:10px">Match event</button><div class="result" id="matchResult">Choose an event and run the match.</div></div>
+      <div class="card"><h3>Loop vocabulary</h3><pre><code>3.times { |i| puts i }
+1.upto(3) { |i| puts i }
+items.each { |item| puts item }
+while queue.any?
+  process(queue.shift)
+end
+loop do
+  break if done?
+end</code></pre><p>In application code, <code>each</code>, <code>map</code>, <code>select</code>, and <code>reduce</code> often communicate intent better than manual indexing.</p></div>
+    </div>
+  </section>
+
+  <section id="methods" data-title="methods parameters keyword arguments blocks yield proc lambda closures enumerator forwarding">
+    <div class="section-head"><div><span class="section-num">05</span><h2>Methods, arguments, blocks, Proc, and Lambda</h2><p>Ruby's callable model is compact but nuanced. Blocks are implicit method companions; Proc and Lambda turn behavior into explicit objects.</p></div><button class="btn mark" data-section="methods">Mark complete</button></div>
+    <h3>Method signatures</h3>
+    <pre><code>def greet(name, punctuation = "!", loud: false, **metadata)
+  text = "Hello, #{name}#{punctuation}"
+  loud ? text.upcase : text
+end
+
+greet("Ada")
+greet("Ada", "?", loud: true, source: :cli)</code></pre>
+    <div class="table-wrap"><table><thead><tr><th>Syntax</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
+      <tr><td><code>name</code></td><td>Required positional argument</td><td><code>def save(record)</code></td></tr>
+      <tr><td><code>limit = 10</code></td><td>Optional positional argument</td><td><code>def list(limit = 10)</code></td></tr>
+      <tr><td><code>*items</code></td><td>Collect remaining positional arguments</td><td><code>def join(*parts)</code></td></tr>
+      <tr><td><code>timeout:</code></td><td>Required keyword argument</td><td><code>def fetch(timeout:)</code></td></tr>
+      <tr><td><code>retries: 2</code></td><td>Optional keyword argument</td><td><code>def fetch(retries: 2)</code></td></tr>
+      <tr><td><code>**options</code></td><td>Collect remaining keyword arguments</td><td><code>def build(**options)</code></td></tr>
+      <tr><td><code>&amp;block</code></td><td>Capture the supplied block as a Proc</td><td><code>def around(&amp;block)</code></td></tr>
+      <tr><td><code>...</code></td><td>Forward arguments and block</td><td><code>def call(...); target(...); end</code></td></tr>
+    </tbody></table></div>
+    <h3>Blocks and <code>yield</code></h3>
+    <div class="grid two">
+      <div><pre><code>def with_timing
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  result = yield
+  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+  puts "#{elapsed.round(4)}s"
+  result
+end
+
+with_timing { sleep 0.02; :done }</code></pre></div>
+      <div class="card"><h4>Block rules</h4><ul><li>A method may receive one implicit block.</li><li><code>block_given?</code> checks whether a block exists.</li><li><code>yield</code> invokes it without allocating a Proc wrapper.</li><li><code>&amp;block</code> captures it when you need to store, forward, or inspect it.</li></ul></div>
+    </div>
+    <h3>Proc versus lambda</h3>
+    <div class="table-wrap"><table><thead><tr><th>Aspect</th><th>Proc</th><th>Lambda</th></tr></thead><tbody>
+      <tr><td>Creation</td><td><code>Proc.new { |x| x * 2 }</code></td><td><code>-&gt;(x) { x * 2 }</code></td></tr>
+      <tr><td>Arity</td><td>More forgiving</td><td>Checks arguments like a method</td></tr>
+      <tr><td><code>return</code></td><td>Returns from the defining method context</td><td>Returns from the lambda itself</td></tr>
+      <tr><td>Typical use</td><td>Flexible callback or captured block</td><td>Callable value with method-like behavior</td></tr>
+    </tbody></table></div>
+    <pre><code>double = ->(x) { x * 2 }
+[1, 2, 3].map(&double) # => [2, 4, 6]
+
+formatter = :upcase.to_proc
+%w[ruby blocks].map(&formatter) # => ["RUBY", "BLOCKS"]</code></pre>
+  </section>
+
+  <section id="collections" data-title="arrays hashes enumerable enumerator lazy map select reduce filter transform pipeline">
+    <div class="section-head"><div><span class="section-num">06</span><h2>Collections and Enumerable pipelines</h2><p><code>Enumerable</code> is Ruby's collection vocabulary. Learn it as compositional data flow.</p></div><button class="btn mark" data-section="collections">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Core transformations</h3><pre><code>numbers = [1, 2, 3, 4, 5, 6]
+
+numbers.map { |n| n * 10 }
+numbers.select(&:even?)
+numbers.reject { |n| n < 3 }
+numbers.find { |n| n > 4 }
+numbers.any?(&:odd?)
+numbers.all? { |n| n > 0 }
+numbers.reduce(0, :+)
+numbers.group_by { |n| n.even? ? :even : :odd }</code></pre></div>
+      <div><h3>Hashes as records and indexes</h3><pre><code>users = [
+  { id: 1, name: "Ada" },
+  { id: 2, name: "Matz" }
+]
+
+by_id = users.to_h { |user| [user[:id], user] }
+by_id.fetch(2) # => { id: 2, name: "Matz" }
+
+settings = { retries: 2 }.merge(timeout: 3)</code></pre></div>
+    </div>
+    <div class="card play">
+      <h3>Enumerable pipeline simulator</h3>
+      <p>Enter comma-separated integers and apply Ruby-like stages. The browser evaluates the equivalent transformation so the data flow remains visible.</p>
+      <div class="grid four">
+        <div><label>Input</label><input id="pipeInput" value="1, 2, 3, 4, 5, 6"></div>
+        <div><label>Filter</label><select id="pipeFilter"><option value="none">none</option><option value="even">select even?</option><option value="odd">select odd?</option><option value="positive">select &gt; 0</option></select></div>
+        <div><label>Map</label><select id="pipeMap"><option value="identity">identity</option><option value="double">n * 2</option><option value="square">n ** 2</option><option value="negate">-n</option></select></div>
+        <div><label>Terminal</label><select id="pipeTerminal"><option value="array">to_a</option><option value="sum">sum</option><option value="count">count</option><option value="max">max</option></select></div>
+      </div>
+      <button class="btn primary" id="pipeBtn" style="margin-top:11px">Run pipeline</button>
+      <div class="result" id="pipeResult"></div>
+    </div>
+    <h3>Build an Enumerable type</h3>
+    <pre><code>class Countdown
+  include Enumerable
+
+  def initialize(from)
+    @from = from
+  end
+
+  def each
+    return enum_for(:each) unless block_given?
+    @from.downto(0) { |number| yield number }
+  end
+end
+
+Countdown.new(4).select(&:even?) # => [4, 2, 0]</code></pre>
+    <div class="note"><strong>Key contract.</strong> A custom collection gains a large traversal API by including <code>Enumerable</code> and defining <code>each</code>. Methods that require ordering also depend on meaningful comparison behavior.</div>
+    <h3>Lazy pipelines</h3>
+    <pre><code>result = (1..Float::INFINITY)
+  .lazy
+  .select(&:odd?)
+  .map { |n| n * n }
+  .first(5)
+# => [1, 9, 25, 49, 81]</code></pre>
+  </section>
+
+  <section id="objects" data-title="object model class module mixin inheritance include prepend extend singleton method lookup refinements composition">
+    <div class="section-head"><div><span class="section-num">07</span><h2>The object model: classes, modules, and lookup</h2><p>Ruby's flexibility comes from dynamic method lookup. Use it deliberately: composition first, mixins for coherent behavior, inheritance for genuine specialization.</p></div><button class="btn mark" data-section="objects">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Class anatomy</h3><pre><code>class Account
+  attr_reader :owner
+
+  def initialize(owner:, balance: 0)
+    @owner = owner
+    @balance = balance
+  end
+
+  def deposit(amount)
+    @balance += amount
+  end
+
+  def balance
+    @balance
+  end
+end</code></pre></div>
+      <div><h3>Namespace and mixin</h3><pre><code>module Auditable
+  def audit_label
+    "#{self.class}:#{object_id}"
+  end
+end
+
+module Billing
+  class Invoice
+    include Auditable
+  end
+end</code></pre></div>
+    </div>
+    <h3>Lookup visualizer</h3>
+    <div class="diagram">
+      <div class="lookup-controls"><button class="chip lookup" data-step="0">receiver singleton class</button><button class="chip lookup" data-step="1">prepended modules</button><button class="chip lookup" data-step="2">class</button><button class="chip lookup" data-step="3">included modules</button><button class="chip lookup" data-step="4">superclass chain</button><button class="chip lookup" data-step="5">BasicObject</button></div>
+      <div class="flow" id="lookupFlow"><span class="node">#&lt;User:…&gt; singleton</span><span class="arrow">→</span><span class="node">Tracing</span><span class="arrow">→</span><span class="node">User</span><span class="arrow">→</span><span class="node">Auditable</span><span class="arrow">→</span><span class="node">Record</span><span class="arrow">→</span><span class="node">Object → Kernel → BasicObject</span></div>
+      <div class="lookup-explain" id="lookupExplain">Select a lookup stage. Ruby searches from the most specific receiver behavior outward until it finds a matching method.</div>
+    </div>
+    <h3><code>include</code>, <code>prepend</code>, and <code>extend</code></h3>
+    <div class="table-wrap"><table><thead><tr><th>Operation</th><th>Effect</th><th>Typical use</th></tr></thead><tbody>
+      <tr><td><code>include Feature</code></td><td>Adds module instance methods after the class in lookup</td><td>Shared instance behavior</td></tr>
+      <tr><td><code>prepend Wrapper</code></td><td>Adds module methods before the class in lookup</td><td>Decorating, instrumentation, interception with <code>super</code></td></tr>
+      <tr><td><code>extend Feature</code></td><td>Adds module methods to one object's singleton class</td><td>Class-level APIs or per-object capability</td></tr>
+    </tbody></table></div>
+    <pre><code>module Tracing
+  def save(...)
+    puts "saving #{self.class}"
+    super
+  end
+end
+
+class Record
+  def save = :persisted
+end
+
+class User < Record
+  prepend Tracing
+end</code></pre>
+    <h3>Refinements: scoped modification</h3>
+    <pre><code>module StringTools
+  refine String do
+    def shout = upcase + "!"
+  end
+end
+
+using StringTools
+"ruby".shout # => "RUBY!"</code></pre>
+    <div class="note warn"><strong>Open classes need governance.</strong> Monkey-patching global classes can be useful at framework boundaries but is a high-blast-radius choice. Prefer modules, refinements, adapters, and explicit wrappers unless the global behavior is intentional.</div>
+  </section>
+
+  <section id="errors" data-title="exceptions errors rescue ensure retry raise custom exception cleanup begin rescue else ensure">
+    <div class="section-head"><div><span class="section-num">08</span><h2>Exceptions, failure boundaries, and cleanup</h2><p>Raise exceptions for exceptional conditions, rescue narrowly, preserve context, and use <code>ensure</code> or block APIs for cleanup.</p></div><button class="btn mark" data-section="errors">Mark complete</button></div>
+    <div class="grid two">
+      <div><pre><code>class InvalidAmount < StandardError; end
+
+def withdraw(amount)
+  raise InvalidAmount, "must be positive" unless amount.positive?
+  # ...
+rescue InvalidAmount => error
+  warn "rejected: #{error.message}"
+  raise
+ensure
+  audit_attempt(amount)
+end</code></pre></div>
+      <div class="card"><h3>Structure</h3><ul><li><code>begin</code> encloses risky work.</li><li><code>rescue</code> handles selected exceptions.</li><li><code>else</code> runs only when no exception occurred.</li><li><code>ensure</code> runs whether or not an exception occurred.</li><li>Bare <code>rescue</code> catches <code>StandardError</code>, not every <code>Exception</code>.</li></ul></div>
+    </div>
+    <h3>Prefer block-scoped resource APIs</h3>
+    <pre><code>File.open("events.log", "a") do |file|
+  file.puts("started")
+end # file is closed automatically</code></pre>
+    <div class="grid three">
+      <div class="card"><h4>Good rescue</h4><p>At a boundary where you can recover, translate, log, compensate, or present a meaningful response.</p></div>
+      <div class="card"><h4>Bad rescue</h4><p><code>rescue Exception</code> followed by silence. It hides signals such as interrupts and can leave the system incoherent.</p></div>
+      <div class="card"><h4>Custom errors</h4><p>Subclass <code>StandardError</code> and use domain names such as <code>PaymentDeclined</code> or <code>SchemaMismatch</code>.</p></div>
+    </div>
+  </section>
+
+  <section id="io" data-title="io files json csv yaml regexp time path standard library require load filesystem">
+    <div class="section-head"><div><span class="section-num">09</span><h2>IO, text processing, and the standard library</h2><p>Ruby is strong at scripting, glue code, automation, and data transformation. Use the standard library before adding dependencies.</p></div><button class="btn mark" data-section="io">Mark complete</button></div>
+    <div class="tabs" data-tabs="io-tabs"><button class="tab active" data-tab="files">Files</button><button class="tab" data-tab="json">JSON</button><button class="tab" data-tab="regex">Regexp</button><button class="tab" data-tab="cli">CLI</button></div>
+    <div class="tabpane active" data-pane="files"><pre><code>require "pathname"
+
+path = Pathname("notes.txt")
+path.write("alpha\nbeta\n")
+lines = path.readlines(chomp: true)
+puts lines.grep(/a/)
+
+Dir.glob("lib/**/*.rb").each { |file| puts file }</code></pre></div>
+    <div class="tabpane" data-pane="json"><pre><code>require "json"
+
+payload = { event: "created", id: 42 }
+text = JSON.generate(payload)
+data = JSON.parse(text, symbolize_names: true)
+
+p data[:event] # => "created"</code></pre></div>
+    <div class="tabpane" data-pane="regex"><pre><code>text = "order-2026-0042"
+match = /order-(?&lt;year&gt;\d{4})-(?&lt;id&gt;\d+)/.match(text)
+
+match[:year] # => "2026"
+match[:id]   # => "0042"
+
+"Ruby ruby".gsub(/ruby/i, "RUBY")</code></pre></div>
+    <div class="tabpane" data-pane="cli"><pre><code>require "optparse"
+
+options = { limit: 10 }
+OptionParser.new do |parser|
+  parser.banner = "Usage: report.rb [options]"
+  parser.on("-l", "--limit N", Integer) { |n| options[:limit] = n }
+end.parse!
+
+puts "limit=#{options[:limit]}"</code></pre></div>
+    <h3>Useful standard-library entry points</h3>
+    <div class="table-wrap"><table><thead><tr><th>Library</th><th>Use</th><th>Load</th></tr></thead><tbody>
+      <tr><td><code>json</code></td><td>JSON encoding and decoding</td><td><code>require "json"</code></td></tr>
+      <tr><td><code>csv</code></td><td>Tabular text ingestion and export</td><td><code>require "csv"</code></td></tr>
+      <tr><td><code>pathname</code></td><td>Object-oriented filesystem paths</td><td><code>require "pathname"</code></td></tr>
+      <tr><td><code>optparse</code></td><td>Command-line argument parsing</td><td><code>require "optparse"</code></td></tr>
+      <tr><td><code>net/http</code></td><td>HTTP client primitives</td><td><code>require "net/http"</code></td></tr>
+      <tr><td><code>benchmark</code></td><td>Measurement utilities</td><td><code>require "benchmark"</code></td></tr>
+      <tr><td><code>set</code></td><td>Set semantics and membership</td><td><code>require "set"</code></td></tr>
+      <tr><td><code>time</code></td><td>Additional time parsing helpers</td><td><code>require "time"</code></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section id="projects" data-title="projects gems rubygems bundler Gemfile Gemfile.lock gemspec rake package dependency application library">
+    <div class="section-head"><div><span class="section-num">10</span><h2>Projects, gems, Bundler, and packaging</h2><p>RubyGems distributes reusable packages. Bundler defines a consistent dependency environment for an application or library.</p></div><button class="btn mark" data-section="projects">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Application skeleton</h3><pre><code>my_app/
+├── Gemfile
+├── Gemfile.lock
+├── bin/
+│   └── my_app
+├── lib/
+│   ├── my_app.rb
+│   └── my_app/
+│       └── runner.rb
+└── test/
+    └── runner_test.rb</code></pre></div>
+      <div><h3>Gemfile</h3><pre><code>source "https://rubygems.org"
+
+ruby "~&gt; 4.0"
+
+gem "rake"
+group :development, :test do
+  gem "minitest"
+  gem "debug"
+end</code></pre><pre><code>bundle install
+bundle exec ruby bin/my_app
+bundle exec rake test</code></pre></div>
+    </div>
+    <h3>Build a reusable gem</h3>
+    <pre><code>my_tool/
+├── my_tool.gemspec
+└── lib/
+    └── my_tool.rb</code></pre>
+    <pre><code># my_tool.gemspec
+Gem::Specification.new do |spec|
+  spec.name        = "my_tool"
+  spec.version     = "0.1.0"
+  spec.summary     = "Small example tool"
+  spec.authors     = ["Your Name"]
+  spec.files       = Dir["lib/**/*.rb"]
+  spec.require_paths = ["lib"]
+  spec.license     = "MIT"
+end</code></pre>
+    <div class="diagram"><div class="flow"><span class="node">Gemfile</span><span class="arrow">→</span><span class="node">bundle install</span><span class="arrow">→</span><span class="node">resolved versions</span><span class="arrow">→</span><span class="node">Gemfile.lock</span><span class="arrow">→</span><span class="node">bundle exec</span></div></div>
+    <div class="note"><strong>Boundary distinction.</strong> A <code>Gemfile</code> defines the dependency set used to execute a project. A <code>.gemspec</code> describes a publishable gem, including metadata and dependency declarations.</div>
+  </section>
+
+  <section id="testing" data-title="testing minitest assertions specs debugging irb debug benchmark profiling performance tests">
+    <div class="section-head"><div><span class="section-num">11</span><h2>Testing, debugging, and measurement</h2><p>Make behavior inspectable. Small tests, explicit boundaries, and measured optimization preserve Ruby's development speed.</p></div><button class="btn mark" data-section="testing">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Minitest example</h3><pre><code>require "minitest/autorun"
+
+class Calculator
+  def add(a, b) = a + b
+end
+
+class CalculatorTest &lt; Minitest::Test
+  def test_adds_numbers
+    assert_equal 5, Calculator.new.add(2, 3)
+  end
+end</code></pre></div>
+      <div><h3>Debugging loop</h3><pre><code>require "debug"
+
+def compute(items)
+  binding.break
+  items.sum
+end
+
+compute([1, 2, 3])</code></pre><p>Also use <code>p</code>, <code>pp</code>, <code>caller</code>, <code>method(:name).source_location</code>, <code>Object#methods</code>, and targeted logging.</p></div>
+    </div>
+    <h3>Measure before optimizing</h3>
+    <pre><code>require "benchmark"
+
+items = (1..100_000).to_a
+elapsed = Benchmark.realtime do
+  items.select(&:even?).map { |n| n * 2 }.sum
+end
+puts elapsed</code></pre>
+    <div class="grid three">
+      <div class="card"><h4>Correctness</h4><p>Unit tests around pure behavior. Integration tests around boundaries. Contract tests for external interfaces.</p></div>
+      <div class="card"><h4>Observability</h4><p>Use structured logs, explicit exception context, and measured timings around slow paths.</p></div>
+      <div class="card"><h4>Performance</h4><p>Reduce unnecessary allocations and repeated work before reaching for VM-level knobs.</p></div>
+    </div>
+  </section>
+
+  <section id="concurrency" data-title="concurrency threads queue mutex fibers scheduler ractor ractor port parallelism async cooperative ruby gil gvl">
+    <div class="section-head"><div><span class="section-num">12</span><h2>Concurrency: choose the correct mechanism</h2><p>Concurrency is not one problem. Separate shared-memory coordination, cooperative task suspension, and parallel isolation.</p></div><button class="btn mark" data-section="concurrency">Mark complete</button></div>
+    <div class="grid three">
+      <button class="card chip conc" data-conc="thread"><h3>Thread</h3><p>Shared-memory concurrent work.</p></button>
+      <button class="card chip conc" data-conc="fiber"><h3>Fiber</h3><p>Lightweight cooperative flow.</p></button>
+      <button class="card chip conc" data-conc="ractor"><h3>Ractor</h3><p>Isolated parallel execution.</p></button>
+    </div>
+    <div class="result" id="concResult">Select a mechanism to view the design boundary.</div>
+    <h3>Thread with a queue</h3>
+    <pre><code>queue = Thread::Queue.new
+
+producer = Thread.new do
+  3.times { |i| queue &lt;&lt; "job-#{i}" }
+  queue.close
+end
+
+consumer = Thread.new do
+  while (job = queue.pop)
+    puts "processing #{job}"
+  end
+end
+
+[producer, consumer].each(&:join)</code></pre>
+    <h3>Fiber flow control</h3>
+    <pre><code>fiber = Fiber.new do
+  Fiber.yield :paused
+  :finished
+end
+
+fiber.resume # => :paused
+fiber.resume # => :finished</code></pre>
+    <h3>Ruby 4 Ractor ports</h3>
+    <pre><code># Ruby 4.0 message round trip
+result_port = Ractor::Port.new
+
+worker = Ractor.new(result_port) do |out|
+  value = Ractor.receive
+  out.send(value * 2)
+end
+
+worker.send(21)
+result_port.receive # => 42
+worker.join</code></pre>
+    <div class="note warn"><strong>Version boundary.</strong> Ruby 4 changed the Ractor messaging surface by introducing <code>Ractor::Port</code> and removing several older methods. Treat Ractor examples from Ruby 3.x as version-sensitive.</div>
+  </section>
+
+  <section id="meta" data-title="metaprogramming introspection define_method send public_send method_missing singleton class binding tracepoint DSL">
+    <div class="section-head"><div><span class="section-num">13</span><h2>Metaprogramming and introspection</h2><p>Ruby lets programs inspect and modify behavior at runtime. Use this power to remove repetition at stable boundaries, not to obscure ordinary control flow.</p></div><button class="btn mark" data-section="meta">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Introspection</h3><pre><code>user.class
+user.methods.grep(/name/)
+user.respond_to?(:save)
+user.method(:save).owner
+user.method(:save).source_location
+User.ancestors
+User.instance_methods(false)</code></pre></div>
+      <div><h3>Dynamic definition</h3><pre><code>class Config
+  %i[timeout retries endpoint].each do |name|
+    define_method(name) do
+      @values.fetch(name)
+    end
+  end
+
+  def initialize(values)
+    @values = values
+  end
+end</code></pre></div>
+    </div>
+    <h3><code>public_send</code> and controlled dispatch</h3>
+    <pre><code>ACTIONS = %i[start stop status].freeze
+
+def dispatch(service, action)
+  raise ArgumentError, "unsupported" unless ACTIONS.include?(action)
+  service.public_send(action)
+end</code></pre>
+    <div class="grid three">
+      <div class="card"><h4>Prefer</h4><p><code>define_method</code>, explicit registries, modules, and generated APIs with stable naming.</p></div>
+      <div class="card"><h4>Use carefully</h4><p><code>method_missing</code>, global monkey patches, eval-family methods, and implicit DSL magic.</p></div>
+      <div class="card"><h4>Inspect</h4><p><code>Binding</code> retains execution context. <code>TracePoint</code> observes runtime events. Both are powerful debugging and tooling primitives.</p></div>
+    </div>
+    <div class="note ruby-note"><strong>Design test.</strong> If ordinary readers cannot locate the source of behavior, metaprogramming has crossed from compression into opacity.</div>
+  </section>
+
+  <section id="types" data-title="RBS typing typeprof steep static analysis interface duck typing contracts architecture">
+    <div class="section-head"><div><span class="section-num">14</span><h2>RBS, interfaces, and durable design</h2><p>Ruby is dynamically typed. RBS adds separate type signatures for analysis and tooling without changing the runtime language.</p></div><button class="btn mark" data-section="types">Mark complete</button></div>
+    <div class="grid two">
+      <div><h3>Ruby implementation</h3><pre><code>class Greeter
+  def initialize(prefix:)
+    @prefix = prefix
+  end
+
+  def call(name)
+    "#{@prefix}, #{name}"
+  end
+end</code></pre></div>
+      <div><h3>RBS signature</h3><pre><code>class Greeter
+  def initialize: (prefix: String) -&gt; void
+  def call: (String name) -&gt; String
+end</code></pre></div>
+    </div>
+    <h3>Design layers</h3>
+    <div class="diagram"><div class="flow"><span class="node">Runtime Ruby</span><span class="arrow">+</span><span class="node">RBS signatures</span><span class="arrow">→</span><span class="node">Static analysis / editor tooling</span><span class="arrow">→</span><span class="node">Clearer contracts</span></div></div>
+    <div class="grid three">
+      <div class="card"><h4>Duck typing remains</h4><p>RBS can describe interfaces and structural expectations rather than forcing every design into inheritance.</p></div>
+      <div class="card"><h4>Use at boundaries</h4><p>Types are most valuable around public APIs, service contracts, parsers, and complex domain objects.</p></div>
+      <div class="card"><h4>Do not confuse layers</h4><p>RBS describes types. A separate checker or tool consumes them. Ruby itself remains dynamic at execution time.</p></div>
+    </div>
+  </section>
+
+  <section id="ruby4" data-title="Ruby 4.0 Ruby Box ZJIT YJIT Prism ractor ports bundler 4 experimental runtime performance parser">
+    <div class="section-head"><div><span class="section-num">15</span><h2>Ruby 4 landscape: stable core and experimental edges</h2><p>Ruby 4.0 keeps the language familiar while evolving runtime isolation, JIT compilation, Ractor messaging, and bundled tooling.</p></div><button class="btn mark" data-section="ruby4">Mark complete</button></div>
+    <div class="grid two">
+      <div class="card"><h3>Ruby::Box <span class="tag r">experimental</span></h3><p>Ruby Box provides in-process separation for definitions. It can isolate monkey patches, class or module definitions, certain variable changes, and loaded libraries across boxes. It is a low-level experimental feature rather than an everyday application pattern.</p></div>
+      <div class="card"><h3>ZJIT <span class="tag r">experimental</span></h3><p>ZJIT is a next-generation method-based JIT compiler introduced in Ruby 4.0. The Ruby team described it as faster than the interpreter but not yet as fast as YJIT at the 4.0.0 release, with experimentation encouraged and production deployment discouraged at that stage.</p></div>
+      <div class="card"><h3>YJIT <span class="tag g">mature option</span></h3><p>YJIT remains the practical JIT path to evaluate for production workloads. Measure on the actual application and deploy with observability rather than assuming universal gains.</p></div>
+      <div class="card"><h3>Ractor::Port <span class="tag">Ruby 4 change</span></h3><p>Ports became the messaging abstraction for Ractors. Ruby 4 removed several earlier Ractor messaging methods, so concurrency examples should be checked against the runtime version.</p></div>
+      <div class="card"><h3>Prism <span class="tag">parser tooling</span></h3><p>Prism is part of the modern Ruby parsing landscape and is bundled in Ruby 4.0. Parser-facing work should use version-specific documentation because tooling APIs evolve.</p></div>
+      <div class="card"><h3>Bundler 4 <span class="tag">toolchain</span></h3><p>Ruby 4.0 bundled RubyGems and Bundler 4. Treat dependency-tooling upgrades as a project migration boundary and review upstream release notes for changed behavior.</p></div>
+    </div>
+    <div class="note"><strong>Practical rule.</strong> Write ordinary Ruby first. Introduce VM and runtime features only after profiling or after the architecture clearly requires isolation or parallel execution.</div>
+  </section>
+
+  <section id="practice" data-title="practice exercises roadmap beginner intermediate advanced projects kata quiz learning">
+    <div class="section-head"><div><span class="section-num">16</span><h2>Practice ladder and capstone path</h2><p>Build small tools that force the language concepts to cooperate. Each rung should be runnable, testable, and inspectable.</p></div><button class="btn mark" data-section="practice">Mark complete</button></div>
+    <div class="grid three">
+      <div class="card"><h3>Rung 1 · Syntax</h3><ul><li>Temperature converter</li><li>Word-frequency counter</li><li>CSV summary script</li><li>CLI argument parser</li></ul></div>
+      <div class="card"><h3>Rung 2 · Objects</h3><ul><li>Library checkout domain</li><li>Invoice calculator with modules</li><li>Log parser with value objects</li><li>Custom Enumerable collection</li></ul></div>
+      <div class="card"><h3>Rung 3 · Systems</h3><ul><li>Threaded job queue</li><li>Gem packaging exercise</li><li>RBS signatures for a service</li><li>Instrumented command dispatcher</li></ul></div>
+    </div>
+    <h3>Capstone: terminal task ledger</h3>
+    <div class="diagram"><div class="flow"><span class="node">OptionParser CLI</span><span class="arrow">→</span><span class="node">Task value object</span><span class="arrow">→</span><span class="node">JSON repository</span><span class="arrow">→</span><span class="node">Enumerable reports</span><span class="arrow">→</span><span class="node">Minitest suite</span><span class="arrow">→</span><span class="node">Gem package</span></div></div>
+    <div class="checklist card" style="margin-top:14px"><h3>Capstone acceptance checklist</h3>
+      <label><input type="checkbox"> Add, list, complete, and delete tasks.</label>
+      <label><input type="checkbox"> Persist tasks as JSON with explicit schema version.</label>
+      <label><input type="checkbox"> Filter by status and tag using Enumerable.</label>
+      <label><input type="checkbox"> Parse flags with OptionParser.</label>
+      <label><input type="checkbox"> Add custom exceptions for invalid commands and corrupted storage.</label>
+      <label><input type="checkbox"> Test pure behavior and filesystem boundaries.</label>
+      <label><input type="checkbox"> Package the tool with a gemspec and executable.</label>
+    </div>
+    <h3>Knowledge check</h3>
+    <div id="quiz">
+      <div class="quiz-q" data-answer="b"><p>1. Which values are falsey in Ruby?</p><label><input type="radio" name="q1" value="a"> <code>nil</code>, <code>false</code>, <code>0</code>, and empty collections</label><label><input type="radio" name="q1" value="b"> Only <code>nil</code> and <code>false</code></label><label><input type="radio" name="q1" value="c"> Only <code>false</code></label></div>
+      <div class="quiz-q" data-answer="c"><p>2. What is the minimal method required to make a custom collection broadly useful through <code>Enumerable</code>?</p><label><input type="radio" name="q2" value="a"> <code>map</code></label><label><input type="radio" name="q2" value="b"> <code>reduce</code></label><label><input type="radio" name="q2" value="c"> <code>each</code></label></div>
+      <div class="quiz-q" data-answer="a"><p>3. Which operation places module methods before the class in method lookup?</p><label><input type="radio" name="q3" value="a"> <code>prepend</code></label><label><input type="radio" name="q3" value="b"> <code>include</code></label><label><input type="radio" name="q3" value="c"> <code>require</code></label></div>
+      <div class="quiz-q" data-answer="c"><p>4. Which file records resolved dependency versions for a Bundler-managed application?</p><label><input type="radio" name="q4" value="a"> <code>.ruby-version</code></label><label><input type="radio" name="q4" value="b"> <code>Rakefile</code></label><label><input type="radio" name="q4" value="c"> <code>Gemfile.lock</code></label></div>
+      <button class="btn primary" id="quizBtn">Grade quiz</button><div class="quiz-result" id="quizResult"></div>
+    </div>
+  </section>
+
+  <section id="cheatsheet" data-title="cheat sheet quick reference idioms conventions anti patterns style ruby syntax">
+    <div class="section-head"><div><span class="section-num">17</span><h2>Cheat sheet: idiomatic Ruby at a glance</h2><p>A compact reference for writing and reviewing ordinary Ruby.</p></div><button class="btn mark" data-section="cheatsheet">Mark complete</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Intent</th><th>Ruby shape</th><th>Notes</th></tr></thead><tbody>
+      <tr><td>Predicate method</td><td><code>user.active?</code></td><td>Question mark communicates boolean-like intent.</td></tr>
+      <tr><td>Dangerous variant</td><td><code>text.strip!</code></td><td>Bang often signals mutation or stronger behavior; verify per API.</td></tr>
+      <tr><td>Nil-safe navigation</td><td><code>user&amp;.profile&amp;.name</code></td><td>Useful at optional boundaries; do not hide invalid states.</td></tr>
+      <tr><td>Default only when falsey</td><td><code>timeout ||= 3</code></td><td>Remember that <code>false</code> is overwritten too.</td></tr>
+      <tr><td>Fetch required hash key</td><td><code>config.fetch(:token)</code></td><td>Raises on absence rather than silently returning <code>nil</code>.</td></tr>
+      <tr><td>Transform collection</td><td><code>items.map { |x| normalize(x) }</code></td><td>Use <code>map</code> when the output shape corresponds to the input items.</td></tr>
+      <tr><td>Filter collection</td><td><code>items.select(&amp;:valid?)</code></td><td>Symbol-to-Proc is compact when the intent stays obvious.</td></tr>
+      <tr><td>Resource scope</td><td><code>File.open(path) { |f| ... }</code></td><td>Prefer block forms that close resources automatically.</td></tr>
+      <tr><td>Explicit keyword API</td><td><code>create(name:, active: true)</code></td><td>Keywords improve call-site readability for options and domain fields.</td></tr>
+      <tr><td>Forward wrapper call</td><td><code>def call(...); target(...); end</code></td><td>Use when a wrapper intentionally preserves the underlying call shape.</td></tr>
+      <tr><td>Scoped patch</td><td><code>refine String do ... end</code></td><td>Prefer scoped behavior over uncontrolled global monkey patches.</td></tr>
+      <tr><td>Project command</td><td><code>bundle exec ruby app.rb</code></td><td>Execute within the project's dependency environment.</td></tr>
+    </tbody></table></div>
+    <h3>Review checklist</h3>
+    <div class="grid two">
+      <div class="card"><h4>Clarity</h4><ul><li>Does each method have one coherent purpose?</li><li>Are mutation boundaries visible?</li><li>Would explicit keywords improve the API?</li><li>Is a block or Enumerable operation clearer than indexing?</li></ul></div>
+      <div class="card"><h4>Governance</h4><ul><li>Are exceptions rescued narrowly?</li><li>Are global patches justified?</li><li>Are dependencies pinned through Bundler?</li><li>Are concurrency boundaries explicit?</li></ul></div>
+    </div>
+  </section>
+
+  <section id="sources" data-title="sources official documentation ruby lang docs rubygems bundler references">
+    <div class="section-head"><div><span class="section-num">18</span><h2>Official references and version notes</h2><p>This guide is a learning map, not a replacement for API documentation. Use the official references for exact version-specific behavior.</p></div><button class="btn mark" data-section="sources">Mark complete</button></div>
+    <div class="sources">
+      <h3>Primary references</h3>
+      <ul>
+        <li><a href="https://www.ruby-lang.org/en/downloads/releases/" target="_blank" rel="noopener">Ruby releases</a></li>
+        <li><a href="https://www.ruby-lang.org/en/documentation/installation/" target="_blank" rel="noopener">Installing Ruby</a></li>
+        <li><a href="https://docs.ruby-lang.org/en/4.0/" target="_blank" rel="noopener">Ruby 4.0 official documentation</a></li>
+        <li><a href="https://docs.ruby-lang.org/en/4.0/syntax_rdoc.html" target="_blank" rel="noopener">Ruby syntax documentation</a></li>
+        <li><a href="https://docs.ruby-lang.org/en/4.0/Enumerable.html" target="_blank" rel="noopener">Enumerable API</a></li>
+        <li><a href="https://docs.ruby-lang.org/en/4.0/Module.html" target="_blank" rel="noopener">Module API</a></li>
+        <li><a href="https://docs.ruby-lang.org/en/4.0/Fiber.html" target="_blank" rel="noopener">Fiber API</a></li>
+        <li><a href="https://docs.ruby-lang.org/en/4.0/Ractor.html" target="_blank" rel="noopener">Ractor API</a></li>
+        <li><a href="https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/" target="_blank" rel="noopener">Ruby 4.0.0 release notes</a></li>
+        <li><a href="https://bundler.io/" target="_blank" rel="noopener">Bundler documentation</a></li>
+        <li><a href="https://bundler.io/man/gemfile.5.html" target="_blank" rel="noopener">Gemfile reference</a></li>
+        <li><a href="https://guides.rubygems.org/" target="_blank" rel="noopener">RubyGems guides</a></li>
+        <li><a href="https://guides.rubygems.org/make-your-own-gem/" target="_blank" rel="noopener">RubyGems: make your own gem</a></li>
+      </ul>
+      <h3>Version note</h3>
+      <p>Ruby 4.0.5 was released on May 20, 2026. The language guide uses Ruby 4.0 as the stable baseline. Experimental features are explicitly marked. API details, default gems, and concurrency surfaces should always be verified against the exact runtime used by a project.</p>
+    </div>
+  </section>
+  <footer>Ruby A-to-Z Interactive Field Guide · self-contained HTML · built as a durable language reference.</footer>
+</main>
+</div>
+<script>
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+// Copy buttons and light Ruby-oriented syntax highlighting.
+function escapeHtml(text){return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function highlightRuby(text){
+  const e=escapeHtml(text);
+  const keywords=new Set(['class','module','def','end','do','if','elsif','else','unless','case','when','in','while','until','for','break','next','redo','retry','return','yield','begin','rescue','ensure','raise','require','include','extend','prepend','refine','using','super','self','true','false','nil','then','and','or','not']);
+  const token=/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#(?!\{).*?$|:[a-zA-Z_]\w*[!?=]?|\b[A-Z][A-Za-z0-9_:]*\b|\b\d[\d_]*(?:\.\d+)?\b|\b[a-z_][a-zA-Z0-9_]*[!?=]?\b)/gm;
+  return e.replace(token, match=>{
+    if(match.startsWith('"') || match.startsWith("'")) return `<span class="str">${match}</span>`;
+    if(match.startsWith('#')) return `<span class="com">${match}</span>`;
+    if(match.startsWith(':')) return `<span class="sym">${match}</span>`;
+    if(/^\d/.test(match)) return `<span class="numlit">${match}</span>`;
+    if(/^[A-Z]/.test(match)) return `<span class="const">${match}</span>`;
+    if(keywords.has(match)) return `<span class="kw">${match}</span>`;
+    return match;
+  });
+}
+$$('pre code').forEach(code=>{
+  const raw=code.textContent;
+  code.innerHTML=highlightRuby(raw);
+  const btn=document.createElement('button'); btn.className='copy'; btn.textContent='Copy';
+  btn.addEventListener('click', async()=>{try{await navigator.clipboard.writeText(raw);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}catch{btn.textContent='Select text'}});
+  code.parentElement.appendChild(btn);
+});
+
+// Tabs scoped by a data-tabs container followed by matching panes until next heading/section.
+$$('[data-tabs]').forEach(tabbar=>{
+  const section=tabbar.closest('section');
+  tabbar.addEventListener('click', e=>{
+    const tab=e.target.closest('.tab'); if(!tab) return;
+    $$('.tab',tabbar).forEach(t=>t.classList.toggle('active',t===tab));
+    $$('.tabpane',section).forEach(p=>p.classList.toggle('active',p.dataset.pane===tab.dataset.tab));
+  });
+});
+
+// Theme and density.
+$('#themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');$('#themeBtn').textContent=document.body.classList.contains('light')?'Dark mode':'Light mode'});
+$('#densityBtn').addEventListener('click',()=>{document.body.classList.toggle('density-compact');$('#densityBtn').textContent=document.body.classList.contains('density-compact')?'Comfortable density':'Compact density'});
+$('#menuBtn').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$$('#nav a').forEach(a=>a.addEventListener('click',()=>$('#sidebar').classList.remove('open')));
+
+// Search chapters.
+$('#search').addEventListener('input', e=>{
+  const q=e.target.value.trim().toLowerCase();
+  $$('main section').forEach(section=>{
+    const hay=(section.dataset.title+' '+$('h2',section).textContent+' '+section.textContent).toLowerCase();
+    section.classList.toggle('hidden-by-search',q && !hay.includes(q));
+  });
+});
+
+// Persist progress.
+const progressKey='ruby-guide-complete-v1';
+let complete=new Set(JSON.parse(localStorage.getItem(progressKey)||'[]'));
+function refreshProgress(){
+  $$('.mark').forEach(btn=>{const done=complete.has(btn.dataset.section);btn.textContent=done?'Completed ✓':'Mark complete';btn.classList.toggle('good',done)});
+  $('#progressText').textContent=`${complete.size} / ${$$('.mark').length} chapters marked complete`;
+}
+$$('.mark').forEach(btn=>btn.addEventListener('click',()=>{complete.has(btn.dataset.section)?complete.delete(btn.dataset.section):complete.add(btn.dataset.section);localStorage.setItem(progressKey,JSON.stringify([...complete]));refreshProgress()})); refreshProgress();
+
+// Active nav position.
+const navLinks=$$('#nav a'); const sections=$$('main section');
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id))}})},{rootMargin:'-20% 0px -68% 0px'});
+sections.forEach(s=>observer.observe(s));
+
+// Pattern inspector.
+$('#matchBtn').addEventListener('click',()=>{
+  const type=$('#eventType').value, id=$('#eventId').value.trim(); let out='';
+  if(type==='created') out=`in { type: :created, payload: { id:, name: } }\n=> created ${id}: Ada`;
+  else if(type==='deleted') out=`in { type: :deleted, payload: { id: } }\n=> deleted ${id}`;
+  else out='else\n=> unknown event';
+  $('#matchResult').textContent=out;
+});
+
+// Enumerable pipeline.
+function runPipeline(){
+  const nums=$('#pipeInput').value.split(',').map(x=>Number(x.trim())).filter(Number.isFinite); let data=[...nums];
+  const f=$('#pipeFilter').value, m=$('#pipeMap').value, t=$('#pipeTerminal').value; const ruby=[];
+  if(f==='even'){data=data.filter(n=>n%2===0);ruby.push('.select(&:even?)')}
+  if(f==='odd'){data=data.filter(n=>Math.abs(n%2)===1);ruby.push('.select(&:odd?)')}
+  if(f==='positive'){data=data.filter(n=>n>0);ruby.push('.select { |n| n > 0 }')}
+  if(m==='double'){data=data.map(n=>n*2);ruby.push('.map { |n| n * 2 }')}
+  if(m==='square'){data=data.map(n=>n**2);ruby.push('.map { |n| n ** 2 }')}
+  if(m==='negate'){data=data.map(n=>-n);ruby.push('.map { |n| -n }')}
+  let result=data;
+  if(t==='sum'){result=data.reduce((a,b)=>a+b,0);ruby.push('.sum')}
+  if(t==='count'){result=data.length;ruby.push('.count')}
+  if(t==='max'){result=data.length?Math.max(...data):null;ruby.push('.max')}
+  if(t==='array') ruby.push('.to_a');
+  $('#pipeResult').textContent=`Ruby: [${nums.join(', ')}]${ruby.join('')}\nResult: ${JSON.stringify(result)}`;
+} $('#pipeBtn').addEventListener('click',runPipeline); runPipeline();
+
+// Lookup visualizer.
+const lookupText=[
+  'Ruby first checks methods defined only on this receiver through its singleton class. Per-object methods and extend-based behavior live here.',
+  'Prepended modules sit before the class. They are useful for wrappers that call super, such as instrumentation or policy enforcement.',
+  'The receiver class is searched next. Ordinary instance methods are found here.',
+  'Included modules are searched after the class. They provide shared instance behavior without superclass coupling.',
+  'Ruby continues through each superclass and its included modules until a method is found.',
+  'Object eventually leads through Kernel toward BasicObject. If lookup fails, Ruby invokes method_missing and may raise NoMethodError.'
+];
+$$('.lookup').forEach(btn=>btn.addEventListener('click',()=>{const step=Number(btn.dataset.step);$$('#lookupFlow .node').forEach((n,i)=>n.classList.toggle('active',i===Math.min(step,5)));$('#lookupExplain').textContent=lookupText[step]}));
+
+// Concurrency selector.
+const conc={
+ thread:'Thread · shared-memory concurrency. Use for overlapping IO and coordinated work within one process. Protect mutable shared state with disciplined synchronization. Thread::Queue is the standard producer-consumer primitive.',
+ fiber:'Fiber · lightweight cooperative concurrency. Execution yields deliberately rather than being preempted. Fibers underpin scheduler-based approaches to non-blocking IO, but they are not a drop-in replacement for threads.',
+ ractor:'Ractor · isolated parallel execution. Exchange shareable data or messages rather than casually mutating shared state. Ruby 4 introduced Ractor::Port and changed the earlier messaging API.'
+};
+$$('.conc').forEach(b=>b.addEventListener('click',()=>$('#concResult').textContent=conc[b.dataset.conc]));
+
+// Quiz.
+$('#quizBtn').addEventListener('click',()=>{let score=0,total=0;$$('.quiz-q').forEach(q=>{total++;const chosen=$(`input[name="${$('input',q).name}"]:checked`,q);if(chosen&&chosen.value===q.dataset.answer)score++});const pass=score===total;$('#quizResult').className='quiz-result '+(pass?'ok':'bad');$('#quizResult').textContent=`${score} / ${total} correct${pass?' · Core concepts locked in.':' · Revisit the relevant chapter and try again.'}`});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

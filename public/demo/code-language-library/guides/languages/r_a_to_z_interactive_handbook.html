@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R A-to-Z Interactive Handbook</title>
+<meta name="description" content="A dense, standalone, interactive R programming handbook from first principles through advanced practice.">
+<style>
+:root{
+  --bg:#081018; --panel:#101b27; --panel2:#142334; --ink:#edf4f7; --muted:#a9bac4;
+  --accent:#58c4b3; --accent2:#f0b65a; --accent3:#8fa9ff; --danger:#ff8f8f;
+  --line:#294052; --code:#07131d; --shadow:0 14px 34px rgba(0,0,0,.22);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.62}
+a{color:#9ddfff;text-decoration:none} a:hover{text-decoration:underline}
+button,input,select{font:inherit}
+button{cursor:pointer}
+#app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:#0b1721;border-right:1px solid var(--line);padding:16px 14px}
+.brand{padding:10px 10px 18px;border-bottom:1px solid var(--line)}
+.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.search{margin:14px 5px}.search input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#07131d;color:var(--ink)}
+.progress-wrap{padding:0 5px 10px}.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.progressbar{height:7px;background:#06101a;border-radius:99px;overflow:hidden;border:1px solid #1b3242}.progressbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:width .25s}
+nav a{display:block;padding:7px 9px;border-radius:8px;color:#d3e3ea;font-size:13px}
+nav a:hover,nav a.active{background:#14283a;color:#fff;text-decoration:none}
+.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#7f9aaa;padding:17px 9px 6px}
+main{max-width:1450px;padding:0 26px 60px}
+.hero{padding:44px 0 26px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 15%,rgba(88,196,179,.12),transparent 30%)}
+.hero h2{font-size:48px;line-height:1.08;letter-spacing:-.05em;margin:0 0 13px}.hero p{max-width:920px;color:#c5d4db}
+.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{padding:5px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:#cbe6eb;background:#0e1d28}
+.notice{border-left:4px solid var(--accent2);background:#1a2430;padding:13px 15px;border-radius:8px;margin:16px 0;color:#dce8ea}
+section{padding:36px 0 10px;scroll-margin-top:12px;border-bottom:1px solid rgba(41,64,82,.65)}
+section h2{font-size:31px;letter-spacing:-.03em;margin:0 0 7px}section>p:first-of-type{color:#b8c8cf;max-width:1000px}
+h3{font-size:21px;margin:22px 0 8px}h4{font-size:16px;margin:15px 0 6px;color:#d8eef3}
+.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.lesson-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card h3,.lesson-card h3{margin-top:0}
+.callout{background:#0b1b27;border:1px solid #27485a;border-radius:12px;padding:12px 14px;margin:12px 0}
+.callout strong{color:#e8fbfb}
+code{font-family:"Cascadia Code","SFMono-Regular",Consolas,monospace;font-size:.91em}
+pre{position:relative;background:var(--code);border:1px solid #294052;border-radius:12px;padding:15px;overflow:auto;margin:10px 0;color:#e7eff2;line-height:1.52}
+.copy{position:absolute;top:8px;right:8px;border:1px solid #345267;border-radius:8px;background:#102334;color:#d2e3e9;font-size:11px;padding:4px 8px}
+.copy:hover{background:#18364e}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}th{background:#132536}
+.kicker{color:var(--accent);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.small{font-size:13px;color:var(--muted)}.dim{color:var(--muted)}.danger{color:var(--danger)}.gold{color:var(--accent2)}
+.visual{background:#0a1621;border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;overflow:auto}
+svg{max-width:100%;height:auto}
+svg text{font-family:Inter,Segoe UI,Arial,sans-serif}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.controls button,.controls select,.controls input{border:1px solid #35566b;background:#122536;color:#e9f3f4;border-radius:8px;padding:7px 10px}
+.controls button.active,.controls button:hover{background:#1c4353;border-color:#64cab9}
+.result{background:#07131d;border:1px solid #294052;border-radius:10px;padding:11px;min-height:42px;font-family:"Cascadia Code",Consolas,monospace;white-space:pre-wrap}
+details{border:1px solid var(--line);border-radius:12px;background:#0e1b28;padding:10px 12px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:#dcebf0}
+.checkline{display:flex;align-items:center;gap:8px;margin:9px 0}.checkline input{accent-color:var(--accent)}
+.chapter-check{float:right;display:flex;gap:5px;font-size:12px;color:var(--muted);align-items:center}
+.pill{display:inline-block;padding:2px 7px;border-radius:999px;background:#173444;color:#b9eef0;font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{border:1px solid #345267;border-radius:8px;background:#102334;color:#d9e7eb;padding:7px 10px}.tabs button.active{background:#1f5061}
+.tabpane{display:none}.tabpane.active{display:block}
+.quiz-q{background:#10202d;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}
+.quiz-q button{display:block;text-align:left;width:100%;margin:7px 0;padding:8px 10px;border:1px solid #35566b;border-radius:8px;background:#0c1924;color:#e7eff2}
+.quiz-q button.correct{background:#143c36;border-color:#4eb7a8}.quiz-q button.wrong{background:#42272c;border-color:#bd6b73}
+kbd{background:#142333;border:1px solid #3a5363;border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-size:12px}
+@media(max-width:980px){#app{display:block}aside{position:relative;height:auto}nav{columns:2}main{padding:0 16px 45px}.hero h2{font-size:39px}.two,.three{grid-template-columns:1fr}}
+@media print{aside,.copy,.controls,.chapter-check{display:none!important}#app{display:block}main{max-width:none}.card,.lesson-card{box-shadow:none;break-inside:avoid}body{background:#fff;color:#111}pre{white-space:pre-wrap}.hero,section{background:#fff}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="r">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="r" data-library-root="../../">
+<div id="app">
+<aside>
+  <div class="brand"><h1>R • A-to-Z Handbook</h1><p>Standalone interactive field guide</p></div>
+  <div class="search"><input id="search" placeholder="Search chapters and terms…"></div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Reading progress</span><span id="pct">0%</span></div>
+    <div class="progressbar"><span id="progress"></span></div>
+  </div>
+  <nav id="nav">
+    <div class="nav-group">Orientation</div>
+    <a href="#map">00 · Map of R</a><a href="#setup">01 · Setup and workflow</a>
+    <div class="nav-group">Language core</div>
+    <a href="#syntax">02 · Syntax</a><a href="#vectors">03 · Vectors and types</a><a href="#indexing">04 · Indexing</a>
+    <a href="#structures">05 · Data structures</a><a href="#flow">06 · Control flow</a><a href="#functions">07 · Functions</a>
+    <a href="#scope">08 · Scope and environments</a><a href="#iteration">09 · Iteration</a>
+    <div class="nav-group">Data practice</div>
+    <a href="#io">10 · Import and export</a><a href="#base-data">11 · Base data work</a><a href="#tidyverse">12 · Tidyverse</a>
+    <a href="#reshape">13 · Tidy data</a><a href="#viz">14 · Visualization</a><a href="#stats">15 · Statistics</a>
+    <div class="nav-group">Engineering</div>
+    <a href="#debug">16 · Debugging</a><a href="#repro">17 · Reproducibility</a><a href="#packages">18 · Packages</a>
+    <a href="#oop">19 · Object systems</a><a href="#meta">20 · Metaprogramming</a><a href="#performance">21 · Performance</a>
+    <a href="#interop">22 · Interoperability</a><a href="#production">23 · Production patterns</a>
+    <div class="nav-group">Reference</div>
+    <a href="#recipes">24 · Recipes</a><a href="#quiz">25 · Knowledge check</a><a href="#sources">26 · Sources</a>
+  </nav>
+</aside>
+
+<main>
+<header class="hero">
+  <div class="kicker">Programming language • statistical environment • graphics system</div>
+  <h2>R, from first vector<br>to production package.</h2>
+  <p>R is a language and environment for statistical computing and graphics. This handbook teaches the durable mental model first, then moves through analysis workflows, visualization, statistical modeling, packages, object systems, metaprogramming, performance, and production practices.</p>
+  <div class="badges"><span class="badge">Offline HTML</span><span class="badge">Current release reference: R 4.6.0</span><span class="badge">Base R + tidyverse</span><span class="badge">Interactive diagrams</span><span class="badge">Copyable code</span></div>
+  <div class="notice"><strong>How to use this file:</strong> read in order once, then use the sidebar as a field reference. The interactive demos are JavaScript models of R concepts; they do not execute R code. Install R locally to run the examples.</div>
+</header>
+
+<section id="map" class="lesson-card">
+  <label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+  <div class="kicker">00 · Orientation</div><h2>The map of R</h2>
+  <p>R is unusually coherent once you separate its layers. The same value can move from raw data, through vectorized transformation, into a model, a plot, a report, and a reusable package.</p>
+  <div class="visual">
+    <svg viewBox="0 0 1080 260" role="img" aria-label="R workflow map">
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#58c4b3"/></marker></defs>
+      <rect x="20" y="78" width="145" height="86" rx="14" fill="#122b3d" stroke="#58c4b3"/><text x="92" y="110" text-anchor="middle" fill="#fff" font-size="18">Sources</text><text x="92" y="137" text-anchor="middle" fill="#a9bac4" font-size="13">CSV · API · DB</text>
+      <rect x="205" y="78" width="145" height="86" rx="14" fill="#122b3d" stroke="#58c4b3"/><text x="277" y="110" text-anchor="middle" fill="#fff" font-size="18">Vectors</text><text x="277" y="137" text-anchor="middle" fill="#a9bac4" font-size="13">types · missingness</text>
+      <rect x="390" y="78" width="145" height="86" rx="14" fill="#122b3d" stroke="#58c4b3"/><text x="462" y="110" text-anchor="middle" fill="#fff" font-size="18">Frames</text><text x="462" y="137" text-anchor="middle" fill="#a9bac4" font-size="13">rows · columns</text>
+      <rect x="575" y="35" width="145" height="86" rx="14" fill="#2a2637" stroke="#8fa9ff"/><text x="647" y="67" text-anchor="middle" fill="#fff" font-size="18">Models</text><text x="647" y="94" text-anchor="middle" fill="#bfcaff" font-size="13">formula · fit</text>
+      <rect x="575" y="145" width="145" height="86" rx="14" fill="#2a2637" stroke="#8fa9ff"/><text x="647" y="177" text-anchor="middle" fill="#fff" font-size="18">Graphics</text><text x="647" y="204" text-anchor="middle" fill="#bfcaff" font-size="13">layers · scales</text>
+      <rect x="760" y="78" width="145" height="86" rx="14" fill="#3a2f1c" stroke="#f0b65a"/><text x="832" y="110" text-anchor="middle" fill="#fff" font-size="18">Outputs</text><text x="832" y="137" text-anchor="middle" fill="#f4d69d" font-size="13">report · app · file</text>
+      <rect x="945" y="78" width="115" height="86" rx="14" fill="#17352f" stroke="#58c4b3"/><text x="1002" y="110" text-anchor="middle" fill="#fff" font-size="18">Package</text><text x="1002" y="137" text-anchor="middle" fill="#b9eee8" font-size="13">reuse · test</text>
+      <g stroke="#58c4b3" stroke-width="3" marker-end="url(#arrow)"><line x1="165" y1="121" x2="198" y2="121"/><line x1="350" y1="121" x2="383" y2="121"/><line x1="535" y1="111" x2="568" y2="83"/><line x1="535" y1="131" x2="568" y2="178"/><line x1="720" y1="83" x2="753" y2="111"/><line x1="720" y1="178" x2="753" y2="132"/><line x1="905" y1="121" x2="938" y2="121"/></g>
+    </svg>
+  </div>
+  <div class="grid three">
+    <div class="card"><h3>Base R</h3><p>The language runtime and standard packages. Learn it first: vectors, lists, data frames, functions, environments, formulas, graphics, and modeling.</p></div>
+    <div class="card"><h3>Tidyverse</h3><p>An opinionated family of packages for data science with shared conventions: tibbles, pipes, tidy data, declarative transformations, and layered graphics.</p></div>
+    <div class="card"><h3>Engineering layer</h3><p>Projects, dependency locks, tests, packages, profiling, databases, APIs, reports, and applications.</p></div>
+  </div>
+  <h3>Five invariants to retain</h3>
+  <ol>
+    <li>Most ordinary data work is vector work. Think column-wise before row-wise.</li>
+    <li>A <code>data.frame</code> is a list of equal-length vectors with row semantics.</li>
+    <li>Missing data is explicit: <code>NA</code> propagates until you deliberately handle it.</li>
+    <li>Functions are values and capture their enclosing environment.</li>
+    <li>Interactive exploration and reproducible execution are separate modes. Use both, but do not confuse them.</li>
+  </ol>
+</section>
+
+<section id="setup" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">01 · Entry point</div><h2>Install, run, and organize R</h2>
+<p>The current stable release referenced by this handbook is R 4.6.0. Install R from CRAN. An editor or IDE is optional but useful; RStudio is common, while VS Code and terminal-first workflows are also viable.</p>
+<div class="grid two">
+<div class="card"><h3>Execution surfaces</h3>
+<table><tr><th>Surface</th><th>Use</th></tr>
+<tr><td>Console / REPL</td><td>Fast exploration. Evaluate one expression at a time.</td></tr>
+<tr><td><code>.R</code> script</td><td>Re-runnable analysis logic.</td></tr>
+<tr><td>R Markdown / Quarto</td><td>Executable narrative: prose, code, tables, figures.</td></tr>
+<tr><td>Package</td><td>Reusable, documented, tested code.</td></tr>
+<tr><td><code>Rscript</code></td><td>Non-interactive command-line execution.</td></tr></table>
+</div>
+<div class="card"><h3>First session</h3>
+<pre><code># confirm your runtime
+R.version.string
+sessionInfo()
+
+# install once, load each session
+install.packages("tidyverse")
+library(tidyverse)
+
+# ask for help
+?mean
+help.search("linear model")
+example(lm)</code></pre></div>
+</div>
+<h3>A durable project layout</h3>
+<pre><code>my-analysis/
+├── README.md
+├── my-analysis.Rproj          # optional IDE project file
+├── renv.lock                  # optional dependency lock
+├── R/
+│   ├── import.R
+│   ├── transform.R
+│   └── model.R
+├── data-raw/                  # immutable source inputs
+├── data/                      # derived analysis-ready data
+├── output/
+│   ├── figures/
+│   └── tables/
+├── tests/
+└── report.qmd</code></pre>
+<div class="callout"><strong>Rule:</strong> scripts should work from the project root without hand-edited absolute paths. Prefer project-relative paths and an explicit pipeline.</div>
+</section>
+
+<section id="syntax" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">02 · Language core</div><h2>Syntax: expressions, assignment, calls</h2>
+<p>R evaluates expressions. A function call is an expression. An assignment is an expression. A block wrapped in braces is an expression whose value is its last evaluated expression.</p>
+<div class="grid two">
+<div class="card"><h3>Essential forms</h3>
+<pre><code># assignment
+x <- 10
+y = 20                 # valid, but &lt;- is conventional in scripts
+30 -> z                # legal; rarely preferred
+
+# function call
+mean(c(x, y, z))
+
+# block
+result <- {
+  subtotal <- x + y
+  subtotal * 1.07
+}
+
+# comments begin with #
+# names are case-sensitive: score != Score</code></pre></div>
+<div class="card"><h3>Operators</h3>
+<table><tr><th>Category</th><th>Operators</th></tr>
+<tr><td>Arithmetic</td><td><code>+ - * / ^ %% %/%</code></td></tr>
+<tr><td>Comparison</td><td><code>== != &lt; &lt;= &gt; &gt;=</code></td></tr>
+<tr><td>Element-wise logic</td><td><code>&amp; | !</code></td></tr>
+<tr><td>Single-value logic</td><td><code>&amp;&amp; ||</code></td></tr>
+<tr><td>Membership</td><td><code>%in%</code></td></tr>
+<tr><td>Sequence</td><td><code>:</code></td></tr>
+<tr><td>Namespace</td><td><code>:: :::</code></td></tr>
+<tr><td>Formula</td><td><code>~</code></td></tr></table></div>
+</div>
+<h3>Names and namespaces</h3>
+<pre><code>valid_name <- 1
+also.valid <- 2
+`name with spaces` <- 3
+
+stats::filter                 # exported function
+somepkg:::internal_helper     # internal object; avoid in durable code</code></pre>
+<div class="callout"><strong>Practical convention:</strong> use <code>snake_case</code> for object and function names. Use explicit namespaces in reusable code when ambiguity is plausible.</div>
+</section>
+
+<section id="vectors" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">03 · Fundamental data model</div><h2>Atomic vectors, types, coercion, and missingness</h2>
+<p>Atomic vectors are the center of ordinary R programming. Every element in an atomic vector shares one underlying type. Many operations are vectorized: they act across all elements without an explicit loop.</p>
+<div class="grid two">
+<div class="card"><h3>Atomic vector families</h3>
+<table><tr><th>Type</th><th>Example</th><th>Notes</th></tr>
+<tr><td>logical</td><td><code>c(TRUE, FALSE)</code></td><td>Three-valued in practice because <code>NA</code> exists.</td></tr>
+<tr><td>integer</td><td><code>c(1L, 2L)</code></td><td>Suffix <code>L</code> requests integer.</td></tr>
+<tr><td>double</td><td><code>c(1, 2.5)</code></td><td>Default numeric representation.</td></tr>
+<tr><td>complex</td><td><code>1 + 2i</code></td><td>Complex numbers.</td></tr>
+<tr><td>character</td><td><code>c("a", "b")</code></td><td>Text strings.</td></tr>
+<tr><td>raw</td><td><code>charToRaw("R")</code></td><td>Bytes.</td></tr></table>
+</div>
+<div class="card"><h3>Create and inspect</h3>
+<pre><code>x <- c(2, 4, 8)
+seq(0, 1, length.out = 5)
+rep(c("a", "b"), times = 3)
+
+typeof(x)
+length(x)
+str(x)
+is.numeric(x)
+as.character(x)</code></pre></div>
+</div>
+<h3>Vectorization and recycling</h3>
+<pre><code>c(10, 20, 30) + 1
+# [1] 11 21 31
+
+c(10, 20, 30, 40) + c(1, 2)
+# [1] 11 22 31 42</code></pre>
+<div class="visual">
+  <h3 style="margin-top:0">Interactive recycling model</h3>
+  <p class="small">Change the vectors. This demo models element-wise addition and the recycling rule.</p>
+  <div class="controls"><input id="vecA" value="10,20,30,40"><input id="vecB" value="1,2"><button onclick="recycle()">Evaluate A + B</button></div>
+  <div id="recycleResult" class="result"></div>
+</div>
+<h3>Coercion hierarchy</h3>
+<div class="visual">
+<svg viewBox="0 0 940 120" aria-label="Atomic coercion hierarchy">
+<defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#8fa9ff"/></marker></defs>
+<g fill="#152d40" stroke="#8fa9ff"><rect x="20" y="35" width="140" height="52" rx="12"/><rect x="205" y="35" width="140" height="52" rx="12"/><rect x="390" y="35" width="140" height="52" rx="12"/><rect x="575" y="35" width="140" height="52" rx="12"/><rect x="760" y="35" width="160" height="52" rx="12"/></g>
+<g fill="#fff" font-size="17" text-anchor="middle"><text x="90" y="67">logical</text><text x="275" y="67">integer</text><text x="460" y="67">double</text><text x="645" y="67">complex</text><text x="840" y="67">character</text></g>
+<g stroke="#8fa9ff" stroke-width="3" marker-end="url(#arrow2)"><line x1="160" y1="61" x2="198" y2="61"/><line x1="345" y1="61" x2="383" y2="61"/><line x1="530" y1="61" x2="568" y2="61"/><line x1="715" y1="61" x2="753" y2="61"/></g>
+</svg>
+</div>
+<pre><code>c(TRUE, 2L, 3.5)        # becomes double
+c(1, "two", TRUE)       # becomes character
+typeof(c(1, "two"))</code></pre>
+<h3>Missing and exceptional numeric values</h3>
+<table><tr><th>Value</th><th>Meaning</th><th>Test with</th></tr>
+<tr><td><code>NA</code></td><td>Missing or unknown value</td><td><code>is.na(x)</code></td></tr>
+<tr><td><code>NaN</code></td><td>Undefined numeric result</td><td><code>is.nan(x)</code></td></tr>
+<tr><td><code>Inf</code>, <code>-Inf</code></td><td>Positive or negative infinity</td><td><code>is.infinite(x)</code></td></tr>
+<tr><td><code>NULL</code></td><td>Absence of an object; length zero</td><td><code>is.null(x)</code></td></tr></table>
+<pre><code>mean(c(2, NA, 8))
+# [1] NA
+
+mean(c(2, NA, 8), na.rm = TRUE)
+# [1] 5
+
+NA == NA          # NA, not TRUE
+is.na(NA)         # TRUE</code></pre>
+</section>
+
+<section id="indexing" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">04 · Selection</div><h2>Indexing: the difference between knowing R and fighting R</h2>
+<p>Selection syntax is compact but overloaded. Learn positive, negative, logical, and named indexing. For lists and data frames, distinguish <code>[</code> from <code>[[</code> from <code>$</code>.</p>
+<div class="grid two">
+<div class="card"><h3>Atomic vector selection</h3>
+<pre><code>x <- c(a = 10, b = 20, c = 30, d = 40)
+
+x[2]                  # vector of length 1
+x[c(1, 4)]            # positions
+x[-2]                 # exclude position 2
+x[c(TRUE,FALSE,TRUE,FALSE)]
+x[c("a", "d")]        # names
+x[x > 20]             # predicate</code></pre></div>
+<div class="card"><h3>Lists and frames</h3>
+<pre><code>person <- list(name = "Ada", skills = c("R", "SQL"))
+
+person[1]              # sub-list
+person[[1]]            # contained value
+person$name            # contained value by literal name
+person[["name"]]       # contained value by computed string
+
+df[1, 2]               # row 1, column 2
+df[, "score"]          # selected column
+df[["score"]]          # selected column
+df$score               # selected column by literal name</code></pre></div>
+</div>
+<div class="visual">
+<h3 style="margin-top:0">Interactive index explorer</h3>
+<p class="small">Toggle positions, then compare positive, logical, and exclusion selections.</p>
+<div id="indexButtons" class="controls"></div>
+<div class="controls"><button onclick="renderIndex('positive')">Positive index</button><button onclick="renderIndex('logical')">Logical mask</button><button onclick="renderIndex('negative')">Exclude selected</button><button onclick="resetIndex()">Reset</button></div>
+<div id="indexResult" class="result"></div>
+</div>
+<div class="callout"><strong>Failure mode:</strong> negative and positive indices cannot be mixed in one selection, except that zero can appear with negative indices. Avoid partial matching through <code>$</code> in strict reusable code; prefer <code>[[</code> when the column name is stored in a variable.</div>
+</section>
+
+<section id="structures" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">05 · Composition</div><h2>Lists, matrices, arrays, factors, frames, and tibbles</h2>
+<p>R builds richer structures by adding attributes and conventions to vectors or lists.</p>
+<table><tr><th>Structure</th><th>Underlying idea</th><th>Use</th></tr>
+<tr><td>list</td><td>Vector whose elements may differ in type and length</td><td>Nested or heterogeneous objects</td></tr>
+<tr><td>matrix</td><td>Atomic vector with a two-dimensional <code>dim</code> attribute</td><td>Numerical linear algebra</td></tr>
+<tr><td>array</td><td>Atomic vector with an n-dimensional <code>dim</code> attribute</td><td>Higher-dimensional regular data</td></tr>
+<tr><td>factor</td><td>Integer vector with categorical levels</td><td>Categorical variables and modeling</td></tr>
+<tr><td>data.frame</td><td>Named list of equal-length vectors</td><td>Tabular data</td></tr>
+<tr><td>tibble</td><td>Modern subclass of <code>data.frame</code></td><td>Tidyverse-oriented tabular work</td></tr></table>
+<div class="grid two">
+<div class="card"><h3>Construct</h3>
+<pre><code>items <- list(
+  id = 7L,
+  tags = c("new", "urgent"),
+  meta = list(source = "api")
+)
+
+m <- matrix(1:12, nrow = 3, byrow = TRUE)
+
+status <- factor(
+  c("open", "closed", "open"),
+  levels = c("open", "closed")
+)
+
+df <- data.frame(
+  id = 1:3,
+  score = c(88, 92, 79),
+  passed = c(TRUE, TRUE, FALSE)
+)</code></pre></div>
+<div class="card"><h3>Inspect</h3>
+<pre><code>str(items)
+dim(m)
+levels(status)
+nrow(df)
+ncol(df)
+names(df)
+head(df)
+summary(df)
+attributes(df)</code></pre></div>
+</div>
+<h3>Dates and times</h3>
+<pre><code>as.Date("2026-06-02")
+as.POSIXct("2026-06-02 11:30:00", tz = "America/New_York")
+difftime(as.Date("2026-06-10"), as.Date("2026-06-02"), units = "days")</code></pre>
+<div class="callout"><strong>Design rule:</strong> choose structures that reflect the invariants of your data. Use a matrix for homogeneous rectangular numeric data; a frame for heterogeneous columns; a list for nested or irregular data.</div>
+</section>
+
+<section id="flow" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">06 · Decisions and repetition</div><h2>Control flow</h2>
+<p>R supports conventional branching and loops. Vectorization is often preferable, but explicit loops remain correct, readable, and sometimes necessary.</p>
+<div class="grid two">
+<div class="card"><h3>Branching</h3>
+<pre><code>classify <- function(x) {
+  if (is.na(x)) {
+    "missing"
+  } else if (x >= 90) {
+    "high"
+  } else {
+    "standard"
+  }
+}
+
+# vectorized branch
+ifelse(c(70, 95) >= 90, "high", "standard")
+
+# readable multi-branch vector mapping
+cut(c(70, 82, 95), breaks = c(-Inf, 79, 89, Inf),
+    labels = c("low", "mid", "high"))</code></pre></div>
+<div class="card"><h3>Loops</h3>
+<pre><code>out <- numeric(5)          # preallocate
+for (i in seq_along(out)) {
+  out[i] <- i ^ 2
+}
+
+i <- 1
+while (i <= 3) {
+  print(i)
+  i <- i + 1
+}
+
+repeat {
+  if (runif(1) > 0.8) break
+}</code></pre></div>
+</div>
+<div class="callout"><strong>Use <code>if</code> for one condition.</strong> Use <code>ifelse()</code> or a more explicit vectorized helper for element-wise branching. Never pass a multi-element vector to <code>if</code> and assume all elements are checked.</div>
+</section>
+
+<section id="functions" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">07 · Abstraction</div><h2>Functions are first-class values</h2>
+<p>A function has formals, a body, and an enclosing environment. Build small functions that make invariants explicit.</p>
+<div class="grid two">
+<div class="card"><h3>Definition and arguments</h3>
+<pre><code>standardize <- function(x, center = TRUE, scale = TRUE, na.rm = FALSE) {
+  if (na.rm) x <- x[!is.na(x)]
+  scale(x, center = center, scale = scale)
+}
+
+standardize(c(10, 20, 30))
+standardize(c(10, NA, 30), na.rm = TRUE)
+
+# inspect a function
+formals(standardize)
+body(standardize)
+environment(standardize)</code></pre></div>
+<div class="card"><h3>Flexible arguments</h3>
+<pre><code>report_mean <- function(x, ..., digits = 2) {
+  value <- mean(x, ...)
+  round(value, digits)
+}
+
+report_mean(c(1, NA, 5), na.rm = TRUE)
+
+# anonymous function
+vapply(1:4, function(x) x ^ 2, numeric(1))
+
+# concise lambda syntax
+vapply(1:4, \(x) x ^ 2, numeric(1))</code></pre></div>
+</div>
+<h3>Argument matching</h3>
+<p>R matches arguments by exact name, then partial name, then position. Relying on partial matching is brittle. Use full names for non-obvious arguments.</p>
+<pre><code>sample(x = 1:100, size = 5, replace = FALSE)</code></pre>
+<h3>Defensive contracts</h3>
+<pre><code>safe_ratio <- function(numerator, denominator) {
+  stopifnot(
+    is.numeric(numerator),
+    is.numeric(denominator),
+    length(numerator) == length(denominator)
+  )
+  if (any(denominator == 0, na.rm = TRUE)) {
+    warning("zero denominator produces Inf or NaN")
+  }
+  numerator / denominator
+}</code></pre>
+</section>
+
+<section id="scope" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">08 · Name resolution</div><h2>Lexical scope, environments, and closures</h2>
+<p>When R resolves a name inside a function, it looks in the function's execution environment, then walks outward through enclosing environments. Closures retain access to the environment in which they were created.</p>
+<div class="visual">
+<svg viewBox="0 0 1000 260" aria-label="Environment chain">
+<defs><marker id="arrow3" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f0b65a"/></marker></defs>
+<rect x="35" y="65" width="205" height="130" rx="16" fill="#142c3e" stroke="#58c4b3"/><text x="137" y="98" text-anchor="middle" fill="#fff" font-size="19">call environment</text><text x="60" y="135" fill="#b9d7df" font-size="14">x = 8</text><text x="60" y="162" fill="#b9d7df" font-size="14">bonus = ?</text>
+<rect x="395" y="65" width="205" height="130" rx="16" fill="#30291c" stroke="#f0b65a"/><text x="497" y="98" text-anchor="middle" fill="#fff" font-size="19">enclosing env</text><text x="420" y="135" fill="#f6d798" font-size="14">bonus = 3</text><text x="420" y="162" fill="#f6d798" font-size="14">rate = 1.1</text>
+<rect x="755" y="65" width="205" height="130" rx="16" fill="#24283b" stroke="#8fa9ff"/><text x="857" y="98" text-anchor="middle" fill="#fff" font-size="19">parent chain</text><text x="780" y="135" fill="#c4cfff" font-size="14">global → packages</text><text x="780" y="162" fill="#c4cfff" font-size="14">→ base → empty</text>
+<g stroke="#f0b65a" stroke-width="3" marker-end="url(#arrow3)"><line x1="240" y1="130" x2="388" y2="130"/><line x1="600" y1="130" x2="748" y2="130"/></g>
+</svg>
+</div>
+<div class="tabs">
+<button class="tabbtn active" data-tab="closure">Closure factory</button>
+<button class="tabbtn" data-tab="super">Super-assignment</button>
+<button class="tabbtn" data-tab="envs">Environment tools</button>
+</div>
+<div id="closure" class="tabpane active">
+<pre><code>make_multiplier <- function(factor) {
+  function(x) x * factor
+}
+
+triple <- make_multiplier(3)
+triple(10)
+# [1] 30</code></pre>
+<p>The returned function retains the binding <code>factor = 3</code>. This is a closure.</p>
+</div>
+<div id="super" class="tabpane">
+<pre><code>counter <- local({
+  n <- 0L
+  function() {
+    n <<- n + 1L
+    n
+  }
+})
+
+counter()
+counter()</code></pre>
+<p><code>&lt;&lt;-</code> assigns in an enclosing environment. Use it deliberately and sparingly. Encapsulated state can be useful; invisible shared mutation is harder to reason about.</p>
+</div>
+<div id="envs" class="tabpane">
+<pre><code>globalenv()
+emptyenv()
+parent.env(globalenv())
+ls(envir = globalenv())
+exists("x", inherits = TRUE)
+get("x", inherits = TRUE)</code></pre>
+</div>
+</section>
+
+<section id="iteration" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">09 · Repetition strategies</div><h2>Loops, apply families, and functional iteration</h2>
+<p>Iteration strategy is partly about output contracts. Prefer the form that makes the expected output type obvious.</p>
+<table><tr><th>Need</th><th>Base R</th><th>purrr</th></tr>
+<tr><td>list output</td><td><code>lapply(x, f)</code></td><td><code>map(x, f)</code></td></tr>
+<tr><td>simplified vector or matrix</td><td><code>sapply(x, f)</code></td><td>typed <code>map_*()</code></td></tr>
+<tr><td>strict typed vector</td><td><code>vapply(x, f, FUN.VALUE)</code></td><td><code>map_dbl()</code>, <code>map_chr()</code>, …</td></tr>
+<tr><td>two inputs</td><td><code>mapply(f, x, y)</code></td><td><code>map2(x, y, f)</code></td></tr>
+<tr><td>side effects</td><td><code>invisible(lapply(...))</code></td><td><code>walk()</code></td></tr>
+<tr><td>fold into one value</td><td><code>Reduce(f, x)</code></td><td><code>reduce(x, f)</code></td></tr></table>
+<div class="grid two">
+<div class="card"><h3>Base R</h3>
+<pre><code>files <- c("a.csv", "b.csv")
+
+tables <- lapply(files, read.csv)
+
+means <- vapply(
+  mtcars[c("mpg", "hp", "wt")],
+  mean,
+  numeric(1)
+)</code></pre></div>
+<div class="card"><h3>purrr</h3>
+<pre><code>library(purrr)
+
+means <- mtcars[c("mpg", "hp", "wt")] |>
+  map_dbl(mean)
+
+total <- 1:5 |>
+  reduce(`+`)
+
+walk(files, message)</code></pre></div>
+</div>
+<div class="callout"><strong>Selection rule:</strong> use vectorized primitives when they express the operation directly. Use a loop when state or sequential logic matters. Use functionals when you are transforming collections and want an explicit output contract.</div>
+</section>
+
+<section id="io" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">10 · Boundaries</div><h2>Import, export, and file discipline</h2>
+<p>Data boundary decisions often determine the reliability of the entire analysis. Make encodings, delimiters, missing-value markers, column types, and time zones explicit when ambiguity matters.</p>
+<div class="grid two">
+<div class="card"><h3>Base R</h3>
+<pre><code>df <- read.csv(
+  "data-raw/scores.csv",
+  na.strings = c("", "NA", "N/A")
+)
+
+write.csv(df, "output/scores-clean.csv", row.names = FALSE)
+
+saveRDS(df, "data/scores.rds")
+df2 <- readRDS("data/scores.rds")</code></pre></div>
+<div class="card"><h3>readr</h3>
+<pre><code>library(readr)
+
+df <- read_csv(
+  "data-raw/scores.csv",
+  na = c("", "NA", "N/A"),
+  show_col_types = FALSE
+)
+
+write_csv(df, "output/scores-clean.csv")</code></pre></div>
+</div>
+<h3>Boundary checklist</h3>
+<ul><li>Never overwrite raw inputs during cleaning.</li><li>Confirm the row count, column count, and key uniqueness immediately after import.</li><li>Parse dates explicitly. Store time zones deliberately.</li><li>Use <code>RDS</code> for preserving a single R object; use interoperable formats for exchange.</li><li>Record where source data came from and when it was retrieved.</li></ul>
+</section>
+
+<section id="base-data" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">11 · Native tabular work</div><h2>Base R data manipulation</h2>
+<p>Base R is sufficient for substantial analysis work. Understanding it makes package abstractions easier to evaluate.</p>
+<pre><code>scores <- data.frame(
+  name = c("Ari", "Bo", "Cy", "Dee"),
+  team = c("red", "blue", "red", "blue"),
+  score = c(81, 94, 88, 76)
+)
+
+# select rows and columns
+scores[scores$score >= 85, c("name", "score")]
+
+# add a column
+scores$passed <- scores$score >= 80
+
+# order rows
+scores[order(scores$score, decreasing = TRUE), ]
+
+# aggregate
+aggregate(score ~ team, data = scores, FUN = mean)
+
+# merge tables
+merge(scores, data.frame(team = c("red", "blue"), room = c("A", "B")),
+      by = "team", all.x = TRUE)</code></pre>
+<div class="callout"><strong>Formula notation:</strong> <code>score ~ team</code> reads approximately as “score modeled or summarized by team.” The formula system recurs throughout R's statistical interfaces.</div>
+</section>
+
+<section id="tidyverse" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">12 · Data pipelines</div><h2>Tidyverse: a shared grammar for data science</h2>
+<p>The tidyverse is an opinionated collection of packages. Its core packages cover data visualization, manipulation, tidying, import, functional programming, tibbles, strings, factors, and date-times.</p>
+<div class="grid three">
+<div class="card"><h3>dplyr</h3><p>Rows, columns, summaries, grouping, and joins.</p><code>filter select mutate summarise arrange join</code></div>
+<div class="card"><h3>tidyr</h3><p>Reshape and repair representation.</p><code>pivot_longer pivot_wider separate unite nest</code></div>
+<div class="card"><h3>ggplot2</h3><p>Declarative layered visualization.</p><code>ggplot aes geom scale facet coord theme</code></div>
+<div class="card"><h3>readr</h3><p>Friendly rectangular text import.</p><code>read_csv read_tsv write_csv</code></div>
+<div class="card"><h3>purrr</h3><p>Functional iteration over vectors and lists.</p><code>map map2 walk reduce safely</code></div>
+<div class="card"><h3>supporting core</h3><p>Modern frames, strings, factors, times.</p><code>tibble stringr forcats lubridate</code></div>
+</div>
+<h3>The pipe</h3>
+<pre><code>library(dplyr)
+
+mtcars |>
+  filter(cyl >= 6) |>
+  mutate(power_to_weight = hp / wt) |>
+  group_by(cyl) |>
+  summarise(
+    cars = n(),
+    avg_mpg = mean(mpg),
+    avg_ratio = mean(power_to_weight),
+    .groups = "drop"
+  ) |>
+  arrange(desc(avg_ratio))</code></pre>
+<div class="visual">
+<h3 style="margin-top:0">Interactive data pipeline model</h3>
+<p class="small">Apply transformations in sequence. This is a visual model of a dplyr-style pipeline.</p>
+<div class="controls">
+<button onclick="pipeStep('filter')">filter(score ≥ 80)</button>
+<button onclick="pipeStep('mutate')">mutate(band)</button>
+<button onclick="pipeStep('sort')">arrange(desc score)</button>
+<button onclick="pipeStep('summarise')">group_by(team) |> summarise(mean)</button>
+<button onclick="resetPipe()">reset</button>
+</div>
+<div id="pipelineResult" class="result"></div>
+</div>
+<h3>Core verbs</h3>
+<table><tr><th>Verb</th><th>Question answered</th><th>Example</th></tr>
+<tr><td><code>filter()</code></td><td>Which rows remain?</td><td><code>filter(score &gt;= 80)</code></td></tr>
+<tr><td><code>select()</code></td><td>Which columns remain?</td><td><code>select(id, team, score)</code></td></tr>
+<tr><td><code>mutate()</code></td><td>Which columns are added or changed?</td><td><code>mutate(rate = wins / games)</code></td></tr>
+<tr><td><code>arrange()</code></td><td>In what row order?</td><td><code>arrange(desc(score))</code></td></tr>
+<tr><td><code>summarise()</code></td><td>Which aggregate values?</td><td><code>summarise(avg = mean(score))</code></td></tr>
+<tr><td><code>group_by()</code></td><td>Within which partitions?</td><td><code>group_by(team)</code></td></tr>
+<tr><td><code>*_join()</code></td><td>How are tables related?</td><td><code>left_join(teams, by = "team_id")</code></td></tr></table>
+<h3>Join semantics</h3>
+<table><tr><th>Join</th><th>Keep</th></tr><tr><td><code>left_join(x, y)</code></td><td>All rows from <code>x</code></td></tr><tr><td><code>inner_join(x, y)</code></td><td>Only matched rows</td></tr><tr><td><code>full_join(x, y)</code></td><td>Rows from either table</td></tr><tr><td><code>semi_join(x, y)</code></td><td>Rows in <code>x</code> with a match in <code>y</code>, without adding columns</td></tr><tr><td><code>anti_join(x, y)</code></td><td>Rows in <code>x</code> without a match in <code>y</code></td></tr></table>
+</section>
+
+<section id="reshape" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">13 · Representation</div><h2>Tidy data and reshaping</h2>
+<p>A tidy dataset generally places each variable in a column, each observation in a row, and each value in a cell. Reshaping changes representation without changing the underlying facts.</p>
+<div class="visual">
+<svg viewBox="0 0 1060 310" aria-label="Wide to long transformation">
+<defs><marker id="arrow4" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#58c4b3"/></marker></defs>
+<text x="175" y="28" text-anchor="middle" fill="#fff" font-size="20">Wide form</text><text x="845" y="28" text-anchor="middle" fill="#fff" font-size="20">Long form</text>
+<g fill="#10283a" stroke="#406176"><rect x="30" y="54" width="300" height="210" rx="8"/><rect x="720" y="54" width="310" height="210" rx="8"/></g>
+<g fill="#dcebf0" font-size="15"><text x="58" y="88">id</text><text x="130" y="88">q1</text><text x="204" y="88">q2</text><text x="272" y="88">q3</text><text x="58" y="128">A</text><text x="130" y="128">8</text><text x="204" y="128">7</text><text x="272" y="128">9</text><text x="58" y="170">B</text><text x="130" y="170">6</text><text x="204" y="170">8</text><text x="272" y="170">8</text>
+<text x="748" y="88">id</text><text x="822" y="88">quarter</text><text x="927" y="88">score</text><text x="748" y="122">A</text><text x="822" y="122">q1</text><text x="927" y="122">8</text><text x="748" y="151">A</text><text x="822" y="151">q2</text><text x="927" y="151">7</text><text x="748" y="180">A</text><text x="822" y="180">q3</text><text x="927" y="180">9</text><text x="748" y="209">B</text><text x="822" y="209">q1</text><text x="927" y="209">6</text><text x="748" y="238">…</text></g>
+<g stroke="#406176"><line x1="48" y1="100" x2="312" y2="100"/><line x1="738" y1="100" x2="1012" y2="100"/></g>
+<line x1="355" y1="160" x2="695" y2="160" stroke="#58c4b3" stroke-width="4" marker-end="url(#arrow4)"/><text x="525" y="138" text-anchor="middle" fill="#8edcd1" font-size="17">pivot_longer()</text>
+<text x="525" y="195" text-anchor="middle" fill="#f0b65a" font-size="17">pivot_wider() ←</text>
+</svg>
+</div>
+<pre><code>library(tidyr)
+
+wide <- tibble::tibble(
+  id = c("A", "B"),
+  q1 = c(8, 6),
+  q2 = c(7, 8),
+  q3 = c(9, 8)
+)
+
+long <- wide |>
+  pivot_longer(
+    cols = starts_with("q"),
+    names_to = "quarter",
+    values_to = "score"
+  )
+
+wide_again <- long |>
+  pivot_wider(names_from = quarter, values_from = score)</code></pre>
+<h3>Representation repair tools</h3>
+<pre><code>data |>
+  separate_wider_delim(full_name, delim = " ",
+                       names = c("first", "last"))
+
+data |>
+  unite("key", region, year, sep = "_")
+
+data |>
+  drop_na(required_field)
+
+data |>
+  fill(account_id, .direction = "down")</code></pre>
+</section>
+
+<section id="viz" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">14 · Seeing data</div><h2>Visualization: base graphics and ggplot2</h2>
+<p>Base graphics are immediate and effective. ggplot2 uses a layered grammar: data, aesthetic mappings, geometries, statistical transformations, scales, coordinate systems, facets, and themes.</p>
+<div class="grid two">
+<div class="card"><h3>Base graphics</h3>
+<pre><code>plot(mtcars$wt, mtcars$mpg,
+     xlab = "Weight",
+     ylab = "Miles per gallon",
+     main = "Efficiency falls as weight rises")
+
+abline(lm(mpg ~ wt, data = mtcars))
+
+hist(mtcars$mpg)
+boxplot(mpg ~ cyl, data = mtcars)</code></pre></div>
+<div class="card"><h3>ggplot2</h3>
+<pre><code>library(ggplot2)
+
+ggplot(mtcars, aes(x = wt, y = mpg, color = factor(cyl))) +
+  geom_point(size = 3, alpha = 0.8) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    x = "Weight (1000 lbs)",
+    y = "Miles per gallon",
+    color = "Cylinders"
+  ) +
+  theme_minimal()</code></pre></div>
+</div>
+<div class="visual">
+<h3 style="margin-top:0">Interactive layer composer</h3>
+<p class="small">Toggle layers to see the grammar accumulate.</p>
+<div class="controls">
+<label><input type="checkbox" id="layerPoints" checked onchange="drawPlot()"> points</label>
+<label><input type="checkbox" id="layerLine" onchange="drawPlot()"> line</label>
+<label><input type="checkbox" id="layerSmooth" onchange="drawPlot()"> smoother</label>
+<label><input type="checkbox" id="layerGrid" checked onchange="drawPlot()"> grid</label>
+</div>
+<svg id="plotSvg" viewBox="0 0 760 360" aria-label="Interactive scatterplot"></svg>
+</div>
+<h3>Layer anatomy</h3>
+<pre><code>ggplot(data = df, mapping = aes(x = x_var, y = y_var)) +
+  geom_point() +                  # geometric layer
+  scale_x_continuous() +          # data-to-visual translation
+  facet_wrap(~ group) +           # small multiples
+  coord_cartesian() +             # coordinate system
+  theme_minimal()                 # non-data appearance</code></pre>
+<div class="callout"><strong>Mapping versus setting:</strong> place variable-driven aesthetics inside <code>aes()</code>; place constants outside. Compare <code>aes(color = group)</code> with <code>color = "steelblue"</code>.</div>
+</section>
+
+<section id="stats" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">15 · Statistical interfaces</div><h2>Formulas, models, predictions, and diagnostics</h2>
+<p>R's modeling ecosystem is broad. The durable starting point is the formula interface and disciplined separation of description, inference, prediction, and causal claims.</p>
+<div class="grid two">
+<div class="card"><h3>Linear model</h3>
+<pre><code>fit <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+
+summary(fit)
+coef(fit)
+confint(fit)
+
+pred <- predict(
+  fit,
+  newdata = data.frame(wt = c(2.5, 3.5), cyl = c(4, 6)),
+  interval = "confidence"
+)
+
+par(mfrow = c(2, 2))
+plot(fit)</code></pre></div>
+<div class="card"><h3>Generalized linear model</h3>
+<pre><code>fit <- glm(
+  am ~ wt + hp,
+  data = mtcars,
+  family = binomial()
+)
+
+summary(fit)
+
+prob <- predict(
+  fit,
+  newdata = mtcars,
+  type = "response"
+)</code></pre></div>
+</div>
+<h3>Formula shorthand</h3>
+<table><tr><th>Formula</th><th>Interpretation</th></tr>
+<tr><td><code>y ~ x</code></td><td>Model response <code>y</code> using predictor <code>x</code>.</td></tr>
+<tr><td><code>y ~ x1 + x2</code></td><td>Additive predictors.</td></tr>
+<tr><td><code>y ~ x1 * x2</code></td><td>Main effects plus interaction.</td></tr>
+<tr><td><code>y ~ x1:x2</code></td><td>Interaction only.</td></tr>
+<tr><td><code>y ~ .</code></td><td>Use all other columns as predictors.</td></tr>
+<tr><td><code>y ~ poly(x, 2)</code></td><td>Polynomial basis for <code>x</code>.</td></tr></table>
+<div class="callout"><strong>Epistemic discipline:</strong> a fitted model is not automatically a causal model. Report assumptions, missingness decisions, sampling constraints, leakage risks, diagnostics, and uncertainty.</div>
+</section>
+
+<section id="debug" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">16 · Failure analysis</div><h2>Errors, warnings, debugging, and conditions</h2>
+<p>Reliable R work depends on reading errors structurally. Reduce the failing input, inspect object classes and dimensions, then trace the call path.</p>
+<div class="grid two">
+<div class="card"><h3>Core debugging tools</h3>
+<pre><code>traceback()                 # call stack after an error
+debugonce(my_function)      # enter debugger next call
+browser()                   # pause inside a function
+recover()                   # browse frames after error
+options(error = recover)
+
+str(object)
+class(object)
+typeof(object)
+dim(object)
+names(object)</code></pre></div>
+<div class="card"><h3>Conditions</h3>
+<pre><code>read_number <- function(x) {
+  tryCatch(
+    as.numeric(x),
+    warning = function(w) {
+      message("warning: ", conditionMessage(w))
+      NA_real_
+    },
+    error = function(e) {
+      message("error: ", conditionMessage(e))
+      NA_real_
+    }
+  )
+}</code></pre></div>
+</div>
+<h3>A practical debugging protocol</h3>
+<ol><li>Read the first meaningful error message, not only the last visible line.</li><li>Run <code>traceback()</code> or inspect the traceback in your editor.</li><li>Check <code>class()</code>, <code>typeof()</code>, <code>str()</code>, <code>length()</code>, and <code>dim()</code> at the boundary.</li><li>Reduce to the smallest failing input.</li><li>Decide whether the issue is data shape, missingness, coercion, scope, package conflict, or violated precondition.</li><li>Add a test that preserves the fix.</li></ol>
+</section>
+
+<section id="repro" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">17 · Repeatability</div><h2>Reproducible environments and analysis pipelines</h2>
+<p>Reproducibility is not just saving a script. It means preserving inputs, code, dependency versions, runtime assumptions, random seeds, and execution order.</p>
+<div class="grid two">
+<div class="card"><h3>Session controls</h3>
+<pre><code>set.seed(20260602)
+
+sessionInfo()
+
+# deterministic-ish random workflow
+sample(letters, size = 5)
+
+# save a precise object snapshot
+saveRDS(model, "output/model.rds")</code></pre></div>
+<div class="card"><h3>Dependency lock with renv</h3>
+<pre><code>install.packages("renv")
+renv::init()
+renv::snapshot()
+
+# later, on another machine
+renv::restore()</code></pre></div>
+</div>
+<h3>Pipeline mindset</h3>
+<div class="visual">
+<svg viewBox="0 0 1010 155" aria-label="Reproducible analysis pipeline">
+<defs><marker id="arrow5" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#58c4b3"/></marker></defs>
+<g fill="#10283a" stroke="#58c4b3"><rect x="20" y="42" width="150" height="70" rx="12"/><rect x="220" y="42" width="150" height="70" rx="12"/><rect x="420" y="42" width="150" height="70" rx="12"/><rect x="620" y="42" width="150" height="70" rx="12"/><rect x="820" y="42" width="170" height="70" rx="12"/></g>
+<g fill="#fff" font-size="16" text-anchor="middle"><text x="95" y="82">raw inputs</text><text x="295" y="82">validated data</text><text x="495" y="82">features</text><text x="695" y="82">model / analysis</text><text x="905" y="82">artifact + metadata</text></g>
+<g stroke="#58c4b3" stroke-width="3" marker-end="url(#arrow5)"><line x1="170" y1="77" x2="213" y2="77"/><line x1="370" y1="77" x2="413" y2="77"/><line x1="570" y1="77" x2="613" y2="77"/><line x1="770" y1="77" x2="813" y2="77"/></g>
+</svg>
+</div>
+<div class="callout"><strong>Operational rule:</strong> prefer a clean restart and full re-run over relying on invisible objects left in the global environment.</div>
+</section>
+
+<section id="packages" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">18 · Reusable systems</div><h2>Packages: the unit of durable R code</h2>
+<p>An R package is a structured unit for code, documentation, metadata, tests, and optionally compiled code, datasets, vignettes, and demos.</p>
+<div class="visual">
+<svg viewBox="0 0 1000 330" aria-label="R package anatomy">
+<rect x="32" y="30" width="936" height="270" rx="18" fill="#0d1c28" stroke="#58c4b3" stroke-width="2"/>
+<text x="70" y="72" fill="#fff" font-size="23">mypackage/</text>
+<g fill="#142c3e" stroke="#406176">
+<rect x="70" y="98" width="190" height="66" rx="10"/><rect x="293" y="98" width="190" height="66" rx="10"/><rect x="516" y="98" width="190" height="66" rx="10"/><rect x="739" y="98" width="190" height="66" rx="10"/>
+<rect x="70" y="192" width="190" height="66" rx="10"/><rect x="293" y="192" width="190" height="66" rx="10"/><rect x="516" y="192" width="190" height="66" rx="10"/><rect x="739" y="192" width="190" height="66" rx="10"/></g>
+<g fill="#e8f1f4" font-size="16" text-anchor="middle"><text x="165" y="128">DESCRIPTION</text><text x="165" y="151" fill="#a9bac4" font-size="13">metadata · deps</text><text x="388" y="128">NAMESPACE</text><text x="388" y="151" fill="#a9bac4" font-size="13">exports · imports</text><text x="611" y="128">R/</text><text x="611" y="151" fill="#a9bac4" font-size="13">functions</text><text x="834" y="128">man/</text><text x="834" y="151" fill="#a9bac4" font-size="13">help pages</text><text x="165" y="222">tests/</text><text x="165" y="245" fill="#a9bac4" font-size="13">regression safety</text><text x="388" y="222">vignettes/</text><text x="388" y="245" fill="#a9bac4" font-size="13">long-form guides</text><text x="611" y="222">data/</text><text x="611" y="245" fill="#a9bac4" font-size="13">included datasets</text><text x="834" y="222">src/</text><text x="834" y="245" fill="#a9bac4" font-size="13">optional compiled code</text></g>
+</svg>
+</div>
+<div class="grid two">
+<div class="card"><h3>Minimal function</h3>
+<pre><code># R/trim_mean.R
+
+#' Trimmed arithmetic mean
+#'
+#' @param x Numeric vector.
+#' @param trim Fraction removed from each tail.
+#' @param na_rm Whether to remove missing values.
+#' @return Numeric scalar.
+#' @export
+trim_mean <- function(x, trim = 0.1, na_rm = FALSE) {
+  stopifnot(is.numeric(x), length(trim) == 1L)
+  mean(x, trim = trim, na.rm = na_rm)
+}</code></pre></div>
+<div class="card"><h3>Development loop</h3>
+<pre><code># commonly used development packages
+install.packages(c("devtools", "usethis", "testthat", "roxygen2"))
+
+usethis::create_package("mypackage")
+usethis::use_r("trim_mean")
+usethis::use_test("trim_mean")
+
+devtools::document()
+devtools::test()
+devtools::check()</code></pre></div>
+</div>
+<h3>Test the contract</h3>
+<pre><code>test_that("trim_mean removes extremes", {
+  x <- c(1, 2, 3, 100)
+  expect_lt(trim_mean(x, trim = 0.25), mean(x))
+})
+
+test_that("trim_mean respects missing policy", {
+  expect_true(is.na(trim_mean(c(1, NA, 3))))
+  expect_equal(trim_mean(c(1, NA, 3), na_rm = TRUE), 2)
+})</code></pre>
+</section>
+
+<section id="oop" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">19 · Polymorphism</div><h2>Object-oriented systems: S3, S4, and R6</h2>
+<p>R has multiple object systems. S3 is informal and widely used. S4 adds formal class definitions and method signatures. R6 provides mutable reference-style objects.</p>
+<div class="grid three">
+<div class="card"><h3>S3</h3><p>Generic-function dispatch based primarily on class. Lightweight and common.</p>
+<pre><code>student <- structure(
+  list(name = "Ari", score = 92),
+  class = "student"
+)
+
+print.student <- function(x, ...) {
+  cat("&lt;student&gt;", x$name, ":", x$score, "\n")
+}
+
+print(student)</code></pre></div>
+<div class="card"><h3>S4</h3><p>Formal class schemas and methods. Used where stricter contracts matter.</p>
+<pre><code>setClass(
+  "Student",
+  slots = c(name = "character", score = "numeric")
+)
+
+setMethod(
+  "show", "Student",
+  function(object) cat(object@name, object@score, "\n")
+)</code></pre></div>
+<div class="card"><h3>R6</h3><p>Encapsulated mutable state with reference semantics. Useful for stateful services and application components.</p>
+<pre><code>library(R6)
+
+Counter <- R6Class("Counter",
+  public = list(
+    n = 0L,
+    inc = function() self$n <- self$n + 1L
+  )
+)</code></pre></div>
+</div>
+<div class="callout"><strong>Selection rule:</strong> prefer ordinary functions and simple data structures first. Add an object system when dispatch, validation, or mutable state materially improves the design.</div>
+</section>
+
+<section id="meta" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">20 · Code as data</div><h2>Expressions, evaluation, and tidy evaluation</h2>
+<p>R can capture unevaluated expressions, inspect them, modify them, and evaluate them in chosen environments. This power underlies formulas, modeling interfaces, and data-masking APIs.</p>
+<div class="grid two">
+<div class="card"><h3>Base metaprogramming</h3>
+<pre><code>expr <- quote(x + y)
+expr
+
+env <- list2env(list(x = 10, y = 5))
+eval(expr, envir = env)
+
+build_call <- function(name, arg) {
+  call(name, arg)
+}
+
+eval(build_call("sqrt", 81))</code></pre></div>
+<div class="card"><h3>Tidy evaluation</h3>
+<pre><code>library(dplyr)
+
+mean_by <- function(data, group, value) {
+  data |>
+    group_by({{ group }}) |>
+    summarise(avg = mean({{ value }}, na.rm = TRUE),
+              .groups = "drop")
+}
+
+mean_by(mtcars, cyl, mpg)</code></pre></div>
+</div>
+<h3>Literal versus indirect column references</h3>
+<pre><code>column <- "mpg"
+
+mtcars[[column]]              # base indirect lookup
+mtcars |>
+  summarise(avg = mean(.data[[column]]))   # tidy-eval indirect lookup</code></pre>
+<div class="callout"><strong>Boundary rule:</strong> metaprogramming is useful when building reusable interfaces. Avoid making ordinary analysis code more indirect than necessary.</div>
+</section>
+
+<section id="performance" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">21 · Efficiency</div><h2>Performance: measure first, optimize second</h2>
+<p>R performance problems are frequently caused by avoidable allocation, repeated growth, expensive copies, unnecessary row-wise work, or doing work in R that a vectorized primitive already performs efficiently.</p>
+<div class="grid two">
+<div class="card"><h3>Avoid repeated growth</h3>
+<pre><code># slower pattern
+out <- numeric()
+for (i in 1:10000) {
+  out <- c(out, i ^ 2)
+}
+
+# better
+out <- numeric(10000)
+for (i in seq_along(out)) {
+  out[i] <- i ^ 2
+}
+
+# usually simplest
+out <- (1:10000) ^ 2</code></pre></div>
+<div class="card"><h3>Measure</h3>
+<pre><code>system.time({
+  result <- (1:1e6) ^ 2
+})
+
+Rprof("profile.out")
+result <- expensive_function(data)
+Rprof(NULL)
+summaryRprof("profile.out")
+
+# optional package
+# bench::mark(expr1, expr2)</code></pre></div>
+</div>
+<h3>Optimization order</h3>
+<ol><li>Confirm correctness with tests.</li><li>Profile representative input.</li><li>Remove unnecessary work and reduce data early.</li><li>Use vectorized primitives and preallocation.</li><li>Choose a better algorithm or data representation.</li><li>Use specialized packages, database pushdown, parallelism, or compiled code only when justified.</li></ol>
+<h3>Scaling paths</h3>
+<table><tr><th>Constraint</th><th>Typical path</th></tr><tr><td>Faster tabular manipulation</td><td><code>data.table</code>, efficient dplyr usage, Arrow-backed workflows</td></tr><tr><td>Data larger than memory</td><td>Database queries through DBI/dbplyr, Arrow, DuckDB-style workflows</td></tr><tr><td>CPU-heavy pure computation</td><td>Vectorization, parallel execution, compiled extensions through Rcpp or native interfaces</td></tr><tr><td>Repeated pipeline work</td><td>Target-oriented pipeline orchestration and caching</td></tr></table>
+</section>
+
+<section id="interop" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">22 · Systems boundary</div><h2>Databases, Python, C/C++, APIs, applications, and reports</h2>
+<p>R frequently acts as a high-level analysis layer in a larger system. Keep interfaces narrow and validate boundaries.</p>
+<table><tr><th>Need</th><th>Common tool family</th><th>Pattern</th></tr>
+<tr><td>Relational database</td><td>DBI + database driver, optionally dbplyr</td><td>Query lazily; collect only what you need.</td></tr>
+<tr><td>Python interoperability</td><td>reticulate</td><td>Call Python modules or exchange data structures deliberately.</td></tr>
+<tr><td>C++ acceleration</td><td>Rcpp or native interfaces</td><td>Move proven bottlenecks, not speculative ones.</td></tr>
+<tr><td>HTTP API</td><td>plumber-style tooling</td><td>Expose a validated function through a narrow route.</td></tr>
+<tr><td>Interactive web application</td><td>Shiny-style tooling</td><td>Reactive UI backed by R logic.</td></tr>
+<tr><td>Executable document</td><td>Quarto or R Markdown</td><td>Combine prose, code, figures, and rendered outputs.</td></tr></table>
+<pre><code># database sketch
+library(DBI)
+con <- dbConnect(RSQLite::SQLite(), "analytics.sqlite")
+dbWriteTable(con, "scores", scores, overwrite = TRUE)
+dbGetQuery(con, "SELECT team, AVG(score) AS avg_score FROM scores GROUP BY team")
+dbDisconnect(con)</code></pre>
+</section>
+
+<section id="production" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">23 · Operational quality</div><h2>Production patterns and failure containment</h2>
+<p>Production-grade R is ordinary software engineering applied to data-sensitive systems.</p>
+<div class="grid two">
+<div class="card"><h3>Function boundary checklist</h3>
+<ul><li>Validate required columns and expected classes.</li><li>Make missingness policy explicit.</li><li>Avoid implicit global state.</li><li>Return one predictable structure.</li><li>Use structured errors for invalid contracts.</li><li>Test edge cases and empty inputs.</li></ul>
+</div>
+<div class="card"><h3>Analysis boundary checklist</h3>
+<ul><li>Preserve raw inputs.</li><li>Record retrieval date and provenance.</li><li>Check key uniqueness before joins.</li><li>Audit row counts before and after transforms.</li><li>Lock dependencies for durable work.</li><li>Render from a clean session.</li></ul>
+</div>
+</div>
+<h3>A validated transformation</h3>
+<pre><code>summarise_scores <- function(data) {
+  required <- c("team", "score")
+  missing <- setdiff(required, names(data))
+  if (length(missing)) {
+    stop("missing required columns: ", paste(missing, collapse = ", "))
+  }
+  if (!is.numeric(data$score)) {
+    stop("score must be numeric")
+  }
+
+  data |>
+    dplyr::group_by(.data$team) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      avg_score = mean(.data$score, na.rm = TRUE),
+      .groups = "drop"
+    )
+}</code></pre>
+</section>
+
+<section id="recipes" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">24 · Field reference</div><h2>Practical recipes</h2>
+<div class="grid two">
+<div class="card"><h3>Inspect an unfamiliar object</h3><pre><code>class(x)
+typeof(x)
+str(x)
+length(x)
+dim(x)
+names(x)
+head(x)
+summary(x)
+attributes(x)</code></pre></div>
+<div class="card"><h3>Audit a join</h3><pre><code>stopifnot(!anyDuplicated(teams$team_id))
+
+unmatched <- scores |>
+  dplyr::anti_join(teams, by = "team_id")
+
+joined <- scores |>
+  dplyr::left_join(teams, by = "team_id")
+
+stopifnot(nrow(joined) == nrow(scores))</code></pre></div>
+<div class="card"><h3>Summarize numeric columns</h3><pre><code>data |>
+  dplyr::summarise(
+    dplyr::across(
+      where(is.numeric),
+      ~ mean(.x, na.rm = TRUE)
+    )
+  )</code></pre></div>
+<div class="card"><h3>Read many CSV files</h3><pre><code>files <- list.files("data-raw", pattern = "\\.csv$",
+                    full.names = TRUE)
+
+all_data <- files |>
+  purrr::map(readr::read_csv, show_col_types = FALSE) |>
+  dplyr::bind_rows(.id = "source_file")</code></pre></div>
+<div class="card"><h3>Parse dates safely</h3><pre><code>data |>
+  dplyr::mutate(
+    event_date = as.Date(event_date, format = "%Y-%m-%d"),
+    event_time = as.POSIXct(event_time, tz = "America/New_York")
+  )</code></pre></div>
+<div class="card"><h3>Export a plot</h3><pre><code>p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point()
+
+ggplot2::ggsave(
+  filename = "output/figures/mpg-vs-weight.png",
+  plot = p,
+  width = 8,
+  height = 5,
+  dpi = 300
+)</code></pre></div>
+</div>
+<h3>Common traps</h3>
+<table><tr><th>Trap</th><th>Patch</th></tr>
+<tr><td>Comparing missing values with <code>== NA</code></td><td>Use <code>is.na(x)</code>.</td></tr>
+<tr><td>Growing vectors inside loops</td><td>Preallocate or vectorize.</td></tr>
+<tr><td>Using <code>$column</code> when the name is stored in a variable</td><td>Use <code>[[column_name]]</code>.</td></tr>
+<tr><td>Assuming joins preserve row counts</td><td>Check key uniqueness and audit rows.</td></tr>
+<tr><td>Running scripts that depend on workspace leftovers</td><td>Restart and re-run from the project root.</td></tr>
+<tr><td>Using row-wise logic for column-wise work</td><td>Look for vectorized primitives or <code>across()</code>.</td></tr>
+<tr><td>Conflating <code>NULL</code>, <code>NA</code>, and empty vectors</td><td>Model absence, missingness, and zero length separately.</td></tr></table>
+</section>
+
+<section id="quiz" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">25 · Retrieval practice</div><h2>Knowledge check</h2>
+<p>Select one answer for each question. The score updates immediately.</p>
+<div id="quizBox"></div>
+<div class="callout"><strong>Score:</strong> <span id="quizScore">0 / 8</span></div>
+</section>
+
+<section id="sources" class="lesson-card">
+<label class="chapter-check"><input type="checkbox" class="done"> mark read</label>
+<div class="kicker">26 · Source map</div><h2>Primary references and next-level reading</h2>
+<p>This handbook is an instructional synthesis. Use the official manuals and package documentation as the authoritative references.</p>
+<div class="grid two">
+<div class="card"><h3>R Core</h3>
+<ul>
+<li><a href="https://www.r-project.org/" target="_blank" rel="noopener">The R Project for Statistical Computing</a></li>
+<li><a href="https://cran.r-project.org/" target="_blank" rel="noopener">The Comprehensive R Archive Network</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-intro.html" target="_blank" rel="noopener">An Introduction to R</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-lang.html" target="_blank" rel="noopener">The R Language Definition</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-admin.html" target="_blank" rel="noopener">R Installation and Administration</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-exts.html" target="_blank" rel="noopener">Writing R Extensions</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-ints.html" target="_blank" rel="noopener">R Internals</a></li>
+</ul></div>
+<div class="card"><h3>Tidyverse ecosystem</h3>
+<ul>
+<li><a href="https://tidyverse.org/" target="_blank" rel="noopener">Tidyverse overview</a></li>
+<li><a href="https://tidyverse.tidyverse.org/" target="_blank" rel="noopener">Core tidyverse package</a></li>
+<li><a href="https://dplyr.tidyverse.org/" target="_blank" rel="noopener">dplyr</a></li>
+<li><a href="https://tidyr.tidyverse.org/" target="_blank" rel="noopener">tidyr</a></li>
+<li><a href="https://ggplot2.tidyverse.org/" target="_blank" rel="noopener">ggplot2</a></li>
+<li><a href="https://readr.tidyverse.org/" target="_blank" rel="noopener">readr</a></li>
+<li><a href="https://purrr.tidyverse.org/" target="_blank" rel="noopener">purrr</a></li>
+</ul></div>
+</div>
+<h3>Recommended learning order</h3>
+<ol><li>Complete sections 00–11 with a live R console.</li><li>Repeat sections 12–15 while transforming and plotting a small dataset.</li><li>Use sections 16–18 to convert one analysis into a clean project and then a small package.</li><li>Read sections 19–23 when you need the design leverage they provide.</li><li>Return to the recipes as a working reference.</li></ol>
+<div class="notice"><strong>Version note:</strong> this file was prepared against the official R 4.6.0 documentation set dated April 24, 2026. Durable language concepts should remain broadly applicable; consult official release notes for version-specific changes.</div>
+</section>
+
+<footer style="padding:26px 0;color:#91a6b0;font-size:13px">R A-to-Z Interactive Handbook · standalone educational artifact · generated June 2, 2026</footer>
+</main>
+</div>
+
+<script>
+document.querySelectorAll("pre").forEach(pre=>{
+  const b=document.createElement("button"); b.className="copy"; b.textContent="copy";
+  b.addEventListener("click", async ()=>{
+    await navigator.clipboard.writeText(pre.innerText.replace(/^copy\s*/,""));
+    b.textContent="copied"; setTimeout(()=>b.textContent="copy",900);
+  });
+  pre.appendChild(b);
+});
+
+const sections=[...document.querySelectorAll("section")];
+const done=[...document.querySelectorAll(".done")];
+const storageKey="r-handbook-progress-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){}
+done.forEach((box,i)=>{
+  box.checked=!!saved[sections[i].id];
+  box.addEventListener("change",()=>{
+    saved[sections[i].id]=box.checked;
+    localStorage.setItem(storageKey,JSON.stringify(saved));
+    updateProgress();
+  });
+});
+function updateProgress(){
+  const n=done.filter(x=>x.checked).length, pct=Math.round(n/done.length*100);
+  document.getElementById("pct").textContent=pct+"%";
+  document.getElementById("progress").style.width=pct+"%";
+}
+updateProgress();
+
+const navLinks=[...document.querySelectorAll("nav a")];
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(e=>{
+   if(e.isIntersecting){
+     navLinks.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+e.target.id));
+   }
+ });
+},{rootMargin:"-15% 0px -75% 0px"});
+sections.forEach(s=>observer.observe(s));
+
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.trim().toLowerCase();
+ sections.forEach(s=>{
+   const hit=!q||s.innerText.toLowerCase().includes(q);
+   s.style.display=hit?"block":"none";
+ });
+});
+
+function parseVec(s){return s.split(",").map(x=>Number(x.trim())).filter(x=>!Number.isNaN(x))}
+function recycle(){
+ const a=parseVec(document.getElementById("vecA").value), b=parseVec(document.getElementById("vecB").value);
+ const r=document.getElementById("recycleResult");
+ if(!a.length||!b.length){r.textContent="Enter comma-separated numbers in both vectors.";return}
+ const n=Math.max(a.length,b.length), out=[];
+ for(let i=0;i<n;i++)out.push(a[i%a.length]+b[i%b.length]);
+ let warning=(n%Math.min(a.length,b.length)!==0)?"\nwarning: longer object length is not a multiple of shorter object length":"";
+ r.textContent=`A = c(${a.join(", ")})\nB = c(${b.join(", ")})\nA + B = c(${out.join(", ")})${warning}`;
+}
+recycle();
+
+const ixValues=["a","b","c","d","e","f"]; let selected=new Set([0,2,4]);
+function renderIxButtons(){
+ const box=document.getElementById("indexButtons"); box.innerHTML="";
+ ixValues.forEach((v,i)=>{
+  const b=document.createElement("button"); b.textContent=`${i+1}: "${v}"`; if(selected.has(i))b.classList.add("active");
+  b.onclick=()=>{selected.has(i)?selected.delete(i):selected.add(i);renderIxButtons();renderIndex("positive")};box.appendChild(b);
+ });
+}
+function renderIndex(mode){
+ const picks=[...selected].sort((a,b)=>a-b), out=mode==="negative"?ixValues.filter((_,i)=>!selected.has(i)):picks.map(i=>ixValues[i]);
+ let expr=mode==="logical"?`x[c(${ixValues.map((_,i)=>selected.has(i)?"TRUE":"FALSE").join(", ")})]`:mode==="negative"?`x[-c(${picks.map(i=>i+1).join(", ")})]`:`x[c(${picks.map(i=>i+1).join(", ")})]`;
+ document.getElementById("indexResult").textContent=`x <- c("${ixValues.join('", "')}")\n${expr}\n# [1] ${out.map(v=>`"${v}"`).join(" ")||"character(0)"}`;
+}
+function resetIndex(){selected=new Set([0,2,4]);renderIxButtons();renderIndex("positive")}
+renderIxButtons();renderIndex("positive");
+
+const rawPipe=[
+ {name:"Ari",team:"red",score:81},{name:"Bo",team:"blue",score:94},
+ {name:"Cy",team:"red",score:88},{name:"Dee",team:"blue",score:76},
+ {name:"Eli",team:"red",score:69}
+];
+let pipeData=JSON.parse(JSON.stringify(rawPipe)), pipeLog=[];
+function pipeStep(op){
+ if(op==="filter"){pipeData=pipeData.filter(x=>x.score>=80);pipeLog.push("filter(score >= 80)")}
+ if(op==="mutate"){pipeData=pipeData.map(x=>({...x,band:x.score>=90?"high":x.score>=80?"mid":"low"}));pipeLog.push("mutate(band)")}
+ if(op==="sort"){pipeData.sort((a,b)=>b.score-a.score);pipeLog.push("arrange(desc(score))")}
+ if(op==="summarise"){
+  const g={}; pipeData.forEach(x=>(g[x.team]??=[]).push(x.score));
+  pipeData=Object.entries(g).map(([team,s])=>({team,n:s.length,avg_score:+(s.reduce((a,b)=>a+b,0)/s.length).toFixed(1)}));
+  pipeLog.push("group_by(team) |> summarise(mean)")
+ }
+ renderPipe();
+}
+function renderPipe(){
+ document.getElementById("pipelineResult").textContent=(pipeLog.length?pipeLog.map((x,i)=>`${i+1}. ${x}`).join("\n"):"raw data")+"\n\n"+JSON.stringify(pipeData,null,2);
+}
+function resetPipe(){pipeData=JSON.parse(JSON.stringify(rawPipe));pipeLog=[];renderPipe()}
+renderPipe();
+
+document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tabbtn").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".tabpane").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+});
+
+const points=[[1.0,31],[1.5,29],[1.9,27],[2.2,25],[2.6,24],[2.9,22],[3.2,21],[3.6,19],[4.0,17],[4.4,16],[4.8,14],[5.2,13]];
+function drawPlot(){
+ const svg=document.getElementById("plotSvg"), W=760,H=360,pad=50;
+ const X=x=>pad+(x-.5)/(5.5-.5)*(W-pad*2), Y=y=>H-pad-(y-10)/(34-10)*(H-pad*2);
+ let s=`<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#07131d"/>`;
+ if(document.getElementById("layerGrid").checked){
+   for(let y=10;y<=34;y+=4)s+=`<line x1="${pad}" y1="${Y(y)}" x2="${W-pad}" y2="${Y(y)}" stroke="#1f3544"/><text x="${pad-12}" y="${Y(y)+4}" text-anchor="end" fill="#8ca4ae" font-size="12">${y}</text>`;
+   for(let x=1;x<=5;x++)s+=`<line x1="${X(x)}" y1="${pad}" x2="${X(x)}" y2="${H-pad}" stroke="#1f3544"/><text x="${X(x)}" y="${H-pad+21}" text-anchor="middle" fill="#8ca4ae" font-size="12">${x}</text>`;
+ }
+ s+=`<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#b5cad1"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#b5cad1"/><text x="${W/2}" y="${H-9}" text-anchor="middle" fill="#dbe8eb" font-size="14">weight</text><text x="16" y="${H/2}" transform="rotate(-90 16 ${H/2})" text-anchor="middle" fill="#dbe8eb" font-size="14">efficiency</text>`;
+ if(document.getElementById("layerLine").checked)s+=`<polyline fill="none" stroke="#f0b65a" stroke-width="3" points="${points.map(p=>`${X(p[0])},${Y(p[1])}`).join(" ")}"/>`;
+ if(document.getElementById("layerSmooth").checked)s+=`<line x1="${X(1)}" y1="${Y(30)}" x2="${X(5.2)}" y2="${Y(13.5)}" stroke="#8fa9ff" stroke-width="4" stroke-dasharray="10 7"/>`;
+ if(document.getElementById("layerPoints").checked)points.forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="#58c4b3" stroke="#e5ffff" stroke-width="1"/>`);
+ svg.innerHTML=s;
+}
+drawPlot();
+
+const quiz=[
+ ["Which object is the ordinary foundation of column-wise R data?","atomic vector",["environment","atomic vector","formula","namespace"]],
+ ["How should missingness usually be tested?","is.na(x)",["x == NA","is.na(x)","x === NA","missing(x)"]],
+ ["For a list, what does [[ usually return?","the contained value",["a sub-list","the contained value","an environment","the object's class"]],
+ ["Which dplyr verb changes or adds columns?","mutate()",["filter()","arrange()","mutate()","summarise()"]],
+ ["Which operation reshapes wide columns into key-value rows?","pivot_longer()",["pivot_longer()","left_join()","bind_rows()","group_by()"]],
+ ["What should usually happen before optimizing performance?","profile representative work",["rewrite in C++","profile representative work","add parallelism","replace all loops"]],
+ ["What does a closure retain?","its enclosing environment",["only its return value","its enclosing environment","the global environment only","a fixed call stack"]],
+ ["Which practice most improves reproducibility?","clean restart and full re-run",["saving workspace leftovers","clean restart and full re-run","using partial argument names","editing absolute paths"]]
+];
+let answers={};
+function buildQuiz(){
+ const box=document.getElementById("quizBox");box.innerHTML="";
+ quiz.forEach((q,qi)=>{
+  const d=document.createElement("div");d.className="quiz-q";d.innerHTML=`<strong>${qi+1}. ${q[0]}</strong>`;
+  q[2].forEach(opt=>{const b=document.createElement("button");b.textContent=opt;b.onclick=()=>answer(qi,opt,b,d);d.appendChild(b)});box.appendChild(d);
+ })
+}
+function answer(qi,opt,b,d){
+ [...d.querySelectorAll("button")].forEach(x=>x.classList.remove("correct","wrong"));
+ answers[qi]=opt;b.classList.add(opt===quiz[qi][1]?"correct":"wrong");
+ const score=Object.entries(answers).filter(([i,a])=>a===quiz[+i][1]).length;
+ document.getElementById("quizScore").textContent=`${score} / ${quiz.length}`;
+}
+buildQuiz();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

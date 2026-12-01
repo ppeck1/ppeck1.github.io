@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F# from A to Z · Interactive Guide</title>
+<meta name="description" content="A dense, interactive, offline-capable guide to F# from fundamentals through advanced architecture and language features.">
+<style>
+:root{--bg:#0d1017;--panel:#151b25;--panel2:#1b2431;--text:#e7edf5;--muted:#9dacbd;--line:#2d3b4d;--accent:#8b72ff;--accent2:#2bd9b5;--accent3:#ffc857;--danger:#ff6b7a;--shadow:0 14px 40px rgba(0,0,0,.28);--code:#0a0e14;--sidebar:300px}
+:root.light{--bg:#f4f7fb;--panel:#fff;--panel2:#edf2f8;--text:#1b2430;--muted:#5c6d7e;--line:#ccd7e5;--accent:#6048db;--accent2:#087f76;--accent3:#a25d00;--danger:#bd3045;--shadow:0 12px 28px rgba(18,35,54,.12);--code:#111821}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62}a{color:var(--accent2)}code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93em}.progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;z-index:100}.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}aside{position:sticky;top:0;height:100vh;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:19px 16px 30px;z-index:5}.brand{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--accent2)}.brand strong{display:block;color:var(--text);font-size:22px;letter-spacing:-.035em;text-transform:none;margin-top:4px}.sidebar-meta{font-size:12px;color:var(--muted);margin:7px 0 14px}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none}.side-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 11px;border-radius:9px;cursor:pointer;font:inherit;transition:.18s ease}button:hover{border-color:var(--accent);transform:translateY(-1px)}button.ghost{background:transparent}nav{display:flex;flex-direction:column;gap:2px}nav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:7px 8px;border-radius:8px;display:flex;gap:9px;align-items:flex-start}nav a span{font-size:10px;color:var(--accent2);min-width:22px;padding-top:2px}nav a:hover,nav a.active{background:var(--panel2);color:var(--text)}main{max-width:1260px;width:100%;padding:30px clamp(20px,4vw,70px) 80px;margin:auto}header{padding:42px 0 22px}.eyebrow,.chapter-kicker{font-weight:800;color:var(--accent2);letter-spacing:.12em;text-transform:uppercase;font-size:11px}h1{font-size:clamp(44px,8vw,88px);line-height:.95;letter-spacing:-.07em;margin:12px 0 20px;max-width:900px}h1 em{font-style:normal;color:var(--accent)}h2{font-size:clamp(28px,4vw,44px);letter-spacing:-.045em;margin:7px 0 14px;line-height:1.08}h3{margin:0 0 7px;font-size:17px;letter-spacing:-.02em}p{margin:8px 0 15px}.lede{font-size:20px;color:var(--muted);max-width:970px}.header-grid{display:grid;grid-template-columns:1.5fr .8fr;gap:18px;margin-top:25px}.stat-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.stat-card b{display:block;color:var(--accent3);font-size:24px}.chapter{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:16px}.grid{display:grid;gap:13px;margin:16px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.mini-card,.lab,.quiz-card,.roadmap article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.mini-card p{font-size:14px;color:var(--muted);margin:0}.callout{border-left:4px solid var(--accent);padding:13px 16px;margin:16px 0;background:var(--panel);border-radius:0 12px 12px 0}.callout-title{font-weight:800;margin-bottom:3px}.callout.info{border-left-color:var(--accent)}.callout.tip{border-left-color:var(--accent2)}.callout.warn{border-left-color:var(--accent3)}.code-shell{border:1px solid var(--line);border-radius:12px;background:var(--code);overflow:hidden;margin:14px 0;box-shadow:var(--shadow)}.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(255,255,255,.055);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#a8b4c4}.copy-btn{padding:5px 9px;background:transparent;border-color:rgba(255,255,255,.18);color:#dce6ef;font-size:11px}pre{overflow:auto;margin:0;padding:16px}pre code{font-size:13px;line-height:1.58;color:#d8e7f5}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}table{border-collapse:collapse;width:100%;min-width:690px;background:var(--panel)}th,td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--accent2);font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--panel2)}tr:last-child td{border-bottom:0}.hero-svg,.diagram{display:block;width:100%;height:auto;margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px}.svg-panel{fill:var(--panel)}.svg-node circle{fill:var(--panel2);stroke:var(--accent);stroke-width:3}.svg-node text,.diagram text{fill:var(--text);text-anchor:middle;font-size:15px;font-weight:800}.svg-sub,.small{fill:var(--muted)!important;font-size:12px!important;font-weight:600!important}.caption{fill:var(--muted)!important;font-size:14px!important;text-anchor:start!important}.diagram-title{fill:var(--accent2)!important;font-size:17px!important;text-anchor:start!important}.box-a{fill:rgba(139,114,255,.16);stroke:var(--accent);stroke-width:2}.box-b{fill:rgba(43,217,181,.13);stroke:var(--accent2);stroke-width:2}.box-c{fill:rgba(255,200,87,.11);stroke:var(--accent3);stroke-width:2}.box-d{fill:rgba(255,107,122,.12);stroke:var(--danger);stroke-width:2}.arrow{stroke:var(--accent2);stroke-width:3}.arrow-line,.timeline{stroke:var(--line);stroke-width:3;fill:none}.state-arrow{stroke:var(--accent2);stroke-width:3;fill:none;marker-end:url(#arrowhead)}.marker{fill:var(--accent2)}.dot{fill:var(--accent3)}.concept-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.concept-strip span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px}.concept-strip b{color:var(--accent2)}.lab{margin:17px 0}.lab-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.lab input{flex:1;min-width:230px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}.lab-output{padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);min-height:46px}.choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.choice-row button{font-size:13px}#pipeline-steps{padding-left:22px;margin-bottom:0}#pipeline-steps li{padding:3px 0;color:var(--muted)}.checklist{display:grid;gap:9px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:15px 0}.checklist label{display:flex;gap:9px;align-items:flex-start}.checklist input{accent-color:var(--accent2);margin-top:5px}.roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.roadmap span{color:var(--accent2);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.roadmap p{font-size:13px;color:var(--muted)}.quiz{display:grid;gap:12px}.quiz-card button{display:block;text-align:left;width:100%;margin:7px 0;background:var(--bg)}.quiz-card button.correct{border-color:var(--accent2)}.quiz-card button.incorrect{border-color:var(--danger)}.quiz-result{margin-bottom:0;font-size:13px;color:var(--muted)}.sources li{margin:7px 0}footer{color:var(--muted);font-size:12px;padding:30px 0 10px;border-top:1px solid var(--line)}.hidden{display:none!important}.mobile-top{display:none}.mobile-drawer{display:none}
+@media(max-width:980px){:root{--sidebar:0px}.layout{display:block}aside{display:none}main{padding:20px 18px 65px}.mobile-top{display:flex;position:sticky;top:0;z-index:20;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}.mobile-top strong{font-size:14px}.mobile-drawer{display:none;position:fixed;top:55px;left:0;right:0;bottom:0;overflow:auto;z-index:19;background:var(--panel);padding:14px;border-bottom:1px solid var(--line)}.mobile-drawer.open{display:block}.mobile-drawer nav a{font-size:14px;padding:9px}.header-grid{grid-template-columns:1fr}.grid.three,.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){h1{font-size:56px}.grid.two,.grid.three,.roadmap{grid-template-columns:1fr}.chapter{padding:34px 0}th,td{padding:9px;font-size:12px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="fsharp">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="fsharp" data-library-root="../../">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="marker"/></marker></defs></svg>
+<div class="progress" id="progress"></div>
+<div class="mobile-top"><strong>F# from A to Z</strong><div><button type="button" id="mobile-menu">Contents</button> <button type="button" class="theme-toggle">Theme</button></div></div>
+<div class="mobile-drawer" id="mobile-drawer"><nav id="mobile-toc"><a href="#orientation" data-level="start"><span>00</span>F# in one mental model</a>
+<a href="#setup" data-level="start"><span>01</span>Install, run, and choose a work mode</a>
+<a href="#values" data-level="start"><span>02</span>Values, bindings, literals, and expressions</a>
+<a href="#functions" data-level="start"><span>03</span>Functions, currying, partial application, and composition</a>
+<a href="#types" data-level="start"><span>04</span>Type inference, annotations, generics, and constraints</a>
+<a href="#data" data-level="start"><span>05</span>Tuples, records, discriminated unions, option, and result</a>
+<a href="#records" data-level="core"><span>06</span>Immutable updates and domain-focused records</a>
+<a href="#unions" data-level="core"><span>07</span>Model transitions and make illegal states harder to represent</a>
+<a href="#patterns" data-level="core"><span>08</span>Decompose values with exhaustive, readable branches</a>
+<a href="#collections" data-level="core"><span>09</span>Choose lists, arrays, sequences, maps, and sets deliberately</a>
+<a href="#transforms" data-level="core"><span>10</span>Map, filter, choose, collect, fold, and pipelines</a>
+<a href="#option-result" data-level="core"><span>11</span>Use option and result as small workflow types</a>
+<a href="#recursion" data-level="core"><span>12</span>Use recursion where the data is recursive</a>
+<a href="#organization" data-level="intermediate"><span>13</span>Files, modules, namespaces, and signatures</a>
+<a href="#oop" data-level="intermediate"><span>14</span>Classes, interfaces, members, and object expressions</a>
+<a href="#effects" data-level="intermediate"><span>15</span>Keep pure transformations separate from side effects</a>
+<a href="#errors" data-level="intermediate"><span>16</span>Distinguish domain failures from exceptional failures</a>
+<a href="#async" data-level="intermediate"><span>17</span>Understand workflows, interoperability, and concurrency</a>
+<a href="#ce" data-level="advanced"><span>18</span>Recognize workflow syntax and build small domain-specific flows</a>
+<a href="#active-patterns" data-level="advanced"><span>19</span>Active patterns and parsing seams</a>
+<a href="#units" data-level="advanced"><span>20</span>Units of measure</a>
+<a href="#srtp" data-level="advanced"><span>21</span>Inline functions and statically resolved type parameters</a>
+<a href="#performance" data-level="advanced"><span>22</span>Allocation awareness, structs, spans, and measurement</a>
+<a href="#metaprogramming" data-level="advanced"><span>23</span>Quotations and type providers</a>
+<a href="#testing" data-level="intermediate"><span>24</span>Format, lint, test, and iterate</a>
+<a href="#interop" data-level="intermediate"><span>25</span>Build with a functional core and explicit boundaries</a>
+<a href="#web" data-level="advanced"><span>26</span>Fable and additional compilation targets</a>
+<a href="#mini-project" data-level="project"><span>27</span>A small order-pricing engine from raw input to report</a>
+<a href="#cookbook" data-level="reference"><span>28</span>Common translations into idiomatic F#</a>
+<a href="#pitfalls" data-level="reference"><span>29</span>Frequent mistakes and how to correct them</a>
+<a href="#roadmap" data-level="reference"><span>30</span>A staged path from beginner to advanced</a>
+<a href="#quiz" data-level="reference"><span>31</span>Interactive knowledge check</a>
+<a href="#reference" data-level="reference"><span>32</span>Operator, keyword, and command quick sheet</a>
+<a href="#sources" data-level="reference"><span>33</span>Primary documentation and further reading</a></nav></div>
+<div class="layout">
+<aside>
+ <div class="brand">Interactive manual<strong>F# from A to Z</strong></div>
+ <div class="sidebar-meta">Dense offline reference · generated 2026-06-02</div>
+ <input class="search" id="nav-search" placeholder="Filter chapters…" aria-label="Filter chapters">
+ <div class="side-tools"><button type="button" class="theme-toggle">Theme</button><button type="button" id="collapse-nav">Focus</button></div>
+ <nav id="toc"><a href="#orientation" data-level="start"><span>00</span>F# in one mental model</a>
+<a href="#setup" data-level="start"><span>01</span>Install, run, and choose a work mode</a>
+<a href="#values" data-level="start"><span>02</span>Values, bindings, literals, and expressions</a>
+<a href="#functions" data-level="start"><span>03</span>Functions, currying, partial application, and composition</a>
+<a href="#types" data-level="start"><span>04</span>Type inference, annotations, generics, and constraints</a>
+<a href="#data" data-level="start"><span>05</span>Tuples, records, discriminated unions, option, and result</a>
+<a href="#records" data-level="core"><span>06</span>Immutable updates and domain-focused records</a>
+<a href="#unions" data-level="core"><span>07</span>Model transitions and make illegal states harder to represent</a>
+<a href="#patterns" data-level="core"><span>08</span>Decompose values with exhaustive, readable branches</a>
+<a href="#collections" data-level="core"><span>09</span>Choose lists, arrays, sequences, maps, and sets deliberately</a>
+<a href="#transforms" data-level="core"><span>10</span>Map, filter, choose, collect, fold, and pipelines</a>
+<a href="#option-result" data-level="core"><span>11</span>Use option and result as small workflow types</a>
+<a href="#recursion" data-level="core"><span>12</span>Use recursion where the data is recursive</a>
+<a href="#organization" data-level="intermediate"><span>13</span>Files, modules, namespaces, and signatures</a>
+<a href="#oop" data-level="intermediate"><span>14</span>Classes, interfaces, members, and object expressions</a>
+<a href="#effects" data-level="intermediate"><span>15</span>Keep pure transformations separate from side effects</a>
+<a href="#errors" data-level="intermediate"><span>16</span>Distinguish domain failures from exceptional failures</a>
+<a href="#async" data-level="intermediate"><span>17</span>Understand workflows, interoperability, and concurrency</a>
+<a href="#ce" data-level="advanced"><span>18</span>Recognize workflow syntax and build small domain-specific flows</a>
+<a href="#active-patterns" data-level="advanced"><span>19</span>Active patterns and parsing seams</a>
+<a href="#units" data-level="advanced"><span>20</span>Units of measure</a>
+<a href="#srtp" data-level="advanced"><span>21</span>Inline functions and statically resolved type parameters</a>
+<a href="#performance" data-level="advanced"><span>22</span>Allocation awareness, structs, spans, and measurement</a>
+<a href="#metaprogramming" data-level="advanced"><span>23</span>Quotations and type providers</a>
+<a href="#testing" data-level="intermediate"><span>24</span>Format, lint, test, and iterate</a>
+<a href="#interop" data-level="intermediate"><span>25</span>Build with a functional core and explicit boundaries</a>
+<a href="#web" data-level="advanced"><span>26</span>Fable and additional compilation targets</a>
+<a href="#mini-project" data-level="project"><span>27</span>A small order-pricing engine from raw input to report</a>
+<a href="#cookbook" data-level="reference"><span>28</span>Common translations into idiomatic F#</a>
+<a href="#pitfalls" data-level="reference"><span>29</span>Frequent mistakes and how to correct them</a>
+<a href="#roadmap" data-level="reference"><span>30</span>A staged path from beginner to advanced</a>
+<a href="#quiz" data-level="reference"><span>31</span>Interactive knowledge check</a>
+<a href="#reference" data-level="reference"><span>32</span>Operator, keyword, and command quick sheet</a>
+<a href="#sources" data-level="reference"><span>33</span>Primary documentation and further reading</a></nav>
+</aside>
+<main>
+<header>
+ <div class="eyebrow">Functional-first · .NET-native · domain-oriented</div>
+ <h1>F# from <em>A</em> to Z</h1>
+ <p class="lede">A context-dense, interactive guide from first binding to production architecture. Use it as a learning path, a visual map, and a technical reference.</p>
+ <div class="header-grid">
+  <div class="stat-card"><b>34 chapters</b><span>Foundations, domain modeling, collections, interop, effects, tasks, computation expressions, advanced typing, performance, and a worked project.</span></div>
+  <div class="stat-card"><b>Offline-capable</b><span>No external scripts, fonts, or runtime dependencies. Copy examples directly into <code>dotnet fsi</code> or a project.</span></div>
+ </div>
+</header>
+<section id="orientation" class="chapter" data-level="start"><div class="chapter-kicker">00 · Orientation</div><h2>F# in one mental model</h2>
+<p class="lede">F# is a general-purpose, strongly typed, multi-paradigm language in the .NET ecosystem. Its center of gravity is functional: define values, model data precisely, transform data through functions, and isolate effects. You can still use objects, mutation, exceptions, tasks, and the broader .NET library surface when they are the correct tools.</p>
+
+<svg class="hero-svg" viewBox="0 0 900 320" role="img" aria-label="F sharp learning map">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7455ff"/><stop offset="1" stop-color="#2bd9b5"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="8" y="8" width="884" height="304" rx="28" class="svg-panel"/>
+  <path d="M85 164 C170 70, 255 260, 345 164 S530 65, 620 164 S790 250, 830 164" fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+  <g class="svg-node"><circle cx="90" cy="164" r="36"/><text x="90" y="169">values</text></g>
+  <g class="svg-node"><circle cx="255" cy="164" r="36"/><text x="255" y="169">types</text></g>
+  <g class="svg-node"><circle cx="430" cy="164" r="36"/><text x="430" y="169">flows</text></g>
+  <g class="svg-node"><circle cx="610" cy="164" r="36"/><text x="610" y="169">effects</text></g>
+  <g class="svg-node"><circle cx="805" cy="164" r="36"/><text x="805" y="169">systems</text></g>
+  <text x="90" y="235" class="svg-sub">bind</text><text x="255" y="235" class="svg-sub">model</text><text x="430" y="235" class="svg-sub">transform</text><text x="610" y="235" class="svg-sub">control</text><text x="805" y="235" class="svg-sub">compose</text>
+</svg>
+
+<div class="grid three">
+  <article class="mini-card"><h3>Expression-oriented</h3><p>Most constructs return values. Prefer composing expressions over staging statements.</p></article>
+  <article class="mini-card"><h3>Immutable by default</h3><p><code>let</code> bindings and persistent data structures make state changes explicit.</p></article>
+  <article class="mini-card"><h3>Types as design tools</h3><p>Records, discriminated unions, options, results, and units of measure encode domain rules.</p></article>
+</div>
+<div class="callout info"><div class="callout-title">Read this guide in layers</div><div>Use the left navigation for lookup. For a first pass, complete sections 01–10, then the mini-project. Return to the advanced material when a concrete problem makes it useful.</div></div>
+<div class="concept-strip">
+  <span>value</span><b>→</b><span>type</span><b>→</b><span>function</span><b>→</b><span>pipeline</span><b>→</b><span>effect boundary</span><b>→</b><span>program</span>
+</div>
+</section>
+<section id="setup" class="chapter" data-level="start"><div class="chapter-kicker">01 · Setup</div><h2>Install, run, and choose a work mode</h2>
+<p>Install a supported .NET SDK. F# Interactive is included with the SDK and is launched with <code>dotnet fsi</code>. For exploration, write <code>.fsx</code> scripts. For maintained software, create a project with the .NET CLI.</p>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code># Verify the SDK
+dotnet --info
+
+# Open the F# REPL
+dotnet fsi
+
+# Execute a script
+dotnet fsi hello.fsx
+
+# Create and run a project
+dotnet new console --language "F#" -n HelloFSharp
+cd HelloFSharp
+dotnet run</code></pre></div>
+<div class="grid three">
+ <article class="mini-card"><h3>REPL</h3><p>Use <code>dotnet fsi</code> for immediate feedback, type inspection, and small experiments.</p></article>
+ <article class="mini-card"><h3>Script</h3><p>Use <code>.fsx</code> for repeatable exploration, automation, and teaching examples.</p></article>
+ <article class="mini-card"><h3>Project</h3><p>Use <code>.fsproj</code> for compile order, references, packages, tests, and deployment.</p></article>
+</div>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>// hello.fsx
+let name = "world"
+printfn $"Hello, {name}."
+
+let answer = [ 1..10 ] |&gt; List.sum
+printfn $"sum = {answer}"</code></pre></div>
+<div class="callout tip"><div class="callout-title">First habit</div><div>Keep an F# Interactive session open while learning. Enter a binding and inspect the inferred type. The compiler output is a live design review.</div></div>
+</section>
+<section id="values" class="chapter" data-level="start"><div class="chapter-kicker">02 · Foundations</div><h2>Values, bindings, literals, and expressions</h2>
+<p>Names are bound with <code>let</code>. A binding is immutable unless you explicitly opt into mutation. Indentation carries structure, and the final expression in a block is its result.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let language = "F#"          // string
+let attempts = 9               // int, inferred
+let pi = 3.141592653589793      // float
+let enabled = true             // bool
+let letter = 'F'                // char
+let nothing = ()                // unit: one-value type used for "no meaningful result"
+
+let describe score =
+    if score &gt;= 90 then "excellent"
+    elif score &gt;= 70 then "solid"
+    else "developing"
+
+let message = describe 88       // "solid"</code></pre></div>
+<div class="grid two">
+  <article class="mini-card"><h3>Binding</h3><p><code>let radius = 3.0</code> gives a name to a value.</p></article>
+  <article class="mini-card"><h3>Expression</h3><p><code>if ... then ... else ...</code> produces a value, so branches must resolve compatibly.</p></article>
+  <article class="mini-card"><h3>Unit</h3><p><code>()</code> is a real value. A function returning <code>unit</code> usually exists for an effect.</p></article>
+  <article class="mini-card"><h3>Mutation</h3><p>Use <code>mutable</code> and <code>&lt;-</code> when state is genuinely local and simpler than a transformation.</p></article>
+</div>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let mutable counter = 0
+counter &lt;- counter + 1
+printfn $"counter = {counter}"</code></pre></div>
+<div class="callout warn"><div class="callout-title">Do not translate line-for-line from imperative languages</div><div>A working F# program can contain loops and mutable variables. A clear F# program usually begins by asking whether a transformation, fold, or domain type expresses the intent more directly.</div></div>
+</section>
+<section id="functions" class="chapter" data-level="start"><div class="chapter-kicker">03 · Functions</div><h2>Functions, currying, partial application, and composition</h2>
+<p>Functions are values. A curried function receives one argument at a time, which makes partial application ordinary rather than special.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let add x y = x + y
+// add : int -&gt; int -&gt; int
+
+let addTen = add 10
+// addTen : int -&gt; int
+
+let square x = x * x
+let stringify x = string x
+let quote s = $"'{s}'"
+
+let render = square &gt;&gt; stringify &gt;&gt; quote
+let result = render 7           // "'49'"</code></pre></div>
+<svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="Curried function diagram">
+  <rect x="30" y="35" width="170" height="80" rx="16" class="box-a"/><text x="115" y="70">add</text><text x="115" y="94" class="small">int → int → int</text>
+  <path d="M200 75 H310" class="arrow"/><text x="255" y="60" class="small">10</text>
+  <rect x="310" y="35" width="210" height="80" rx="16" class="box-b"/><text x="415" y="70">addTen</text><text x="415" y="94" class="small">int → int</text>
+  <path d="M520 75 H635" class="arrow"/><text x="575" y="60" class="small">32</text>
+  <rect x="635" y="35" width="185" height="80" rx="16" class="box-c"/><text x="728" y="78">42</text>
+  <text x="30" y="185" class="caption">Partial application fixes early arguments and returns a reusable function.</text>
+</svg>
+<div class="table-wrap"><table><thead><tr><th>Form</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>f x</code></td><td>Apply <code>f</code> to <code>x</code></td><td><code>square 7</code></td></tr><tr><td><code>x |> f</code></td><td>Pipe value forward</td><td><code>7 |> square</code></td></tr><tr><td><code>f >> g</code></td><td>Compose left-to-right</td><td><code>square >> string</code></td></tr><tr><td><code>g << f</code></td><td>Compose right-to-left</td><td><code>string << square</code></td></tr><tr><td><code>fun x -> ...</code></td><td>Anonymous function</td><td><code>List.map (fun x -> x * 2)</code></td></tr></tbody></table></div>
+<div class="lab" id="pipeline-lab">
+  <div><h3>Pipeline lab</h3><p>Step through a small transformation pipeline.</p></div>
+  <div class="lab-controls"><input id="pipeline-input" value="  f# makes data flow visible  " aria-label="Pipeline input"><button type="button" id="pipeline-next">Next step</button><button type="button" id="pipeline-reset" class="ghost">Reset</button></div>
+  <ol id="pipeline-steps"></ol>
+</div>
+</section>
+<section id="types" class="chapter" data-level="start"><div class="chapter-kicker">04 · Types</div><h2>Type inference, annotations, generics, and constraints</h2>
+<p>F# infers types from use. Add annotations where they clarify a boundary, settle ambiguity, or document a public API. Avoid annotating every local binding.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let twice x = x + x
+// inferred as: int -&gt; int
+
+let length (text: string) = text.Length
+// explicit boundary annotation
+
+let first (items: 'T list) : 'T option =
+    items |&gt; List.tryHead
+// generic: 'T can be any element type
+
+let inline addGeneric x y = x + y
+// inline enables statically resolved member constraints for operator-based generic code</code></pre></div>
+<div class="grid two">
+  <article class="mini-card"><h3>Nominal types</h3><p>Declared names matter: <code>CustomerId</code> and <code>OrderId</code> can be distinct even when both wrap strings.</p></article>
+  <article class="mini-card"><h3>Structural inference</h3><p>Local functions are inferred from operations used within them.</p></article>
+  <article class="mini-card"><h3>Generic variables</h3><p><code>'T</code> indicates a type parameter. Values can remain generic until usage requires a specific type.</p></article>
+  <article class="mini-card"><h3>Boundary discipline</h3><p>Annotate public functions and interop points. Let the compiler infer internal plumbing.</p></article>
+</div>
+<div class="callout tip"><div class="callout-title">Read arrows from left to right</div><div>The signature <code>string -> int -> bool</code> means: receive a string, then an int, then produce a bool. Function arrows associate to the right.</div></div>
+</section>
+<section id="data" class="chapter" data-level="start"><div class="chapter-kicker">05 · Data modeling</div><h2>Tuples, records, discriminated unions, option, and result</h2>
+<p>F# becomes distinctive when types stop being storage containers and start describing valid states. Use tuples for small local groupings, records for named product types, and discriminated unions for alternatives.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>// Tuple: compact and local
+let coordinates = (12.5, 48.1)
+
+// Single-case union: prevent identifier mixups
+type CustomerId = CustomerId of string
+
+// Record: a named product type
+type Customer = {
+    Id: CustomerId
+    Name: string
+    Email: string option
+}
+
+// Discriminated union: a value is exactly one named case
+type PaymentMethod =
+    | Card of lastFour: string
+    | BankTransfer of reference: string
+    | Credit of amount: decimal
+
+// Result: explicit success or expected failure
+type ValidationError = ValidationError of string
+
+let validateName name =
+    if System.String.IsNullOrWhiteSpace name then
+        Error (ValidationError "Name is required")
+    else
+        Ok name</code></pre></div>
+<svg class="diagram" viewBox="0 0 920 310" role="img" aria-label="Discriminated union diagram">
+ <text x="30" y="42" class="diagram-title">PaymentMethod</text>
+ <path d="M190 82 V132 M190 132 H100 M190 132 H355 M190 132 H640" class="arrow-line"/>
+ <rect x="30" y="158" width="170" height="92" rx="16" class="box-a"/><text x="115" y="194">Card</text><text x="115" y="220" class="small">lastFour: string</text>
+ <rect x="270" y="158" width="220" height="92" rx="16" class="box-b"/><text x="380" y="194">BankTransfer</text><text x="380" y="220" class="small">reference: string</text>
+ <rect x="560" y="158" width="180" height="92" rx="16" class="box-c"/><text x="650" y="194">Credit</text><text x="650" y="220" class="small">amount: decimal</text>
+ <text x="30" y="285" class="caption">A union value inhabits one case at a time. Matching makes every case visible.</text>
+</svg>
+<div class="table-wrap"><table><thead><tr><th>Need</th><th>Prefer</th><th>Reason</th></tr></thead><tbody><tr><td>Two or three temporary values</td><td>Tuple</td><td>Low ceremony; positional meaning is acceptable locally.</td></tr><tr><td>Named fields that belong together</td><td>Record</td><td>Readable construction, immutable updates, structural equality.</td></tr><tr><td>One of several valid shapes</td><td>Discriminated union</td><td>Cases carry different payloads and force explicit handling.</td></tr><tr><td>Value may be absent</td><td><code>option&lt;'T&gt;</code></td><td>Use <code>Some value</code> or <code>None</code> instead of ambient null.</td></tr><tr><td>Operation may fail in an expected way</td><td><code>Result&lt;'T,'Error&gt;</code></td><td>Keep normal error paths visible in the type system.</td></tr></tbody></table></div>
+</section>
+<section id="records" class="chapter" data-level="core"><div class="chapter-kicker">06 · Records</div><h2>Immutable updates and domain-focused records</h2>
+<p>Records are aggregates of named values. They are reference types by default, support structural equality, and are commonly updated by copying.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Profile = {
+    DisplayName: string
+    Bio: string option
+    Reputation: int
+}
+
+let initial = {
+    DisplayName = "Ada"
+    Bio = None
+    Reputation = 0
+}
+
+let updated = {
+    initial with
+        Bio = Some "Functional programmer"
+        Reputation = initial.Reputation + 10
+}</code></pre></div>
+<div class="callout tip"><div class="callout-title">Use records to clarify state snapshots</div><div>Copy-and-update syntax communicates a transition from one immutable snapshot to another. It is not an in-place modification.</div></div>
+</section>
+<section id="unions" class="chapter" data-level="core"><div class="chapter-kicker">07 · Discriminated unions</div><h2>Model transitions and make illegal states harder to represent</h2>
+<p>A discriminated union is an explicit set of cases. Each case may carry data. This is well suited to workflows, commands, events, ASTs, and validated wrappers.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Draft = { Text: string }
+type Review = { Text: string; Reviewer: string }
+type Publication = { Text: string; PublishedAt: System.DateTimeOffset }
+
+type ArticleState =
+    | Drafting of Draft
+    | InReview of Review
+    | Published of Publication
+    | Rejected of reason: string
+
+let describe state =
+    match state with
+    | Drafting d -&gt; $"Draft: {d.Text.Length} chars"
+    | InReview r -&gt; $"Review by {r.Reviewer}"
+    | Published p -&gt; $"Published at {p.PublishedAt}"
+    | Rejected reason -&gt; $"Rejected: {reason}"</code></pre></div>
+<svg class="diagram" viewBox="0 0 920 330" role="img" aria-label="Article state machine">
+ <rect x="50" y="118" width="160" height="76" rx="16" class="box-a"/><text x="130" y="162">Drafting</text>
+ <rect x="294" y="50" width="160" height="76" rx="16" class="box-b"/><text x="374" y="94">InReview</text>
+ <rect x="578" y="50" width="160" height="76" rx="16" class="box-c"/><text x="658" y="94">Published</text>
+ <rect x="578" y="218" width="160" height="76" rx="16" class="box-d"/><text x="658" y="262">Rejected</text>
+ <path d="M210 142 C245 125,255 98,294 88" class="state-arrow"/><text x="237" y="108" class="small">submit</text>
+ <path d="M454 88 H578" class="state-arrow"/><text x="501" y="70" class="small">approve</text>
+ <path d="M454 102 C515 140,520 218,578 244" class="state-arrow"/><text x="492" y="178" class="small">reject</text>
+ <path d="M578 270 C410 330,175 280,134 194" class="state-arrow"/><text x="315" y="304" class="small">revise</text>
+</svg>
+<div class="callout info"><div class="callout-title">Design rule</div><div>When multiple booleans describe a finite workflow, consider a discriminated union. Four flags can describe sixteen combinations; your domain may permit only four.</div></div>
+</section>
+<section id="patterns" class="chapter" data-level="core"><div class="chapter-kicker">08 · Pattern matching</div><h2>Decompose values with exhaustive, readable branches</h2>
+<p>Pattern matching compares a value with logical shapes, extracts constituent data, and keeps branch handling explicit. The compiler can warn when cases are missing.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Shape =
+    | Circle of radius: float
+    | Rectangle of width: float * height: float
+    | Point
+
+let area shape =
+    match shape with
+    | Circle radius -&gt; System.Math.PI * radius * radius
+    | Rectangle (width, height) -&gt; width * height
+    | Point -&gt; 0.0
+
+let classify pair =
+    match pair with
+    | (0, 0) -&gt; "origin"
+    | (x, y) when x = y -&gt; "diagonal"
+    | (_, 0) -&gt; "x-axis"
+    | _ -&gt; "other"</code></pre></div>
+<div class="grid two">
+ <article class="mini-card"><h3>Constant</h3><p><code>| 0 -&gt; ...</code></p></article>
+ <article class="mini-card"><h3>Wildcard</h3><p><code>| _ -&gt; ...</code></p></article>
+ <article class="mini-card"><h3>Tuple</h3><p><code>| x, y -&gt; ...</code></p></article>
+ <article class="mini-card"><h3>List decomposition</h3><p><code>| head :: tail -&gt; ...</code> or <code>| [] -&gt; ...</code></p></article>
+ <article class="mini-card"><h3>Union case</h3><p><code>| Some value -&gt; ...</code></p></article>
+ <article class="mini-card"><h3>Guard</h3><p><code>| value when predicate value -&gt; ...</code></p></article>
+</div>
+<div class="lab" id="pattern-lab">
+ <div><h3>Pattern recognizer</h3><p>Enter an integer and inspect a simple branch sequence.</p></div>
+ <div class="lab-controls"><input id="pattern-input" type="number" value="12" aria-label="Integer to classify"><button type="button" id="pattern-run">Classify</button></div>
+ <div id="pattern-output" class="lab-output"></div>
+</div>
+</section>
+<section id="collections" class="chapter" data-level="core"><div class="chapter-kicker">09 · Collections</div><h2>Choose lists, arrays, sequences, maps, and sets deliberately</h2>
+<p>F# collection modules expose a common transformation vocabulary: <code>map</code>, <code>filter</code>, <code>choose</code>, <code>collect</code>, <code>fold</code>, <code>exists</code>, <code>forall</code>, and more. The collection shape still matters for semantics and performance.</p>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Characteristics</th><th>Typical use</th></tr></thead><tbody><tr><td><code>list&lt;'T&gt;</code></td><td>Immutable singly linked list; head operations are natural; indexing is linear.</td><td>Recursive decomposition, modest immutable sequences.</td></tr><tr><td><code>array&lt;'T&gt;</code></td><td>Fixed-size, zero-based, mutable contiguous storage.</td><td>Index-heavy work, interop, performance-sensitive transformations.</td></tr><tr><td><code>seq&lt;'T&gt;</code></td><td>Lazy <code>IEnumerable&lt;T&gt;</code>; values computed as enumerated.</td><td>Streaming, deferred computation, large or partial traversals.</td></tr><tr><td><code>Map&lt;'K,'V&gt;</code></td><td>Immutable ordered key/value map.</td><td>Lookup tables preserved as values.</td></tr><tr><td><code>Set&lt;'T&gt;</code></td><td>Immutable ordered set.</td><td>Membership, uniqueness, set algebra.</td></tr></tbody></table></div>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let words = [ "clarity"; "composition"; "types"; "flow" ]
+
+let report =
+    words
+    |&gt; List.filter (fun word -&gt; word.Length &gt;= 5)
+    |&gt; List.map (fun word -&gt; word.ToUpperInvariant())
+    |&gt; List.sort
+    |&gt; String.concat ", "
+
+let squares = seq { for n in 1 .. 1_000_000 -&gt; n * n }
+let firstLarge = squares |&gt; Seq.find (fun n -&gt; n &gt; 10_000)</code></pre></div>
+<div class="lab" id="collection-lab">
+ <div><h3>Collection chooser</h3><p>Select the strongest requirement. The recommendation updates immediately.</p></div>
+ <div class="choice-row">
+  <button type="button" data-choice="prepend">Frequent prepend and recursive traversal</button>
+  <button type="button" data-choice="index">Fast indexed access and mutation</button>
+  <button type="button" data-choice="lazy">Deferred or partial traversal</button>
+  <button type="button" data-choice="lookup">Immutable key lookup</button>
+  <button type="button" data-choice="unique">Uniqueness and membership</button>
+ </div>
+ <div id="collection-output" class="lab-output">Choose a requirement.</div>
+</div>
+</section>
+<section id="transforms" class="chapter" data-level="core"><div class="chapter-kicker">10 · Data flow</div><h2>Map, filter, choose, collect, fold, and pipelines</h2>
+<p>Start with the shape of the transformation. This prevents a large class of hand-written loops and incidental state.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Reading = { Sensor: string; Celsius: float option }
+
+let readings = [
+    { Sensor = "a"; Celsius = Some 21.2 }
+    { Sensor = "b"; Celsius = None }
+    { Sensor = "c"; Celsius = Some 24.8 }
+]
+
+let fahrenheit c = c * 9.0 / 5.0 + 32.0
+
+let usable =
+    readings
+    |&gt; List.choose (fun reading -&gt;
+        reading.Celsius
+        |&gt; Option.map (fun c -&gt; reading.Sensor, fahrenheit c))
+
+let average =
+    usable
+    |&gt; List.map snd
+    |&gt; List.average</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Question it answers</th><th>Signature shape</th></tr></thead><tbody><tr><td><code>map</code></td><td>How does every element change?</td><td><code>('T -> 'U) -> collection&lt;'T&gt; -> collection&lt;'U&gt;</code></td></tr><tr><td><code>filter</code></td><td>Which elements remain?</td><td><code>('T -> bool) -> collection&lt;'T&gt; -> collection&lt;'T&gt;</code></td></tr><tr><td><code>choose</code></td><td>Which elements remain, and how do survivors transform?</td><td><code>('T -> 'U option) -> collection&lt;'T&gt; -> collection&lt;'U&gt;</code></td></tr><tr><td><code>collect</code></td><td>How does each input expand into zero or more outputs?</td><td><code>('T -> collection&lt;'U&gt;) -> collection&lt;'T&gt; -> collection&lt;'U&gt;</code></td></tr><tr><td><code>fold</code></td><td>How does a sequence reduce into one accumulated value?</td><td><code>('State -> 'T -> 'State) -> 'State -> collection&lt;'T&gt; -> 'State</code></td></tr></tbody></table></div>
+</section>
+<section id="option-result" class="chapter" data-level="core"><div class="chapter-kicker">11 · Explicit absence and failure</div><h2>Use option and result as small workflow types</h2>
+<p><code>option</code> models presence or absence. <code>Result</code> models expected success or failure. Both are discriminated unions, so they compose naturally with matching and module functions.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let tryNormalizeEmail (raw: string) =
+    if System.String.IsNullOrWhiteSpace raw then None
+    else Some (raw.Trim().ToLowerInvariant())
+
+let validateDomain email =
+    if email.EndsWith("@example.org") then Ok email
+    else Error "Only example.org addresses are accepted"
+
+let register raw =
+    match tryNormalizeEmail raw with
+    | None -&gt; Error "Email is required"
+    | Some email -&gt; validateDomain email</code></pre></div>
+<svg class="diagram" viewBox="0 0 920 260" role="img" aria-label="Option and result flow">
+ <rect x="30" y="86" width="145" height="72" rx="16" class="box-a"/><text x="102" y="128">raw input</text>
+ <path d="M175 122 H278" class="state-arrow"/><text x="225" y="105" class="small">normalize</text>
+ <rect x="278" y="35" width="145" height="72" rx="16" class="box-b"/><text x="350" y="77">Some email</text>
+ <rect x="278" y="168" width="145" height="72" rx="16" class="box-d"/><text x="350" y="210">None</text>
+ <path d="M423 70 H540" class="state-arrow"/><text x="479" y="53" class="small">validate</text>
+ <rect x="540" y="20" width="145" height="72" rx="16" class="box-c"/><text x="612" y="62">Ok email</text>
+ <rect x="540" y="119" width="145" height="72" rx="16" class="box-d"/><text x="612" y="161">Error reason</text>
+</svg>
+<div class="callout warn"><div class="callout-title">Avoid unsafe extraction</div><div>Functions such as <code>Option.get</code> can throw when no value exists. Prefer matching, <code>Option.map</code>, <code>Option.bind</code>, or a deliberate default.</div></div>
+</section>
+<section id="recursion" class="chapter" data-level="core"><div class="chapter-kicker">12 · Recursion and folds</div><h2>Use recursion where the data is recursive</h2>
+<p>Recursive data structures invite recursive functions. For ordinary collection aggregation, a library function or fold is usually clearer.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Tree&lt;'T&gt; =
+    | Leaf of 'T
+    | Branch of Tree&lt;'T&gt; list
+
+let rec sum tree =
+    match tree with
+    | Leaf value -&gt; value
+    | Branch children -&gt; children |&gt; List.sumBy sum
+
+let total =
+    Branch [ Leaf 1; Branch [ Leaf 2; Leaf 3 ] ]
+    |&gt; sum
+
+let countWords words =
+    words
+    |&gt; List.fold (fun counts word -&gt;
+        counts
+        |&gt; Map.change word (fun current -&gt;
+            Some (defaultArg current 0 + 1))) Map.empty</code></pre></div>
+<div class="callout tip"><div class="callout-title">Tail recursion is not the only question</div><div>Prefer the clearest correct structure first. For large traversals, assess stack use and allocation behavior. Built-in collection functions often encode well-tested traversal strategies.</div></div>
+</section>
+<section id="organization" class="chapter" data-level="intermediate"><div class="chapter-kicker">13 · Code organization</div><h2>Files, modules, namespaces, and signatures</h2>
+<p>F# projects compile files in explicit order. Use that constraint to keep dependencies flowing in one direction. Modules group values and types; namespaces organize modules and .NET-facing types; signature files expose a curated public surface.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>namespace Acme.Billing
+
+module Pricing =
+    type Discount = Discount of decimal
+
+    let apply (Discount rate) subtotal =
+        subtotal * (1.0M - rate)
+
+module Invoice =
+    type Invoice = {
+        Id: string
+        Subtotal: decimal
+    }
+
+    let total discount invoice =
+        Pricing.apply discount invoice.Subtotal</code></pre></div>
+<svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="F sharp project compile order">
+ <text x="28" y="40" class="diagram-title">Compile-order dependency flow</text>
+ <rect x="40" y="94" width="168" height="72" rx="16" class="box-a"/><text x="124" y="136">Domain.fs</text>
+ <rect x="278" y="94" width="168" height="72" rx="16" class="box-b"/><text x="362" y="136">Pricing.fs</text>
+ <rect x="516" y="94" width="168" height="72" rx="16" class="box-c"/><text x="600" y="136">Invoice.fs</text>
+ <rect x="736" y="94" width="150" height="72" rx="16" class="box-d"/><text x="811" y="136">Program.fs</text>
+ <path d="M208 130 H278 M446 130 H516 M684 130 H736" class="state-arrow"/>
+ <text x="40" y="220" class="caption">Earlier files cannot depend on later files. Treat this as a design aid, not an inconvenience.</text>
+</svg>
+<div class="code-shell"><div class="code-head"><span>xml</span><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;!-- excerpt from an .fsproj file --&gt;
+&lt;ItemGroup&gt;
+  &lt;Compile Include="Domain.fs" /&gt;
+  &lt;Compile Include="Pricing.fs" /&gt;
+  &lt;Compile Include="Invoice.fs" /&gt;
+  &lt;Compile Include="Program.fs" /&gt;
+&lt;/ItemGroup&gt;</code></pre></div>
+<div class="callout info"><div class="callout-title">Signature files</div><div>A matching <code>.fsi</code> file can limit what an implementation file exposes. This is valuable for library boundaries and architectural seams.</div></div>
+</section>
+<section id="oop" class="chapter" data-level="intermediate"><div class="chapter-kicker">14 · .NET interop</div><h2>Classes, interfaces, members, and object expressions</h2>
+<p>F# consumes the .NET ecosystem directly. Use functional data and modules for domain logic; use object-oriented forms where framework boundaries, lifecycle, or polymorphism call for them.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open System
+
+type IClock =
+    abstract member UtcNow: DateTimeOffset
+
+type SystemClock() =
+    interface IClock with
+        member _.UtcNow = DateTimeOffset.UtcNow
+
+type Greeter(prefix: string, clock: IClock) =
+    member _.Greet(name: string) =
+        $"{prefix}, {name}. Time: {clock.UtcNow:O}"
+
+let fixedClock =
+    { new IClock with
+        member _.UtcNow = DateTimeOffset.Parse("2026-01-01T00:00:00Z") }
+
+let greeter = Greeter("Hello", fixedClock)
+let message = greeter.Greet("Ada")</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Use when</th><th>Avoid when</th></tr></thead><tbody><tr><td>Module function</td><td>Logic is stateless or dependencies can be explicit parameters.</td><td>You need framework-required object identity or interface implementation.</td></tr><tr><td>Record / union</td><td>You are modeling data snapshots and valid cases.</td><td>You need a mutable object lifecycle with encapsulated internal state.</td></tr><tr><td>Class</td><td>You need constructors, encapsulation, members, inheritance, or .NET framework integration.</td><td>A plain value plus functions is clearer.</td></tr><tr><td>Interface</td><td>A boundary needs substitution or a .NET API expects an interface.</td><td>A closed union of cases is the real model.</td></tr><tr><td>Object expression</td><td>A small one-off interface implementation is enough.</td><td>The implementation deserves a stable named type.</td></tr></tbody></table></div>
+</section>
+<section id="effects" class="chapter" data-level="intermediate"><div class="chapter-kicker">15 · Effects and resources</div><h2>Keep pure transformations separate from side effects</h2>
+<p>Most useful programs interact with files, networks, databases, clocks, and logs. The goal is not to eliminate effects; it is to contain them at clear boundaries.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open System.IO
+
+let parseLines (lines: string seq) =
+    lines
+    |&gt; Seq.choose (fun line -&gt;
+        match System.Int32.TryParse line with
+        | true, value -&gt; Some value
+        | false, _ -&gt; None)
+    |&gt; Seq.toList
+
+let readNumbers path =
+    File.ReadLines path
+    |&gt; parseLines
+
+let writeReport path values =
+    use writer = new StreamWriter(path)
+    values
+    |&gt; List.iter (fun value -&gt; writer.WriteLine(value))</code></pre></div>
+<div class="grid two">
+ <article class="mini-card"><h3>Pure core</h3><p>Functions accept data and return data. They are straightforward to test.</p></article>
+ <article class="mini-card"><h3>Imperative shell</h3><p>Boundary functions read, write, call, log, and schedule. Their effects are visible.</p></article>
+</div>
+<div class="callout tip"><div class="callout-title">Resource handling</div><div>Use <code>use</code> for values that implement <code>IDisposable</code>. Disposal then happens automatically when scope exits.</div></div>
+</section>
+<section id="errors" class="chapter" data-level="intermediate"><div class="chapter-kicker">16 · Error strategy</div><h2>Distinguish domain failures from exceptional failures</h2>
+<p>Use <code>Result</code> for expected, actionable failures. Use exceptions for conditions that violate assumptions, represent infrastructure failure, or must propagate across framework conventions. Convert exceptions at boundaries when the domain requires a stable error vocabulary.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type LoadError =
+    | MissingFile of path: string
+    | InvalidContent of message: string
+    | UnexpectedFailure of message: string
+
+let loadText path =
+    try
+        if not (System.IO.File.Exists path) then
+            Error (MissingFile path)
+        else
+            Ok (System.IO.File.ReadAllText path)
+    with ex -&gt;
+        Error (UnexpectedFailure ex.Message)
+
+let divide numerator denominator =
+    if denominator = 0.0 then Error "denominator cannot be zero"
+    else Ok (numerator / denominator)</code></pre></div>
+<div class="callout warn"><div class="callout-title">Do not erase useful failure detail</div><div>Avoid converting every failure into <code>None</code> or a generic string. Preserve enough structure for callers to respond correctly.</div></div>
+</section>
+<section id="async" class="chapter" data-level="intermediate"><div class="chapter-kicker">17 · Async and tasks</div><h2>Understand workflows, interoperability, and concurrency</h2>
+<p>F# includes <code>async Ellipsis</code> workflows and <code>task Ellipsis</code> expressions. Use tasks naturally at modern .NET boundaries that consume or produce <code>Task</code>. Use F# async where its workflow operators and ecosystem fit the design.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open System.Net.Http
+open System.Threading.Tasks
+
+let http = new HttpClient()
+
+let fetchLengthTask url =
+    task {
+        let! body = http.GetStringAsync(url)
+        return body.Length
+    }
+
+let fetchLengthAsync url =
+    async {
+        let! body = http.GetStringAsync(url) |&gt; Async.AwaitTask
+        return body.Length
+    }
+
+let fetchMany urls =
+    urls
+    |&gt; List.map fetchLengthTask
+    |&gt; Task.WhenAll</code></pre></div>
+<svg class="diagram" viewBox="0 0 920 310" role="img" aria-label="Task timeline diagram">
+ <text x="26" y="38" class="diagram-title">Asynchronous timeline</text>
+ <text x="28" y="94" class="small">caller</text><line x1="120" y1="90" x2="865" y2="90" class="timeline"/>
+ <text x="28" y="168" class="small">request</text><line x1="120" y1="164" x2="865" y2="164" class="timeline"/>
+ <text x="28" y="242" class="small">runtime</text><line x1="120" y1="238" x2="865" y2="238" class="timeline"/>
+ <circle cx="190" cy="90" r="9" class="dot"/><text x="160" y="68" class="small">start task</text>
+ <path d="M190 99 C225 132,245 144,280 155" class="state-arrow"/><circle cx="280" cy="164" r="9" class="dot"/>
+ <path d="M280 173 C310 212,345 222,380 229" class="state-arrow"/><circle cx="380" cy="238" r="9" class="dot"/>
+ <text x="426" y="218" class="small">other work can proceed</text>
+ <path d="M690 229 C725 212,740 190,765 173" class="state-arrow"/><circle cx="765" cy="164" r="9" class="dot"/>
+ <path d="M765 155 C790 132,800 118,818 99" class="state-arrow"/><circle cx="818" cy="90" r="9" class="dot"/>
+ <text x="785" y="68" class="small">resume</text>
+</svg>
+<div class="callout info"><div class="callout-title">Concurrency is not parallelism</div><div>An asynchronous workflow can suspend while waiting. CPU parallelism is a separate choice. Use concurrency to avoid idle blocking and parallelism to distribute independent computation.</div></div>
+</section>
+<section id="ce" class="chapter" data-level="advanced"><div class="chapter-kicker">18 · Computation expressions</div><h2>Recognize workflow syntax and build small domain-specific flows</h2>
+<p>Computation expressions provide syntax for sequencing and combining computations. The F# core library includes sequence, async, task, and query expressions. Custom builders can give <code>let!</code>, <code>return</code>, and related keywords domain-specific meanings.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Validation&lt;'T&gt; = Result&lt;'T, string list&gt;
+
+type ValidationBuilder() =
+    member _.Return(value) = Ok value
+    member _.ReturnFrom(result: Validation&lt;'T&gt;) = result
+    member _.Bind(result, next) =
+        match result with
+        | Ok value -&gt; next value
+        | Error errors -&gt; Error errors
+
+let validation = ValidationBuilder()
+
+let nonBlank field value =
+    if System.String.IsNullOrWhiteSpace value then
+        Error [ $"{field} is required" ]
+    else Ok value
+
+let createUser name email =
+    validation {
+        let! validName = nonBlank "name" name
+        let! validEmail = nonBlank "email" email
+        return {| Name = validName; Email = validEmail |}
+    }</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Keyword</th><th>Builder member typically involved</th><th>Meaning</th></tr></thead><tbody><tr><td><code>let!</code></td><td><code>Bind</code></td><td>Unwrap the current workflow value and continue.</td></tr><tr><td><code>return</code></td><td><code>Return</code></td><td>Lift a plain value into the workflow.</td></tr><tr><td><code>return!</code></td><td><code>ReturnFrom</code></td><td>Return an existing workflow value.</td></tr><tr><td><code>do!</code></td><td><code>Bind</code></td><td>Sequence a workflow value whose useful result is <code>unit</code>.</td></tr><tr><td><code>yield</code></td><td><code>Yield</code></td><td>Produce one element in a generated workflow such as <code>seq</code>.</td></tr></tbody></table></div>
+<div class="callout warn"><div class="callout-title">Do not invent builders prematurely</div><div>Use a computation expression when it makes a recurring sequencing model clearer. A normal function pipeline is easier to understand when it is sufficient.</div></div>
+</section>
+<section id="active-patterns" class="chapter" data-level="advanced"><div class="chapter-kicker">19 · Advanced matching</div><h2>Active patterns and parsing seams</h2>
+<p>Active patterns define named recognizers that can participate in pattern matching. They are useful when raw inputs need domain-readable classification or decomposition.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open System
+
+let (|Int|_|) (text: string) =
+    match Int32.TryParse text with
+    | true, value -&gt; Some value
+    | false, _ -&gt; None
+
+let (|Blank|_|) (text: string) =
+    if String.IsNullOrWhiteSpace text then Some () else None
+
+let classify text =
+    match text with
+    | Blank -&gt; "blank"
+    | Int value when value &gt;= 0 -&gt; $"non-negative integer: {value}"
+    | Int value -&gt; $"negative integer: {value}"
+    | other -&gt; $"text: {other}"</code></pre></div>
+<div class="callout tip"><div class="callout-title">Use them as vocabulary</div><div>An active pattern should usually make the match read closer to the problem domain than a chain of low-level conditions would.</div></div>
+</section>
+<section id="units" class="chapter" data-level="advanced"><div class="chapter-kicker">20 · Compile-time dimensions</div><h2>Units of measure</h2>
+<p>Units of measure attach compile-time dimensions to supported numeric types. They let the compiler reject invalid arithmetic without adding runtime representation cost.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[&lt;Measure&gt;] type m
+[&lt;Measure&gt;] type s
+[&lt;Measure&gt;] type kg
+[&lt;Measure&gt;] type N = kg m / s^2
+
+let distance = 120.0&lt;m&gt;
+let duration = 9.58&lt;s&gt;
+let speed = distance / duration
+// speed : float&lt;m/s&gt;
+
+let force (mass: float&lt;kg&gt;) (acceleration: float&lt;m/s^2&gt;) : float&lt;N&gt; =
+    mass * acceleration
+
+let sprint = force 80.0&lt;kg&gt; 3.2&lt;m/s^2&gt;</code></pre></div>
+<div class="callout info"><div class="callout-title">Where this pays off</div><div>Scientific, financial, telemetry, and domain-specific quantities often look identical at runtime. Units of measure move some category mistakes into compile-time feedback.</div></div>
+</section>
+<section id="srtp" class="chapter" data-level="advanced"><div class="chapter-kicker">21 · Generic power tools</div><h2>Inline functions and statically resolved type parameters</h2>
+<p>F# supports advanced compile-time generic techniques for members and operators through inline functions and statically resolved type parameters. Use them when ordinary generics or interfaces cannot express the requirement cleanly.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>let inline twice value = value + value
+
+let intResult = twice 21
+let decimalResult = twice 21.5M
+let stringResult = twice "ha"
+
+let inline getLength (value: ^T) : int =
+    (^T : (member Length: int) value)
+
+let a = getLength "hello"
+let b = getLength [| 1; 2; 3 |]</code></pre></div>
+<div class="callout warn"><div class="callout-title">Keep SRTP localized</div><div>These techniques can improve performance or API flexibility, but error messages become harder to read. Hide them behind small, well-documented functions.</div></div>
+</section>
+<section id="performance" class="chapter" data-level="advanced"><div class="chapter-kicker">22 · Performance</div><h2>Allocation awareness, structs, spans, and measurement</h2>
+<p>Start with clear code and measure. Then change the representation or traversal strategy where data shows a real bottleneck. F# gives access to .NET performance primitives, including arrays, structs, spans, and byref-like types.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open System
+
+[&lt;Struct&gt;]
+type Pixel = {
+    R: byte
+    G: byte
+    B: byte
+}
+
+let sumBytes (bytes: ReadOnlySpan&lt;byte&gt;) =
+    let mutable total = 0
+    for value in bytes do
+        total &lt;- total + int value
+    total
+
+let processArray (values: int array) =
+    values
+    |&gt; Array.filter (fun value -&gt; value &gt; 0)
+    |&gt; Array.sum</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Pressure</th><th>First options to inspect</th></tr></thead><tbody><tr><td>Repeated indexing into linked lists</td><td>Use arrays or a different algorithm.</td></tr><tr><td>Unneeded full materialization</td><td>Consider <code>seq</code>, iterators, or streaming APIs.</td></tr><tr><td>Hot-path allocation</td><td>Assess arrays, structs, value options, spans, and fewer intermediate collections.</td></tr><tr><td>CPU-bound independent work</td><td>Assess parallel execution only after confirming independence and overhead.</td></tr><tr><td>Slow I/O throughput</td><td>Use asynchronous APIs and bounded concurrency.</td></tr></tbody></table></div>
+<div class="callout warn"><div class="callout-title">Performance work is empirical</div><div>Do not assume that shorter syntax allocates less or that lazy traversal is always faster. Benchmark the relevant workload and include realistic data sizes.</div></div>
+</section>
+<section id="metaprogramming" class="chapter" data-level="advanced"><div class="chapter-kicker">23 · Information-rich programming</div><h2>Quotations and type providers</h2>
+<p>Quotations represent F# expressions as data for inspection or translation. Type providers surface types, properties, and methods based on external schemas or information sources at development time.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open Microsoft.FSharp.Quotations
+
+let expression : Expr&lt;int&gt; = &lt;@ 1 + 2 * 3 @&gt;
+printfn "%A" expression
+
+// Type-provider usage depends on the selected provider package and schema source.
+// The principle: external structure appears as typed program surface at design time.</code></pre></div>
+<div class="grid two">
+ <article class="mini-card"><h3>Quotation</h3><p>Use when an expression itself must be inspected, translated, or carried as data.</p></article>
+ <article class="mini-card"><h3>Type provider</h3><p>Use when a stable external schema should shape a strongly typed programming experience.</p></article>
+</div>
+<div class="callout warn"><div class="callout-title">Trust boundary</div><div>A type provider is executable code used during development. Treat provider packages and schema connections as supply-chain and security decisions.</div></div>
+</section>
+<section id="testing" class="chapter" data-level="intermediate"><div class="chapter-kicker">24 · Testing and tooling</div><h2>Format, lint, test, and iterate</h2>
+<p>Use the standard .NET project workflow. Keep pure logic in small functions, then test with examples and properties. Use a formatter to normalize style and reduce review noise.</p>
+<div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code># Create a solution and projects
+dotnet new sln -n Acme
+dotnet new classlib --language "F#" -n Acme.Core
+dotnet new xunit --language "F#" -n Acme.Core.Tests
+dotnet sln add Acme.Core/Acme.Core.fsproj
+dotnet sln add Acme.Core.Tests/Acme.Core.Tests.fsproj
+dotnet add Acme.Core.Tests/Acme.Core.Tests.fsproj reference Acme.Core/Acme.Core.fsproj
+
+dotnet test
+
+# Community formatter listed in F# development-tool documentation
+dotnet tool install fantomas
+fantomas .</code></pre></div>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>module PricingTests
+
+open Xunit
+
+[&lt;Fact&gt;]
+let ``discount preserves zero subtotal`` () =
+    let actual = 0.0M * (1.0M - 0.2M)
+    Assert.Equal(0.0M, actual)
+
+[&lt;Theory&gt;]
+[&lt;InlineData(10, 20)&gt;]
+[&lt;InlineData(0, 0)&gt;]
+let ``doubling works`` input expected =
+    Assert.Equal(expected, input * 2)</code></pre></div>
+<div class="callout tip"><div class="callout-title">Testing architecture</div><div>Pure domain functions should dominate the test suite. Boundary tests then verify serialization, persistence, HTTP behavior, and infrastructure integration.</div></div>
+</section>
+<section id="interop" class="chapter" data-level="intermediate"><div class="chapter-kicker">25 · Application architecture</div><h2>Build with a functional core and explicit boundaries</h2>
+<p>A durable F# service separates domain decisions from transport and persistence. External data is parsed into domain types; domain functions produce decisions; boundaries execute effects.</p>
+<svg class="diagram" viewBox="0 0 930 320" role="img" aria-label="Functional core architecture diagram">
+ <text x="26" y="40" class="diagram-title">Functional core, explicit shell</text>
+ <rect x="42" y="104" width="160" height="82" rx="16" class="box-a"/><text x="122" y="140">HTTP / CLI</text><text x="122" y="164" class="small">raw input</text>
+ <rect x="278" y="104" width="160" height="82" rx="16" class="box-b"/><text x="358" y="140">Boundary</text><text x="358" y="164" class="small">parse + validate</text>
+ <rect x="514" y="104" width="160" height="82" rx="16" class="box-c"/><text x="594" y="140">Domain</text><text x="594" y="164" class="small">pure decisions</text>
+ <rect x="750" y="104" width="150" height="82" rx="16" class="box-d"/><text x="825" y="140">Effects</text><text x="825" y="164" class="small">store + send</text>
+ <path d="M202 145 H278 M438 145 H514 M674 145 H750" class="state-arrow"/>
+ <text x="42" y="245" class="caption">Push uncertainty to boundaries. Convert validated data into narrow domain types before core logic runs.</text>
+</svg>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Email = private Email of string
+
+type CreateAccount = {
+    Name: string
+    Email: Email
+}
+
+type AccountEvent =
+    | AccountCreated of id: System.Guid * email: Email
+    | WelcomeEmailRequested of email: Email
+
+module Email =
+    let tryCreate raw =
+        if System.String.IsNullOrWhiteSpace raw || not (raw.Contains "@") then
+            Error "invalid email"
+        else
+            Ok (Email (raw.Trim().ToLowerInvariant()))
+
+module Account =
+    let decide command =
+        let id = System.Guid.NewGuid()
+        [ AccountCreated(id, command.Email)
+          WelcomeEmailRequested command.Email ]</code></pre></div>
+</section>
+<section id="web" class="chapter" data-level="advanced"><div class="chapter-kicker">26 · Beyond .NET</div><h2>Fable and additional compilation targets</h2>
+<p>F# is most commonly used on .NET. Fable is a compiler that brings F# into other target ecosystems. Historically centered on JavaScript, Fable documentation states that Fable 4 can also target languages such as TypeScript, Rust, and Python. Treat target compatibility as a separate engineering surface: not every .NET API maps directly.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>type Shape =
+    | Square of side: float
+    | Rectangle of width: float * height: float
+
+let area shape =
+    match shape with
+    | Square side -&gt; side * side
+    | Rectangle (width, height) -&gt; width * height</code></pre></div>
+<div class="callout info"><div class="callout-title">Architectural use</div><div>A shared domain layer can be valuable across server and client targets, but keep target-specific I/O and platform APIs at the edges.</div></div>
+</section>
+<section id="mini-project" class="chapter" data-level="project"><div class="chapter-kicker">27 · Worked project</div><h2>A small order-pricing engine from raw input to report</h2>
+<p>This project combines validated wrappers, records, discriminated unions, results, lists, folds, and a boundary function. It is deliberately small enough to paste into <code>dotnet fsi</code>.</p>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>open System
+
+type ProductCode = private ProductCode of string
+type Money = private Money of decimal
+
+type Line = {
+    Product: ProductCode
+    Quantity: int
+    UnitPrice: Money
+}
+
+type Discount =
+    | NoDiscount
+    | Percentage of decimal
+    | FixedAmount of Money
+
+type PricingError =
+    | InvalidProductCode
+    | InvalidQuantity of int
+    | NegativeMoney of decimal
+    | DiscountExceedsSubtotal
+
+module ProductCode =
+    let create raw =
+        if String.IsNullOrWhiteSpace raw then Error InvalidProductCode
+        else Ok (ProductCode (raw.Trim().ToUpperInvariant()))
+
+module Money =
+    let create amount =
+        if amount &lt; 0.0M then Error (NegativeMoney amount)
+        else Ok (Money amount)
+
+    let value (Money amount) = amount
+    let zero = Money 0.0M
+    let add (Money a) (Money b) = Money (a + b)
+    let multiply quantity (Money amount) = Money (decimal quantity * amount)
+    let subtract (Money a) (Money b) = Money (a - b)
+
+module Line =
+    let create rawProduct quantity rawPrice =
+        match ProductCode.create rawProduct, Money.create rawPrice with
+        | Error error, _ -&gt; Error error
+        | _, Error error -&gt; Error error
+        | Ok product, Ok price when quantity &lt;= 0 -&gt; Error (InvalidQuantity quantity)
+        | Ok product, Ok price -&gt; Ok { Product = product; Quantity = quantity; UnitPrice = price }
+
+    let subtotal line = Money.multiply line.Quantity line.UnitPrice
+
+module Pricing =
+    let subtotal lines =
+        lines
+        |&gt; List.map Line.subtotal
+        |&gt; List.fold Money.add Money.zero
+
+    let applyDiscount discount subtotal =
+        match discount with
+        | NoDiscount -&gt; Ok subtotal
+        | Percentage rate when rate &lt; 0.0M || rate &gt; 1.0M -&gt; Error DiscountExceedsSubtotal
+        | Percentage rate -&gt;
+            subtotal
+            |&gt; Money.value
+            |&gt; fun amount -&gt; amount * (1.0M - rate)
+            |&gt; Money.create
+        | FixedAmount reduction -&gt;
+            if Money.value reduction &gt; Money.value subtotal then Error DiscountExceedsSubtotal
+            else Ok (Money.subtract subtotal reduction)
+
+let price lines discount =
+    lines
+    |&gt; Pricing.subtotal
+    |&gt; Pricing.applyDiscount discount
+
+let demo =
+    match Line.create " book-01 " 2 19.95M, Line.create "pen-02" 3 2.5M with
+    | Ok book, Ok pen -&gt;
+        price [ book; pen ] (Percentage 0.10M)
+        |&gt; Result.map Money.value
+    | Error error, _
+    | _, Error error -&gt; Error error
+
+printfn "%A" demo</code></pre></div>
+<div class="checklist">
+ <label><input type="checkbox"> Paste the project into an <code>.fsx</code> file and run it with <code>dotnet fsi</code>.</label>
+ <label><input type="checkbox"> Add a <code>BuyOneGetOne</code> discount case.</label>
+ <label><input type="checkbox"> Add a structured validation error for an empty order.</label>
+ <label><input type="checkbox"> Refactor result sequencing with a small computation expression or helper function.</label>
+ <label><input type="checkbox"> Add tests for boundary values: zero, negative, exact subtotal, and excessive discount.</label>
+</div>
+</section>
+<section id="cookbook" class="chapter" data-level="reference"><div class="chapter-kicker">28 · Cookbook</div><h2>Common translations into idiomatic F#</h2>
+<div class="table-wrap"><table><thead><tr><th>Intent</th><th>Prefer</th><th>Example</th></tr></thead><tbody><tr><td>Transform every item</td><td><code>map</code></td><td><code>items |> List.map normalize</code></td></tr><tr><td>Retain matching items</td><td><code>filter</code></td><td><code>items |> List.filter isValid</code></td></tr><tr><td>Parse and discard failures</td><td><code>choose</code></td><td><code>texts |> List.choose tryParse</code></td></tr><tr><td>Aggregate</td><td><code>fold</code>, <code>sumBy</code>, <code>groupBy</code></td><td><code>lines |> List.sumBy Line.subtotal</code></td></tr><tr><td>Represent optional data</td><td><code>option</code></td><td><code>string option</code></td></tr><tr><td>Represent expected failure</td><td><code>Result</code></td><td><code>Result&lt;Order, ValidationError list&gt;</code></td></tr><tr><td>Represent modes or states</td><td>Discriminated union</td><td><code>Draft | Review | Published</code></td></tr><tr><td>Represent validated scalar</td><td>Single-case union with private case</td><td><code>Email of string</code></td></tr><tr><td>Acquire disposable resource</td><td><code>use</code></td><td><code>use stream = File.OpenRead path</code></td></tr><tr><td>Integrate <code>Task</code>-based .NET API</td><td><code>task { ... }</code></td><td><code>let! body = client.GetStringAsync url</code></td></tr></tbody></table></div>
+<div class="code-shell"><div class="code-head"><span>fsharp</span><button class="copy-btn" type="button">Copy</button></div><pre><code>// Before: incidental mutation
+let mutable total = 0
+for value in values do
+    if value &gt; 0 then total &lt;- total + value
+
+// After: state the transformation
+let total =
+    values
+    |&gt; List.filter (fun value -&gt; value &gt; 0)
+    |&gt; List.sum</code></pre></div>
+</section>
+<section id="pitfalls" class="chapter" data-level="reference"><div class="chapter-kicker">29 · Pitfalls</div><h2>Frequent mistakes and how to correct them</h2>
+<div class="table-wrap"><table><thead><tr><th>Mistake</th><th>Why it causes trouble</th><th>Correction</th></tr></thead><tbody><tr><td>Adding parentheses around every function call</td><td>It obscures F# application syntax and can create tuple arguments accidentally.</td><td>Write <code>f x y</code>; use parentheses to control grouping.</td></tr><tr><td>Using <code>List.item</code> repeatedly in a loop</td><td>Lists are linked; repeated indexing can become costly.</td><td>Traverse once or use an array.</td></tr><tr><td>Using <code>Option.get</code> reflexively</td><td>Absence becomes a runtime exception.</td><td>Match, map, bind, or choose a default deliberately.</td></tr><tr><td>Representing workflow state with booleans</td><td>Impossible combinations remain representable.</td><td>Use a discriminated union.</td></tr><tr><td>Making everything generic or inline</td><td>Type errors and APIs become harder to understand.</td><td>Keep advanced generic machinery localized.</td></tr><tr><td>Putting I/O inside domain decisions</td><td>Tests become slow and reasoning becomes tangled.</td><td>Separate pure decisions from effect execution.</td></tr><tr><td>Assuming laziness always improves performance</td><td>Deferred work can repeat or add iterator overhead.</td><td>Measure; materialize deliberately where appropriate.</td></tr><tr><td>Ignoring file order</td><td>Dependencies become awkward and cyclic design pressure grows.</td><td>Order files from foundational domain types toward boundaries.</td></tr></tbody></table></div>
+</section>
+<section id="roadmap" class="chapter" data-level="reference"><div class="chapter-kicker">30 · Roadmap</div><h2>A staged path from beginner to advanced</h2>
+<div class="roadmap">
+ <article><span>Stage 1</span><h3>Expression fluency</h3><p>Bindings, functions, types, pipelines, lists, records, union cases, and matching.</p></article>
+ <article><span>Stage 2</span><h3>Domain modeling</h3><p>Options, results, private wrappers, validation, modules, and pure-core architecture.</p></article>
+ <article><span>Stage 3</span><h3>Runtime boundaries</h3><p>.NET libraries, classes, interfaces, resources, tasks, serialization, and tests.</p></article>
+ <article><span>Stage 4</span><h3>Specialized tools</h3><p>Computation expressions, active patterns, units of measure, SRTP, spans, quotations, type providers, and Fable.</p></article>
+</div>
+<div class="checklist">
+ <label><input type="checkbox"> I can read inferred function signatures.</label>
+ <label><input type="checkbox"> I can decide between tuple, record, and discriminated union.</label>
+ <label><input type="checkbox"> I can transform a list without a mutable loop.</label>
+ <label><input type="checkbox"> I can model absence with <code>option</code> and expected failure with <code>Result</code>.</label>
+ <label><input type="checkbox"> I can keep I/O outside a pure domain function.</label>
+ <label><input type="checkbox"> I can choose between <code>async</code> and <code>task</code> at a boundary.</label>
+ <label><input type="checkbox"> I know when advanced tools are useful and when they are unnecessary.</label>
+</div>
+</section>
+<section id="quiz" class="chapter" data-level="reference"><div class="chapter-kicker">31 · Self-check</div><h2>Interactive knowledge check</h2>
+<p>Use this as a compact retrieval exercise. Each answer includes the reasoning rule to retain.</p>
+<div class="quiz" id="quiz-grid">
+ <article class="quiz-card" data-answer="b"><h3>1. Which type best models a payment that is either pending, settled with a receipt, or failed with a reason?</h3><button data-value="a">A record with three booleans</button><button data-value="b">A discriminated union with three cases</button><button data-value="c">A string</button><p class="quiz-result"></p></article>
+ <article class="quiz-card" data-answer="c"><h3>2. Which collection is the clearest default for deferred enumeration of a large stream?</h3><button data-value="a">list</button><button data-value="b">array</button><button data-value="c">seq</button><p class="quiz-result"></p></article>
+ <article class="quiz-card" data-answer="a"><h3>3. What does <code>value |> f</code> mean?</h3><button data-value="a">Apply <code>f</code> to <code>value</code></button><button data-value="b">Compose <code>value</code> with <code>f</code></button><button data-value="c">Mutate <code>value</code></button><p class="quiz-result"></p></article>
+ <article class="quiz-card" data-answer="b"><h3>4. Which construct should normally represent a validation failure a caller can correct?</h3><button data-value="a">Process termination</button><button data-value="b">Result</button><button data-value="c">Unchecked cast</button><p class="quiz-result"></p></article>
+ <article class="quiz-card" data-answer="c"><h3>5. What is a sound first response to a suspected hot-path allocation problem?</h3><button data-value="a">Rewrite everything with mutation</button><button data-value="b">Remove type annotations</button><button data-value="c">Measure the real workload, then inspect representation and traversal</button><p class="quiz-result"></p></article>
+</div>
+</section>
+<section id="reference" class="chapter" data-level="reference"><div class="chapter-kicker">32 · Reference</div><h2>Operator, keyword, and command quick sheet</h2>
+<div class="grid two">
+ <div>
+ <h3>Core operators</h3>
+ <div class="table-wrap"><table><thead><tr><th>Operator</th><th>Meaning</th></tr></thead><tbody><tr><td><code>|&gt;</code></td><td>Forward pipeline</td></tr><tr><td><code>&lt;|</code></td><td>Backward pipeline</td></tr><tr><td><code>&gt;&gt;</code></td><td>Forward composition</td></tr><tr><td><code>&lt;&lt;</code></td><td>Backward composition</td></tr><tr><td><code>::</code></td><td>List cons</td></tr><tr><td><code>@</code></td><td>List concatenation</td></tr><tr><td><code>&lt;-</code></td><td>Assignment to mutable storage</td></tr><tr><td><code>-&gt;</code></td><td>Function type or match branch</td></tr><tr><td><code>|</code></td><td>Union case or match branch</td></tr><tr><td><code>..</code></td><td>Range</td></tr></tbody></table></div>
+ </div>
+ <div>
+ <h3>Everyday CLI</h3>
+ <div class="code-shell"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>dotnet fsi
+dotnet fsi script.fsx
+dotnet new console --language "F#" -n App
+dotnet new classlib --language "F#" -n Core
+dotnet new xunit --language "F#" -n Core.Tests
+dotnet build
+dotnet test
+dotnet run
+dotnet add package PACKAGE_NAME</code></pre></div>
+ </div>
+</div>
+<h3>High-value keywords</h3>
+<div class="table-wrap"><table><thead><tr><th>Keyword</th><th>Primary role</th></tr></thead><tbody><tr><td><code>let</code></td><td>Bind a value or function</td></tr><tr><td><code>type</code></td><td>Declare a type</td></tr><tr><td><code>match ... with</code></td><td>Pattern-match an input</td></tr><tr><td><code>function</code></td><td>Create a pattern-matching function</td></tr><tr><td><code>module</code></td><td>Group code</td></tr><tr><td><code>namespace</code></td><td>Organize modules and types</td></tr><tr><td><code>open</code></td><td>Bring names into scope</td></tr><tr><td><code>mutable</code></td><td>Opt into mutable storage</td></tr><tr><td><code>use</code></td><td>Bind and dispose a resource</td></tr><tr><td><code>async</code></td><td>Create an F# async workflow</td></tr><tr><td><code>task</code></td><td>Create a .NET task expression</td></tr><tr><td><code>rec</code></td><td>Enable recursion</td></tr><tr><td><code>inline</code></td><td>Inline a function; enables certain advanced generic techniques</td></tr></tbody></table></div>
+</section>
+<section id="sources" class="chapter" data-level="reference"><div class="chapter-kicker">33 · Sources</div><h2>Primary documentation and further reading</h2>
+<p>This guide is an original synthesis designed for offline use. The links below are the primary references used to verify tooling commands, language capabilities, and current documentation surfaces.</p>
+
+<ul class="sources">
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/" target="_blank" rel="noreferrer">Microsoft Learn: F# documentation hub</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/get-started/get-started-command-line" target="_blank" rel="noreferrer">Microsoft Learn: Get started with F# with the .NET CLI</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/tools/fsharp-interactive/" target="_blank" rel="noreferrer">Microsoft Learn: F# Interactive</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/" target="_blank" rel="noreferrer">Microsoft Learn: F# Language Reference</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/functions/" target="_blank" rel="noreferrer">Microsoft Learn: Functions</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/records" target="_blank" rel="noreferrer">Microsoft Learn: Records</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/discriminated-unions" target="_blank" rel="noreferrer">Microsoft Learn: Discriminated unions</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/pattern-matching" target="_blank" rel="noreferrer">Microsoft Learn: Pattern matching</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/fsharp-collection-types" target="_blank" rel="noreferrer">Microsoft Learn: F# collection types</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/options" target="_blank" rel="noreferrer">Microsoft Learn: Options</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/computation-expressions" target="_blank" rel="noreferrer">Microsoft Learn: Computation expressions</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/task-expressions" target="_blank" rel="noreferrer">Microsoft Learn: Task expressions</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/active-patterns" target="_blank" rel="noreferrer">Microsoft Learn: Active patterns</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/units-of-measure" target="_blank" rel="noreferrer">Microsoft Learn: Units of measure</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/tutorials/type-providers/" target="_blank" rel="noreferrer">Microsoft Learn: Type providers</a></li>
+ <li><a href="https://learn.microsoft.com/en-us/dotnet/fsharp/tools/development-tools" target="_blank" rel="noreferrer">Microsoft Learn: F# development tools</a></li>
+ <li><a href="https://fsharp.org/" target="_blank" rel="noreferrer">F# Software Foundation: fsharp.org</a></li>
+ <li><a href="https://fable.io/docs/" target="_blank" rel="noreferrer">Fable documentation</a></li>
+</ul>
+
+</section>
+<footer>F# from A to Z · Original synthesis built from primary documentation. External links are confined to the Sources chapter.</footer>
+</main>
+</div>
+<script>
+const qs=(s,p=document)=>p.querySelector(s), qsa=(s,p=document)=>[...p.querySelectorAll(s)];
+function saveTheme(next){try{localStorage.setItem('fsharp-theme',next)}catch{}}
+function loadTheme(){try{return localStorage.getItem('fsharp-theme')||'dark'}catch{return 'dark'}}
+function setTheme(next){document.documentElement.classList.toggle('light',next==='light');saveTheme(next)}
+setTheme(loadTheme());
+qsa('.theme-toggle').forEach(b=>b.addEventListener('click',()=>setTheme(document.documentElement.classList.contains('light')?'dark':'light')));
+const mobileDrawer=qs('#mobile-drawer'); qs('#mobile-menu').addEventListener('click',()=>mobileDrawer.classList.toggle('open')); qsa('#mobile-toc a').forEach(a=>a.addEventListener('click',()=>mobileDrawer.classList.remove('open')));
+qsa('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{const text=btn.closest('.code-shell').querySelector('code').innerText;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}catch{btn.textContent='Select manually';setTimeout(()=>btn.textContent='Copy',1400)}}));
+const navLinks=qsa('#toc a');
+qs('#nav-search').addEventListener('input',e=>{const term=e.target.value.toLowerCase();navLinks.forEach(a=>a.classList.toggle('hidden',!a.textContent.toLowerCase().includes(term)))});
+qs('#collapse-nav').addEventListener('click',()=>{const visible=['start','core'];const focusing=qs('#collapse-nav').dataset.focus!=='on';qs('#collapse-nav').dataset.focus=focusing?'on':'off';qs('#collapse-nav').textContent=focusing?'All':'Focus';navLinks.forEach(a=>a.classList.toggle('hidden',focusing&&!visible.includes(a.dataset.level)))});
+function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;qs('#progress').style.width=(max?scrollY/max*100:0)+'%';let current='orientation';qsa('.chapter').forEach(s=>{if(s.getBoundingClientRect().top<130)current=s.id});navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current))}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const pipeFns=[['trim',s=>s.trim()],['split words',s=>s.split(/\s+/)],['map uppercase',xs=>xs.map(x=>x.toUpperCase())],['join with ·',xs=>xs.join(' · ')]];
+let pipeIndex=0,pipeValue='';
+function resetPipe(){pipeIndex=0;pipeValue=qs('#pipeline-input').value;qs('#pipeline-steps').innerHTML=`<li><b>input</b>: ${JSON.stringify(pipeValue)}</li>`}
+qs('#pipeline-reset').addEventListener('click',resetPipe);qs('#pipeline-input').addEventListener('input',resetPipe);
+qs('#pipeline-next').addEventListener('click',()=>{if(pipeIndex>=pipeFns.length)return;const [name,fn]=pipeFns[pipeIndex++];pipeValue=fn(pipeValue);qs('#pipeline-steps').insertAdjacentHTML('beforeend',`<li><b>${name}</b>: ${JSON.stringify(pipeValue)}</li>`)});resetPipe();
+function classify(){const n=Number(qs('#pattern-input').value);let result;if(Number.isNaN(n))result='No integer supplied.';else if(n===0)result='| 0 -> "zero"';else if(n%2===0&&n>0)result='| n when n % 2 = 0 && n > 0 -> "positive even"';else if(n<0)result='| n when n < 0 -> "negative"';else result='| _ -> "other"';qs('#pattern-output').textContent=result}
+qs('#pattern-run').addEventListener('click',classify);classify();
+const collectionAnswers={prepend:'Use list: immutable singly linked structure with natural head/tail traversal.',index:'Use array: contiguous, fixed-size storage with fast indexed access and opt-in mutation.',lazy:'Use seq: deferred IEnumerable<T> enumeration, especially when only part of the stream may be consumed.',lookup:'Use Map: immutable key/value lookup preserved as a value.',unique:'Use Set: immutable membership and set-algebra operations.'};
+qsa('[data-choice]').forEach(b=>b.addEventListener('click',()=>qs('#collection-output').textContent=collectionAnswers[b.dataset.choice]));
+qsa('.quiz-card button').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('.quiz-card'), correct=btn.dataset.value===card.dataset.answer;qsa('button',card).forEach(b=>b.classList.remove('correct','incorrect'));btn.classList.add(correct?'correct':'incorrect');qs('.quiz-result',card).textContent=correct?'Correct. Retain the modeling rule, not just the answer.':'Not quite. Revisit the relevant chapter and try again.'}));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

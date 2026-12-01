@@ -1,0 +1,23 @@
+(function(){
+  'use strict';
+  if(window.__CLL_NAV_LOADED__) return;
+  window.__CLL_NAV_LOADED__=true;
+  const M=window.CODE_LANGUAGE_LIBRARY;
+  if(!M || !document.body) return;
+  const gid=document.body.dataset.libraryGuideId || document.querySelector('meta[name="library-guide-id"]')?.content;
+  if(!gid) return;
+  const byId=Object.fromEntries(M.guides.map(g=>[g.id,g]));
+  const g=byId[gid]; if(!g) return;
+  const root=document.body.dataset.libraryRoot || '../../';
+  const href=(path)=>root+path;
+  const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const guideLink=(id,label)=>{const x=byId[id]; return x?`<a href="${esc(href(x.canonical_path))}">${esc(label||x.title)}</a>`:''};
+  const focus=g.primary_map_node?`?focus=${encodeURIComponent(g.primary_map_node)}`:'';
+  const related=(g.related_guides||[]).filter(id=>byId[id]).map(id=>guideLink(id)).join('');
+  const nav=document.createElement('nav'); nav.className='cll-nav cll-nav__top'; nav.setAttribute('aria-label','Code Language Library navigation');
+  nav.innerHTML=`<div class="cll-nav__left"><span class="cll-nav__brand">Code Language Library</span><span class="cll-nav__links"><a href="${esc(href('index.html'))}">Library Home</a><span class="cll-nav__sep">·</span><a href="${esc(href('map/system-map.html'+focus))}">System Map</a><span class="cll-nav__sep">·</span><a href="${esc(href('index.html#family-'+g.family))}">${esc((M.families.find(f=>f.id===g.family)||{}).label||'Family View')}</a>${related?`<span class="cll-nav__sep">·</span><details class="cll-nav__related"><summary>Related Guides ▾</summary><div class="cll-nav__related-menu">${related}</div></details>`:''}</span></div><div class="cll-nav__pager">${g.previous_guide?guideLink(g.previous_guide,'← Previous'):''}${g.next_guide?guideLink(g.next_guide,'Next →'):''}</div>`;
+  document.body.insertBefore(nav,document.body.firstChild);
+  const bottom=document.createElement('nav'); bottom.className='cll-nav cll-nav__bottom'; bottom.setAttribute('aria-label','Code Language Library footer navigation');
+  bottom.innerHTML=`<div class="cll-nav__pager">${g.previous_guide?guideLink(g.previous_guide,'← Previous Guide'):''}<a href="${esc(href('map/system-map.html'+focus))}">Return to System Map</a>${g.next_guide?guideLink(g.next_guide,'Next Guide →'):''}</div>`;
+  document.body.appendChild(bottom);
+})();

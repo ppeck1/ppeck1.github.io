@@ -25,11 +25,10 @@ The model can propose metadata. It cannot make a document canonical. An operator
 
 ## Follow a document through the system
 
-1. Import or write a document with source metadata.
-2. Inspect its relationships, conflicts, and review status.
-3. Review proposed changes before applying them.
-4. Record an accepted transition while retaining the history.
-5. Retrieve the document with its provenance and currentness visible.
+1. **Start with an ordinary Markdown file.** The October source update lets me index UTF-8 Markdown as it is. Bag of Holding preserves the original bytes and treats a new file as draft evidence until an operator reviews it.
+2. **See what changed.** When a managed source changes, goes missing, or becomes invalid, the observation is recorded alongside earlier revisions. An incomplete scan leaves the source state uncertain.
+3. **Review before promoting.** I can inspect conflicts, relationships, and proposed metadata changes, then record an accepted lifecycle transition with its history.
+4. **Retrieve cited evidence.** An exact identifier or phrase search returns cited evidence from the indexed snapshot and reports whether coverage of that snapshot was complete, partial, or unknown. A read-only local HTTP client carries those citations and coverage details to other tools.
 
 ![Retained isolated-demo dashboard](/assets/Images/projects/boh/boh_dashboard_screenshot.jpg)
 
@@ -41,7 +40,7 @@ The dashboard, library, and relationship view make that state inspectable. The s
 
 The public repository is a sanitized source export. It includes portable application code, demo material, and a public test inventory. Private corpora, runtime databases, credentials, operational MCP deployment, and other-project integration tooling remain outside it.
 
-The [public update and verification boundary](https://github.com/ppeck1/Bag-of-Holding/blob/main/docs/PUBLIC_UPDATE_2026_10.md#verification-boundary) identify what is included and what remains private. Public CI reports the exported suite's result; counts from the complete private system are not public test results.
+The [October public source update](https://github.com/ppeck1/Bag-of-Holding/blob/main/docs/PUBLIC_UPDATE_2026_10.md#verification-boundary) documents what the export includes and how its checks are scoped. Public CI reports the exported suite's result; counts from the complete private system are not public test results.
 
 ## What this demonstrates
 

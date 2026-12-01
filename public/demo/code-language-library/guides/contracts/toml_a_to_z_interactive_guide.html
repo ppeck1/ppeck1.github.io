@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TOML A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0f1220;--panel:#171b2d;--panel2:#202640;--text:#eef2ff;--muted:#aab4d4;--accent:#8bd3ff;--accent2:#ffd166;--ok:#8ef0a0;--bad:#ff8f8f;--code:#0b1020;--line:#303a60;--shadow:0 18px 50px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#090b13,#12162a 45%,#101827);color:var(--text);line-height:1.55}a{color:var(--accent)}code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}header{padding:54px 24px 28px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 20% 0%,rgba(139,211,255,.25),transparent 35%),radial-gradient(circle at 80% 10%,rgba(255,209,102,.16),transparent 30%)}.wrap{max-width:1220px;margin:0 auto}.eyebrow{color:var(--accent2);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}h1{font-size:clamp(2.2rem,5vw,5rem);line-height:.95;margin:.25em 0}.subtitle{font-size:1.2rem;color:var(--muted);max-width:900px}.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:8px 10px;border-radius:999px;color:#dbe5ff;font-size:.9rem}main{display:grid;grid-template-columns:290px 1fr;gap:22px;max-width:1280px;margin:0 auto;padding:24px}.toc{position:sticky;top:12px;align-self:start;background:rgba(23,27,45,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);max-height:calc(100vh - 24px);overflow:auto}.toc h2{font-size:1rem;margin:4px 8px 10px}.toc a{display:block;text-decoration:none;color:var(--muted);padding:7px 8px;border-radius:10px;font-size:.92rem}.toc a:hover{background:var(--panel2);color:var(--text)}section{background:rgba(23,27,45,.78);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:22px;box-shadow:var(--shadow)}h2{font-size:2rem;margin:0 0 12px}h3{font-size:1.35rem;margin:26px 0 8px}p{margin:10px 0;color:#dce5ff}.muted{color:var(--muted)}.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:rgba(32,38,64,.82);border:1px solid var(--line);border-radius:16px;padding:16px}.card h4{margin:0 0 8px;color:#fff}.note{border-left:4px solid var(--accent);padding:12px 14px;background:rgba(139,211,255,.08);border-radius:12px;margin:14px 0}.warn{border-left-color:var(--accent2);background:rgba(255,209,102,.08)}.bad{border-left-color:var(--bad);background:rgba(255,143,143,.08)}pre{background:var(--code);border:1px solid #273052;border-radius:14px;padding:14px;overflow:auto;color:#f5f7ff;font-size:.9rem;position:relative}button{background:linear-gradient(135deg,#26335f,#35498b);border:1px solid #5366a8;color:#fff;border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:700}button:hover{filter:brightness(1.12)}.copy{position:absolute;right:8px;top:8px;font-size:.75rem;padding:5px 8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tab{background:#202640;color:var(--muted);border:1px solid var(--line)}.tab.active{color:#111827;background:var(--accent2);border-color:var(--accent2)}.tabPanel{display:none}.tabPanel.active{display:block}.diagram{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;margin:18px 0}.box{padding:14px;border-radius:16px;text-align:center;border:1px solid var(--line);background:linear-gradient(180deg,#202640,#171b2d)}.arrow{font-size:1.8rem;color:var(--accent2)}textarea{width:100%;min-height:340px;background:#090e1d;color:#eef2ff;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}#parseOut{white-space:pre-wrap;min-height:340px}.quizQ{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.answer{display:none;margin-top:8px;color:var(--ok)}table{width:100%;border-collapse:collapse;margin:12px 0;overflow:hidden;border-radius:12px}th,td{border:1px solid var(--line);padding:10px;vertical-align:top}th{background:#202640;text-align:left}td{background:rgba(15,18,32,.45)}.pillok{color:#06140a;background:var(--ok);border-radius:999px;padding:2px 8px;font-weight:800}.pillbad{color:#240909;background:var(--bad);border-radius:999px;padding:2px 8px;font-weight:800}.footer{font-size:.9rem;color:var(--muted);padding:24px;text-align:center}@media(max-width:920px){main{grid-template-columns:1fr}.toc{position:relative;max-height:none}.two,.three{grid-template-columns:1fr}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="toml">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="toml" data-library-root="../../">
+<header><div class="wrap"><div class="eyebrow">Configuration language • Dense interactive reference</div><h1>TOML A-to-Z</h1><p class="subtitle">A practical, conclusive guide to TOML as a human-centered configuration language: syntax, types, tables, arrays, parser behavior, schema validation, application design, package files, tooling, compatibility, and failure modes.</p><div class="meta"><span class="chip">Covers TOML v1.0.0 + v1.1.0 boundary</span><span class="chip">Interactive parser model</span><span class="chip">Visual mental models</span><span class="chip">Beginner → advanced</span></div></div></header>
+<main>
+<nav class="toc"><h2>Contents</h2><a href="#orientation">1. Orientation</a><a href="#mental-model">2. Mental model</a><a href="#syntax">3. Syntax core</a><a href="#types">4. Scalar types</a><a href="#tables">5. Tables</a><a href="#arrays">6. Arrays</a><a href="#strings">7. Strings</a><a href="#dates">8. Dates and times</a><a href="#interactive">9. Interactive TOML lab</a><a href="#design">10. Config design</a><a href="#schemas">11. Schemas and validation</a><a href="#ecosystem">12. Ecosystem files</a><a href="#tooling">13. Tooling</a><a href="#pitfalls">14. Pitfalls</a><a href="#advanced">15. Advanced patterns</a><a href="#compare">16. TOML vs JSON/YAML/INI</a><a href="#cheatsheet">17. Cheat sheet</a><a href="#sources">18. Sources</a></nav>
+<div>
+<section id="orientation"><h2>1. Orientation: what TOML is for</h2><p>TOML is a configuration file format designed for humans first. Its official goal is to be easy to read, map unambiguously to a hash table, and parse cleanly into data structures across languages. Current official TOML is v1.1.0, published December 2025; v1.0.0 remains the practical compatibility baseline for many tools and package ecosystems.</p><div class="note"><strong>Practical rule:</strong> write TOML v1.0.0 unless you know every consumer supports v1.1.0. Use v1.1.0 features deliberately, not accidentally.</div><div class="grid three"><div class="card"><h4>Best use</h4><p>Project configuration, package metadata, application settings, tool configs, test matrices, deployment parameters.</p></div><div class="card"><h4>Weak use</h4><p>Large relational datasets, complex document markup, streaming events, deeply polymorphic records, arbitrary graph structures.</p></div><div class="card"><h4>Core promise</h4><p>Readable hierarchy without YAML’s implicit surprises or JSON’s quoting/comma burden.</p></div></div></section>
+<section id="mental-model"><h2>2. Mental model: TOML is a tree of tables</h2><p>A TOML document is a nested map. TOML calls each map a <strong>table</strong>. A table is closer to a dictionary/object/hash map than to a SQL table.</p><div class="diagram"><div class="box"><strong>TOML text</strong><br><code>[server]\nport = 8080</code></div><div class="arrow">→</div><div class="box"><strong>Parser</strong><br>syntax + type rules</div><div class="arrow">→</div><div class="box"><strong>Data object</strong><br><code>{server:{port:8080}}</code></div></div><pre><button class="copy">copy</button><code># Human document
+app = "inventory"
+
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[features]
+audit = true
+exports = ["csv", "json"]</code></pre><p>Think in paths: <code>server.port</code>, <code>features.audit</code>, <code>features.exports</code>. TOML makes the path readable without requiring braces around every nested level.</p></section>
+<section id="syntax"><h2>3. Syntax core</h2><h3>Key-value pairs</h3><pre><button class="copy">copy</button><code>name = "Metis"
+active = true
+retries = 3
+ratio = 0.75</code></pre><p>Every assignment has a key, an equals sign, and a value. Keys are strings even when written bare.</p><h3>Comments</h3><pre><button class="copy">copy</button><code># Full-line comment
+timeout = 30 # inline comment</code></pre><p>Comments begin with <code>#</code> and run to the end of the line. There are no block comments.</p><h3>Bare keys, quoted keys, dotted keys</h3><table><tr><th>Form</th><th>Example</th><th>Use</th></tr><tr><td>Bare key</td><td><code>server_port = 8080</code></td><td>Normal identifiers: letters, digits, underscore, dash.</td></tr><tr><td>Quoted key</td><td><code>"weird key" = true</code></td><td>Spaces, dots as literal characters, or reserved-looking names.</td></tr><tr><td>Dotted key</td><td><code>server.port = 8080</code></td><td>Create nested tables inline.</td></tr></table><pre><button class="copy">copy</button><code>physical.color = "orange"
+physical.shape = "cube"
+"physical.size" = "literal key with a dot"</code></pre></section>
+<section id="types"><h2>4. Scalar types</h2><div class="grid two"><div class="card"><h4>String</h4><pre><code>name = "TOML"
+path = 'C:\Users\Paul'</code></pre></div><div class="card"><h4>Integer</h4><pre><code>count = 42
+hex = 0xDEADBEEF
+bin = 0b11010110</code></pre></div><div class="card"><h4>Float</h4><pre><code>pi = 3.1415
+mass = 1e6
+not_a_number = nan</code></pre></div><div class="card"><h4>Boolean</h4><pre><code>enabled = true
+debug = false</code></pre></div></div><h3>Numbers</h3><p>Integers are whole numbers. Floats include fractional or exponent notation. Underscores may separate digits for readability.</p><pre><button class="copy">copy</button><code>population = 8_000_000
+ratio = 6.022e23
+negative = -17</code></pre><div class="warn note"><strong>Precision warning:</strong> parser libraries map TOML numbers into host-language types. A huge integer may be valid TOML but unsafe in JavaScript number space. Know the consuming runtime.</div></section>
+<section id="tables"><h2>5. Tables: explicit, dotted, and inline</h2><h3>Standard tables</h3><pre><button class="copy">copy</button><code>[database]
+host = "db.local"
+port = 5432
+ssl = true
+
+[database.pool]
+min = 2
+max = 20</code></pre><h3>Dotted keys equivalent</h3><pre><button class="copy">copy</button><code>database.host = "db.local"
+database.port = 5432
+database.ssl = true
+database.pool.min = 2
+database.pool.max = 20</code></pre><h3>Inline tables</h3><pre><button class="copy">copy</button><code>point = { x = 10, y = 20 }
+owner = { name = "Paul", role = "architect" }</code></pre><p>Inline tables are compact and useful for small records. In TOML v1.0.0, inline tables are single-line. TOML v1.1.0 allows multi-line inline tables and trailing commas, but older parsers may reject them.</p><pre><button class="copy">copy</button><code># TOML v1.1.0 style; check parser support first
+service = {
+  name = "api",
+  port = 8080,
+}</code></pre></section>
+<section id="arrays"><h2>6. Arrays and arrays of tables</h2><h3>Simple arrays</h3><pre><button class="copy">copy</button><code>ports = [8000, 8001, 8002]
+roles = ["frontend", "worker", "scheduler"]</code></pre><p>TOML arrays are ordered lists. Arrays are normally homogeneous by design intent; mixed-type arrays may be rejected by some consumers even if a parser accepts them.</p><h3>Nested arrays</h3><pre><button class="copy">copy</button><code>matrix = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+]</code></pre><h3>Arrays of tables</h3><pre><button class="copy">copy</button><code>[[server]]
+name = "alpha"
+ip = "10.0.0.1"
+role = "frontend"
+
+[[server]]
+name = "beta"
+ip = "10.0.0.2"
+role = "backend"</code></pre><p>This produces <code>{ server: [ {name:"alpha"...}, {name:"beta"...} ] }</code>. Use arrays of tables for repeated records.</p></section>
+<section id="strings"><h2>7. Strings: four forms</h2><table><tr><th>Kind</th><th>Delimiter</th><th>Escapes?</th><th>Best for</th></tr><tr><td>Basic string</td><td><code>"..."</code></td><td>Yes</td><td>Normal text with escapes.</td></tr><tr><td>Literal string</td><td><code>'...'</code></td><td>No</td><td>Windows paths, regexes, exact text.</td></tr><tr><td>Multi-line basic</td><td><code>"""..."""</code></td><td>Yes</td><td>Paragraphs, templates.</td></tr><tr><td>Multi-line literal</td><td><code>'''...'''</code></td><td>No</td><td>Raw blocks, scripts, regexes.</td></tr></table><pre><button class="copy">copy</button><code>basic = "line one\nline two"
+literal = 'C:\Users\Paul\project'
+
+multiline = """
+This is a long message.
+Escapes like \n still work.
+"""
+
+raw_block = '''
+No escape processing here: \n stays backslash-n.
+'''</code></pre><div class="note"><strong>TOML v1.1.0 note:</strong> v1.1.0 adds additional escape sequences such as hexadecimal byte escapes. Use only when parser support is known.</div></section>
+<section id="dates"><h2>8. Dates and times</h2><p>TOML has native date/time values, which is one of its major advantages over JSON.</p><pre><button class="copy">copy</button><code>offset_datetime = 1979-05-27T07:32:00-08:00
+local_datetime = 1979-05-27T07:32:00
+local_date = 1979-05-27
+local_time = 07:32:00</code></pre><table><tr><th>Type</th><th>Meaning</th><th>Risk</th></tr><tr><td>Offset datetime</td><td>Specific instant with UTC offset.</td><td>Best for logs, releases, external events.</td></tr><tr><td>Local datetime</td><td>Date and clock time without zone.</td><td>Ambiguous across users or servers.</td></tr><tr><td>Local date</td><td>Calendar date only.</td><td>Good for birthdays, deadlines, versions.</td></tr><tr><td>Local time</td><td>Clock time only.</td><td>Needs external timezone context.</td></tr></table></section>
+<section id="interactive"><h2>9. Interactive TOML lab</h2><p>This browser lab implements a deliberately small TOML-like parser for learning. It handles common assignments, tables, dotted keys, arrays, booleans, numbers, and quoted strings. It is not a full compliance parser.</p><div class="grid two"><div><textarea id="tomlInput">title = "TOML Example"
+active = true
+
+[owner]
+name = "Paul"
+role = "system architect"
+
+[database]
+ports = [8000, 8001, 8002]
+connection_max = 5000
+
+[[servers]]
+name = "alpha"
+ip = "10.0.0.1"
+
+[[servers]]
+name = "beta"
+ip = "10.0.0.2"</textarea><div class="tabs"><button onclick="parseTomlLab()">Parse</button><button onclick="loadExample('bad')">Load bad example</button><button onclick="loadExample('arrays')">Load array example</button><button onclick="loadExample('tables')">Load table example</button></div></div><div><pre id="parseOut">Click Parse.</pre></div></div></section>
+<section id="design"><h2>10. Designing good TOML configs</h2><h3>Principle 1: optimize for the person who debugs it at 2 AM</h3><pre><button class="copy">copy</button><code># Good: grouped by operational concern
+[server]
+host = "0.0.0.0"
+port = 8080
+
+[logging]
+level = "info"
+format = "json"
+
+[limits]
+request_body_mb = 25
+timeout_seconds = 30</code></pre><h3>Principle 2: prefer boring keys</h3><p>Use stable, lowercase, snake_case keys. Avoid names that encode implementation trivia unless the file is only for that implementation.</p><h3>Principle 3: choose one hierarchy style</h3><p>Do not mix dotted keys and explicit tables chaotically. It is legal in many cases, but it is harder to review.</p><div class="grid two"><div class="card"><h4>Good</h4><pre><code>[service]
+name = "api"
+port = 8080
+
+[service.tls]
+enabled = true</code></pre></div><div class="card"><h4>Avoid</h4><pre><code>service.name = "api"
+[service]
+port = 8080
+service.tls.enabled = true</code></pre></div></div><h3>Principle 4: model repeated records as arrays of tables</h3><pre><button class="copy">copy</button><code>[[route]]
+path = "/health"
+method = "GET"
+public = true
+
+[[route]]
+path = "/admin"
+method = "GET"
+public = false</code></pre></section>
+<section id="schemas"><h2>11. Schemas and validation</h2><p>TOML itself defines syntax and data types, not your application’s business rules. For rules like “port must be between 1 and 65535” or “mode must be one of dev/stage/prod,” add validation.</p><div class="diagram"><div class="box">TOML parser<br><span class="muted">Is it valid TOML?</span></div><div class="arrow">→</div><div class="box">Schema validator<br><span class="muted">Is it valid config?</span></div><div class="arrow">→</div><div class="box">Application<br><span class="muted">Use typed settings</span></div></div><pre><button class="copy">copy</button><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "server": {
+      "type": "object",
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+      },
+      "required": ["port"]
+    }
+  },
+  "required": ["server"]
+}</code></pre><p>Common workflow: parse TOML into a native object, validate the object against JSON Schema or a language-native type model, then normalize defaults.</p></section>
+<section id="ecosystem"><h2>12. Ecosystem files that use TOML</h2><div class="grid two"><div class="card"><h4>Python: pyproject.toml</h4><p>Python packaging uses <code>pyproject.toml</code> for build-system metadata and tool configuration.</p><pre><code>[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "example"
+version = "0.1.0"</code></pre></div><div class="card"><h4>Rust: Cargo.toml</h4><p>Rust packages use <code>Cargo.toml</code> for package metadata, dependencies, features, and workspace configuration.</p><pre><code>[package]
+name = "example"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = "1"</code></pre></div><div class="card"><h4>Editors and tools</h4><p>Formatters, linters, language servers, and many CLIs use TOML for local configuration.</p></div><div class="card"><h4>Infrastructure</h4><p>TOML works well for static service settings, but secrets should usually be injected by environment variables, vaults, or secret managers.</p></div></div></section>
+<section id="tooling"><h2>13. Tooling: parsers, formatters, LSPs</h2><table><tr><th>Need</th><th>Typical option</th><th>Notes</th></tr><tr><td>Python read</td><td><code>tomllib</code></td><td>Standard library since Python 3.11; read-only.</td></tr><tr><td>Python edit/preserve style</td><td><code>tomlkit</code></td><td>Useful when comments and formatting must survive edits.</td></tr><tr><td>Rust parse/edit</td><td><code>toml</code>, <code>toml_edit</code></td><td>Common in Cargo-adjacent tooling.</td></tr><tr><td>Format/LSP/schema</td><td>Taplo</td><td>TOML formatter, validator, and language server; schema-based editor features.</td></tr><tr><td>CI validation</td><td>Parser + schema + formatter check</td><td>Fail fast before deployment.</td></tr></table><h3>Python read example</h3><pre><button class="copy">copy</button><code>import tomllib
+
+with open("config.toml", "rb") as f:
+    config = tomllib.load(f)
+
+print(config["server"]["port"])</code></pre><h3>Validation pipeline shell sketch</h3><pre><button class="copy">copy</button><code># Format check
+ taplo fmt --check config.toml
+
+# Syntax/schema check
+ taplo check config.toml</code></pre></section>
+<section id="pitfalls"><h2>14. Pitfalls and failure modes</h2><div class="grid two"><div class="card"><h4>Duplicate keys</h4><p>A key cannot be defined twice.</p><pre><code>name = "a"
+name = "b" # invalid</code></pre></div><div class="card"><h4>Implicit table conflict</h4><p>Creating a path as a value blocks later table expansion.</p><pre><code>server = "api"
+[server] # invalid conflict</code></pre></div><div class="card"><h4>Timezone ambiguity</h4><p>Local datetime has no offset. Use offset datetime for events that must compare globally.</p></div><div class="card"><h4>Parser version mismatch</h4><p>v1.1.0 features can fail in v1.0.0 parsers. Treat parser support as part of deployment compatibility.</p></div><div class="card"><h4>Secrets in config</h4><p>TOML is readable and often committed. Do not place production secrets in ordinary repo TOML.</p></div><div class="card"><h4>Too much nesting</h4><p>Deep config becomes hard to scan. Split files or flatten stable surfaces.</p></div></div></section>
+<section id="advanced"><h2>15. Advanced patterns</h2><h3>Environment overlays</h3><pre><button class="copy">copy</button><code># base.toml
+[server]
+port = 8080
+workers = 4
+
+# prod.toml
+[server]
+workers = 12
+
+[logging]
+level = "warn"</code></pre><p>Merge overlays deterministically. Define precedence explicitly: defaults → base file → environment file → environment variables → command-line flags.</p><h3>Feature flags</h3><pre><button class="copy">copy</button><code>[features]
+new_checkout = false
+audit_log = true
+
+[features.rollout]
+new_checkout_percent = 5</code></pre><h3>Schema-versioned config</h3><pre><button class="copy">copy</button><code>config_version = 2
+
+[service]
+name = "orders"
+
+[migrations]
+allow_auto_upgrade = false</code></pre><p>A config version lets your application migrate or reject old shapes intentionally.</p><h3>Plugin registry pattern</h3><pre><button class="copy">copy</button><code>[[plugin]]
+name = "s3_export"
+enabled = true
+
+[plugin.settings]
+bucket = "reports"
+region = "us-east-1"
+
+[[plugin]]
+name = "webhook"
+enabled = false
+
+[plugin.settings]
+url = "https://example.invalid/hook"</code></pre><div class="bad note"><strong>Important:</strong> repeated table contexts can become visually confusing. For plugin-heavy configs, prefer one table per plugin only if your parser and schema tests prove the shape is exactly what you intend.</div></section>
+<section id="compare"><h2>16. TOML vs JSON, YAML, and INI</h2><table><tr><th>Format</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr><tr><td>TOML</td><td>Readable config with native dates and clear types.</td><td>Not ideal for huge nested documents.</td><td>Humans edit stable configuration.</td></tr><tr><td>JSON</td><td>Universal data interchange.</td><td>No comments; noisy for config.</td><td>Machines exchange data.</td></tr><tr><td>YAML</td><td>Expressive, anchors, multiline docs.</td><td>Implicit typing and indentation hazards.</td><td>You need rich document-like config and strong tooling.</td></tr><tr><td>INI</td><td>Simple and old.</td><td>No standard type system; many parser variants.</td><td>Legacy compatibility matters most.</td></tr></table></section>
+<section id="cheatsheet"><h2>17. Dense cheat sheet</h2><pre><button class="copy">copy</button><code># Root key
+name = "example"
+version = "1.0.0"
+enabled = true
+count = 3
+ratio = 0.75
+released = 2026-06-02T10:00:00-04:00
+
+# Table
+[server]
+host = "127.0.0.1"
+port = 8080
+
+# Nested table
+[server.tls]
+enabled = false
+cert_file = "/etc/app/cert.pem"
+
+# Dotted key equivalent
+logging.level = "info"
+logging.format = "json"
+
+# Array
+ports = [8000, 8001, 8002]
+
+# Inline table
+point = { x = 1, y = 2 }
+
+# Array of tables
+[[route]]
+path = "/"
+method = "GET"
+
+[[route]]
+path = "/health"
+method = "GET"</code></pre></section>
+<section id="sources"><h2>18. Sources and version notes</h2><p>This guide was built against the official TOML site and current tooling references. Official TOML states that TOML is designed to be easy to read, map unambiguously to a hash table, and parse into data structures across languages. TOML v1.1.0 is the current official spec, published December 18, 2025; TOML v1.0.0 remains an important baseline because many tools and ecosystems adopted it first. Python’s <code>tomllib</code> parses TOML but does not write it; Python documentation points to style-preserving libraries such as TOML Kit for editing existing TOML. Taplo provides TOML formatting, validation, and language-server capability with schema support.</p><ul><li>Official TOML site and spec: toml.io</li><li>TOML v1.0.0 and v1.1.0 specifications</li><li>Python <code>tomllib</code> documentation</li><li>Python packaging <code>pyproject.toml</code> specification</li><li>Taplo TOML toolkit documentation</li></ul></section>
+</div></main><div class="footer">Standalone HTML guide generated for local study. No external scripts required.</div>
+<script>
+for(const pre of document.querySelectorAll('pre')){const btn=pre.querySelector('.copy');if(btn){btn.addEventListener('click',()=>{navigator.clipboard.writeText(pre.innerText.replace(/^copy\n/,''));btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900);});}}
+function splitTopLevel(s, sep=','){let out=[],cur='',q=null,depth=0;for(let i=0;i<s.length;i++){let c=s[i];if(q){cur+=c;if(c===q&&s[i-1]!=="\\")q=null;continue;}if(c==='"'||c==="'"){q=c;cur+=c;continue;}if(c==='['||c==='{')depth++;if(c===']'||c==='}')depth--;if(c===sep&&depth===0){out.push(cur.trim());cur='';}else cur+=c;}if(cur.trim())out.push(cur.trim());return out;}
+function parseVal(v){v=v.trim();if(/^".*"$/.test(v)||/^'.*'$/.test(v))return v.slice(1,-1);if(v==='true')return true;if(v==='false')return false;if(/^\[.*\]$/s.test(v))return splitTopLevel(v.slice(1,-1)).map(parseVal);if(/^\{.*\}$/s.test(v)){let o={};for(const part of splitTopLevel(v.slice(1,-1))){let ix=part.indexOf('=');if(ix<0)throw new Error('Bad inline table entry: '+part);setPath(o,part.slice(0,ix).trim().replace(/^['"]|['"]$/g,''),parseVal(part.slice(ix+1)));}return o;}if(/^[+-]?(\d+)(\.\d+)?([eE][+-]?\d+)?$/.test(v))return Number(v);if(/^\d{4}-\d{2}-\d{2}/.test(v))return v;throw new Error('Unsupported or invalid value in lab parser: '+v);}
+function setPath(obj,path,value){let parts=path.split('.').map(x=>x.trim().replace(/^['"]|['"]$/g,''));let cur=obj;for(let i=0;i<parts.length-1;i++){if(!(parts[i] in cur))cur[parts[i]]={};if(typeof cur[parts[i]]!=='object')throw new Error('Path conflict at '+parts[i]);cur=cur[parts[i]];}let k=parts[parts.length-1];if(k in cur)throw new Error('Duplicate key: '+path);cur[k]=value;}
+function ensurePath(obj,path){let cur=obj;if(!path)return cur;for(const p of path.split('.')){if(!(p in cur))cur[p]={};cur=cur[p];}return cur;}
+function parseTomlLab(){let src=document.getElementById('tomlInput').value;let root={},ctx=root;let lines=src.split(/\r?\n/);try{for(let raw of lines){let line=raw.replace(/\s+#.*$/,'').trim();if(!line||line.startsWith('#'))continue;let arr=line.match(/^\[\[([^\]]+)\]\]$/);if(arr){let path=arr[1].trim();let parentPath=path.split('.').slice(0,-1).join('.');let name=path.split('.').pop();let parent=ensurePath(root,parentPath);if(!(name in parent))parent[name]=[];if(!Array.isArray(parent[name]))throw new Error('Expected array of tables at '+path);let item={};parent[name].push(item);ctx=item;continue;}let tab=line.match(/^\[([^\]]+)\]$/);if(tab){ctx=ensurePath(root,tab[1].trim());continue;}let ix=line.indexOf('=');if(ix<0)throw new Error('Expected key = value: '+raw);setPath(ctx,line.slice(0,ix).trim(),parseVal(line.slice(ix+1)));}document.getElementById('parseOut').textContent=JSON.stringify(root,null,2);}catch(e){document.getElementById('parseOut').textContent='Error: '+e.message;}}
+function loadExample(kind){let ex={bad:'name = "first"\nname = "second"\n\n[server]\nport = nope',arrays:'ports = [8000, 8001, 8002]\nroles = ["frontend", "worker"]\n\n[[server]]\nname = "alpha"\n\n[[server]]\nname = "beta"',tables:'[app]\nname = "demo"\n\n[app.server]\nhost = "localhost"\nport = 3000\n\nlogging.level = "debug"'};document.getElementById('tomlInput').value=ex[kind];parseTomlLab();}
+parseTomlLab();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON A-to-Z: Interactive Substrate Guide</title>
+<style>
+:root{
+  --bg:#071015;--bg2:#0a171d;--panel:#0d1d24;--panel2:#11262f;--panel3:#15313b;
+  --line:#24434d;--line2:#315a66;--text:#d9edf0;--muted:#8fb0b6;--soft:#bad2d5;
+  --accent:#50d4c4;--accent2:#e2b45c;--danger:#f17e7e;--ok:#77d38b;--info:#78bde8;
+  --code:#061116;--shadow:0 16px 50px rgba(0,0,0,.28);--radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#12313a 0,#071015 34rem),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62}
+button,input,textarea,select{font:inherit}
+a{color:var(--accent)}
+a:hover{color:#9ff2e8}
+code,pre,.mono{font-family:"Cascadia Code","SFMono-Regular",Consolas,monospace}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(7,16,21,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.logo{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-family:monospace;font-weight:900}
+.search{flex:1;max-width:760px;display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);padding:7px 11px;border-radius:10px}
+.search input{width:100%;border:0;outline:0;color:var(--text);background:transparent}
+.kbd{padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;color:var(--muted);font-size:11px}
+.top-actions{display:flex;gap:7px;margin-left:auto}
+.btn{border:1px solid var(--line2);border-radius:9px;background:var(--panel2);color:var(--text);padding:7px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:#fff}
+.btn.accent{background:linear-gradient(135deg,#154a50,#12363b);border-color:#2c8f8b;color:#dff}
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);max-width:1780px;margin:0 auto}
+.sidebar{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;padding:14px 12px 30px;border-right:1px solid var(--line);background:rgba(7,16,21,.54)}
+.side-title{padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.nav-item{display:grid;grid-template-columns:29px 1fr;gap:7px;padding:8px;border-radius:9px;color:var(--soft);text-decoration:none;border:1px solid transparent;font-size:13px;line-height:1.25}
+.nav-item:hover,.nav-item.active{background:var(--panel);border-color:var(--line);color:#fff}
+.nav-num{color:var(--accent);font-family:monospace}
+.main{min-width:0;padding:26px 30px 80px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:28px;border:1px solid var(--line2);background:linear-gradient(145deg,rgba(18,55,64,.88),rgba(9,24,29,.92));border-radius:22px;box-shadow:var(--shadow)}
+.eyebrow,.tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(34px,5vw,72px);line-height:.97;margin:9px 0 14px;letter-spacing:-.065em}
+.hero p{max-width:850px;color:var(--soft);font-size:16px}
+.hero-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{padding:14px;border:1px solid var(--line);border-radius:13px;background:rgba(5,16,20,.35)}
+.metric b{display:block;font-size:25px;color:#fff}.metric span{display:block;color:var(--muted);font-size:12px}
+.notice{margin:18px 0;padding:14px 16px;border:1px solid #466839;border-left:4px solid var(--ok);border-radius:10px;background:rgba(40,79,43,.18);color:#cfead3}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.visual-card{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:15px}
+.visual-card h3{margin:0 0 6px;font-size:15px}
+.visual-card p{margin:0;color:var(--muted);font-size:13px}
+.chapter{scroll-margin-top:68px;margin:30px 0 0}
+.chapter-head{display:flex;gap:15px;align-items:flex-start;padding:18px 18px 13px;border:1px solid var(--line);border-radius:14px 14px 0 0;background:linear-gradient(135deg,var(--panel2),var(--panel))}
+.chapter-num{font:800 25px/1 monospace;color:var(--accent);opacity:.95}
+.chapter h2{margin:0;font-size:23px;letter-spacing:-.03em}
+.chapter-summary{color:var(--muted);font-size:14px;margin-top:3px}
+.level{margin-left:auto;color:var(--accent2);font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.section{padding:19px;border:1px solid var(--line);border-top:0;background:rgba(13,29,36,.78)}
+.section:last-child{border-radius:0 0 14px 14px}
+.section h3{margin:0 0 7px;font-size:17px}
+.section p{margin:6px 0;color:var(--soft);font-size:14px}
+.section ul{padding-left:20px;margin:10px 0;color:var(--soft);font-size:14px}
+.section li{margin:4px 0}
+.code-wrap{margin:13px 0 4px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--code)}
+.code-top{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);background:#0b1a20;color:var(--muted);font-size:11px}
+.code-top .lang{color:var(--accent);text-transform:uppercase;letter-spacing:.12em}
+.copy{margin-left:auto;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);padding:3px 7px;cursor:pointer;font-size:11px}
+.copy:hover{color:#fff;border-color:var(--accent)}
+pre{margin:0;padding:13px;overflow:auto;color:#cde7e9;font-size:12px;line-height:1.56;tab-size:2}
+.lab{scroll-margin-top:68px;margin:28px 0;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(155deg,rgba(17,48,58,.9),rgba(11,26,32,.94));overflow:hidden;box-shadow:var(--shadow)}
+.lab-head{padding:17px 19px;border-bottom:1px solid var(--line)}
+.lab-head h2{margin:0;font-size:22px}.lab-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.lab-body{padding:16px}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 5px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line2);border-radius:9px;background:#071318;color:#d8f0f0;padding:10px;outline:none}
+textarea{min-height:240px;resize:vertical;font-family:"Cascadia Code",Consolas,monospace;font-size:12px;line-height:1.5}
+textarea:focus,input[type=text]:focus{border-color:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.result{min-height:44px;padding:10px;border:1px solid var(--line);border-radius:9px;background:rgba(5,15,19,.62);font-size:13px;color:var(--soft);overflow:auto}
+.result.good{border-color:#3d6d4d;color:#cfead3}.result.bad{border-color:#764242;color:#f2c3c3}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.stat{padding:9px;border:1px solid var(--line);border-radius:8px;background:rgba(4,15,19,.45)}
+.stat b{display:block;color:#fff}.stat span{font-size:11px;color:var(--muted)}
+.tree{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;max-height:500px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px;background:#071318}
+.tree details{margin-left:12px}.tree summary{cursor:pointer;color:#d4eeee}.tree button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px}
+.tree .key{color:#91d9cd}.tree .string{color:#e2bd76}.tree .number{color:#7fc2ed}.tree .boolean{color:#a5db8d}.tree .null{color:#d58fbc}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ref-table{width:100%;border-collapse:collapse;font-size:13px}
+.ref-table th,.ref-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ref-table th{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.ref-table td{color:var(--soft)}
+.ref-table a{font-weight:700}
+.pill{display:inline-block;padding:3px 7px;margin:2px;border:1px solid var(--line2);border-radius:999px;color:var(--muted);font-size:11px}
+.hidden{display:none!important}
+.search-banner{display:none;margin:12px 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px}
+.footer{margin-top:28px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.callout{padding:10px 12px;border-left:3px solid var(--accent2);background:rgba(226,180,92,.08);color:#e0d1ae;font-size:13px;margin:10px 0;border-radius:0 7px 7px 0}
+@media (max-width:1100px){
+ .layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:18px}.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+ .top-actions{display:none}.topbar{padding:8px}.brand span{display:none}.main{padding:10px}.hero{padding:18px}.grid,.lab-grid,.two-col{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:42px}
+}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="json">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="json" data-library-root="../../">
+<header class="topbar">
+  <div class="brand"><div class="logo">{}</div><span>JSON A→Z</span></div>
+  <label class="search"><span>⌕</span><input id="searchInput" placeholder="Search concepts, examples, keywords…" autocomplete="off"><span class="kbd">/</span></label>
+  <div class="top-actions">
+    <button class="btn" data-jump="parser-lab">Parser Lab</button>
+    <button class="btn" data-jump="schema-lab">Schema Lab</button>
+    <button class="btn accent" data-jump="references">References</button>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-title">Guide map</div>
+    <nav id="sideNav"></nav>
+    <div class="side-title">Interactive labs</div>
+    <nav>
+      <a class="nav-item" href="#parser-lab"><span class="nav-num">L1</span><span>Parser + Tree Explorer</span></a>
+      <a class="nav-item" href="#schema-lab"><span class="nav-num">L2</span><span>Schema Validator</span></a>
+      <a class="nav-item" href="#patch-lab"><span class="nav-num">L3</span><span>Patch Workbench</span></a>
+      <a class="nav-item" href="#references"><span class="nav-num">R</span><span>Standards References</span></a>
+    </nav>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Interactive substrate reference · standalone HTML</div>
+        <h1>JSON<br>A-to-Z</h1>
+        <p>A rigorous guide from commas and escaping to recursive traversal, graph modeling, JSON Schema, Pointer, Path, Patch, streaming, canonicalization, interoperability, database boundaries, and defensive parsing.</p>
+        <div>
+          <span class="pill">strict syntax</span><span class="pill">data structures</span><span class="pill">recursion</span><span class="pill">schema 2020-12</span><span class="pill">pointer + path</span><span class="pill">patching</span><span class="pill">streaming</span><span class="pill">security</span>
+        </div>
+      </div>
+      <div class="hero-grid">
+        <div class="metric"><b id="metricChapters">18</b><span>chapters</span></div>
+        <div class="metric"><b id="metricSections">0</b><span>concept sections</span></div>
+        <div class="metric"><b id="metricExamples">0</b><span>code examples</span></div>
+        <div class="metric"><b>3</b><span>interactive labs</span></div>
+      </div>
+    </section>
+
+    <div class="notice"><b>Core conclusion:</b> JSON is small by design. The advanced skill is not writing braces. It is preserving meaning while data crosses language, service, storage, and time boundaries.</div>
+
+    <section class="grid" aria-label="JSON substrate map">
+      <article class="visual-card"><h3>Grammar</h3><p>Six values, strict strings, bounded number assumptions, UTF-8 exchange.</p></article>
+      <article class="visual-card"><h3>Structure</h3><p>Records, maps, lists, tuples, sets, tagged unions, trees, graphs, matrices.</p></article>
+      <article class="visual-card"><h3>Governance</h3><p>Schemas, versioning, paths, provenance, redaction, patch semantics, limits.</p></article>
+    </section>
+
+    <div id="searchBanner" class="search-banner"></div>
+    <div id="chapters"></div>
+
+    <section id="parser-lab" class="lab">
+      <div class="lab-head">
+        <div class="eyebrow">Interactive lab 1</div>
+        <h2>Parser, formatter, analyzer, and recursive tree explorer</h2>
+        <p>Edit the JSON, parse it, inspect shape statistics, resolve JSON Pointers, and click tree nodes to capture exact paths.</p>
+      </div>
+      <div class="lab-body">
+        <div class="lab-grid">
+          <div class="field">
+            <label for="jsonInput">JSON input</label>
+            <textarea id="jsonInput"></textarea>
+            <div class="toolbar">
+              <button class="btn accent" id="parseBtn">Parse + Analyze</button>
+              <button class="btn" id="formatBtn">Pretty format</button>
+              <button class="btn" id="minifyBtn">Minify</button>
+              <button class="btn" id="resetJsonBtn">Reset sample</button>
+            </div>
+            <div id="parseResult" class="result">Ready.</div>
+            <div class="stats" id="stats"></div>
+          </div>
+          <div class="field">
+            <label>Recursive tree explorer</label>
+            <div id="tree" class="tree"></div>
+            <div style="height:10px"></div>
+            <label for="pointerInput">JSON Pointer resolver</label>
+            <input id="pointerInput" type="text" value="/project/maintainers/0/name" placeholder="/project/maintainers/0/name">
+            <div class="toolbar">
+              <button class="btn accent" id="resolveBtn">Resolve pointer</button>
+              <button class="btn" id="copyPointerBtn">Copy pointer</button>
+            </div>
+            <div id="pointerResult" class="result">Select a tree node or enter a pointer.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="schema-lab" class="lab">
+      <div class="lab-head">
+        <div class="eyebrow">Interactive lab 2</div>
+        <h2>Schema reasoning workbench</h2>
+        <p>This built-in validator intentionally supports a practical subset for learning: type, required, properties, additionalProperties, items, enum, const, minLength, minimum, maximum, and recursive local $ref.</p>
+      </div>
+      <div class="lab-body">
+        <div class="lab-grid">
+          <div class="field">
+            <label for="schemaInput">Schema</label>
+            <textarea id="schemaInput"></textarea>
+          </div>
+          <div class="field">
+            <label for="instanceInput">Instance</label>
+            <textarea id="instanceInput"></textarea>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn accent" id="validateBtn">Validate instance</button>
+          <button class="btn" id="breakInstanceBtn">Introduce error</button>
+          <button class="btn" id="resetSchemaBtn">Reset lab</button>
+        </div>
+        <div id="schemaResult" class="result">Ready.</div>
+      </div>
+    </section>
+
+    <section id="patch-lab" class="lab">
+      <div class="lab-head">
+        <div class="eyebrow">Interactive lab 3</div>
+        <h2>Patch workbench</h2>
+        <p>Compare object-shaped JSON Merge Patch with operation-oriented JSON Patch. The workbench applies both locally.</p>
+      </div>
+      <div class="lab-body">
+        <div class="field">
+          <label for="targetInput">Target document</label>
+          <textarea id="targetInput" style="min-height:150px"></textarea>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="mergeInput">Merge Patch</label>
+            <textarea id="mergeInput" style="min-height:180px"></textarea>
+            <div class="toolbar"><button class="btn accent" id="mergeBtn">Apply Merge Patch</button></div>
+          </div>
+          <div class="field">
+            <label for="patchInput">JSON Patch</label>
+            <textarea id="patchInput" style="min-height:180px"></textarea>
+            <div class="toolbar"><button class="btn accent" id="patchBtn">Apply JSON Patch</button></div>
+          </div>
+        </div>
+        <div id="patchResult" class="result">Ready.</div>
+      </div>
+    </section>
+
+    <section id="references" class="lab">
+      <div class="lab-head">
+        <div class="eyebrow">Primary and active references</div>
+        <h2>Standards shelf</h2>
+        <p>Use the RFCs for normative protocol work. Use JSON Schema documentation and MDN for practical implementation detail.</p>
+      </div>
+      <div class="lab-body">
+        <table class="ref-table">
+          <thead><tr><th>Reference</th><th>Scope</th><th>Authority</th></tr></thead>
+          <tbody id="refBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      JSON A-to-Z Interactive Substrate Guide · generated as a dependency-free HTML reference · browser labs run locally and do not transmit data.
+    </footer>
+  </main>
+</div>
+<script>
+const CHAPTERS = [{"id": "orientation", "num": "00", "title": "Orientation: what JSON is and is not", "level": "Foundation", "summary": "Treat JSON as a deliberately small interchange grammar, not as a programming language, database model, or JavaScript object literal.", "sections": [{"title": "JSON is a data language with a narrow job", "body": ["JSON (JavaScript Object Notation) is a text format for portable structured data. Its power comes from constraint: a JSON value is only an object, array, string, number, boolean, or null. That small type surface is why almost every modern language can exchange it.", "JSON is not executable code. It has no variables, functions, comments, references, dates, bytes, classes, inheritance, methods, or cyclic object graphs. Those concepts can be represented by conventions, but they are not native JSON semantics.", "Think of JSON as a boundary language. Inside an application, use richer types. At the boundary, translate those types into an explicit JSON contract."], "bullets": ["Use JSON for API payloads, configuration, event envelopes, snapshots, manifests, logs, and interoperable documents.", "Do not confuse JSON text with an in-memory object. Parsing turns text into a language-specific value; serialization turns a value into text.", "Do not treat visual formatting as meaning. Whitespace and member ordering are usually presentation concerns, not semantics."], "code": [{"label": "JSON text", "lang": "json", "value": "{\n  \"kind\": \"sensor_reading\",\n  \"sensor_id\": \"temp-17\",\n  \"captured_at\": \"2026-06-02T12:30:00Z\",\n  \"value\": 21.7,\n  \"unit\": \"C\",\n  \"quality\": {\n    \"measured\": true,\n    \"confidence\": 0.98\n  }\n}"}, {"label": "Not valid JSON", "lang": "javascript", "value": "{\n  // JSON has no comments\n  capturedAt: new Date(),     // keys need quotes; Date is not native\n  missing: undefined,         // undefined is not a JSON value\n  handler: () => \"run\",       // functions are not JSON values\n  trailingComma: true,        // trailing comma is invalid\n}"}]}, {"title": "The six value categories", "body": ["Every JSON document is a single JSON value. That top-level value may be an object or array, but it may also be a primitive such as a string, number, true, false, or null. Some older tooling assumes an object or array at the root; robust tooling should not.", "Objects are unordered collections of name/value pairs. Arrays are ordered sequences. Object names are strings. Array indices are positional. This distinction is the substrate of every JSON modeling decision."], "code": [{"label": "All native JSON value categories", "lang": "json", "value": "{\n  \"object\": { \"key\": \"value\" },\n  \"array\": [1, 2, 3],\n  \"string\": \"text\",\n  \"number\": -12.5e2,\n  \"boolean\": true,\n  \"nothing\": null\n}"}, {"label": "Valid top-level primitives", "lang": "json", "value": "\"a standalone JSON string\""}]}, {"title": "Strict JSON versus nearby syntaxes", "body": ["JavaScript object literals, JSON5, YAML, HJSON, and configuration formats may look similar to JSON while accepting comments, trailing commas, unquoted names, or additional number forms. That convenience can be useful locally, but those documents are not strict JSON.", "At system boundaries, be explicit about the accepted grammar. A relaxed parser at one layer and a strict parser at another creates configuration drift and security ambiguity."], "bullets": ["Strict JSON: stable interchange baseline.", "JSONC or JSON with comments: editor-friendly configuration convention, not standard JSON.", "JSON5: extended syntax for humans, useful only when every consumer intentionally supports it.", "JavaScript object literal: executable language syntax, not a transport format."]}]}, {"id": "syntax", "num": "01", "title": "Syntax grammar and exact validity", "level": "Foundation", "summary": "Learn the small grammar precisely. Most JSON failures are not difficult; they are boundary mistakes.", "sections": [{"title": "Objects, arrays, commas, and colons", "body": ["An object begins with { and ends with }. It contains zero or more string names separated from values by colons. Members are separated by commas. An array begins with [ and ends with ]. Its values are separated by commas.", "Trailing commas are not permitted. Property names must use double quotes. Single quotes are not valid JSON string delimiters."], "code": [{"label": "Valid", "lang": "json", "value": "{\n  \"name\": \"Metis\",\n  \"roles\": [\"advisor\", \"reviewer\"],\n  \"active\": true\n}"}, {"label": "Invalid", "lang": "json", "value": "{\n  'name': 'Metis',\n  roles: [\"advisor\", \"reviewer\",],\n}"}]}, {"title": "Strings and escaping", "body": ["JSON strings use double quotes. Escape a quote as \\\" and a backslash as \\\\. Common control escapes include \\n, \\r, \\t, \\b, and \\f. Unicode escapes use \\u followed by four hexadecimal digits.", "Do not manually assemble JSON strings by concatenation. Use a serializer. Manual escaping is a recurring source of malformed data and injection defects."], "code": [{"label": "Escaped strings", "lang": "json", "value": "{\n  \"quote\": \"She said \\\"hello\\\".\",\n  \"path\": \"C:\\\\data\\\\manifest.json\",\n  \"multiline\": \"line one\\nline two\",\n  \"unicode\": \"\\u03bb is lambda\"\n}"}]}, {"title": "Numbers: intentionally underspecified", "body": ["JSON numbers can include a minus sign, integer digits, an optional fraction, and an optional exponent. Leading plus signs, NaN, Infinity, hexadecimal literals, and leading-zero integer forms such as 01 are invalid.", "The grammar does not promise a universal precision model. Many consumers map JSON numbers into IEEE 754 double precision. Large integers, high-precision decimals, and financial values therefore need deliberate representation rules."], "code": [{"label": "Number boundary examples", "lang": "json", "value": "{\n  \"integer\": 42,\n  \"negative\": -42,\n  \"decimal\": 0.125,\n  \"scientific\": 6.022e23,\n  \"large_id_as_string\": \"9223372036854775807\",\n  \"money_as_minor_units\": 1099\n}"}]}, {"title": "Whitespace and encoding", "body": ["Whitespace is allowed around structural tokens. Standard JSON interoperability assumes UTF-8 for exchange. A byte order mark is not part of the grammar; parsers may ignore one rather than fail, but producers should not add it.", "Use pretty formatting for humans and compact formatting for transport. Never use whitespace changes as a meaningful versioning mechanism."]}]}, {"id": "structures", "num": "02", "title": "Data structures: modeling with six primitives", "level": "Core", "summary": "JSON has few native types, but it can encode rich structures when representation choices are explicit.", "sections": [{"title": "Record, map, list, tuple, set, enum", "body": ["A record is an object with known fields. A map is an object whose string keys are data. A list is an array of homogeneous values. A tuple is an array whose positions have distinct meanings. A set is typically represented as an array plus a uniqueness rule. An enum is typically a constrained string.", "These shapes look similar at runtime but carry different contracts. Schemas, naming, and documentation should preserve the difference."], "code": [{"label": "Shape atlas", "lang": "json", "value": "{\n  \"record\": { \"id\": \"u-17\", \"name\": \"Ada\", \"active\": true },\n  \"map\": { \"en\": \"Hello\", \"fr\": \"Bonjour\", \"es\": \"Hola\" },\n  \"list\": [\"read\", \"write\", \"audit\"],\n  \"tuple\": [12.5, -4.2],\n  \"set_convention\": [\"admin\", \"reviewer\"],\n  \"enum_convention\": \"pending\"\n}"}]}, {"title": "Tagged unions: one field changes the shape", "body": ["A tagged union, also called a discriminated union, uses a stable field such as type, kind, or event to identify which payload shape applies. This is one of the most valuable patterns for durable APIs and event streams.", "Keep the discriminator small, stable, and machine-oriented. Do not infer variant type from the accidental presence of some other field."], "code": [{"label": "Event union", "lang": "json", "value": "[\n  {\n    \"type\": \"user.created\",\n    \"user_id\": \"u-17\",\n    \"email\": \"ada@example.test\"\n  },\n  {\n    \"type\": \"user.disabled\",\n    \"user_id\": \"u-17\",\n    \"reason\": \"policy\"\n  }\n]"}, {"label": "TypeScript model", "lang": "typescript", "value": "type Event =\n  | { type: \"user.created\"; user_id: string; email: string }\n  | { type: \"user.disabled\"; user_id: string; reason: string };\n\nfunction summarize(event: Event): string {\n  switch (event.type) {\n    case \"user.created\":\n      return `created ${event.email}`;\n    case \"user.disabled\":\n      return `disabled: ${event.reason}`;\n  }\n}"}]}, {"title": "Trees: JSON's natural recursive shape", "body": ["A tree is naturally represented by nested objects or arrays. Each node contains a value and zero or more child nodes. JSON text cannot contain an actual reference back to a parent, so a literal nested tree is acyclic.", "Nested trees are excellent for bounded hierarchies such as menus, comments, AST fragments, file manifests, decision trees, and organization charts. For large or frequently updated trees, consider normalized nodes plus identifiers."], "code": [{"label": "Nested tree", "lang": "json", "value": "{\n  \"id\": \"root\",\n  \"label\": \"Computer Languages\",\n  \"children\": [\n    {\n      \"id\": \"data\",\n      \"label\": \"Data Languages\",\n      \"children\": [\n        { \"id\": \"json\", \"label\": \"JSON\", \"children\": [] },\n        { \"id\": \"sql\", \"label\": \"SQL\", \"children\": [] }\n      ]\n    }\n  ]\n}"}]}, {"title": "Graphs: normalize identity and use references", "body": ["A graph cannot be represented safely by literal cycles in JSON. Instead, store nodes once and represent edges with identifiers. This preserves identity, supports cycles, and avoids duplication.", "Graphs are often better modeled as a node map and edge list. That shape is easy to index, validate, diff, and transport."], "code": [{"label": "Normalized graph", "lang": "json", "value": "{\n  \"nodes\": {\n    \"A\": { \"label\": \"Parser\" },\n    \"B\": { \"label\": \"Validator\" },\n    \"C\": { \"label\": \"Storage\" }\n  },\n  \"edges\": [\n    { \"from\": \"A\", \"to\": \"B\", \"type\": \"feeds\" },\n    { \"from\": \"B\", \"to\": \"C\", \"type\": \"writes\" },\n    { \"from\": \"C\", \"to\": \"A\", \"type\": \"replays\" }\n  ]\n}"}]}, {"title": "Matrices, sparse data, and indexed collections", "body": ["A dense matrix can be represented as an array of arrays. A sparse matrix is usually better represented as coordinate triples or keyed entries. Large indexed collections are often more maintainable as objects keyed by stable IDs plus a separate ordering array.", "Choose a representation based on mutation, retrieval, and validation needs, not merely visual resemblance."], "code": [{"label": "Dense and sparse matrix", "lang": "json", "value": "{\n  \"dense\": [\n    [1, 0, 0],\n    [0, 1, 0],\n    [0, 0, 1]\n  ],\n  \"sparse\": {\n    \"shape\": [1000, 1000],\n    \"entries\": [\n      { \"row\": 3, \"col\": 9, \"value\": 12.5 },\n      { \"row\": 47, \"col\": 2, \"value\": -1 }\n    ]\n  }\n}"}]}]}, {"id": "design", "num": "03", "title": "Contract design: durable JSON documents", "level": "Core", "summary": "Good JSON is not merely valid. It makes identity, absence, units, versioning, and ownership legible.", "sections": [{"title": "Name fields for readers and machines", "body": ["Use stable, descriptive field names. Pick a naming convention such as snake_case or camelCase and keep it consistent within an API. Avoid overloaded fields whose meaning changes by context.", "Names are part of the contract. Renaming a field is a migration, not a cosmetic edit."], "code": [{"label": "Explicit document contract", "lang": "json", "value": "{\n  \"schema_version\": \"1.2.0\",\n  \"reading_id\": \"reading-20260602-0017\",\n  \"sensor_id\": \"temp-17\",\n  \"captured_at\": \"2026-06-02T12:30:00Z\",\n  \"temperature\": {\n    \"value\": 21.7,\n    \"unit\": \"C\"\n  }\n}"}]}, {"title": "Absence, null, empty, and false are different states", "body": ["A missing field means the producer did not send that member. null usually means an explicit absence or unknown value. An empty array means a known collection with zero items. An empty string means a present string with no characters. false is a real boolean state.", "Do not collapse these states unless the domain says they are equivalent. Data pipelines frequently lose meaning by treating all falsy values as absence."], "code": [{"label": "Distinct states", "lang": "json", "value": "{\n  \"middle_name\": null,\n  \"aliases\": [],\n  \"display_note\": \"\",\n  \"enabled\": false\n}"}]}, {"title": "Dates, time zones, units, and money", "body": ["JSON has no native date, duration, decimal, unit, or currency type. Encode those conventions explicitly. Use timestamp strings with offsets or Z when transmitting instants. For money, use minor integer units or a decimal string plus currency when exactness matters.", "Never transmit a naked number when the unit can be ambiguous."], "code": [{"label": "Explicit physical and financial values", "lang": "json", "value": "{\n  \"captured_at\": \"2026-06-02T12:30:00Z\",\n  \"elapsed_ms\": 275,\n  \"distance\": { \"value\": 3.4, \"unit\": \"km\" },\n  \"price\": { \"amount_minor\": 1099, \"currency\": \"USD\" },\n  \"ratio_decimal\": \"0.1000000000000000001\"\n}"}]}, {"title": "Version at the contract boundary", "body": ["Use explicit versioning for durable documents and event envelopes. A version field should identify the schema contract, not the application build. Additive changes are often easier to tolerate than destructive renames or semantic reuse.", "Readers should ignore unknown additive fields when safe, reject unsupported major versions when necessary, and preserve unrecognized data if they act as pass-through intermediaries."], "code": [{"label": "Versioned envelope", "lang": "json", "value": "{\n  \"schema\": \"com.example.audit-event\",\n  \"schema_version\": \"2.0.0\",\n  \"event_id\": \"evt-17\",\n  \"occurred_at\": \"2026-06-02T12:30:00Z\",\n  \"type\": \"artifact.approved\",\n  \"payload\": {\n    \"artifact_id\": \"a-42\",\n    \"approved_by\": \"operator-3\"\n  }\n}"}]}, {"title": "Embed versus normalize", "body": ["Embed data when it is owned by the parent, read together, and bounded in size. Normalize data when it has independent identity, changes separately, is reused, or can grow without bound.", "JSON invites nesting. Do not let nesting hide ownership boundaries or create giant rewrite surfaces."], "bullets": ["Embed: a shipping address snapshot inside an order.", "Normalize: a reusable user profile referenced by user_id.", "Embed snapshot plus reference: useful when historical truth and current identity both matter."]}]}, {"id": "parse", "num": "04", "title": "Parsing, serialization, and type restoration", "level": "Core", "summary": "Serialization is a controlled loss of richness. Define how values cross the boundary in both directions.", "sections": [{"title": "Parse and stringify in JavaScript", "body": ["JSON.parse converts JSON text into JavaScript values. JSON.stringify converts supported JavaScript values into JSON text. A reviver can restore selected conventions while parsing. A replacer can transform or omit values while serializing.", "Do not parse untrusted JSON with eval. JSON.parse is the correct operation."], "code": [{"label": "Parse with reviver", "lang": "javascript", "value": "const text = `{\n  \"created_at\": \"2026-06-02T12:30:00Z\",\n  \"price_minor\": 1099\n}`;\n\nconst value = JSON.parse(text, (key, current) => {\n  if (key.endsWith(\"_at\") && typeof current === \"string\") {\n    return new Date(current);\n  }\n  return current;\n});\n\nconsole.log(value.created_at instanceof Date); // true"}, {"label": "Stringify with replacer", "lang": "javascript", "value": "const internal = {\n  id: \"u-17\",\n  password_hash: \"never-export-this\",\n  tags: new Set([\"reader\", \"reviewer\"])\n};\n\nconst text = JSON.stringify(internal, (key, value) => {\n  if (key === \"password_hash\") return undefined;\n  if (value instanceof Set) return [...value];\n  return value;\n}, 2);"}]}, {"title": "What JSON.stringify does not preserve", "body": ["JSON.stringify is not a universal object serializer. Undefined object properties, functions, and symbols are omitted. In arrays, unsupported values generally become null. BigInt values require an explicit strategy. Cyclic references throw. Dates typically become strings through toJSON.", "Serialization behavior is part of your contract. Test it deliberately."], "code": [{"label": "Lossy serialization edge cases", "lang": "javascript", "value": "const value = {\n  missing: undefined,\n  fn: () => \"not serialized\",\n  array: [undefined, () => \"not serialized\", Symbol(\"x\")],\n  date: new Date(\"2026-06-02T12:30:00Z\")\n};\n\nconsole.log(JSON.stringify(value, null, 2));\n// {\n//   \"array\": [null, null, null],\n//   \"date\": \"2026-06-02T12:30:00.000Z\"\n// }"}]}, {"title": "Python translation boundary", "body": ["Python's json module maps JSON objects to dictionaries, arrays to lists, strings to strings, numbers to int or float depending on form, booleans to bool, and null to None. For exact decimals, use a custom parse_float strategy.", "Again, the in-memory model is richer than the JSON text. Translate intentionally."], "code": [{"label": "Python exact-decimal parsing", "lang": "python", "value": "import json\nfrom decimal import Decimal\n\ntext = '{\"amount\": 0.1, \"large\": 9223372036854775807}'\nvalue = json.loads(text, parse_float=Decimal)\n\nassert value[\"amount\"] == Decimal(\"0.1\")\nassert value[\"large\"] == 9223372036854775807\n\nprint(json.dumps(value, default=str, indent=2))"}]}, {"title": "Deep clone is not the same as serialization", "body": ["A stringify-then-parse round trip is sometimes used as a quick deep-clone trick. It loses unsupported types, breaks on cycles, and changes Dates into strings. Use a language-native structured clone operation when you need a clone, and use JSON serialization when you need a JSON contract."]}]}, {"id": "recursion", "num": "05", "title": "Recursion: walking unknown JSON safely", "level": "Intermediate", "summary": "Recursive traversal is the central algorithmic pattern for nested JSON. Add boundaries before scale turns elegance into failure.", "sections": [{"title": "Recursive descent: the universal JSON walker", "body": ["A recursive walker handles arrays by visiting each indexed value, objects by visiting each property value, and primitives by emitting or transforming a leaf. The function mirrors the recursive grammar of JSON itself.", "Carry the path with each visit. Paths make transformations auditable and errors explainable."], "code": [{"label": "JavaScript recursive walker", "lang": "javascript", "value": "function walkJson(value, visit, path = []) {\n  visit({ value, path });\n\n  if (Array.isArray(value)) {\n    value.forEach((item, index) => {\n      walkJson(item, visit, [...path, index]);\n    });\n    return;\n  }\n\n  if (value !== null && typeof value === \"object\") {\n    Object.entries(value).forEach(([key, child]) => {\n      walkJson(child, visit, [...path, key]);\n    });\n  }\n}\n\nwalkJson(document, ({ value, path }) => {\n  console.log(path.join(\".\"), value);\n});"}, {"label": "Python recursive walker", "lang": "python", "value": "def walk_json(value, visit, path=()):\n    visit(value, path)\n\n    if isinstance(value, list):\n        for index, child in enumerate(value):\n            walk_json(child, visit, (*path, index))\n    elif isinstance(value, dict):\n        for key, child in value.items():\n            walk_json(child, visit, (*path, key))"}]}, {"title": "Deep map: immutable transformation", "body": ["A deep map recursively rebuilds arrays and objects while applying a transformation to leaves. This is useful for normalization, redaction, key migration, unit conversion, and test fixtures.", "Decide whether to transform leaves only or every node. Make mutation semantics explicit."], "code": [{"label": "Deep map strings", "lang": "javascript", "value": "function deepMap(value, transform) {\n  if (Array.isArray(value)) {\n    return value.map(item => deepMap(item, transform));\n  }\n\n  if (value !== null && typeof value === \"object\") {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, child]) => [\n        key,\n        deepMap(child, transform)\n      ])\n    );\n  }\n\n  return transform(value);\n}\n\nconst trimmed = deepMap(document, value =>\n  typeof value === \"string\" ? value.trim() : value\n);"}]}, {"title": "Search, flatten, and path extraction", "body": ["Recursive search can return every matching node along with its path. Flattening can convert nested leaves into a path/value table for inspection, indexing, or diff preparation.", "Do not blindly flatten a domain document and assume the result is reversible. Arrays, empty containers, and escaped separators need explicit rules."], "code": [{"label": "Flatten to JSON Pointer paths", "lang": "javascript", "value": "const escapePointer = token =>\n  String(token).replaceAll(\"~\", \"~0\").replaceAll(\"/\", \"~1\");\n\nfunction flatten(value, path = \"\") {\n  if (Array.isArray(value)) {\n    return value.flatMap((item, i) =>\n      flatten(item, `${path}/${i}`)\n    );\n  }\n\n  if (value !== null && typeof value === \"object\") {\n    return Object.entries(value).flatMap(([key, child]) =>\n      flatten(child, `${path}/${escapePointer(key)}`)\n    );\n  }\n\n  return [{ path, value }];\n}"}]}, {"title": "Depth limits, payload limits, and iterative traversal", "body": ["Recursion is elegant but unbounded nesting can exhaust the call stack or consume disproportionate CPU. For untrusted payloads, enforce byte limits, nesting limits, array-size limits, object-member limits, and processing time limits.", "For very deep data, use an explicit stack rather than the language call stack. Streaming parsers may be preferable for large inputs."], "code": [{"label": "Iterative traversal with explicit stack", "lang": "javascript", "value": "function walkIterative(root, visit) {\n  const stack = [{ value: root, path: [] }];\n\n  while (stack.length > 0) {\n    const current = stack.pop();\n    visit(current);\n\n    if (Array.isArray(current.value)) {\n      for (let i = current.value.length - 1; i >= 0; i--) {\n        stack.push({\n          value: current.value[i],\n          path: [...current.path, i]\n        });\n      }\n    } else if (current.value !== null &&\n               typeof current.value === \"object\") {\n      const entries = Object.entries(current.value);\n      for (let i = entries.length - 1; i >= 0; i--) {\n        const [key, value] = entries[i];\n        stack.push({ value, path: [...current.path, key] });\n      }\n    }\n  }\n}"}]}, {"title": "Graph-safe recursion lives above JSON", "body": ["Parsed JSON values are acyclic because JSON text has no references. But applications frequently resolve identifier references into cyclic in-memory graphs. At that layer, traversal needs a visited set.", "Separate document traversal from domain-graph traversal. They solve related but different problems."], "code": [{"label": "Graph-safe DFS", "lang": "javascript", "value": "function visitGraph(nodeId, graph, seen = new Set()) {\n  if (seen.has(nodeId)) return;\n  seen.add(nodeId);\n\n  const node = graph.nodes[nodeId];\n  console.log(nodeId, node);\n\n  for (const edge of graph.edges) {\n    if (edge.from === nodeId) {\n      visitGraph(edge.to, graph, seen);\n    }\n  }\n}"}]}]}, {"id": "addressing", "num": "06", "title": "Addressing and querying: Pointer, Path, and jq", "level": "Intermediate", "summary": "Use the smallest addressing tool that fits the task: exact location, query expression, or transformation pipeline.", "sections": [{"title": "JSON Pointer: exact address", "body": ["JSON Pointer is a compact string syntax for identifying one value inside a JSON document. Tokens are separated by /. Within tokens, ~ becomes ~0 and / becomes ~1. The empty string points to the root.", "JSON Pointer is ideal for exact addresses, schema references, error locations, and patch operations."], "code": [{"label": "JSON Pointer examples", "lang": "text", "value": "Document:\n{\n  \"users\": [\n    { \"name\": \"Ada\" },\n    { \"name\": \"Grace\" }\n  ],\n  \"a/b\": { \"~key\": true }\n}\n\nPointers:\n\"\"                    -> whole document\n\"/users/0/name\"       -> \"Ada\"\n\"/users/1\"            -> { \"name\": \"Grace\" }\n\"/a~1b/~0key\"         -> true"}]}, {"title": "JSONPath: query expression", "body": ["JSONPath is a query syntax for selecting and extracting values. RFC 9535 standardized it in 2024. It is a companion to JSON Pointer, not a replacement: Pointer identifies one exact location, while JSONPath can select sets of nodes.", "Use JSONPath when your task is query-like. Use Pointer when your task is address-like."], "code": [{"label": "JSONPath examples", "lang": "text", "value": "$.users[*].name\n$['store']['book'][0]['title']\n$..author\n$.events[?@.type == \"artifact.approved\"]"}]}, {"title": "jq: executable JSON transformation pipelines", "body": ["jq is a widely used command-line processor for JSON. It is not part of the JSON standard, but it is an effective operational language for inspection, filtering, mapping, grouping, and stream-oriented transformations.", "Keep production transformations version-controlled and tested. A clever one-liner becomes infrastructure when others depend on it."], "code": [{"label": "jq examples", "lang": "bash", "value": "# Select names\njq '.users[].name' users.json\n\n# Filter records and project a smaller shape\njq '.events\n    | map(select(.type == \"artifact.approved\"))\n    | map({id: .event_id, artifact: .payload.artifact_id})' audit.json\n\n# Read newline-delimited JSON incrementally\njq --compact-output '.severity' app.ndjson"}]}]}, {"id": "schema", "num": "07", "title": "JSON Schema: make the implicit contract executable", "level": "Intermediate", "summary": "Validation, documentation, composition, and recursive structure belong in a schema when the document matters.", "sections": [{"title": "Schema basics", "body": ["JSON Schema is a declarative language for describing and validating JSON documents. A schema is itself JSON. Draft 2020-12 is the current released JSON Schema dialect listed by the project.", "Use $schema to declare the dialect and $id to give the schema a stable identity. Define properties, required members, and whether unknown properties are allowed."], "code": [{"label": "Starter schema", "lang": "json", "value": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$id\": \"https://example.test/schemas/sensor-reading.json\",\n  \"title\": \"Sensor reading\",\n  \"type\": \"object\",\n  \"required\": [\"sensor_id\", \"captured_at\", \"value\", \"unit\"],\n  \"properties\": {\n    \"sensor_id\": { \"type\": \"string\", \"minLength\": 1 },\n    \"captured_at\": { \"type\": \"string\", \"format\": \"date-time\" },\n    \"value\": { \"type\": \"number\" },\n    \"unit\": { \"enum\": [\"C\", \"F\"] }\n  },\n  \"additionalProperties\": false\n}"}]}, {"title": "Arrays: list validation and tuple validation", "body": ["Arrays serve two common roles. A list has arbitrary length and one item shape. A tuple has meaningful positions and may assign a different schema to each position. Draft 2020-12 uses prefixItems for tuple positions and items for remaining items.", "Do not use positional tuples when named objects would be clearer to readers."], "code": [{"label": "List schema", "lang": "json", "value": "{\n  \"type\": \"array\",\n  \"items\": { \"type\": \"string\" },\n  \"uniqueItems\": true,\n  \"minItems\": 1\n}"}, {"label": "Tuple schema", "lang": "json", "value": "{\n  \"type\": \"array\",\n  \"prefixItems\": [\n    { \"type\": \"number\" },\n    { \"type\": \"number\" }\n  ],\n  \"items\": false\n}"}]}, {"title": "Composition: allOf, anyOf, oneOf, and not", "body": ["Schema composition lets you combine constraints. allOf requires every subschema, anyOf requires one or more, oneOf requires exactly one, and not rejects a matching shape.", "Use oneOf cautiously. Overlapping branches can make validation confusing and expensive. A stable discriminator often makes variant contracts clearer."], "code": [{"label": "Discriminated union schema", "lang": "json", "value": "{\n  \"oneOf\": [\n    {\n      \"type\": \"object\",\n      \"required\": [\"type\", \"user_id\", \"email\"],\n      \"properties\": {\n        \"type\": { \"const\": \"user.created\" },\n        \"user_id\": { \"type\": \"string\" },\n        \"email\": { \"type\": \"string\", \"format\": \"email\" }\n      }\n    },\n    {\n      \"type\": \"object\",\n      \"required\": [\"type\", \"user_id\", \"reason\"],\n      \"properties\": {\n        \"type\": { \"const\": \"user.disabled\" },\n        \"user_id\": { \"type\": \"string\" },\n        \"reason\": { \"type\": \"string\" }\n      }\n    }\n  ]\n}"}]}, {"title": "Reuse with $defs and $ref", "body": ["Place reusable subschemas under $defs and reference them with $ref. References reduce copy/paste drift and expose architectural vocabulary.", "$ref is a reference, not object-oriented inheritance. Treat schemas as constraints and resources, not classes."], "code": [{"label": "Reusable definitions", "lang": "json", "value": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$defs\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[a-z]+-[0-9]+$\"\n    }\n  },\n  \"type\": \"object\",\n  \"required\": [\"artifact_id\"],\n  \"properties\": {\n    \"artifact_id\": { \"$ref\": \"#/$defs/id\" }\n  }\n}"}]}, {"title": "Recursive schemas", "body": ["A recursive JSON structure can be validated by a schema that references itself. This is natural for trees. Dynamic references and dynamic anchors exist for more advanced extensible recursive patterns in Draft 2020-12.", "For ordinary trees, a local $ref is usually enough. Reach for $dynamicRef only when you understand why static reference resolution is insufficient."], "code": [{"label": "Recursive tree schema", "lang": "json", "value": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$id\": \"https://example.test/schemas/tree-node.json\",\n  \"$defs\": {\n    \"node\": {\n      \"type\": \"object\",\n      \"required\": [\"id\", \"label\", \"children\"],\n      \"properties\": {\n        \"id\": { \"type\": \"string\" },\n        \"label\": { \"type\": \"string\" },\n        \"children\": {\n          \"type\": \"array\",\n          \"items\": { \"$ref\": \"#/$defs/node\" }\n        }\n      },\n      \"additionalProperties\": false\n    }\n  },\n  \"$ref\": \"#/$defs/node\"\n}"}]}, {"title": "Open, closed, and evaluated properties", "body": ["additionalProperties controls object properties not covered by properties or patternProperties within the current schema object. unevaluatedProperties can help when composition makes closure difficult because it considers whether properties were evaluated across applied subschemas.", "Closed schemas improve typo detection but reduce extension flexibility. Decide deliberately at each boundary."], "code": [{"label": "Closure after composition", "lang": "json", "value": "{\n  \"allOf\": [\n    {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": { \"type\": \"string\" }\n      },\n      \"required\": [\"id\"]\n    },\n    {\n      \"type\": \"object\",\n      \"properties\": {\n        \"label\": { \"type\": \"string\" }\n      },\n      \"required\": [\"label\"]\n    }\n  ],\n  \"unevaluatedProperties\": false\n}"}]}, {"title": "Validation is only one layer", "body": ["A schema can prove structure and many local constraints. It cannot automatically prove domain truth, authorization, cross-record invariants, database uniqueness, temporal logic, or business workflow legitimacy.", "Layer validation: parse validity, schema validity, domain rules, authorization, persistence constraints, and downstream observability."]}]}, {"id": "patch", "num": "08", "title": "Diffs and updates: Patch and Merge Patch", "level": "Intermediate", "summary": "Use standardized change documents when full document replacement is wasteful or semantically weak.", "sections": [{"title": "JSON Patch: ordered operations", "body": ["JSON Patch represents a sequence of operations applied to a document. Standard operations are add, remove, replace, move, copy, and test. Paths are JSON Pointers.", "JSON Patch is precise and expressive. The test operation is particularly useful for optimistic concurrency and guarded changes."], "code": [{"label": "JSON Patch document", "lang": "json", "value": "[\n  { \"op\": \"test\", \"path\": \"/status\", \"value\": \"draft\" },\n  { \"op\": \"replace\", \"path\": \"/status\", \"value\": \"approved\" },\n  { \"op\": \"add\", \"path\": \"/approved_by\", \"value\": \"operator-3\" },\n  { \"op\": \"remove\", \"path\": \"/temporary_note\" }\n]"}]}, {"title": "JSON Merge Patch: document-shaped update", "body": ["JSON Merge Patch resembles the object being updated. Object members are recursively merged. A null member means remove that property. A non-object patch replaces the whole target.", "Merge Patch is concise for object-heavy documents but poorly suited to explicit null values and fine-grained array edits."], "code": [{"label": "Merge Patch document", "lang": "json", "value": "{\n  \"status\": \"approved\",\n  \"approved_by\": \"operator-3\",\n  \"temporary_note\": null\n}"}]}, {"title": "Choose full replace, Patch, or Merge Patch", "body": ["Use full replacement when documents are small, clients own the complete representation, and strong whole-document validation is preferable. Use JSON Patch for explicit ordered edits, fine-grained array work, or guarded updates. Use Merge Patch for concise partial updates to object-oriented resources.", "Do not invent a bespoke patch language without a domain-specific reason."]}]}, {"id": "streaming", "num": "09", "title": "Streaming, logs, and large payloads", "level": "Advanced", "summary": "A single giant JSON array is often the wrong transport shape for unbounded or incremental data.", "sections": [{"title": "Why ordinary JSON becomes awkward at scale", "body": ["A single JSON array requires an enclosing structure and often encourages read-all-then-parse behavior. For huge, indefinite, or append-oriented datasets, use a sequence format or a streaming parser.", "Separate the JSON value model from the framing protocol. JSON alone does not frame a stream of multiple documents."], "code": [{"label": "One giant array: valid but operationally awkward", "lang": "json", "value": "[\n  { \"event_id\": \"evt-1\", \"type\": \"start\" },\n  { \"event_id\": \"evt-2\", \"type\": \"progress\" },\n  { \"event_id\": \"evt-3\", \"type\": \"complete\" }\n]"}]}, {"title": "NDJSON / JSON Lines convention", "body": ["Newline-delimited JSON places one compact JSON value on each line. It is simple, common, and friendly to Unix tooling. It is a convention rather than the same thing as a single valid JSON document.", "Each line should be independently parseable. Do not pretty-print individual records into multiple lines."], "code": [{"label": "NDJSON", "lang": "text", "value": "{\"event_id\":\"evt-1\",\"type\":\"start\"}\n{\"event_id\":\"evt-2\",\"type\":\"progress\",\"ratio\":0.5}\n{\"event_id\":\"evt-3\",\"type\":\"complete\"}"}]}, {"title": "RFC 7464 JSON Text Sequences", "body": ["RFC 7464 defines application/json-seq: UTF-8 JSON texts prefixed by the ASCII record separator byte 0x1E and followed by line feed. That framing is designed for incremental processing and recovery from truncated records.", "Use it when a standardized framed JSON sequence is preferable to newline-only convention."], "code": [{"label": "Conceptual json-seq framing", "lang": "text", "value": "<RS>{\"event_id\":\"evt-1\",\"type\":\"start\"}<LF>\n<RS>{\"event_id\":\"evt-2\",\"type\":\"progress\"}<LF>\n<RS>{\"event_id\":\"evt-3\",\"type\":\"complete\"}<LF>"}]}, {"title": "Operational limits are part of the API", "body": ["Document maximum payload size, maximum nesting depth, maximum array length, maximum object member count, maximum string length, accepted encodings, and timeout behavior.", "A technically valid JSON document can still be operationally hostile."]}]}, {"id": "interop", "num": "10", "title": "Interoperability edge cases most teams discover late", "level": "Advanced", "summary": "Valid JSON is broader than safely interoperable JSON. Restrict the contract where ambiguity would be expensive.", "sections": [{"title": "Duplicate object names", "body": ["JSON syntax permits object names in ways that lead to unpredictable behavior across implementations when names repeat. Some parsers preserve the last value, some expose all values, and others behave differently. Avoid duplicates entirely and reject them where the parser allows.", "A JSON object should behave like a map with unique names. Treat duplicates as invalid for your protocol."], "code": [{"label": "Avoid this ambiguous document", "lang": "json", "value": "{\n  \"role\": \"reader\",\n  \"role\": \"admin\"\n}"}]}, {"title": "Large integers and decimal precision", "body": ["Many JavaScript environments use IEEE 754 double precision for Number. Integers above the safe integer range can round during parsing. Represent identifiers as strings. Represent exact decimal values as strings or scaled integers when exactness matters.", "Modern JavaScript runtimes are adding tools such as JSON.parse reviver source context and raw JSON support, but wire contracts should remain portable across consumers."], "code": [{"label": "Portable precision strategy", "lang": "json", "value": "{\n  \"account_id\": \"9223372036854775807\",\n  \"amount_minor\": 1099,\n  \"precise_ratio\": \"0.1000000000000000001\"\n}"}, {"label": "JavaScript safe-integer check", "lang": "javascript", "value": "const value = JSON.parse('{\"id\": 9223372036854775807}');\nconsole.log(value.id); // likely rounded\nconsole.log(Number.isSafeInteger(value.id)); // false"}]}, {"title": "Unicode, normalization, and invisible differences", "body": ["Unicode strings that look identical can have distinct code-point sequences. JSON does not automatically normalize them. For security-sensitive identifiers, signatures, or canonical equality, define a normalization policy at the application layer.", "Reject or normalize problematic control characters where the domain requires it."]}, {"title": "I-JSON: a safer interoperability profile", "body": ["I-JSON is a restricted JSON profile designed to maximize interoperability. It tightens expectations around encoding, numbers, object member uniqueness, and timestamps.", "Use an I-JSON-like discipline even when your protocol does not formally claim I-JSON compliance."], "bullets": ["Transmit UTF-8.", "Require unique object names.", "Keep numbers within an agreed interoperable range or encode exact values as strings.", "Use explicit timestamp conventions."]}, {"title": "Ordering is not semantic unless your protocol says so", "body": ["Object member ordering is generally not semantically meaningful. If order matters, use an array. If stable byte representation matters for hashing or signing, canonicalize under a defined scheme rather than relying on incidental serializer order."]}]}, {"id": "canonical", "num": "11", "title": "Canonicalization, hashing, and signing", "level": "Advanced", "summary": "Equivalent data can serialize into different bytes. Cryptographic operations require a deterministic representation.", "sections": [{"title": "Why naive hashing fails", "body": ["Two JSON texts can carry the same data while differing in whitespace or object-member order. Hashing their raw bytes produces different hashes. Re-serializing without a defined algorithm is also insufficient because serializers may differ.", "Canonicalization converts data into one deterministic byte representation before hashing or signing."], "code": [{"label": "Semantically aligned, bytewise different", "lang": "json", "value": "{\"a\":1,\"b\":2}\n\n{\n  \"b\": 2,\n  \"a\": 1\n}"}]}, {"title": "JCS: JSON Canonicalization Scheme", "body": ["RFC 8785 describes the JSON Canonicalization Scheme. It builds on strict ECMAScript serialization behavior, the I-JSON subset, and deterministic property sorting to produce a hashable representation.", "Use a tested JCS implementation. Do not invent ad hoc sorting rules for security-critical signatures."]}]}, {"id": "security", "num": "12", "title": "Security: parse untrusted data defensively", "level": "Advanced", "summary": "JSON is inert text, but parsers, merge logic, object construction, and resource consumption can still become attack surfaces.", "sections": [{"title": "Never eval JSON", "body": ["JSON text should be parsed with a JSON parser. eval executes JavaScript and turns data ingestion into code execution. The visual similarity between JSON and object literals is not permission to use an evaluator."], "code": [{"label": "Correct boundary", "lang": "javascript", "value": "const value = JSON.parse(untrustedText);"}, {"label": "Do not do this", "lang": "javascript", "value": "const value = eval(`(${untrustedText})`);"}]}, {"title": "Prototype pollution is a merge-layer defect", "body": ["Parsing JSON alone is not the same as merging it into application objects. Unsafe recursive merge functions can treat special property names such as __proto__ or constructor as ordinary paths and mutate inherited behavior.", "Use well-reviewed merge utilities, null-prototype dictionaries where appropriate, allowlists for accepted fields, and explicit schema validation before merging."], "code": [{"label": "Allowlist update fields", "lang": "javascript", "value": "const allowed = new Set([\"display_name\", \"timezone\", \"theme\"]);\n\nfunction selectAllowedUpdate(input) {\n  const output = Object.create(null);\n\n  for (const [key, value] of Object.entries(input)) {\n    if (allowed.has(key)) output[key] = value;\n  }\n\n  return output;\n}"}]}, {"title": "Resource exhaustion and parser differentials", "body": ["Attackers can send huge strings, enormous arrays, deeply nested structures, duplicate keys, or documents chosen to trigger parser disagreements. Enforce limits before and during parsing where possible.", "Canonical security decisions should operate on one validated representation. Avoid passing ambiguously parsed content across layers that disagree."]}, {"title": "Secrets, logs, and redaction", "body": ["JSON is easy to log, which makes it easy to leak. Redact secrets by field allowlist or data classification, not by hoping developers remember every sensitive field. Avoid storing raw tokens, passwords, or private keys in general-purpose JSON logs.", "Make redaction recursive and test it against nested payloads."], "code": [{"label": "Recursive redaction", "lang": "javascript", "value": "const SECRET_KEYS = new Set([\n  \"password\", \"token\", \"api_key\", \"authorization\"\n]);\n\nfunction redact(value) {\n  if (Array.isArray(value)) return value.map(redact);\n\n  if (value !== null && typeof value === \"object\") {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, child]) => [\n        key,\n        SECRET_KEYS.has(key.toLowerCase()) ? \"[REDACTED]\" : redact(child)\n      ])\n    );\n  }\n\n  return value;\n}"}]}]}, {"id": "storage", "num": "13", "title": "Storage and database boundaries", "level": "Advanced", "summary": "JSON storage is useful when flexibility is real. It is harmful when it replaces a data model you still need.", "sections": [{"title": "Document storage versus relational structure", "body": ["Store JSON when documents are naturally nested, schemas evolve with controlled flexibility, or preserving source payloads matters. Use relational columns for values that need joins, constraints, frequent filtering, indexing, and stable semantics.", "Hybrid models are often correct: typed relational columns for core invariants plus JSON for bounded extensibility or source snapshots."], "code": [{"label": "PostgreSQL hybrid example", "lang": "sql", "value": "CREATE TABLE audit_event (\n  event_id UUID PRIMARY KEY,\n  occurred_at TIMESTAMPTZ NOT NULL,\n  event_type TEXT NOT NULL,\n  actor_id UUID,\n  payload JSONB NOT NULL,\n  schema_version TEXT NOT NULL\n);\n\nCREATE INDEX audit_event_payload_gin\n  ON audit_event USING GIN (payload);"}]}, {"title": "JSONB is not just text", "body": ["Database-native JSON types may parse and normalize input, provide operators, and support indexes. That can be valuable, but it can also obscure cross-database portability and exact textual preservation.", "If exact original bytes matter for evidence or signatures, preserve the original payload separately from the parsed representation."]}, {"title": "Do not create a schema-free dumping ground", "body": ["A single metadata JSON column often starts as flexibility and ends as an ungoverned parallel database. Promote stable frequently queried fields into typed columns. Maintain schema contracts for the JSON portion. Track migrations.", "Flexibility without stewardship is deferred complexity."]}]}, {"id": "api", "num": "14", "title": "API, event, and configuration patterns", "level": "Applied", "summary": "JSON carries contracts across time and organizational boundaries. Design the envelope before the payload becomes permanent.", "sections": [{"title": "API response envelope", "body": ["Use a consistent envelope when pagination, warnings, trace IDs, version information, or partial results matter. Avoid unnecessary wrapping for tiny internal APIs where it adds no value.", "Separate data from metadata so clients can evolve predictably."], "code": [{"label": "Paginated response", "lang": "json", "value": "{\n  \"data\": [\n    { \"id\": \"a-1\", \"title\": \"One\" },\n    { \"id\": \"a-2\", \"title\": \"Two\" }\n  ],\n  \"page\": {\n    \"cursor_next\": \"opaque-cursor\",\n    \"has_more\": true\n  },\n  \"meta\": {\n    \"request_id\": \"req-17\",\n    \"schema_version\": \"1.0.0\"\n  }\n}"}]}, {"title": "Event envelope", "body": ["Events should state identity, type, occurrence time, schema version, source, correlation identifiers, and payload. Events are historical facts, not mutable records. Use names that distinguish the time an event happened from the time it was ingested.", "Keep domain payloads variant-specific and envelope fields stable."], "code": [{"label": "Event envelope", "lang": "json", "value": "{\n  \"event_id\": \"evt-20260602-0017\",\n  \"type\": \"artifact.approved\",\n  \"schema_version\": \"1.0.0\",\n  \"occurred_at\": \"2026-06-02T12:30:00Z\",\n  \"ingested_at\": \"2026-06-02T12:30:01Z\",\n  \"source\": \"review-center\",\n  \"correlation_id\": \"workflow-42\",\n  \"payload\": {\n    \"artifact_id\": \"artifact-19\",\n    \"approved_by\": \"operator-3\"\n  }\n}"}]}, {"title": "Configuration: strictness is a feature", "body": ["Configuration documents benefit from validation, explicit versions, defaults, and clear environment overrides. JSON's lack of comments is a drawback for hand-edited configuration; consider a documented authoring format that compiles into strict JSON.", "Do not silently ignore misspelled configuration keys. Fail early."]}, {"title": "Manifest and provenance pattern", "body": ["JSON works well for manifests: explicit inventories of files, hashes, sources, generated artifacts, and validity windows. A manifest should distinguish identity, content hash, provenance, and status.", "Manifests turn hidden filesystem state into an auditable contract."], "code": [{"label": "Artifact manifest", "lang": "json", "value": "{\n  \"manifest_version\": \"1.0.0\",\n  \"generated_at\": \"2026-06-02T12:30:00Z\",\n  \"artifacts\": [\n    {\n      \"artifact_id\": \"guide-json-a-z\",\n      \"path\": \"guides/json-a-to-z.html\",\n      \"sha256\": \"replace-with-real-hash\",\n      \"source_refs\": [\"rfc8259\", \"json-schema-2020-12\"],\n      \"status\": \"generated\"\n    }\n  ]\n}"}]}]}, {"id": "uncommon", "num": "15", "title": "Underused patterns and uncommon but useful applications", "level": "Applied", "summary": "Several high-value JSON techniques are less common than they should be because teams stop at syntax.", "sections": [{"title": "Use JSON as an auditable intermediate representation", "body": ["JSON is a strong intermediate representation between authoring, transformation, validation, and rendering layers. A human-friendly authoring format can compile into a validated JSON IR, which can then generate HTML, code, reports, or configuration.", "This separates intent from output format and makes every transformation inspectable."]}, {"title": "Use JSON Pointers as first-class error coordinates", "body": ["Validation errors, policy findings, review comments, provenance spans, and patch operations become easier to unify when every finding includes an exact JSON Pointer path.", "Paths are small governance primitives. They turn vague feedback into addressable change."], "code": [{"label": "Addressed finding", "lang": "json", "value": "{\n  \"severity\": \"error\",\n  \"code\": \"UNIT_REQUIRED\",\n  \"path\": \"/measurements/3/unit\",\n  \"message\": \"Measurement unit is required.\",\n  \"source\": \"schema-validation\"\n}"}]}, {"title": "Use tagged unions for workflow state transitions", "body": ["State machines are clearer when transitions are explicit event variants rather than partially populated generic records. This supports exhaustive handling, narrower validation, and better audit logs."], "code": [{"label": "State transition command union", "lang": "json", "value": "[\n  {\n    \"type\": \"review.requested\",\n    \"artifact_id\": \"a-17\",\n    \"requested_by\": \"builder-2\"\n  },\n  {\n    \"type\": \"review.completed\",\n    \"artifact_id\": \"a-17\",\n    \"decision\": \"approve\",\n    \"reviewed_by\": \"governor-1\"\n  }\n]"}]}, {"title": "Use schemas as UI and documentation substrate", "body": ["JSON Schema can support more than rejection. Titles, descriptions, defaults, examples, enums, and constraints can inform form generation, documentation, test case generation, and editor assistance.", "Do not treat a schema as a validator file nobody reads. Treat it as an executable boundary document."]}, {"title": "Preserve unknown fields in intermediary systems", "body": ["Gateways, import/export tools, and synchronization layers often receive fields they do not understand. If they deserialize into narrow application types and then reserialize, they may destroy unknown data.", "Pass-through systems should deliberately preserve unrecognized fields unless policy requires removal."]}, {"title": "Separate semantic identity from display labels", "body": ["Use stable machine identifiers for state, type, and enum values. Keep human-readable labels separate. This avoids migrations when copy changes or translation is added."], "code": [{"label": "Stable identifier and display label", "lang": "json", "value": "{\n  \"status\": \"awaiting_review\",\n  \"status_label\": \"Awaiting review\"\n}"}]}]}, {"id": "anti-patterns", "num": "16", "title": "Anti-patterns: valid JSON that still creates brittle systems", "level": "Applied", "summary": "Most expensive JSON mistakes are modeling errors, not comma errors.", "sections": [{"title": "Over-nesting", "body": ["Deep nesting feels organized but increases update complexity, path fragility, and partial-fetch difficulty. Nest only when ownership is truly hierarchical and bounded.", "Normalize identity-bearing entities and large reusable collections."]}, {"title": "Stringly typed everything", "body": ["Encoding numbers, booleans, arrays, and nested documents as strings pushes parsing into every consumer and weakens validation. Use native JSON value categories unless an interoperability reason requires a string representation.", "Strings are correct for identifiers, exact decimal conventions, and formats such as timestamps; they are not a universal escape hatch."], "code": [{"label": "Avoid accidental string typing", "lang": "json", "value": "{\n  \"enabled\": \"true\",\n  \"count\": \"12\",\n  \"tags\": \"[\\\"a\\\", \\\"b\\\"]\"\n}"}]}, {"title": "Array-as-database", "body": ["A giant array of entities makes identity, updates, diffs, and lookups awkward. For collections with stable IDs, consider a keyed object plus a separate order array or use a database-native representation."], "code": [{"label": "Indexed collection pattern", "lang": "json", "value": "{\n  \"by_id\": {\n    \"a-17\": { \"title\": \"First\" },\n    \"a-18\": { \"title\": \"Second\" }\n  },\n  \"order\": [\"a-18\", \"a-17\"]\n}"}]}, {"title": "Semantic overload", "body": ["A field named value, type, status, data, or metadata may be appropriate locally, but overuse hides domain meaning. Generic containers spread ambiguity across the codebase.", "Use generic envelopes sparingly and domain-specific payloads deliberately."]}, {"title": "Silent coercion", "body": ["Automatically converting strings to numbers, absent values to null, or unknown enums to defaults can hide producer defects. Validate first. Coerce only at clearly documented boundaries.", "Failing early is often cheaper than carrying corrupted meaning."]}]}, {"id": "toolbox", "num": "17", "title": "Implementation toolbox and review checklist", "level": "Reference", "summary": "A compact operating checklist for designing, reviewing, and shipping JSON contracts.", "sections": [{"title": "Design checklist", "bullets": ["State the document's purpose, owner, and lifecycle.", "Define stable identities and explicit references.", "Choose embed versus normalize intentionally.", "Distinguish missing, null, empty, false, and zero.", "Encode time zones, units, currency, and precision rules explicitly.", "Use tagged unions for variant payloads.", "Declare versioning and migration policy.", "Add a schema for durable boundaries.", "Set byte, depth, length, and timeout limits.", "Document whether unknown fields are rejected, ignored, or preserved."]}, {"title": "Review checklist", "bullets": ["Can duplicate object names reach the parser?", "Could any number lose precision in a downstream language?", "Are timestamps instants, local times, dates, or durations?", "Are IDs represented as strings even when numeric-looking?", "Does object ordering accidentally affect behavior?", "Does an unsafe merge function touch untrusted keys?", "Do logs recursively redact secrets?", "Do intermediary services preserve fields they do not understand?", "Would a full replacement, JSON Patch, or Merge Patch best express updates?", "Would a sequence format be safer than one giant array?"]}, {"title": "Learning sequence", "body": ["Start with strict syntax and the six values. Then practice record, list, tree, and graph modeling. Learn parse/stringify and recursive traversal. Add JSON Pointer and Schema. Then study patch formats, sequence framing, interoperability, canonicalization, and security.", "The goal is not memorizing every keyword. The goal is recognizing JSON as a governed boundary representation."]}]}];
+const REFERENCES = [["RFC 8259 / STD 90", "The JSON Data Interchange Format", "Internet Standard", "https://www.rfc-editor.org/rfc/rfc8259.html"], ["ECMA-404", "The JSON Data Interchange Syntax", "ECMA International", "https://ecma-international.org/publications-and-standards/standards/ecma-404/"], ["JSON Schema Draft 2020-12", "Current released JSON Schema dialect", "JSON Schema project", "https://json-schema.org/draft/2020-12"], ["JSON Schema Core 2020-12", "Core terminology, dialects, references, output", "JSON Schema project", "https://json-schema.org/draft/2020-12/json-schema-core"], ["JSON Schema Validation 2020-12", "Structural validation vocabulary", "JSON Schema project", "https://json-schema.org/draft/2020-12/draft-bhutton-json-schema-validation-01"], ["RFC 6901", "JSON Pointer", "IETF", "https://www.rfc-editor.org/rfc/rfc6901.html"], ["RFC 6902", "JSON Patch", "IETF", "https://www.rfc-editor.org/rfc/rfc6902.html"], ["RFC 7396", "JSON Merge Patch", "IETF", "https://www.rfc-editor.org/rfc/rfc7396.html"], ["RFC 7464", "JSON Text Sequences", "IETF", "https://www.rfc-editor.org/rfc/rfc7464.html"], ["RFC 7493", "The I-JSON Message Format", "IETF", "https://www.rfc-editor.org/rfc/rfc7493.html"], ["RFC 8785", "JSON Canonicalization Scheme (JCS)", "RFC Series, Informational", "https://www.rfc-editor.org/rfc/rfc8785.html"], ["RFC 8927", "JSON Type Definition (JTD)", "IETF", "https://www.rfc-editor.org/rfc/rfc8927.html"], ["RFC 9535", "JSONPath: Query Expressions for JSON", "IETF", "https://www.rfc-editor.org/rfc/rfc9535.html"], ["MDN JSON", "JavaScript JSON object reference", "MDN Web Docs", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON"], ["MDN JSON.parse", "Parsing with reviver", "MDN Web Docs", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"], ["MDN JSON.stringify", "Serialization with replacer", "MDN Web Docs", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify"], ["jq Manual", "Command-line JSON processor", "jqlang project", "https://jqlang.org/manual/"]];
+const SAMPLE = {"schema_version": "1.0.0", "project": {"id": "json-guide", "title": "JSON A-to-Z", "status": "active", "tags": ["data", "interchange", "recursive"], "maintainers": [{"id": "u-1", "name": "Ada", "roles": ["author", "reviewer"]}, {"id": "u-2", "name": "Grace", "roles": ["reviewer"]}]}, "graph": {"nodes": {"parse": {"label": "Parse", "kind": "operation"}, "validate": {"label": "Validate", "kind": "operation"}, "store": {"label": "Store", "kind": "operation"}}, "edges": [{"from": "parse", "to": "validate"}, {"from": "validate", "to": "store"}]}, "metrics": {"examples": 17, "complete": false, "quality": null}};
+const SCHEMA_SAMPLE = {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "required": ["project", "metrics"], "properties": {"project": {"type": "object", "required": ["id", "title", "status"], "properties": {"id": {"type": "string", "minLength": 1}, "title": {"type": "string"}, "status": {"enum": ["active", "paused", "complete"]}}}, "metrics": {"type": "object", "required": ["examples"], "properties": {"examples": {"type": "integer", "minimum": 0}, "complete": {"type": "boolean"}}}}};
+const INSTANCE_SAMPLE = {"project": {"id": "json-guide", "title": "JSON A-to-Z", "status": "active"}, "metrics": {"examples": 17, "complete": false}};
+const PATCH_TARGET = {"status": "draft", "title": "JSON Guide", "temporary_note": "remove me", "reviewers": ["ada"]};
+const MERGE_SAMPLE = {"status": "approved", "approved_by": "operator-3", "temporary_note": null};
+const PATCH_SAMPLE = [{"op": "test", "path": "/status", "value": "draft"}, {"op": "replace", "path": "/status", "value": "approved"}, {"op": "add", "path": "/approved_by", "value": "operator-3"}, {"op": "remove", "path": "/temporary_note"}];
+
+const escPointer = token => String(token).replaceAll("~","~0").replaceAll("/","~1");
+const unescPointer = token => token.replaceAll("~1","/").replaceAll("~0","~");
+const pretty = value => JSON.stringify(value, null, 2);
+const clone = value => JSON.parse(JSON.stringify(value));
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([key, value]) => {
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else node.setAttribute(key, value);
+  });
+  (Array.isArray(children) ? children : [children]).forEach(child => {
+    if (child == null) return;
+    node.append(child.nodeType ? child : document.createTextNode(child));
+  });
+  return node;
+}
+
+function codeBlock(example) {
+  const pre = el("pre");
+  const code = el("code", { text: example.value });
+  pre.append(code);
+  const copy = el("button", { class:"copy", type:"button", text:"Copy" });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(example.value);
+      copy.textContent = "Copied";
+      setTimeout(() => copy.textContent = "Copy", 900);
+    } catch {
+      copy.textContent = "Select text";
+    }
+  });
+  const top = el("div", { class:"code-top" }, [
+    el("span",{class:"lang",text:example.lang}),
+    el("span",{text:example.label}),
+    copy
+  ]);
+  return el("div",{class:"code-wrap"},[top,pre]);
+}
+
+function renderGuide() {
+  const nav = document.getElementById("sideNav");
+  const root = document.getElementById("chapters");
+  let sectionCount = 0;
+  let exampleCount = 0;
+  CHAPTERS.forEach(chapter => {
+    nav.append(el("a",{class:"nav-item",href:`#${chapter.id}`},[
+      el("span",{class:"nav-num",text:chapter.num}),
+      el("span",{text:chapter.title})
+    ]));
+    const chapterNode = el("section",{class:"chapter",id:chapter.id});
+    chapterNode.dataset.search = JSON.stringify(chapter).toLowerCase();
+    const header = el("div",{class:"chapter-head"},[
+      el("div",{class:"chapter-num",text:chapter.num}),
+      el("div",{},[
+        el("h2",{text:chapter.title}),
+        el("div",{class:"chapter-summary",text:chapter.summary})
+      ]),
+      el("div",{class:"level",text:chapter.level})
+    ]);
+    chapterNode.append(header);
+    chapter.sections.forEach(section => {
+      sectionCount++;
+      const sectionNode = el("article",{class:"section"});
+      sectionNode.append(el("h3",{text:section.title}));
+      (section.body || []).forEach(text => sectionNode.append(el("p",{text})));
+      if (section.bullets?.length) {
+        const ul = el("ul");
+        section.bullets.forEach(text => ul.append(el("li",{text})));
+        sectionNode.append(ul);
+      }
+      (section.code || []).forEach(example => {
+        exampleCount++;
+        sectionNode.append(codeBlock(example));
+      });
+      chapterNode.append(sectionNode);
+    });
+    root.append(chapterNode);
+  });
+  document.getElementById("metricChapters").textContent = CHAPTERS.length;
+  document.getElementById("metricSections").textContent = sectionCount;
+  document.getElementById("metricExamples").textContent = exampleCount;
+
+  const refBody = document.getElementById("refBody");
+  REFERENCES.forEach(([name, scope, authority, href]) => {
+    const link = el("a",{href,target:"_blank",rel:"noopener",text:name});
+    refBody.append(el("tr",{},[
+      el("td",{},link),
+      el("td",{text:scope}),
+      el("td",{text:authority})
+    ]));
+  });
+}
+
+function filterGuide(query) {
+  const value = query.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll(".chapter").forEach(node => {
+    const match = !value || node.dataset.search.includes(value);
+    node.classList.toggle("hidden", !match);
+    if (match) shown++;
+  });
+  const banner = document.getElementById("searchBanner");
+  banner.style.display = value ? "block" : "none";
+  banner.textContent = value ? `${shown} chapter(s) match “${query}”. Search filters whole chapters so surrounding context stays visible.` : "";
+}
+
+function classify(value) {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  return typeof value;
+}
+
+function analyze(root) {
+  const stats = {nodes:0, objects:0, arrays:0, leaves:0, maxDepth:0, strings:0, numbers:0, booleans:0, nulls:0};
+  const stack = [{value:root, depth:0}];
+  while (stack.length) {
+    const {value,depth} = stack.pop();
+    stats.nodes++;
+    stats.maxDepth = Math.max(stats.maxDepth, depth);
+    if (Array.isArray(value)) {
+      stats.arrays++;
+      value.forEach(child => stack.push({value:child,depth:depth+1}));
+    } else if (value !== null && typeof value === "object") {
+      stats.objects++;
+      Object.values(value).forEach(child => stack.push({value:child,depth:depth+1}));
+    } else {
+      stats.leaves++;
+      if (value === null) stats.nulls++;
+      else if (typeof value === "string") stats.strings++;
+      else if (typeof value === "number") stats.numbers++;
+      else if (typeof value === "boolean") stats.booleans++;
+    }
+  }
+  return stats;
+}
+
+function leafText(value) {
+  if (typeof value === "string") return JSON.stringify(value);
+  if (value === null) return "null";
+  return String(value);
+}
+
+function renderTree(value, container, path = "") {
+  const kind = classify(value);
+  if (kind === "array" || kind === "object") {
+    const details = el("details",{open:""});
+    const summary = el("summary");
+    const pathButton = el("button",{type:"button",text:path || "(root)"});
+    pathButton.addEventListener("click", event => {
+      event.preventDefault(); event.stopPropagation(); selectPointer(path);
+    });
+    summary.append(pathButton, document.createTextNode(`  ${kind === "array" ? `[${value.length}]` : `{${Object.keys(value).length}}`}`));
+    details.append(summary);
+    const entries = kind === "array" ? value.map((v,i)=>[i,v]) : Object.entries(value);
+    entries.forEach(([key,child]) => {
+      const childPath = `${path}/${escPointer(key)}`;
+      const childKind = classify(child);
+      if (childKind === "array" || childKind === "object") {
+        renderTree(child, details, childPath);
+      } else {
+        const row = el("div");
+        row.style.marginLeft = "16px";
+        const button = el("button",{type:"button"});
+        button.append(
+          el("span",{class:"key",text:String(key)}),
+          document.createTextNode(": "),
+          el("span",{class:childKind,text:leafText(child)})
+        );
+        button.addEventListener("click",()=>selectPointer(childPath));
+        row.append(button);
+        details.append(row);
+      }
+    });
+    container.append(details);
+    return;
+  }
+  container.append(el("span",{class:kind,text:leafText(value)}));
+}
+
+let parsedJson = null;
+function parseAndRender() {
+  const text = document.getElementById("jsonInput").value;
+  const result = document.getElementById("parseResult");
+  try {
+    parsedJson = JSON.parse(text);
+    const stats = analyze(parsedJson);
+    result.className = "result good";
+    result.textContent = `Valid JSON. Root type: ${classify(parsedJson)}.`;
+    const statsRoot = document.getElementById("stats");
+    statsRoot.textContent = "";
+    [
+      ["nodes",stats.nodes],["leaves",stats.leaves],["objects",stats.objects],["arrays",stats.arrays],
+      ["max depth",stats.maxDepth],["strings",stats.strings],["numbers",stats.numbers],["nulls",stats.nulls]
+    ].forEach(([label,value]) => statsRoot.append(el("div",{class:"stat"},[
+      el("b",{text:String(value)}),el("span",{text:label})
+    ])));
+    const tree = document.getElementById("tree");
+    tree.textContent = "";
+    renderTree(parsedJson, tree);
+    resolvePointer();
+  } catch (error) {
+    parsedJson = null;
+    result.className = "result bad";
+    result.textContent = `Invalid JSON: ${error.message}`;
+    document.getElementById("tree").textContent = "Fix syntax to render the tree.";
+    document.getElementById("stats").textContent = "";
+  }
+}
+
+function getByPointer(root, pointer) {
+  if (pointer === "") return root;
+  if (!pointer.startsWith("/")) throw new Error("A JSON Pointer must be empty for root or begin with /.");
+  return pointer.slice(1).split("/").reduce((current, raw) => {
+    const token = unescPointer(raw);
+    if (Array.isArray(current)) {
+      if (!/^(0|[1-9][0-9]*)$/.test(token)) throw new Error(`Invalid array index: ${token}`);
+      if (+token >= current.length) throw new Error(`Array index out of range: ${token}`);
+      return current[+token];
+    }
+    if (current !== null && typeof current === "object" && Object.hasOwn(current, token)) return current[token];
+    throw new Error(`Pointer token not found: ${token}`);
+  }, root);
+}
+
+function selectPointer(pointer) {
+  document.getElementById("pointerInput").value = pointer;
+  resolvePointer();
+}
+function resolvePointer() {
+  const result = document.getElementById("pointerResult");
+  if (parsedJson === null) {
+    result.className = "result bad"; result.textContent = "Parse a valid document first."; return;
+  }
+  try {
+    const pointer = document.getElementById("pointerInput").value;
+    const value = getByPointer(parsedJson, pointer);
+    result.className = "result good";
+    result.textContent = `${pointer || "(root)"} → ${pretty(value) ?? String(value)}`;
+  } catch (error) {
+    result.className = "result bad"; result.textContent = error.message;
+  }
+}
+
+function localRef(schemaRoot, ref) {
+  if (!ref.startsWith("#")) throw new Error(`Learning validator supports local references only: ${ref}`);
+  return getByPointer(schemaRoot, ref.slice(1));
+}
+function validateSubset(instance, schema, rootSchema, path = "") {
+  const errors = [];
+  if (schema === true) return errors;
+  if (schema === false) return [`${path || "/"}: rejected by false schema`];
+  if (schema.$ref) return validateSubset(instance, localRef(rootSchema, schema.$ref), rootSchema, path);
+  if (schema.const !== undefined && JSON.stringify(instance) !== JSON.stringify(schema.const)) errors.push(`${path || "/"}: expected constant ${JSON.stringify(schema.const)}`);
+  if (schema.enum && !schema.enum.some(v => JSON.stringify(v) === JSON.stringify(instance))) errors.push(`${path || "/"}: value is not in enum`);
+  const kind = classify(instance);
+  if (schema.type) {
+    const expected = schema.type;
+    const matches = expected === "integer" ? Number.isInteger(instance) :
+      expected === "number" ? typeof instance === "number" :
+      expected === "object" ? kind === "object" :
+      expected === "array" ? Array.isArray(instance) :
+      expected === "null" ? instance === null :
+      typeof instance === expected;
+    if (!matches) {
+      errors.push(`${path || "/"}: expected ${expected}, received ${kind}`);
+      return errors;
+    }
+  }
+  if (typeof instance === "string" && schema.minLength != null && instance.length < schema.minLength) errors.push(`${path || "/"}: string shorter than minLength ${schema.minLength}`);
+  if (typeof instance === "number" && schema.minimum != null && instance < schema.minimum) errors.push(`${path || "/"}: below minimum ${schema.minimum}`);
+  if (typeof instance === "number" && schema.maximum != null && instance > schema.maximum) errors.push(`${path || "/"}: above maximum ${schema.maximum}`);
+  if (kind === "object") {
+    (schema.required || []).forEach(key => {
+      if (!Object.hasOwn(instance,key)) errors.push(`${path || "/"}: missing required property ${key}`);
+    });
+    Object.entries(instance).forEach(([key,value]) => {
+      if (schema.properties && Object.hasOwn(schema.properties,key)) {
+        errors.push(...validateSubset(value,schema.properties[key],rootSchema,`${path}/${escPointer(key)}`));
+      } else if (schema.additionalProperties === false) {
+        errors.push(`${path || "/"}: additional property not allowed: ${key}`);
+      }
+    });
+  }
+  if (Array.isArray(instance) && schema.items && typeof schema.items === "object") {
+    instance.forEach((value,index) => errors.push(...validateSubset(value,schema.items,rootSchema,`${path}/${index}`)));
+  }
+  return errors;
+}
+function runValidation() {
+  const out = document.getElementById("schemaResult");
+  try {
+    const schema = JSON.parse(document.getElementById("schemaInput").value);
+    const instance = JSON.parse(document.getElementById("instanceInput").value);
+    const errors = validateSubset(instance,schema,schema);
+    if (errors.length) {
+      out.className = "result bad";
+      out.textContent = `Validation failed with ${errors.length} issue(s):\n• ${errors.join("\n• ")}`;
+    } else {
+      out.className = "result good";
+      out.textContent = "Instance conforms to the supported learning subset of the schema.";
+    }
+  } catch (error) {
+    out.className = "result bad"; out.textContent = `Unable to validate: ${error.message}`;
+  }
+}
+function mergePatch(target, patch) {
+  if (patch === null || typeof patch !== "object" || Array.isArray(patch)) return clone(patch);
+  const output = target !== null && typeof target === "object" && !Array.isArray(target) ? clone(target) : {};
+  Object.entries(patch).forEach(([key,value]) => {
+    if (value === null) delete output[key];
+    else output[key] = mergePatch(output[key],value);
+  });
+  return output;
+}
+function pointerParent(root, pointer) {
+  if (!pointer.startsWith("/") || pointer === "/") return {parent:root,token:pointer.slice(1)};
+  const tokens = pointer.slice(1).split("/").map(unescPointer);
+  const token = tokens.pop();
+  const parentPointer = tokens.length ? "/" + tokens.map(escPointer).join("/") : "";
+  return {parent:getByPointer(root,parentPointer),token};
+}
+function applyJsonPatch(target, operations) {
+  let doc = clone(target);
+  operations.forEach((op,index) => {
+    if (!op || typeof op !== "object") throw new Error(`Operation ${index} is not an object.`);
+    if (op.op === "test") {
+      const actual = getByPointer(doc,op.path);
+      if (JSON.stringify(actual) !== JSON.stringify(op.value)) throw new Error(`test failed at ${op.path}`);
+      return;
+    }
+    if (op.op === "move" || op.op === "copy") {
+      const value = clone(getByPointer(doc,op.from));
+      if (op.op === "move") doc = applyJsonPatch(doc,[{op:"remove",path:op.from}]);
+      doc = applyJsonPatch(doc,[{op:"add",path:op.path,value}]);
+      return;
+    }
+    const {parent,token} = pointerParent(doc,op.path);
+    if (op.op === "remove") {
+      if (Array.isArray(parent)) parent.splice(+token,1);
+      else if (Object.hasOwn(parent,token)) delete parent[token];
+      else throw new Error(`remove path not found: ${op.path}`);
+    } else if (op.op === "replace") {
+      if (Array.isArray(parent)) {
+        if (+token >= parent.length) throw new Error(`replace index out of range: ${op.path}`);
+        parent[+token] = clone(op.value);
+      } else if (Object.hasOwn(parent,token)) parent[token] = clone(op.value);
+      else throw new Error(`replace path not found: ${op.path}`);
+    } else if (op.op === "add") {
+      if (Array.isArray(parent)) {
+        if (token === "-") parent.push(clone(op.value));
+        else parent.splice(+token,0,clone(op.value));
+      } else parent[token] = clone(op.value);
+    } else {
+      throw new Error(`Unsupported operation: ${op.op}`);
+    }
+  });
+  return doc;
+}
+
+function wireLabs() {
+  const jsonInput = document.getElementById("jsonInput");
+  jsonInput.value = pretty(SAMPLE);
+  document.getElementById("schemaInput").value = pretty(SCHEMA_SAMPLE);
+  document.getElementById("instanceInput").value = pretty(INSTANCE_SAMPLE);
+  document.getElementById("targetInput").value = pretty(PATCH_TARGET);
+  document.getElementById("mergeInput").value = pretty(MERGE_SAMPLE);
+  document.getElementById("patchInput").value = pretty(PATCH_SAMPLE);
+  parseAndRender();
+
+  document.getElementById("parseBtn").onclick = parseAndRender;
+  document.getElementById("formatBtn").onclick = () => {
+    try { jsonInput.value = pretty(JSON.parse(jsonInput.value)); parseAndRender(); }
+    catch (error) { document.getElementById("parseResult").textContent = error.message; }
+  };
+  document.getElementById("minifyBtn").onclick = () => {
+    try { jsonInput.value = JSON.stringify(JSON.parse(jsonInput.value)); parseAndRender(); }
+    catch (error) { document.getElementById("parseResult").textContent = error.message; }
+  };
+  document.getElementById("resetJsonBtn").onclick = () => { jsonInput.value = pretty(SAMPLE); parseAndRender(); };
+  document.getElementById("resolveBtn").onclick = resolvePointer;
+  document.getElementById("copyPointerBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("pointerInput").value); }
+    catch {}
+  };
+  document.getElementById("validateBtn").onclick = runValidation;
+  document.getElementById("breakInstanceBtn").onclick = () => {
+    const broken = clone(INSTANCE_SAMPLE); broken.metrics.examples = -3; broken.project.status = "mystery"; broken.project.extra = true;
+    document.getElementById("instanceInput").value = pretty(broken); runValidation();
+  };
+  document.getElementById("resetSchemaBtn").onclick = () => {
+    document.getElementById("schemaInput").value = pretty(SCHEMA_SAMPLE);
+    document.getElementById("instanceInput").value = pretty(INSTANCE_SAMPLE);
+    runValidation();
+  };
+  document.getElementById("mergeBtn").onclick = () => {
+    const out = document.getElementById("patchResult");
+    try {
+      const target = JSON.parse(document.getElementById("targetInput").value);
+      const patch = JSON.parse(document.getElementById("mergeInput").value);
+      const result = mergePatch(target,patch);
+      out.className = "result good"; out.textContent = `Merge Patch result:\n${pretty(result)}`;
+    } catch(error) { out.className="result bad"; out.textContent=error.message; }
+  };
+  document.getElementById("patchBtn").onclick = () => {
+    const out = document.getElementById("patchResult");
+    try {
+      const target = JSON.parse(document.getElementById("targetInput").value);
+      const patch = JSON.parse(document.getElementById("patchInput").value);
+      const result = applyJsonPatch(target,patch);
+      out.className = "result good"; out.textContent = `JSON Patch result:\n${pretty(result)}`;
+    } catch(error) { out.className="result bad"; out.textContent=error.message; }
+  };
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) {
+    event.preventDefault(); document.getElementById("searchInput").focus();
+  }
+  if (event.key === "Escape") {
+    document.getElementById("searchInput").value = ""; filterGuide("");
+  }
+});
+document.getElementById("searchInput").addEventListener("input", event => filterGuide(event.target.value));
+document.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click",()=>document.getElementById(button.dataset.jump).scrollIntoView({behavior:"smooth"})));
+
+renderGuide();
+wireLabs();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

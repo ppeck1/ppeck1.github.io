@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bash A-to-Z: Dense Interactive Guide</title>
+<style>
+:root{--bg:#090d12;--panel:#111821;--panel2:#162130;--ink:#e8f0f8;--muted:#a9bacb;--accent:#7dd3fc;--accent2:#a78bfa;--good:#86efac;--warn:#facc15;--bad:#fb7185;--code:#06090d;--line:#263548;--shadow:0 16px 45px rgba(0,0,0,.38)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at top left,#16223a 0,#090d12 42%,#07090d 100%);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:var(--accent)}code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}button,input,select{font:inherit}.wrap{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(9,13,18,.92);border-right:1px solid var(--line);padding:18px;backdrop-filter:blur(10px)}.brand{font-weight:850;font-size:20px;letter-spacing:.02em}.sub{color:var(--muted);font-size:12px;margin:3px 0 14px}.search{width:100%;padding:10px 12px;border:1px solid var(--line);background:#071018;color:var(--ink);border-radius:12px}.nav{margin-top:14px;display:grid;gap:5px}.nav a{display:block;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:10px;border:1px solid transparent}.nav a:hover,.nav a.active{background:#101827;color:var(--ink);border-color:#24354a}.main{padding:28px;max-width:1280px}.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(125,211,252,.12),rgba(167,139,250,.09)),rgba(17,24,33,.82);box-shadow:var(--shadow)}h1{font-size:clamp(32px,5vw,58px);line-height:1;margin:0 0 12px}h2{font-size:28px;margin:42px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:20px;margin:24px 0 9px}h4{font-size:16px;margin:18px 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card{background:rgba(17,24,33,.78);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 26px rgba(0,0,0,.18)}.mini{font-size:13px;color:var(--muted)}.pill{display:inline-flex;gap:6px;align-items:center;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#0c131c;font-size:12px;margin:3px}.pill.good{color:#bbf7d0;border-color:#1f6b3a}.pill.warn{color:#fde68a;border-color:#6b5b1f}.pill.bad{color:#fecdd3;border-color:#7a2434}.codebox{position:relative;margin:12px 0;border:1px solid #233247;border-radius:16px;background:var(--code);overflow:hidden}.codebar{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#0d141d;border-bottom:1px solid #233247;padding:7px 10px;color:var(--muted);font-size:12px}.copy{border:1px solid var(--line);background:#141f2b;color:var(--ink);border-radius:8px;padding:4px 8px;cursor:pointer}.copy:hover{border-color:var(--accent)}pre{margin:0;padding:14px 16px;overflow:auto;white-space:pre}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tab{border:1px solid var(--line);background:#101827;color:var(--muted);padding:8px 11px;border-radius:12px;cursor:pointer}.tab.active{color:#061018;background:var(--accent);border-color:var(--accent)}.tabpanel{display:none}.tabpanel.active{display:block}.matrix{width:100%;border-collapse:collapse;margin:12px 0;overflow:hidden;border-radius:12px}.matrix th,.matrix td{border:1px solid var(--line);padding:9px;vertical-align:top}.matrix th{background:#111b27;text-align:left}.matrix tr:nth-child(even) td{background:rgba(255,255,255,.025)}.callout{border-left:4px solid var(--accent);background:#0d1722;padding:12px 14px;border-radius:12px;margin:12px 0}.warnbox{border-left-color:var(--warn)}.badbox{border-left-color:var(--bad)}.goodbox{border-left-color:var(--good)}.diagram{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:center;margin:16px 0}.node{border:1px solid var(--line);background:#101827;border-radius:14px;padding:12px;text-align:center}.arrow{text-align:center;color:var(--accent);font-weight:900}.quiz{border:1px solid var(--line);border-radius:16px;padding:14px;background:#0d141d;margin:14px 0}.quiz button{margin:5px;border:1px solid var(--line);background:#131d29;color:var(--ink);border-radius:10px;padding:7px 9px;cursor:pointer}.answer{display:none;margin-top:9px;color:var(--good)}.toggle{cursor:pointer}.hidden{display:none}.progress{height:8px;background:#111827;border-radius:999px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kbd{border:1px solid var(--line);border-bottom-width:3px;background:#111827;border-radius:7px;padding:1px 5px}.tagline{font-size:18px;color:#d4e6f7;max-width:900px}.footer{color:var(--muted);padding:34px 0}.print{float:right}@media(max-width:900px){.wrap{display:block}.side{position:relative;height:auto}.main{padding:16px}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}.two{grid-template-columns:1fr}.print{float:none}}
+@media print{body{background:white;color:#111}.side,.copy,.tabs,.quiz,.print{display:none}.wrap{display:block}.main{max-width:none}.card,.hero,.codebox{box-shadow:none;border-color:#aaa;background:white;color:#111}pre{white-space:pre-wrap;background:#eee;color:#111}.codebar{background:#ddd;color:#111}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="bash">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="bash" data-library-root="../../">
+<div class="wrap">
+<aside class="side">
+  <div class="brand">Bash A-to-Z</div>
+  <div class="sub">Shell language, automation substrate, and controlled danger.</div>
+  <input id="search" class="search" placeholder="Filter sections..." />
+  <div class="progress"><div id="prog"></div></div>
+  <button class="copy print" onclick="window.print()">Print / PDF</button>
+  <nav class="nav" id="nav"></nav>
+</aside>
+<main class="main" id="main">
+<section class="hero searchable" id="top" data-title="Orientation">
+<h1>Bash from zero to dangerous competence</h1>
+<p class="tagline">Bash is not “just scripting.” It is the command language glued to Unix process semantics: files, streams, exit codes, expansion, signals, descriptors, environments, and text pipelines. Used well, it is the smallest practical orchestration language on a machine. Used poorly, it is a quiet foot-gun.</p>
+<div class="grid">
+<div class="card"><b>Best use</b><p>Local automation, system glue, deployment scripts, CI steps, file and process orchestration, one-shot transformations, tool composition.</p></div>
+<div class="card"><b>Bad use</b><p>Large business logic, complex nested data, JSON-heavy application code, long-lived services, cryptography, security-sensitive parsing.</p></div>
+<div class="card"><b>Core model</b><p>Text in, text out. Commands are processes. Pipelines are streams. Variables are strings unless you force array or arithmetic context.</p></div>
+</div>
+<p><span class="pill good">Bash ≥4 recommended</span><span class="pill warn">macOS often ships older Bash 3.2</span><span class="pill bad">Quote almost everything</span></p>
+</section>
+
+<section class="searchable" id="mental-model" data-title="Mental model">
+<h2>1. The actual mental model</h2>
+<div class="diagram"><div class="node">source text</div><div class="arrow">→</div><div class="node">expansion</div><div class="arrow">→</div><div class="node">command execution</div></div>
+<p>Bash reads a command, performs expansions, sets up redirections, then runs builtins, functions, or external programs. Most bugs happen before execution, during expansion.</p>
+<table class="matrix"><tr><th>Layer</th><th>What happens</th><th>Common failure</th></tr><tr><td>Parsing</td><td>Recognizes tokens, keywords, operators, redirections.</td><td>Thinking whitespace is optional. It is often syntax.</td></tr><tr><td>Expansion</td><td>Brace, tilde, parameter, command, arithmetic, word splitting, globbing.</td><td>Unquoted variables split into many words.</td></tr><tr><td>Execution</td><td>Runs shell builtin, function, executable, or compound command.</td><td>Assuming a pipeline mutates parent shell state.</td></tr><tr><td>Status</td><td>Every command returns an integer exit code. Zero means success.</td><td>Ignoring exit status or misusing set -e.</td></tr></table>
+<div class="callout"><b>Compression rule:</b> Bash is mostly about controlling when strings become words, when words become arguments, and when processes share state.</div>
+</section>
+
+<section class="searchable" id="setup" data-title="Setup and discipline">
+<h2>2. Setup and script discipline</h2>
+<div class="codebox"><div class="codebar">minimal serious script<button class="copy">copy</button></div><pre><code>#!/usr/bin/env bash
+# Purpose: short statement here.
+# Usage: ./script.sh input output
+
+set -Eeuo pipefail
+IFS=$'\n\t'
+
+main() {
+  if (($# != 2)); then
+    printf 'Usage: %s INPUT OUTPUT\n' "${0##*/}" >&2
+    return 64
+  fi
+
+  local input=$1 output=$2
+  [[ -r $input ]] || { printf 'Cannot read: %s\n' "$input" >&2; return 66; }
+
+  process "$input" > "$output"
+}
+
+process() {
+  local file=$1
+  sed 's/[[:space:]]\+$//' -- "$file"
+}
+
+main "$@"</code></pre></div>
+<div class="grid"><div class="card"><b>Use <code>#!/usr/bin/env bash</code></b><p>Portable across machines where Bash is not always at <code>/bin/bash</code>.</p></div><div class="card"><b>Use functions</b><p>They create testable compartments and make traps, locals, and returns manageable.</p></div><div class="card"><b>Use ShellCheck</b><p>Run static analysis on scripts before trusting them.</p></div></div>
+</section>
+
+<section class="searchable" id="expansion" data-title="Expansion order">
+<h2>3. Expansion order: the hidden machine</h2>
+<p>Expansion order is why Bash feels inconsistent. It is not random; it is a pipeline of transformations.</p>
+<table class="matrix"><tr><th>Expansion</th><th>Example</th><th>Notes</th></tr><tr><td>Brace</td><td><code>file_{a,b}.txt</code></td><td>Pure textual generation before variable expansion.</td></tr><tr><td>Tilde</td><td><code>~/bin</code></td><td>Home directory expansion.</td></tr><tr><td>Parameter</td><td><code>${name:-default}</code></td><td>Variables, slicing, replacement, defaults.</td></tr><tr><td>Command</td><td><code>$(date +%F)</code></td><td>Captures stdout, strips trailing newlines.</td></tr><tr><td>Arithmetic</td><td><code>$((x + 1))</code></td><td>Integer arithmetic.</td></tr><tr><td>Word splitting</td><td><code>$unquoted</code></td><td>Splits on IFS. Avoid by quoting.</td></tr><tr><td>Globbing</td><td><code>*.log</code></td><td>Filename expansion after splitting.</td></tr></table>
+<div class="codebox"><div class="codebar">parameter expansion patterns<button class="copy">copy</button></div><pre><code>path='/srv/app/archive.tar.gz'
+
+printf '%s\n' "${path##*/}"     # archive.tar.gz  longest prefix removed
+printf '%s\n' "${path%.*}"      # /srv/app/archive.tar  shortest suffix removed
+printf '%s\n' "${path%.tar.gz}" # /srv/app/archive
+printf '%s\n' "${path/app/bin}" # /srv/bin/archive.tar.gz
+printf '%s\n' "${path:5:3}"     # app
+printf '%s\n' "${unset_var:-fallback}"
+printf '%s\n' "${required:?required is missing}"</code></pre></div>
+</section>
+
+<section class="searchable" id="quoting" data-title="Quoting and word safety">
+<h2>4. Quoting and word safety</h2>
+<div class="two"><div><h3>Wrong</h3><div class="codebox"><div class="codebar">unsafe<button class="copy">copy</button></div><pre><code>for f in $(ls *.jpg); do
+  cp $f /backup
+ done</code></pre></div></div><div><h3>Right</h3><div class="codebox"><div class="codebar">safe<button class="copy">copy</button></div><pre><code>shopt -s nullglob
+for f in ./*.jpg; do
+  cp -- "$f" /backup/
+done</code></pre></div></div></div>
+<table class="matrix"><tr><th>Construct</th><th>Meaning</th><th>Use</th></tr><tr><td><code>"$var"</code></td><td>One argument containing value.</td><td>Default choice.</td></tr><tr><td><code>'literal'</code></td><td>No expansion.</td><td>Regex, sed snippets, literal text.</td></tr><tr><td><code>$'\n'</code></td><td>C-style escapes.</td><td>Newlines, tabs, control chars.</td></tr><tr><td><code>"${arr[@]}"</code></td><td>Each array element as its own argument.</td><td>Correct array forwarding.</td></tr><tr><td><code>${arr[*]}</code></td><td>Join elements.</td><td>Rare; explicit joining.</td></tr></table>
+<div class="callout badbox"><b>Non-obvious:</b> <code>"$@"</code> is special. It preserves each positional argument separately. <code>"$*"</code> joins them into one string.</div>
+</section>
+
+<section class="searchable" id="variables" data-title="Variables scope and environment">
+<h2>5. Variables, scope, and environment</h2>
+<p>Bash variables are shell variables. They become environment variables only when exported. Child processes inherit environment, not ordinary shell variables.</p>
+<div class="codebox"><div class="codebar">scope and environment<button class="copy">copy</button></div><pre><code>name='local to this shell'
+export APP_ENV='prod'   # visible to child processes
+
+show() {
+  local name='local to function'
+  printf '%s\n' "$name"
+}
+
+readonly VERSION='1.2.3'
+: "${HOME:?HOME must be set}"
+
+show</code></pre></div>
+<table class="matrix"><tr><th>Feature</th><th>Command</th><th>Notes</th></tr><tr><td>Default value</td><td><code>${x:-default}</code></td><td>Use without assigning.</td></tr><tr><td>Assign default</td><td><code>${x:=default}</code></td><td>Mutates variable if unset/null.</td></tr><tr><td>Required</td><td><code>${x:?message}</code></td><td>Fail fast.</td></tr><tr><td>Alternate</td><td><code>${x:+value}</code></td><td>Use if set.</td></tr><tr><td>Nameref</td><td><code>local -n ref=$1</code></td><td>Pass variable by reference; Bash 4.3+.</td></tr></table>
+</section>
+
+<section class="searchable" id="arrays" data-title="Arrays and data structures">
+<h2>6. Arrays and data structures</h2>
+<p>Bash has indexed arrays and associative arrays. That is enough for queues, stacks, maps, sets, adjacency lists, registries, and simple tables. It is not enough for comfortable deeply nested data.</p>
+<div class="tabs" data-tabs="arrays"><button class="tab active" data-tab="indexed">Indexed</button><button class="tab" data-tab="assoc">Associative</button><button class="tab" data-tab="stack">Stack/queue</button><button class="tab" data-tab="graph">Graph</button></div>
+<div class="tabpanel active" data-panel="indexed"><div class="codebox"><div class="codebar">indexed arrays<button class="copy">copy</button></div><pre><code>items=(alpha beta "gamma delta")
+items+=(epsilon)
+
+printf 'count=%d\n' "${#items[@]}"
+printf 'first=%s\n' "${items[0]}"
+
+for item in "${items[@]}"; do
+  printf '[%s]\n' "$item"
+done
+
+# Slice
+printf '%s\n' "${items[@]:1:2}"</code></pre></div></div>
+<div class="tabpanel" data-panel="assoc"><div class="codebox"><div class="codebar">associative arrays<button class="copy">copy</button></div><pre><code>declare -A status=(
+  [api]=healthy
+  [db]=degraded
+  [cache]=missing
+)
+
+status[worker]=healthy
+
+for key in "${!status[@]}"; do
+  printf '%s=%s\n' "$key" "${status[$key]}"
+done
+
+[[ ${status[db]+_} ]] && echo "db key exists"</code></pre></div></div>
+<div class="tabpanel" data-panel="stack"><div class="codebox"><div class="codebar">stack and queue<button class="copy">copy</button></div><pre><code>stack=()
+stack_push() { stack+=("$1"); }
+stack_pop() {
+  local last=$((${#stack[@]} - 1))
+  printf '%s\n' "${stack[$last]}"
+  unset 'stack[last]'
+}
+
+queue=()
+enqueue() { queue+=("$1"); }
+dequeue() {
+  printf '%s\n' "${queue[0]}"
+  queue=("${queue[@]:1}")
+}</code></pre></div></div>
+<div class="tabpanel" data-panel="graph"><div class="codebox"><div class="codebar">adjacency list as map<button class="copy">copy</button></div><pre><code>declare -A graph=(
+  [build]='test lint package'
+  [test]='db fixtures'
+  [lint]=''
+  [package]='build-artifact'
+)
+
+neighbors() {
+  local node=$1
+  read -r -a out <<< "${graph[$node]}"
+  printf '%s\n' "${out[@]}"
+}
+
+neighbors build</code></pre></div></div>
+<div class="callout warnbox"><b>Rule:</b> once data becomes nested, structured, or schema-bearing, prefer JSON plus <code>jq</code>, Python, Ruby, Node, Go, or another real data language. Bash can orchestrate those tools.</div>
+</section>
+
+<section class="searchable" id="conditionals" data-title="Conditionals and tests">
+<h2>7. Conditionals and tests</h2>
+<div class="codebox"><div class="codebar">test forms<button class="copy">copy</button></div><pre><code>file='report.txt'
+
+[[ -e $file ]] && echo exists
+[[ -s $file ]] || echo empty_or_missing
+[[ $file == *.txt ]] && echo text
+[[ $file =~ ^[a-z]+\.txt$ ]] && echo regex_match
+
+(( 10 > 3 )) && echo arithmetic
+
+case $file in
+  *.txt) echo text ;;
+  *.csv) echo csv ;;
+  *) echo other ;;
+esac</code></pre></div>
+<table class="matrix"><tr><th>Form</th><th>Use</th><th>Notes</th></tr><tr><td><code>[[ ... ]]</code></td><td>Bash conditional expression.</td><td>Safer than <code>[</code>; no word splitting/globbing inside.</td></tr><tr><td><code>[ ... ]</code></td><td>POSIX test.</td><td>Use for portable sh scripts.</td></tr><tr><td><code>(( ... ))</code></td><td>Arithmetic condition.</td><td>Variables referenced without <code>$</code>.</td></tr><tr><td><code>case</code></td><td>Pattern dispatch.</td><td>Cleaner than long if/elif chains.</td></tr></table>
+</section>
+
+<section class="searchable" id="loops" data-title="Loops and iteration">
+<h2>8. Loops and iteration</h2>
+<div class="two"><div><h3>Read lines safely</h3><div class="codebox"><div class="codebar">line loop<button class="copy">copy</button></div><pre><code>while IFS= read -r line; do
+  printf 'line=%s\n' "$line"
+done < input.txt</code></pre></div></div><div><h3>Find files safely</h3><div class="codebox"><div class="codebar">null-delimited loop<button class="copy">copy</button></div><pre><code>find . -type f -name '*.log' -print0 |
+while IFS= read -r -d '' file; do
+  printf 'file=%q\n' "$file"
+done</code></pre></div></div></div>
+<div class="codebox"><div class="codebar">controlled loop patterns<button class="copy">copy</button></div><pre><code>for ((i=0; i<10; i++)); do
+  (( i == 5 )) && continue
+  printf '%d\n' "$i"
+done
+
+until curl -fsS http://localhost:8000/health; do
+  sleep 1
+done
+
+select choice in start stop status quit; do
+  case $choice in
+    start|stop|status) echo "$choice" ;;
+    quit) break ;;
+  esac
+done</code></pre></div>
+</section>
+
+<section class="searchable" id="functions" data-title="Functions and interfaces">
+<h2>9. Functions as script architecture</h2>
+<p>Bash functions should communicate through arguments, stdout, return codes, and controlled globals. Treat stdout as data and stderr as diagnostics.</p>
+<div class="codebox"><div class="codebar">function contract<button class="copy">copy</button></div><pre><code>log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
+die() { log "ERROR: $*"; exit 1; }
+
+resolve_path() {
+  local input=$1
+  [[ -e $input ]] || return 66
+  realpath -- "$input"
+}
+
+if path=$(resolve_path "$1"); then
+  printf 'Resolved: %s\n' "$path"
+else
+  die "invalid path: $1"
+fi</code></pre></div>
+<div class="callout"><b>Design rule:</b> output values on stdout only if the caller should capture them. Send logs, warnings, prompts, and progress to stderr.</div>
+</section>
+
+<section class="searchable" id="recursion" data-title="Recursion and traversal">
+<h2>10. Recursion and traversal</h2>
+<p>Bash supports recursive functions, but process depth, shell state, and performance matter. Prefer external traversal tools when possible. Use recursion when the logic is small and controlled.</p>
+<div class="tabs" data-tabs="rec"><button class="tab active" data-tab="factorial">Factorial</button><button class="tab" data-tab="tree">Directory tree</button><button class="tab" data-tab="dfs">Graph DFS</button></div>
+<div class="tabpanel active" data-panel="factorial"><div class="codebox"><div class="codebar">recursive arithmetic<button class="copy">copy</button></div><pre><code>factorial() {
+  local n=$1
+  (( n <= 1 )) && { echo 1; return; }
+  local prev
+  prev=$(factorial "$((n - 1))")
+  echo "$((n * prev))"
+}
+
+factorial 5</code></pre></div></div>
+<div class="tabpanel" data-panel="tree"><div class="codebox"><div class="codebar">recursive tree walk<button class="copy">copy</button></div><pre><code>walk() {
+  local dir=$1 entry
+  printf 'DIR %s\n' "$dir"
+  shopt -s nullglob dotglob
+  for entry in "$dir"/*; do
+    if [[ -d $entry && ! -L $entry ]]; then
+      walk "$entry"
+    else
+      printf 'FILE %s\n' "$entry"
+    fi
+  done
+}
+
+walk "${1:-.}"</code></pre></div></div>
+<div class="tabpanel" data-panel="dfs"><div class="codebox"><div class="codebar">DFS with visited set<button class="copy">copy</button></div><pre><code>declare -A graph=( [a]='b c' [b]='d' [c]='d e' [d]='' [e]='a' )
+declare -A seen=()
+
+dfs() {
+  local node=$1 next
+  [[ ${seen[$node]+_} ]] && return
+  seen[$node]=1
+  printf '%s\n' "$node"
+  for next in ${graph[$node]}; do
+    dfs "$next"
+  done
+}
+
+dfs a</code></pre></div></div>
+<div class="callout warnbox"><b>Practical view:</b> recursion is a good teaching and small traversal pattern in Bash. For large trees, use <code>find</code>, <code>xargs -0</code>, or a real language.</div>
+</section>
+
+<section class="searchable" id="streams" data-title="Pipelines streams and descriptors">
+<h2>11. Pipelines, streams, and file descriptors</h2>
+<p>Unix tools compose because stdin, stdout, stderr, exit status, and file descriptors form a small communication protocol.</p>
+<div class="codebox"><div class="codebar">descriptor control<button class="copy">copy</button></div><pre><code># stdout to file, stderr to separate file
+command >out.log 2>err.log
+
+# stderr into stdout after stdout destination is chosen
+command >combined.log 2>&1
+
+# Save current stdout on fd 3, redirect stdout, restore later
+exec 3>&1
+exec >script.log
+echo "goes to log"
+exec >&3 3>&-
+echo "back to terminal"
+
+# Process substitution
+diff <(sort a.txt) <(sort b.txt)</code></pre></div>
+<div class="codebox"><div class="codebar">pipeline status<button class="copy">copy</button></div><pre><code>set -o pipefail
+if grep -R "needle" . | sort | uniq -c; then
+  echo "pipeline succeeded"
+else
+  echo "some command in pipeline failed" >&2
+fi
+
+printf '%s\n' "PIPESTATUS: ${PIPESTATUS[*]}"</code></pre></div>
+</section>
+
+<section class="searchable" id="errors" data-title="Error handling">
+<h2>12. Error handling without folklore</h2>
+<p><code>set -e</code> is not exception handling. It has exceptions and context-dependent behavior. Use explicit checks around important operations.</p>
+<div class="codebox"><div class="codebar">controlled error handling<button class="copy">copy</button></div><pre><code>set -Eeuo pipefail
+trap 'rc=$?; printf "failed at %s:%s exit=%s\n" "${BASH_SOURCE[0]}" "$LINENO" "$rc" >&2' ERR
+trap 'cleanup' EXIT
+
+cleanup() {
+  [[ ${tmpdir:-} && -d $tmpdir ]] && rm -rf -- "$tmpdir"
+}
+
+tmpdir=$(mktemp -d)
+
+run_step() {
+  local name=$1; shift
+  printf '==> %s\n' "$name" >&2
+  "$@"
+}
+
+run_step "copy input" cp -- "$1" "$tmpdir/input"</code></pre></div>
+<table class="matrix"><tr><th>Option</th><th>Meaning</th><th>Caution</th></tr><tr><td><code>-e</code></td><td>Exit on uncaught command failure.</td><td>Not reliable as sole control flow.</td></tr><tr><td><code>-u</code></td><td>Error on unset variable expansion.</td><td>Use <code>${x:-}</code> for optional values.</td></tr><tr><td><code>-o pipefail</code></td><td>Pipeline fails if any command fails.</td><td>May change grep/no-match behavior.</td></tr><tr><td><code>-E</code></td><td>ERR trap inherited by functions/subshells.</td><td>Still test critical paths explicitly.</td></tr></table>
+</section>
+
+<section class="searchable" id="args" data-title="CLI argument parsing">
+<h2>13. CLI argument parsing</h2>
+<div class="codebox"><div class="codebar">manual parser<button class="copy">copy</button></div><pre><code>usage() { cat <<'USAGE'
+Usage: deploy.sh [-n] [-e ENV] SERVICE
+  -n        dry run
+  -e ENV    environment: dev|stage|prod
+USAGE
+}
+
+dry_run=0 env=dev
+while (($#)); do
+  case $1 in
+    -n|--dry-run) dry_run=1; shift ;;
+    -e|--env) env=${2:?missing env}; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; break ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 64 ;;
+    *) break ;;
+  esac
+done
+
+service=${1:?missing service}
+printf 'dry=%s env=%s service=%s\n' "$dry_run" "$env" "$service"</code></pre></div>
+<div class="callout"><b>Use manual parsing for simple scripts.</b> Use <code>getopts</code> for POSIX-style short options. For complex CLIs, Bash is usually the wrong implementation language.</div>
+</section>
+
+<section class="searchable" id="text" data-title="Text processing substrate">
+<h2>14. Text processing substrate</h2>
+<p>Bash should orchestrate text tools, not replace them. Learn the interfaces between <code>grep</code>, <code>sed</code>, <code>awk</code>, <code>cut</code>, <code>sort</code>, <code>uniq</code>, <code>tr</code>, <code>jq</code>, and <code>xargs</code>.</p>
+<div class="codebox"><div class="codebar">pipeline examples<button class="copy">copy</button></div><pre><code># Count unique IPs in an access log
+awk '{print $1}' access.log | sort | uniq -c | sort -nr | head
+
+# Replace text in files safely by writing a temp file first
+for f in ./*.conf; do
+  tmp=$(mktemp)
+  sed 's/old/new/g' -- "$f" > "$tmp"
+  mv -- "$tmp" "$f"
+done
+
+# JSON orchestration belongs to jq, not Bash string hacking
+jq -r '.items[] | select(.enabled) | .name' config.json</code></pre></div>
+</section>
+
+<section class="searchable" id="parallel" data-title="Parallelism concurrency locks">
+<h2>15. Parallelism, concurrency, and locks</h2>
+<div class="codebox"><div class="codebar">background jobs and wait<button class="copy">copy</button></div><pre><code>pids=()
+for host in web1 web2 web3; do
+  ssh "$host" 'uptime' >"$host.out" 2>"$host.err" &
+  pids+=("$!")
+done
+
+fail=0
+for pid in "${pids[@]}"; do
+  wait "$pid" || fail=1
+done
+exit "$fail"</code></pre></div>
+<div class="codebox"><div class="codebar">lock with flock<button class="copy">copy</button></div><pre><code>#!/usr/bin/env bash
+lock=/tmp/my-script.lock
+exec 9>"$lock"
+if ! flock -n 9; then
+  echo "already running" >&2
+  exit 75
+fi
+
+# critical section here
+sleep 5</code></pre></div>
+<div class="callout warnbox"><b>Less-known:</b> <code>xargs -P</code>, GNU <code>parallel</code>, and <code>wait -n</code> can outperform hand-rolled worker pools for many scripts.</div>
+</section>
+
+<section class="searchable" id="security" data-title="Security and injection">
+<h2>16. Security: command injection and hostile filenames</h2>
+<p>Shell injection happens when data becomes code. Filename bugs happen when data becomes flags, words, or globs.</p>
+<div class="two"><div><h3>Unsafe</h3><div class="codebox"><div class="codebar">do not do this<button class="copy">copy</button></div><pre><code>user_input=$1
+eval "grep $user_input *.log"
+
+rm $target
+ssh host "deploy $branch"</code></pre></div></div><div><h3>Safer</h3><div class="codebox"><div class="codebar">safer forms<button class="copy">copy</button></div><pre><code>pattern=$1
+grep -- "$pattern" ./*.log
+
+rm -- "$target"
+ssh host deploy -- "$branch"</code></pre></div></div></div>
+<table class="matrix"><tr><th>Risk</th><th>Mitigation</th></tr><tr><td>Input interpreted as code</td><td>Avoid <code>eval</code>; use arrays for commands.</td></tr><tr><td>Filename begins with dash</td><td>Use <code>--</code> before path operands.</td></tr><tr><td>Spaces/newlines in filenames</td><td>Quote variables; use NUL delimiters.</td></tr><tr><td>Secrets in process list</td><td>Avoid putting secrets in CLI args; use files/fds/env carefully.</td></tr><tr><td>Temp file race</td><td>Use <code>mktemp</code>, not predictable filenames.</td></tr></table>
+</section>
+
+<section class="searchable" id="patterns" data-title="Patterns Bash should use more">
+<h2>17. Powerful patterns Bash should use more often</h2>
+<div class="grid"><div class="card"><h3>Command arrays</h3><p>Build commands as arrays to preserve argument boundaries.</p><div class="codebox"><div class="codebar">array command<button class="copy">copy</button></div><pre><code>cmd=(rsync -av --delete)
+[[ $dry_run == 1 ]] && cmd+=(--dry-run)
+cmd+=("$src/" "$dst/")
+"${cmd[@]}"</code></pre></div></div><div class="card"><h3>Declarative dispatch</h3><p>Replace nested conditionals with a command table.</p><div class="codebox"><div class="codebar">dispatch<button class="copy">copy</button></div><pre><code>cmd_build(){ echo build; }
+cmd_test(){ echo test; }
+cmd_deploy(){ echo deploy; }
+
+case ${1:-} in
+  build|test|deploy) "cmd_$1" ;;
+  *) echo "usage: $0 build|test|deploy" >&2; exit 64 ;;
+esac</code></pre></div></div><div class="card"><h3>Here-doc templates</h3><p>Generate config files with controlled expansion.</p><div class="codebox"><div class="codebar">template<button class="copy">copy</button></div><pre><code>cat >app.env <<EOF
+APP_ENV=$env
+PORT=$port
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groovy A-to-Z · Interactive JVM Language Field Guide</title>
+<style>
+:root{--bg:#0c1118;--panel:#121a24;--panel2:#182330;--text:#e8eef6;--muted:#9fb0c1;--line:#2b3d50;--accent:#f3a712;--accent2:#53c5ff;--good:#58d68d;--warn:#ffcc66;--bad:#ff7b7b;--shadow:0 14px 34px rgba(0,0,0,.26);--radius:15px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 var(--sans)} a{color:var(--accent2)} code,kbd{font-family:var(--mono)}
+.topbar{position:sticky;top:0;z-index:40;height:62px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(12,17,24,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{font-weight:800;letter-spacing:.03em}.brand b{color:var(--accent)} .topbar input{flex:1;max-width:720px;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)} button,select{font:inherit}.ghost{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 11px;border-radius:9px;cursor:pointer}.ghost:hover,.copy-btn:hover{border-color:var(--accent2)}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto;padding:15px 13px;border-right:1px solid var(--line);background:#0e151e}.sidebar h3{margin:8px 8px 10px;color:var(--accent);font-size:.83rem;text-transform:uppercase;letter-spacing:.13em}.nav a{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:.88rem}.nav a:hover{background:var(--panel2);color:var(--text)}.nav .num{width:22px;color:var(--accent2);font-family:var(--mono);font-size:.76rem}.sidebar-foot{margin:15px 8px;color:var(--muted);font-size:.78rem}
+main{max-width:1270px;padding:34px clamp(18px,4vw,58px) 80px}.hero{padding:24px 0 15px}.eyebrow{color:var(--accent);text-transform:uppercase;font-size:.76rem;letter-spacing:.16em;font-weight:800}.hero h1{font-size:clamp(2.3rem,6vw,5.3rem);line-height:1.02;margin:.2em 0}.hero p{max-width:920px;color:var(--muted);font-size:1.06rem}.hero-grid,.grid2,.grid3{display:grid;gap:14px}.hero-grid{grid-template-columns:repeat(4,1fr);margin:18px 0}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.stat,.card,.diagram-card,.callout,.checkpoint,.quiz{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow)}.stat{padding:13px}.stat strong{display:block;color:var(--accent);font-size:1.2rem}.stat span{color:var(--muted);font-size:.83rem}
+.chapter{scroll-margin-top:78px;border-top:1px solid var(--line);padding-top:35px;margin-top:44px}.chapter.hidden{display:none}.chapter h2{font-size:2rem;line-height:1.18;margin:0 0 10px}.chapter h3{margin:29px 0 8px;color:var(--accent2)}.chapter h4{margin:20px 0 6px}.chapter p,.chapter li{max-width:1000px}.chapter .lede{color:var(--muted);font-size:1.04rem}.badge{display:inline-block;padding:2px 8px;margin-left:7px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.7rem;vertical-align:middle;text-transform:uppercase;letter-spacing:.08em}.card{padding:15px 17px}.card h3,.card h4{margin-top:0}.tight li{margin:4px 0}.callout{padding:13px 16px;margin:15px 0;border-left:4px solid var(--accent2)}.callout strong{display:block;margin-bottom:3px}.callout.warn{border-left-color:var(--warn)}.callout.danger{border-left-color:var(--bad)}.callout.good{border-left-color:var(--good)}
+.code-wrap{margin:13px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d13}.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#111a24;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--muted)}.copy-btn{cursor:pointer;background:transparent;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:6px} pre{overflow:auto;margin:0;padding:15px;color:#d8ecff;font:13px/1.55 var(--mono);tab-size:4}.inline{padding:.14em .35em;background:#17212d;border-radius:5px;border:1px solid var(--line);font-size:.9em}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:.91rem}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:9px 10px}th{color:var(--accent);background:#101923;position:sticky;top:62px}tbody tr:hover{background:rgba(83,197,255,.045)}
+details{border:1px solid var(--line);border-radius:11px;margin:10px 0;background:#101821}summary{cursor:pointer;padding:10px 13px;color:var(--accent2);font-weight:700}details>div{padding:0 13px 13px}.diagram-card{padding:12px;margin:15px 0;overflow:auto}.diagram-card svg{min-width:760px;width:100%;height:auto;color:#5b7891}.svg-box rect{fill:#142231;stroke:#4a6d88;stroke-width:2}.svg-text text{fill:#e9f2fa;text-anchor:middle;font-size:16px;font-family:var(--sans)}.mini-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 8px 8px;color:var(--muted)}.mini-controls select{background:#0d151f;color:var(--text);border:1px solid var(--line);padding:6px 8px;border-radius:8px}.mini-controls output{color:var(--accent)}
+.spectrum{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:14px 0;background:linear-gradient(90deg,#2a8fc2,#8a9d55,#f3a712);padding:2px;border-radius:13px}.spectrum div{min-height:112px;padding:13px;background:#111a24}.spectrum div:first-child{border-radius:11px 0 0 11px}.spectrum div:last-child{border-radius:0 11px 11px 0}.spectrum span{display:block;color:var(--muted);font-size:.84rem;margin-top:7px}
+.checkpoint{padding:14px 16px;margin:18px 0}.checkpoint label{display:flex;gap:10px;align-items:flex-start}.checkpoint input{margin-top:5px}.checkpoint small{display:block;color:var(--muted)}.quiz{padding:15px 16px;margin:16px 0}.quiz button{cursor:pointer;margin:5px 7px 5px 0;padding:7px 10px;background:#172330;color:var(--text);border:1px solid var(--line);border-radius:8px}.quiz button:hover{border-color:var(--accent2)}.quiz output{display:block;min-height:26px;color:var(--accent);margin-top:4px}.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.filterbar button.active{border-color:var(--accent);color:var(--accent)}.glossary-search{padding:9px 11px;width:min(520px,100%);background:#0d151f;border:1px solid var(--line);border-radius:9px;color:var(--text)}.glossary tr.hidden{display:none}.footer{padding:30px 0;color:var(--muted);font-size:.88rem}.mobile-nav{display:none}
+@media(max-width:930px){.layout{display:block}.sidebar{display:none}.mobile-nav{display:block}.hero-grid{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.topbar{padding:0 10px}.brand{font-size:.88rem}.chapter h2{font-size:1.7rem}.spectrum{grid-template-columns:1fr}.spectrum div:first-child,.spectrum div:last-child{border-radius:0}}
+@media print{.topbar,.sidebar,.copy-btn,.filterbar,.checkpoint input{display:none!important}.layout{display:block}main{max-width:none;padding:10px}.chapter{break-inside:avoid}.code-wrap,.card,.callout{box-shadow:none}.chapter.hidden{display:block}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="groovy">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="groovy" data-library-root="../../">
+<header class="topbar"><div class="brand"><b>GROOVY</b> A→Z</div><input id="globalSearch" type="search" placeholder="Search chapters, concepts, or examples…" aria-label="Search guide"><button class="ghost" id="themeBtn" type="button">Theme</button><button class="ghost mobile-nav" id="tocBtn" type="button">Contents</button></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><h3>Field guide</h3><nav class="nav" id="toc"></nav><div class="sidebar-foot">Offline, self-contained HTML. Progress is stored in this browser.</div></aside>
+<main>
+<section class="hero">
+<div class="eyebrow">Interactive JVM language field guide · Groovy 5 baseline</div>
+<h1>Groovy<br>A-to-Z</h1>
+<p>A dense, practical guide to Apache Groovy from first script to language engineering: syntax, the Groovy Development Kit, closures, object orientation, dynamic and static compilation, Java integration, Gradle DSLs, testing, embedding, DSL construction, metaprogramming, AST transformations, and production discipline.</p>
+<div class="hero-grid"><div class="stat"><strong>Groovy 5.0.6</strong><span>Stable baseline · released 2026-05-04</span></div><div class="stat"><strong>JVM</strong><span>Java-compatible runtime and library ecosystem</span></div><div class="stat"><strong>Dynamic ↔ Static</strong><span>Choose flexibility, checking, or both</span></div><div class="stat"><strong>21 chapters</strong><span>Beginner through advanced architecture</span></div></div>
+<div class="diagram-card" aria-label="Groovy execution pipeline diagram">
+    <svg viewBox="0 0 1040 240" role="img" aria-labelledby="runtimeTitle runtimeDesc">
+      <title id="runtimeTitle">Groovy execution pipeline</title><desc id="runtimeDesc">Groovy source flows through parser and compiler to JVM bytecode and Java libraries, with optional dynamic dispatch and static compilation paths.</desc>
+      <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="currentColor"/></marker></defs>
+      <g class="svg-lines" fill="none" stroke="currentColor" stroke-width="3" marker-end="url(#arrow)">
+        <path d="M180 102 H280"/><path d="M450 102 H550"/><path d="M720 102 H820"/>
+        <path d="M365 145 C365 205 635 205 635 145"/>
+      </g>
+      <g class="svg-box"><rect x="20" y="62" width="160" height="80" rx="14"/><rect x="280" y="62" width="170" height="80" rx="14"/><rect x="550" y="62" width="170" height="80" rx="14"/><rect x="820" y="62" width="190" height="80" rx="14"/><rect x="485" y="178" width="300" height="48" rx="14"/></g>
+      <g class="svg-text"><text x="100" y="95">.groovy source</text><text x="100" y="120">or script</text><text x="365" y="95">Parser + compiler</text><text x="365" y="120">AST transforms</text><text x="635" y="95">JVM bytecode</text><text x="635" y="120">class files</text><text x="915" y="95">JVM + Java</text><text x="915" y="120">ecosystem</text><text x="635" y="208">Dynamic dispatch ↔ static compilation spectrum</text></g>
+    </svg></div>
+<div class="filterbar" aria-label="Chapter difficulty filter"><button class="ghost active" data-filter="all">All chapters</button><button class="ghost" data-filter="beginner">Beginner</button><button class="ghost" data-filter="intermediate">Intermediate</button><button class="ghost" data-filter="advanced">Advanced</button></div>
+<aside class="callout good"><strong>Version discipline</strong><div>This guide uses stable Groovy 5 semantics where version-sensitive behavior matters. Groovy 6 is listed by Apache as an alpha preview; preview-only behavior is not treated as production baseline.</div></aside>
+</section>
+
+<section id="orientation" class="chapter" data-title="01 · Orientation: where Groovy fits" data-level="beginner">
+<h2>01 · Orientation: where Groovy fits <span class="badge">beginner</span></h2>
+<p class="lede">Groovy is a JVM language with Java-like syntax, scripting ergonomics, functional features, dynamic behavior, optional static checking, and strong support for readable DSLs.</p>
+<div class="grid3"><div class="card"><h3>Use Groovy when</h3><ul class="tight"><li>You need JVM access with less ceremony.</li><li>You are automating, scripting, testing, or gluing systems together.</li><li>A human-readable configuration language or DSL is useful.</li><li>You work with Gradle Groovy DSL, Jenkins pipelines, or JVM tooling.</li></ul></div><div class="card"><h3>Think in layers</h3><ul class="tight"><li><b>Language:</b> concise syntax and closures.</li><li><b>GDK:</b> extension methods on JDK types.</li><li><b>Runtime:</b> dynamic dispatch and Meta-Object Protocol.</li><li><b>Static lane:</b> <code>@TypeChecked</code> and <code>@CompileStatic</code>.</li></ul></div><div class="card"><h3>Do not confuse</h3><ul class="tight"><li>Groovy language with Gradle's API.</li><li>Closure delegation with lexical scope.</li><li><code>def</code> with “untyped”; it is runtime-typed.</li><li>Static checking with removal of all dynamic capabilities.</li></ul></div></div>
+<h3>Groovy versus Java: the useful mental model</h3>
+<table><thead><tr><th>Concern</th><th>Java default</th><th>Groovy default</th></tr></thead><tbody><tr><td>Execution unit</td><td>Explicit class and method</td><td>Script or class</td></tr><tr><td>Typing</td><td>Static</td><td>Dynamic by default; optional static lanes</td></tr><tr><td>Properties</td><td>Explicit getter/setter ceremony</td><td>Property syntax over accessors</td></tr><tr><td>Collections</td><td>Library construction calls</td><td>Literal syntax plus GDK methods</td></tr><tr><td>Functions as values</td><td>Lambdas and method references</td><td>Closures, method pointers, SAM coercion</td></tr><tr><td>Language extension</td><td>Mostly libraries and annotation processors</td><td>Libraries, categories, extension modules, MOP, AST transforms</td></tr></tbody></table>
+<div class="checkpoint"><label><input type="checkbox" data-progress="orientation"><span><b>Checkpoint:</b> I can explain Groovy as a JVM language with dynamic and static lanes.<small>This distinction prevents most early confusion.</small></span></label></div>
+</section>
+
+<section id="install" class="chapter" data-title="02 · Install, run, inspect" data-level="beginner">
+<h2>02 · Install, run, inspect <span class="badge">beginner</span></h2>
+<p class="lede">Groovy 5 requires Java 11 or later and supports Java versions through Java 25. Install a JDK first, then install Groovy or let a build tool manage the compiler dependency.</p>
+<h3>Fast installation routes</h3>
+<div class="grid2"><div class="card"><h4>SDKMAN! on Unix-like systems</h4><div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>sdk install groovy
+groovy --version
+groovysh
+groovyConsole</code></pre></div></div><div class="card"><h4>Manual or package manager</h4><p>Use the Apache Groovy download distribution or an OS package manager. Verify that <code>JAVA_HOME</code> and your <code>PATH</code> resolve the intended JDK and Groovy installation.</p><div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>java -version
+groovy --version
+groovyc --version</code></pre></div></div></div>
+<h3>CLI map</h3><table><thead><tr><th>Command</th><th>Purpose</th><th>Typical use</th></tr></thead><tbody><tr><td><code>groovy file.groovy</code></td><td>Run a script</td><td>Automation and small programs</td></tr><tr><td><code>groovysh</code></td><td>Interactive shell</td><td>Probe expressions and APIs</td></tr><tr><td><code>groovyConsole</code></td><td>Desktop script console</td><td>Exploration with a larger editor</td></tr><tr><td><code>groovyc</code></td><td>Compile Groovy sources</td><td>Class files for JVM applications</td></tr><tr><td><code>groovydoc</code></td><td>Generate API documentation</td><td>Library documentation</td></tr></tbody></table>
+<h3>Your first script</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>#!/usr/bin/env groovy
+
+def language = &#x27;Groovy&#x27;
+println &quot;Hello, ${language}!&quot;
+assert [1, 2, 3].collect { it * 2 } == [2, 4, 6]</code></pre></div>
+<aside class="callout note"><strong>Script model</strong><div>Loose statements in a normal Groovy script are compiled into a generated class derived from <code>Script</code>. Groovy 5 also adds JEP 445-compatible script forms with explicit <code>main</code> or <code>run</code> variants; these are covered later.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="install"><span><b>Checkpoint:</b> I can run a Groovy script and open <code>groovysh</code>.</span></label></div>
+</section>
+
+<section id="syntax" class="chapter" data-title="03 · Syntax, values, strings, operators" data-level="beginner">
+<h2>03 · Syntax, values, strings, operators <span class="badge">beginner</span></h2>
+<p class="lede">Groovy reads like compact Java, but several compact forms are semantically meaningful. Learn the literal forms and operators before leaning into DSL syntax.</p>
+<h3>Variables and basic values</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def inferredAtRuntime = 42
+String explicit = &#x27;typed reference&#x27;
+var localInference = 3.14   // local variable syntax; statically inferred where applicable
+final answer = 42
+
+assert inferredAtRuntime instanceof Integer
+assert explicit.toUpperCase() == &#x27;TYPED REFERENCE&#x27;
+assert answer == 42</code></pre></div>
+<h3>String forms</h3><table><thead><tr><th>Form</th><th>Interpolation</th><th>Useful for</th></tr></thead><tbody><tr><td><code>'plain'</code></td><td>No</td><td>Stable text</td></tr><tr><td><code>"hello ${name}"</code></td><td>Yes; produces a GString where interpolated</td><td>Readable templates</td></tr><tr><td><code>&#39;&#39;&#39;multiline&#39;&#39;&#39;</code></td><td>No</td><td>Literal blocks</td></tr><tr><td><code>"""multiline ${name}"""</code></td><td>Yes</td><td>Templated blocks</td></tr><tr><td><code>/slashy/</code></td><td>Yes</td><td>Regex-heavy text</td></tr><tr><td><code>$/dollar slashy/$</code></td><td>Yes</td><td>Text containing slashes and escaping pressure</td></tr></tbody></table>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def user = &#x27;Paul&#x27;
+def path = /C:\temp\${user}/
+def jsonish = $/{&quot;name&quot;:&quot;$user&quot;,&quot;path&quot;:&quot;/tmp&quot;}/$
+assert &quot;Hello, $user&quot; == &#x27;Hello, Paul&#x27;
+assert path.contains(&#x27;Paul&#x27;)</code></pre></div>
+<h3>Operators worth knowing early</h3><table><thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>?.</code></td><td>Safe navigation</td><td><code>customer?.address?.city</code></td></tr><tr><td><code>?:</code></td><td>Elvis default</td><td><code>name ?: 'anonymous'</code></td></tr><tr><td><code>*.</code></td><td>Spread-dot</td><td><code>people*.name</code></td></tr><tr><td><code>..</code>, <code>..&lt;</code></td><td>Inclusive / exclusive range</td><td><code>1..5</code>, <code>1..&lt;5</code></td></tr><tr><td><code>=~</code></td><td>Regex find</td><td><code>'abc123' =~ /\d+/</code></td></tr><tr><td><code>==~</code></td><td>Regex exact match</td><td><code>'123' ==~ /\d+/</code></td></tr><tr><td><code>.&amp;</code></td><td>Method pointer</td><td><code>String.&amp;valueOf</code></td></tr><tr><td><code>::</code></td><td>Method reference syntax supported by parser</td><td><code>String::toUpperCase</code></td></tr><tr><td><code>in</code></td><td>Membership / case check</td><td><code>3 in 1..5</code></td></tr><tr><td><code>as</code></td><td>Coercion</td><td><code>['a'] as Set</code></td></tr><tr><td><code>&lt;=&gt;</code></td><td>Spaceship comparison</td><td><code>a &lt;=&gt; b</code></td></tr></tbody></table>
+<h3>Groovy Truth</h3><p>Conditions use a broader truth model than a strict Boolean-only language. Empty collections, empty strings, zero, and null behave as false in common conditions. Use this expressively, but avoid cleverness when domain rules need explicitness.</p>
+<div class="diagram-card"><div class="mini-controls"><label>Test Groovy Truth intuition <select id="truthCase"><option value="null">null</option><option value="emptyString">''</option><option value="text">'Groovy'</option><option value="zero">0</option><option value="one">1</option><option value="emptyList">[]</option><option value="list">[1]</option></select></label><output id="truthOutput"></output></div></div>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def label = input?.trim() ?: &#x27;untitled&#x27;
+def activeNames = users.findAll { it.active }*.name
+assert 3 in 1..5
+assert &#x27;abc123&#x27; =~ /\d+/</code></pre></div>
+<div class="quiz" data-answer="b"><b>Check:</b> What does <code>user?.profile?.displayName ?: 'anonymous'</code> do?<br><button data-choice="a">Throws if user is null</button><button data-choice="b">Safely traverses and supplies a default</button><button data-choice="c">Casts the value to String</button><output></output></div>
+<div class="checkpoint"><label><input type="checkbox" data-progress="syntax"><span><b>Checkpoint:</b> I can read safe navigation, Elvis, spread-dot, ranges, regex operators, and GStrings.</span></label></div>
+</section>
+
+<section id="collections" class="chapter" data-title="04 · Collections, ranges, and the GDK" data-level="beginner">
+<h2>04 · Collections, ranges, and the GDK <span class="badge">beginner</span></h2>
+<p class="lede">The Groovy Development Kit adds convenience methods to ordinary JDK classes. Lists and maps remain Java collections; Groovy makes them much easier to construct and transform.</p>
+<h3>Literal syntax and transformations</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def tags = [&#x27;jvm&#x27;, &#x27;dsl&#x27;, &#x27;script&#x27;]
+def config = [retries: 3, verbose: true]
+def numbers = 1..10
+
+def result = numbers
+    .findAll { it % 2 == 0 }
+    .collect { it * it }
+    .sum()
+
+assert tags[0] == &#x27;jvm&#x27;
+assert config.retries == 3
+assert result == 220</code></pre></div>
+<div class="grid3"><div class="card"><h4>Selection</h4><code>find</code>, <code>findAll</code>, <code>grep</code>, <code>any</code>, <code>every</code></div><div class="card"><h4>Transformation</h4><code>collect</code>, <code>collectMany</code>, <code>groupBy</code>, <code>countBy</code></div><div class="card"><h4>Reduction</h4><code>sum</code>, <code>inject</code>, <code>min</code>, <code>max</code>, <code>join</code></div></div>
+<h3>Power patterns</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def words = [&#x27;ant&#x27;, &#x27;bear&#x27;, &#x27;cat&#x27;, &#x27;dog&#x27;, &#x27;eagle&#x27;]
+assert words.groupBy { it.size() } == [3:[&#x27;ant&#x27;,&#x27;cat&#x27;,&#x27;dog&#x27;], 4:[&#x27;bear&#x27;], 5:[&#x27;eagle&#x27;]]
+assert words.countBy { it[0] } == [a:1, b:1, c:1, d:1, e:1]
+assert [1, [2, 3], [4, [5]]].flatten() == [1, 2, 3, 4, 5]
+assert [a:1, b:2] + [b:9, c:3] == [a:1, b:9, c:3]
+assert [[1,2], [&#x27;a&#x27;,&#x27;b&#x27;]].combinations().size() == 4</code></pre></div>
+<h3>Map closure signatures</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def ports = [api: 8080, admin: 9090]
+ports.each { name, port -&gt;
+    println &quot;$name listens on $port&quot;
+}
+assert ports.collectEntries { k, v -&gt; [(k.toUpperCase()): v + 1] } == [API:8081, ADMIN:9091]</code></pre></div>
+<aside class="callout good"><strong>Production habit</strong><div>Use chainable collection operations where they clarify data flow. Replace long chains with named intermediate values when debugging, performance, or domain terminology benefits from explicit stages.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="collections"><span><b>Checkpoint:</b> I can transform collections with <code>findAll</code>, <code>collect</code>, <code>groupBy</code>, and <code>inject</code>.</span></label></div>
+</section>
+
+<section id="control" class="chapter" data-title="05 · Control flow, pattern-like switch, errors" data-level="beginner">
+<h2>05 · Control flow, pattern-like switch, errors <span class="badge">beginner</span></h2>
+<p class="lede">Groovy keeps familiar control structures and gives <code>switch</code> broader matching behavior through <code>isCase</code>.</p>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def classify(value) {
+    switch (value) {
+        case null:               return &#x27;missing&#x27;
+        case 0:                  return &#x27;zero&#x27;
+        case 1..9:               return &#x27;single-digit&#x27;
+        case ~/^[A-Z]{2}$/ :     return &#x27;two capitals&#x27;
+        case List:               return &#x27;list&#x27;
+        case { it &gt; 100 }:       return &#x27;large&#x27;
+        default:                 return &#x27;other&#x27;
+    }
+}
+assert classify(7) == &#x27;single-digit&#x27;
+assert classify(&#x27;OK&#x27;) == &#x27;two capitals&#x27;
+assert classify([1,2]) == &#x27;list&#x27;</code></pre></div>
+<h3>Loops and iteration</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>for (item in [&#x27;a&#x27;, &#x27;b&#x27;]) println item
+3.times { index -&gt; println index }
+(10..1).step(3) { println it }
+while (queue) process(queue.removeFirst())</code></pre></div>
+<h3>Exceptions and assertions</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def parsePort(String raw) {
+    try {
+        int port = raw as int
+        assert port in 1..65535 : &quot;invalid port: $port&quot;
+        port
+    } catch (NumberFormatException ex) {
+        throw new IllegalArgumentException(&quot;not a number: $raw&quot;, ex)
+    }
+}</code></pre></div>
+<aside class="callout warn"><strong>Assertions are real</strong><div>Groovy assertions are enabled by default. They are useful for executable examples and test-adjacent invariants. For external input validation in production APIs, still throw intentional domain exceptions or return structured validation errors.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="control"><span><b>Checkpoint:</b> I understand how Groovy <code>switch</code> can match ranges, regexes, types, and predicate closures.</span></label></div>
+</section>
+
+<section id="methods" class="chapter" data-title="06 · Methods, closures, and functional composition" data-level="intermediate">
+<h2>06 · Methods, closures, and functional composition <span class="badge">intermediate</span></h2>
+<p class="lede">Closures are central to idiomatic Groovy. They are objects, can capture surrounding values, can be assigned and passed around, and support delegation for DSL construction.</p>
+<h3>Methods versus closures</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>int add(int a, int b) { a + b }
+
+def multiply = { a, b -&gt; a * b }
+def square = { it * it }
+def greet = { String name = &#x27;world&#x27; -&gt; &quot;Hello, $name&quot; }
+
+assert add(2, 3) == 5
+assert multiply(4, 5) == 20
+assert square(6) == 36
+assert greet() == &#x27;Hello, world&#x27;</code></pre></div>
+<h3>Closure operations</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def add = { a, b -&gt; a + b }
+def add10 = add.curry(10)
+assert add10(5) == 15
+
+def trim = { it.trim() }
+def upper = { it.toUpperCase() }
+def normalize = trim &gt;&gt; upper
+assert normalize(&#x27;  groovy &#x27;) == &#x27;GROOVY&#x27;
+
+def expensive = { n -&gt; n &lt;= 1 ? n : call(n - 1) + call(n - 2) }.memoize()
+// Memoization trades memory for repeated-call speed.</code></pre></div>
+<h3>Closure resolution: owner, delegate, thisObject</h3>
+<div class="diagram-card"><svg viewBox="0 0 1040 310" role="img" aria-labelledby="closureTitle closureDesc">
+    <title id="closureTitle">Closure resolution model</title><desc id="closureDesc">A closure has thisObject, owner and delegate references. Resolution strategy controls where unqualified method and property calls are looked up.</desc>
+    <defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="currentColor"/></marker></defs>
+    <g class="svg-box"><rect x="405" y="105" width="230" height="90" rx="18"/><rect x="55" y="30" width="220" height="72" rx="14"/><rect x="55" y="210" width="220" height="72" rx="14"/><rect x="765" y="120" width="220" height="72" rx="14"/></g>
+    <g class="svg-lines" fill="none" stroke="currentColor" stroke-width="3" marker-end="url(#arrow2)"><path d="M405 130 C330 105 290 80 275 72"/><path d="M405 175 C330 205 290 235 275 246"/><path d="M635 150 H765"/></g>
+    <g class="svg-text"><text x="520" y="142">Closure</text><text x="520" y="170">{ unqualifiedCall() }</text><text x="165" y="60">owner</text><text x="165" y="83">lexical enclosing object</text><text x="165" y="240">thisObject</text><text x="165" y="263">enclosing class instance</text><text x="875" y="150">delegate</text><text x="875" y="173">alternate receiver</text></g>
+    </svg><div class="mini-controls"><label>Resolution strategy <select id="closureStrategy"><option>OWNER_FIRST</option><option>DELEGATE_FIRST</option><option>OWNER_ONLY</option><option>DELEGATE_ONLY</option><option>TO_SELF</option></select></label><output id="closureStrategyOutput">Try the owner first; if missing, try the delegate.</output></div></div>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>class EmailSpec {
+    String to
+    String subject
+    void to(String value) { to = value }
+    void subject(String value) { subject = value }
+}
+
+def email(@DelegatesTo(strategy=Closure.DELEGATE_ONLY, value=EmailSpec) Closure block) {
+    def spec = new EmailSpec()
+    block.delegate = spec
+    block.resolveStrategy = Closure.DELEGATE_ONLY
+    block()
+    spec
+}
+
+def message = email {
+    to &#x27;ops@example.test&#x27;
+    subject &#x27;Build passed&#x27;
+}
+assert message.subject == &#x27;Build passed&#x27;</code></pre></div>
+<aside class="callout note"><strong>Closure delegation is not lexical scope</strong><div>A closure still captures lexical variables. Its <code>delegate</code> is an additional receiver used for unresolved properties and method calls according to a configurable resolution strategy. This is the core mechanism behind many Groovy DSLs.</div></aside>
+<div class="quiz" data-answer="c"><b>Check:</b> Which feature is central to a builder-style DSL?<br><button data-choice="a">Only inheritance</button><button data-choice="b">Only regex operators</button><button data-choice="c">Closure delegation with an intentional resolution strategy</button><output></output></div>
+<div class="checkpoint"><label><input type="checkbox" data-progress="methods"><span><b>Checkpoint:</b> I can explain closure capture, parameters, composition, currying, and delegation.</span></label></div>
+</section>
+
+<section id="oo" class="chapter" data-title="07 · Classes, properties, traits, and operators" data-level="intermediate">
+<h2>07 · Classes, properties, traits, and operators <span class="badge">intermediate</span></h2>
+<p class="lede">Groovy classes are JVM classes and interoperate with Java classes. Source-level property syntax removes ceremony while retaining JavaBean-compatible accessor behavior.</p>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>class Person {
+    String name
+    int age
+    String label() { &quot;$name ($age)&quot; }
+}
+
+def ada = new Person(name: &#x27;Ada&#x27;, age: 36)
+assert ada.name == &#x27;Ada&#x27;       // property access
+assert ada.getName() == &#x27;Ada&#x27;  // generated accessor
+assert ada.label() == &#x27;Ada (36)&#x27;</code></pre></div>
+<h3>Traits: behavior composition with state</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import java.time.Instant
+
+trait Timestamped {
+    Instant createdAt = Instant.now()
+    String stamp() { createdAt.toString() }
+}
+trait Identified {
+    String id = UUID.randomUUID().toString()
+}
+class Event implements Timestamped, Identified {
+    String message
+}
+
+def event = new Event(message: &#x27;deployed&#x27;)
+assert event.id
+assert event.stamp()</code></pre></div>
+<h3>Operator overloading maps operators to methods</h3><table><thead><tr><th>Syntax</th><th>Method</th><th>Common meaning</th></tr></thead><tbody><tr><td><code>a + b</code></td><td><code>a.plus(b)</code></td><td>Add or combine</td></tr><tr><td><code>a &lt;&lt; b</code></td><td><code>a.leftShift(b)</code></td><td>Append, pipe, builder accumulation</td></tr><tr><td><code>a[b]</code></td><td><code>a.getAt(b)</code></td><td>Indexed access</td></tr><tr><td><code>a[b] = c</code></td><td><code>a.putAt(b,c)</code></td><td>Indexed update</td></tr><tr><td><code>a in b</code></td><td><code>b.isCase(a)</code></td><td>Membership or classification</td></tr><tr><td><code>a == b</code></td><td>Equality semantics</td><td>Value equality</td></tr></tbody></table>
+<aside class="callout warn"><strong>Boundary caution</strong><div>Operator overloading is useful when domain meaning is obvious. Do not hide surprising side effects behind arithmetic-looking syntax.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="oo"><span><b>Checkpoint:</b> I can create classes, use property syntax, compose traits, and read overloaded operators.</span></label></div>
+</section>
+
+<section id="typing" class="chapter" data-title="08 · Dynamic and static Groovy" data-level="intermediate">
+<h2>08 · Dynamic and static Groovy <span class="badge">intermediate</span></h2>
+<p class="lede">Groovy is not a binary choice between dynamic and static. You can establish explicit lanes within the same codebase.</p>
+<div class="spectrum" aria-label="Groovy dynamic to static spectrum"><div><strong>Dynamic Groovy</strong><span>Late binding, metaprogramming, compact scripting</span></div><div><strong>@TypeChecked</strong><span>Compile-time validation, dynamic bytecode</span></div><div><strong>@CompileStatic</strong><span>Static checks plus direct-style bytecode where possible</span></div></div>
+<h3>Three practical modes</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.transform.CompileStatic
+import groovy.transform.TypeChecked
+import groovy.transform.CompileDynamic
+
+@TypeChecked
+String checkedLabel(int n) {
+    &quot;count=$n&quot;
+}
+
+@CompileStatic
+int sumEven(List&lt;Integer&gt; values) {
+    values.findAll { it % 2 == 0 }.sum() as int
+}
+
+@CompileStatic
+class MostlyStatic {
+    int stable(int n) { n * 2 }
+
+    @CompileDynamic
+    def dynamicBoundary(target) { target.someRuntimeAddedMethod() }
+}</code></pre></div>
+<table><thead><tr><th>Mode</th><th>What it changes</th><th>Use it for</th></tr></thead><tbody><tr><td>Default dynamic</td><td>Most resolution happens at runtime</td><td>Scripts, orchestration, flexible DSL edges</td></tr><tr><td><code>@TypeChecked</code></td><td>Adds compile-time type validation</td><td>Earlier feedback while retaining dynamic compilation model</td></tr><tr><td><code>@CompileStatic</code></td><td>Performs static checking and static-style compilation where possible</td><td>Stable core logic, performance-sensitive paths, stricter APIs</td></tr><tr><td><code>@CompileDynamic</code></td><td>Reopens a dynamic island inside a static region</td><td>Intentional metaprogramming boundaries</td></tr></tbody></table>
+<aside class="callout good"><strong>Architecture pattern</strong><div>A maintainable Groovy system often uses a typed core with narrow dynamic edges. Put domain invariants and reusable libraries in checked lanes. Keep runtime adaptation explicit and local.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="typing"><span><b>Checkpoint:</b> I can choose between default dynamic Groovy, <code>@TypeChecked</code>, and <code>@CompileStatic</code>.</span></label></div>
+</section>
+
+<section id="scripts" class="chapter" data-title="09 · Scripts, bindings, and Groovy 5 script forms" data-level="intermediate">
+<h2>09 · Scripts, bindings, and Groovy 5 script forms <span class="badge">intermediate</span></h2>
+<p class="lede">Scripts are a first-class use case. Groovy 5 also supports JEP 445-compatible script styles, giving you more control over generated structure.</p>
+<h3>Normal script with loose statements</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>// deploy.groovy
+String environment = args ? args[0] : &#x27;dev&#x27;
+println &quot;Deploying to $environment&quot;</code></pre></div>
+<h3>Binding-aware evaluation</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.lang.Binding
+import groovy.lang.GroovyShell
+
+def binding = new Binding([name: &#x27;Ada&#x27;, count: 3])
+def shell = new GroovyShell(binding)
+def result = shell.evaluate(&#x27;&quot;$name has ${count * 2} tasks&quot;&#x27;)
+assert result == &#x27;Ada has 6 tasks&#x27;</code></pre></div>
+<h3>Groovy 5 JEP 445-compatible form</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>// No loose statements outside methods.
+def main() {
+    assert upper(&#x27;groovy&#x27;) == &#x27;GROOVY&#x27;
+    println upper(&#x27;groovy&#x27;)
+}
+
+def upper(String value) { value.toUpperCase() }</code></pre></div>
+<table><thead><tr><th>Form</th><th>Generated model</th><th>Best use</th></tr></thead><tbody><tr><td>Loose-statement script</td><td>Implicit <code>Script</code> subclass with <code>run()</code></td><td>Automation, DSL scripts, shell-like workflows</td></tr><tr><td>Groovy 5 compatible <code>main</code> form</td><td>JEP 445-style class behavior</td><td>Simple executable source with explicit entry point</td></tr><tr><td>Explicit <code>run</code> variation</td><td>Useful when script context and bindings matter</td><td>Annotated or structured scripts needing <code>Script</code> behavior</td></tr></tbody></table>
+<div class="checkpoint"><label><input type="checkbox" data-progress="scripts"><span><b>Checkpoint:</b> I understand normal scripts, bindings, and Groovy 5 explicit entry-point forms.</span></label></div>
+</section>
+
+<section id="io" class="chapter" data-title="10 · Files, processes, JSON, XML, and SQL" data-level="intermediate">
+<h2>10 · Files, processes, JSON, XML, and SQL <span class="badge">intermediate</span></h2>
+<p class="lede">Groovy is especially effective at boundary work: file processing, serialization, XML handling, database scripting, and JVM automation.</p>
+<h3>Files and text</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def file = new File(&#x27;events.log&#x27;)
+file.text = &#x27;started\n&#x27;
+file &lt;&lt; &#x27;finished\n&#x27;
+
+def lines = file.readLines()
+assert lines == [&#x27;started&#x27;, &#x27;finished&#x27;]
+
+file.eachLine { line, number -&gt;
+    println &quot;$number: $line&quot;
+}</code></pre></div>
+<h3>Processes</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def command = [&#x27;git&#x27;, &#x27;--version&#x27;]
+def process = command.execute()
+def stdout = new StringBuilder()
+def stderr = new StringBuilder()
+process.waitForProcessOutput(stdout, stderr)
+assert process.exitValue() == 0
+println stdout.toString().trim()
+// Prefer argument lists. Avoid shell interpolation for untrusted values.</code></pre></div>
+<h3>JSON</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.json.JsonBuilder
+import groovy.json.JsonSlurper
+
+def payload = new JsonBuilder([
+    service: &#x27;api&#x27;,
+    healthy: true,
+    ports: [8080, 8081]
+]).toPrettyString()
+
+def parsed = new JsonSlurper().parseText(payload)
+assert parsed.service == &#x27;api&#x27;
+assert parsed.ports[0] == 8080</code></pre></div>
+<h3>XML and GPath</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.xml.XmlSlurper
+
+def xml = &#x27;&#x27;&#x27;&lt;services&gt;&lt;service name=&quot;api&quot;&gt;&lt;port&gt;8080&lt;/port&gt;&lt;/service&gt;&lt;/services&gt;&#x27;&#x27;&#x27;
+def root = new XmlSlurper().parseText(xml)
+assert root.service.@name.text() == &#x27;api&#x27;
+assert root.service.port.text() == &#x27;8080&#x27;</code></pre></div>
+<h3>SQL convenience layer</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.sql.Sql
+
+// Keep credentials outside source. Prefer parameterized queries.
+def sql = Sql.newInstance(url, user, password, driver)
+def rows = sql.rows(&#x27;select id, name from users where active = ?&#x27;, [true])
+rows.each { println &quot;${it.id}: ${it.name}&quot; }
+sql.close()</code></pre></div>
+<aside class="callout danger"><strong>Security boundary</strong><div>Do not evaluate untrusted Groovy text, interpolate untrusted values into shell commands, or concatenate values into SQL. Groovy is powerful precisely because it can reach the JVM and host environment.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="io"><span><b>Checkpoint:</b> I can use Groovy for file, JSON, XML, and parameterized SQL workflows.</span></label></div>
+</section>
+
+<section id="java" class="chapter" data-title="11 · Java interop and joint compilation" data-level="intermediate">
+<h2>11 · Java interop and joint compilation <span class="badge">intermediate</span></h2>
+<p class="lede">Groovy compiles to JVM bytecode and interoperates directly with Java classes. That is one of its strongest practical advantages.</p>
+<h3>Call Java without ceremony</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import java.time.LocalDate
+import java.util.concurrent.Executors
+
+assert LocalDate.parse(&#x27;2026-06-02&#x27;).dayOfWeek.name() == &#x27;TUESDAY&#x27;
+
+def pool = Executors.newFixedThreadPool(2)
+pool.submit { println &#x27;closure coerced to Runnable&#x27; }
+pool.shutdown()</code></pre></div>
+<h3>SAM coercion and method references</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import java.util.function.Function
+
+Function&lt;String, Integer&gt; length = { String s -&gt; s.size() }
+assert length.apply(&#x27;groovy&#x27;) == 6
+
+def upper = String::toUpperCase
+assert upper(&#x27;jvm&#x27;) == &#x27;JVM&#x27;</code></pre></div>
+<h3>Mixed source project</h3><p>Gradle's Groovy plugin supports joint compilation, which allows Java and Groovy sources to depend on each other in mixed projects. Put Groovy and Java sources under the Groovy source directory when bidirectional compilation relationships are needed.</p>
+<aside class="callout good"><strong>Interop discipline</strong><div>For public library APIs consumed by Java, use explicit types and predictable Java-facing signatures. Keep Groovy-specific dynamism behind implementation boundaries unless consumers intentionally opt into it.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="java"><span><b>Checkpoint:</b> I can call Java APIs, use SAM coercion, and explain mixed Groovy/Java compilation.</span></label></div>
+</section>
+
+<section id="gradle" class="chapter" data-title="12 · Gradle Groovy DSL without mysticism" data-level="intermediate">
+<h2>12 · Gradle Groovy DSL without mysticism <span class="badge">intermediate</span></h2>
+<p class="lede">A Gradle <code>build.gradle</code> file is executable Groovy-flavored configuration backed by Gradle objects and APIs. It is not a separate language, but it adds a substantial domain model.</p>
+<h3>Start with the object behind the DSL</h3><div class="code-wrap"><div class="code-head"><span>gradle</span><button class="copy-btn" type="button">Copy</button></div><pre><code>plugins {
+    id &#x27;groovy&#x27;
+    id &#x27;application&#x27;
+}
+
+group = &#x27;example&#x27;
+version = &#x27;1.0.0&#x27;
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation &#x27;org.apache.groovy:groovy:5.0.6&#x27;
+    testImplementation &#x27;org.junit.jupiter:junit-jupiter:5.12.2&#x27;
+}
+
+application {
+    mainClass = &#x27;example.Main&#x27;
+}
+
+tasks.named(&#x27;test&#x27;) {
+    useJUnitPlatform()
+}</code></pre></div>
+<div class="grid3"><div class="card"><h4>Top-level assignments</h4><p><code>version = '1.0'</code> configures a property on the implicit Gradle <code>Project</code> object.</p></div><div class="card"><h4>Blocks</h4><p><code>repositories { ... }</code> and <code>dependencies { ... }</code> are method calls receiving closures, with delegated receivers.</p></div><div class="card"><h4>Named objects</h4><p><code>tasks.named('test') { ... }</code> configures a domain object lazily through Gradle APIs.</p></div></div>
+<h3>Minimal project layout</h3><div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">Copy</button></div><pre><code>project/
+├── build.gradle
+├── settings.gradle
+└── src/
+    ├── main/groovy/example/Main.groovy
+    └── test/groovy/example/MainTest.groovy</code></pre></div>
+<h3>Build commands</h3><div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>./gradlew tasks
+./gradlew test
+./gradlew run
+./gradlew build</code></pre></div>
+<aside class="callout warn"><strong>Gradle-specific caution</strong><div>Do not use general Groovy MetaClass tricks inside build scripts. Gradle provides its own supported APIs for model configuration and dynamic properties. Prefer documented Gradle APIs and lazy task configuration.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="gradle"><span><b>Checkpoint:</b> I can read a Gradle Groovy DSL file as object configuration through closures.</span></label></div>
+</section>
+
+<section id="testing" class="chapter" data-title="13 · Testing and executable specifications" data-level="intermediate">
+<h2>13 · Testing and executable specifications <span class="badge">intermediate</span></h2>
+<p class="lede">Groovy makes small executable assertions cheap. For real projects, combine assertions with a test framework and a build tool.</p>
+<h3>Assertions give high-signal failure output</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def values = [1, 2, 3]
+assert values.collect { it * 2 } == [2, 4, 6]
+assert values.sum() == 6
+assert values.every { it &gt; 0 }</code></pre></div>
+<h3>GroovyAssert</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import static groovy.test.GroovyAssert.shouldFail
+
+def ex = shouldFail(IllegalArgumentException) {
+    throw new IllegalArgumentException(&#x27;bad input&#x27;)
+}
+assert ex.message == &#x27;bad input&#x27;</code></pre></div>
+<h3>JUnit-style test class</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import org.junit.jupiter.api.Test
+import static org.junit.jupiter.api.Assertions.assertEquals
+
+class NormalizerTest {
+    @Test
+    void trimsAndUppercases() {
+        assertEquals(&#x27;GROOVY&#x27;, &#x27;  groovy &#x27;.trim().toUpperCase())
+    }
+}</code></pre></div>
+<aside class="callout good"><strong>Test pyramid for Groovy DSLs</strong><div>Test the domain core with ordinary unit tests. Test DSL scripts with representative fixtures. Test dangerous boundaries, such as script execution, classpath loading, and external process invocation, with explicit allow-lists and failure cases.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="testing"><span><b>Checkpoint:</b> I can use assertions, <code>GroovyAssert</code>, and JUnit-style tests.</span></label></div>
+</section>
+
+<section id="grape" class="chapter" data-title="14 · Script dependencies with Grape" data-level="intermediate">
+<h2>14 · Script dependencies with Grape <span class="badge">intermediate</span></h2>
+<p class="lede">Grape is Groovy's embedded dependency manager. It is convenient for scripts and experiments, but build tools remain preferable for larger, reproducible projects.</p>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>@Grab(&#x27;org.apache.commons:commons-csv:1.14.0&#x27;)
+import org.apache.commons.csv.CSVFormat
+
+println CSVFormat.DEFAULT</code></pre></div>
+<table><thead><tr><th>Use Grape for</th><th>Prefer Gradle or Maven for</th></tr></thead><tbody><tr><td>Single-file utilities, controlled internal scripts, demos, exploratory work</td><td>Applications, libraries, CI reproducibility, dependency locking, vulnerability management, publishing</td></tr></tbody></table>
+<aside class="callout danger"><strong>Supply-chain discipline</strong><div>Pin versions. Review repositories. Avoid silently resolving arbitrary dependencies in privileged scripts. Treat a script that downloads and executes dependencies as software deployment, not as a harmless convenience.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="grape"><span><b>Checkpoint:</b> I know when <code>@Grab</code> is appropriate and when a build tool is the safer choice.</span></label></div>
+</section>
+
+<section id="dsl" class="chapter" data-title="15 · Design a disciplined DSL" data-level="advanced">
+<h2>15 · Design a disciplined DSL <span class="badge">advanced</span></h2>
+<p class="lede">Groovy's readable DSLs emerge from ordinary language constructs: optional parentheses, named arguments, closures, delegation, builders, and sometimes compilation customization.</p>
+<h3>From API to DSL</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>pipeline {
+    stage(&#x27;validate&#x27;) {
+        command &#x27;groovyc src/main/groovy/example/Main.groovy&#x27;
+    }
+    stage(&#x27;test&#x27;) {
+        command &#x27;./gradlew test&#x27;
+    }
+}</code></pre></div>
+<h3>Minimal implementation sketch</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>class PipelineSpec {
+    List&lt;StageSpec&gt; stages = []
+    void stage(String name,
+        @DelegatesTo(strategy=Closure.DELEGATE_ONLY, value=StageSpec) Closure body) {
+        def stage = new StageSpec(name: name)
+        body.delegate = stage
+        body.resolveStrategy = Closure.DELEGATE_ONLY
+        body()
+        stages &lt;&lt; stage
+    }
+}
+class StageSpec {
+    String name
+    List&lt;String&gt; commands = []
+    void command(String command) { commands &lt;&lt; command }
+}
+
+def pipeline(@DelegatesTo(strategy=Closure.DELEGATE_ONLY, value=PipelineSpec) Closure body) {
+    def spec = new PipelineSpec()
+    body.delegate = spec
+    body.resolveStrategy = Closure.DELEGATE_ONLY
+    body()
+    spec
+}</code></pre></div>
+<h3>DSL quality checklist</h3><div class="grid2"><div class="card"><h4>Good constraints</h4><ul class="tight"><li>Small vocabulary with domain meaning.</li><li>Explicit validation phase before execution.</li><li><code>DELEGATE_ONLY</code> where accidental lexical leakage is unsafe.</li><li><code>@DelegatesTo</code> metadata for tooling and static analysis.</li><li>Serializable intermediate representation where possible.</li></ul></div><div class="card"><h4>Failure modes</h4><ul class="tight"><li>Executing side effects during parsing.</li><li>Global metaprogramming that changes unrelated code.</li><li>Ambiguous receiver resolution.</li><li>Untrusted script execution in a privileged JVM.</li><li>Configuration syntax that becomes a hidden general-purpose program.</li></ul></div></div>
+<aside class="callout good"><strong>Separate declaration from execution</strong><div>A robust DSL builds an intermediate representation, validates it, then executes it. This makes behavior auditable, testable, and safer than allowing arbitrary side effects during declaration.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="dsl"><span><b>Checkpoint:</b> I can design a closure-delegated DSL that builds and validates an intermediate representation.</span></label></div>
+</section>
+
+<section id="meta" class="chapter" data-title="16 · Runtime metaprogramming and extension modules" data-level="advanced">
+<h2>16 · Runtime metaprogramming and extension modules <span class="badge">advanced</span></h2>
+<p class="lede">Groovy exposes a Meta-Object Protocol. It can alter behavior at runtime, add methods, intercept missing members, and support highly adaptive frameworks. Use it within explicit boundaries.</p>
+<h3>ExpandoMetaClass</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>String.metaClass.shout = { -&gt; delegate.toUpperCase() + &#x27;!&#x27; }
+assert &#x27;groovy&#x27;.shout() == &#x27;GROOVY!&#x27;
+
+// Remove the global class-level mutation after controlled experiments:
+GroovySystem.metaClassRegistry.removeMetaClass(String)</code></pre></div>
+<h3>Missing method interception</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>class DynamicConfig {
+    private final Map&lt;String, Object&gt; values = [:]
+
+    def propertyMissing(String name) { values[name] }
+    void propertyMissing(String name, value) { values[name] = value }
+
+    def methodMissing(String name, args) {
+        if (args.size() == 1) {
+            values[name] = args[0]
+        } else {
+            throw new MissingMethodException(name, this.class, args)
+        }
+    }
+}
+
+def cfg = new DynamicConfig()
+cfg.region &#x27;us-east-1&#x27;
+assert cfg.region == &#x27;us-east-1&#x27;</code></pre></div>
+<h3>Categories versus extension modules</h3><table><thead><tr><th>Mechanism</th><th>Scope</th><th>Static compatibility</th><th>Use</th></tr></thead><tbody><tr><td>Category with <code>use(Category) { ... }</code></td><td>Lexically scoped block</td><td>Primarily dynamic</td><td>Controlled local additions</td></tr><tr><td>Extension module</td><td>Classpath-visible module</td><td>Can participate in type checking and static compilation</td><td>Reusable library-quality extension methods</td></tr><tr><td><code>metaClass</code></td><td>Instance or class runtime mutation</td><td>Dynamic</td><td>Framework internals, testing, deliberate runtime adaptation</td></tr></tbody></table>
+<aside class="callout warn"><strong>Rule of restraint</strong><div>Prefer ordinary classes and extension modules for durable APIs. Use MetaClass mutation as a bounded mechanism, not as a default design style. Global mutation makes behavior harder to reason about and test.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="meta"><span><b>Checkpoint:</b> I understand <code>metaClass</code>, <code>methodMissing</code>, <code>propertyMissing</code>, categories, and extension modules.</span></label></div>
+</section>
+
+<section id="ast" class="chapter" data-title="17 · Compile-time metaprogramming and AST transforms" data-level="advanced">
+<h2>17 · Compile-time metaprogramming and AST transforms <span class="badge">advanced</span></h2>
+<p class="lede">Compile-time metaprogramming changes the abstract syntax tree during compilation. Groovy ships many transforms; custom transforms are powerful but should be treated like compiler work.</p>
+<h3>Built-in transforms reduce ceremony</h3><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.transform.Canonical
+import groovy.transform.Immutable
+import groovy.transform.ToString
+import groovy.util.logging.Slf4j
+
+@Immutable
+class Coordinate {
+    int x
+    int y
+}
+
+@Canonical
+class Job {
+    String id
+    String status
+}
+
+@Slf4j
+class Worker {
+    void run() { log.info(&#x27;working&#x27;) }
+}</code></pre></div>
+<h3>Conceptual compiler pipeline</h3><div class="diagram-card"><svg viewBox="0 0 1040 185" role="img" aria-label="AST transform phases"><defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="currentColor"/></marker></defs><g class="svg-box"><rect x="20" y="52" width="150" height="70" rx="13"/><rect x="220" y="52" width="170" height="70" rx="13"/><rect x="440" y="52" width="170" height="70" rx="13"/><rect x="660" y="52" width="170" height="70" rx="13"/><rect x="880" y="52" width="140" height="70" rx="13"/></g><g class="svg-lines" fill="none" stroke="currentColor" stroke-width="3" marker-end="url(#arrow3)"><path d="M170 87 H220"/><path d="M390 87 H440"/><path d="M610 87 H660"/><path d="M830 87 H880"/></g><g class="svg-text"><text x="95" y="91">Source</text><text x="305" y="80">Parse AST</text><text x="305" y="103">semantic analysis</text><text x="525" y="80">AST transforms</text><text x="525" y="103">inject / validate</text><text x="745" y="80">Class generation</text><text x="745" y="103">bytecode emit</text><text x="950" y="91">JVM class</text></g></svg></div>
+<h3>When to write a custom AST transform</h3><ul><li>You control the compilation environment.</li><li>The behavior is cross-cutting and compile-time enforcement or generation is materially better than a normal API.</li><li>The transform has focused tests across compiler phases and version upgrades.</li><li>Generated behavior is documented and inspectable.</li></ul>
+<aside class="callout danger"><strong>Compiler-level responsibility</strong><div>AST transforms create hidden code and can couple you to compiler internals. Use built-in transforms first. Treat custom transforms as maintained infrastructure with version-sensitive tests.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="ast"><span><b>Checkpoint:</b> I know when built-in AST transforms help and why custom transforms require stronger governance.</span></label></div>
+</section>
+
+<section id="embedding" class="chapter" data-title="18 · Embed Groovy safely" data-level="advanced">
+<h2>18 · Embed Groovy safely <span class="badge">advanced</span></h2>
+<p class="lede">Groovy can be embedded inside JVM applications through <code>GroovyShell</code>, <code>GroovyClassLoader</code>, <code>GroovyScriptEngine</code>, and JSR-223. Each tool has a different operational profile.</p>
+<table><thead><tr><th>Tool</th><th>Purpose</th><th>Use when</th></tr></thead><tbody><tr><td><code>GroovyShell</code></td><td>Parse and run standalone scripts with optional binding</td><td>Controlled evaluation and script-like behavior</td></tr><tr><td><code>GroovyClassLoader</code></td><td>Dynamically compile and load Groovy classes</td><td>You need class-level dynamic loading</td></tr><tr><td><code>GroovyScriptEngine</code></td><td>Script dependencies and reloading layer over class loading</td><td>Scripts evolve and controlled reload behavior matters</td></tr><tr><td>JSR-223</td><td>Standard JVM scripting API</td><td>You need a general scripting engine interface</td></tr></tbody></table>
+<div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>import groovy.lang.Binding
+import groovy.lang.GroovyShell
+
+def shell = new GroovyShell(new Binding([rate: 2, units: 7]))
+assert shell.evaluate(&#x27;rate * units&#x27;) == 14</code></pre></div>
+<h3>Threat model before embedding</h3><div class="grid2"><div class="card"><h4>Questions to answer</h4><ul class="tight"><li>Who writes the script?</li><li>What classes are visible?</li><li>What filesystem, network, process, and credential access exists?</li><li>How are time, memory, and recursion bounded?</li><li>How are scripts signed, reviewed, versioned, and audited?</li></ul></div><div class="card"><h4>Safer architecture</h4><ul class="tight"><li>Prefer a constrained DSL over arbitrary Groovy.</li><li>Run untrusted logic outside privileged application processes.</li><li>Use capability allow-lists and OS/container isolation.</li><li>Compile and validate before execution.</li><li>Record script provenance and execution traces.</li></ul></div></div>
+<aside class="callout danger"><strong>Do not treat language sandboxing as a complete security boundary</strong><div>Compiler customizers can reduce available syntax, but hostile code execution requires defense in depth outside the language runtime: isolation, least privilege, resource limits, and auditability.</div></aside>
+<div class="checkpoint"><label><input type="checkbox" data-progress="embedding"><span><b>Checkpoint:</b> I can choose an embedding tool and state why arbitrary untrusted Groovy must not run inside a privileged JVM.</span></label></div>
+</section>
+
+<section id="performance" class="chapter" data-title="19 · Performance, maintainability, and production rules" data-level="advanced">
+<h2>19 · Performance, maintainability, and production rules <span class="badge">advanced</span></h2>
+<p class="lede">Groovy productivity is highest when dynamism is intentionally placed. Production quality depends more on boundary design than on stylistic cleverness.</p>
+<div class="grid3"><div class="card"><h3>Performance</h3><ul class="tight"><li>Measure first with representative workloads.</li><li>Use <code>@CompileStatic</code> on stable hot paths where appropriate.</li><li>Avoid repeated script compilation; cache controlled compiled forms.</li><li>Watch large collection chains that allocate intermediate lists.</li><li>Use Java libraries directly where they are a better fit.</li></ul></div><div class="card"><h3>Maintainability</h3><ul class="tight"><li>Use explicit types at public boundaries.</li><li>Name complex closures and transformation stages.</li><li>Limit global metaprogramming.</li><li>Document DSL receiver types and lifecycle.</li><li>Pin runtime, JDK, plugin, and dependency versions.</li></ul></div><div class="card"><h3>Security</h3><ul class="tight"><li>Never evaluate untrusted Groovy in-process.</li><li>Parameterize SQL and validate paths.</li><li>Avoid shell interpolation for untrusted input.</li><li>Control dependency resolution and repositories.</li><li>Separate parsing, validation, and side effects.</li></ul></div></div>
+<h3>A practical lane model</h3><table><thead><tr><th>Lane</th><th>Typical code</th><th>Governance</th></tr></thead><tbody><tr><td>Typed domain core</td><td>Models, invariant logic, reusable services</td><td>Explicit APIs; static checking where useful; unit tests</td></tr><tr><td>Integration adapters</td><td>JSON, XML, SQL, filesystem, HTTP, Java APIs</td><td>Validation, parameterization, bounded failure handling</td></tr><tr><td>DSL declaration</td><td>Readable configuration scripts</td><td>Small vocabulary; intermediate representation; reviewable provenance</td></tr><tr><td>Dynamic extension edge</td><td>MetaClass, runtime loading, custom resolution</td><td>Narrow scope; audit trail; specialized tests</td></tr></tbody></table>
+<div class="checkpoint"><label><input type="checkbox" data-progress="performance"><span><b>Checkpoint:</b> I can partition a Groovy system into typed core, integration edges, DSL declaration, and bounded dynamic extension lanes.</span></label></div>
+</section>
+
+<section id="labs" class="chapter" data-title="20 · Progressive labs" data-level="beginner intermediate advanced">
+<h2>20 · Progressive labs <span class="badge">all levels</span></h2>
+<p class="lede">Use these as a compact curriculum. Each lab produces an artifact and introduces one additional layer of Groovy.</p>
+<table><thead><tr><th>Lab</th><th>Artifact</th><th>Concepts</th><th>Exit condition</th></tr></thead><tbody><tr><td>1. Log summarizer</td><td>Single script reading a file</td><td>CLI, files, lists, maps, <code>countBy</code></td><td>Produces sorted frequency report</td></tr><tr><td>2. Config normalizer</td><td>JSON in, JSON out</td><td><code>JsonSlurper</code>, validation, safe defaults</td><td>Rejects malformed input with useful messages</td></tr><tr><td>3. Typed library</td><td>Gradle project with tests</td><td>Classes, explicit API types, <code>@CompileStatic</code>, JUnit</td><td><code>./gradlew test</code> passes</td></tr><tr><td>4. Pipeline DSL</td><td>Declaration → validated intermediate representation</td><td>Closure delegates, <code>@DelegatesTo</code>, validation</td><td>Parsing performs no external side effects</td></tr><tr><td>5. Extension module</td><td>Reusable GDK-style method</td><td>Classpath extension module and tests</td><td>Works in dynamic and statically checked code</td></tr><tr><td>6. Embedded rules service</td><td>Isolated process running constrained rules</td><td>Threat model, provenance, resource limits, audit log</td><td>Untrusted rules cannot reach host credentials or arbitrary filesystem</td></tr></tbody></table>
+<details><summary>Lab 1 starter: log summarizer</summary><div><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def file = new File(args ? args[0] : &#x27;app.log&#x27;)
+def counts = file.readLines()
+    .findAll { it }
+    .countBy { line -&gt; line.tokenize()[0] }
+    .sort { a, b -&gt; b.value &lt;=&gt; a.value }
+counts.each { level, count -&gt; println String.format(&#x27;%-8s %d&#x27;, level, count) }</code></pre></div></div></details>
+<details><summary>Lab 4 starter: validated pipeline representation</summary><div><div class="code-wrap"><div class="code-head"><span>groovy</span><button class="copy-btn" type="button">Copy</button></div><pre><code>def spec = pipeline {
+    stage(&#x27;validate&#x27;) { command &#x27;./gradlew test&#x27; }
+    stage(&#x27;package&#x27;)  { command &#x27;./gradlew build&#x27; }
+}
+assert spec.stages*.name == [&#x27;validate&#x27;, &#x27;package&#x27;]
+assert spec.stages.every { it.commands }
+// Only after validation: execute(spec)</code></pre></div></div></details>
+<div class="checkpoint"><label><input type="checkbox" data-progress="labs"><span><b>Checkpoint:</b> I selected a lab appropriate to my current lane and can state its exit condition.</span></label></div>
+</section>
+
+<section id="cheatsheet" class="chapter" data-title="21 · Cheat sheet and glossary" data-level="beginner intermediate advanced">
+<h2>21 · Cheat sheet and glossary <span class="badge">reference</span></h2>
+<h3>High-value syntax sheet</h3><table><thead><tr><th>Task</th><th>Groovy</th></tr></thead><tbody><tr><td>Interpolated text</td><td><code>"Hello, $name"</code></td></tr><tr><td>Default value</td><td><code>value ?: fallback</code></td></tr><tr><td>Safe traversal</td><td><code>user?.profile?.name</code></td></tr><tr><td>List literal</td><td><code>[1, 2, 3]</code></td></tr><tr><td>Map literal</td><td><code>[host: 'localhost', port: 8080]</code></td></tr><tr><td>Range</td><td><code>1..10</code> or <code>1..&lt;10</code></td></tr><tr><td>Closure</td><td><code>{ item -&gt; item * 2 }</code></td></tr><tr><td>Transform</td><td><code>items.collect { it.name }</code></td></tr><tr><td>Filter</td><td><code>items.findAll { it.active }</code></td></tr><tr><td>Spread property</td><td><code>people*.name</code></td></tr><tr><td>Regex find</td><td><code>text =~ /pattern/</code></td></tr><tr><td>Static lane</td><td><code>@CompileStatic</code></td></tr><tr><td>Script dependency</td><td><code>@Grab('group:artifact:version')</code></td></tr></tbody></table>
+<h3>Searchable glossary</h3><input class="glossary-search" id="glossarySearch" type="search" placeholder="Filter glossary…" aria-label="Filter glossary">
+<table class="glossary" id="glossary"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>AST transformation</td><td>Compile-time transformation that inspects or modifies Groovy's abstract syntax tree.</td></tr><tr><td>Binding</td><td>Name-to-value context exposed to a script, commonly used with <code>GroovyShell</code>.</td></tr><tr><td>Category</td><td>Scoped method extension activated within a <code>use(Category) { ... }</code> block.</td></tr><tr><td>Closure</td><td>Executable object that can take parameters, capture variables, return values, and use delegation.</td></tr><tr><td>Delegate</td><td>Alternate receiver consulted by a closure according to its resolution strategy.</td></tr><tr><td>DSL</td><td>Domain-specific language: a vocabulary shaped for a constrained problem domain.</td></tr><tr><td>ExpandoMetaClass</td><td>Runtime mechanism for adding or changing methods and properties through Groovy's meta-object protocol.</td></tr><tr><td>GDK</td><td>Groovy Development Kit: extension methods that enrich JDK classes.</td></tr><tr><td>GPath</td><td>Path-like navigation idiom used for object, XML, and structured data traversal.</td></tr><tr><td>Grape</td><td>Groovy's embedded JAR dependency manager, commonly used through <code>@Grab</code>.</td></tr><tr><td>Groovy Truth</td><td>Condition coercion rules that treat values such as empty collections, empty strings, zero, and null as false-like.</td></tr><tr><td>Joint compilation</td><td>Compilation mode that supports mixed Groovy and Java source relationships.</td></tr><tr><td>Meta-Object Protocol</td><td>Runtime behavior layer that supports dynamic resolution and metaprogramming.</td></tr><tr><td>Owner</td><td>Lexically enclosing object for a closure.</td></tr><tr><td>Script</td><td>Executable Groovy source that may use loose statements or explicit Groovy 5-compatible entry points.</td></tr><tr><td>Trait</td><td>Language construct for composing behavior and state into implementing classes.</td></tr><tr><td><code>@CompileStatic</code></td><td>Annotation requesting static type checking and static-style compilation where possible.</td></tr><tr><td><code>@DelegatesTo</code></td><td>Metadata describing a closure's delegate type and strategy for tooling and static analysis.</td></tr><tr><td><code>@TypeChecked</code></td><td>Annotation requesting compile-time type validation while retaining the dynamic compilation model.</td></tr>
+</tbody></table>
+<h3>Official-source reading path</h3><ol><li><a href="https://groovy-lang.org/documentation.html">Apache Groovy documentation index</a></li><li><a href="https://docs.groovy-lang.org/docs/latest/html/documentation/">Current Groovy language documentation</a></li><li><a href="https://groovy-lang.org/closures.html">Closures</a></li><li><a href="https://groovy-lang.org/metaprogramming.html">Runtime and compile-time metaprogramming</a></li><li><a href="https://groovy-lang.org/dsls.html">Domain-specific languages</a></li><li><a href="https://groovy-lang.org/integrating.html">Integrating Groovy into applications</a></li><li><a href="https://groovy-lang.org/processing-json.html">JSON processing</a></li><li><a href="https://groovy-lang.org/testing.html">Testing guide</a></li><li><a href="https://docs.gradle.org/current/userguide/groovy_build_script_primer.html">Gradle Groovy build script primer</a></li><li><a href="https://docs.gradle.org/current/userguide/groovy_plugin.html">Gradle Groovy plugin</a></li></ol>
+<div class="checkpoint"><label><input type="checkbox" data-progress="cheatsheet"><span><b>Checkpoint:</b> I can locate the cheat sheet and official reading path when I need a refresher.</span></label></div>
+</section>
+
+<footer class="footer"><p><b>Scope note:</b> This field guide is designed as a conclusive learning map, not a replacement for version-specific API documentation. Where a project depends on framework behavior, read the framework's own documentation alongside the Groovy language references.</p><p>Built as a self-contained offline HTML artifact. No external scripts, fonts, or trackers.</p></footer>
+</main></div>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')];
+const toc=document.getElementById('toc');
+chapters.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML=`<span class="num">${String(i+1).padStart(2,'0')}</span><span>${s.dataset.title.replace(/^\d+ · /,'')}</span>`;toc.appendChild(a)});
+const search=document.getElementById('globalSearch');
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();chapters.forEach(s=>s.classList.toggle('hidden',q && !s.textContent.toLowerCase().includes(q)))});
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;chapters.forEach(s=>s.classList.toggle('hidden',f!=='all'&&!s.dataset.level.includes(f)))}));
+document.querySelectorAll('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{const text=btn.closest('.code-wrap').querySelector('code').innerText;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}catch(e){btn.textContent='Select manually'}}));
+document.querySelectorAll('[data-progress]').forEach(cb=>{const key='groovy-guide:'+cb.dataset.progress;cb.checked=localStorage.getItem(key)==='1';cb.addEventListener('change',()=>localStorage.setItem(key,cb.checked?'1':'0'))});
+document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{q.querySelector('output').textContent=b.dataset.choice===q.dataset.answer?'Correct.':'Not quite. Re-read the section and try again.'}))});
+const truth={null:'false-like: null',emptyString:"false-like: empty String",text:"true-like: non-empty String",zero:'false-like: numeric zero',one:'true-like: non-zero number',emptyList:'false-like: empty List',list:'true-like: non-empty List'};const truthCase=document.getElementById('truthCase'),truthOutput=document.getElementById('truthOutput');function renderTruth(){truthOutput.textContent=truth[truthCase.value]}truthCase.addEventListener('change',renderTruth);renderTruth();
+const strategies={OWNER_FIRST:'Try the owner first; if missing, try the delegate.',DELEGATE_FIRST:'Try the delegate first; if missing, try the owner.',OWNER_ONLY:'Resolve only against the owner.',DELEGATE_ONLY:'Resolve only against the delegate. Useful for constrained DSLs.',TO_SELF:'Use the closure itself for advanced custom resolution.'};const closureStrategy=document.getElementById('closureStrategy'),closureStrategyOutput=document.getElementById('closureStrategyOutput');closureStrategy.addEventListener('change',()=>closureStrategyOutput.textContent=strategies[closureStrategy.value]);
+document.getElementById('glossarySearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#glossary tbody tr').forEach(tr=>tr.classList.toggle('hidden',!tr.textContent.toLowerCase().includes(q)))});
+document.getElementById('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');if(document.body.classList.contains('light')){document.documentElement.style.setProperty('--bg','#f3f6f9');document.documentElement.style.setProperty('--panel','#ffffff');document.documentElement.style.setProperty('--panel2','#e8eef4');document.documentElement.style.setProperty('--text','#15202b');document.documentElement.style.setProperty('--muted','#52697e');document.documentElement.style.setProperty('--line','#c8d5df')}else location.reload()});
+document.getElementById('tocBtn').addEventListener('click',()=>{const sidebar=document.getElementById('sidebar');sidebar.style.display=sidebar.style.display==='block'?'none':'block';sidebar.style.position='fixed';sidebar.style.zIndex='60';sidebar.style.top='62px';sidebar.style.width='290px'});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Git + CI Workflow Atlas | Interactive A-to-Z Guide</title>
+<style>
+  :root{
+    --bg:#071017; --panel:#0d1822; --panel2:#111f2b; --panel3:#142838; --ink:#e7f2f4; --muted:#9eb3bc;
+    --line:#25404f; --aqua:#65e6d4; --gold:#f5c667; --coral:#ff8d7f; --blue:#7bbcff; --violet:#c7a3ff;
+    --green:#8fe388; --red:#ff8383; --shadow:0 16px 50px rgba(0,0,0,.24); --radius:18px;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 72% -5%,#163246 0,#071017 38rem),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62}
+  a{color:var(--aqua);text-decoration:none} a:hover{text-decoration:underline}.app{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 14px;background:rgba(5,13,20,.94);border-right:1px solid var(--line);backdrop-filter:blur(14px)}
+  .brand{padding:12px 10px 17px}.brand .eyebrow,.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--aqua);font-weight:800}.brand h1{font-size:1.05rem;line-height:1.22;margin:.35rem 0 .15rem}.brand small{color:var(--muted)}
+  .search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 11px;color:var(--ink);background:#0b1720;outline:none;margin:2px 0 12px}.search:focus{border-color:var(--aqua)}
+  .nav a{display:block;padding:8px 9px;border-radius:9px;color:#bad0d7;font-size:.87rem;line-height:1.22;margin:1px 0}.nav a:hover,.nav a.active{color:var(--ink);background:#132632;text-decoration:none}.nav .num{display:inline-block;width:1.55rem;color:var(--gold);font-family:ui-monospace,monospace;font-size:.75rem}.side-note{margin:15px 4px;padding:10px;border:1px solid #294657;border-radius:12px;background:#0f1c26;color:var(--muted);font-size:.78rem}.main{min-width:0}.progress{position:fixed;z-index:20;top:0;left:285px;right:0;height:3px;background:#132b35}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--gold))}
+  .wrap{max-width:1280px;margin:auto;padding:30px 38px 80px}.hero{position:relative;overflow:hidden;padding:34px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(19,43,55,.9),rgba(9,20,29,.94));box-shadow:var(--shadow);border-radius:26px;margin:5px 0 28px}.hero:after{content:"";position:absolute;width:330px;height:330px;right:-100px;top:-130px;border-radius:50%;background:radial-gradient(circle,rgba(101,230,212,.14),transparent 68%)}
+  h1,h2,h3,h4{line-height:1.18} .hero h1{max-width:850px;font-size:clamp(2.2rem,4.8vw,4.3rem);margin:.3rem 0 .9rem;letter-spacing:-.055em}.hero p{max-width:840px;color:#c4d7dc;font-size:1.07rem}.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.stat{padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(9,21,29,.75)}.stat b{display:block;color:var(--gold);font-size:1.25rem}.stat span{font-size:.79rem;color:var(--muted)}
+  .button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid var(--line);background:#102431;color:var(--ink);border-radius:10px;padding:9px 12px;font-weight:750;cursor:pointer}.btn:hover{border-color:var(--aqua);background:#173341}.btn.primary{background:var(--aqua);color:#052027;border-color:var(--aqua)}
+  section{scroll-margin-top:18px;margin:34px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:17px}.section-head h2{font-size:1.75rem;letter-spacing:-.035em;margin:0}.section-head p{max-width:600px;color:var(--muted);font-size:.9rem;margin:0}.kicker{font-family:ui-monospace,monospace;color:var(--gold);font-size:.79rem;letter-spacing:.1em}.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card{border:1px solid var(--line);background:linear-gradient(145deg,#0e1d27,#0a161f);border-radius:var(--radius);padding:17px;box-shadow:0 8px 23px rgba(0,0,0,.14)}.card h3,.card h4{margin:.1rem 0 .5rem}.card p{color:#bed0d5;margin:.35rem 0}.card ul,.card ol{padding-left:1.2rem;margin:.55rem 0}.card li{margin:.25rem 0;color:#c8d8dd}.accent{border-color:#2c5b64;background:linear-gradient(145deg,#102a34,#0a1820)}.warn{border-color:#735c39;background:linear-gradient(145deg,#2a261c,#12191d)}.danger{border-color:#733e44;background:linear-gradient(145deg,#2b1c22,#15171e)}.good{border-color:#42683e;background:linear-gradient(145deg,#172b25,#101a1d)}
+  code,pre,kbd{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}code{font-size:.9em;color:#b9f5ed;background:#0b1a23;border:1px solid #1c3540;padding:.08rem .28rem;border-radius:5px}pre{position:relative;overflow:auto;background:#061017;border:1px solid #203946;border-radius:13px;padding:14px;color:#d8edf0;font-size:.8rem;line-height:1.57;margin:.6rem 0}pre .copy{position:absolute;right:8px;top:8px}.copy{border:1px solid #31505c;background:#0f232c;color:#b9d2d8;border-radius:7px;padding:4px 7px;font-size:.7rem;cursor:pointer}.copy:hover{border-color:var(--aqua);color:white}.tag{display:inline-flex;align-items:center;gap:.25rem;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid #365565;padding:3px 7px;border-radius:999px;color:#b6d5dc;background:#10232d;margin:0 4px 5px 0}.tag.aqua{color:var(--aqua)}.tag.gold{color:var(--gold)}.tag.coral{color:var(--coral)}.tag.green{color:var(--green)}
+  .callout{padding:13px 15px;margin:12px 0;border-left:4px solid var(--aqua);background:#0d2029;border-radius:0 12px 12px 0;color:#c8dbdf}.callout strong{color:var(--ink)}.callout.warn{border-left-color:var(--gold)}.callout.danger{border-left-color:var(--red)}
+  .diagram{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#09151d;padding:14px}.diagram svg{width:100%;min-width:680px;height:auto;display:block}.svg-label{font-family:ui-monospace,monospace;fill:#d7ebee;font-size:14px}.svg-small{font-family:ui-monospace,monospace;fill:#9ab5be;font-size:11px}.node{fill:#102633;stroke:#416575;stroke-width:1.5}.node-accent{fill:#14363c;stroke:#65e6d4;stroke-width:2}.node-gold{fill:#332a17;stroke:#f5c667;stroke-width:2}.node-red{fill:#351c24;stroke:#ff8383;stroke-width:2}.arrow{stroke:#6f9ead;stroke-width:2;fill:none;marker-end:url(#arrow)}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}.tab{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:#10212b;color:#bfd2d7;font-weight:800;font-size:.77rem}.tab.active{background:var(--aqua);border-color:var(--aqua);color:#052027}.tab-panel{display:none}.tab-panel.active{display:block}
+  details{border:1px solid var(--line);border-radius:12px;background:#0d1a23;margin:8px 0;padding:0 13px}summary{cursor:pointer;padding:11px 0;color:#d8e7ea;font-weight:800}details p,details ul{color:#bdd0d4}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:700px;background:#0c1922}th,td{padding:10px 11px;border-bottom:1px solid #1d3642;text-align:left;vertical-align:top;font-size:.83rem}th{position:sticky;top:0;background:#132632;color:#e6f1f2;font-size:.73rem;letter-spacing:.09em;text-transform:uppercase}td{color:#c5d6da}tr:last-child td{border-bottom:0}
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.flow-step{position:relative;min-height:96px;border:1px solid var(--line);border-radius:13px;padding:11px;background:#0e1d26}.flow-step:not(:last-child):after{content:"→";position:absolute;right:-13px;top:33px;color:var(--gold);z-index:3}.flow-step b{display:block;color:var(--aqua);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}.flow-step span{display:block;color:#c5d5d8;font-size:.83rem;margin-top:5px}
+  .pipeline{display:grid;grid-template-columns:repeat(6,minmax(115px,1fr));gap:9px}.pipe-node{cursor:pointer;min-height:92px;border:1px solid var(--line);border-radius:12px;background:#10222c;padding:11px;transition:.18s}.pipe-node:hover,.pipe-node.active{transform:translateY(-3px);border-color:var(--aqua);background:#15333c}.pipe-node b{display:block;color:var(--aqua);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}.pipe-node small{display:block;color:#c7d6d9;line-height:1.35;margin-top:6px}.pipe-node.gate{border-color:#80683c;background:#2a2619}.pipe-detail{min-height:158px;margin-top:12px}.muted{color:var(--muted)}.tiny{font-size:.76rem}.mono{font-family:ui-monospace,monospace}.checklist label{display:block;padding:7px 5px;border-bottom:1px solid #1d3440;color:#c7d9dc;font-size:.88rem}.checklist input{accent-color:var(--aqua);margin-right:8px}.score{font-family:ui-monospace,monospace;color:var(--gold)}
+  .command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.command{position:relative;border:1px solid #24414e;background:#0b1921;padding:11px 38px 10px 11px;border-radius:11px}.command code{border:0;background:transparent;padding:0;color:#b9f5ed}.command small{display:block;color:#9db2ba;margin-top:4px;line-height:1.35}.command .copy{position:absolute;right:8px;top:8px}.filter-hide{display:none!important}
+  .quiz-q{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0;background:#0c1a23}.quiz-q h4{margin:.05rem 0 .55rem}.quiz-q label{display:block;margin:6px 0;color:#c8d8dc}.quiz-result{margin-top:12px;padding:11px;border-radius:10px;background:#0e242b;border:1px solid #335761;color:#d8eaed}.pillbar{display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:.72rem;padding:4px 7px;border-radius:999px;background:#102631;border:1px solid #2c4b58;color:#bcd2d7}.two-col-list{columns:2;column-gap:24px}.two-col-list li{break-inside:avoid}.source-list li{font-size:.84rem;margin:.42rem 0;color:#bcd1d5}.footer{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.82rem;margin-top:42px}
+  @media(max-width:1000px){.app{grid-template-columns:1fr}.sidebar{display:none}.progress{left:0}.wrap{padding:18px}.hero{padding:22px}.hero-grid,.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:680px){.g2,.hero-grid,.pipeline,.command-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow-step:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-19px}.two-col-list{columns:1}.hero h1{font-size:2.45rem}.wrap{padding:12px}.section-head{display:block}.section-head p{margin-top:7px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="git-ci-workflow">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="git-ci-workflow" data-library-root="../../">
+<div class="progress"><span id="progressBar"></span></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="eyebrow">Computer Languages Library</div><h1>Git + CI Workflow Atlas</h1><small>From local snapshot to governed delivery</small></div>
+  <input id="siteSearch" class="search" placeholder="Filter visible content…" aria-label="Filter visible content" />
+  <nav class="nav" id="nav">
+    <a href="#map"><span class="num">00</span>System map</a><a href="#mental"><span class="num">01</span>Git mental model</a><a href="#first"><span class="num">02</span>First repository</a><a href="#daily"><span class="num">03</span>Daily loop</a><a href="#history"><span class="num">04</span>History and revisions</a><a href="#branches"><span class="num">05</span>Branches and integration</a><a href="#remote"><span class="num">06</span>Remotes and review</a><a href="#undo"><span class="num">07</span>Undo and recovery</a><a href="#advanced"><span class="num">08</span>Advanced Git</a><a href="#ci"><span class="num">09</span>CI fundamentals</a><a href="#gha"><span class="num">10</span>GitHub Actions</a><a href="#providers"><span class="num">11</span>Provider translation</a><a href="#architecture"><span class="num">12</span>Pipeline architecture</a><a href="#security"><span class="num">13</span>Security and governance</a><a href="#release"><span class="num">14</span>Release and deploy</a><a href="#labs"><span class="num">15</span>Labs and checklists</a><a href="#glossary"><span class="num">16</span>Glossary and sources</a>
+  </nav>
+  <div class="side-note">Offline-capable HTML. JavaScript is used only for navigation, filters, visual toggles, copy buttons, and practice interactions.</div>
+</aside>
+<main class="main"><div class="wrap">
+<header class="hero search-unit">
+  <div class="eyebrow">A-to-Z interactive field manual</div>
+  <h1>Git + Continuous Integration Workflow Atlas</h1>
+  <p>Git preserves a reviewable graph of software change. CI turns that graph into evidence: repeatable builds, tests, policy checks, artifacts, and deployment gates. This guide connects the local command line to a production-grade delivery system.</p>
+  <div class="pillbar"><span class="pill">snapshot model</span><span class="pill">branch topology</span><span class="pill">recovery</span><span class="pill">pull requests</span><span class="pill">YAML pipelines</span><span class="pill">runners</span><span class="pill">caching</span><span class="pill">artifacts</span><span class="pill">OIDC</span><span class="pill">release gates</span></div>
+  <div class="hero-grid"><div class="stat"><b>17</b><span>progressive modules</span></div><div class="stat"><b>70+</b><span>commands and patterns</span></div><div class="stat"><b>4</b><span>interactive decision tools</span></div><div class="stat"><b>1</b><span>portable HTML reference</span></div></div>
+  <div class="button-row"><a class="btn primary" href="#map">Open system map</a><a class="btn" href="#gha">Jump to pipeline YAML</a><a class="btn" href="#labs">Run the labs</a></div>
+</header>
+
+<section id="map" class="search-unit">
+<div class="section-head"><div><div class="kicker">00 / ORIENTATION</div><h2>The complete delivery loop</h2></div><p>Do not treat Git and CI as separate tools. Git records candidate change; CI evaluates it; repository policy decides whether it may advance.</p></div>
+<div class="diagram">
+<svg viewBox="0 0 1120 320" role="img" aria-label="Git and CI system map">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6f9ead"/></marker></defs>
+<rect class="node-accent" x="30" y="55" rx="14" ry="14" width="155" height="80"/><text class="svg-label" x="52" y="86">working tree</text><text class="svg-small" x="52" y="110">edit files locally</text>
+<rect class="node" x="228" y="55" rx="14" ry="14" width="155" height="80"/><text class="svg-label" x="261" y="86">index</text><text class="svg-small" x="247" y="110">stage selected hunks</text>
+<rect class="node" x="426" y="55" rx="14" ry="14" width="155" height="80"/><text class="svg-label" x="455" y="86">commit DAG</text><text class="svg-small" x="448" y="110">immutable snapshots</text>
+<rect class="node" x="624" y="55" rx="14" ry="14" width="155" height="80"/><text class="svg-label" x="650" y="86">remote ref</text><text class="svg-small" x="647" y="110">shared repository</text>
+<rect class="node-gold" x="822" y="55" rx="14" ry="14" width="155" height="80"/><text class="svg-label" x="846" y="86">review gate</text><text class="svg-small" x="843" y="110">PR / MR + policy</text>
+<path class="arrow" d="M185 95 L228 95"/><path class="arrow" d="M383 95 L426 95"/><path class="arrow" d="M581 95 L624 95"/><path class="arrow" d="M779 95 L822 95"/>
+<rect class="node-accent" x="105" y="210" rx="14" ry="14" width="155" height="76"/><text class="svg-label" x="146" y="240">trigger</text><text class="svg-small" x="134" y="263">push / PR / tag</text>
+<rect class="node" x="306" y="210" rx="14" ry="14" width="155" height="76"/><text class="svg-label" x="346" y="240">runner</text><text class="svg-small" x="330" y="263">isolated executor</text>
+<rect class="node" x="507" y="210" rx="14" ry="14" width="155" height="76"/><text class="svg-label" x="534" y="240">evidence</text><text class="svg-small" x="529" y="263">tests + artifacts</text>
+<rect class="node-gold" x="708" y="210" rx="14" ry="14" width="155" height="76"/><text class="svg-label" x="741" y="240">decision</text><text class="svg-small" x="731" y="263">merge / release gate</text>
+<rect class="node-red" x="909" y="210" rx="14" ry="14" width="155" height="76"/><text class="svg-label" x="941" y="240">deploy</text><text class="svg-small" x="932" y="263">controlled mutation</text>
+<path class="arrow" d="M900 135 C900 174 182 164 182 210"/><path class="arrow" d="M260 248 L306 248"/><path class="arrow" d="M461 248 L507 248"/><path class="arrow" d="M662 248 L708 248"/><path class="arrow" d="M863 248 L909 248"/>
+</svg></div>
+<div class="grid g3" style="margin-top:14px"><article class="card accent"><h3>Git is a local graph database</h3><p>A repository stores content-addressed objects and named references. A branch is not a folder. It is a movable name pointing into the graph.</p></article><article class="card"><h3>CI is an evidence factory</h3><p>A pipeline is a reproducible sequence of checks. It converts a commit SHA into inspectable evidence: logs, results, binaries, packages, and attestations.</p></article><article class="card warn"><h3>Policy is the hinge</h3><p>Protected branches, required checks, approvals, and environment rules prevent “green pipeline” from being confused with “authorized production change.”</p></article></div>
+</section>
+
+<section id="mental" class="search-unit">
+<div class="section-head"><div><div class="kicker">01 / GIT FUNDAMENTALS</div><h2>Mental model: snapshots, three trees, and references</h2></div><p>The shortest path to Git fluency is to stop memorizing commands and learn what each command moves.</p></div>
+<div class="grid g2"><article class="card accent"><h3>The three ordinary states</h3><div class="flow"><div class="flow-step"><b>Working tree</b><span>Your editable checkout.</span></div><div class="flow-step"><b>git add</b><span>Select changes.</span></div><div class="flow-step"><b>Index</b><span>Next snapshot draft.</span></div><div class="flow-step"><b>git commit</b><span>Record snapshot.</span></div><div class="flow-step"><b>HEAD</b><span>Current commit.</span></div></div><p class="tiny muted">The index is also called the staging area. It is deliberately explicit: one working directory may contain changes for several conceptual commits.</p></article>
+<article class="card"><h3>Object graph beneath the porcelain</h3><ul><li><b>blob</b>: file content.</li><li><b>tree</b>: directory-like mapping of names to blobs and subtrees.</li><li><b>commit</b>: tree pointer, parent pointer(s), author/committer data, message.</li><li><b>tag</b>: a durable named marker, optionally annotated and signed.</li><li><b>ref</b>: movable name such as <code>refs/heads/main</code>.</li><li><b>HEAD</b>: normally a symbolic ref to the checked-out branch.</li></ul></article></div>
+<div class="card" style="margin-top:14px"><h3>Interactive staging-area model</h3><p class="muted">Choose an operation and observe the conceptual state transition. This is a teaching model, not a shell.</p><div class="button-row"><button class="btn stage-btn" data-stage="edit">edit app.js</button><button class="btn stage-btn" data-stage="add">git add app.js</button><button class="btn stage-btn" data-stage="commit">git commit</button><button class="btn stage-btn" data-stage="restore">git restore app.js</button><button class="btn stage-btn" data-stage="unstage">git restore --staged app.js</button><button class="btn stage-btn" data-stage="reset">reset simulation</button></div><div id="stageReadout" class="callout"><strong>Start:</strong> <code>app.js</code> matches <code>HEAD</code>. Working tree and index are clean.</div></div>
+<div class="callout"><strong>Core invariant:</strong> a commit is not “a diff file.” It is a snapshot with ancestry. Git can calculate diffs because snapshots and their parent relationships are preserved.</div>
+</section>
+
+<section id="first" class="search-unit">
+<div class="section-head"><div><div class="kicker">02 / FIRST REPOSITORY</div><h2>Initialize, configure, ignore, commit, connect</h2></div><p>A minimal setup should create legible commits and prevent accidental secret or generated-file inclusion.</p></div>
+<div class="grid g2"><article class="card"><h3>One-time identity and defaults</h3><pre><button class="copy">copy</button>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global core.autocrlf input     # macOS/Linux
+git config --global core.autocrlf true      # Windows, when desired
+git config --list --show-origin</pre><p class="tiny muted">Line-ending policy belongs in the repository too. Use <code>.gitattributes</code> when consistency matters across environments.</p></article>
+<article class="card"><h3>Create and connect a project</h3><pre><button class="copy">copy</button>mkdir atlas-demo && cd atlas-demo
+git init
+printf "# Atlas Demo\n" > README.md
+printf "node_modules/\n.env\ndist/\n" > .gitignore
+git add README.md .gitignore
+git commit -m "chore: initialize repository"
+git remote add origin git@github.com:ORG/atlas-demo.git
+git push -u origin main</pre></article></div>
+<div class="grid g3" style="margin-top:14px"><article class="card"><h3><code>.gitignore</code></h3><p>Suppress untracked files that should not enter history: dependencies, local secrets, build outputs, editor metadata, temporary files.</p></article><article class="card"><h3><code>.gitattributes</code></h3><p>Normalize text and line endings, assign diff behavior, mark generated content, and support export rules.</p></article><article class="card danger"><h3>Secret boundary</h3><p>Ignoring a file does not erase an already committed secret. Rotate exposed credentials first, then remove historical copies where necessary.</p></article></div>
+<details><summary>Starter repository hygiene files</summary><div class="grid g2"><pre><button class="copy">copy</button># .gitignore
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vscode/
+</pre><pre><button class="copy">copy</button># .gitattributes
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.lock linguist-generated=true
+</pre></div></details>
+</section>
+
+<section id="daily" class="search-unit">
+<div class="section-head"><div><div class="kicker">03 / DAILY LOOP</div><h2>The small-commit operating loop</h2></div><p>Good Git history is not cosmetic. It reduces review load, simplifies rollback, improves debugging, and makes automation easier to trust.</p></div>
+<div class="flow"><div class="flow-step"><b>Orient</b><span><code>status</code>, <code>fetch</code>, inspect branch.</span></div><div class="flow-step"><b>Change</b><span>Edit one coherent concern.</span></div><div class="flow-step"><b>Inspect</b><span><code>diff</code>, tests, lint.</span></div><div class="flow-step"><b>Stage</b><span>Select complete hunks.</span></div><div class="flow-step"><b>Commit</b><span>Name intent, then push.</span></div></div>
+<div class="grid g2" style="margin-top:14px"><article class="card accent"><h3>Recommended daily sequence</h3><pre><button class="copy">copy</button>git fetch --prune
+git switch main
+git pull --ff-only
+git switch -c feat/session-timeout
+# edit files
+git status --short
+git diff
+git add -p
+git diff --staged
+git commit -m "feat(auth): expire inactive sessions"
+git push -u origin feat/session-timeout</pre></article><article class="card"><h3>Commit quality rubric</h3><ul><li>One conceptual change per commit.</li><li>Buildable or explainably transitional.</li><li>Message states the intent, not merely the filename.</li><li>No unrelated formatting churn.</li><li>No secrets, large generated outputs, or local state.</li><li>Reviewable without reconstructing your entire workday.</li></ul></article></div>
+<div class="command-grid" id="dailyCommands"></div>
+</section>
+
+<section id="history" class="search-unit">
+<div class="section-head"><div><div class="kicker">04 / INSPECTION</div><h2>Read the graph before mutating it</h2></div><p>Inspection commands are low-risk. Use them liberally. Most mistakes come from acting before understanding the current references and working state.</p></div>
+<div class="grid g2"><article class="card"><h3>Revision language</h3><table><tr><th>Expression</th><th>Meaning</th></tr><tr><td><code>HEAD</code></td><td>The currently checked-out commit.</td></tr><tr><td><code>HEAD~3</code></td><td>The first-parent ancestor three steps behind HEAD.</td></tr><tr><td><code>main..feature</code></td><td>Commits reachable from <code>feature</code> but not <code>main</code>.</td></tr><tr><td><code>main...feature</code></td><td>Symmetric difference: commits reachable from either side, excluding shared ancestry.</td></tr><tr><td><code>abc123^2</code></td><td>The second parent of merge commit <code>abc123</code>.</td></tr><tr><td><code>v1.2.0^{}</code></td><td>Peel an annotated tag to the referenced object.</td></tr></table></article>
+<article class="card accent"><h3>High-signal inspection sequence</h3><pre><button class="copy">copy</button>git status --short --branch
+git log --graph --decorate --oneline --all
+git show --stat HEAD
+git diff
+git diff --staged
+git diff main...HEAD
+git branch --verbose --verbose
+git remote --verbose</pre><p class="tiny muted">Use <code>main...HEAD</code> to inspect the aggregate branch change relative to its merge base.</p></article></div>
+<div class="command-grid" id="inspectCommands" style="margin-top:14px"></div>
+</section>
+
+<section id="branches" class="search-unit">
+<div class="section-head"><div><div class="kicker">05 / INTEGRATION</div><h2>Branches, merge, rebase, squash, and topology</h2></div><p>Integration style is a governance decision. Choose a topology that supports auditability, release discipline, and team throughput.</p></div>
+<div class="card accent"><div class="tabs" data-tabs="dag"><button class="tab active" data-tab="merge">Merge commit</button><button class="tab" data-tab="rebase">Rebase then fast-forward</button><button class="tab" data-tab="squash">Squash merge</button></div><div id="dagVisual" class="diagram"></div><div id="dagText" class="callout"></div></div>
+<div class="grid g3" style="margin-top:14px"><article class="card"><h3>Merge commit</h3><p>Preserves the fact that a branch existed and records a two-parent integration commit. Useful when branch-level context matters.</p><pre><button class="copy">copy</button>git switch main
+git merge --no-ff feat/reporting</pre></article><article class="card"><h3>Rebase</h3><p>Replays commits onto a new base, creating new commit identities. Use on local or explicitly coordinated history.</p><pre><button class="copy">copy</button>git switch feat/reporting
+git fetch origin
+git rebase origin/main</pre></article><article class="card"><h3>Squash merge</h3><p>Condenses branch work into one integration commit. Good for a readable mainline when branch commits are noisy or iterative.</p><pre><button class="copy">copy</button>git switch main
+git merge --squash feat/reporting
+git commit -m "feat: add reporting"</pre></article></div>
+<div class="callout warn"><strong>History rewrite boundary:</strong> rebase, amend, and some reset operations replace commit identities. Avoid rewriting commits that other people may already be building on unless the team has explicitly agreed to the rewrite.</div>
+<div class="grid g2"><article class="card"><h3>Choose a team branching strategy</h3><label>Release cadence<select id="cadence" class="search"><option value="continuous">Continuous / frequent</option><option value="scheduled">Scheduled release trains</option><option value="regulated">Controlled or regulated releases</option></select></label><label>Parallel maintained versions<select id="versions" class="search"><option value="one">Mostly one active line</option><option value="many">Several supported lines</option></select></label><label>Team integration pressure<select id="pressure" class="search"><option value="normal">Normal</option><option value="high">High merge volume</option></select></label><button id="strategyBtn" class="btn primary">Recommend topology</button></article><article class="card" id="strategyOut"><h3>Topology recommendation</h3><p class="muted">Select the operating conditions, then generate a recommendation.</p></article></div>
+</section>
+
+<section id="remote" class="search-unit">
+<div class="section-head"><div><div class="kicker">06 / COLLABORATION</div><h2>Remotes, pull requests, and protected integration</h2></div><p>A remote-tracking branch is a local observation of a remote ref. It changes on fetch. Your local branch changes when you merge, rebase, reset, or commit.</p></div>
+<div class="grid g2"><article class="card"><h3>Fetch is observation; pull is observation plus integration</h3><pre><button class="copy">copy</button>git fetch origin --prune
+git log --oneline main..origin/main
+git switch main
+git merge --ff-only origin/main
+
+# Equivalent shorthand when configured:
+git pull --ff-only</pre><p class="tiny muted">Prefer explicit fetch + inspect when the state is unclear. Prefer <code>--ff-only</code> on mainline updates when you do not want an implicit merge commit.</p></article><article class="card accent"><h3>Pull request as an integration boundary</h3><ol><li>Push a candidate branch.</li><li>Open a pull request.</li><li>CI evaluates the exact candidate SHA.</li><li>Reviewers inspect intent and implementation.</li><li>Required checks and repository rules authorize merge.</li><li>The target branch advances under policy.</li></ol></article></div>
+<div class="diagram" style="margin-top:14px"><svg viewBox="0 0 1120 235" role="img" aria-label="Pull request gate map"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f9ead"/></marker></defs><style>.a{stroke:#6f9ead;stroke-width:2;fill:none;marker-end:url(#arrow2)}</style><rect class="node" x="20" y="78" rx="14" width="155" height="76"/><text class="svg-label" x="53" y="111">feature ref</text><text class="svg-small" x="46" y="134">candidate commits</text><rect class="node-accent" x="217" y="78" rx="14" width="155" height="76"/><text class="svg-label" x="259" y="111">PR / MR</text><text class="svg-small" x="246" y="134">review surface</text><rect class="node" x="414" y="20" rx="14" width="155" height="76"/><text class="svg-label" x="451" y="53">CI checks</text><text class="svg-small" x="437" y="76">build + test + scan</text><rect class="node" x="414" y="138" rx="14" width="155" height="76"/><text class="svg-label" x="453" y="171">review</text><text class="svg-small" x="435" y="194">human comprehension</text><rect class="node-gold" x="626" y="78" rx="14" width="155" height="76"/><text class="svg-label" x="650" y="111">branch rule</text><text class="svg-small" x="648" y="134">required evidence</text><rect class="node-accent" x="838" y="78" rx="14" width="155" height="76"/><text class="svg-label" x="891" y="111">main</text><text class="svg-small" x="864" y="134">trusted integration ref</text><path class="a" d="M175 116 L217 116"/><path class="a" d="M372 105 C392 92 395 74 414 62"/><path class="a" d="M372 126 C392 141 395 162 414 176"/><path class="a" d="M569 62 C600 72 603 93 626 104"/><path class="a" d="M569 176 C600 165 603 140 626 128"/><path class="a" d="M781 116 L838 116"/></svg></div>
+<div class="grid g3" style="margin-top:14px"><article class="card"><h3>Protected branch</h3><p>Use requirements such as pull-request review, status checks, linear history where desired, deletion protection, and force-push restrictions.</p></article><article class="card"><h3>Rulesets</h3><p>At larger scale, repository rulesets layer policies across matching branches or tags and can be enabled, evaluated, or disabled as managed policy.</p></article><article class="card"><h3>Merge queue</h3><p>For high-volume mainlines, a merge queue retests queued changes against the latest target branch state before integration.</p></article></div>
+</section>
+
+<section id="undo" class="search-unit">
+<div class="section-head"><div><div class="kicker">07 / RECOVERY</div><h2>Undo without panic</h2></div><p>Undo commands are not interchangeable. First determine whether the change is uncommitted, staged, committed locally, or already shared.</p></div>
+<div class="grid g2"><article class="card accent"><h3>Interactive recovery selector</h3><label>What happened?<select id="undoProblem" class="search"><option value="unstage">I staged a file by mistake</option><option value="discard">I want to discard uncommitted edits</option><option value="amend">My latest local commit needs correction</option><option value="localcommit">I need to remove a local commit but keep its changes</option><option value="shared">A bad commit is already shared on main</option><option value="lost">I reset or rebased and cannot find a commit</option><option value="onecommit">I need one existing change on another branch</option></select></label><button id="undoBtn" class="btn primary">Show safest starting move</button></article><article class="card" id="undoOut"><h3>Recovery guidance</h3><p class="muted">Select the situation. The result will favor a conservative first move.</p></article></div>
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Intent</th><th>Command</th><th>Moves branch ref?</th><th>Changes working tree?</th><th>Good shared-history default?</th></tr></thead><tbody><tr><td>Unstage paths</td><td><code>git restore --staged path</code></td><td>No</td><td>No</td><td>Yes</td></tr><tr><td>Discard unstaged file edits</td><td><code>git restore path</code></td><td>No</td><td>Yes</td><td>Yes, but local edits are lost</td></tr><tr><td>Reverse an existing commit with a new commit</td><td><code>git revert SHA</code></td><td>Advances branch with inverse commit</td><td>Applies inverse change</td><td>Yes</td></tr><tr><td>Move current branch while preserving changes staged</td><td><code>git reset --soft target</code></td><td>Yes</td><td>No</td><td>Usually local-only</td></tr><tr><td>Move current branch and reset index</td><td><code>git reset --mixed target</code></td><td>Yes</td><td>Preserves file edits</td><td>Usually local-only</td></tr><tr><td>Move current branch and discard file/index state</td><td><code>git reset --hard target</code></td><td>Yes</td><td>Yes, destructive</td><td>No</td></tr><tr><td>Find prior local ref positions</td><td><code>git reflog</code></td><td>No</td><td>No</td><td>Local diagnostic</td></tr></tbody></table></div>
+<div class="callout danger"><strong>Before a destructive operation:</strong> inspect <code>git status</code>, create a safety branch or tag when appropriate, and understand whether the target commit is already shared.</div>
+</section>
+
+<section id="advanced" class="search-unit">
+<div class="section-head"><div><div class="kicker">08 / ADVANCED GIT</div><h2>High-leverage tools for real repositories</h2></div><p>These commands reduce context switching, isolate changes, find regressions, and keep long-running work manageable.</p></div>
+<div class="grid g3"><article class="card"><h3><code>git add -p</code></h3><p>Stage by hunk. Split mixed working changes into coherent commits without rewriting files manually.</p></article><article class="card"><h3><code>git stash</code></h3><p>Temporarily store worktree and index changes. Useful for interruptions; not a substitute for durable commits.</p></article><article class="card"><h3><code>git cherry-pick</code></h3><p>Apply one or more existing commits onto the current branch, recording new commits.</p></article><article class="card"><h3><code>git worktree</code></h3><p>Check out multiple branches from one repository at the same time. Useful for hotfixes, reviews, and parallel agent work.</p></article><article class="card"><h3><code>git bisect</code></h3><p>Binary-search history to locate the commit that introduced a behavior change; automate with a test script when possible.</p></article><article class="card"><h3><code>git range-diff</code></h3><p>Compare two versions of a patch series after a rebase or review revision.</p></article></div>
+<div class="grid g2" style="margin-top:14px"><article class="card accent"><h3>Parallel worktree pattern</h3><pre><button class="copy">copy</button># From the primary checkout
+git fetch origin
+git worktree add ../atlas-hotfix -b fix/null-token origin/main
+git worktree add ../atlas-review origin/feat/reporting
+
+git worktree list
+# Work independently in each directory
+git worktree remove ../atlas-review</pre></article><article class="card accent"><h3>Automated regression search</h3><pre><button class="copy">copy</button>git bisect start
+git bisect bad HEAD
+git bisect good v1.4.0
+git bisect run ./scripts/regression-check.sh
+# inspect result
+git bisect reset</pre></article></div>
+<div class="command-grid" id="advancedCommands" style="margin-top:14px"></div>
+<details><summary>Hooks: useful but not authoritative</summary><p>Client-side hooks can run on operations such as commit or merge; server-side hooks can run when pushed commits are received. Treat local hooks as fast feedback, not as the only enforcement layer: local hooks can be absent or bypassed. Required remote CI checks and repository policy are the authoritative boundary.</p></details>
+</section>
+
+<section id="ci" class="search-unit">
+<div class="section-head"><div><div class="kicker">09 / CI FUNDAMENTALS</div><h2>Continuous integration as a commit-evaluation system</h2></div><p>A CI system executes declared work in response to events. Its primary output is trustworthy evidence attached to a specific source state.</p></div>
+<div class="grid g3"><article class="card accent"><h3>Trigger</h3><p>An event creates a run: push, pull request, tag, schedule, manual dispatch, API call, or upstream workflow completion.</p></article><article class="card"><h3>Workflow / pipeline</h3><p>The declarative automation definition. Usually versioned alongside source code as YAML.</p></article><article class="card"><h3>Job</h3><p>A unit scheduled onto a runner. Jobs may depend on prior jobs and can often run in parallel.</p></article><article class="card"><h3>Step</h3><p>A command or reusable action executed inside a job.</p></article><article class="card"><h3>Runner</h3><p>The isolated execution environment: hosted VM, container-oriented executor, or controlled self-hosted machine.</p></article><article class="card"><h3>Evidence</h3><p>Check status, logs, reports, coverage, artifacts, packages, test results, provenance, and deployment records.</p></article></div>
+<div class="card" style="margin-top:14px"><h3>Interactive pipeline explorer</h3><p class="muted">Select a node to see its role, failure mode, and design rule.</p><div class="pipeline" id="pipelineNodes"></div><div class="card pipe-detail" id="pipeDetail"></div></div>
+<div class="callout"><strong>Design principle:</strong> fail cheaply before failing expensively. Run deterministic fast checks early; reserve packaging, integration environments, and deployment work for commits that have passed lower-cost gates.</div>
+</section>
+
+<section id="gha" class="search-unit">
+<div class="section-head"><div><div class="kicker">10 / GITHUB ACTIONS</div><h2>A production-minded GitHub Actions workflow</h2></div><p>A workflow is a YAML file stored under <code>.github/workflows/</code>. The annotated example below separates validation, build evidence, and deployment authorization.</p></div>
+<div class="grid g2"><article class="card accent"><h3>Minimal CI workflow</h3><pre><button class="copy">copy</button>name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build</pre></article><article class="card"><h3>What each layer means</h3><ul><li><code>on</code>: events that create workflow runs.</li><li><code>permissions</code>: minimum token rights for the workflow or job.</li><li><code>jobs</code>: schedulable units, isolated by runner.</li><li><code>runs-on</code>: runner label or environment.</li><li><code>steps</code>: ordered commands or reusable actions.</li><li><code>uses</code>: invoke an action or reusable workflow reference.</li><li><code>run</code>: execute shell commands.</li></ul></article></div>
+<div class="tabs" data-tabs="yaml" style="margin-top:16px"><button class="tab active" data-tab="node">Node service</button><button class="tab" data-tab="matrix">Matrix tests</button><button class="tab" data-tab="reusable">Reusable workflow call</button><button class="tab" data-tab="deploy">Environment-gated deploy</button></div>
+<div id="yaml-node" class="tab-panel active"><pre><button class="copy">copy</button>name: node-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: web-dist-${{ github.sha }}
+          path: dist/
+          retention-days: 14</pre></div>
+<div id="yaml-matrix" class="tab-panel"><pre><button class="copy">copy</button>name: compatibility
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test</pre></div>
+<div id="yaml-reusable" class="tab-panel"><pre><button class="copy">copy</button># Caller: .github/workflows/ci.yml
+jobs:
+  shared-validation:
+    uses: ORG/platform-workflows/.github/workflows/node-validate.yml@PINNED_SHA
+    with:
+      node-version: "22"
+    secrets: inherit
+
+# Called workflow uses:
+# on:
+#   workflow_call:
+#     inputs: ...</pre></div>
+<div id="yaml-deploy" class="tab-panel"><pre><button class="copy">copy</button>name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - name: Authenticate to cloud with OIDC
+        run: ./scripts/cloud-login-oidc.sh
+      - name: Deploy immutable artifact
+        run: ./scripts/deploy.sh "${{ github.sha }}"</pre></div>
+<div class="grid g3"><article class="card"><h3>Cache</h3><p>Use a dependency cache to avoid redownloading reusable inputs. A cache is an optimization; correctness should not depend on it.</p></article><article class="card"><h3>Artifact</h3><p>Use artifacts to share build results between jobs or retain outputs after a run. Artifacts are evidence and handoff objects.</p></article><article class="card"><h3>Concurrency</h3><p>Use a concurrency group to suppress redundant in-progress work or serialize deployment mutation where parallel changes would conflict.</p></article></div>
+<div class="callout"><strong>Current example baseline:</strong> the examples use the current v6 major lines for <code>actions/checkout</code>, <code>actions/setup-node</code>, and <code>actions/upload-artifact</code> as reviewed on 2026-06-02. Confirm runner compatibility before changing self-hosted fleets.</div>
+<div class="callout warn"><strong>Pinning rule:</strong> tags are readable; full commit SHAs are stronger for supply-chain stability. Use trusted publishers, review action code, and pin external actions or reusable workflows according to your risk model.</div>
+</section>
+
+<section id="providers" class="search-unit">
+<div class="section-head"><div><div class="kicker">11 / PROVIDER TRANSLATION</div><h2>Same architecture, different vocabulary</h2></div><p>The concepts survive platform changes. Keep the mental model stable and translate the configuration surface.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Concept</th><th>GitHub Actions</th><th>GitLab CI/CD</th><th>Provider-neutral meaning</th></tr></thead><tbody><tr><td>Pipeline file</td><td><code>.github/workflows/*.yml</code></td><td><code>.gitlab-ci.yml</code></td><td>Versioned automation declaration.</td></tr><tr><td>Execution unit</td><td>job</td><td>job</td><td>Schedulable work with logs and result status.</td></tr><tr><td>Executor</td><td>runner</td><td>runner + executor</td><td>Compute substrate that executes declared work.</td></tr><tr><td>Conditional creation / execution</td><td><code>on</code>, job <code>if</code></td><td><code>workflow: rules</code>, job <code>rules</code></td><td>Decide when pipelines or jobs exist.</td></tr><tr><td>Ordering</td><td><code>needs</code></td><td><code>stages</code>, <code>needs</code></td><td>Dependency graph and parallelism.</td></tr><tr><td>Dependency acceleration</td><td>dependency caching / cache action</td><td><code>cache</code></td><td>Reusable downloaded inputs; not a correctness boundary.</td></tr><tr><td>Retained build output</td><td>artifacts</td><td>job artifacts</td><td>Output handoff and retained evidence.</td></tr><tr><td>Reusable config</td><td>reusable workflows, composite actions</td><td><code>include</code>, <code>extends</code>, CI/CD components</td><td>Centralized automation modules.</td></tr><tr><td>Deployment boundary</td><td>environment + protection rules</td><td>environment + deployment controls</td><td>Authorize controlled mutation.</td></tr></tbody></table></div>
+<div class="grid g2" style="margin-top:14px"><article class="card accent"><h3>GitLab baseline translation</h3><pre><button class="copy">copy</button>stages: [validate, build]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+validate:
+  stage: validate
+  image: node:22
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm run lint
+    - npm test
+
+build:
+  stage: build
+  image: node:22
+  script: ["npm ci", "npm run build"]
+  artifacts:
+    paths: [dist/]
+    expire_in: 14 days</pre></article><article class="card"><h3>Translation rule</h3><p>Model the workflow before choosing syntax:</p><ol><li>Name the source event.</li><li>Identify cheap deterministic checks.</li><li>Separate dependency cache from produced artifact.</li><li>Represent dependencies explicitly.</li><li>Give mutation jobs distinct permissions and environment policy.</li><li>Retain enough evidence to explain a release later.</li></ol></article></div>
+</section>
+
+<section id="architecture" class="search-unit">
+<div class="section-head"><div><div class="kicker">12 / PIPELINE DESIGN</div><h2>From single job to governed delivery graph</h2></div><p>Pipeline architecture should reveal trust boundaries. A long shell script can run, but it cannot explain where evidence becomes authority.</p></div>
+<div class="diagram"><svg viewBox="0 0 1160 360" role="img" aria-label="Mature CI CD architecture"><defs><marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f9ead"/></marker></defs><style>.a3{stroke:#6f9ead;stroke-width:2;fill:none;marker-end:url(#arrow3)}</style><text class="svg-small" x="32" y="32">LOW-COST EVIDENCE</text><rect class="node" x="30" y="55" rx="14" width="145" height="70"/><text class="svg-label" x="70" y="86">format</text><text class="svg-small" x="58" y="106">seconds</text><rect class="node" x="215" y="55" rx="14" width="145" height="70"/><text class="svg-label" x="260" y="86">lint</text><text class="svg-small" x="245" y="106">seconds</text><rect class="node" x="400" y="55" rx="14" width="145" height="70"/><text class="svg-label" x="435" y="86">unit test</text><text class="svg-small" x="428" y="106">fast feedback</text><rect class="node" x="585" y="55" rx="14" width="145" height="70"/><text class="svg-label" x="629" y="86">build</text><text class="svg-small" x="612" y="106">artifact SHA</text><rect class="node" x="770" y="55" rx="14" width="145" height="70"/><text class="svg-label" x="796" y="86">integration</text><text class="svg-small" x="791" y="106">services + DB</text><rect class="node-gold" x="955" y="55" rx="14" width="145" height="70"/><text class="svg-label" x="992" y="86">PR gate</text><text class="svg-small" x="979" y="106">merge policy</text><path class="a3" d="M175 90 L215 90"/><path class="a3" d="M360 90 L400 90"/><path class="a3" d="M545 90 L585 90"/><path class="a3" d="M730 90 L770 90"/><path class="a3" d="M915 90 L955 90"/>
+<text class="svg-small" x="32" y="198">RELEASE AUTHORITY</text><rect class="node" x="125" y="222" rx="14" width="170" height="76"/><text class="svg-label" x="165" y="254">package</text><text class="svg-small" x="150" y="278">immutable output</text><rect class="node" x="375" y="222" rx="14" width="170" height="76"/><text class="svg-label" x="413" y="254">staging</text><text class="svg-small" x="400" y="278">smoke + verify</text><rect class="node-gold" x="625" y="222" rx="14" width="170" height="76"/><text class="svg-label" x="657" y="254">approval</text><text class="svg-small" x="649" y="278">environment rule</text><rect class="node-red" x="875" y="222" rx="14" width="170" height="76"/><text class="svg-label" x="906" y="254">production</text><text class="svg-small" x="907" y="278">observable deploy</text><path class="a3" d="M1027 125 C1027 170 210 168 210 222"/><path class="a3" d="M295 260 L375 260"/><path class="a3" d="M545 260 L625 260"/><path class="a3" d="M795 260 L875 260"/></svg></div>
+<div class="grid g3" style="margin-top:14px"><article class="card"><h3>Make dependencies explicit</h3><p>Use job dependencies rather than implicit stage assumptions where the provider supports it. This exposes parallel work and makes critical paths visible.</p></article><article class="card"><h3>Build once, promote the artifact</h3><p>Prefer deploying the same immutable build output that passed validation. Rebuilding for production weakens traceability.</p></article><article class="card"><h3>Keep mutation narrow</h3><p>Test jobs need read access. Deployment jobs may require elevated rights. Separate them so broad permissions do not contaminate ordinary evaluation.</p></article></div>
+<div class="grid g2" style="margin-top:14px"><article class="card"><h3>Monorepo adaptations</h3><ul><li>Detect changed paths before expensive work.</li><li>Use per-package test/build jobs.</li><li>Preserve a repository-level integration suite.</li><li>Cache by lockfile plus toolchain identity.</li><li>Centralize reusable workflows without creating opaque inheritance stacks.</li></ul></article><article class="card"><h3>Flaky-test discipline</h3><ul><li>Quarantine only with an owner and expiration date.</li><li>Record retry rate separately from final pass rate.</li><li>Do not normalize rerun-until-green behavior.</li><li>Prefer deterministic isolation and seeded reproduction.</li><li>Treat persistent flakiness as reliability debt.</li></ul></article></div>
+</section>
+
+<section id="security" class="search-unit">
+<div class="section-head"><div><div class="kicker">13 / SECURITY</div><h2>Secure the automation boundary</h2></div><p>CI executes code with access to compute, tokens, secrets, artifacts, and deployment systems. Treat pipeline code as privileged production infrastructure.</p></div>
+<div class="grid g3"><article class="card danger"><h3>Untrusted input</h3><p>Pull-request metadata, branch names, issue content, and other contextual values can become script-injection inputs. Pass values through safe environment boundaries and quote them.</p></article><article class="card danger"><h3>Third-party actions</h3><p>External actions execute within your workflow trust boundary. Prefer trusted sources, inspect code, and pin immutable revisions where warranted.</p></article><article class="card danger"><h3>Self-hosted runners</h3><p>Persistent runners can retain state and may be inappropriate for untrusted contributions. Isolate workloads and assume arbitrary workflow code can be hostile.</p></article><article class="card warn"><h3>Least privilege</h3><p>Set workflow or job-level permissions explicitly. Ordinary tests should not inherit deployment or write permissions.</p></article><article class="card warn"><h3>Short-lived cloud identity</h3><p>Prefer OIDC federation for cloud deployments where supported. It reduces dependence on long-lived stored cloud credentials.</p></article><article class="card good"><h3>Artifact integrity</h3><p>Record the commit SHA, artifact digest, build run, and promotion history. Add attestations or signatures when your threat model warrants them.</p></article></div>
+<div class="grid g2" style="margin-top:14px"><article class="card accent"><h3>Least-privilege workflow skeleton</h3><pre><button class="copy">copy</button>permissions:
+  contents: read
+
+jobs:
+  test:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps: ...
+
+  deploy:
+    needs: test
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps: ...</pre></article><article class="card"><h3>Governance checklist</h3><div class="checklist sec-check"><label><input type="checkbox"> Default token permissions minimized</label><label><input type="checkbox"> Third-party actions pinned and reviewed</label><label><input type="checkbox"> Secrets scoped to the narrowest environment</label><label><input type="checkbox"> Untrusted context values handled safely</label><label><input type="checkbox"> Self-hosted runner isolation model documented</label><label><input type="checkbox"> Production deploy uses explicit environment policy</label><label><input type="checkbox"> Artifact SHA and source commit are traceable</label></div><p class="score">Security checklist: <span id="secScore">0</span>/7</p></article></div>
+<div class="callout danger"><strong>Authority distinction:</strong> CI may report that a change passed checks. That does not mean the workflow should possess unrestricted authority to mutate production. Evidence production and deployment authority should remain separable.</div>
+</section>
+
+<section id="release" class="search-unit">
+<div class="section-head"><div><div class="kicker">14 / RELEASE</div><h2>From merged source to controlled deployment</h2></div><p>A release process binds source identity, version identity, artifact identity, approval state, and observable deployment state.</p></div>
+<div class="flow"><div class="flow-step"><b>Integrate</b><span>Main advances under review and checks.</span></div><div class="flow-step"><b>Version</b><span>Create tag or release identity.</span></div><div class="flow-step"><b>Package</b><span>Produce immutable artifact + digest.</span></div><div class="flow-step"><b>Authorize</b><span>Environment rule, approval, or policy.</span></div><div class="flow-step"><b>Observe</b><span>Deploy, verify, roll back if needed.</span></div></div>
+<div class="grid g3" style="margin-top:14px"><article class="card"><h3>Semantic versioning</h3><p><code>MAJOR.MINOR.PATCH</code>: incompatible API change, backward-compatible functionality, backward-compatible bug fix. Use only when a defined public API makes the meaning credible.</p></article><article class="card"><h3>Release tags</h3><p>Use an annotated tag for a durable release marker, then push the tag deliberately.</p><pre><button class="copy">copy</button>git tag -a v2.3.0 -m "Release v2.3.0"
+git push origin v2.3.0</pre></article><article class="card"><h3>Rollback</h3><p>Prefer redeploying a previously known-good immutable artifact or applying a controlled forward fix. A code revert and a deployment rollback are related but not identical operations.</p></article></div>
+<div class="grid g2" style="margin-top:14px"><article class="card accent"><h3>Release evidence ledger</h3><ul><li>source commit SHA</li><li>release tag or version</li><li>workflow run identifier</li><li>toolchain and dependency lock state</li><li>artifact digest</li><li>test and scan summaries</li><li>environment approval record</li><li>deployment target and timestamp</li><li>post-deploy verification result</li></ul></article><article class="card"><h3>Promotion model</h3><p>Package once. Promote the same digest through environments:</p><pre><button class="copy">copy</button>commit SHA
+   ↓
+artifact digest
+   ↓
+dev → staging → production
+   ↓
+observability + rollback reference</pre><p class="tiny muted">This narrows uncertainty: the production object is not a rebuild with subtly different inputs.</p></article></div>
+</section>
+
+<section id="labs" class="search-unit">
+<div class="section-head"><div><div class="kicker">15 / PRACTICE</div><h2>Progressive labs and implementation checklist</h2></div><p>The labs are intentionally cumulative. Complete them in order to build a reliable operational model rather than a bag of commands.</p></div>
+<div class="grid g2"><article class="card"><h3>Lab sequence</h3><details open><summary>Lab 1: local snapshot loop</summary><ol><li>Initialize a repository.</li><li>Create two files and stage only one.</li><li>Inspect <code>status</code>, <code>diff</code>, and <code>diff --staged</code>.</li><li>Commit, then inspect the graph.</li></ol></details><details><summary>Lab 2: branch and integrate</summary><ol><li>Create <code>feat/alpha</code>.</li><li>Commit two coherent changes.</li><li>Advance <code>main</code> independently.</li><li>Merge once; then reset the lab and perform a rebase.</li><li>Compare graph topology.</li></ol></details><details><summary>Lab 3: recovery</summary><ol><li>Stage the wrong file and unstage it.</li><li>Amend a local commit.</li><li>Create a bad shared-style commit and reverse it with <code>revert</code>.</li><li>Use <code>reflog</code> to locate a prior HEAD position.</li></ol></details><details><summary>Lab 4: regression search</summary><ol><li>Introduce a deterministic failing behavior across a sequence of commits.</li><li>Mark a known good and a known bad revision.</li><li>Use <code>git bisect</code>.</li><li>Automate the decision with a script.</li></ol></details><details><summary>Lab 5: CI and policy</summary><ol><li>Add a minimal GitHub Actions validation workflow.</li><li>Open a pull request and observe checks.</li><li>Require the check on <code>main</code>.</li><li>Add an artifact upload.</li><li>Separate an environment-gated deploy job.</li></ol></details></article>
+<article class="card"><h3>Repository maturity checklist</h3><div class="checklist maturity-check"><label><input type="checkbox"> Main branch named and protected</label><label><input type="checkbox"> Pull requests are the default integration path</label><label><input type="checkbox"> Required checks block merge</label><label><input type="checkbox"> Fast deterministic validation runs on pull requests</label><label><input type="checkbox"> Dependency cache is treated as optional acceleration</label><label><input type="checkbox"> Build artifacts are retained and traceable</label><label><input type="checkbox"> Deployment is a separate authorized job</label><label><input type="checkbox"> Production environment has protection rules</label><label><input type="checkbox"> Workflow permissions use least privilege</label><label><input type="checkbox"> Release identity and rollback procedure are documented</label><label><input type="checkbox"> Flaky tests have owners and expiry dates</label><label><input type="checkbox"> Runner trust model is documented</label></div><p class="score">Maturity score: <span id="maturityScore">0</span>/12</p></article></div>
+<div class="card" style="margin-top:14px"><h3>Knowledge check</h3><div id="quiz"></div><button id="quizBtn" class="btn primary">Score quiz</button><div id="quizOut"></div></div>
+</section>
+
+<section id="glossary" class="search-unit">
+<div class="section-head"><div><div class="kicker">16 / REFERENCE</div><h2>Glossary, command index, and primary sources</h2></div><p>Use the filter to narrow terms and commands. Sources link to the official references used to ground the guide.</p></div>
+<div class="grid g2"><article class="card"><h3>Glossary filter</h3><input class="search" id="glossFilter" placeholder="Filter glossary…"><div id="glossaryList"></div></article><article class="card"><h3>Command index</h3><input class="search" id="commandFilter" placeholder="Filter commands…"><div class="command-grid" id="allCommands"></div></article></div>
+<div class="card source-list" style="margin-top:14px"><h3>Primary sources</h3><p class="muted">Reviewed against official documentation on 2026-06-02. Platform behavior changes over time; confirm provider-specific details before enforcing production policy.</p><ul>
+<li><a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F" target="_blank" rel="noreferrer">Pro Git: What is Git?</a> — working tree, staging area, Git directory.</li>
+<li><a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects" target="_blank" rel="noreferrer">Pro Git: Git Objects</a> — blob, tree, and commit-object model.</li>
+<li><a href="https://git-scm.com/docs" target="_blank" rel="noreferrer">Git reference</a> — canonical command documentation.</li>
+<li><a href="https://git-scm.com/docs/git-restore" target="_blank" rel="noreferrer">git restore</a>, <a href="https://git-scm.com/docs/git-reset" target="_blank" rel="noreferrer">git reset</a>, and <a href="https://git-scm.com/docs/git-revert" target="_blank" rel="noreferrer">git revert</a> — recovery semantics.</li>
+<li><a href="https://git-scm.com/docs/git-bisect" target="_blank" rel="noreferrer">git bisect</a> and <a href="https://git-scm.com/docs/git-worktree" target="_blank" rel="noreferrer">git worktree</a> — regression search and parallel working trees.</li>
+<li><a href="https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions" target="_blank" rel="noreferrer">GitHub Actions workflow syntax</a> and <a href="https://docs.github.com/en/actions/reference" target="_blank" rel="noreferrer">Actions reference</a>.</li>
+<li><a href="https://github.com/actions/checkout" target="_blank" rel="noreferrer">actions/checkout</a>, <a href="https://github.com/actions/setup-node" target="_blank" rel="noreferrer">actions/setup-node</a>, and <a href="https://github.com/actions/upload-artifact" target="_blank" rel="noreferrer">actions/upload-artifact</a> — maintained action documentation and release lines.</li>
+<li><a href="https://docs.github.com/en/actions/reference/security/secure-use" target="_blank" rel="noreferrer">GitHub Actions secure use reference</a> — secrets, least privilege, action pinning, injection risk.</li>
+<li><a href="https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment" target="_blank" rel="noreferrer">GitHub environments</a> and <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets" target="_blank" rel="noreferrer">rulesets</a>.</li>
+<li><a href="https://docs.gitlab.com/ci/yaml/" target="_blank" rel="noreferrer">GitLab CI/CD YAML syntax reference</a>, <a href="https://docs.gitlab.com/ci/caching/" target="_blank" rel="noreferrer">caching</a>, and <a href="https://docs.gitlab.com/ci/jobs/" target="_blank" rel="noreferrer">jobs</a>.</li>
+<li><a href="https://semver.org/" target="_blank" rel="noreferrer">Semantic Versioning 2.0.0</a>.</li>
+</ul></div>
+</section>
+<footer class="footer">Git + CI Workflow Atlas · standalone interactive HTML · built as a durable computer-languages library reference.</footer>
+</div></main></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+function addCopyButtons(){ $$('pre').forEach(pre=>{let b=pre.querySelector('.copy'); if(!b){b=document.createElement('button');b.className='copy';b.textContent='copy';pre.prepend(b)} }); $$('.copy').forEach(b=>b.onclick=()=>{const target=b.closest('pre')||b.closest('.command'); const text=(target.querySelector('code')?.textContent || target.textContent).replace(/^copy\s*/, ''); navigator.clipboard.writeText(text.trim()); const old=b.textContent;b.textContent='copied';setTimeout(()=>b.textContent=old,900)}) }
+const commands=[
+['git status --short --branch','Compact working state and branch orientation.','daily inspect'],['git diff','Inspect unstaged changes.','daily inspect'],['git diff --staged','Inspect the proposed next snapshot.','daily inspect'],['git add -p','Stage selected hunks interactively.','daily advanced'],['git commit -m "message"','Record staged content as a commit.','daily'],['git commit --amend','Replace the latest local commit.','undo advanced'],['git fetch --prune','Update remote-tracking refs and remove stale observations.','daily remote'],['git pull --ff-only','Fetch and update only when a fast-forward is possible.','daily remote'],['git switch -c feat/name','Create and switch to a new branch.','daily branches'],['git branch -vv','List branches, upstreams, and tracking state.','inspect branches'],['git log --graph --decorate --oneline --all','Display a compact decorated commit graph.','inspect'],['git show --stat SHA','Inspect one object or commit summary.','inspect'],['git diff main...HEAD','Inspect aggregate branch changes from merge base.','inspect branches'],['git merge --no-ff branch','Integrate with an explicit merge commit.','branches'],['git rebase origin/main','Replay current branch commits on a new base.','branches advanced'],['git rebase --abort','Return to pre-rebase state during conflict resolution.','undo branches'],['git restore path','Discard unstaged edits for a path.','undo'],['git restore --staged path','Remove path changes from the index.','undo'],['git revert SHA','Create a new commit that reverses an existing commit.','undo'],['git reset --soft HEAD~1','Move branch back while preserving changes staged.','undo advanced'],['git reset --mixed HEAD~1','Move branch back while preserving file edits unstaged.','undo advanced'],['git reflog','Inspect recent local ref movements.','undo advanced'],['git cherry-pick SHA','Apply an existing commit onto the current branch.','advanced'],['git stash push -u -m "context"','Temporarily save tracked and untracked work.','advanced'],['git stash pop','Apply and remove the latest stash entry.','advanced'],['git worktree add ../dir -b branch origin/main','Create an additional checkout.','advanced'],['git bisect start','Begin binary regression search.','advanced'],['git bisect run ./script.sh','Automate good/bad classification.','advanced'],['git range-diff old...new','Compare revisions of a patch series.','advanced'],['git tag -a v1.2.3 -m "Release v1.2.3"','Create an annotated release tag.','release'],['git push origin v1.2.3','Publish a specific release tag.','release']
+];
+function commandCard(c){return `<div class="command"><button class="copy">copy</button><code>${esc(c[0])}</code><small>${esc(c[1])}</small></div>`}
+function renderCommands(){ $('#dailyCommands').innerHTML=commands.filter(c=>c[2].includes('daily')).map(commandCard).join(''); $('#inspectCommands').innerHTML=commands.filter(c=>c[2].includes('inspect')).map(commandCard).join(''); $('#advancedCommands').innerHTML=commands.filter(c=>c[2].includes('advanced')).map(commandCard).join(''); $('#allCommands').innerHTML=commands.map(commandCard).join('');addCopyButtons() }
+renderCommands();
+const glossary=[['artifact','A retained workflow output such as a build directory, package, report, or bundle.'],['blob','Git object storing file content.'],['branch','Movable ref pointing at a commit, usually under refs/heads/.'],['cache','Reusable dependency data retained to accelerate later jobs; not a correctness boundary.'],['CI','Continuous integration: frequent integration plus automated evaluation of the codebase.'],['commit','Snapshot object with tree reference, parent reference(s), metadata, and message.'],['DAG','Directed acyclic graph. Git commit ancestry forms a DAG.'],['environment','Named deployment target with policy, secrets, history, and protection rules.'],['fast-forward','Moving a branch ref forward without creating a merge commit.'],['HEAD','Current checkout pointer, normally symbolic to a local branch.'],['index','Git staging area: the proposed contents of the next snapshot.'],['job','Schedulable CI execution unit running on a runner.'],['merge base','Best common ancestor used to compare diverged work.'],['OIDC','OpenID Connect; used for short-lived federated identity in deployment flows.'],['pipeline','Automation graph triggered by a source event.'],['ref','Named pointer to an object ID, such as a branch or tag.'],['reflog','Local record of recent ref movements, useful for recovery.'],['remote-tracking branch','Local observation of a remote branch, updated by fetch.'],['runner','Compute environment executing CI jobs.'],['ruleset','Managed repository policy targeting refs such as branches or tags.'],['SHA','Object identifier commonly used to refer to commits and content-addressed objects.'],['step','Ordered command or reusable action inside a CI job.'],['tag','Named ref commonly used for durable release identities.'],['tree','Git object representing a directory-like mapping of paths to objects.'],['workflow','Versioned automation definition; in GitHub Actions, a YAML file under .github/workflows/.']];
+function renderGloss(q=''){ $('#glossaryList').innerHTML=glossary.filter(x=>(x.join(' ').toLowerCase().includes(q.toLowerCase()))).map(x=>`<details><summary><code>${esc(x[0])}</code></summary><p>${esc(x[1])}</p></details>`).join('') }
+renderGloss(); $('#glossFilter').oninput=e=>renderGloss(e.target.value); $('#commandFilter').oninput=e=>{const q=e.target.value.toLowerCase();$('#allCommands').innerHTML=commands.filter(c=>c.join(' ').toLowerCase().includes(q)).map(commandCard).join('');addCopyButtons()};
+let stage={work:false,index:false,commits:0};function stageText(prefix){let t=`<strong>${prefix}</strong> Working tree: <code>${stage.work?'modified':'clean'}</code>. Index: <code>${stage.index?'staged app.js':'matches HEAD'}</code>. Recorded simulation commits: <code>${stage.commits}</code>.`;$('#stageReadout').innerHTML=t}
+$$('.stage-btn').forEach(b=>b.onclick=()=>{const a=b.dataset.stage;if(a==='edit'){stage.work=true;stageText('Edited app.js.')}if(a==='add'){if(stage.work){stage.index=true;stageText('Staged the current app.js content.')}else stageText('Nothing new to stage.')}if(a==='commit'){if(stage.index){stage.commits++;stage.index=false;stage.work=false;stageText('Committed the staged snapshot; HEAD advanced.')}else stageText('No staged content; commit would have nothing to record.')}if(a==='restore'){stage.work=false;stageText('Restored working-tree content from the index.')}if(a==='unstage'){stage.index=false;stageText('Removed app.js from the index; file edits remain in the working tree.')}if(a==='reset'){stage={work:false,index:false,commits:0};stageText('Simulation reset.')}});
+const dag={merge:{svg:`<svg viewBox="0 0 960 240"><defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#6f9ead"/></marker></defs><style>.l{stroke:#6f9ead;stroke-width:3;fill:none;marker-end:url(#d1)}.c{fill:#132d37;stroke:#65e6d4;stroke-width:2}.m{fill:#392e18;stroke:#f5c667;stroke-width:2}.t{font:14px monospace;fill:#e7f2f4}</style><path class="l" d="M120 126 L255 126 L390 126"/><path class="l" d="M255 126 C300 54 345 54 390 54 L530 54"/><path class="l" d="M390 126 C480 126 530 126 665 126"/><path class="l" d="M530 54 C600 54 610 94 665 126"/><circle class="c" cx="120" cy="126" r="21"/><circle class="c" cx="255" cy="126" r="21"/><circle class="c" cx="390" cy="126" r="21"/><circle class="c" cx="390" cy="54" r="21"/><circle class="c" cx="530" cy="54" r="21"/><circle class="m" cx="665" cy="126" r="24"/><text class="t" x="109" y="131">A</text><text class="t" x="244" y="131">B</text><text class="t" x="379" y="131">C</text><text class="t" x="379" y="59">D</text><text class="t" x="519" y="59">E</text><text class="t" x="650" y="131">M</text><text class="t" x="707" y="131">two-parent merge commit</text></svg>`,text:'<strong>Merge commit:</strong> preserves parallel ancestry and creates a new integration snapshot with two parents.'},rebase:{svg:`<svg viewBox="0 0 960 240"><defs><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#6f9ead"/></marker></defs><style>.l{stroke:#6f9ead;stroke-width:3;fill:none;marker-end:url(#d2)}.c{fill:#132d37;stroke:#65e6d4;stroke-width:2}.n{fill:#243148;stroke:#c7a3ff;stroke-width:2}.t{font:14px monospace;fill:#e7f2f4}</style><path class="l" d="M100 126 L230 126 L360 126 L490 126 L620 126 L750 126"/><circle class="c" cx="100" cy="126" r="21"/><circle class="c" cx="230" cy="126" r="21"/><circle class="c" cx="360" cy="126" r="21"/><circle class="c" cx="490" cy="126" r="21"/><circle class="n" cx="620" cy="126" r="21"/><circle class="n" cx="750" cy="126" r="21"/><text class="t" x="89" y="131">A</text><text class="t" x="219" y="131">B</text><text class="t" x="349" y="131">C</text><text class="t" x="479" y="131">F</text><text class="t" x="605" y="131">D′</text><text class="t" x="735" y="131">E′</text><text class="t" x="595" y="80">replayed commits get new identities</text></svg>`,text:'<strong>Rebase then fast-forward:</strong> produces a linear mainline. Replayed commits are new objects with new IDs.'},squash:{svg:`<svg viewBox="0 0 960 240"><defs><marker id="d3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#6f9ead"/></marker></defs><style>.l{stroke:#6f9ead;stroke-width:3;fill:none;marker-end:url(#d3)}.c{fill:#132d37;stroke:#65e6d4;stroke-width:2}.m{fill:#392e18;stroke:#f5c667;stroke-width:2}.t{font:14px monospace;fill:#e7f2f4}</style><path class="l" d="M100 126 L230 126 L360 126 L490 126 L650 126"/><circle class="c" cx="100" cy="126" r="21"/><circle class="c" cx="230" cy="126" r="21"/><circle class="c" cx="360" cy="126" r="21"/><circle class="c" cx="490" cy="126" r="21"/><circle class="m" cx="650" cy="126" r="26"/><text class="t" x="89" y="131">A</text><text class="t" x="219" y="131">B</text><text class="t" x="349" y="131">C</text><text class="t" x="479" y="131">F</text><text class="t" x="635" y="131">S</text><text class="t" x="604" y="79">one combined integration commit</text></svg>`,text:'<strong>Squash merge:</strong> records one combined mainline commit. Branch-internal commit structure is not retained on the target branch.'}};
+function showDag(k){$('#dagVisual').innerHTML=dag[k].svg;$('#dagText').innerHTML=dag[k].text}showDag('merge');
+$$('[data-tabs="dag"] .tab').forEach(b=>b.onclick=()=>{$$('[data-tabs="dag"] .tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');showDag(b.dataset.tab)});
+$$('[data-tabs="yaml"] .tab').forEach(b=>b.onclick=()=>{$$('[data-tabs="yaml"] .tab').forEach(x=>x.classList.remove('active'));$$('[id^="yaml-"]').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#yaml-'+b.dataset.tab).classList.add('active')});
+$('#strategyBtn').onclick=()=>{let c=$('#cadence').value,v=$('#versions').value,p=$('#pressure').value;let h='',body=''; if(v==='many'||c==='regulated'){h='Release-branch model with protected main';body='Keep main integration-focused, cut protected release branches when needed, backport selected fixes with cherry-pick, and tag from authorized release refs. Add stricter environment gates for production.'} else {h='Trunk-oriented short-lived branches';body='Use short feature branches, pull requests, required checks, and squash or rebase integration according to audit preference. Keep main continuously releasable.'} if(p==='high')body+=' Add a merge queue and optimize fast required checks so queued candidates are retested against the latest target state.';$('#strategyOut').innerHTML=`<h3>${h}</h3><p>${body}</p>`};
+const undo={unstage:['Unstage without deleting edits','<code>git restore --staged path</code>','This changes the index only. Your working-tree edits remain.'],discard:['Discard local file edits','<code>git restore path</code>','Inspect the diff first. This replaces unstaged working-tree edits for that path.'],amend:['Replace latest local commit','<code>git add -p</code><br><code>git commit --amend</code>','Safe when the commit has not been shared. The amended commit gets a new identity.'],localcommit:['Move local branch back, keep edits','<code>git reset --mixed HEAD~1</code>','The branch ref moves back one commit. File changes remain unstaged so you can reorganize them.'],shared:['Reverse shared history with a new commit','<code>git revert SHA</code>','Prefer an explicit inverse commit on shared branches rather than rewriting published ancestry.'],lost:['Locate previous ref positions','<code>git reflog</code>','Find the prior commit, inspect it, then create a safety branch such as <code>git branch rescue SHA</code>.'],onecommit:['Apply selected change','<code>git cherry-pick SHA</code>','Use a clean working tree. Resolve conflicts deliberately if the context differs.']};$('#undoBtn').onclick=()=>{let x=undo[$('#undoProblem').value];$('#undoOut').innerHTML=`<h3>${x[0]}</h3><p>${x[1]}</p><p>${x[2]}</p>`};
+const pipe=[['Trigger','Creates a run from push, PR, tag, schedule, or manual dispatch.','Over-triggering wastes capacity; under-triggering leaves blind spots.','Model the source event explicitly.'],['Checkout','Materializes the candidate source state.','Testing the wrong ref invalidates evidence.','Attach every result to an exact commit SHA.'],['Validate','Runs format, lint, unit tests, and static checks.','Slow feedback drives bypass behavior.','Fail cheaply and deterministically first.'],['Build','Produces a deployable output.','Rebuilding later can create identity drift.','Build once and record artifact digest.'],['Integrate','Exercises service boundaries and realistic dependencies.','Environment instability can mimic code failure.','Keep dependencies reproducible and observable.'],['Gate','Requires evidence and authorization before mutation.','A passing test can be mistaken for deploy authority.','Separate evaluation from production permission.']];
+$('#pipelineNodes').innerHTML=pipe.map((x,i)=>`<div class="pipe-node ${i===5?'gate':''}" data-pipe="${i}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');function showPipe(i){$$('.pipe-node').forEach(x=>x.classList.toggle('active',+x.dataset.pipe===i));let x=pipe[i];$('#pipeDetail').innerHTML=`<h3>${x[0]}</h3><p>${x[1]}</p><p><b>Common failure:</b> ${x[2]}</p><p><b>Design rule:</b> ${x[3]}</p>`}$$('.pipe-node').forEach(n=>n.onclick=()=>showPipe(+n.dataset.pipe));showPipe(0);
+function scoreChecks(cls,out){const items=$$(`.${cls} input`);function draw(){ $(out).textContent=items.filter(x=>x.checked).length }items.forEach(x=>x.onchange=draw);draw()}scoreChecks('sec-check','#secScore');scoreChecks('maturity-check','#maturityScore');
+const quiz=[['Which Git area is the proposed content of your next commit?',['Working tree','Index / staging area','Remote-tracking branch'],1],['Which command is the safer shared-history default for reversing a bad commit already on main?',['git reset --hard','git revert','git restore'],1],['What should a CI dependency cache be treated as?',['An optimization','A required release artifact','A deployment approval'],0],['What is the strongest reason to separate deploy jobs from test jobs?',['Different indentation','Narrower mutation authority','Fewer commit messages'],1],['What does a GitHub Actions concurrency group help control?',['Duplicate or conflicting workflow execution','Git object hashing','Local line endings'],0]];
+$('#quiz').innerHTML=quiz.map((q,i)=>`<div class="quiz-q"><h4>${i+1}. ${q[0]}</h4>${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}</div>`).join('');$('#quizBtn').onclick=()=>{let s=0;quiz.forEach((q,i)=>{let a=$(`input[name="q${i}"]:checked`);if(a&&+a.value===q[2])s++});$('#quizOut').innerHTML=`<div class="quiz-result"><strong>${s}/${quiz.length}</strong> correct. ${s===quiz.length?'The core model is coherent.':'Revisit the recovery, cache, and authority sections where needed.'}</div>`};
+$('#siteSearch').oninput=e=>{let q=e.target.value.toLowerCase().trim();$$('.search-unit').forEach(u=>u.classList.toggle('filter-hide',q&&!u.textContent.toLowerCase().includes(q)))};
+const links=$$('#nav a'), sections=links.map(a=>$(a.getAttribute('href')));function scrollUpdate(){let max=document.documentElement.scrollHeight-innerHeight;$('#progressBar').style.width=(max?scrollY/max*100:0)+'%';let y=scrollY+90,active=sections[0];sections.forEach(s=>{if(s.offsetTop<=y)active=s});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+active.id))}addEventListener('scroll',scrollUpdate,{passive:true});scrollUpdate();addCopyButtons();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

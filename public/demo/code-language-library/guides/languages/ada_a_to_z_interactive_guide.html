@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ada A–Z: Interactive Engineering Guide</title>
+<style>
+:root{--bg:#071016;--panel:#0d1b23;--panel2:#112630;--ink:#e9f4f2;--muted:#9ab3b3;--accent:#5ed6c0;--accent2:#ffc857;--danger:#ff7b7b;--line:#23414b;--code:#07151d;--shadow:0 14px 35px rgba(0,0,0,.28);--radius:14px;--sidebar:292px}
+:root.light{--bg:#eef7f5;--panel:#ffffff;--panel2:#e8f4f3;--ink:#10282d;--muted:#4c6b70;--accent:#087f75;--accent2:#a76400;--danger:#b72d45;--line:#c4ddda;--code:#10262c;--shadow:0 12px 26px rgba(14,58,64,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62}a{color:var(--accent)}button,input{font:inherit}button{cursor:pointer}.progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;z-index:50}.layout{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;background:#07151c;border-right:1px solid var(--line);padding:18px 14px;overflow:auto;z-index:10}.light .sidebar{background:#e4f1ef}.brand{font-weight:900;letter-spacing:.08em;font-size:.95rem;color:var(--accent);text-transform:uppercase}.subbrand{font-size:.74rem;color:var(--muted);margin:2px 0 14px}.search{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 12px;border-radius:10px;outline:none}.search:focus{border-color:var(--accent)}.sidebar-actions{display:flex;gap:7px;margin:9px 0 13px}.mini{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:6px 8px;font-size:.76rem}.mini:hover{color:var(--ink);border-color:var(--accent)}.nav-section{margin:10px 0}.nav-label{font-size:.66rem;color:var(--accent2);text-transform:uppercase;letter-spacing:.14em;margin:14px 5px 5px}.nav a{display:block;text-decoration:none;color:var(--muted);font-size:.78rem;padding:5px 7px;border-left:2px solid transparent;border-radius:4px}.nav a:hover,.nav a.active{color:var(--ink);background:var(--panel);border-left-color:var(--accent)}.nav a.hidden{display:none}.main{min-width:0}.topbar{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 24px;background:color-mix(in srgb,var(--bg) 86%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 11px;border-radius:999px;font-size:.8rem}.tab.active{background:var(--accent);color:#062020;border-color:var(--accent);font-weight:800}.theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 10px;border-radius:8px}.view{display:none}.view.active{display:block}.content{max-width:1220px;margin:auto;padding:32px 32px 90px}.hero{background:radial-gradient(circle at 82% 10%,rgba(94,214,192,.18),transparent 30%),linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow);overflow:hidden}.eyebrow{color:var(--accent2);font-size:.73rem;text-transform:uppercase;letter-spacing:.18em;font-weight:800}.hero h1{font-size:clamp(2.3rem,5vw,5.4rem);line-height:.98;margin:8px 0 12px;letter-spacing:-.06em}.hero p{max-width:850px;color:var(--muted);font-size:1.03rem}.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{font-size:.75rem;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(0,0,0,.12)}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{display:block;font-size:1.25rem;color:var(--accent)}.stat span{font-size:.78rem;color:var(--muted)}.chapter{scroll-margin-top:72px;margin:20px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 7px 19px rgba(0,0,0,.12);overflow:hidden}.chapter.hidden{display:none}.chapter-head{padding:18px 20px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.chapter-head h2{font-size:1.35rem;margin:0;letter-spacing:-.02em}.chapter-head p{font-size:.89rem;color:var(--muted);margin:5px 0 0}.chapter-num{font-size:.68rem;color:var(--accent2);letter-spacing:.13em;font-weight:900;text-transform:uppercase}.toggle{background:transparent;border:1px solid var(--line);color:var(--accent);border-radius:8px;width:34px;height:34px;flex:none}.chapter-body{padding:0 20px 20px;border-top:1px solid var(--line)}.chapter.closed .chapter-body{display:none}.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}.three{grid-template-columns:repeat(3,1fr)}.card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px;margin:13px 0}.card h3,.card h4{margin:0 0 7px}.card p:last-child{margin-bottom:0}.callout{border-left:4px solid var(--accent);background:var(--panel2);padding:12px 14px;margin:13px 0;border-radius:0 10px 10px 0}.warn{border-left-color:var(--accent2)}.danger{border-left-color:var(--danger)}.small{font-size:.82rem;color:var(--muted)}h3{font-size:1.06rem;margin:18px 0 7px}h4{font-size:.94rem}ul,ol{padding-left:20px}li{margin:4px 0}code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.88em;color:var(--accent2)}pre{position:relative;margin:12px 0;background:var(--code);color:#dcebea;border:1px solid #24444e;border-radius:10px;padding:15px;overflow:auto;line-height:1.48;font-size:.82rem}pre code{color:inherit}.copy{position:absolute;right:8px;top:8px;border:1px solid #365b66;border-radius:6px;background:#0a2028;color:#b7d4d3;padding:4px 7px;font-size:.7rem}.copy:hover{color:white}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.82rem;margin:12px 0}th,td{padding:9px 10px;border:1px solid var(--line);vertical-align:top;text-align:left}th{color:var(--accent);background:var(--panel2)}.visual{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;margin:14px 0;overflow:auto}.visual svg{display:block;min-width:620px;width:100%;height:auto}.visual text{font-family:Inter,Arial,sans-serif}.legend{font-size:.75rem;color:var(--muted);margin-top:9px}.badge{display:inline-block;border:1px solid var(--line);padding:2px 6px;border-radius:999px;color:var(--muted);font-size:.68rem}.badge.std{color:var(--accent)}.badge.tool{color:var(--accent2)}.code-tabs{display:flex;gap:5px;margin-top:10px}.code-tab{border:1px solid var(--line);color:var(--muted);background:var(--panel2);padding:6px 9px;border-radius:7px;font-size:.76rem}.code-tab.active{color:#062020;background:var(--accent);font-weight:800}.code-pane{display:none}.code-pane.active{display:block}.checklist label{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px;margin:7px 0;font-size:.87rem}.checklist input{accent-color:var(--accent);margin-right:8px}.split{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.action{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 11px;border-radius:8px;font-weight:700;font-size:.82rem}.action:hover{background:var(--accent);color:#062020}.action.secondary{border-color:var(--line);color:var(--muted)}.action.secondary:hover{background:var(--panel2);color:var(--ink)}.sim{background:var(--panel2);border:1px solid var(--line);padding:15px;border-radius:12px;margin:13px 0}.meter{height:9px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}.meter span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:.3s}.output{font-family:Consolas,monospace;font-size:.82rem;background:var(--code);color:#cbe8e4;border-radius:8px;padding:10px;white-space:pre-wrap;min-height:45px;margin-top:9px}.roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}.step{padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;font-size:.78rem}.step b{display:block;color:var(--accent);font-size:.8rem}.map-shell{display:grid;grid-template-columns:1fr 320px;gap:15px}.map-node{cursor:pointer}.map-node rect,.map-node circle{transition:.2s}.map-node:hover rect,.map-node.active rect,.map-node:hover circle,.map-node.active circle{stroke:var(--accent2);stroke-width:4}.map-info{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:12px;min-height:220px}.glossary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.term{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px}.term b{display:block;color:var(--accent);font-size:.83rem}.term span{color:var(--muted);font-size:.78rem}.quiz-q{margin:14px 0;background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:10px}.quiz-q button{display:block;width:100%;text-align:left;margin:6px 0;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:7px;padding:8px}.quiz-q button.good{border-color:var(--accent);color:var(--accent)}.quiz-q button.bad{border-color:var(--danger);color:var(--danger)}.quiz-q .explain{display:none;color:var(--muted);font-size:.8rem;margin-top:8px}.quiz-q.answered .explain{display:block}.queue{display:flex;gap:6px;flex-wrap:wrap;min-height:38px;padding:8px;border:1px dashed var(--line);border-radius:8px;margin:8px 0}.job{padding:5px 8px;background:var(--accent);color:#052a29;border-radius:7px;font-weight:800;font-size:.78rem}.rendezvous{display:grid;grid-template-columns:1fr 100px 1fr;gap:8px;align-items:center}.rv-box{background:var(--panel);padding:15px;border:1px solid var(--line);border-radius:9px;text-align:center}.rv-line{height:3px;background:var(--line);position:relative}.rv-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent2);top:-6px;left:0;opacity:0}.rv-dot.go{animation:travel 1s ease-in-out}@keyframes travel{0%{left:0;opacity:1}45%{left:calc(100% - 14px);opacity:1}60%{left:calc(100% - 14px);opacity:1}100%{left:0;opacity:0}}.footer{font-size:.77rem;color:var(--muted);padding:25px 0}.mobile-nav{display:none}.kbd{display:inline-block;border:1px solid var(--line);background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:.75rem}@media(max-width:1000px){.layout{display:block}.sidebar{display:none}.mobile-nav{display:block}.content{padding:22px 16px 70px}.stats{grid-template-columns:repeat(2,1fr)}.columns,.three,.map-shell{grid-template-columns:1fr}.glossary-grid{grid-template-columns:repeat(2,1fr)}.roadmap{grid-template-columns:1fr}.topbar{padding:9px 12px}}@media(max-width:600px){.hero{padding:21px}.stats,.glossary-grid{grid-template-columns:1fr}.chapter-head,.chapter-body{padding-left:14px;padding-right:14px}.tab{padding:6px 8px;font-size:.72rem}.content{padding-top:13px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="ada">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="ada" data-library-root="../../">
+<div class="progress" id="progress"></div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">Ada A–Z</div>
+  <div class="subbrand">Interactive engineering guide · Ada 2022 baseline</div>
+  <input class="search" id="search" placeholder="Search chapters…" aria-label="Search guide chapters" />
+  <div class="sidebar-actions"><button class="mini" id="expandAll">Expand</button><button class="mini" id="collapseAll">Collapse</button><button class="mini" id="clearSearch">Clear</button></div>
+  <nav class="nav" id="nav">
+    <div class="nav-label">Foundation</div>
+    <a href="#orientation">00 · Orientation</a><a href="#mental-model">01 · Mental model</a><a href="#toolchain">02 · Toolchain</a><a href="#first-program">03 · First program</a><a href="#syntax">04 · Lexical structure</a>
+    <div class="nav-label">Core language</div>
+    <a href="#types">05 · Type system</a><a href="#control">06 · Control flow</a><a href="#subprograms">07 · Subprograms</a><a href="#packages">08 · Packages</a><a href="#exceptions">09 · Exceptions</a><a href="#generics">10 · Generics</a>
+    <div class="nav-label">Advanced engineering</div>
+    <a href="#oop">11 · Tagged types</a><a href="#resources">12 · Resource management</a><a href="#tasking">13 · Tasking</a><a href="#protected">14 · Protected objects</a><a href="#contracts">15 · Contracts</a><a href="#spark">16 · SPARK</a>
+    <div class="nav-label">Systems work</div>
+    <a href="#low-level">17 · Low-level Ada</a><a href="#interop">18 · C interfacing</a><a href="#library">19 · Standard library</a><a href="#ada2022">20 · Ada 2022</a><a href="#testing">21 · Testing and analysis</a><a href="#architecture">22 · Architecture</a><a href="#patterns">23 · Patterns</a><a href="#roadmap">24 · Roadmap</a><a href="#cheatsheet">25 · Cheat sheet</a><a href="#sources">26 · Sources</a>
+  </nav>
+</aside>
+<main class="main">
+<div class="topbar">
+ <div class="tabs">
+  <button class="tab active" data-view="guide">Guide</button>
+  <button class="tab" data-view="map">Concept map</button>
+  <button class="tab" data-view="lab">Practice lab</button>
+  <button class="tab" data-view="glossary">Glossary</button>
+ </div>
+ <button class="theme" id="theme">◐ Theme</button>
+</div>
+<section class="view active" id="view-guide"><div class="content">
+<section class="hero">
+ <div class="eyebrow">Strong typing · explicit architecture · concurrency · assurance</div>
+ <h1>Ada<br />from A to Z</h1>
+ <p>A dense, navigable guide to Ada as a software-engineering language. Start with the compiler and a five-line program. Continue through types, packages, generics, tasking, protected objects, contracts, SPARK, representation clauses, foreign interfaces, and architecture. The guide uses Ada 2022 as the language baseline and labels tool-specific behavior separately.</p>
+ <div class="pillrow"><span class="pill">Offline HTML</span><span class="pill">Ada 2022 baseline</span><span class="pill">GNAT / GPRbuild / Alire workflow</span><span class="pill">24 technical chapters</span><span class="pill">Embedded SVG visuals</span><span class="pill">Interactive labs</span></div>
+</section>
+<div class="grid stats"><div class="stat"><b>3 layers</b><span>Language, build system, assurance tooling</span></div><div class="stat"><b>4 mental shifts</b><span>Types, boundaries, ownership, concurrency</span></div><div class="stat"><b>1 file</b><span>No external script or stylesheet dependency</span></div><div class="stat"><b>A–Z</b><span>Beginner syntax through systems architecture</span></div></div>
+
+<section class="chapter" id="orientation" data-search="orientation why ada safety reliability strong typing systems embedded aerospace rail medical concurrency spark contracts overview">
+<div class="chapter-head"><div><div class="chapter-num">00 · Orientation</div><h2>What Ada is optimizing for</h2><p>Ada is designed to make important assumptions visible, checkable, and maintainable.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Core proposition</h3><p>Ada is a general-purpose compiled language with unusually strong support for correctness-oriented engineering. Its syntax is explicit because its target problem is not merely getting a program to run. It is keeping a long-lived system understandable under change.</p><p>Ada pushes design information into code: constrained numeric ranges, distinct derived types, package boundaries, parameter modes, contract aspects, task interfaces, protected synchronization, representation clauses, and compilation-unit dependencies.</p></div><div><h3>Where it fits</h3><p>Use Ada when defects are expensive, concurrency must be disciplined, interfaces need to be reviewable, or a codebase will outlive its original authors. It is common in safety-, mission-, and real-time-oriented domains, but the language is not restricted to them.</p><p>It is also useful as a thinking tool: Ada makes implicit contracts harder to hide.</p></div></div>
+<div class="callout"><b>Mental stance:</b> do not learn Ada as “verbose C.” Learn it as an architecture language with executable details.</div>
+<div class="table-wrap"><table><tr><th>Ada design habit</th><th>Problem it attacks</th><th>Typical construct</th></tr><tr><td>Name the domain, not the storage</td><td>Accidental mixing of values</td><td><code>type Meters is new Float;</code></td></tr><tr><td>Constrain invalid states early</td><td>Broad primitive types that accept nonsense</td><td><code>subtype Percentage is Integer range 0 .. 100;</code></td></tr><tr><td>Separate interface from mechanism</td><td>Uncontrolled coupling</td><td>Package specification and package body</td></tr><tr><td>Synchronize through owned abstractions</td><td>Shared-state races</td><td>Protected objects and entries</td></tr><tr><td>Promote assumptions into contracts</td><td>Undocumented preconditions</td><td><code>with Pre =&gt; ... , Post =&gt; ...</code></td></tr></table></div>
+</div></section>
+
+<section class="chapter" id="mental-model" data-search="mental model compilation unit specification body package dependencies binder linker gprbuild pipeline visual">
+<div class="chapter-head"><div><div class="chapter-num">01 · Mental model</div><h2>Think in compilation units and explicit boundaries</h2><p>The first major shift is architectural: a program is a graph of named units, not a pile of source files.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<p>Ada library units include packages, subprograms, and generic units. A package normally has a <em>specification</em> (<code>.ads</code>) and may have a <em>body</em> (<code>.adb</code>). The specification exposes a contract to clients; the body contains implementation details. GNAT conventionally maps unit names to filenames.</p>
+<div class="visual"><svg viewBox="0 0 1050 300" role="img" aria-label="Ada build and package model">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#5ed6c0"/></marker></defs>
+<rect x="20" y="35" width="210" height="95" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="45" y="66" fill="#ffc857" font-size="18" font-weight="700">Package specification</text><text x="45" y="94" fill="#c7dedc" font-size="15">sensors.ads</text><text x="45" y="116" fill="#9ab3b3" font-size="13">Public contract</text>
+<rect x="20" y="175" width="210" height="95" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="45" y="206" fill="#ffc857" font-size="18" font-weight="700">Package body</text><text x="45" y="234" fill="#c7dedc" font-size="15">sensors.adb</text><text x="45" y="256" fill="#9ab3b3" font-size="13">Hidden mechanism</text>
+<line x1="125" y1="130" x2="125" y2="175" stroke="#5ed6c0" marker-end="url(#arrow)"/>
+<rect x="305" y="95" width="190" height="100" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="345" y="128" fill="#ffc857" font-size="18" font-weight="700">Compiler</text><text x="345" y="155" fill="#c7dedc" font-size="14">object files</text><text x="345" y="177" fill="#9ab3b3" font-size="13">dependency metadata</text>
+<line x1="230" y1="85" x2="305" y2="125" stroke="#5ed6c0" marker-end="url(#arrow)"/><line x1="230" y1="220" x2="305" y2="165" stroke="#5ed6c0" marker-end="url(#arrow)"/>
+<rect x="570" y="95" width="190" height="100" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="624" y="128" fill="#ffc857" font-size="18" font-weight="700">Binder</text><text x="608" y="155" fill="#c7dedc" font-size="14">elaboration order</text><text x="606" y="177" fill="#9ab3b3" font-size="13">language-level setup</text><line x1="495" y1="145" x2="570" y2="145" stroke="#5ed6c0" marker-end="url(#arrow)"/>
+<rect x="835" y="95" width="190" height="100" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="887" y="128" fill="#ffc857" font-size="18" font-weight="700">Linker</text><text x="875" y="155" fill="#c7dedc" font-size="14">executable image</text><text x="875" y="177" fill="#9ab3b3" font-size="13">native program</text><line x1="760" y1="145" x2="835" y2="145" stroke="#5ed6c0" marker-end="url(#arrow)"/>
+</svg><div class="legend">Visual 1. GNAT-style native build path. Build tools automate the dependency-aware compile, bind, and link sequence.</div></div>
+<div class="columns"><div class="card"><h3>Specification</h3><p>The visible surface: exported types, constants, exceptions, subprogram declarations, child-package relationships, and private declarations.</p></div><div class="card"><h3>Body</h3><p>The implementation: statements, helper declarations, hidden state, entry bodies, and algorithmic details.</p></div></div>
+<pre><code>package Sensors is
+   type Reading is private;
+   function Valid (R : Reading) return Boolean;
+private
+   type Reading is record
+      Value : Float;
+      Fresh : Boolean;
+   end record;
+end Sensors;</code></pre>
+<p>The client can rely on <code>Sensors.Reading</code> without becoming coupled to its record layout. This is not cosmetic hiding. It is a change boundary.</p>
+</div></section>
+
+<section class="chapter" id="toolchain" data-search="install alire gnat gprbuild gnatmake toolchain compiler build run project gpr alr init with dependency">
+<div class="chapter-head"><div><div class="chapter-num">02 · Toolchain</div><h2>Install, build, and run</h2><p>Use Alire for a practical first workflow; understand GNAT and GPRbuild underneath it.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Recommended entry point: Alire</h3><p>Alire is the Ada package manager and crate workflow. It can initialize a binary crate, select toolchains, build, run, and resolve dependencies.</p><pre><code># Create a binary crate
+alr init --bin hello_ada
+cd hello_ada
+
+# Build and run
+alr build
+alr run
+
+# Add a dependency
+alr with crate_name</code></pre></div><div><h3>Underlying tools</h3><p><code>gnatmake</code> is a convenient GNAT build driver for simpler programs. <code>gprbuild</code> is the scalable project-based build system for larger or multi-language systems.</p><pre><code># Small direct build
+gnatmake hello.adb
+./hello
+
+# Project-driven build
+gprbuild -P hello.gpr
+./bin/hello</code></pre></div></div>
+<h3>Minimal GPR project file</h3><pre><code>project Hello is
+   for Source_Dirs use ("src");
+   for Object_Dir  use "obj";
+   for Exec_Dir    use "bin";
+   for Main        use ("hello.adb");
+end Hello;</code></pre>
+<div class="table-wrap"><table><tr><th>Layer</th><th>Role</th><th>Typical command</th><th>Use it when</th></tr><tr><td>GNAT compiler toolchain</td><td>Compile Ada and produce native artifacts</td><td><code>gnatmake hello.adb</code></td><td>You are learning or building a small program</td></tr><tr><td>GPRbuild</td><td>Project-oriented build orchestration</td><td><code>gprbuild -P app.gpr</code></td><td>You have multiple units, profiles, libraries, or languages</td></tr><tr><td>Alire</td><td>Package manager and crate workflow</td><td><code>alr init</code>, <code>alr with</code>, <code>alr run</code></td><td>You want dependency management and an approachable project lifecycle</td></tr></table></div>
+<div class="callout warn"><b>Tooling note:</b> language-standard support and enabled modes depend on the compiler build. GNAT documents Ada 2022 implementation status separately; features are generally enabled using <code>-gnat22</code> or <code>pragma Ada_2022</code>.</div>
+</div></section>
+
+<section class="chapter" id="first-program" data-search="hello world first program with use procedure begin end text_io put_line file names ads adb compile">
+<div class="chapter-head"><div><div class="chapter-num">03 · First program</div><h2>Read a five-line Ada program precisely</h2><p>Ada syntax becomes easier when each line is understood as a structural declaration.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<pre><code>with Ada.Text_IO;
+
+procedure Hello is
+begin
+   Ada.Text_IO.Put_Line ("Hello, world!");
+end Hello;</code></pre>
+<div class="table-wrap"><table><tr><th>Fragment</th><th>Meaning</th></tr><tr><td><code>with Ada.Text_IO;</code></td><td>Add a context dependency on the standard text I/O package.</td></tr><tr><td><code>procedure Hello is</code></td><td>Declare the main procedure and open its declarative region.</td></tr><tr><td><code>begin</code></td><td>Start executable statements.</td></tr><tr><td><code>Ada.Text_IO.Put_Line (...);</code></td><td>Call a fully qualified package operation.</td></tr><tr><td><code>end Hello;</code></td><td>Close the procedure. Repeating the unit name aids review.</td></tr></table></div>
+<div class="code-tabs"><button class="code-tab active" data-code="hello1">Qualified</button><button class="code-tab" data-code="hello2">Selective use</button><button class="code-tab" data-code="hello3">Local declarations</button></div>
+<div id="hello1" class="code-pane active"><pre><code>with Ada.Text_IO;
+procedure Hello is
+begin
+   Ada.Text_IO.Put_Line ("Explicit qualification");
+end Hello;</code></pre></div>
+<div id="hello2" class="code-pane"><pre><code>with Ada.Text_IO; use Ada.Text_IO;
+procedure Hello is
+begin
+   Put_Line ("Shorter name after use clause");
+end Hello;</code></pre></div>
+<div id="hello3" class="code-pane"><pre><code>with Ada.Text_IO;
+procedure Hello is
+   Message : constant String := "Declarations precede begin";
+begin
+   Ada.Text_IO.Put_Line (Message);
+end Hello;</code></pre></div>
+<div class="callout"><b>File convention:</b> GNAT conventionally stores the body of <code>Hello</code> in <code>hello.adb</code>. A package specification conventionally uses <code>.ads</code>; a body uses <code>.adb</code>.</div>
+</div></section>
+
+<section class="chapter" id="syntax" data-search="lexical syntax comments identifiers case insensitive strings characters literals based numeric attributes apostrophe assignment association ranges dot dot">
+<div class="chapter-head"><div><div class="chapter-num">04 · Lexical structure</div><h2>Syntax primitives and reading rules</h2><p>A compact grammar layer prevents avoidable confusion later.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="three columns"><div class="card"><h3>Assignment</h3><pre><code>Count := Count + 1;</code></pre><p><code>:=</code> changes an object.</p></div><div class="card"><h3>Association</h3><pre><code>Open (Name =&gt; "log.txt");</code></pre><p><code>=&gt;</code> associates a choice or formal name with a value.</p></div><div class="card"><h3>Range</h3><pre><code>1 .. 10</code></pre><p><code>..</code> denotes an inclusive range.</p></div></div>
+<div class="table-wrap"><table><tr><th>Feature</th><th>Example</th><th>Note</th></tr><tr><td>Comment</td><td><code>-- until end of line</code></td><td>No block-comment syntax in standard Ada.</td></tr><tr><td>Case-insensitive identifiers</td><td><code>Total</code>, <code>TOTAL</code>, <code>total</code></td><td>They denote the same identifier; consistent casing is still important.</td></tr><tr><td>Character and string</td><td><code>'A'</code>, <code>"Ada"</code></td><td>Single quotes for a character; double quotes for a string.</td></tr><tr><td>Numeric separators</td><td><code>1_000_000</code></td><td>Underscores improve legibility.</td></tr><tr><td>Based literal</td><td><code>16#FF#</code>, <code>2#1010#</code></td><td>Useful in low-level work.</td></tr><tr><td>Attribute</td><td><code>Index'First</code>, <code>Integer'Image (N)</code></td><td>The apostrophe introduces language-defined or user-defined attributes.</td></tr><tr><td>Named association</td><td><code>Move (X =&gt; 3, Y =&gt; 8)</code></td><td>Improves call-site clarity.</td></tr></table></div>
+<div class="callout warn"><b>Reading rule:</b> distinguish <code>=</code> (equality), <code>:=</code> (assignment), and <code>=&gt;</code> (association). They encode different relationships.</div>
+</div></section>
+
+<section class="chapter" id="types" data-search="type system subtype range derived type enumeration array record discriminant variant modular fixed floating access pointer private limited classwide units dimensional safety">
+<div class="chapter-head"><div><div class="chapter-num">05 · Type system</div><h2>Model the domain before writing the algorithm</h2><p>Ada’s type system is the center of gravity: values are not interchangeable merely because their machine representation is similar.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="visual"><svg viewBox="0 0 1050 325" role="img" aria-label="Ada type taxonomy">
+<line x1="525" y1="52" x2="525" y2="95" stroke="#5ed6c0" stroke-width="3"/><line x1="160" y1="95" x2="890" y2="95" stroke="#5ed6c0" stroke-width="3"/><rect x="420" y="15" width="210" height="54" rx="13" fill="#102b35" stroke="#ffc857"/><text x="480" y="49" fill="#ffc857" font-size="19" font-weight="700">Ada types</text>
+<g fill="#102b35" stroke="#5ed6c0"><rect x="65" y="95" width="190" height="56" rx="12"/><rect x="315" y="95" width="190" height="56" rx="12"/><rect x="565" y="95" width="190" height="56" rx="12"/><rect x="815" y="95" width="190" height="56" rx="12"/></g>
+<g fill="#e6f3f1" font-size="17" font-weight="700"><text x="115" y="129">Scalar</text><text x="350" y="129">Composite</text><text x="604" y="129">Access</text><text x="847" y="129">Task / protected</text></g>
+<g stroke="#5ed6c0" stroke-width="2"><line x1="160" y1="151" x2="160" y2="188"/><line x1="410" y1="151" x2="410" y2="188"/><line x1="660" y1="151" x2="660" y2="188"/><line x1="910" y1="151" x2="910" y2="188"/></g>
+<g fill="#0a2028" stroke="#23414b"><rect x="40" y="188" width="240" height="100" rx="10"/><rect x="290" y="188" width="240" height="100" rx="10"/><rect x="540" y="188" width="240" height="100" rx="10"/><rect x="790" y="188" width="240" height="100" rx="10"/></g>
+<g fill="#b9d6d3" font-size="14"><text x="60" y="216">Integer · modular</text><text x="60" y="239">Floating · fixed point</text><text x="60" y="262">Enumeration · Boolean</text><text x="310" y="216">Array · record</text><text x="310" y="239">Discriminated record</text><text x="310" y="262">Tagged type</text><text x="560" y="216">Pointer-like references</text><text x="560" y="239">Explicit allocation</text><text x="560" y="262">Controlled carefully</text><text x="810" y="216">Concurrent abstraction</text><text x="810" y="239">Rendezvous / entries</text><text x="810" y="262">Synchronized state</text></g>
+</svg><div class="legend">Visual 2. Ada type families. Strong modeling begins with the distinction between domain categories, not just bit layouts.</div></div>
+<h3>Derived types versus subtypes</h3><div class="columns"><div class="card"><h4>Derived type: a distinct domain</h4><pre><code>type Meters  is new Float;
+type Seconds is new Float;
+
+Distance : Meters  := 12.0;
+Elapsed  : Seconds :=  3.0;
+-- Distance := Elapsed; -- rejected</code></pre><p>Use a derived type when two concepts must not mix accidentally.</p></div><div class="card"><h4>Subtype: a constrained view</h4><pre><code>subtype Percentage is Integer range 0 .. 100;
+subtype Day_Of_Month is Integer range 1 .. 31;
+
+Load : Percentage := 85;</code></pre><p>Use a subtype to constrain the accepted values of an existing type without creating a new incompatible domain.</p></div></div>
+<h3>Enumerations make state explicit</h3><pre><code>type Mode is (Idle, Starting, Running, Faulted, Stopping);
+Current : Mode := Idle;
+
+case Current is
+   when Idle | Stopping =&gt; Prepare;
+   when Starting        =&gt; Poll;
+   when Running         =&gt; Operate;
+   when Faulted         =&gt; Recover;
+end case;</code></pre>
+<p>A <code>case</code> statement over an enumeration forces deliberate coverage. This is often preferable to a loose cluster of booleans.</p>
+<h3>Arrays, records, and discriminants</h3><div class="columns"><div><pre><code>type Sample_Index is range 1 .. 64;
+type Samples is array (Sample_Index) of Float;
+
+Window : Samples := (others =&gt; 0.0);</code></pre></div><div><pre><code>type Packet (Kind : Packet_Kind := Data) is record
+   Id : Natural;
+   case Kind is
+      when Data    =&gt; Payload : Byte_Array;
+      when Control =&gt; Command : Control_Code;
+   end case;
+end record;</code></pre></div></div>
+<p>Discriminated records can encode a shape-changing invariant: the available fields depend on a discriminant. They are an effective way to model sum-type-like domains.</p>
+<h3>Access types</h3><pre><code>type Node;
+type Node_Access is access Node;
+type Node is record
+   Value : Integer;
+   Next  : Node_Access;
+end record;</code></pre>
+<div class="callout danger"><b>Design caution:</b> Ada supports pointer-like access types, but do not reach for them by reflex. Prefer bounded ownership, library containers, stack allocation, and private abstractions unless dynamic allocation is justified.</div>
+</div></section>
+
+<section class="chapter" id="control" data-search="control flow if elsif case loop while for reverse exit when declare block labels iteration conditional expression quantified expression">
+<div class="chapter-head"><div><div class="chapter-num">06 · Control flow</div><h2>Express paths explicitly</h2><p>Ada offers familiar control flow, with a bias toward readable boundaries and exhaustive choices.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Conditionals</h3><pre><code>if Temperature &gt; Maximum then
+   Trip;
+elsif Temperature &gt; Warning then
+   Alert;
+else
+   Continue;
+end if;</code></pre></div><div><h3>Case statement</h3><pre><code>case State is
+   when Idle    =&gt; Start;
+   when Running =&gt; Tick;
+   when others  =&gt; Stop;
+end case;</code></pre></div></div>
+<div class="columns"><div><h3>Loops</h3><pre><code>for I in 1 .. 10 loop
+   Sum := Sum + I;
+end loop;
+
+for I in reverse Buffer'Range loop
+   Inspect (Buffer (I));
+end loop;</code></pre></div><div><h3>Named exit</h3><pre><code>Search : loop
+   exit Search when Found;
+   Advance;
+end loop Search;</code></pre></div></div>
+<h3>Block-local declarations</h3><pre><code>declare
+   Result : constant Integer := Compute;
+begin
+   Publish (Result);
+exception
+   when Constraint_Error =&gt;
+      Recover;
+end;</code></pre>
+<p>A <code>declare</code> block creates a local declarative region with its own exception handler. It helps reduce scope and clarify lifetime.</p>
+<div class="sim"><h3>Interactive loop trace</h3><div class="split"><label>Upper bound <input id="loopN" type="number" min="1" max="30" value="6" /></label><button class="action" id="traceLoop">Trace sum</button></div><div class="output" id="loopOutput">Press “Trace sum” to simulate: for I in 1 .. N loop Sum := Sum + I; end loop;</div></div>
+</div></section>
+
+<section class="chapter" id="subprograms" data-search="subprogram procedure function parameters modes in out in out default named association overload operator expression function recursion contracts">
+<div class="chapter-head"><div><div class="chapter-num">07 · Subprograms</div><h2>Make information flow visible at the interface</h2><p>Procedures and functions are ordinary building blocks, but parameter modes add reviewable intent.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="table-wrap"><table><tr><th>Mode</th><th>Meaning</th><th>Design interpretation</th></tr><tr><td><code>in</code></td><td>Input parameter</td><td>The subprogram consumes a value conceptually; it does not update the caller’s object.</td></tr><tr><td><code>out</code></td><td>Output parameter</td><td>The subprogram produces a result through the parameter.</td></tr><tr><td><code>in out</code></td><td>Input and output parameter</td><td>The subprogram updates an existing value.</td></tr></table></div>
+<pre><code>function Clamp (Value, Low, High : Integer) return Integer is
+begin
+   return Integer'Max (Low, Integer'Min (Value, High));
+end Clamp;
+
+procedure Advance (Position : in out Natural; Step : in Positive := 1) is
+begin
+   Position := Position + Step;
+end Advance;</code></pre>
+<h3>Named associations</h3><pre><code>Advance (Position =&gt; Cursor, Step =&gt; 3);
+Configure (Timeout =&gt; 2.0, Retries =&gt; 4, Verbose =&gt; False);</code></pre>
+<p>Named association turns a call site into a readable record of intent. It becomes valuable when several arguments share a type.</p>
+<h3>Overloading and operators</h3><pre><code>function "+" (Left, Right : Vector) return Vector;
+function Length (Item : Vector) return Float;
+function Length (Item : String) return Natural;</code></pre>
+<div class="callout warn"><b>Restraint:</b> overload when the operations are semantically parallel. Do not overload merely to compress syntax.</div>
+</div></section>
+
+<section class="chapter" id="packages" data-search="package specification body private child package limited with use type visibility elaboration architecture modularity encapsulation">
+<div class="chapter-head"><div><div class="chapter-num">08 · Packages</div><h2>Use package specifications as architectural seams</h2><p>Packages control visibility, dependency direction, and the surface area that other units may depend upon.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Specification: <code>ledger.ads</code></h3><pre><code>package Ledger is
+   type Account is private;
+   Insufficient_Funds : exception;
+
+   function Balance (A : Account) return Cents;
+   procedure Credit (A : in out Account; Amount : Positive_Cents);
+   procedure Debit  (A : in out Account; Amount : Positive_Cents);
+private
+   type Account is record
+      Current : Cents := 0;
+   end record;
+end Ledger;</code></pre></div><div><h3>Body: <code>ledger.adb</code></h3><pre><code>package body Ledger is
+   function Balance (A : Account) return Cents is (A.Current);
+
+   procedure Credit (A : in out Account; Amount : Positive_Cents) is
+   begin
+      A.Current := A.Current + Amount;
+   end Credit;
+
+   procedure Debit (A : in out Account; Amount : Positive_Cents) is
+   begin
+      if Amount &gt; A.Current then
+         raise Insufficient_Funds;
+      end if;
+      A.Current := A.Current - Amount;
+   end Debit;
+end Ledger;</code></pre></div></div>
+<div class="visual"><svg viewBox="0 0 1020 260" role="img" aria-label="Package dependency architecture">
+<defs><marker id="pArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#5ed6c0"/></marker></defs>
+<rect x="55" y="80" width="190" height="90" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="102" y="118" fill="#ffc857" font-size="18" font-weight="700">Client code</text><text x="90" y="146" fill="#b9d6d3" font-size="14">depends on contract</text>
+<rect x="405" y="45" width="210" height="90" rx="14" fill="#102b35" stroke="#ffc857"/><text x="449" y="83" fill="#ffc857" font-size="18" font-weight="700">Package spec</text><text x="454" y="111" fill="#b9d6d3" font-size="14">stable public seam</text>
+<rect x="405" y="165" width="210" height="70" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="451" y="207" fill="#b9d6d3" font-size="17" font-weight="700">Package body</text>
+<rect x="785" y="80" width="190" height="90" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="830" y="118" fill="#ffc857" font-size="18" font-weight="700">Other units</text><text x="812" y="146" fill="#b9d6d3" font-size="14">compose through spec</text>
+<line x1="245" y1="125" x2="405" y2="90" stroke="#5ed6c0" stroke-width="3" marker-end="url(#pArrow)"/><line x1="615" y1="90" x2="785" y2="125" stroke="#5ed6c0" stroke-width="3" marker-end="url(#pArrow)"/><line x1="510" y1="135" x2="510" y2="165" stroke="#5ed6c0" stroke-width="3" marker-end="url(#pArrow)"/>
+</svg><div class="legend">Visual 3. Client dependency should terminate at the package specification. The body remains replaceable behind the seam.</div></div>
+<h3>Child packages</h3><pre><code>package Devices is
+   -- root abstraction
+end Devices;
+
+package Devices.Serial is
+   -- specialized child abstraction
+end Devices.Serial;</code></pre>
+<p>Child packages support hierarchical decomposition. They are useful when a domain grows without forcing every client to depend on every subdomain.</p>
+<div class="callout"><b>Architecture rule:</b> keep specifications intentionally small. A package spec is not a dumping ground. Every exported declaration creates a long-lived dependency opportunity.</div>
+</div></section>
+
+<section class="chapter" id="exceptions" data-search="exceptions raise handler when others propagation exception occurrence constraint_error program_error storage_error recover failure boundary">
+<div class="chapter-head"><div><div class="chapter-num">09 · Exceptions</div><h2>Handle exceptional conditions at meaningful boundaries</h2><p>Exceptions separate failure paths from normal paths, but they do not replace deliberate state modeling.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<pre><code>package body Ledger is
+   Insufficient_Funds : exception;
+
+   procedure Debit (Amount : Cents) is
+   begin
+      if Amount &gt; Current_Balance then
+         raise Insufficient_Funds;
+      end if;
+      Current_Balance := Current_Balance - Amount;
+   end Debit;
+end Ledger;</code></pre>
+<pre><code>begin
+   Ledger.Debit (Amount =&gt; 500);
+exception
+   when Ledger.Insufficient_Funds =&gt;
+      Report ("Debit rejected");
+   when Constraint_Error =&gt;
+      Report ("Range or constraint violation");
+   when others =&gt;
+      Report ("Unexpected failure");
+      raise; -- preserve propagation after local logging
+end;</code></pre>
+<div class="table-wrap"><table><tr><th>Use exceptions for</th><th>Do not use exceptions for</th></tr><tr><td>Violation of an operation’s normal completion assumptions</td><td>Ordinary branching that belongs in the domain model</td></tr><tr><td>Boundary translation: I/O error → domain-level failure</td><td>Silent suppression of defects</td></tr><tr><td>Recovery at a layer that can make a real decision</td><td>Guessing how to continue after invariant corruption</td></tr></table></div>
+<div class="callout danger"><b>Boundary rule:</b> catch only where you can add context, perform recovery, or translate failure meaningfully. Otherwise allow propagation.</div>
+</div></section>
+
+<section class="chapter" id="generics" data-search="generic package subprogram instantiation formal type private discrete algorithm container stack swap metaprogramming reuse compile time">
+<div class="chapter-head"><div><div class="chapter-num">10 · Generics</div><h2>Reuse algorithms without erasing type information</h2><p>Ada generics are compile-time templates with explicit formal parameters and explicit instantiation.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Generic procedure</h3><pre><code>generic
+   type Item is private;
+procedure Swap (Left, Right : in out Item);
+
+procedure Swap (Left, Right : in out Item) is
+   Temp : constant Item := Left;
+begin
+   Left  := Right;
+   Right := Temp;
+end Swap;
+
+procedure Swap_Integer is new Swap (Integer);</code></pre></div><div><h3>Generic package</h3><pre><code>generic
+   type Element is private;
+   Capacity : Positive;
+package Bounded_Stacks is
+   type Stack is private;
+   procedure Push (S : in out Stack; Item : Element);
+   procedure Pop  (S : in out Stack; Item : out Element);
+private
+   -- representation hidden
+end Bounded_Stacks;
+
+package Job_Stacks is new Bounded_Stacks
+  (Element =&gt; Job,
+   Capacity =&gt; 64);</code></pre></div></div>
+<p>Generics preserve static typing: each instantiation is a deliberate specialization. This is particularly useful for containers, numeric algorithms, bounded structures, and policy injection.</p>
+<div class="callout"><b>Design rule:</b> expose the smallest generic contract that makes the algorithm valid. Formal parameters document the exact capabilities the implementation assumes.</div>
+</div></section>
+
+<section class="chapter" id="oop" data-search="object oriented tagged type extension classwide dispatching primitive interface abstract overriding inheritance composition record extension oop">
+<div class="chapter-head"><div><div class="chapter-num">11 · Tagged types</div><h2>Use dispatch deliberately; prefer stable abstractions over inheritance depth</h2><p>Ada supports object-oriented programming through tagged types, type extension, primitive operations, interfaces, and class-wide types.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<pre><code>package Shapes is
+   type Shape is abstract tagged null record;
+   function Area (S : Shape) return Float is abstract;
+
+   type Circle is new Shape with record
+      Radius : Float;
+   end record;
+   overriding function Area (C : Circle) return Float;
+end Shapes;</code></pre>
+<pre><code>function Total_Area (Items : Shape_List) return Float is
+   Sum : Float := 0.0;
+begin
+   for Item of Items loop
+      Sum := Sum + Area (Item.all); -- dispatches by specific type
+   end loop;
+   return Sum;
+end Total_Area;</code></pre>
+<div class="table-wrap"><table><tr><th>Construct</th><th>Purpose</th></tr><tr><td><code>tagged</code></td><td>Enable extension and dynamic dispatch for a record type.</td></tr><tr><td><code>abstract</code></td><td>Define a contract that requires concrete descendants to provide operations.</td></tr><tr><td><code>overriding</code></td><td>State that a primitive operation intentionally overrides an inherited operation.</td></tr><tr><td><code>T'Class</code></td><td>Represent any object in the inheritance class rooted at <code>T</code>.</td></tr><tr><td>Interface type</td><td>Declare an abstract operational contract that multiple types can implement.</td></tr></table></div>
+<div class="callout warn"><b>Opinionated rule:</b> use tagged types when substitutability is real. For many systems, packages, private records, and generics are simpler and easier to audit.</div>
+</div></section>
+
+<section class="chapter" id="resources" data-search="resource management controlled types limited controlled initialize adjust finalize RAII ownership cleanup file lock memory allocation unchecked deallocation">
+<div class="chapter-head"><div><div class="chapter-num">12 · Resource management</div><h2>Encode lifetime where resource ownership actually lives</h2><p>Controlled types let an abstraction participate in initialization, copying adjustment, and finalization.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<pre><code>with Ada.Finalization;
+package Managed_Locks is
+   type Lock_Guard is new Ada.Finalization.Limited_Controlled with private;
+   overriding procedure Initialize (Guard : in out Lock_Guard);
+   overriding procedure Finalize   (Guard : in out Lock_Guard);
+private
+   type Lock_Guard is new Ada.Finalization.Limited_Controlled with record
+      Held : Boolean := False;
+   end record;
+end Managed_Locks;</code></pre>
+<p>A controlled type can acquire a resource during initialization and release it during finalization. The <code>Limited_Controlled</code> form avoids copying semantics that would be inappropriate for a unique resource.</p>
+<div class="table-wrap"><table><tr><th>Hook</th><th>Called conceptually when</th><th>Common purpose</th></tr><tr><td><code>Initialize</code></td><td>An object is initialized</td><td>Acquire or prepare resource state</td></tr><tr><td><code>Adjust</code></td><td>A copied object needs post-assignment repair</td><td>Reference count or deep-copy correction</td></tr><tr><td><code>Finalize</code></td><td>An object leaves scope or is finalized</td><td>Release handles, locks, buffers, or other owned state</td></tr></table></div>
+<div class="callout danger"><b>Ownership rule:</b> avoid hidden heap graphs unless they are essential. Prefer limited types when copying would violate reality.</div>
+</div></section>
+
+<section class="chapter" id="tasking" data-search="concurrency task type task body entry accept rendezvous select delay abort terminate tasking parallel server client real time visual">
+<div class="chapter-head"><div><div class="chapter-num">13 · Tasking</div><h2>Model concurrency as explicit cooperating activities</h2><p>Ada tasks are language-level concurrent entities. Entries and rendezvous create structured synchronization points.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="visual"><svg viewBox="0 0 1040 300" role="img" aria-label="Ada task rendezvous">
+<defs><marker id="tArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#ffc857"/></marker></defs>
+<rect x="70" y="75" width="230" height="150" rx="16" fill="#102b35" stroke="#5ed6c0"/><text x="138" y="112" fill="#ffc857" font-size="20" font-weight="700">Caller task</text><text x="103" y="153" fill="#c7dedc" font-size="16">Worker.Submit (Job);</text><text x="110" y="188" fill="#9ab3b3" font-size="14">waits for rendezvous</text>
+<rect x="740" y="75" width="230" height="150" rx="16" fill="#102b35" stroke="#5ed6c0"/><text x="798" y="112" fill="#ffc857" font-size="20" font-weight="700">Worker task</text><text x="773" y="153" fill="#c7dedc" font-size="16">accept Submit ...</text><text x="774" y="188" fill="#9ab3b3" font-size="14">executes accept body</text>
+<line x1="300" y1="132" x2="740" y2="132" stroke="#ffc857" stroke-width="3" marker-end="url(#tArrow)"/><text x="442" y="112" fill="#ffc857" font-size="16">entry call</text><line x1="740" y1="180" x2="300" y2="180" stroke="#5ed6c0" stroke-width="3" marker-end="url(#tArrow)"/><text x="432" y="210" fill="#5ed6c0" font-size="16">completion releases caller</text>
+</svg><div class="legend">Visual 4. Rendezvous: an entry call synchronizes caller and accepting task at a declared operation boundary.</div></div>
+<div class="columns"><div><h3>Task declaration</h3><pre><code>task type Worker is
+   entry Submit (J : Job);
+   entry Stop;
+end Worker;</code></pre></div><div><h3>Task body</h3><pre><code>task body Worker is
+begin
+   loop
+      select
+         accept Submit (J : Job) do
+            Process (J);
+         end Submit;
+      or
+         accept Stop;
+         exit;
+      end select;
+   end loop;
+end Worker;</code></pre></div></div>
+<div class="sim"><h3>Interactive rendezvous</h3><div class="rendezvous"><div class="rv-box">Caller task<br /><button class="action" id="callEntry">Call Submit</button></div><div class="rv-line"><span class="rv-dot" id="rvDot"></span></div><div class="rv-box">Worker task<br /><span id="rvStatus" class="small">waiting at select</span></div></div></div>
+<h3>Selective accept</h3><p>The <code>select</code> statement lets a server task offer multiple entry alternatives, timeouts, or termination paths. It expresses a protocol, not merely a lock.</p>
+<div class="callout"><b>Concurrency design rule:</b> begin with who owns state, who may request work, and where waiting is acceptable. Do not begin with threads.</div>
+</div></section>
+
+<section class="chapter" id="protected" data-search="protected type object procedure function entry barrier queue synchronized shared state mutual exclusion monitor real time ravenscar jorvik priority ceiling">
+<div class="chapter-head"><div><div class="chapter-num">14 · Protected objects</div><h2>Synchronize shared state through a narrow owned interface</h2><p>Protected objects provide mutually controlled access to shared state and barrier-based entries for conditional access.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Protected specification</h3><pre><code>protected type Bounded_Queue is
+   entry Enqueue (Item : Job);
+   entry Dequeue (Item : out Job);
+   function Length return Natural;
+private
+   Data  : Job_Array;
+   Count : Natural := 0;
+   Head  : Index := Index'First;
+   Tail  : Index := Index'First;
+end Bounded_Queue;</code></pre></div><div><h3>Protected body</h3><pre><code>protected body Bounded_Queue is
+   entry Enqueue (Item : Job)
+     when Count &lt; Data'Length is
+   begin
+      Data (Tail) := Item;
+      Tail := Next (Tail);
+      Count := Count + 1;
+   end Enqueue;
+
+   entry Dequeue (Item : out Job)
+     when Count &gt; 0 is
+   begin
+      Item := Data (Head);
+      Head := Next (Head);
+      Count := Count - 1;
+   end Dequeue;
+end Bounded_Queue;</code></pre></div></div>
+<div class="table-wrap"><table><tr><th>Protected operation</th><th>Use</th><th>Important property</th></tr><tr><td>Protected function</td><td>Read-only view</td><td>Must not modify protected state.</td></tr><tr><td>Protected procedure</td><td>Immediate state update</td><td>Mutually exclusive update operation.</td></tr><tr><td>Protected entry</td><td>State update guarded by a barrier</td><td>Call waits until the barrier condition becomes true.</td></tr></table></div>
+<div class="sim"><h3>Interactive bounded queue model</h3><p class="small">This is a state visualization, not an Ada runtime. Capacity is four. Enqueue is permitted only while space remains; dequeue is permitted only while an item exists.</p><div class="queue" id="queue"></div><div class="split"><button class="action" id="enqueue">Enqueue job</button><button class="action secondary" id="dequeue">Dequeue job</button><span id="queueStatus" class="small">Count = 0 · dequeue barrier closed</span></div></div>
+<div class="callout warn"><b>Protected-body rule:</b> keep protected operations short. Do not perform slow blocking work while holding synchronized state.</div>
+</div></section>
+
+<section class="chapter" id="contracts" data-search="contracts pre post type invariant predicate dynamic predicate static predicate assertions aspects loop invariant contract cases old result global nonblocking default initial condition">
+<div class="chapter-head"><div><div class="chapter-num">15 · Contracts</div><h2>Promote assumptions into executable interface statements</h2><p>Contracts make the obligations of an operation visible to humans and tools.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<pre><code>function Withdraw
+  (Balance : Cents;
+   Amount  : Positive_Cents) return Cents
+with
+  Pre  =&gt; Amount &lt;= Balance,
+  Post =&gt; Withdraw'Result = Balance - Amount;</code></pre>
+<div class="columns"><div><h3>Subprogram contracts</h3><pre><code>procedure Push (S : in out Stack; Item : Element)
+with
+  Pre  =&gt; not Is_Full (S),
+  Post =&gt; Length (S) = Length (S'Old) + 1;</code></pre></div><div><h3>Type predicates</h3><pre><code>subtype Even_Integer is Integer
+  with Dynamic_Predicate =&gt;
+    Even_Integer mod 2 = 0;</code></pre></div></div>
+<div class="table-wrap"><table><tr><th>Contract concept</th><th>Meaning</th><th>Review question</th></tr><tr><td><code>Pre</code></td><td>Caller obligation</td><td>What must be true before this operation is valid?</td></tr><tr><td><code>Post</code></td><td>Provider obligation</td><td>What does successful completion guarantee?</td></tr><tr><td><code>T'Old</code></td><td>Entry-state value used in postconditions</td><td>How did the state change?</td></tr><tr><td><code>Type_Invariant</code></td><td>Condition that must hold for type objects at relevant boundaries</td><td>What must never drift out of coherence?</td></tr><tr><td><code>Static_Predicate</code> / <code>Dynamic_Predicate</code></td><td>Additional validity condition for subtype values</td><td>Can the accepted state space be narrowed?</td></tr></table></div>
+<div class="visual"><svg viewBox="0 0 1050 190" role="img" aria-label="Contract responsibility flow">
+<defs><marker id="cArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#5ed6c0"/></marker></defs><rect x="45" y="55" width="230" height="80" rx="14" fill="#102b35" stroke="#ffc857"/><text x="104" y="90" fill="#ffc857" font-size="20" font-weight="700">Caller</text><text x="80" y="116" fill="#c7dedc" font-size="15">must satisfy Pre</text><rect x="410" y="55" width="230" height="80" rx="14" fill="#102b35" stroke="#5ed6c0"/><text x="472" y="90" fill="#ffc857" font-size="20" font-weight="700">Operation</text><text x="446" y="116" fill="#c7dedc" font-size="15">performs transition</text><rect x="775" y="55" width="230" height="80" rx="14" fill="#102b35" stroke="#ffc857"/><text x="832" y="90" fill="#ffc857" font-size="20" font-weight="700">Provider</text><text x="808" y="116" fill="#c7dedc" font-size="15">must establish Post</text><line x1="275" y1="95" x2="410" y2="95" stroke="#5ed6c0" stroke-width="3" marker-end="url(#cArrow)"/><line x1="640" y1="95" x2="775" y2="95" stroke="#5ed6c0" stroke-width="3" marker-end="url(#cArrow)"/></svg><div class="legend">Visual 5. A contract names responsibility transfer. Preconditions belong to the caller; postconditions belong to the implementation.</div></div>
+</div></section>
+
+<section class="chapter" id="spark" data-search="spark formal verification proof flow analysis gnatprove subset ada contracts absence runtime errors assurance ladder static analysis ghost loop invariant proof obligations">
+<div class="chapter-head"><div><div class="chapter-num">16 · SPARK</div><h2>Move from runtime checks toward proof obligations</h2><p>SPARK is an Ada-related language subset and verification ecosystem designed for analyzable, provable programs.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<p>SPARK is close to and interoperable with Ada, but restricts or controls language features so tools can analyze information flow and prove properties. It is not “Ada with more comments.” It is a disciplined verification mode.</p>
+<div class="visual"><svg viewBox="0 0 1040 250" role="img" aria-label="Assurance ladder">
+<defs><marker id="sArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#5ed6c0"/></marker></defs>
+<rect x="40" y="115" width="200" height="82" rx="13" fill="#102b35" stroke="#5ed6c0"/><text x="88" y="148" fill="#ffc857" font-size="18" font-weight="700">Ada checks</text><text x="68" y="175" fill="#c7dedc" font-size="14">range · constraints</text>
+<rect x="300" y="85" width="200" height="82" rx="13" fill="#102b35" stroke="#5ed6c0"/><text x="345" y="118" fill="#ffc857" font-size="18" font-weight="700">Contracts</text><text x="331" y="145" fill="#c7dedc" font-size="14">Pre · Post · invariant</text>
+<rect x="560" y="55" width="200" height="82" rx="13" fill="#102b35" stroke="#5ed6c0"/><text x="603" y="88" fill="#ffc857" font-size="18" font-weight="700">Flow analysis</text><text x="594" y="115" fill="#c7dedc" font-size="14">information discipline</text>
+<rect x="820" y="25" width="200" height="82" rx="13" fill="#102b35" stroke="#ffc857"/><text x="871" y="58" fill="#ffc857" font-size="18" font-weight="700">Proof</text><text x="847" y="85" fill="#c7dedc" font-size="14">selected properties</text>
+<line x1="240" y1="145" x2="300" y2="126" stroke="#5ed6c0" stroke-width="3" marker-end="url(#sArrow)"/><line x1="500" y1="115" x2="560" y2="96" stroke="#5ed6c0" stroke-width="3" marker-end="url(#sArrow)"/><line x1="760" y1="85" x2="820" y2="66" stroke="#5ed6c0" stroke-width="3" marker-end="url(#sArrow)"/>
+</svg><div class="legend">Visual 6. Assurance ladder. Each level names more intent and permits stronger machine reasoning.</div></div>
+<pre><code>procedure Increment (X : in out Integer)
+with
+  Pre  =&gt; X &lt; Integer'Last,
+  Post =&gt; X = X'Old + 1
+is
+begin
+   X := X + 1;
+end Increment;</code></pre>
+<div class="table-wrap"><table><tr><th>Level</th><th>What you gain</th><th>Example question</th></tr><tr><td>Compilation and language checks</td><td>Structural and type consistency</td><td>Can these values be combined?</td></tr><tr><td>Runtime checks</td><td>Detection of violated constraints during execution</td><td>Did this value leave its allowed range?</td></tr><tr><td>Contracts</td><td>Named behavioral expectations</td><td>What must be true before and after the operation?</td></tr><tr><td>SPARK flow analysis</td><td>Stronger static reasoning about information flow and initialization</td><td>Can uninitialized or improperly flowing state reach this point?</td></tr><tr><td>Proof</td><td>Machine-checked discharge of selected obligations</td><td>Can overflow or a contract violation occur on any valid path?</td></tr></table></div>
+<div class="callout"><b>Practical route:</b> write clean Ada first, add contracts at important seams, then select a high-value subset for SPARK analysis. Verification should track risk, not fashion.</div>
+</div></section>
+
+<section class="chapter" id="low-level" data-search="low level representation clause record layout size bits at range volatile atomic address unchecked conversion modular type embedded systems memory mapped register aspect pack alignment convention">
+<div class="chapter-head"><div><div class="chapter-num">17 · Low-level Ada</div><h2>Control representation without abandoning type structure</h2><p>Ada supports systems-level layout, bit fields, volatile state, atomicity, and memory-mapped interfaces.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<h3>Representation clause</h3><pre><code>type Status_Register is record
+   Ready : Boolean;
+   Error : Boolean;
+   Code  : Unsigned_6;
+end record;
+
+for Status_Register use record
+   Ready at 0 range 0 .. 0;
+   Error at 0 range 1 .. 1;
+   Code  at 0 range 2 .. 7;
+end record;
+
+for Status_Register'Size use 8;</code></pre>
+<h3>Memory-mapped state</h3><pre><code>Register : Status_Register
+  with Address  =&gt; System'To_Address (16#4000_1000#),
+       Volatile =&gt; True;</code></pre>
+<div class="table-wrap"><table><tr><th>Aspect / construct</th><th>Purpose</th><th>Caution</th></tr><tr><td><code>Size</code></td><td>Constrain representation size</td><td>Confirm target/compiler behavior and alignment.</td></tr><tr><td>Record representation clause</td><td>Assign components to positions and bit ranges</td><td>Keep device-spec references beside the code.</td></tr><tr><td><code>Volatile</code></td><td>Tell the compiler an object can change outside ordinary program flow</td><td>Volatile is not a concurrency protocol.</td></tr><tr><td><code>Atomic</code></td><td>Require indivisible access where supported</td><td>Atomicity is not a substitute for higher-level synchronization.</td></tr><tr><td>Modular type</td><td>Model wraparound arithmetic</td><td>Use intentionally; do not obscure overflow assumptions.</td></tr></table></div>
+<div class="callout danger"><b>Low-level rule:</b> isolate representation-specific code behind a package boundary. Keep the rest of the system in domain types.</div>
+</div></section>
+
+<section class="chapter" id="interop" data-search="interfacing C import export convention interfaces.c chars_ptr bind C foreign function ABI pragma import aspect convention external_name">
+<div class="chapter-head"><div><div class="chapter-num">18 · C interfacing</div><h2>Translate at the boundary; do not leak foreign conventions inward</h2><p>Ada can import and export C-compatible entities. The boundary package should absorb ABI details.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<pre><code>with Interfaces.C;
+package C_Math is
+   function Abs (Value : Interfaces.C.int) return Interfaces.C.int
+     with Import,
+          Convention    =&gt; C,
+          External_Name =&gt; "abs";
+end C_Math;</code></pre>
+<pre><code>with Interfaces.C;
+package Exported is
+   procedure Tick (Delta_Ms : Interfaces.C.unsigned)
+     with Export,
+          Convention    =&gt; C,
+          External_Name =&gt; "ada_tick";
+end Exported;</code></pre>
+<div class="columns"><div class="card"><h3>Boundary package</h3><p>Uses <code>Interfaces.C</code>, foreign names, layout details, null pointers, and ABI-compatible types.</p></div><div class="card"><h3>Domain package</h3><p>Uses Ada-native derived types, constrained subtypes, exceptions or result types, and explicit invariants.</p></div></div>
+<div class="callout"><b>Interop rule:</b> translate immediately. C compatibility is a boundary concern, not an architecture style.</div>
+</div></section>
+
+<section class="chapter" id="library" data-search="standard library text_io integer_text_io strings unbounded bounded fixed containers vectors maps sets hashed ordered calendar real_time directories streams command_line numerics">
+<div class="chapter-head"><div><div class="chapter-num">19 · Standard library</div><h2>Use the standard library as a set of explicit capability packages</h2><p>Ada’s standard library is broad. Import narrowly and learn the families that match your domain.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="table-wrap"><table><tr><th>Package family</th><th>Use</th><th>Typical examples</th></tr><tr><td><code>Ada.Text_IO</code></td><td>Text input and output</td><td><code>Put_Line</code>, files, line-oriented output</td></tr><tr><td><code>Ada.Strings.Fixed</code>, <code>Bounded</code>, <code>Unbounded</code></td><td>String operations and storage strategies</td><td>Search, trim, append, bounded allocation</td></tr><tr><td><code>Ada.Containers</code></td><td>Collection abstractions</td><td>Vectors, lists, maps, sets, hashed and ordered variants</td></tr><tr><td><code>Ada.Calendar</code>, <code>Ada.Real_Time</code></td><td>Civil and real-time-oriented clocks</td><td>Deadlines, durations, time arithmetic</td></tr><tr><td><code>Ada.Streams</code></td><td>Stream-oriented serialization interfaces</td><td>Binary I/O and custom stream attributes</td></tr><tr><td><code>Ada.Directories</code></td><td>Filesystem operations</td><td>Traversal, names, file queries</td></tr><tr><td><code>Ada.Command_Line</code></td><td>Process arguments and exit status</td><td>CLI programs</td></tr><tr><td><code>Ada.Numerics</code></td><td>Numeric constants and facilities</td><td>Elementary functions, random numbers, complex arithmetic</td></tr></table></div>
+<h3>Instantiate a vector</h3><pre><code>with Ada.Containers.Vectors;
+package Integer_Vectors is new Ada.Containers.Vectors
+  (Index_Type   =&gt; Natural,
+   Element_Type =&gt; Integer);
+
+Values : Integer_Vectors.Vector;
+Values.Append (42);</code></pre>
+<div class="callout warn"><b>Storage rule:</b> select bounded versus dynamically growing structures deliberately. In constrained or certifiable systems, allocation behavior is an architectural decision.</div>
+</div></section>
+
+<section class="chapter" id="ada2022" data-search="Ada 2022 parallel loop parallel block reduction expression declare expression delta aggregate container aggregate target name at image put_image literal global nonblocking jorvik standard feature compiler support">
+<div class="chapter-head"><div><div class="chapter-num">20 · Ada 2022</div><h2>Know the modern language additions, then check tool support</h2><p>Ada 2022 expands parallelism, aggregates, expressions, interface precision, iteration, and library capabilities.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="callout warn"><b>Standard versus compiler:</b> the language standard defines Ada 2022 features. Your GNAT build may implement only a documented subset. Check the GNAT implementation-status chapter and enable the appropriate language mode.</div>
+<div class="table-wrap"><table><tr><th>Feature area</th><th>What changed</th><th>Why it matters</th></tr><tr><td>Parallel execution</td><td>Parallel loops, parallel blocks, parallel container iteration, and parallel reduction</td><td>Express parallel intent in the language rather than burying it in ad hoc thread code.</td></tr><tr><td>Interface precision</td><td><code>Global</code>, <code>Global'Class</code>, and <code>Nonblocking</code> aspects</td><td>Describe side effects and blocking behavior more precisely.</td></tr><tr><td>Aggregates</td><td>Delta aggregates, container aggregates, more flexible array and record aggregates</td><td>Build modified values and containers more declaratively.</td></tr><tr><td>Assignment target shorthand</td><td><code>@</code> refers to the assignment target in the new-value expression</td><td>Reduce repetitive target spelling.</td></tr><tr><td>Expressions</td><td>Declare expressions and reduction expressions</td><td>Name local common parts and express map-reduce-like operations.</td></tr><tr><td>Iteration</td><td>Procedural iterators and iterator filters</td><td>Support lighter and more expressive traversal.</td></tr><tr><td>Images and literals</td><td>Nonscalar <code>Image</code>, user-definable <code>Put_Image</code>, generalized literals</td><td>Improve debugging, formatting, and domain-specific literal integration.</td></tr><tr><td>Real-time profile</td><td>Jorvik profile</td><td>Provide a real-time-oriented profile beyond Ravenscar restrictions.</td></tr></table></div>
+<h3>Delta aggregate and target shorthand</h3><pre><code>Updated := Existing with delta
+  X =&gt; Existing.X + 1,
+  Y =&gt; 0;
+
+Counter := @ + 1;</code></pre>
+<h3>Declare expression</h3><pre><code>Result :=
+  (declare
+      Scale : constant Float := Compute_Scale;
+   begin
+      Input * Scale + Offset);</code></pre>
+<p>These features can make code clearer when used for bounded, local transformations. They should not compress logic into unreadable expression puzzles.</p>
+</div></section>
+
+<section class="chapter" id="testing" data-search="testing aunit gnatprove gnatcheck gnatstack gnatcov gdb assertions warnings style static analysis coverage debug tests CI compiler switches">
+<div class="chapter-head"><div><div class="chapter-num">21 · Testing and analysis</div><h2>Layer evidence rather than trusting one tool</h2><p>Correctness work is cumulative: compile cleanly, constrain values, assert contracts, test behavior, inspect warnings, analyze flow, and prove selected obligations.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="roadmap"><div class="step"><b>1 · Compile</b>Strong warnings and explicit language mode</div><div class="step"><b>2 · Check</b>Runtime constraints and assertions</div><div class="step"><b>3 · Test</b>Unit, integration, boundary, and failure-path tests</div><div class="step"><b>4 · Analyze</b>Static analysis, style rules, stack and coverage tools where appropriate</div><div class="step"><b>5 · Prove</b>Use SPARK on obligations where proof adds material value</div></div>
+<div class="table-wrap"><table><tr><th>Tool / technique</th><th>Purpose</th><th>Question answered</th></tr><tr><td>Compiler warnings</td><td>Catch suspicious constructs early</td><td>Is the source structurally suspicious?</td></tr><tr><td>AUnit or test harness</td><td>Automate behavioral tests</td><td>Does observed behavior match scenarios?</td></tr><tr><td>GNATcheck</td><td>Check coding rules and selected patterns</td><td>Does the code conform to project rules?</td></tr><tr><td>GNATcoverage</td><td>Inspect exercised code and coverage metrics</td><td>What did the test suite actually execute?</td></tr><tr><td>GNATprove</td><td>SPARK flow analysis and proof</td><td>Can selected properties be established statically?</td></tr><tr><td>Debugger</td><td>Inspect live behavior</td><td>What state transition produced the observed failure?</td></tr></table></div>
+<div class="callout"><b>Evidence rule:</b> tests establish examples; proof establishes properties within a model and assumptions. Neither makes architecture optional.</div>
+</div></section>
+
+<section class="chapter" id="architecture" data-search="architecture layers packages dependencies domain boundary adapters ports hexagonal embedded concurrent system private type generics contracts dependency inversion project gpr">
+<div class="chapter-head"><div><div class="chapter-num">22 · Architecture</div><h2>Design dependency direction before implementation detail</h2><p>Ada rewards systems that distinguish domain rules, orchestration, boundaries, and platform-specific mechanisms.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="visual"><svg viewBox="0 0 1050 380" role="img" aria-label="Layered Ada architecture">
+<defs><marker id="aArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#5ed6c0"/></marker></defs>
+<rect x="320" y="35" width="410" height="68" rx="16" fill="#102b35" stroke="#ffc857"/><text x="442" y="76" fill="#ffc857" font-size="22" font-weight="700">Domain packages</text>
+<rect x="320" y="145" width="410" height="68" rx="16" fill="#102b35" stroke="#5ed6c0"/><text x="407" y="186" fill="#c7dedc" font-size="21" font-weight="700">Application orchestration</text>
+<rect x="65" y="275" width="250" height="68" rx="16" fill="#102b35" stroke="#5ed6c0"/><text x="139" y="316" fill="#c7dedc" font-size="20" font-weight="700">I/O adapters</text>
+<rect x="400" y="275" width="250" height="68" rx="16" fill="#102b35" stroke="#5ed6c0"/><text x="456" y="316" fill="#c7dedc" font-size="20" font-weight="700">Concurrency</text>
+<rect x="735" y="275" width="250" height="68" rx="16" fill="#102b35" stroke="#5ed6c0"/><text x="798" y="316" fill="#c7dedc" font-size="20" font-weight="700">Hardware / C</text>
+<line x1="525" y1="145" x2="525" y2="103" stroke="#5ed6c0" stroke-width="3" marker-end="url(#aArrow)"/><line x1="190" y1="275" x2="420" y2="213" stroke="#5ed6c0" stroke-width="3" marker-end="url(#aArrow)"/><line x1="525" y1="275" x2="525" y2="213" stroke="#5ed6c0" stroke-width="3" marker-end="url(#aArrow)"/><line x1="860" y1="275" x2="630" y2="213" stroke="#5ed6c0" stroke-width="3" marker-end="url(#aArrow)"/>
+</svg><div class="legend">Visual 7. Dependency direction points inward. Hardware, I/O, and concurrency mechanisms adapt to application and domain contracts.</div></div>
+<h3>Package-level decomposition example</h3><pre><code>Telemetry.Domain          -- readings, units, validity rules
+Telemetry.Buffering       -- bounded queues and retention
+Telemetry.Protocol        -- packet encoding / decoding
+Telemetry.Transport       -- abstract transport contract
+Telemetry.Transport.CAN   -- concrete adapter
+Telemetry.Tasks           -- worker tasks and protected coordination
+Telemetry.App             -- orchestration
+Telemetry.Main            -- startup and configuration</code></pre>
+<div class="columns"><div class="card"><h3>Stable core</h3><p>Derived domain types, private records, package specs, pure calculations, contract aspects, bounded state transitions.</p></div><div class="card"><h3>Replaceable edge</h3><p>Operating-system handles, C bindings, transport implementations, device addresses, command-line parsing, runtime configuration.</p></div></div>
+<div class="callout"><b>Architecture rule:</b> put volatile facts at the edge. Keep the core narrow, typed, and unsurprised by platform details.</div>
+</div></section>
+
+<section class="chapter" id="patterns" data-search="patterns anti patterns state machine package private type bounded queue adapter generic strategy units derived types result type exception contract misuse use clause allocation global mutable state">
+<div class="chapter-head"><div><div class="chapter-num">23 · Patterns</div><h2>High-leverage patterns and common failure modes</h2><p>These are practical defaults, not laws. Their value is that they keep assumptions close to the code that depends on them.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="table-wrap"><table><tr><th>Prefer</th><th>Because</th><th>Avoid</th></tr><tr><td>Derived types for incompatible units</td><td>The compiler prevents accidental mixing</td><td>Representing every quantity as <code>Float</code> or <code>Integer</code></td></tr><tr><td>Private types behind small package specs</td><td>Representation can evolve without breaking clients</td><td>Exporting record internals casually</td></tr><tr><td>Enumeration-driven state machines</td><td>States and transitions are reviewable</td><td>Boolean fog: <code>Is_Started</code>, <code>Is_Stopping</code>, <code>Has_Error</code> without a coherent state model</td></tr><tr><td>Bounded collections when capacity is real</td><td>Resource constraints become explicit</td><td>Invisible dynamic growth in constrained systems</td></tr><tr><td>Protected objects for shared mutable state</td><td>Synchronization is owned by the abstraction</td><td>Scattered global shared variables and ad hoc locking</td></tr><tr><td>Boundary adapter packages</td><td>Foreign or hardware details stay isolated</td><td>Leaking C types or device addresses through the domain</td></tr><tr><td>Contracts on high-value seams</td><td>Responsibility becomes explicit</td><td>Comment-only assumptions that tools cannot inspect</td></tr><tr><td>Narrow <code>use type</code> or explicit qualification</td><td>Name provenance remains visible</td><td>Large, ambiguous visibility surfaces</td></tr></table></div>
+<h3>Typed-units pattern</h3><pre><code>type Meters_Per_Second is new Float;
+type Meters            is new Float;
+type Seconds           is new Float;
+
+function Distance
+  (Speed : Meters_Per_Second;
+   Time  : Seconds) return Meters;</code></pre>
+<h3>State-machine package pattern</h3><pre><code>package Pump_Control is
+   type State is (Offline, Priming, Active, Faulted);
+   type Controller is private;
+
+   procedure Start (C : in out Controller)
+     with Pre =&gt; Current_State (C) = Offline;
+
+   procedure Tick (C : in out Controller);
+   function Current_State (C : Controller) return State;
+private
+   type Controller is record
+      Mode : State := Offline;
+      -- hidden timing and sensor state
+   end record;
+end Pump_Control;</code></pre>
+</div></section>
+
+<section class="chapter" id="roadmap" data-search="roadmap learning path beginner intermediate advanced expert practice exercises project curriculum checklist">
+<div class="chapter-head"><div><div class="chapter-num">24 · Roadmap</div><h2>A staged route from syntax to systems work</h2><p>Learn Ada by building increasingly constrained systems, not by memorizing keywords in isolation.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="roadmap"><div class="step"><b>Stage 1 · Read and run</b>Hello world, declarations, expressions, control flow, direct compilation</div><div class="step"><b>Stage 2 · Model</b>Derived types, subtypes, enums, records, arrays, package specs and bodies</div><div class="step"><b>Stage 3 · Compose</b>Generics, containers, exceptions, child packages, GPR project files</div><div class="step"><b>Stage 4 · Coordinate</b>Tasks, rendezvous, protected objects, bounded queues, deadlines</div><div class="step"><b>Stage 5 · Assure</b>Contracts, SPARK flow analysis, selected proofs, representation and boundary review</div></div>
+<h3>Capstone sequence</h3><ol><li>Build a typed command-line unit converter using derived types.</li><li>Build a package-based bounded event log with private representation and tests.</li><li>Build a generic bounded queue, instantiate it for two element types, and expose only a minimal interface.</li><li>Build a producer-consumer simulation using tasks and a protected queue.</li><li>Add contracts for queue bounds and state transitions.</li><li>Move a small contract-rich package into SPARK analysis and inspect the proof obligations.</li><li>Add a narrow C boundary or representation clause behind an adapter package.</li></ol>
+<div class="checklist" id="roadChecks"><label><input type="checkbox" data-save="r1">I can explain derived types versus subtypes.</label><label><input type="checkbox" data-save="r2">I can split a package into a stable specification and replaceable body.</label><label><input type="checkbox" data-save="r3">I can instantiate a generic package and explain its formal parameters.</label><label><input type="checkbox" data-save="r4">I can distinguish a task rendezvous from a protected entry barrier.</label><label><input type="checkbox" data-save="r5">I can state which assumptions belong in <code>Pre</code>, <code>Post</code>, or a type invariant.</label><label><input type="checkbox" data-save="r6">I can isolate a C or hardware boundary without contaminating the domain layer.</label></div>
+</div></section>
+
+<section class="chapter" id="cheatsheet" data-search="cheat sheet syntax quick reference keywords declaration loops package generic task protected contract c interface build commands">
+<div class="chapter-head"><div><div class="chapter-num">25 · Cheat sheet</div><h2>Compact reference</h2><p>Use this after the conceptual material, not instead of it.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<div class="columns"><div><h3>Declarations</h3><pre><code>Count : Natural := 0;
+Limit : constant Positive := 10;
+subtype Percent is Integer range 0 .. 100;
+type State is (Idle, Active, Faulted);
+type Meters is new Float;
+type Vector is array (1 .. 3) of Float;</code></pre><h3>Control flow</h3><pre><code>if X &gt; 0 then ... elsif ... else ... end if;
+case State is when Idle =&gt; ... when others =&gt; ... end case;
+for I in Items'Range loop ... end loop;
+while Ready loop ... end loop;
+exit when Done;</code></pre><h3>Build</h3><pre><code>alr init --bin app
+alr build
+alr run
+gnatmake hello.adb
+gprbuild -P app.gpr</code></pre></div><div><h3>Packages and generics</h3><pre><code>package P is ... private ... end P;
+package body P is ... end P;
+
+generic
+   type Item is private;
+package Box is ... end Box;
+package Int_Box is new Box (Integer);</code></pre><h3>Concurrency</h3><pre><code>task type Worker is entry Submit (J : Job); end Worker;
+task body Worker is begin accept Submit (J : Job) do ... end Submit; end Worker;
+
+protected type Queue is
+   entry Put (J : Job);
+private
+   Count : Natural := 0;
+end Queue;</code></pre><h3>Contracts</h3><pre><code>procedure Push (S : in out Stack; X : Item)
+with Pre  =&gt; not Full (S),
+     Post =&gt; Length (S) = Length (S'Old) + 1;</code></pre></div></div>
+</div></section>
+
+<section class="chapter" id="sources" data-search="sources references official ada reference manual ada 2022 adacore learn gnat user guide gprbuild alire spark documentation">
+<div class="chapter-head"><div><div class="chapter-num">26 · Sources</div><h2>Primary references used for this guide</h2><p>Use the tutorial for orientation; use the official references when exact semantics matter.</p></div><button class="toggle">−</button></div>
+<div class="chapter-body">
+<ul><li><a href="https://www.ada-auth.org/standards/ada22.html" target="_blank" rel="noopener">Ada 2022 Language Reference Manual</a>: normative language-reference entry point.</li><li><a href="https://www.ada-auth.org/standards/22over/html/Ov22-TOC.html" target="_blank" rel="noopener">Overview of Ada 2022</a>: focused overview of additions in the 2022 revision.</li><li><a href="https://docs.adacore.com/gnat_ugn-docs/html/gnat_ugn/gnat_ugn.html" target="_blank" rel="noopener">GNAT User’s Guide for Native Platforms</a>: build and compiler workflow.</li><li><a href="https://docs.adacore.com/gnat_rm-docs/html/gnat_rm/gnat_rm/implementation_of_ada_2022_features.html" target="_blank" rel="noopener">GNAT Reference Manual: Implementation of Ada 2022 Features</a>: feature-by-feature compiler implementation status and language-mode notes.</li><li><a href="https://docs.adacore.com/gprbuild-docs/html/gprbuild_ug.html" target="_blank" rel="noopener">GPRbuild and GPR Companion Tools User’s Guide</a>: project-file and multi-system build model.</li><li><a href="https://alire.ada.dev/docs/" target="_blank" rel="noopener">Alire documentation</a>: crate initialization, build, run, and dependency workflow.</li><li><a href="https://learn.adacore.com/courses/intro-to-ada/index.html" target="_blank" rel="noopener">Introduction to Ada</a> and <a href="https://learn.adacore.com/courses/advanced-ada/index.html" target="_blank" rel="noopener">Advanced Ada</a>: structured learning material.</li><li><a href="https://learn.adacore.com/courses/intro-to-spark/index.html" target="_blank" rel="noopener">Introduction to SPARK</a>: formal-verification orientation and labs.</li></ul>
+<div class="callout"><b>Reference discipline:</b> this guide compresses the learning path. It is not a replacement for the Ada Reference Manual, your compiler’s implementation notes, or target-specific documentation.</div>
+</div></section>
+<div class="footer">Ada A–Z interactive guide · Ada 2022 language baseline · standalone offline artifact</div>
+</div></section>
+
+<section class="view" id="view-map"><div class="content">
+<section class="hero"><div class="eyebrow">Interactive concept map</div><h1>Architecture<br />at a glance</h1><p>Select a node. The map shows how Ada’s language mechanisms reinforce explicit boundaries, constrained state, and checkable transitions.</p></section>
+<div class="map-shell" style="margin-top:18px"><div class="visual"><svg viewBox="0 0 920 650" role="img" aria-label="Interactive Ada concept map">
+<g stroke="#23414b" stroke-width="4"><line x1="460" y1="325" x2="180" y2="130"/><line x1="460" y1="325" x2="460" y2="105"/><line x1="460" y1="325" x2="740" y2="130"/><line x1="460" y1="325" x2="180" y2="520"/><line x1="460" y1="325" x2="460" y2="545"/><line x1="460" y1="325" x2="740" y2="520"/></g>
+<g class="map-node active" data-topic="core"><circle cx="460" cy="325" r="94" fill="#102b35" stroke="#ffc857" stroke-width="4"/><text x="397" y="315" fill="#ffc857" font-size="25" font-weight="800">ADA CORE</text><text x="382" y="347" fill="#c7dedc" font-size="16">explicit engineering</text></g>
+<g class="map-node" data-topic="types"><rect x="75" y="75" width="210" height="110" rx="18" fill="#102b35" stroke="#5ed6c0"/><text x="124" y="123" fill="#ffc857" font-size="22" font-weight="800">Type system</text><text x="105" y="154" fill="#c7dedc" font-size="15">constrain valid state</text></g>
+<g class="map-node" data-topic="packages"><rect x="355" y="45" width="210" height="110" rx="18" fill="#102b35" stroke="#5ed6c0"/><text x="404" y="93" fill="#ffc857" font-size="22" font-weight="800">Packages</text><text x="382" y="124" fill="#c7dedc" font-size="15">control dependency seams</text></g>
+<g class="map-node" data-topic="contracts"><rect x="635" y="75" width="210" height="110" rx="18" fill="#102b35" stroke="#5ed6c0"/><text x="682" y="123" fill="#ffc857" font-size="22" font-weight="800">Contracts</text><text x="674" y="154" fill="#c7dedc" font-size="15">name obligations</text></g>
+<g class="map-node" data-topic="generics"><rect x="75" y="465" width="210" height="110" rx="18" fill="#102b35" stroke="#5ed6c0"/><text x="126" y="513" fill="#ffc857" font-size="22" font-weight="800">Generics</text><text x="102" y="544" fill="#c7dedc" font-size="15">reuse with static types</text></g>
+<g class="map-node" data-topic="tasking"><rect x="355" y="495" width="210" height="110" rx="18" fill="#102b35" stroke="#5ed6c0"/><text x="414" y="543" fill="#ffc857" font-size="22" font-weight="800">Tasking</text><text x="388" y="574" fill="#c7dedc" font-size="15">explicit coordination</text></g>
+<g class="map-node" data-topic="systems"><rect x="635" y="465" width="210" height="110" rx="18" fill="#102b35" stroke="#5ed6c0"/><text x="679" y="513" fill="#ffc857" font-size="22" font-weight="800">Systems edge</text><text x="664" y="544" fill="#c7dedc" font-size="15">layout · C · hardware</text></g>
+</svg></div><aside class="map-info" id="mapInfo"><h2>Ada core</h2><p>Ada aligns syntax with engineering intent. Select a node to inspect the architectural role of each mechanism.</p></aside></div>
+</div></section>
+
+<section class="view" id="view-lab"><div class="content">
+<section class="hero"><div class="eyebrow">Practice lab</div><h1>Test the<br />mental model</h1><p>These browser-side exercises reinforce reading and design. They do not compile Ada. Use a local GNAT or Alire project for executable verification.</p></section>
+<section class="chapter"><div class="chapter-head"><div><div class="chapter-num">Lab 01</div><h2>Quiz: choose the engineering interpretation</h2></div><button class="toggle">−</button></div><div class="chapter-body" id="quiz">
+<div class="quiz-q" data-answer="1"><h3>1. When should you use a derived type rather than a subtype?</h3><button data-choice="0">When you want shorter names for the same domain</button><button data-choice="1">When two values must remain incompatible even if they share a representation</button><button data-choice="2">Only when dynamic allocation is required</button><div class="explain">A derived type creates a distinct domain. A subtype constrains an existing domain without creating incompatibility.</div></div>
+<div class="quiz-q" data-answer="2"><h3>2. What is the architectural value of a package specification?</h3><button data-choice="0">It forces all implementation details into one file</button><button data-choice="1">It eliminates compilation dependencies entirely</button><button data-choice="2">It creates a stable visible contract while allowing the body to remain replaceable</button><div class="explain">Clients should depend on the specification. The body contains the implementation mechanism behind that seam.</div></div>
+<div class="quiz-q" data-answer="0"><h3>3. What does a protected entry barrier do?</h3><button data-choice="0">It delays the entry call until a state condition allows the operation</button><button data-choice="1">It makes every operation asynchronous</button><button data-choice="2">It disables mutual exclusion</button><div class="explain">A protected entry is callable when its barrier evaluates to true; callers wait while the barrier is closed.</div></div>
+<div class="quiz-q" data-answer="1"><h3>4. Which contract aspect primarily states the caller’s obligation?</h3><button data-choice="0">Post</button><button data-choice="1">Pre</button><button data-choice="2">Size</button><div class="explain"><code>Pre</code> states what must hold before a valid call. <code>Post</code> states what successful completion guarantees.</div></div>
+<div class="quiz-q" data-answer="2"><h3>5. Which is the safer default for foreign-language interop?</h3><button data-choice="0">Use C-compatible types throughout the domain layer</button><button data-choice="1">Expose raw addresses to every package that may need them</button><button data-choice="2">Translate C-compatible details inside a narrow boundary package</button><div class="explain">Foreign ABI details should remain at the edge. Internal packages should use domain-native types.</div></div>
+<div class="split"><button class="action" id="scoreQuiz">Score quiz</button><span id="quizScore" class="small">Answer each question, then score the result.</span></div>
+</div></section>
+<section class="chapter"><div class="chapter-head"><div><div class="chapter-num">Lab 02</div><h2>Design drills</h2><p>Open-ended prompts for local implementation.</p></div><button class="toggle">−</button></div><div class="chapter-body"><div class="three columns"><div class="card"><h3>Typed quantities</h3><p>Define <code>Celsius</code>, <code>Fahrenheit</code>, and <code>Kelvin</code> as separate domains. Write explicit conversion functions. Add a subtype that rejects physically invalid Kelvin values.</p></div><div class="card"><h3>Bounded queue</h3><p>Write a generic queue package with private representation, capacity as a generic formal, <code>Enqueue</code>, <code>Dequeue</code>, <code>Is_Full</code>, and <code>Is_Empty</code>.</p></div><div class="card"><h3>Concurrent worker</h3><p>Wrap the queue in a protected type. Add a task that dequeues work and processes jobs. State where waiting can occur and where it must not.</p></div></div></div></section>
+<section class="chapter"><div class="chapter-head"><div><div class="chapter-num">Lab 03</div><h2>Contract classification</h2><p>Decide where each rule belongs.</p></div><button class="toggle">−</button></div><div class="chapter-body"><div class="table-wrap"><table><tr><th>Rule</th><th>Likely home</th><th>Reason</th></tr><tr><td>A withdrawal amount must not exceed the current balance before debit</td><td><code>Pre</code></td><td>Caller obligation for a valid request</td></tr><tr><td>A successful push increases stack length by one</td><td><code>Post</code></td><td>Provider guarantee after successful completion</td></tr><tr><td>A queue count is never larger than its storage capacity</td><td>Type invariant or private representation invariant</td><td>Must remain true across the abstraction’s visible operations</td></tr><tr><td>A protected dequeue may execute only while count is positive</td><td>Entry barrier</td><td>Concurrency admission rule, not merely a post-hoc assertion</td></tr></table></div></div></section>
+</div></section>
+
+<section class="view" id="view-glossary"><div class="content">
+<section class="hero"><div class="eyebrow">Glossary</div><h1>Key terms<br />without fog</h1><p>Filter the reference vocabulary used throughout the guide.</p></section>
+<input class="search" id="glossSearch" placeholder="Filter glossary…" style="margin:18px 0 12px;max-width:520px" />
+<div class="glossary-grid" id="glossaryGrid"></div>
+</div></section>
+</main></div>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')];
+const search=document.getElementById('search');
+function toggleChapter(ch,open){ch.classList.toggle('closed',!open); const b=ch.querySelector('.toggle'); if(b)b.textContent=open?'−':'+'}
+chapters.forEach(ch=>{const btn=ch.querySelector('.toggle'); if(btn)btn.addEventListener('click',()=>toggleChapter(ch,ch.classList.contains('closed')))});
+document.getElementById('expandAll').onclick=()=>chapters.forEach(c=>toggleChapter(c,true));
+document.getElementById('collapseAll').onclick=()=>chapters.forEach(c=>toggleChapter(c,false));
+document.getElementById('clearSearch').onclick=()=>{search.value='';filterChapters()};
+function filterChapters(){const q=search.value.toLowerCase().trim();chapters.forEach(ch=>{const hit=!q||(ch.dataset.search||'').includes(q)||ch.textContent.toLowerCase().includes(q);ch.classList.toggle('hidden',!hit)});document.querySelectorAll('.nav a').forEach(a=>{const target=document.querySelector(a.getAttribute('href'));a.classList.toggle('hidden',target&&target.classList.contains('hidden'))})}
+search.addEventListener('input',filterChapters);
+window.addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;document.getElementById('progress').style.width=(max?scrollY/max*100:0)+'%';let current='';document.querySelectorAll('#view-guide .chapter').forEach(s=>{if(s.offsetTop-110<=scrollY)current=s.id});document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current))});
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('light');
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('view-'+t.dataset.view).classList.add('active');scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=async()=>{await navigator.clipboard.writeText(pre.innerText.replace(/^copy\n/,''));b.textContent='copied';setTimeout(()=>b.textContent='copy',900)};pre.appendChild(b)});
+document.querySelectorAll('.code-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.code-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.code-pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.code).classList.add('active')});
+document.getElementById('traceLoop').onclick=()=>{let n=Math.max(1,Math.min(30,Number(document.getElementById('loopN').value)||1)),sum=0,lines=['Sum := 0'];for(let i=1;i<=n;i++){sum+=i;lines.push(`I = ${i.toString().padStart(2,' ')}  →  Sum := ${sum}`)}lines.push(`Result = ${sum}`);document.getElementById('loopOutput').textContent=lines.join('\n')};
+document.getElementById('callEntry').onclick=()=>{const dot=document.getElementById('rvDot'),s=document.getElementById('rvStatus');dot.classList.remove('go');void dot.offsetWidth;dot.classList.add('go');s.textContent='accepting Submit…';setTimeout(()=>s.textContent='rendezvous complete',650);setTimeout(()=>s.textContent='waiting at select',1500)};
+let jobs=[];function renderQueue(msg=''){const box=document.getElementById('queue');box.innerHTML=jobs.map(j=>`<span class="job">J${j}</span>`).join('');document.getElementById('queueStatus').textContent=`Count = ${jobs.length} · enqueue barrier ${jobs.length<4?'open':'closed'} · dequeue barrier ${jobs.length?'open':'closed'}${msg?' · '+msg:''}`};document.getElementById('enqueue').onclick=()=>{if(jobs.length<4){jobs.push((jobs.at(-1)||0)+1);renderQueue('enqueued')}else renderQueue('enqueue waits: queue full')};document.getElementById('dequeue').onclick=()=>{if(jobs.length){jobs.shift();renderQueue('dequeued')}else renderQueue('dequeue waits: queue empty')};renderQueue();
+document.querySelectorAll('[data-save]').forEach(x=>{try{x.checked=localStorage.getItem('ada-'+x.dataset.save)==='1';x.onchange=()=>{try{localStorage.setItem('ada-'+x.dataset.save,x.checked?'1':'0')}catch(_){}}}catch(_){x.onchange=()=>{}}});
+document.querySelectorAll('.quiz-q button').forEach(b=>b.onclick=()=>{const q=b.closest('.quiz-q');q.querySelectorAll('button').forEach(x=>x.classList.remove('good','bad'));b.classList.add(b.dataset.choice===q.dataset.answer?'good':'bad');q.dataset.selected=b.dataset.choice;q.classList.add('answered')});document.getElementById('scoreQuiz').onclick=()=>{const qs=[...document.querySelectorAll('.quiz-q')];const good=qs.filter(q=>q.dataset.selected===q.dataset.answer).length;document.getElementById('quizScore').textContent=`Score: ${good}/${qs.length}. ${good===qs.length?'The core distinctions are coherent.':'Revisit the explanations for any missed items.'}`};
+const mapData={core:['Ada core','Ada makes architecture legible: strong types constrain values, package specs control dependencies, contracts name responsibilities, tasking structures coordination, and boundary features isolate low-level facts.'],types:['Type system','Use derived types to separate domains, subtypes to constrain accepted values, enumerations to name states, records to group coherent data, and discriminants to encode shape-changing variants.'],packages:['Packages','Specifications define visible contracts; bodies hide implementation. Child packages decompose large domains. Keep public surfaces intentionally small because every export permits a dependency.'],contracts:['Contracts','Preconditions state caller obligations. Postconditions state provider guarantees. Predicates and invariants narrow valid state. Contracts improve review even before proof tooling enters the workflow.'],generics:['Generics','Generics reuse algorithms and abstractions while retaining static type information. Explicit formal parameters state the exact capabilities and values required by an instantiation.'],tasking:['Tasking','Tasks express concurrent activities. Rendezvous synchronizes task entry calls. Protected objects own shared state and admit operations through functions, procedures, and barrier-controlled entries.'],systems:['Systems edge','Representation clauses, volatile and atomic aspects, access types, and C interfaces support low-level integration. Keep them behind adapter packages so domain code remains typed and portable.']};document.querySelectorAll('.map-node').forEach(n=>n.onclick=()=>{document.querySelectorAll('.map-node').forEach(x=>x.classList.remove('active'));n.classList.add('active');const [h,p]=mapData[n.dataset.topic];document.getElementById('mapInfo').innerHTML=`<h2>${h}</h2><p>${p}</p>`});
+const glossary=[['Access type','A pointer-like type that designates objects or subprograms. Use deliberately because ownership and lifetime become design concerns.'],['Aspect','A language mechanism for attaching properties such as Pre, Post, Volatile, Import, Export, or Size to an entity.'],['Barrier','A boolean condition controlling whether a protected entry is open for execution.'],['Binder','The Ada build step that handles language-level elaboration ordering and produces information needed before linking.'],['Child package','A hierarchically named package such as Devices.Serial that extends decomposition beneath a parent unit.'],['Compilation unit','A separately compilable Ada unit, such as a package specification, package body, procedure, function, or generic unit.'],['Contract','A checkable statement of obligation or guarantee, commonly expressed through Pre, Post, predicates, and invariants.'],['Controlled type','A type that can define initialization, adjustment after copying, and finalization behavior.'],['Derived type','A new, distinct type created from an existing type. Values do not mix implicitly with the parent domain.'],['Discriminant','A parameter associated with a type or object, often used to control variant-record shape or bounds.'],['Elaboration','Language-defined initialization activity associated with declarations and library-unit startup.'],['Entry','A synchronization operation declared by a task or protected type.'],['Generic','A compile-time parameterized package or subprogram that is explicitly instantiated.'],['GNAT','A major Ada compiler toolchain and development environment.'],['GPRbuild','A project-oriented build tool suitable for larger Ada or multi-language systems.'],['Limited type','A type whose copying is restricted, useful when identity or unique ownership matters.'],['Package body','The implementation part of a package. It contains hidden mechanism behind the visible specification.'],['Package specification','The visible contract of a package. Clients compile against this surface.'],['Predicate','An additional validity condition for values of a subtype.'],['Private type','A type whose full representation is hidden from clients until the private part of a package specification.'],['Protected object','A synchronized shared-state abstraction with protected functions, procedures, and barrier-controlled entries.'],['Rendezvous','A synchronization event between a calling task and a task accepting an entry call.'],['Representation clause','A declaration controlling physical layout, such as component bit positions in a record.'],['SPARK','An Ada-related analyzable subset and verification ecosystem for flow analysis and proof of selected properties.'],['Subtype','A constrained or refined view of an existing type; unlike a derived type, it does not create a distinct incompatible domain.'],['Tagged type','A record type supporting extension and dispatching operations.'],['Task','A language-level concurrent activity.'],['Type invariant','A condition intended to remain true for objects of a type at defined visible boundaries.']];const grid=document.getElementById('glossaryGrid');function renderGloss(){const q=document.getElementById('glossSearch').value.toLowerCase();grid.innerHTML=glossary.filter(([a,b])=>(a+' '+b).toLowerCase().includes(q)).map(([a,b])=>`<div class="term"><b>${a}</b><span>${b}</span></div>`).join('')}document.getElementById('glossSearch').oninput=renderGloss;renderGloss();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

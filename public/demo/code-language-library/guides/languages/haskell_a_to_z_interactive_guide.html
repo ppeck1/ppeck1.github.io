@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haskell A-to-Z — Interactive Field Guide</title>
+<meta name="description" content="A dense, interactive Haskell guide from first expressions to advanced GHC design patterns.">
+<style>
+:root{
+  --bg:#07111d;--panel:#0d1b2a;--panel2:#11243a;--ink:#e8f2ff;--muted:#9fb4ca;
+  --line:#29445d;--accent:#79c7ff;--accent2:#b69cff;--good:#75ddb1;--warn:#ffd37a;
+  --bad:#ff8c9a;--code:#07131f;--shadow:0 14px 40px rgba(0,0,0,.28);
+  --max:1500px;--sidebar:290px;
+}
+[data-theme="light"]{
+  --bg:#f6f8fb;--panel:#ffffff;--panel2:#edf4fb;--ink:#142536;--muted:#536b80;
+  --line:#c8d9e8;--accent:#006fba;--accent2:#714cc2;--good:#007d56;--warn:#9b5d00;
+  --bad:#b82a42;--code:#f4f8fb;--shadow:0 14px 34px rgba(45,70,92,.13);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent)} code,kbd,pre{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+button,input{font:inherit}.app{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:rgba(7,17,29,.93);backdrop-filter:blur(12px);padding:18px}
+[data-theme="light"] aside{background:rgba(255,255,255,.94)}
+.brand{display:flex;gap:11px;align-items:center;margin-bottom:12px}.logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+background:linear-gradient(135deg,var(--accent2),var(--accent));color:#07111d;font-weight:900;box-shadow:var(--shadow)}
+.brand strong{display:block;letter-spacing:.04em}.tiny{font-size:12px;color:var(--muted)}
+.search{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;margin:8px 0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer}
+.btn:hover,.btn.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(121,199,255,.13)}
+.progress-shell{height:6px;background:var(--panel2);border-radius:10px;overflow:hidden;margin:10px 0 4px}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+#toc{margin-top:14px;display:grid;gap:2px}#toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:7px;font-size:13px}
+#toc a:hover,#toc a.current{background:var(--panel2);color:var(--accent)}
+main{min-width:0}.hero{padding:68px clamp(22px,5vw,74px) 36px;background:
+radial-gradient(circle at 78% 12%,rgba(121,199,255,.16),transparent 26%),
+radial-gradient(circle at 24% 12%,rgba(182,156,255,.17),transparent 30%)}
+.wrap{max-width:var(--max);margin:auto}.eyebrow{letter-spacing:.17em;text-transform:uppercase;font-size:12px;color:var(--accent)}
+h1{font-size:clamp(38px,6vw,76px);line-height:1.03;margin:.16em 0}.lead{max-width:920px;font-size:18px;color:var(--muted)}
+.hero-grid,.grid2,.grid3{display:grid;gap:14px}.hero-grid{grid-template-columns:repeat(4,1fr);margin-top:26px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.stat,.card,.callout,.visual,.exercise{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:23px;color:var(--accent)}.stat span{color:var(--muted);font-size:13px}
+.content{padding:18px clamp(18px,4vw,58px) 76px}.chapter{max-width:var(--max);margin:22px auto;padding:26px;border:1px solid var(--line);background:var(--panel);border-radius:16px;box-shadow:var(--shadow)}
+.chapter.hidden{display:none}.chapter h2{font-size:29px;margin:0 0 9px}.chapter h3{font-size:20px;margin-top:24px}.chapter h4{font-size:16px;color:var(--accent);margin:16px 0 5px}
+.chapter p,.chapter li{max-width:1120px}.muted{color:var(--muted)}.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);
+background:var(--panel2);border-radius:999px;padding:3px 9px;font-size:12px;color:var(--muted);margin:2px}
+.badge{display:inline-block;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.beginner{background:rgba(117,221,177,.15);color:var(--good)}.intermediate{background:rgba(255,211,122,.15);color:var(--warn)}
+.advanced{background:rgba(182,156,255,.16);color:var(--accent2)}.portable{background:rgba(121,199,255,.15);color:var(--accent)}
+.ghc{background:rgba(255,140,154,.16);color:var(--bad)}
+pre{position:relative;overflow:auto;padding:15px;border-radius:11px;border:1px solid var(--line);background:var(--code);line-height:1.52;font-size:13px}
+.copy{position:absolute;right:7px;top:7px;padding:3px 7px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer;font-size:11px}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:14px}th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--accent)}
+details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;color:var(--accent);font-weight:700}
+.callout{background:var(--panel2);box-shadow:none}.callout.warn{border-left:4px solid var(--warn)}.callout.good{border-left:4px solid var(--good)}.callout.bad{border-left:4px solid var(--bad)}
+kbd{border:1px solid var(--line);background:var(--panel2);border-radius:5px;padding:1px 5px;font-size:12px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.tab{padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+.tab.active{color:var(--accent);border-color:var(--accent)}.tabpanel{display:none}.tabpanel.active{display:block}
+svg{max-width:100%;height:auto}.diagram text{font-family:Inter,system-ui,sans-serif;fill:var(--ink);font-size:13px}.diagram .box{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.diagram .arrow{stroke:var(--accent);stroke-width:2;marker-end:url(#arrow)}.diagram .accent{fill:var(--accent)}.diagram .muted{fill:var(--muted)}
+.quiz-q{padding:12px 0;border-bottom:1px solid var(--line)}.choice{display:block;width:100%;text-align:left;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);cursor:pointer}
+.choice.correct{border-color:var(--good);color:var(--good)}.choice.wrong{border-color:var(--bad);color:var(--bad)}
+.letter-index{display:flex;gap:5px;flex-wrap:wrap}.letter-index a{text-decoration:none;width:30px;height:30px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:7px}
+.glossary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.term{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px}.term b{color:var(--accent)}
+.checklist label{display:block;padding:5px 0}.checklist input{accent-color:var(--accent)}
+.footer{max-width:var(--max);margin:auto;color:var(--muted);padding:20px 0 60px}
+.mobilebar{display:none}
+@media(max-width:1050px){.hero-grid{grid-template-columns:repeat(2,1fr)}.grid3,.glossary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.app{display:block}aside{display:none}.mobilebar{display:flex;position:sticky;top:0;z-index:10;padding:9px 12px;gap:7px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hero{padding-top:45px}.grid2,.grid3,.glossary-grid{grid-template-columns:1fr}.chapter{padding:17px}.hero-grid{grid-template-columns:1fr 1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="haskell">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="haskell" data-library-root="../../">
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">λ</div><div><strong>HASKELL A–Z</strong><span class="tiny">Interactive field guide</span></div></div>
+  <input id="search" class="search" placeholder="Filter chapters…" aria-label="Filter chapters">
+  <div class="controls">
+    <button id="theme" class="btn">Theme</button>
+    <button id="expand" class="btn">Expand details</button>
+    <button id="resetProgress" class="btn">Reset checks</button>
+  </div>
+  <div class="tiny">Reading position</div><div class="progress-shell"><div id="progress" class="progress-bar"></div></div>
+  <div id="toc"></div>
+</aside>
+<main>
+<div class="mobilebar"><button id="mobileTheme" class="btn">Theme</button><input id="mobileSearch" class="search" placeholder="Filter chapters…" aria-label="Filter chapters"></div>
+<header class="hero">
+<div class="wrap">
+<div class="eyebrow">Functional programming • static types • lazy evaluation</div>
+<h1>Haskell<br>A-to-Z</h1>
+<p class="lead">A compact textbook, visual atlas, and practical reference. Start with expressions and a REPL. End with type-level design, concurrency, profiling, and the judgement required to choose the smallest abstraction that preserves the program’s meaning.</p>
+<div class="hero-grid">
+<div class="stat"><b>26</b><span>letter-indexed concepts</span></div>
+<div class="stat"><b>26</b><span>progressive chapters</span></div>
+<div class="stat"><b>6</b><span>interactive visual labs</span></div>
+<div class="stat"><b>1</b><span>portable standalone file</span></div>
+</div>
+</div>
+</header>
+
+<div class="content">
+<section id="orientation" class="chapter" data-title="Orientation: what Haskell is">
+<h2>0. Orientation: What Haskell Is</h2>
+<p><span class="badge beginner">Beginner</span> <span class="badge portable">Portable core</span></p>
+<p>Haskell is a statically typed, purely functional language with non-strict evaluation. A Haskell program is primarily a collection of declarations and expressions. Values are not mutated in place. Effects are modeled explicitly in types. Functions are values, and the type checker is an active design partner rather than a final gate.</p>
+<div class="grid3">
+<div class="callout"><h4>Pure by default</h4><p>The same pure function applied to the same inputs denotes the same output. This makes local reasoning, substitution, testing, and refactoring unusually strong.</p></div>
+<div class="callout"><h4>Types carry structure</h4><p>Algebraic data types, parametric polymorphism, and typeclasses let a program say what states are valid and which capabilities are required.</p></div>
+<div class="callout"><h4>Evaluation is non-strict</h4><p>Expressions are evaluated when demanded. This enables composition and infinite structures, while requiring care around memory usage.</p></div>
+</div>
+<h3>A minimal mental model</h3>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 920 235" role="img" aria-label="Haskell mental model diagram">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="accent"/></marker></defs>
+<rect class="box" x="25" y="68" width="170" height="84" rx="12"/><text x="56" y="101">Expressions</text><text class="muted" x="50" y="128">produce values</text>
+<rect class="box" x="260" y="68" width="170" height="84" rx="12"/><text x="298" y="101">Types</text><text class="muted" x="282" y="128">constrain meaning</text>
+<rect class="box" x="495" y="68" width="170" height="84" rx="12"/><text x="530" y="101">Effects</text><text class="muted" x="516" y="128">made explicit</text>
+<rect class="box" x="730" y="68" width="165" height="84" rx="12"/><text x="766" y="101">Runtime</text><text class="muted" x="748" y="128">evaluates demand</text>
+<line class="arrow" x1="195" y1="110" x2="255" y2="110"/><line class="arrow" x1="430" y1="110" x2="490" y2="110"/><line class="arrow" x1="665" y1="110" x2="725" y2="110"/>
+<text class="muted" x="237" y="188">Design loop: model the domain → ask the type checker → refine the representation</text>
+</svg>
+</div>
+<h3>Standard versus implementation</h3>
+<p>The formal language reference remains the <strong>Haskell 2010 Language Report</strong>. In contemporary development, GHC is the dominant compiler and exposes language editions such as <code>GHC2024</code>, plus individually selectable extensions. Treat the report as the portable baseline and GHC features as explicit implementation choices.</p>
+<div class="callout warn"><strong>Do not learn Haskell as “syntax plus monads.”</strong> Learn it as representation design: choose types that encode valid states, write pure transformations, then place effects at deliberate boundaries.</div>
+</section>
+
+<section id="az" class="chapter" data-title="A–Z concept index">
+<h2>1. A–Z Concept Index</h2>
+<p>Use this as a compression layer after reading the chapters. Each letter points to a load-bearing concept.</p>
+<div class="letter-index">
+<a href="#az-a">A</a><a href="#az-b">B</a><a href="#az-c">C</a><a href="#az-d">D</a><a href="#az-e">E</a><a href="#az-f">F</a><a href="#az-g">G</a><a href="#az-h">H</a><a href="#az-i">I</a><a href="#az-j">J</a><a href="#az-k">K</a><a href="#az-l">L</a><a href="#az-m">M</a><a href="#az-n">N</a><a href="#az-o">O</a><a href="#az-p">P</a><a href="#az-q">Q</a><a href="#az-r">R</a><a href="#az-s">S</a><a href="#az-t">T</a><a href="#az-u">U</a><a href="#az-v">V</a><a href="#az-w">W</a><a href="#az-x">X</a><a href="#az-y">Y</a><a href="#az-z">Z</a>
+</div>
+<div class="grid3" style="margin-top:14px">
+<div class="term" id="az-a"><b>A — Algebraic data types</b><br><span class="muted">Model choices and products directly.</span></div>
+<div class="term" id="az-b"><b>B — Bind</b><br><span class="muted"><code>(&gt;&gt;=)</code> sequences context-dependent steps.</span></div>
+<div class="term" id="az-c"><b>C — Currying</b><br><span class="muted">Functions take one argument and may return functions.</span></div>
+<div class="term" id="az-d"><b>D — Do notation</b><br><span class="muted">Readable syntax for sequenced actions.</span></div>
+<div class="term" id="az-e"><b>E — Equational reasoning</b><br><span class="muted">Replace equals with equals in pure code.</span></div>
+<div class="term" id="az-f"><b>F — Functor</b><br><span class="muted">Map a pure function through a structure.</span></div>
+<div class="term" id="az-g"><b>G — Guards</b><br><span class="muted">Choose equations by predicates.</span></div>
+<div class="term" id="az-h"><b>H — Higher-order functions</b><br><span class="muted">Accept or return functions.</span></div>
+<div class="term" id="az-i"><b>I — IO</b><br><span class="muted">A type for effectful actions.</span></div>
+<div class="term" id="az-j"><b>J — Join</b><br><span class="muted">Flatten nested monadic structure.</span></div>
+<div class="term" id="az-k"><b>K — Kinds</b><br><span class="muted">Types classify values; kinds classify types.</span></div>
+<div class="term" id="az-l"><b>L — Laziness</b><br><span class="muted">Evaluate demanded portions of expressions.</span></div>
+<div class="term" id="az-m"><b>M — Monoid</b><br><span class="muted">Associative combination with an identity.</span></div>
+<div class="term" id="az-n"><b>N — Newtype</b><br><span class="muted">Distinct type, same runtime representation.</span></div>
+<div class="term" id="az-o"><b>O — Opt-in extensions</b><br><span class="muted">Use compiler features intentionally.</span></div>
+<div class="term" id="az-p"><b>P — Pattern matching</b><br><span class="muted">Deconstruct values by shape.</span></div>
+<div class="term" id="az-q"><b>Q — QuickCheck</b><br><span class="muted">Test laws and properties over generated inputs.</span></div>
+<div class="term" id="az-r"><b>R — Recursion</b><br><span class="muted">Structural decomposition; often abstracted by folds.</span></div>
+<div class="term" id="az-s"><b>S — STM</b><br><span class="muted">Composable transactions for shared state.</span></div>
+<div class="term" id="az-t"><b>T — Typeclasses</b><br><span class="muted">Ad-hoc polymorphism by capability.</span></div>
+<div class="term" id="az-u"><b>U — Unboxed values</b><br><span class="muted">Advanced representation and performance tools.</span></div>
+<div class="term" id="az-v"><b>V — Values</b><br><span class="muted">Immutable denotations produced by expressions.</span></div>
+<div class="term" id="az-w"><b>W — Where clauses</b><br><span class="muted">Local named definitions attached to an equation.</span></div>
+<div class="term" id="az-x"><b>X — eXtensions</b><br><span class="muted">GHC language switches, not casual decorations.</span></div>
+<div class="term" id="az-y"><b>Y — Y combinator idea</b><br><span class="muted">Recursion can be encoded through fixed points.</span></div>
+<div class="term" id="az-z"><b>Z — Zip</b><br><span class="muted">Combine structures positionally; watch truncation semantics.</span></div>
+</div>
+</section>
+
+<section id="toolchain" class="chapter" data-title="Toolchain and first project">
+<h2>2. Toolchain and First Project</h2>
+<p><span class="badge beginner">Beginner</span> <span class="badge ghc">Modern GHC practice</span></p>
+<p>The normal entry point is <strong>GHCup</strong>, which manages GHC, Cabal, Stack, and Haskell Language Server. For a first project, use Cabal. Keep Stack installed because some repositories use it.</p>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 1020 265" role="img" aria-label="Haskell toolchain">
+<defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="accent"/></marker></defs>
+<rect class="box" x="30" y="82" width="160" height="80" rx="12"/><text x="80" y="115">GHCup</text><text class="muted" x="50" y="140">installer / version manager</text>
+<rect class="box" x="245" y="28" width="155" height="75" rx="12"/><text x="300" y="60">GHC</text><text class="muted" x="267" y="84">compiler + GHCi</text>
+<rect class="box" x="245" y="136" width="155" height="75" rx="12"/><text x="293" y="168">HLS</text><text class="muted" x="267" y="192">editor assistance</text>
+<rect class="box" x="470" y="28" width="155" height="75" rx="12"/><text x="523" y="60">Cabal</text><text class="muted" x="488" y="84">build + package tool</text>
+<rect class="box" x="470" y="136" width="155" height="75" rx="12"/><text x="524" y="168">Stack</text><text class="muted" x="493" y="192">alternative workflow</text>
+<rect class="box" x="710" y="82" width="270" height="80" rx="12"/><text x="796" y="115">Your project</text><text class="muted" x="745" y="140">modules • dependencies • tests • executable</text>
+<line x1="190" y1="105" x2="240" y2="70" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow2)"/><line x1="190" y1="138" x2="240" y2="170" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow2)"/>
+<line x1="400" y1="66" x2="465" y2="66" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow2)"/><line x1="400" y1="173" x2="465" y2="173" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow2)"/>
+<line x1="625" y1="66" x2="705" y2="105" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow2)"/><line x1="625" y1="173" x2="705" y2="138" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow2)"/>
+</svg>
+</div>
+<div class="grid2">
+<div>
+<h3>Install and verify</h3>
+<pre><button class="copy">copy</button># Follow the platform-specific GHCup instructions.
+ghcup tui
+
+# Verify tools
+ghc --version
+ghci
+cabal --version
+stack --version</pre>
+</div>
+<div>
+<h3>Start a Cabal application</h3>
+<pre><button class="copy">copy</button>mkdir hello-haskell
+cd hello-haskell
+cabal init --non-interactive
+cabal run
+
+# Useful development loop
+cabal repl
+cabal build
+cabal test</pre>
+</div>
+</div>
+<h3>GHCi: your laboratory</h3>
+<table><thead><tr><th>Command</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>:type</code> or <code>:t</code></td><td>Ask for an inferred type</td><td><code>:t map</code></td></tr>
+<tr><td><code>:info</code> or <code>:i</code></td><td>Inspect a type, class, or value</td><td><code>:i Maybe</code></td></tr>
+<tr><td><code>:load</code> or <code>:l</code></td><td>Load a module</td><td><code>:l app/Main.hs</code></td></tr>
+<tr><td><code>:reload</code> or <code>:r</code></td><td>Reload changed files</td><td><code>:r</code></td></tr>
+<tr><td><code>:set +m</code></td><td>Enable multiline parsing</td><td><code>:set +m</code></td></tr>
+<tr><td><code>:set -X…</code></td><td>Enable an extension in the REPL</td><td><code>:set -XTypeApplications</code></td></tr>
+<tr><td><code>:quit</code></td><td>Exit GHCi</td><td><code>:q</code></td></tr>
+</tbody></table>
+<div class="callout good"><strong>Working rhythm:</strong> make a tiny change, run <code>cabal repl</code>, ask <code>:type</code> frequently, and let compiler errors reveal where your model is underspecified.</div>
+</section>
+
+<section id="syntax" class="chapter" data-title="Syntax, layout, names, operators">
+<h2>3. Syntax, Layout, Names, and Operators</h2>
+<p><span class="badge beginner">Beginner</span> <span class="badge portable">Portable core</span></p>
+<h3>Declarations and expressions</h3>
+<pre><button class="copy">copy</button>-- A line comment
+{- A block comment, which may be nested. -}
+
+answer :: Int          -- type signature
+answer = 42            -- declaration
+
+greeting :: String -> String
+greeting name = "Hello, " ++ name
+
+main :: IO ()
+main = putStrLn (greeting "Ada")</pre>
+<p>Names beginning with lowercase letters denote variables and functions. Names beginning with uppercase letters denote data constructors, type constructors, and modules. Function application uses whitespace and binds tighter than infix operators: <code>f x + g y</code> means <code>(f x) + (g y)</code>.</p>
+<h3>The layout rule</h3>
+<p>Indentation can replace braces and semicolons. Align declarations belonging to the same block. When in doubt, indent child expressions farther than their parent keyword.</p>
+<div class="grid2">
+<div><pre><button class="copy">copy</button>describe n
+  | n < 0     = "negative"
+  | n == 0    = "zero"
+  | otherwise = "positive"</pre></div>
+<div><pre><button class="copy">copy</button>describe n = case compare n 0 of
+  LT -> "negative"
+  EQ -> "zero"
+  GT -> "positive"</pre></div>
+</div>
+<h3>Operators are functions</h3>
+<pre><button class="copy">copy</button>(+) 2 3              -- 5
+2 + 3                -- 5
+map (+ 1) [10,20]    -- [11,21]
+(10 `div` 3)         -- 3
+div 10 3             -- 3</pre>
+<table><thead><tr><th>Form</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>(operator)</code></td><td>Use an infix operator as an ordinary prefix function.</td></tr>
+<tr><td><code>`name`</code></td><td>Use an ordinary two-argument function as an infix operator.</td></tr>
+<tr><td><code>(+ 1)</code></td><td>Right section: a function that adds one.</td></tr>
+<tr><td><code>(10 /)</code></td><td>Left section: a function that divides ten by its input.</td></tr>
+<tr><td><code>infixl 6 +</code></td><td>Associativity and precedence declaration. Higher number binds tighter.</td></tr>
+</tbody></table>
+</section>
+
+<section id="functions" class="chapter" data-title="Functions, currying, composition">
+<h2>4. Functions: the Primary Material</h2>
+<p><span class="badge beginner">Beginner</span> <span class="badge portable">Portable core</span></p>
+<h3>One argument at a time</h3>
+<p>A function that appears to take several arguments is curried: it takes one argument and returns another function. Partial application follows naturally.</p>
+<pre><button class="copy">copy</button>add :: Int -> Int -> Int
+add x y = x + y
+
+add 2 3       -- 5
+add 2         -- :: Int -> Int
+map (add 2) [10,20,30]  -- [12,22,32]</pre>
+<h3>Lambdas, composition, and application</h3>
+<pre><button class="copy">copy</button>\x -> x * x                  -- anonymous function
+f . g                         -- \x -> f (g x)
+f $ expensiveCalculation x    -- low-precedence application
+map (negate . abs) values     -- compose transformations</pre>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 970 215" role="img" aria-label="Function composition diagram">
+<defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="accent"/></marker></defs>
+<rect class="box" x="44" y="70" width="155" height="72" rx="12"/><text x="105" y="111">x</text>
+<rect class="box" x="295" y="70" width="155" height="72" rx="12"/><text x="353" y="102">g</text><text class="muted" x="338" y="125">a → b</text>
+<rect class="box" x="545" y="70" width="155" height="72" rx="12"/><text x="606" y="102">f</text><text class="muted" x="586" y="125">b → c</text>
+<rect class="box" x="795" y="70" width="135" height="72" rx="12"/><text x="856" y="111">c</text>
+<line x1="199" y1="106" x2="290" y2="106" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow3)"/>
+<line x1="450" y1="106" x2="540" y2="106" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow3)"/>
+<line x1="700" y1="106" x2="790" y2="106" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow3)"/>
+<text class="muted" x="382" y="184">(f . g) x = f (g x)</text>
+</svg>
+</div>
+<h3>Interactive composition lab</h3>
+<div class="exercise">
+<div class="tabs" id="composeTabs">
+<button class="tab active" data-compose="pipeline">Transformation pipeline</button>
+<button class="tab" data-compose="partial">Partial application</button>
+<button class="tab" data-compose="pointfree">Point-free caution</button>
+</div>
+<div id="composeOutput" class="callout"></div>
+</div>
+<div class="callout warn"><strong>Clarity rule:</strong> composition is useful when it reveals a pipeline. Do not remove names merely to make code shorter. Names can preserve domain meaning.</div>
+</section>
+
+<section id="branching" class="chapter" data-title="Branching, pattern matching, local definitions">
+<h2>5. Branching, Pattern Matching, and Local Definitions</h2>
+<p><span class="badge beginner">Beginner</span> <span class="badge portable">Portable core</span></p>
+<p>Haskell favors equations selected by pattern shape. Pattern matching is not an afterthought: it is how algebraic data types become executable logic.</p>
+<div class="grid2">
+<div>
+<h3>Patterns and recursion</h3>
+<pre><button class="copy">copy</button>sumList :: Num a => [a] -> a
+sumList []       = 0
+sumList (x : xs) = x + sumList xs</pre>
+</div>
+<div>
+<h3>Guards and local names</h3>
+<pre><button class="copy">copy</button>bmiLabel :: Double -> Double -> String
+bmiLabel weight height
+  | bmi < 18.5 = "low"
+  | bmi < 25   = "typical"
+  | otherwise  = "high"
+  where
+    bmi = weight / height ^ 2</pre>
+</div>
+</div>
+<h3>Expression forms</h3>
+<pre><button class="copy">copy</button>-- if is an expression; both branches are required
+absolute x = if x < 0 then -x else x
+
+-- case inspects a value by shape
+safeHead xs = case xs of
+  []    -> Nothing
+  y : _ -> Just y
+
+-- let introduces names inside an expression
+area r = let square x = x * x
+         in pi * square r</pre>
+<div class="callout good">Prefer exhaustive matching. When a state is impossible by construction, encode that in the type instead of relying on a comment or a runtime branch.</div>
+</section>
+
+<section id="types" class="chapter" data-title="Types, polymorphism, inference">
+<h2>6. Types, Polymorphism, and Inference</h2>
+<p><span class="badge beginner">Beginner → Intermediate</span> <span class="badge portable">Portable core</span></p>
+<h3>Read signatures from the outside inward</h3>
+<table><thead><tr><th>Signature</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td><code>not :: Bool -> Bool</code></td><td>Accept a Boolean and return a Boolean.</td></tr>
+<tr><td><code>length :: [a] -> Int</code></td><td>Accept a list of any element type and return its length.</td></tr>
+<tr><td><code>map :: (a -> b) -> [a] -> [b]</code></td><td>Accept a transformation, then a list of inputs, then return transformed outputs.</td></tr>
+<tr><td><code>filter :: (a -> Bool) -> [a] -> [a]</code></td><td>Accept a predicate and retain matching elements.</td></tr>
+<tr><td><code>foldr :: (a -> b -> b) -> b -> [a] -> b</code></td><td>Replace list constructors with a combining function and an empty-case value.</td></tr>
+</tbody></table>
+<h3>Parametricity is a constraint and a gift</h3>
+<p>A function of type <code>a -> a</code> cannot inspect an arbitrary <code>a</code>. Without extra information, its useful implementation choices are limited. Generic signatures are often documentation of what code <em>cannot</em> do.</p>
+<h3>Type explorer</h3>
+<div class="exercise">
+<div class="tabs" id="typeTabs">
+<button class="tab active" data-type="map">map</button><button class="tab" data-type="fmap">fmap</button><button class="tab" data-type="traverse">traverse</button><button class="tab" data-type="bind">(&gt;&gt;=)</button><button class="tab" data-type="foldMap">foldMap</button>
+</div>
+<div id="typeOutput" class="callout"></div>
+</div>
+<h3>Type variables, concrete types, and constraints</h3>
+<pre><button class="copy">copy</button>identity :: a -> a
+identity x = x
+
+double :: Num a => a -> a
+double x = x + x
+
+renderEq :: (Eq a, Show a) => a -> a -> String
+renderEq x y = show x ++ if x == y then " = " else " /= " ++ show y</pre>
+<div class="callout warn"><code>Num a => a</code> is not the same as <code>Int</code>. Overloaded literals and operators are resolved through typeclasses. Add signatures at module boundaries and around important domain functions.</div>
+</section>
+
+<section id="adts" class="chapter" data-title="Algebraic data types, records, newtype">
+<h2>7. Algebraic Data Types, Records, and <code>newtype</code></h2>
+<p><span class="badge intermediate">Intermediate</span> <span class="badge portable">Portable core</span></p>
+<p>An algebraic data type is built from alternatives (“sum”) and fields (“product”). This is the central modeling tool in Haskell.</p>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 1000 300" role="img" aria-label="Algebraic data type tree">
+<defs><marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="accent"/></marker></defs>
+<rect class="box" x="390" y="24" width="215" height="66" rx="12"/><text x="443" y="56">Payment</text><text class="muted" x="424" y="78">sum: choose one</text>
+<rect class="box" x="90" y="178" width="225" height="80" rx="12"/><text x="142" y="208">CardPayment</text><text class="muted" x="117" y="232">number × expiry × amount</text>
+<rect class="box" x="390" y="178" width="215" height="80" rx="12"/><text x="443" y="208">CashPayment</text><text class="muted" x="425" y="232">amount</text>
+<rect class="box" x="690" y="178" width="225" height="80" rx="12"/><text x="749" y="208">CreditMemo</text><text class="muted" x="721" y="232">memoId × amount</text>
+<line x1="495" y1="90" x2="205" y2="174" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow4)"/>
+<line x1="498" y1="90" x2="498" y2="174" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow4)"/>
+<line x1="500" y1="90" x2="800" y2="174" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow4)"/>
+</svg>
+</div>
+<pre><button class="copy">copy</button>data Payment
+  = CardPayment CardNumber Expiry Money
+  | CashPayment Money
+  | CreditMemo MemoId Money
+  deriving (Eq, Show)
+
+data User = User
+  { userId   :: UserId
+  , userName :: String
+  , active   :: Bool
+  } deriving (Eq, Show)
+
+type DisplayName = String        -- synonym only
+newtype UserId = UserId Int      -- distinct type, one wrapped field
+  deriving (Eq, Ord, Show)</pre>
+<h3>Use the representation to eliminate invalid states</h3>
+<div class="grid2">
+<div class="callout bad"><strong>Weak model</strong><pre>data Request = Request
+  { status :: String
+  , errorMessage :: Maybe String
+  , payload :: Maybe Payload
+  }</pre><p>Many combinations are nonsensical.</p></div>
+<div class="callout good"><strong>Stronger model</strong><pre>data Request
+  = NotStarted
+  | Loading
+  | Failed ErrorMessage
+  | Succeeded Payload</pre><p>Each constructor states one valid case.</p></div>
+</div>
+<h3><code>newtype</code> versus <code>data</code> versus <code>type</code></h3>
+<table><thead><tr><th>Tool</th><th>Use when</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>type</code></td><td>You want a readable alias.</td><td>No type distinction.</td></tr>
+<tr><td><code>newtype</code></td><td>You need a distinct domain type around one field.</td><td>Type distinction with typically no extra runtime wrapper cost.</td></tr>
+<tr><td><code>data</code></td><td>You need multiple fields, alternatives, or explicit runtime structure.</td><td>General algebraic representation.</td></tr>
+</tbody></table>
+</section>
+
+<section id="classes" class="chapter" data-title="Typeclasses and laws">
+<h2>8. Typeclasses and Laws</h2>
+<p><span class="badge intermediate">Intermediate</span> <span class="badge portable">Portable core</span></p>
+<p>A typeclass declares a capability. An instance supplies behavior for a type. This is ad-hoc polymorphism: functions can work for any type that supports required operations.</p>
+<pre><button class="copy">copy</button>class Render a where
+  render :: a -> String
+
+data Severity = Info | Warning | Critical
+
+instance Render Severity where
+  render Info     = "INFO"
+  render Warning  = "WARN"
+  render Critical = "CRITICAL"
+
+logLine :: Render a => a -> String
+logLine x = "[event] " ++ render x</pre>
+<h3>Common typeclasses</h3>
+<table><thead><tr><th>Class</th><th>Core idea</th><th>Typical operation</th></tr></thead><tbody>
+<tr><td><code>Eq</code></td><td>Equality comparison</td><td><code>(==)</code></td></tr>
+<tr><td><code>Ord</code></td><td>Ordering</td><td><code>compare</code>, <code>(&lt;)</code></td></tr>
+<tr><td><code>Show</code></td><td>Developer-oriented textual representation</td><td><code>show</code></td></tr>
+<tr><td><code>Read</code></td><td>Parse a textual representation</td><td><code>read</code>; use cautiously</td></tr>
+<tr><td><code>Semigroup</code></td><td>Associative combination</td><td><code>(&lt;&gt;)</code></td></tr>
+<tr><td><code>Monoid</code></td><td>Semigroup plus identity</td><td><code>mempty</code></td></tr>
+<tr><td><code>Functor</code></td><td>Map through one structural context</td><td><code>fmap</code>, <code>(&lt;$&gt;)</code></td></tr>
+<tr><td><code>Applicative</code></td><td>Combine independent contextual computations</td><td><code>pure</code>, <code>(&lt;*&gt;)</code></td></tr>
+<tr><td><code>Monad</code></td><td>Sequence computations when later structure can depend on earlier results</td><td><code>(&gt;&gt;=)</code></td></tr>
+<tr><td><code>Foldable</code></td><td>Consume a structure into a summary</td><td><code>foldMap</code></td></tr>
+<tr><td><code>Traversable</code></td><td>Map effectfully while preserving shape</td><td><code>traverse</code></td></tr>
+</tbody></table>
+<h3>Laws are part of the contract</h3>
+<p>Class methods are more than names with matching types. Instances should obey the corresponding algebraic laws. These laws make generic refactoring valid.</p>
+<pre><button class="copy">copy</button>-- Functor identity
+fmap id xs == xs
+
+-- Functor composition
+fmap (f . g) xs == (fmap f . fmap g) xs
+
+-- Monoid identity
+mempty <> x == x
+x <> mempty == x
+
+-- Associativity
+(x <> y) <> z == x <> (y <> z)</pre>
+</section>
+
+<section id="collections" class="chapter" data-title="Collections and text">
+<h2>9. Collections and Text</h2>
+<p><span class="badge beginner">Beginner → Intermediate</span></p>
+<table><thead><tr><th>Structure</th><th>Module</th><th>Use</th><th>Watch for</th></tr></thead><tbody>
+<tr><td><code>[a]</code></td><td><code>Prelude</code></td><td>Simple sequences, recursion teaching, streaming-style pipelines</td><td>Indexing is linear; repeated append can be costly.</td></tr>
+<tr><td><code>Map k v</code></td><td><code>Data.Map</code></td><td>Ordered key-value lookup</td><td>Choose strict or lazy value variant intentionally.</td></tr>
+<tr><td><code>Set a</code></td><td><code>Data.Set</code></td><td>Ordered unique values</td><td>Requires ordering.</td></tr>
+<tr><td><code>Seq a</code></td><td><code>Data.Sequence</code></td><td>Sequence with better end operations than lists</td><td>Different performance profile.</td></tr>
+<tr><td><code>Vector a</code></td><td><code>Data.Vector</code> package</td><td>Dense indexed data</td><td>External package; choose boxed/unboxed variants deliberately.</td></tr>
+<tr><td><code>Text</code></td><td><code>Data.Text</code></td><td>Human-readable Unicode text</td><td>Prefer over <code>String</code> in many real applications.</td></tr>
+<tr><td><code>ByteString</code></td><td><code>Data.ByteString</code></td><td>Binary data and encoded bytes</td><td>Not semantic Unicode text.</td></tr>
+</tbody></table>
+<h3>Lists are recursive data</h3>
+<pre><button class="copy">copy</button>data [a] = [] | a : [a]  -- conceptual shape
+
+[1,2,3]
+1 : 2 : 3 : []
+map (* 2) [1,2,3]
+filter odd [1..10]
+take 5 [10,20..]</pre>
+<div class="callout warn">Use lists when their semantics and access pattern fit. Do not make lists the default merely because they are syntactically convenient.</div>
+</section>
+
+<section id="folds" class="chapter" data-title="Recursion, folds, and structure">
+<h2>10. Recursion, Folds, and Structural Thinking</h2>
+<p><span class="badge intermediate">Intermediate</span> <span class="badge portable">Portable core</span></p>
+<h3>From recursion to a fold</h3>
+<div class="grid2">
+<div><pre><button class="copy">copy</button>sumList :: Num a => [a] -> a
+sumList []       = 0
+sumList (x : xs) = x + sumList xs</pre></div>
+<div><pre><button class="copy">copy</button>sumList :: Num a => [a] -> a
+sumList = foldr (+) 0</pre></div>
+</div>
+<p><code>foldr</code> replaces the empty-list constructor with a base value and each cons constructor with a combining function.</p>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 1000 240" role="img" aria-label="foldr replacement diagram">
+<rect class="box" x="55" y="70" width="385" height="95" rx="12"/><text x="97" y="105">1 : (2 : (3 : []))</text><text class="muted" x="106" y="138">list constructors</text>
+<rect class="box" x="560" y="70" width="385" height="95" rx="12"/><text x="610" y="105">1 + (2 + (3 + 0))</text><text class="muted" x="655" y="138">replace (:) with (+), [] with 0</text>
+<line x1="440" y1="117" x2="555" y2="117" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<h3><code>foldr</code>, <code>foldl</code>, and strict left folds</h3>
+<table><thead><tr><th>Form</th><th>Good fit</th><th>Risk</th></tr></thead><tbody>
+<tr><td><code>foldr</code></td><td>Producing lazy results; short-circuiting; working with potentially infinite lists when the combining function permits it.</td><td>Can build stack usage depending on consumer and function.</td></tr>
+<tr><td><code>foldl</code></td><td>Mostly pedagogical; occasionally useful when laziness is intended.</td><td>Often accumulates thunks and causes space leaks.</td></tr>
+<tr><td><code>foldl'</code></td><td>Strict accumulation such as totals.</td><td>Still evaluate field strictness and nested structures.</td></tr>
+</tbody></table>
+<pre><button class="copy">copy</button>import Data.List (foldl')
+
+total :: [Int] -> Int
+total = foldl' (+) 0</pre>
+</section>
+
+<section id="laziness" class="chapter" data-title="Laziness, strictness, and evaluation">
+<h2>11. Laziness, Strictness, and Evaluation</h2>
+<p><span class="badge intermediate">Intermediate → Advanced</span></p>
+<p>Haskell evaluates expressions when demanded. This is a compositional advantage, not a license to ignore runtime behavior.</p>
+<div class="grid2">
+<div>
+<h3>Productive laziness</h3>
+<pre><button class="copy">copy</button>naturals :: [Integer]
+naturals = [0..]
+
+firstSquares :: [Integer]
+firstSquares = take 6 (map (^ 2) naturals)
+-- [0,1,4,9,16,25]</pre>
+</div>
+<div>
+<h3>Potential space leak</h3>
+<pre><button class="copy">copy</button>-- foldl may build a deferred chain:
+-- (((0 + 1) + 2) + 3) + ...
+badTotal = foldl (+) 0 largeList
+
+-- Prefer strict accumulation:
+goodTotal = foldl' (+) 0 largeList</pre>
+</div>
+</div>
+<h3>Lazy evaluation lab</h3>
+<div class="exercise">
+<p><code>take 3 (map square [1..])</code></p>
+<button id="lazyNext" class="btn">Demand next step</button> <button id="lazyReset" class="btn">Reset</button>
+<div id="lazyTrace" class="callout" style="margin-top:10px"></div>
+</div>
+<h3>Strictness controls</h3>
+<table><thead><tr><th>Tool</th><th>Purpose</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>seq</code></td><td>Demand weak head normal form before proceeding.</td><td>Useful but low-level; understand what is forced.</td></tr>
+<tr><td><code>BangPatterns</code></td><td>Add <code>!</code> to demand a pattern.</td><td>Included in modern GHC editions.</td></tr>
+<tr><td><code>StrictData</code></td><td>Make fields strict by default within a module.</td><td>GHC extension; lazy fields can be restored explicitly.</td></tr>
+<tr><td><code>deepseq</code></td><td>Demand normal form when an <code>NFData</code> instance exists.</td><td>External package commonly used for controlled forcing.</td></tr>
+</tbody></table>
+<div class="callout warn"><strong>Performance rule:</strong> measure before optimizing. Use profiling to identify retained thunks and allocation hotspots. Add strictness at a justified boundary, not everywhere reflexively.</div>
+</section>
+
+<section id="effects" class="chapter" data-title="IO and explicit effects">
+<h2>12. IO and Explicit Effects</h2>
+<p><span class="badge intermediate">Intermediate</span> <span class="badge portable">Portable core</span></p>
+<p><code>IO a</code> is the type of an action which may interact with the outside world and, when executed by the runtime, yields a value of type <code>a</code>. Pure code can describe and compose actions without becoming impure.</p>
+<pre><button class="copy">copy</button>main :: IO ()
+main = do
+  putStrLn "What is your name?"
+  name <- getLine
+  putStrLn ("Hello, " ++ name)
+
+-- Pure transformation kept separate
+normalize :: String -> String
+normalize = unwords . words</pre>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 1010 235" role="img" aria-label="Functional core imperative shell">
+<rect class="box" x="30" y="72" width="245" height="92" rx="12"/><text x="87" y="108">Input boundary</text><text class="muted" x="66" y="137">IO: files • network • console</text>
+<rect class="box" x="382" y="42" width="245" height="150" rx="12"/><text x="451" y="82">Pure core</text><text class="muted" x="419" y="112">validate → transform → decide</text><text class="muted" x="441" y="140">easy to test and reason about</text>
+<rect class="box" x="735" y="72" width="245" height="92" rx="12"/><text x="792" y="108">Output boundary</text><text class="muted" x="764" y="137">IO: persist • emit • render</text>
+<line x1="275" y1="118" x2="377" y2="118" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="627" y1="118" x2="730" y2="118" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<h3><code>do</code> notation is syntax, not a new execution model</h3>
+<div class="grid2">
+<div><pre><button class="copy">copy</button>do
+  line <- getLine
+  putStrLn (reverse line)</pre></div>
+<div><pre><button class="copy">copy</button>getLine >>= \line ->
+  putStrLn (reverse line)</pre></div>
+</div>
+<h3>Boundary design pattern</h3>
+<pre><button class="copy">copy</button>data Command = AddTask String | ListTasks
+data Result  = Added | Tasks [String]
+
+parseCommand :: String -> Either String Command
+executePure  :: State -> Command -> (State, Result)
+renderResult :: Result -> String
+
+-- IO should orchestrate these pieces rather than hide all logic inside IO.</pre>
+</section>
+
+<section id="abstractions" class="chapter" data-title="Functor, Applicative, Monad, Traversable">
+<h2>13. The Abstraction Ladder</h2>
+<p><span class="badge intermediate">Intermediate → Advanced</span></p>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 1040 330" role="img" aria-label="Functor Applicative Monad Traversable ladder">
+<rect class="box" x="65" y="218" width="190" height="74" rx="12"/><text x="126" y="249">Functor</text><text class="muted" x="98" y="274">map one pure function</text>
+<rect class="box" x="295" y="158" width="190" height="74" rx="12"/><text x="350" y="189">Applicative</text><text class="muted" x="322" y="214">combine independent effects</text>
+<rect class="box" x="525" y="98" width="190" height="74" rx="12"/><text x="588" y="129">Monad</text><text class="muted" x="548" y="154">sequence dependent effects</text>
+<rect class="box" x="755" y="38" width="210" height="74" rx="12"/><text x="814" y="69">Traversable</text><text class="muted" x="780" y="94">effectful map preserving shape</text>
+<line x1="255" y1="240" x2="290" y2="215" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="485" y1="180" x2="520" y2="155" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="715" y1="120" x2="750" y2="95" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<h3>Compare by the dependency you need</h3>
+<div class="tabs" id="abstractionTabs">
+<button class="tab active" data-panel="functor">Functor</button><button class="tab" data-panel="applicative">Applicative</button><button class="tab" data-panel="monad">Monad</button><button class="tab" data-panel="traversable">Traversable</button><button class="tab" data-panel="monoid">Semigroup / Monoid</button>
+</div>
+<div id="functor" class="tabpanel active">
+<pre><button class="copy">copy</button>fmap :: Functor f => (a -> b) -> f a -> f b
+
+fmap length (Just "abc")  -- Just 3
+fmap (* 2) [1,2,3]       -- [2,4,6]</pre>
+<p>Use when structure remains the same and only contained values change.</p>
+</div>
+<div id="applicative" class="tabpanel">
+<pre><button class="copy">copy</button>(<*>) :: Applicative f => f (a -> b) -> f a -> f b
+
+User <$> validateName rawName <*> validateAge rawAge
+-- Independent validations can be combined.</pre>
+<p>Use when the shape of later computation does not depend on earlier produced values.</p>
+</div>
+<div id="monad" class="tabpanel">
+<pre><button class="copy">copy</button>(>>=) :: Monad m => m a -> (a -> m b) -> m b
+
+lookupUser userId >>= loadPermissions
+-- The second contextual operation depends on the first result.</pre>
+<p>Use when sequencing requires data-dependent contextual choices.</p>
+</div>
+<div id="traversable" class="tabpanel">
+<pre><button class="copy">copy</button>traverse :: (Traversable t, Applicative f)
+         => (a -> f b) -> t a -> f (t b)
+
+traverse parseInt ["10","20","30"]  -- Just [10,20,30]</pre>
+<p>Use when mapping an effectful function while retaining the original shape if successful.</p>
+</div>
+<div id="monoid" class="tabpanel">
+<pre><button class="copy">copy</button>(<>) :: Semigroup a => a -> a -> a
+mempty :: Monoid a => a
+
+["a"] <> ["b"]        -- ["a","b"]
+foldMap Sum [1,2,3]   -- Sum {getSum = 6}</pre>
+<p>Use when values combine associatively; add <code>Monoid</code> when there is a meaningful identity.</p>
+</div>
+<div class="callout good"><strong>Selection rule:</strong> choose the weakest abstraction that expresses the needed dependency. This preserves flexibility and communicates intent.</div>
+</section>
+
+<section id="errors" class="chapter" data-title="Errors, Maybe, Either, exceptions">
+<h2>14. Errors, Absence, and Exceptions</h2>
+<p><span class="badge intermediate">Intermediate</span></p>
+<table><thead><tr><th>Tool</th><th>Use for</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>Maybe a</code></td><td>Expected absence without explanation</td><td>Lookup may return nothing.</td></tr>
+<tr><td><code>Either e a</code></td><td>Expected failure carrying information</td><td>Validation returns a domain error.</td></tr>
+<tr><td><code>IO</code> exceptions</td><td>Exceptional runtime failures around effects</td><td>File permissions, interruption, external failures.</td></tr>
+<tr><td><code>error</code></td><td>Unrecoverable programmer error only</td><td>A violated internal invariant; prefer making impossible states unrepresentable.</td></tr>
+</tbody></table>
+<pre><button class="copy">copy</button>data RegistrationError
+  = MissingName
+  | AgeOutOfRange
+  deriving (Eq, Show)
+
+validateAge :: Int -> Either RegistrationError Int
+validateAge age
+  | age >= 0 && age <= 130 = Right age
+  | otherwise              = Left AgeOutOfRange
+
+validateUser :: String -> Int -> Either RegistrationError User
+validateUser name age =
+  User <$> validateName name <*> validateAge age</pre>
+<h3>Validation versus short-circuiting</h3>
+<p><code>Either</code> normally stops at the first <code>Left</code>. When you need to accumulate several independent validation errors, use a validation-oriented applicative representation rather than pretending data-dependent sequencing is required.</p>
+</section>
+
+<section id="modules" class="chapter" data-title="Modules, Cabal, dependencies, docs">
+<h2>15. Modules, Cabal, Dependencies, and Documentation</h2>
+<p><span class="badge intermediate">Intermediate</span> <span class="badge ghc">Tooling practice</span></p>
+<h3>Module boundary</h3>
+<pre><button class="copy">copy</button>module Domain.User
+  ( User
+  , UserId
+  , mkUser
+  , displayName
+  ) where
+
+-- Export constructors only when callers should construct values directly.</pre>
+<p>A module is an authority boundary. Export the smallest useful surface. Keep constructors private when construction must preserve invariants.</p>
+<h3>Typical project shape</h3>
+<pre><button class="copy">copy</button>my-app/
+├── app/
+│   └── Main.hs
+├── src/
+│   └── Domain/
+│       └── User.hs
+├── test/
+│   └── Spec.hs
+├── my-app.cabal
+└── cabal.project</pre>
+<h3>Minimal Cabal file</h3>
+<pre><button class="copy">copy</button>cabal-version: 3.0
+name:          my-app
+version:       0.1.0.0
+build-type:    Simple
+
+common warnings
+  ghc-options: -Wall
+
+library
+  import: warnings
+  hs-source-dirs: src
+  exposed-modules: Domain.User
+  build-depends: base >=4.18 && <5
+  default-language: GHC2024
+
+executable my-app
+  import: warnings
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: base, my-app
+  default-language: GHC2024</pre>
+<h3>Command sheet</h3>
+<table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>cabal init</code></td><td>Create package files.</td></tr>
+<tr><td><code>cabal build</code></td><td>Build components.</td></tr>
+<tr><td><code>cabal run</code></td><td>Build and run an executable.</td></tr>
+<tr><td><code>cabal repl</code></td><td>Load a project component into GHCi.</td></tr>
+<tr><td><code>cabal test</code></td><td>Build and run test suites.</td></tr>
+<tr><td><code>cabal haddock</code></td><td>Generate API documentation.</td></tr>
+<tr><td><code>cabal update</code></td><td>Refresh package index metadata.</td></tr>
+<tr><td><code>cabal freeze</code></td><td>Create a reproducibility-oriented freeze file for an application workflow.</td></tr>
+</tbody></table>
+</section>
+
+<section id="extensions" class="chapter" data-title="GHC editions and extensions">
+<h2>16. GHC Editions and Extensions</h2>
+<p><span class="badge advanced">Advanced</span> <span class="badge ghc">GHC-specific</span></p>
+<p>GHC supports language editions and a large extension surface. <code>Haskell2010</code> is the standards-oriented baseline. <code>GHC2021</code> and <code>GHC2024</code> enable curated groups of GHC-supported features. GHC’s own documentation notes that editions containing non-standardized extensions do not provide stability guarantees as strong as <code>Haskell2010</code>.</p>
+<pre><button class="copy">copy</button>{-# LANGUAGE GHC2024 #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE LambdaCase #-}
+
+module Example where</pre>
+<h3>Useful extensions by purpose</h3>
+<table><thead><tr><th>Purpose</th><th>Extensions</th><th>Why</th></tr></thead><tbody>
+<tr><td>Ergonomic syntax</td><td><code>LambdaCase</code>, <code>NamedFieldPuns</code>, <code>ImportQualifiedPost</code></td><td>Reduce noise while retaining intent.</td></tr>
+<tr><td>Deriving</td><td><code>DerivingStrategies</code>, <code>GeneralizedNewtypeDeriving</code>, <code>DerivingVia</code></td><td>Control generated instances explicitly.</td></tr>
+<tr><td>Type signatures</td><td><code>ExplicitForAll</code>, <code>ScopedTypeVariables</code>, <code>TypeApplications</code></td><td>Make type-variable scope and instantiation visible.</td></tr>
+<tr><td>Domain precision</td><td><code>DataKinds</code>, <code>GADTs</code>, <code>TypeFamilies</code></td><td>Encode more invariants in types.</td></tr>
+<tr><td>Strictness</td><td><code>BangPatterns</code>, <code>StrictData</code></td><td>Control evaluation at justified boundaries.</td></tr>
+</tbody></table>
+<h3>Extension discipline</h3>
+<div class="grid3">
+<div class="callout"><strong>1. Name the problem.</strong><p>Enable a feature because it resolves a concrete design pressure.</p></div>
+<div class="callout"><strong>2. Understand the semantics.</strong><p>Read the GHC User’s Guide entry, including interactions and limitations.</p></div>
+<div class="callout"><strong>3. Keep the boundary visible.</strong><p>Place extensions in module headers or a documented project default.</p></div>
+</div>
+</section>
+
+<section id="advanced-types" class="chapter" data-title="Advanced type design">
+<h2>17. Advanced Type Design</h2>
+<p><span class="badge advanced">Advanced</span> <span class="badge ghc">GHC extensions</span></p>
+<h3>Phantom types: distinguish states without runtime fields</h3>
+<pre><button class="copy">copy</button>data Draft
+data Approved
+
+newtype Document state = Document Text
+
+approve :: Document Draft -> Document Approved
+approve (Document body) = Document body
+
+publish :: Document Approved -> IO ()
+publish = ...</pre>
+<h3>GADTs: constructors can refine result types</h3>
+<pre><button class="copy">copy</button>{-# LANGUAGE GADTs #-}
+
+data Expr a where
+  LitInt  :: Int  -> Expr Int
+  LitBool :: Bool -> Expr Bool
+  Add     :: Expr Int -> Expr Int -> Expr Int
+  If      :: Expr Bool -> Expr a -> Expr a -> Expr a
+
+eval :: Expr a -> a
+eval (LitInt n)    = n
+eval (LitBool b)   = b
+eval (Add x y)     = eval x + eval y
+eval (If c yes no) = if eval c then eval yes else eval no</pre>
+<h3>DataKinds and kinds</h3>
+<p>Types classify values. Kinds classify types. A concrete type such as <code>Int</code> has kind <code>Type</code>. A type constructor such as <code>Maybe</code> has kind <code>Type -> Type</code>. With <code>DataKinds</code>, certain data constructors are promoted so they can participate at the type level.</p>
+<pre><button class="copy">copy</button>{-# LANGUAGE DataKinds, KindSignatures #-}
+
+data Permission = ReadOnly | ReadWrite
+
+newtype Handle (p :: Permission) = Handle FilePath
+
+readHandle  :: Handle p -> IO Text
+writeHandle :: Handle 'ReadWrite -> Text -> IO ()</pre>
+<h3>Type families: compute types</h3>
+<pre><button class="copy">copy</button>{-# LANGUAGE TypeFamilies #-}
+
+type family Result a where
+  Result Int    = String
+  Result Bool   = Int
+
+convert :: Int -> Result Int
+convert = show</pre>
+<div class="callout warn"><strong>Governance rule:</strong> advanced types should remove ambiguity or invalid states at a boundary. If they merely relocate confusion into compiler puzzles, step back to a simpler representation.</div>
+</section>
+
+<section id="testing" class="chapter" data-title="Testing, properties, debugging">
+<h2>18. Testing, Properties, and Debugging</h2>
+<p><span class="badge intermediate">Intermediate</span></p>
+<h3>Three layers</h3>
+<table><thead><tr><th>Layer</th><th>Purpose</th><th>Typical tools</th></tr></thead><tbody>
+<tr><td>Example tests</td><td>Check named scenarios and regressions.</td><td>Hspec, Tasty, HUnit</td></tr>
+<tr><td>Property tests</td><td>Check laws over many generated values.</td><td>QuickCheck, Hedgehog</td></tr>
+<tr><td>Type-level guarantees</td><td>Make classes of invalid states unconstructable.</td><td>ADTs, smart constructors, phantom types, GADTs</td></tr>
+</tbody></table>
+<pre><button class="copy">copy</button>-- QuickCheck-style property
+prop_reverseReverse :: [Int] -> Bool
+prop_reverseReverse xs = reverse (reverse xs) == xs
+
+-- Law-oriented property
+prop_sortIdempotent :: [Int] -> Bool
+prop_sortIdempotent xs = sort (sort xs) == sort xs</pre>
+<h3>Compiler assistance</h3>
+<pre><button class="copy">copy</button>ghc-options:
+  -Wall
+  -Wcompat
+  -Wincomplete-patterns
+  -Wincomplete-uni-patterns</pre>
+<p>Warnings are architecture feedback. Incomplete patterns are especially important: they reveal where your state model or branch handling is unfinished.</p>
+<h3>Debugging sequence</h3>
+<ol>
+<li>Reduce the failing input.</li>
+<li>Ask GHCi for types with <code>:type</code> and definitions with <code>:info</code>.</li>
+<li>Separate pure transformations from effectful orchestration.</li>
+<li>Add a regression test before patching.</li>
+<li>Profile only after semantic correctness is restored.</li>
+</ol>
+</section>
+
+<section id="concurrency" class="chapter" data-title="Concurrency, STM, parallelism">
+<h2>19. Concurrency, STM, and Parallelism</h2>
+<p><span class="badge advanced">Advanced</span> <span class="badge ghc">Runtime-aware</span></p>
+<p>Concurrency is about multiple computations making progress. Parallelism is about using multiple cores to perform work simultaneously. GHC supports lightweight threads and runtime options; application design still determines correctness.</p>
+<div class="visual">
+<svg class="diagram" viewBox="0 0 1040 300" role="img" aria-label="STM transaction diagram">
+<rect class="box" x="45" y="52" width="210" height="74" rx="12"/><text x="102" y="83">Thread A</text><text class="muted" x="79" y="106">atomically modify queue</text>
+<rect class="box" x="45" y="174" width="210" height="74" rx="12"/><text x="102" y="205">Thread B</text><text class="muted" x="72" y="228">atomically read + retry</text>
+<rect class="box" x="390" y="95" width="260" height="110" rx="12"/><text x="487" y="130">STM</text><text class="muted" x="428" y="158">composable transaction boundary</text><text class="muted" x="441" y="182">retry on conflicting updates</text>
+<rect class="box" x="785" y="112" width="200" height="76" rx="12"/><text x="858" y="143">TVar</text><text class="muted" x="811" y="166">shared transactional state</text>
+<line x1="255" y1="89" x2="385" y2="132" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="255" y1="211" x2="385" y2="170" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="650" y1="150" x2="780" y2="150" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<pre><button class="copy">copy</button>import Control.Concurrent.STM
+
+type Queue a = TQueue a
+
+enqueue :: Queue a -> a -> STM ()
+enqueue = writeTQueue
+
+dequeue :: Queue a -> STM a
+dequeue = readTQueue
+
+-- Compose a transaction, then execute it atomically in IO.
+process :: Queue Job -> IO Job
+process queue = atomically (dequeue queue)</pre>
+<h3>Choices</h3>
+<table><thead><tr><th>Tool</th><th>Use</th><th>Boundary</th></tr></thead><tbody>
+<tr><td><code>forkIO</code></td><td>Spawn a lightweight thread.</td><td>Low-level lifecycle management.</td></tr>
+<tr><td><code>async</code> package</td><td>Structured waiting, cancellation, and exception propagation.</td><td>Often safer for task orchestration.</td></tr>
+<tr><td><code>MVar</code></td><td>Single mutable synchronization cell.</td><td>Useful primitive; composition can become difficult.</td></tr>
+<tr><td><code>STM</code>, <code>TVar</code>, <code>TQueue</code></td><td>Composable shared-state transactions.</td><td>Retry and conflict semantics must be understood.</td></tr>
+<tr><td><code>par</code>, strategies</td><td>Express parallel evaluation opportunities.</td><td>Measure granularity and runtime behavior.</td></tr>
+</tbody></table>
+</section>
+
+<section id="performance" class="chapter" data-title="Performance, profiling, production judgement">
+<h2>20. Performance and Production Judgement</h2>
+<p><span class="badge advanced">Advanced</span></p>
+<h3>Optimization order</h3>
+<ol>
+<li>Choose a representation that fits the access pattern.</li>
+<li>Keep a pure core so behavior remains inspectable.</li>
+<li>Compile with warnings and appropriate optimization settings.</li>
+<li>Measure allocation, residency, and runtime behavior.</li>
+<li>Fix the measured bottleneck with the narrowest justified change.</li>
+</ol>
+<h3>Common failure modes</h3>
+<table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Investigate</th></tr></thead><tbody>
+<tr><td>Memory rises unexpectedly</td><td>Retained thunks, lazy fields, large unevaluated structures</td><td>Heap profiling; strict folds; boundary forcing</td></tr>
+<tr><td>CPU is high</td><td>Repeated traversal, poor representation, excessive conversion</td><td>Cost centers; algorithmic complexity; container choice</td></tr>
+<tr><td>Concurrency stalls</td><td>Coarse synchronization, blocked threads, poor transaction design</td><td>Eventlog; thread structure; contention</td></tr>
+<tr><td>Startup or compile time is high</td><td>Large dependency graph, heavy type-level computation, optimization tradeoffs</td><td>Build graph; module boundaries; extension usage</td></tr>
+</tbody></table>
+<h3>Build and runtime examples</h3>
+<pre><button class="copy">copy</button># Optimized build
+cabal build --enable-optimization=2
+
+# Runtime system options typically require building with -rtsopts
+./my-app +RTS -s
+
+# Profile-enabled builds require the relevant Cabal/GHC setup
+# and should be applied deliberately, not copied blindly.</pre>
+<div class="callout warn">Haskell performance is often excellent when representations and strictness boundaries match the problem. It can also degrade sharply when deferred work is retained accidentally. Profiling is not optional for performance-sensitive code.</div>
+</section>
+
+<section id="roadmap" class="chapter" data-title="Learning roadmap and project sequence">
+<h2>21. Learning Roadmap: from Syntax to Judgement</h2>
+<p>The following sequence is designed to build concepts in dependency order.</p>
+<div class="grid3">
+<div class="card"><h4>Stage 1 — REPL fluency</h4><p>Expressions, types, lists, tuples, functions, pattern matching, guards, recursion.</p><p class="muted">Project: command-line unit converter.</p></div>
+<div class="card"><h4>Stage 2 — Domain modeling</h4><p>ADTs, records, <code>newtype</code>, smart constructors, modules, <code>Maybe</code>, <code>Either</code>.</p><p class="muted">Project: validated task model.</p></div>
+<div class="card"><h4>Stage 3 — Structural abstraction</h4><p>Folds, <code>Functor</code>, <code>Applicative</code>, <code>Monad</code>, <code>Traversable</code>, laws.</p><p class="muted">Project: configuration validator.</p></div>
+<div class="card"><h4>Stage 4 — Real application boundaries</h4><p><code>IO</code>, text, maps, files, parsing, Cabal, tests, Haddock.</p><p class="muted">Project: local journal CLI.</p></div>
+<div class="card"><h4>Stage 5 — Runtime understanding</h4><p>Laziness, strictness, profiling, container selection, exceptions.</p><p class="muted">Project: data-processing pipeline.</p></div>
+<div class="card"><h4>Stage 6 — Advanced design</h4><p>Extensions, kinds, phantom types, GADTs, STM, package boundaries.</p><p class="muted">Project: typed workflow engine.</p></div>
+</div>
+<h3>Progress checklist</h3>
+<div class="checklist">
+<label><input type="checkbox" data-check="repl"> I can ask GHCi for types and load modules.</label>
+<label><input type="checkbox" data-check="function"> I can explain currying and partial application.</label>
+<label><input type="checkbox" data-check="adt"> I can replace flag-heavy records with ADTs.</label>
+<label><input type="checkbox" data-check="fold"> I can recognize structural recursion and choose an appropriate fold.</label>
+<label><input type="checkbox" data-check="effects"> I can keep domain logic pure and move IO to boundaries.</label>
+<label><input type="checkbox" data-check="ladder"> I can distinguish Functor, Applicative, Monad, and Traversable by dependency shape.</label>
+<label><input type="checkbox" data-check="strictness"> I can explain why laziness helps and how space leaks arise.</label>
+<label><input type="checkbox" data-check="extensions"> I can justify each enabled GHC extension.</label>
+<label><input type="checkbox" data-check="profiling"> I know to profile before adding broad strictness or optimization complexity.</label>
+</div>
+</section>
+
+<section id="quiz" class="chapter" data-title="Knowledge check">
+<h2>22. Knowledge Check</h2>
+<p>Select one answer for each question. The score is updated locally in this file.</p>
+<div id="quizBox"></div>
+<div class="callout" style="margin-top:12px"><strong>Score:</strong> <span id="score">0 / 6</span></div>
+</section>
+
+<section id="glossary" class="chapter" data-title="Glossary">
+<h2>23. Glossary</h2>
+<input id="glossarySearch" class="search" placeholder="Filter terms…" aria-label="Filter glossary">
+<div class="glossary-grid" id="glossaryGrid">
+<div class="term"><b>ADT</b><br><span class="muted">Algebraic data type: a representation composed of alternatives and fields.</span></div>
+<div class="term"><b>Applicative</b><br><span class="muted">A context supporting pure injection and combination of independent contextual values.</span></div>
+<div class="term"><b>Bottom</b><br><span class="muted">A non-value such as nontermination or an exception, often written conceptually as ⊥.</span></div>
+<div class="term"><b>Constructor</b><br><span class="muted">A function-like name that creates a value of an algebraic data type.</span></div>
+<div class="term"><b>Currying</b><br><span class="muted">Representing a multi-input function as nested one-input functions.</span></div>
+<div class="term"><b>Functor</b><br><span class="muted">A structure supporting mapping without changing its outer shape.</span></div>
+<div class="term"><b>GADT</b><br><span class="muted">A generalized algebraic data type whose constructors can refine result types.</span></div>
+<div class="term"><b>GHC</b><br><span class="muted">Glasgow Haskell Compiler, the dominant Haskell implementation.</span></div>
+<div class="term"><b>GHCi</b><br><span class="muted">GHC’s interactive environment.</span></div>
+<div class="term"><b>Kind</b><br><span class="muted">A classifier for types, analogous to how a type classifies values.</span></div>
+<div class="term"><b>Lazy evaluation</b><br><span class="muted">Evaluation of an expression when demanded rather than immediately.</span></div>
+<div class="term"><b>Monad</b><br><span class="muted">A context supporting sequencing where later contextual computation may depend on an earlier result.</span></div>
+<div class="term"><b>Monoid</b><br><span class="muted">A semigroup with an identity value.</span></div>
+<div class="term"><b>Parametric polymorphism</b><br><span class="muted">Generic code that works uniformly over type variables.</span></div>
+<div class="term"><b>Pattern match</b><br><span class="muted">Deconstruction and branch selection based on value shape.</span></div>
+<div class="term"><b>Pure function</b><br><span class="muted">A function whose denotation is determined by its inputs, without hidden effects.</span></div>
+<div class="term"><b>Smart constructor</b><br><span class="muted">A function controlling creation of values so invariants remain preserved.</span></div>
+<div class="term"><b>STM</b><br><span class="muted">Software transactional memory for composable shared-state concurrency.</span></div>
+<div class="term"><b>Thunk</b><br><span class="muted">Deferred computation retained for later evaluation.</span></div>
+<div class="term"><b>Traversable</b><br><span class="muted">A shape-preserving structure supporting effectful mapping.</span></div>
+<div class="term"><b>Typeclass</b><br><span class="muted">An interface-like capability declaration implemented by instances.</span></div>
+<div class="term"><b>WHNF</b><br><span class="muted">Weak head normal form: evaluated enough to reveal the outermost constructor or lambda.</span></div>
+</div>
+</section>
+
+<section id="sources" class="chapter" data-title="Primary references">
+<h2>24. Primary References</h2>
+<p>This guide is a learning map, not a replacement for primary documentation. Use these references when a detail matters.</p>
+<table><thead><tr><th>Reference</th><th>Use</th></tr></thead><tbody>
+<tr><td><a href="https://www.haskell.org/get-started/" target="_blank" rel="noopener">haskell.org — Get Started</a></td><td>Recommended environment setup and first GHCi workflow.</td></tr>
+<tr><td><a href="https://www.haskell.org/ghcup/" target="_blank" rel="noopener">GHCup</a></td><td>Toolchain installation and version management.</td></tr>
+<tr><td><a href="https://www.haskell.org/onlinereport/haskell2010/" target="_blank" rel="noopener">Haskell 2010 Language Report</a></td><td>Portable language definition.</td></tr>
+<tr><td><a href="https://downloads.haskell.org/ghc/latest/docs/users_guide/" target="_blank" rel="noopener">GHC User’s Guide</a></td><td>Compiler usage, GHCi, extensions, profiling, debugging, runtime behavior, backends.</td></tr>
+<tr><td><a href="https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/control.html" target="_blank" rel="noopener">GHC editions and extension control</a></td><td>Differences between <code>Haskell2010</code>, <code>GHC2021</code>, and <code>GHC2024</code>.</td></tr>
+<tr><td><a href="https://cabal.readthedocs.io/en/latest/" target="_blank" rel="noopener">Cabal User Guide</a></td><td>Packages, components, project configuration, builds, and distribution.</td></tr>
+<tr><td><a href="https://docs.haskellstack.org/en/stable/" target="_blank" rel="noopener">Stack documentation</a></td><td>Alternative project-development workflow.</td></tr>
+<tr><td><a href="https://www.haskell.org/documentation/" target="_blank" rel="noopener">haskell.org — Documentation index</a></td><td>Library documentation, Hoogle, Hackage, report, and learning resources.</td></tr>
+</tbody></table>
+</section>
+
+<section id="closing" class="chapter" data-title="Final synthesis">
+<h2>25. Final Synthesis</h2>
+<p>Haskell’s syntax is not the difficult part. The durable skill is learning to preserve meaning across layers:</p>
+<div class="grid3">
+<div class="callout"><h4>Representation</h4><p>Use ADTs and module boundaries so valid states are easy to construct and invalid states are difficult or impossible.</p></div>
+<div class="callout"><h4>Transformation</h4><p>Keep most logic pure, use the weakest sufficient abstraction, and make dependencies explicit.</p></div>
+<div class="callout"><h4>Execution</h4><p>Understand laziness, place effects at boundaries, measure runtime behavior, and add complexity only when it earns its keep.</p></div>
+</div>
+<p><strong>Core principle:</strong> Haskell is a language for turning implicit assumptions into explicit structure.</p>
+</section>
+
+<div class="footer">
+<p>Haskell A-to-Z Interactive Field Guide • standalone HTML • local progress storage • no external scripts required</p>
+</div>
+</div>
+</main>
+</div>
+<script>
+const $ = (q, root=document) => root.querySelector(q);
+const $$ = (q, root=document) => [...root.querySelectorAll(q)];
+const chapters = $$('.chapter');
+const toc = $('#toc');
+chapters.forEach((section, i) => {
+  const a=document.createElement('a');
+  a.href='#'+section.id;
+  a.textContent=section.dataset.title || section.querySelector('h2').textContent;
+  a.dataset.target=section.id;
+  toc.appendChild(a);
+});
+function setTheme(){
+  const root=document.documentElement;
+  const next=root.dataset.theme==='light'?'dark':'light';
+  root.dataset.theme=next;
+  localStorage.setItem('haskell-theme',next);
+}
+document.documentElement.dataset.theme=localStorage.getItem('haskell-theme')||'dark';
+$('#theme').onclick=setTheme; $('#mobileTheme').onclick=setTheme;
+function filterChapters(value){
+ const q=value.toLowerCase().trim();
+ chapters.forEach(c => c.classList.toggle('hidden', q && !(c.innerText.toLowerCase().includes(q)||c.dataset.title.toLowerCase().includes(q))));
+}
+$('#search').oninput=e=>{filterChapters(e.target.value);$('#mobileSearch').value=e.target.value};
+$('#mobileSearch').oninput=e=>{filterChapters(e.target.value);$('#search').value=e.target.value};
+$('#expand').onclick=()=>{
+ const details=$$('details'); const open=details.some(d=>!d.open); details.forEach(d=>d.open=open);
+};
+window.addEventListener('scroll',()=>{
+ const height=document.documentElement.scrollHeight-innerHeight;
+ $('#progress').style.width=(height?scrollY/height*100:0)+'%';
+ let active=chapters[0]?.id;
+ chapters.forEach(c=>{if(c.getBoundingClientRect().top<160)active=c.id});
+ $$('#toc a').forEach(a=>a.classList.toggle('current',a.dataset.target===active));
+},{passive:true});
+$$('.copy').forEach(btn=>btn.onclick=async()=>{
+ const text=btn.parentElement.innerText.replace(/^copy\s*/,'');
+ try{await navigator.clipboard.writeText(text);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)}
+ catch{btn.textContent='select';setTimeout(()=>btn.textContent='copy',900)}
+});
+const compose={
+ pipeline:`<strong>Pipeline:</strong><pre>normalize = map toLower . filter isAlphaNum</pre><p>Read right-to-left: first retain alphanumeric characters, then lowercase each remaining character. The composition exposes a transformation pipeline.</p>`,
+ partial:`<strong>Partial application:</strong><pre>incrementAll = map (+ 1)</pre><p><code>(+ 1)</code> is a new function. <code>map</code> receives it before receiving a list. Currying permits precise reuse without wrapper noise.</p>`,
+ pointfree:`<strong>Point-free caution:</strong><pre>-- concise
+totalLengths = sum . map length
+
+-- sometimes clearer with a name
+totalLengths strings = sum (map length strings)</pre><p>Point-free style is useful when it exposes composition. Keep explicit arguments when they carry meaning or reduce decoding effort.</p>`
+};
+$('#composeOutput').innerHTML=compose.pipeline;
+$$('#composeTabs .tab').forEach(b=>b.onclick=()=>{$$('#composeTabs .tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#composeOutput').innerHTML=compose[b.dataset.compose]});
+const types={
+ map:`<pre>map :: (a -> b) -> [a] -> [b]</pre><p>Specialized to lists. Shape is retained while element type may change.</p>`,
+ fmap:`<pre>fmap :: Functor f => (a -> b) -> f a -> f b</pre><p>Generalizes mapping from lists to any <code>Functor</code>. The context <code>f</code> remains unchanged.</p>`,
+ traverse:`<pre>traverse :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f (t b)</pre><p>Map effectfully and reassemble the same traversable shape inside an applicative context.</p>`,
+ bind:`<pre>(&gt;&gt;=) :: Monad m => m a -> (a -> m b) -> m b</pre><p>Sequence a contextual value into a function that chooses the next contextual computation using the produced value.</p>`,
+ foldMap:`<pre>foldMap :: (Foldable t, Monoid m) => (a -> m) -> t a -> m</pre><p>Transform each element into a combinable summary and collapse the structure using the monoidal identity and operation.</p>`
+};
+$('#typeOutput').innerHTML=types.map;
+$$('#typeTabs .tab').forEach(b=>b.onclick=()=>{$$('#typeTabs .tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#typeOutput').innerHTML=types[b.dataset.type]});
+$$('#abstractionTabs .tab').forEach(b=>b.onclick=()=>{$$('#abstractionTabs .tab').forEach(x=>x.classList.remove('active'));$$('.tabpanel').forEach(p=>p.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.panel).classList.add('active')});
+const lazySteps=[
+'Nothing has been evaluated yet. The consumer asks for the first list cell.',
+'<strong>Demand 1:</strong> <code>map square [1..]</code> reveals its first cell by applying <code>square 1</code>. Output begins with <code>1</code>.',
+'<strong>Demand 2:</strong> the consumer asks for the next cell. The producer computes <code>square 2</code>. Output prefix: <code>[1,4]</code>.',
+'<strong>Demand 3:</strong> the consumer asks for one more cell. The producer computes <code>square 3</code>. Output prefix: <code>[1,4,9]</code>.',
+'<strong>Stop:</strong> <code>take 3</code> is satisfied. The infinite tail is not evaluated.'
+];
+let lazyIndex=0; function renderLazy(){ $('#lazyTrace').innerHTML=lazySteps[lazyIndex] }
+renderLazy();
+$('#lazyNext').onclick=()=>{lazyIndex=Math.min(lazyIndex+1,lazySteps.length-1);renderLazy()};
+$('#lazyReset').onclick=()=>{lazyIndex=0;renderLazy()};
+const quiz=[
+ {q:'Which representation best prevents invalid request states?',a:['A record with status strings and several Maybe fields','An ADT with one constructor per valid state','A comment listing valid field combinations'],correct:1},
+ {q:'What does fmap change?',a:['The outer structure','Contained values through a pure function','The runtime evaluation strategy'],correct:1},
+ {q:'When is Applicative generally more precise than Monad?',a:['When later effects are independent of earlier produced values','When mutation is required','When a list must be sorted'],correct:0},
+ {q:'Why can foldl be dangerous for large numeric totals?',a:['It is illegal on lists','It may accumulate a large chain of deferred computations','It always reverses the list'],correct:1},
+ {q:'What is a good IO architecture?',a:['Put all logic inside main','Hide every effect behind unsafe operations','Use IO to orchestrate a mostly pure core'],correct:2},
+ {q:'How should GHC extensions be selected?',a:['Enable every available extension','Use the smallest justified set and understand semantics','Avoid all extensions categorically'],correct:1}
+];
+const quizBox=$('#quizBox'); let answers={};
+quiz.forEach((item,i)=>{
+ const div=document.createElement('div');div.className='quiz-q';
+ div.innerHTML=`<strong>${i+1}. ${item.q}</strong>`;
+ item.a.forEach((choice,j)=>{
+  const b=document.createElement('button');b.className='choice';b.textContent=choice;
+  b.onclick=()=>{
+   if(answers[i]!==undefined)return;
+   answers[i]=j;b.classList.add(j===item.correct?'correct':'wrong');
+   if(j!==item.correct) div.querySelectorAll('.choice')[item.correct].classList.add('correct');
+   $('#score').textContent=Object.entries(answers).filter(([k,v])=>quiz[k].correct===v).length+' / '+quiz.length;
+  };div.appendChild(b);
+ });quizBox.appendChild(div);
+});
+$('#glossarySearch').oninput=e=>{
+ const q=e.target.value.toLowerCase().trim();
+ $$('#glossaryGrid .term').forEach(t=>t.style.display=t.innerText.toLowerCase().includes(q)?'block':'none')
+};
+$$('[data-check]').forEach(c=>{
+ c.checked=localStorage.getItem('haskell-check-'+c.dataset.check)==='1';
+ c.onchange=()=>localStorage.setItem('haskell-check-'+c.dataset.check,c.checked?'1':'0');
+});
+$('#resetProgress').onclick=()=>{$$('[data-check]').forEach(c=>{c.checked=false;localStorage.removeItem('haskell-check-'+c.dataset.check)})};
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

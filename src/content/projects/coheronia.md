@@ -1,61 +1,61 @@
 ---
 title: "Coheronia - Godot Survival Settlement Sandbox"
-description: "Godot survival settlement sandbox with a live HUD, character-owned inventory, and a browsable project wiki."
+description: "A Godot survival sandbox where shelter, food, light, and threats shape a settlement. The v0.7-alpha prerelease adds fog of war, Attunement, and a unified crafting interface."
 date: 2026-07-17
 tags: ["godot", "gdscript", "game-dev", "survival", "sandbox", "simulation", "worldbuilding", "interactive", "documentation"]
 github: "https://github.com/ppeck1/coheronia"
 repo: "ppeck1/coheronia"
-demo: "/demo/coheronia-wiki/docs/wiki/index.html"
-demoLabel: "Go to the Wiki"
-demoLinkLabel: "Wiki"
-image: "/assets/project-shots/coheronia/current-live-ui.png"
-imageAlt: "Coheronia live gameplay UI with settlement status, event panel, player dock, health vessel, and attunement vessel."
+demo: "https://youtu.be/uR5a-ZjHHEc"
+demoLabel: "Watch Coheronia gameplay"
+image: "/assets/project-shots/coheronia/settlement-day.png"
+imageAlt: "Daytime settlement in Coheronia with a Town Hall, torch line, trees, and the gameplay HUD."
 status: active
 portfolioGroup: creative
 sourceVisibility: public
+priority: 9
+links:
+  - label: "v0.7-alpha prerelease"
+    url: "https://github.com/ppeck1/coheronia/releases/tag/v0.7-alpha"
+  - label: "July 2026 wiki snapshot"
+    url: "/demo/coheronia-wiki/docs/wiki/index.html"
+  - label: "Watch the prologue"
+    url: "https://youtu.be/QQ2BuoXqErk"
 ---
 
-> **TL;DR:** A Godot 4 side-view survival sandbox where digging, building, and feeding a settlement feed three real systemic pressures — **Coherence / Load / Resilience** — on the road to ruling a small civilization.
+A roof changes what happens during a storm. A torch changes what you can see in a mine. Food in the Town Hall can sustain a growing settlement. I built Coheronia in Godot 4 to explore what happens when digging, building, and feeding people all change the same world.
 
-## What it is
+## How the settlement works
 
-Coheronia is a side-view survival settlement sandbox built in **Godot 4 (GDScript)**, inspired by Terraria-style mining and building, survival crafting, and civilization sims. You reshape terrain directly while managing a settlement whose health is computed from real world state — shelter, light, food, threats — not decorative meters. As of **v0.6**, the game launches into a persistent shell for characters, worlds, saves, and simulation settings, with each world stored as a configured simulation container in its own JSON save file.
+The settlement reads shelter, food, light, and threats from the playable world. Those conditions shape three pressures I call Coherence, Load, and Resilience. A lit, fed settlement can grow from Camp to Hamlet to Village. You can watch named settlers farm, haul, repair, and defend it. Each has an ancestry, a job, and a set of stats you can inspect.
 
-## Why it exists
+![Settlers at a farm plot beside the Town Hall, with farmhand activity recorded in the event log.](/assets/project-shots/coheronia/farmhand.png)
 
-The long-term fantasy is bigger than solo survival: carve out a place in a hostile world, rule a small civilization, and watch its needs, fears, politics, and defenses push back through play. The current shell already stores future-facing knobs (morale, loyalty decay, rebellion, ruler pressure) as world rules so later systems can consume them without rewriting the save model.
+Character inventories and skills travel between worlds. Each world regenerates terrain from its own seed and stores player edits. Dig far enough and you reach caves, flowing water, and lava. The longer design goal is to let the settlement’s politics and needs exert the same kind of pressure on play.
 
-## Core features
+## What shipped in v0.7-alpha
 
-- **Persistent shell**: character creation (five playable ancestries with live effects), world creation with presets, six difficulty axes, and rule toggles
-- **Character-owned inventory, hotbar, and tools** that travel between worlds, with drag-and-drop backpack/dock organization, compatible equipment swaps, and unequipping
-- **Data-driven enemies** (surface slime, cave crawler, raider) with drops and difficulty-scaled density
-- **Player XP across six types** plus base progression: Camp → Hamlet → Village gating population growth
-- **Config-driven deterministic world generation** with per-block seed channels
-- **Automated smoke harness** exercising the real gameplay path with 334 assertions; the last recorded full run is 332/334, with the remaining regressions documented in the wiki
+The September 14 prerelease adds fog of war that remembers explored terrain and an Attunement pulse that briefly reveals nearby objects and creatures. It consolidates crafting and improves the HUD, adds one-way wooden platforms, and includes adaptive music and cave-depth lighting.
 
-## Architecture
+The release checks recorded **609/609 source smoke checks** and **603/603 export smoke checks** on both Windows and Linux. The export runs skip six source-only fixtures by design. [Release notes and verification](https://github.com/ppeck1/coheronia/releases/tag/v0.7-alpha)
 
-A shell scene manages profiles, characters, and worlds; the playable scene owns day/night, storms, threats, and population flow. JSON data authorities (`blocks`, `recipes`, `enemies`, `ancestries`, `settlement_rules`, progression tables) drive behavior, loaded through registry autoloads. Known limits are documented honestly: provisional art, abstract population, finite single-biome terrain, and two tracked full-smoke regressions.
+## What changed after the release
 
-## Interactive project wiki
+The October 4 `main` snapshot adds fuller pixel trees, a revised backdrop, render-only terrain shaping, and four enemies with distinct behaviors. The handoff records **648/648 source smoke checks** on the later branch. The screenshots show the October terrain and backdrop updates. [Repository handoff](https://github.com/ppeck1/coheronia/blob/3f4dbdd7a268f232a49407db5160111a090ea964/docs/HANDOFF.md)
 
-The live wiki below is packaged with the portfolio so it can be browsed without
-leaving this project page. It covers the actual game data, inventory and crafting
-routes, HUD architecture, image coverage, planned work, and known limitations.
+## July 2026 wiki snapshot
 
-**[Open the full Coheronia Wiki →](/demo/coheronia-wiki/docs/wiki/index.html)**
+The bundled wiki preserves the project as documented in July 2026. It shows how the inventory, crafting routes, HUD, and game data were organized at the time. The repository handoff above documents the current branch, including newer enemies and verification results.
 
 <div class="demo-embed">
   <div class="demo-bar">
-    <span>Coheronia Wiki - live systems and implementation reference</span>
+    <span>Coheronia Wiki · July 2026 snapshot</span>
     <a href="/demo/coheronia-wiki/docs/wiki/index.html" target="_blank" rel="noopener">Open full screen -&gt;</a>
   </div>
   <iframe
     src="/demo/coheronia-wiki/docs/wiki/index.html"
     width="100%"
     height="760"
-    title="Coheronia interactive project wiki"
+    title="Coheronia project wiki snapshot from July 2026"
     loading="lazy"
   ></iframe>
 </div>

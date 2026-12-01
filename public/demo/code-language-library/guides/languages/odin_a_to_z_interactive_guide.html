@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Odin A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b0e13;--panel:#141a24;--panel2:#1b2431;--text:#e8edf5;--muted:#aeb8c8;--accent:#d59d19;--accent2:#7cc7ff;--bad:#ff6b6b;--good:#8bdc8b;--line:#2a3546;--code:#080b10;--purple:#a98bff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#1d2635 0,#0b0e13 38%,#07090d 100%);color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}a{color:var(--accent2)}header{position:sticky;top:0;z-index:10;background:rgba(11,14,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}.top{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1rem 1.2rem}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--accent)}.tools{display:flex;gap:.5rem;flex-wrap:wrap}button,.pill{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:.45rem .75rem;cursor:pointer}button:hover{border-color:var(--accent);color:white}.layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 66px)}nav{position:sticky;top:66px;align-self:start;max-height:calc(100vh - 66px);overflow:auto;border-right:1px solid var(--line);background:rgba(12,16,23,.75);padding:1rem}.navlink{display:block;padding:.55rem .65rem;margin:.15rem 0;border-radius:.5rem;color:var(--muted);text-decoration:none}.navlink:hover,.navlink.active{background:var(--panel2);color:var(--text)}main{padding:1.25rem;max-width:1280px}.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:1rem}.card{background:linear-gradient(180deg,rgba(27,36,49,.98),rgba(18,24,33,.98));border:1px solid var(--line);border-radius:18px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 10px 25px rgba(0,0,0,.18)}h1{font-size:clamp(2rem,5vw,4.4rem);line-height:1;margin:.2rem 0}h2{border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-top:0}h3{color:#fff;margin-top:1.2rem}h4{color:var(--accent2);margin-bottom:.25rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}.mini{padding:.8rem;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}.metric{font-size:1.8rem;color:var(--accent);font-weight:800}.muted{color:var(--muted)}pre{background:var(--code);border:1px solid #263244;border-radius:12px;padding:1rem;overflow:auto;position:relative}code{font-family:JetBrains Mono,Consolas,monospace;font-size:.92rem}.copy{position:absolute;right:.5rem;top:.5rem;font-size:.75rem;padding:.25rem .5rem}.tag{display:inline-block;border:1px solid var(--line);border-radius:.45rem;padding:.1rem .4rem;margin:.12rem;color:var(--muted);background:#101722}.flow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.node{border:1px solid var(--line);border-radius:12px;padding:.65rem;background:#101722;min-width:130px;text-align:center}.arrow{color:var(--accent);font-weight:800}.tabbar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}.tab{display:none}.tab.active{display:block}.warn{border-left:4px solid var(--bad);padding:.7rem;background:rgba(255,107,107,.08);border-radius:.35rem}.ok{border-left:4px solid var(--good);padding:.7rem;background:rgba(139,220,139,.08);border-radius:.35rem}.svgwrap{overflow:auto;background:#0a0d13;border:1px solid var(--line);border-radius:14px;padding:1rem}.kbd{font-family:monospace;background:#080b10;border:1px solid var(--line);border-radius:4px;padding:.05rem .28rem}.quiz .answer{display:none}.quiz.open .answer{display:block}.checklist label{display:block;margin:.35rem 0}.search{width:100%;padding:.75rem;background:#0d121a;border:1px solid var(--line);border-radius:12px;color:var(--text);margin:.5rem 0 1rem}.timeline{border-left:2px solid var(--line);padding-left:1rem}.timeline div{margin:.7rem 0}.dense-table{width:100%;border-collapse:collapse;font-size:.92rem}.dense-table th,.dense-table td{border:1px solid var(--line);padding:.55rem;vertical-align:top}.dense-table th{background:#121a25}.print-only{display:none}@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:relative;top:0;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.hero{grid-template-columns:1fr}}@media print{body{background:white;color:#111}header,nav,.tools,.copy{display:none}.layout{display:block}main{max-width:none}.card{break-inside:avoid;background:white;color:#111;border:1px solid #bbb;box-shadow:none}.print-only{display:block}pre{white-space:pre-wrap;background:#f5f5f5;color:#111}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="odin">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="odin" data-library-root="../../">
+<header><div class="top"><div class="brand">ODIN <span>A-to-Z</span> Interactive Guide</div><div class="tools"><button onclick="toggleCompact()">Compact</button><button onclick="expandAll()">Expand all</button><button onclick="window.print()">Print/PDF</button></div></div></header>
+<div class="layout"><nav id="nav"></nav><main>
+<section class="hero card" id="start"><div><h1>Odin, from first file to systems fluency</h1><p class="muted">A dense, standalone guide to Odin as a data-oriented, procedural, high-performance language. Built for reading, scanning, copying, and revisiting.</p><div><span class="tag">systems</span><span class="tag">data-oriented</span><span class="tag">manual memory</span><span class="tag">distinct typing</span><span class="tag">procedural</span><span class="tag">C alternative</span></div></div><div class="mini"><div class="metric">Core thesis</div><p>Odin gives C-like control with a cleaner type system, built-in array/vector ergonomics, packages, allocators, context, reflection, and direct foreign interop without inheriting C++’s object/template complexity.</p></div></section>
+
+<section class="card" id="map"><h2>0. Mental model map</h2><div class="svgwrap"><svg width="1040" height="430" viewBox="0 0 1040 430" xmlns="http://www.w3.org/2000/svg"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#d59d19"/></marker></defs><rect width="1040" height="430" rx="16" fill="#0a0d13"/><g font-family="Segoe UI,Arial" font-size="15" fill="#e8edf5"><rect x="35" y="35" width="190" height="70" rx="12" fill="#141a24" stroke="#2a3546"/><text x="65" y="65">Source package</text><text x="65" y="88" fill="#aeb8c8">directory or -file</text><rect x="285" y="35" width="190" height="70" rx="12" fill="#141a24" stroke="#2a3546"/><text x="330" y="65">Compiler</text><text x="314" y="88" fill="#aeb8c8">check/build/run/test</text><rect x="535" y="35" width="190" height="70" rx="12" fill="#141a24" stroke="#2a3546"/><text x="574" y="65">Executable</text><text x="566" y="88" fill="#aeb8c8">native binary</text><rect x="785" y="35" width="190" height="70" rx="12" fill="#141a24" stroke="#2a3546"/><text x="832" y="65">Runtime</text><text x="816" y="88" fill="#aeb8c8">explicit behavior</text><path d="M225 70 H285" stroke="#d59d19" stroke-width="3" marker-end="url(#a)"/><path d="M475 70 H535" stroke="#d59d19" stroke-width="3" marker-end="url(#a)"/><path d="M725 70 H785" stroke="#d59d19" stroke-width="3" marker-end="url(#a)"/><rect x="70" y="170" width="170" height="75" rx="12" fill="#101722" stroke="#2a3546"/><text x="105" y="200">Types</text><text x="87" y="223" fill="#aeb8c8">distinct, unions</text><rect x="310" y="170" width="170" height="75" rx="12" fill="#101722" stroke="#2a3546"/><text x="348" y="200">Memory</text><text x="331" y="223" fill="#aeb8c8">allocators, context</text><rect x="550" y="170" width="170" height="75" rx="12" fill="#101722" stroke="#2a3546"/><text x="579" y="200">Data layout</text><text x="572" y="223" fill="#aeb8c8">arrays, SOA, SIMD</text><rect x="790" y="170" width="170" height="75" rx="12" fill="#101722" stroke="#2a3546"/><text x="831" y="200">Interop</text><text x="809" y="223" fill="#aeb8c8">foreign, vendor libs</text><rect x="190" y="315" width="240" height="70" rx="12" fill="#1b2431" stroke="#2a3546"/><text x="238" y="345">Data-oriented design</text><text x="220" y="368" fill="#aeb8c8">shape data for access patterns</text><rect x="610" y="315" width="240" height="70" rx="12" fill="#1b2431" stroke="#2a3546"/><text x="654" y="345">Procedural clarity</text><text x="636" y="368" fill="#aeb8c8">small procs over object hierarchies</text><path d="M155 245 C180 295 230 310 310 315" stroke="#7cc7ff" fill="none" marker-end="url(#a)"/><path d="M395 245 C390 290 360 306 325 315" stroke="#7cc7ff" fill="none" marker-end="url(#a)"/><path d="M635 245 C625 288 665 305 725 315" stroke="#7cc7ff" fill="none" marker-end="url(#a)"/><path d="M875 245 C850 292 805 308 745 315" stroke="#7cc7ff" fill="none" marker-end="url(#a)"/></g></svg></div></section>
+
+<section class="card" id="why"><h2>1. What Odin is for</h2><div class="grid"><div class="mini"><h3>Best fit</h3><p>Games, tooling, simulations, graphics, engines, data-heavy native apps, C replacement work, embedded-adjacent systems, and software where memory/layout must be visible.</p></div><div class="mini"><h3>Not ideal</h3><p>Browser-first apps, high-level CRUD web backends, huge package-ecosystem dependency work, or teams that need mature enterprise tooling above language clarity.</p></div><div class="mini"><h3>Design posture</h3><p>No classes, no inheritance, no exceptions, no hidden GC requirement. Prefer explicit procedures, visible data, distinct types, and controlled allocation.</p></div></div><p>Official positioning describes Odin as a general-purpose language with distinct typing for high-performance modern systems and data-oriented programming. The official docs also emphasize directory-based packages and commands such as <code>odin run</code>, <code>odin build</code>, and <code>odin test</code>.</p></section>
+
+<section class="card" id="install"><h2>2. Installation and first run</h2><div class="tabbar"><button onclick="showTab('win')">Windows</button><button onclick="showTab('mac')">macOS</button><button onclick="showTab('linux')">Linux/Unix</button><button onclick="showTab('first')">First file</button></div><div id="win" class="tab active"><h3>Windows</h3><ol><li>Install Visual Studio Build Tools with <b>Desktop development with C++</b>, MSVC, and Windows SDK.</li><li>Download Odin release or clone source.</li><li>Add Odin folder to <span class="kbd">PATH</span>, or run from its folder.</li><li>Confirm: <span class="kbd">odin version</span>.</li></ol><pre><button class="copy">copy</button><code>git clone https://github.com/odin-lang/Odin
+cd Odin
+build.bat release
+odin version</code></pre></div><div id="mac" class="tab"><h3>macOS</h3><pre><button class="copy">copy</button><code>xcode-select --install
+brew install llvm
+# from source:
+git clone https://github.com/odin-lang/Odin
+cd Odin
+make release-native
+./odin version</code></pre><p class="muted">For WASM linking, install lld if needed.</p></div><div id="linux" class="tab"><h3>Linux / Unix</h3><pre><button class="copy">copy</button><code>sudo apt install clang llvm
+# or your distro equivalent
+git clone https://github.com/odin-lang/Odin
+cd Odin
+make release-native
+./odin version</code></pre></div><div id="first" class="tab"><h3>Hellope</h3><pre><button class="copy">copy</button><code>package main
+
+import "core:fmt"
+
+main :: proc() {
+    fmt.println("Hellope!")
+}</code></pre><pre><button class="copy">copy</button><code>odin run .
+odin build .
+odin run hellope.odin -file</code></pre><p class="ok">Odin builds packages from directories by default. Use <code>-file</code> when treating one file as the whole package.</p></div></section>
+
+<section class="card" id="syntax"><h2>3. Syntax foundations</h2><div class="grid"><div class="mini"><h3>Declarations</h3><pre><button class="copy">copy</button><code>x: int
+x = 123
+y := 456
+name := "Ada"
+PI :: 3.14159 // constant</code></pre></div><div class="mini"><h3>Procedures</h3><pre><button class="copy">copy</button><code>add :: proc(a, b: int) -> int {
+    return a + b
+}
+
+split :: proc() -> (int, bool) {
+    return 42, true
+}</code></pre></div><div class="mini"><h3>Control flow</h3><pre><button class="copy">copy</button><code>for i in 0..<10 {
+    if i % 2 == 0 { continue }
+}
+
+switch token {
+case '+': acc += 1
+case '-': acc -= 1
+case:     // default
+}</code></pre></div></div><h3>Important operators and forms</h3><table class="dense-table"><tr><th>Form</th><th>Meaning</th><th>Example</th></tr><tr><td><code>:</code></td><td>Declaration with explicit type</td><td><code>x: int</code></td></tr><tr><td><code>:=</code></td><td>Infer declaration</td><td><code>x := 10</code></td></tr><tr><td><code>::</code></td><td>Constant declaration, including procedures/types</td><td><code>Vec3 :: struct {x,y,z:f32}</code></td></tr><tr><td><code>^T</code></td><td>Pointer to T</td><td><code>p: ^int</code></td></tr><tr><td><code>p^</code></td><td>Dereference</td><td><code>p^ = 5</code></td></tr><tr><td><code>0..&lt;n</code></td><td>Half-open range</td><td><code>for i in 0..&lt;len(a)</code></td></tr></table></section>
+
+<section class="card" id="types"><h2>4. Type system and data shapes</h2><div class="grid"><div class="mini"><h3>Basic scalar types</h3><p><span class="tag">bool</span><span class="tag">int</span><span class="tag">uint</span><span class="tag">i8..i128</span><span class="tag">u8..u128</span><span class="tag">f16/f32/f64</span><span class="tag">rune</span><span class="tag">string</span></p></div><div class="mini"><h3>Distinct types</h3><pre><button class="copy">copy</button><code>User_ID :: distinct int
+Order_ID :: distinct int
+
+load_user :: proc(id: User_ID) {}
+// load_user(Order_ID(7)) // type mismatch</code></pre></div><div class="mini"><h3>Structs</h3><pre><button class="copy">copy</button><code>Person :: struct {
+    name: string,
+    age:  int,
+}</code></pre></div></div><h3>Arrays, slices, dynamic arrays, maps</h3><pre><button class="copy">copy</button><code>fixed: [4]int = {1,2,3,4}
+slice: []int = fixed[:]
+// dynamic arrays and maps use allocators/context
+// Common pattern:
+// xs := make([dynamic]int)
+// append(&xs, 10)
+// defer delete(xs)</code></pre><div class="warn">Treat ownership as design, not decoration. Know who allocated, who mutates, who frees, and how long references remain valid.</div></section>
+
+<section class="card" id="memory"><h2>5. Memory model, allocators, and context</h2><p>Odin does not make allocation disappear. The common mental model is: stack first, explicit allocation when needed, allocator choice visible through context or direct allocator arguments, and <code>defer</code> to attach cleanup to scope exit.</p><div class="flow"><div class="node">Stack value</div><div class="arrow">→</div><div class="node">Procedure use</div><div class="arrow">→</div><div class="node">Scope exit</div><div class="arrow">→</div><div class="node">Automatic cleanup</div></div><br><div class="flow"><div class="node">Heap/dynamic</div><div class="arrow">→</div><div class="node">Allocator</div><div class="arrow">→</div><div class="node">Owner</div><div class="arrow">→</div><div class="node">delete/free</div></div><pre><button class="copy">copy</button><code>main :: proc() {
+    // Pseudocode pattern; exact package APIs vary by use case.
+    xs := make([dynamic]int)
+    defer delete(xs)
+
+    append(&xs, 1)
+    append(&xs, 2)
+}</code></pre><h3>Practical rules</h3><div class="grid"><div class="mini"><h4>Prefer stack/local values</h4><p>Most small structs and fixed arrays should be values until profiling or lifetime proves otherwise.</p></div><div class="mini"><h4>Use <code>defer</code> aggressively</h4><p>Pair resource acquisition with release in the same local region.</p></div><div class="mini"><h4>Allocator choice is architecture</h4><p>Arena, temp, tracking, general-purpose, and custom allocators encode lifecycle assumptions.</p></div></div></section>
+
+<section class="card" id="data"><h2>6. Data-oriented design in Odin</h2><p>Data-oriented design starts from access patterns: what data is touched together, in what order, by which procedures, and at what scale. Odin’s built-in arrays, vectors, swizzles, SOA support, and explicit layout tools make this natural.</p><div class="grid"><div class="mini"><h3>Array of Structs</h3><pre><button class="copy">copy</button><code>Particle :: struct { pos, vel: [3]f32, life: f32 }
+particles: [1024]Particle</code></pre><p class="muted">Convenient when each object is processed whole.</p></div><div class="mini"><h3>Struct of Arrays</h3><pre><button class="copy">copy</button><code>Particles :: struct {
+    pos:  [1024][3]f32,
+    vel:  [1024][3]f32,
+    life: [1024]f32,
+}</code></pre><p class="muted">Better when processing one field across many items.</p></div></div><h3>Layout decision matrix</h3><table class="dense-table"><tr><th>Question</th><th>Choose</th><th>Reason</th></tr><tr><td>Do you load every field for every entity?</td><td>AoS</td><td>Simple and locality is adequate.</td></tr><tr><td>Do you scan one field across thousands/millions?</td><td>SoA</td><td>Cache and vectorization favor contiguous fields.</td></tr><tr><td>Do entities change shape frequently?</td><td>Separate sparse tables</td><td>Avoid bloated structs and cold fields.</td></tr><tr><td>Do you need stable handles?</td><td>Index/generation IDs</td><td>Pointer stability is often fragile after reallocation.</td></tr></table></section>
+
+<section class="card" id="procedures"><h2>7. Procedures, overloading, parametric polymorphism</h2><p>Odin favors named procedures and explicit data movement over methods hidden behind class hierarchies.</p><pre><button class="copy">copy</button><code>Vector3 :: distinct [3]f32
+
+length_sq :: proc(v: Vector3) -> f32 {
+    return v.x*v.x + v.y*v.y + v.z*v.z
+}</code></pre><h3>Parametric thinking</h3><p>Use generics when the algorithm is genuinely type-independent. Do not use them as a reflex. In Odin, parametric polymorphism is intended to keep reusable code direct without turning every design into a template metaprogramming system.</p><pre><button class="copy">copy</button><code>// Illustrative generic style
+first :: proc($T: typeid, xs: []T) -> (T, bool) {
+    if len(xs) == 0 { return {}, false }
+    return xs[0], true
+}</code></pre></section>
+
+<section class="card" id="errors"><h2>8. Error handling</h2><p>Odin does not rely on exceptions. Normal patterns use explicit return values: value plus boolean, value plus enum, value plus error code, or tagged unions when richer state is needed.</p><pre><button class="copy">copy</button><code>Parse_Error :: enum { None, Empty, Invalid }
+
+parse_id :: proc(s: string) -> (int, Parse_Error) {
+    if len(s) == 0 { return 0, .Empty }
+    // parse...
+    return 123, .None
+}
+
+id, err := parse_id("123")
+if err != .None {
+    // handle explicitly
+}</code></pre><div class="ok">Good Odin code makes failure paths readable at the call site. Error state should be part of the procedure contract.</div></section>
+
+<section class="card" id="packages"><h2>9. Packages, modules, and project layout</h2><p>Odin thinks in directory packages. A practical project layout:</p><pre><button class="copy">copy</button><code>my_project/
+  src/
+    main.odin
+    app.odin
+  lib/
+    math/
+      vector.odin
+  tests/
+    app_test.odin
+  README.md</code></pre><pre><button class="copy">copy</button><code>package main
+
+import "core:fmt"
+import math "../lib/math"
+
+main :: proc() {
+    fmt.println("app start")
+}</code></pre><h3>Standard library orientation</h3><p>Official package documentation covers <code>core</code> and <code>vendor</code>. The <code>core</code> library gives standard building blocks; <code>vendor</code> provides bindings/integration for common C libraries and graphics/game tooling.</p></section>
+
+<section class="card" id="build"><h2>10. Build, run, check, test</h2><div class="grid"><div class="mini"><h3>Run</h3><pre><button class="copy">copy</button><code>odin run .
+odin run path/to/pkg
+odin run main.odin -file</code></pre></div><div class="mini"><h3>Build</h3><pre><button class="copy">copy</button><code>odin build .
+odin build . -out:app
+odin build . -debug</code></pre></div><div class="mini"><h3>Test</h3><pre><button class="copy">copy</button><code>odin test .
+odin test tests</code></pre></div></div><p>Odin’s test runner supports multi-threaded execution, test attributes, memory tracking, logging, failure summaries, random seeds, and reporting of leaks/bad frees.</p><pre><button class="copy">copy</button><code>package tests
+
+import "core:testing"
+
+@(test)
+addition_works :: proc(t: ^testing.T) {
+    testing.expect(t, 2 + 2 == 4, "math broke")
+}</code></pre></section>
+
+<section class="card" id="interop"><h2>11. C / foreign interop and vendor libraries</h2><p>Odin’s foreign system is a major reason to learn it: it can sit near C, graphics APIs, platform APIs, and native libraries without turning FFI into a separate project.</p><pre><button class="copy">copy</button><code>foreign import libc "system:c"
+
+foreign libc {
+    puts :: proc(s: cstring) -> c.int ---
+}
+
+main :: proc() {
+    puts("Hello from C")
+}</code></pre><h3>Interop guardrails</h3><table class="dense-table"><tr><th>Issue</th><th>Rule</th></tr><tr><td>String encoding/lifetime</td><td>Convert intentionally; do not pass temporary memory to code that stores it.</td></tr><tr><td>Ownership</td><td>Know whether C expects caller frees, callee frees, or borrowed pointer.</td></tr><tr><td>Struct layout</td><td>Use explicit layout/directives when ABI layout matters.</td></tr><tr><td>Error reporting</td><td>Wrap foreign calls in Odin procedures that normalize result/error state.</td></tr></table></section>
+
+<section class="card" id="advanced"><h2>12. Advanced Odin features to learn deliberately</h2><div class="grid"><div class="mini"><h3>Attributes</h3><p>Syntax such as <code>@(test)</code>, calling convention attributes, threading/local annotations, and interop metadata alters compiler behavior locally.</p></div><div class="mini"><h3>Directives</h3><p><code>#</code>-directives extend core language behavior. Use them when they clarify layout, build, or compile-time needs.</p></div><div class="mini"><h3>Reflection</h3><p>Use reflection for tools, serialization, editors, diagnostics, and schema work. Avoid making runtime logic opaque.</p></div><div class="mini"><h3>SIMD/vector ergonomics</h3><p>Odin supports array programming and swizzle-like vector access that is useful for graphics/math-heavy code.</p></div><div class="mini"><h3>Context system</h3><p>Context can carry allocator, logger, and other scoped runtime facilities without making every procedure signature huge.</p></div><div class="mini"><h3>Build flags and targets</h3><p>Learn debug/release, target platforms, linker behavior, and platform-specific conditional code once core syntax is stable.</p></div></div></section>
+
+<section class="card" id="patterns"><h2>13. Idioms and architecture patterns</h2><h3>Handles over raw pointers for long-lived references</h3><pre><button class="copy">copy</button><code>Entity_ID :: distinct u32
+Entity_Manager :: struct {
+    positions: [dynamic][3]f32,
+    alive:     [dynamic]bool,
+}</code></pre><h3>Explicit lifecycle APIs</h3><pre><button class="copy">copy</button><code>App :: struct { /* resources */ }
+
+app_init :: proc(app: ^App) -> bool { return true }
+app_tick :: proc(app: ^App, dt: f32) {}
+app_destroy :: proc(app: ^App) {}</code></pre><h3>Thin foreign wrappers</h3><p>Write a narrow Odin wrapper around foreign APIs. Convert C strings, enums, null pointers, and error codes at the boundary. Keep the rest of the app idiomatic Odin.</p></section>
+
+<section class="card" id="projects"><h2>14. Project ladder: simple to advanced</h2><div class="timeline"><div><b>1. CLI calculator</b><br><span class="muted">variables, loops, switch, procedures, tests.</span></div><div><b>2. CSV/JSON-ish parser</b><br><span class="muted">slices, strings, error enums, allocators.</span></div><div><b>3. Arena-backed task index</b><br><span class="muted">custom lifecycle, dynamic arrays, maps, IDs.</span></div><div><b>4. Raylib/SDL visualizer</b><br><span class="muted">vendor package, event loop, data layout, draw pipeline.</span></div><div><b>5. Particle simulation</b><br><span class="muted">SoA, cache behavior, profiling, vector math.</span></div><div><b>6. C library wrapper</b><br><span class="muted">foreign import, ABI, ownership wrapper, tests.</span></div><div><b>7. Asset pipeline tool</b><br><span class="muted">file IO, binary formats, deterministic outputs.</span></div></div></section>
+
+<section class="card" id="pitfalls"><h2>15. Common mistakes</h2><table class="dense-table"><tr><th>Mistake</th><th>Why it hurts</th><th>Correction</th></tr><tr><td>Writing Java/C++ class architecture in Odin</td><td>Fights the language</td><td>Use data + procedures + modules.</td></tr><tr><td>Allocating casually</td><td>Leaks, fragmentation, unclear lifetime</td><td>Design allocation region and owner first.</td></tr><tr><td>Overusing generics</td><td>Premature abstraction</td><td>Write concrete code, generalize after duplication stabilizes.</td></tr><tr><td>Passing borrowed slices beyond owner lifetime</td><td>Dangling references</td><td>Copy or move ownership explicitly.</td></tr><tr><td>Ignoring test memory warnings</td><td>Early signal of ownership bugs</td><td>Fix leaks/bad frees before expanding.</td></tr><tr><td>Raw FFI scattered everywhere</td><td>ABI risk infects app</td><td>Centralize foreign wrappers.</td></tr></table></section>
+
+<section class="card" id="visuals"><h2>16. Visual references</h2><div class="grid"><div class="mini"><h3>Ownership chain</h3><div class="flow"><div class="node">Create</div><div class="arrow">→</div><div class="node">Own</div><div class="arrow">→</div><div class="node">Borrow</div><div class="arrow">→</div><div class="node">Release</div></div></div><div class="mini"><h3>Package compilation</h3><div class="flow"><div class="node">Directory</div><div class="arrow">→</div><div class="node">Package</div><div class="arrow">→</div><div class="node">Binary</div></div></div><div class="mini"><h3>Error path</h3><div class="flow"><div class="node">Call</div><div class="arrow">→</div><div class="node">Value + Err</div><div class="arrow">→</div><div class="node">Branch</div></div></div></div></section>
+
+<section class="card" id="reference"><h2>17. Quick reference</h2><input class="search" id="filter" placeholder="Filter reference cards: memory, pointer, test, package, interop..." oninput="filterCards()"><div class="grid" id="refcards"></div></section>
+
+<section class="card" id="quiz"><h2>18. Self-check drills</h2><div class="quiz mini" onclick="this.classList.toggle('open')"><b>When should you use <code>-file</code>?</b><p class="answer">When compiling/running a single file as a complete package rather than using the directory as the package.</p></div><div class="quiz mini" onclick="this.classList.toggle('open')"><b>Why are distinct types useful?</b><p class="answer">They prevent semantically different values with the same representation from being mixed accidentally, such as User_ID and Order_ID.</p></div><div class="quiz mini" onclick="this.classList.toggle('open')"><b>What is the main architectural advantage of SoA?</b><p class="answer">Contiguous fields improve cache locality and vectorizable access when processing one property across many entities.</p></div></section>
+
+<section class="card" id="sources"><h2>19. Sources and official references</h2><ul><li>Official Odin homepage: <a href="https://odin-lang.org/">https://odin-lang.org/</a></li><li>Official documentation index: <a href="https://odin-lang.org/docs/">https://odin-lang.org/docs/</a></li><li>Overview guide: <a href="https://odin-lang.org/docs/overview/">https://odin-lang.org/docs/overview/</a></li><li>Installation guide: <a href="https://odin-lang.org/docs/install/">https://odin-lang.org/docs/install/</a></li><li>Testing guide: <a href="https://odin-lang.org/docs/testing/">https://odin-lang.org/docs/testing/</a></li><li>GitHub repository: <a href="https://github.com/odin-lang/Odin">https://github.com/odin-lang/Odin</a></li><li>Package docs: <a href="https://pkg.odin-lang.org/">https://pkg.odin-lang.org/</a></li><li>Odin book sample: <a href="https://odinbook.com/sample.html">https://odinbook.com/sample.html</a></li></ul></section>
+</main></div>
+<script>
+const sections=[['start','Start'],['map','Mental map'],['why','What Odin is for'],['install','Install'],['syntax','Syntax'],['types','Types'],['memory','Memory'],['data','Data-oriented design'],['procedures','Procedures'],['errors','Errors'],['packages','Packages'],['build','Build/test'],['interop','Interop'],['advanced','Advanced'],['patterns','Patterns'],['projects','Project ladder'],['pitfalls','Pitfalls'],['visuals','Visuals'],['reference','Quick reference'],['quiz','Drills'],['sources','Sources']];
+nav.innerHTML=sections.map(s=>`<a class="navlink" href="#${s[0]}">${s[1]}</a>`).join('');
+const ref=[['memory','Allocation','Prefer stack values; use make/delete or allocator-specific APIs for dynamic data; pair acquisition with defer.'],['pointer','Pointers','^T is pointer-to-T; p^ dereferences. Avoid retaining pointers into storage that may move.'],['test','Tests','Use @(test), accept ^testing.T, run with odin test ., and watch memory tracking output.'],['package','Packages','Directories are packages; odin run . compiles the directory package. Use -file for one-file programs.'],['interop','Foreign','Wrap C/foreign APIs at the boundary; normalize strings, ownership, nullability, and error codes.'],['types','Distinct typing','Use distinct types for IDs, units, handles, and domain boundaries.'],['data','AoS vs SoA','AoS for whole-object access; SoA for field-wise scans and cache-friendly processing.'],['errors','Explicit errors','Return value plus bool/enum/error. Branch locally. No hidden exception path.'],['context','Context','Use context for scoped allocator/logger-like facilities; do not turn it into a global junk drawer.'],['build','Build modes','Use build/run/check/test. Add debug/release flags as project maturity increases.'],['generic','Parametric code','Use only when algorithm is genuinely type-independent. Concrete code is often clearer.'],['defer','Defer','Attach cleanup to scope exit: file close, delete dynamic array, release handle.']];
+function renderCards(items=ref){refcards.innerHTML=items.map(x=>`<div class="mini" data-k="${x.join(' ').toLowerCase()}"><h3>${x[1]}</h3><p>${x[2]}</p><span class="tag">${x[0]}</span></div>`).join('')}
+renderCards();
+function filterCards(){let q=document.getElementById('filter').value.toLowerCase();renderCards(ref.filter(x=>x.join(' ').toLowerCase().includes(q)))}
+function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function toggleCompact(){document.body.classList.toggle('compact');document.querySelectorAll('.card').forEach(c=>c.style.padding=document.body.classList.contains('compact')?'.75rem':'1.1rem')}
+function expandAll(){document.querySelectorAll('.quiz').forEach(q=>q.classList.add('open'))}
+document.addEventListener('click',e=>{if(e.target.classList.contains('copy')){const code=e.target.nextElementSibling.innerText;navigator.clipboard.writeText(code);e.target.textContent='copied';setTimeout(()=>e.target.textContent='copy',900)}});
+const links=[...document.querySelectorAll('.navlink')]; const obs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-25% 0px -65% 0px'});sections.forEach(s=>{let el=document.getElementById(s[0]);if(el)obs.observe(el)});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

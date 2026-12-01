@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OCaml A-to-Z Interactive Guide</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1f2937;--text:#e6edf3;--muted:#9fb0c3;--line:#30363d;
+  --accent:#ff7a59;--accent2:#8be9fd;--ok:#6ee7b7;--warn:#facc15;--bad:#fb7185;--code:#0b1020;
+  --shadow:0 18px 50px rgba(0,0,0,.35);--radius:18px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 20% 0%,#1b2848 0,#0d1117 38%,#070a10 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}.layout{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:22px;background:rgba(13,17,23,.92);border-right:1px solid var(--line);backdrop-filter:blur(10px)}.brand{font-size:24px;font-weight:800;letter-spacing:.2px}.subtitle{color:var(--muted);font-size:13px;margin:8px 0 18px}.search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--text);margin-bottom:14px}.nav a{display:block;padding:8px 10px;border-radius:10px;color:#d7e0ea;font-size:14px}.nav a:hover{background:#202938;text-decoration:none}.main{padding:34px;max-width:1320px}.hero{padding:34px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(135deg,rgba(255,122,89,.16),rgba(139,233,253,.08)),var(--panel);box-shadow:var(--shadow)}.hero h1{font-size:42px;line-height:1.05;margin:0 0 12px}.pillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:#111827;color:#cbd5e1;font-size:13px}.grid{display:grid;gap:16px}.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:rgba(22,27,34,.92);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.22)}section{margin:28px 0}h2{font-size:30px;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{font-size:21px;margin:20px 0 9px}h4{font-size:16px;margin:16px 0 6px;color:#ffe0d6}.muted{color:var(--muted)}code,kbd{background:#101827;border:1px solid #263245;border-radius:6px;padding:1px 5px;color:#dbeafe}pre{background:var(--code);border:1px solid #263245;border-radius:14px;padding:15px;overflow:auto;color:#e5e7eb;position:relative}pre button.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:#1f2937;color:var(--text);border-radius:8px;padding:4px 8px;cursor:pointer}.diagram{border:1px solid var(--line);border-radius:16px;background:#0b1020;padding:16px;overflow:auto}.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.node{padding:10px 13px;border:1px solid #40506a;border-radius:12px;background:#182033;min-width:90px;text-align:center}.arrow{color:var(--accent);font-weight:900}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{cursor:pointer;border:1px solid var(--line);background:#111827;color:#d7e0ea;border-radius:999px;padding:8px 12px}.tab.active{background:var(--accent);color:#140a06;border-color:var(--accent)}.tabpane{display:none}.tabpane.active{display:block}.quiz button,.toggle{border:1px solid var(--line);background:#111827;color:var(--text);border-radius:10px;padding:8px 10px;margin:4px;cursor:pointer}.answer{display:none;border-left:3px solid var(--accent);padding:8px 12px;background:#101827;margin-top:8px}.answer.show{display:block}.matrix{width:100%;border-collapse:collapse;font-size:14px}.matrix th,.matrix td{border:1px solid var(--line);padding:10px;vertical-align:top}.matrix th{background:#111827;color:#ffe0d6;text-align:left}.callout{border-left:4px solid var(--accent);background:#111827;padding:13px 15px;border-radius:12px}.good{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.svgwrap svg{max-width:100%;height:auto}.kbdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.mini{font-size:13px}.toc-progress{height:8px;background:#111827;border:1px solid var(--line);border-radius:999px;margin:10px 0 18px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.main{padding:18px}.cols-2,.cols-3{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="ocaml">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="ocaml" data-library-root="../../">
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">OCaml A→Z</div>
+  <div class="subtitle">Dense interactive field guide: syntax, types, modules, Dune/opam, testing, effects, FFI, performance, architecture.</div>
+  <input id="search" class="search" placeholder="Filter sections..." />
+  <div class="toc-progress"><div class="bar" id="bar"></div></div>
+  <nav class="nav" id="nav">
+    <a href="#map">Mental model</a><a href="#setup">Setup</a><a href="#repl">REPL workflow</a><a href="#syntax">Syntax core</a><a href="#types">Types</a><a href="#functions">Functions</a><a href="#data">Data modeling</a><a href="#pattern">Pattern matching</a><a href="#errors">Errors</a><a href="#modules">Modules</a><a href="#functors">Functors</a><a href="#oop">Objects/classes</a><a href="#imperative">Imperative OCaml</a><a href="#collections">Collections</a><a href="#io">I/O</a><a href="#projects">Projects</a><a href="#tests">Testing</a><a href="#ppx">PPX</a><a href="#concurrency">Concurrency/effects</a><a href="#ffi">FFI</a><a href="#performance">Performance</a><a href="#architecture">Architecture</a><a href="#exercises">Exercises</a><a href="#pitfalls">Pitfalls</a><a href="#refs">References</a>
+  </nav>
+</aside>
+<main class="main">
+<header class="hero">
+<h1>OCaml from simple expressions to production systems</h1>
+<p>OCaml is a strict, statically typed, mostly functional language with type inference, algebraic data types, pattern matching, a powerful module system, native-code compilation, and a pragmatic escape hatch into imperative programming. It is especially strong for compilers, analyzers, symbolic systems, formal tools, data transformation, protocol-heavy services, and correctness-sensitive infrastructure.</p>
+<div class="pillrow"><span class="pill">ML family</span><span class="pill">Type inference</span><span class="pill">Algebraic data types</span><span class="pill">Modules + functors</span><span class="pill">Native + bytecode</span><span class="pill">Dune + opam</span><span class="pill">OCaml 5 concurrency</span></div>
+</header>
+
+<section id="map" data-title="Mental model">
+<h2>1. Mental model: what OCaml is optimizing for</h2>
+<div class="grid cols-3">
+<div class="card"><h3>Expression-first</h3><p>Most constructs produce values. <code>if</code>, <code>match</code>, function calls, records, variants, and blocks all return results. This keeps programs compositional.</p></div>
+<div class="card"><h3>Types as structure</h3><p>The compiler infers most types. You write less annotation, but the system still checks shape, exhaustiveness, mutation boundaries, and impossible states.</p></div>
+<div class="card"><h3>Modules as architecture</h3><p>The module language is unusually important. Signatures, functors, abstract types, and first-class modules are OCaml’s large-system substrate.</p></div>
+</div>
+<div class="diagram svgwrap" aria-label="OCaml substrate diagram">
+<svg viewBox="0 0 980 290" role="img">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#8be9fd"/></linearGradient></defs>
+<rect x="20" y="30" width="940" height="230" rx="22" fill="#0b1020" stroke="#30363d"/>
+<g font-family="Arial" font-size="16" fill="#e6edf3">
+<rect x="60" y="80" width="150" height="80" rx="14" fill="#182033" stroke="#40506a"/><text x="92" y="113">Values</text><text x="78" y="139" fill="#9fb0c3">immutable default</text>
+<rect x="250" y="80" width="150" height="80" rx="14" fill="#182033" stroke="#40506a"/><text x="282" y="113">Functions</text><text x="268" y="139" fill="#9fb0c3">composition</text>
+<rect x="440" y="80" width="150" height="80" rx="14" fill="#182033" stroke="#40506a"/><text x="472" y="113">Types</text><text x="459" y="139" fill="#9fb0c3">ADTs + inference</text>
+<rect x="630" y="80" width="150" height="80" rx="14" fill="#182033" stroke="#40506a"/><text x="656" y="113">Modules</text><text x="650" y="139" fill="#9fb0c3">interfaces</text>
+<rect x="815" y="80" width="95" height="80" rx="14" fill="#182033" stroke="#40506a"/><text x="835" y="113">Dune</text><text x="830" y="139" fill="#9fb0c3">build</text>
+<path d="M210 120 H250 M400 120 H440 M590 120 H630 M780 120 H815" stroke="url(#g)" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="85" y="215" fill="#ffe0d6">Small expression</text><text x="275" y="215" fill="#ffe0d6">Reusable behavior</text><text x="455" y="215" fill="#ffe0d6">Impossible states removed</text><text x="665" y="215" fill="#ffe0d6">System boundary</text><text x="820" y="215" fill="#ffe0d6">Artifact</text>
+</g>
+</svg></div>
+<div class="callout"><strong>Primary judgement:</strong> learn OCaml when you want the compiler to carry more design load than it does in Python, JavaScript, or Ruby, but you do not want Rust-level ownership complexity for every program.</div>
+</section>
+
+<section id="setup" data-title="Setup">
+<h2>2. Setup: compiler, opam, Dune, editor</h2>
+<p>The modern platform path is: install <code>opam</code>, create a compiler switch, install Dune and editor tooling, then initialize projects with Dune. The official OCaml install guide covers Linux, macOS, Windows, and BSD; Dune is the standard build system for OCaml projects.</p>
+<div class="tabs"><button class="tab active" data-tab="unix">Unix/macOS</button><button class="tab" data-tab="win">Windows</button><button class="tab" data-tab="docker">Docker</button></div>
+<div id="unix" class="tabpane active"><pre><button class="copy">copy</button><code># Install opam through your package manager or installer, then:
+opam init
+opam switch create 5.3.0
+opam switch 5.3.0
+eval $(opam env)
+opam install dune ocaml-lsp-server odoc utop ocamlformat
+
+# Verify
+ocaml -version
+dune --version
+utop</code></pre></div>
+<div id="win" class="tabpane"><pre><button class="copy">copy</button><code># Recommended: use the official Windows instructions from ocaml.org.
+# Common route: Windows package installer or WSL2 for Unix-like workflow.
+opam init
+opam switch create 5.3.0
+opam install dune ocaml-lsp-server odoc utop ocamlformat</code></pre></div>
+<div id="docker" class="tabpane"><pre><button class="copy">copy</button><code>docker run -it --rm ocaml/opam:debian-12-ocaml-5.3 bash
+opam update
+opam install dune utop ocaml-lsp-server</code></pre></div>
+<div class="grid cols-2"><div class="card"><h3>Editor baseline</h3><p>Use VS Code, Vim, or Emacs with <code>ocaml-lsp-server</code>. Enable format-on-save with <code>ocamlformat</code>. Treat formatting as part of the language contract.</p></div><div class="card"><h3>Toolchain roles</h3><table class="matrix"><tr><th>Tool</th><th>Role</th></tr><tr><td>opam</td><td>Compiler switches and package management.</td></tr><tr><td>Dune</td><td>Builds libraries, executables, tests, docs, generated code.</td></tr><tr><td>utop</td><td>Enhanced REPL for experimentation.</td></tr><tr><td>odoc</td><td>Documentation generation.</td></tr></table></div></div>
+</section>
+
+<section id="repl" data-title="REPL workflow"><h2>3. REPL workflow</h2>
+<p>The OCaml REPL is not just a toy. Use it to test types, pattern matches, APIs, and module signatures.</p>
+<pre><button class="copy">copy</button><code>$ utop
+# 1 + 2;;
+- : int = 3
+
+# let square x = x * x;;
+val square : int -> int = &lt;fun&gt;
+
+# #require "yojson";;
+# Yojson.Safe.from_string "{\"x\":1}";;</code></pre>
+<div class="callout"><strong>REPL law:</strong> every result shows a type. Read those types as the compiler’s commentary on your design.</div></section>
+
+<section id="syntax" data-title="Syntax core"><h2>4. Syntax core</h2>
+<div class="grid cols-2"><div class="card"><h3>Bindings and scope</h3><pre><button class="copy">copy</button><code>let x = 10
+let y = x + 5
+
+let area width height = width * height
+
+let result =
+  let local = 3 in
+  local * 2</code></pre><p><code>let</code> binds names. <code>let ... in</code> creates local scope inside an expression.</p></div><div class="card"><h3>Conditionals are expressions</h3><pre><button class="copy">copy</button><code>let classify n =
+  if n &lt; 0 then "negative"
+  else if n = 0 then "zero"
+  else "positive"</code></pre><p>Both branches must return compatible types.</p></div></div>
+<h3>Operators</h3><table class="matrix"><tr><th>Kind</th><th>Examples</th><th>Notes</th></tr><tr><td>Integer</td><td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td><td><code>/</code> is integer division.</td></tr><tr><td>Float</td><td><code>+.</code> <code>-.</code> <code>*.</code> <code>/.</code></td><td>Floats use separate operators.</td></tr><tr><td>Equality</td><td><code>=</code> <code>&lt;&gt;</code></td><td>Structural equality. Physical equality is <code>==</code>.</td></tr><tr><td>Boolean</td><td><code>&amp;&amp;</code> <code>||</code> <code>not</code></td><td>Short-circuiting.</td></tr><tr><td>Pipeline</td><td><code>|&gt;</code></td><td>Passes value into next function.</td></tr></table>
+</section>
+
+<section id="types" data-title="Types"><h2>5. Types: inference, annotations, and aliases</h2>
+<div class="grid cols-2"><div class="card"><h3>Inference</h3><pre><button class="copy">copy</button><code>let add x y = x + y
+(* inferred: int -&gt; int -&gt; int *)
+
+let id x = x
+(* inferred: 'a -&gt; 'a *)</code></pre><p><code>'a</code> means a type variable. The function is polymorphic.</p></div><div class="card"><h3>Annotations</h3><pre><button class="copy">copy</button><code>let add (x : int) (y : int) : int = x + y
+
+type user_id = User_id of int
+type email = string</code></pre><p>Use annotations for documentation, boundaries, or confusing inference errors.</p></div></div>
+<h3>Core type vocabulary</h3><div class="kbdgrid"><div class="card mini"><code>int</code> machine integer</div><div class="card mini"><code>float</code> double precision</div><div class="card mini"><code>bool</code> true/false</div><div class="card mini"><code>char</code> character</div><div class="card mini"><code>string</code> immutable string-like sequence</div><div class="card mini"><code>'a list</code> linked immutable list</div><div class="card mini"><code>'a array</code> mutable fixed-size array</div><div class="card mini"><code>'a option</code> present/absent</div><div class="card mini"><code>('a, 'e) result</code> success/error</div></div>
+</section>
+
+<section id="functions" data-title="Functions"><h2>6. Functions: the core substrate</h2>
+<div class="grid cols-2"><div class="card"><h3>Curried by default</h3><pre><button class="copy">copy</button><code>let add x y = x + y
+let add10 = add 10
+let answer = add10 32</code></pre><p><code>add</code> takes one argument and returns a function waiting for the second argument.</p></div><div class="card"><h3>Labeled and optional arguments</h3><pre><button class="copy">copy</button><code>let connect ~host ~port ?(tls=true) () =
+  Printf.sprintf "host=%s port=%d tls=%b" host port tls
+
+let c = connect ~host:"localhost" ~port:5432 ()</code></pre><p>Labeled arguments improve call-site clarity in larger APIs.</p></div></div>
+<h3>Higher-order functions</h3><pre><button class="copy">copy</button><code>let nums = [1;2;3;4]
+let squares = List.map (fun x -&gt; x * x) nums
+let evens = List.filter (fun x -&gt; x mod 2 = 0) nums
+let sum = List.fold_left ( + ) 0 nums</code></pre>
+</section>
+
+<section id="data" data-title="Data modeling"><h2>7. Data modeling: records, variants, options, results</h2>
+<div class="grid cols-2"><div class="card"><h3>Records</h3><pre><button class="copy">copy</button><code>type user = {
+  id : int;
+  name : string;
+  email : string option;
+}
+
+let rename u name = { u with name }</code></pre><p>Records are named-product types. Use them for entities and configuration.</p></div><div class="card"><h3>Variants</h3><pre><button class="copy">copy</button><code>type payment =
+  | Cash
+  | Card of { last4 : string; network : string }
+  | Invoice of int
+
+let requires_network = function
+  | Card _ -&gt; true
+  | Cash | Invoice _ -&gt; false</code></pre><p>Variants are sum types. Use them when a value can be one of several shapes.</p></div></div>
+<h3>Option and result</h3><pre><button class="copy">copy</button><code>let parse_int s =
+  try Some (int_of_string s) with Failure _ -&gt; None
+
+let divide x y =
+  if y = 0 then Error "division by zero"
+  else Ok (x / y)</code></pre>
+<div class="diagram"><div class="flow"><span class="node">Invalid state</span><span class="arrow">→</span><span class="node">Variant case</span><span class="arrow">→</span><span class="node">Compiler checks</span><span class="arrow">→</span><span class="node">Exhaustive handling</span></div></div>
+</section>
+
+<section id="pattern" data-title="Pattern matching"><h2>8. Pattern matching</h2>
+<p>Pattern matching is destructuring plus branching plus exhaustiveness checking.</p>
+<pre><button class="copy">copy</button><code>type shape =
+  | Circle of float
+  | Rect of { w : float; h : float }
+  | Point
+
+let area = function
+  | Circle r -&gt; Float.pi *. r *. r
+  | Rect { w; h } -&gt; w *. h
+  | Point -&gt; 0.0</code></pre>
+<div class="grid cols-3"><div class="card"><h3>Lists</h3><pre><button class="copy">copy</button><code>let rec length = function
+  | [] -&gt; 0
+  | _ :: xs -&gt; 1 + length xs</code></pre></div><div class="card"><h3>Guards</h3><pre><button class="copy">copy</button><code>let sign = function
+  | n when n &lt; 0 -&gt; `Neg
+  | 0 -&gt; `Zero
+  | _ -&gt; `Pos</code></pre></div><div class="card"><h3>As-patterns</h3><pre><button class="copy">copy</button><code>let head_copy = function
+  | [] -&gt; []
+  | (x :: _ as whole) -&gt; x :: whole</code></pre></div></div>
+</section>
+
+<section id="errors" data-title="Errors"><h2>9. Errors: exceptions, option, result</h2>
+<table class="matrix"><tr><th>Mechanism</th><th>Use when</th><th>Example</th></tr><tr><td><code>option</code></td><td>Absence is expected and needs no explanation.</td><td>lookup may return <code>None</code>.</td></tr><tr><td><code>result</code></td><td>Failure is expected and should be explicit.</td><td>parser returns <code>Error msg</code>.</td></tr><tr><td>exception</td><td>Bug, impossible condition, escape hatch, external API.</td><td><code>failwith</code>, <code>invalid_arg</code>.</td></tr></table>
+<pre><button class="copy">copy</button><code>let bind r f = match r with Ok x -&gt; f x | Error e -&gt; Error e
+
+let ( let* ) = bind
+
+let parse_positive s =
+  let* n = match int_of_string_opt s with
+    | Some n -&gt; Ok n
+    | None -&gt; Error "not an int"
+  in
+  if n &gt; 0 then Ok n else Error "not positive"</code></pre>
+</section>
+
+<section id="modules" data-title="Modules"><h2>10. Modules: the architecture layer</h2>
+<p>Modules group values, types, submodules, and signatures. Signatures are interfaces. Abstract types hide representation.</p>
+<div class="grid cols-2"><div class="card"><h3>Module implementation</h3><pre><button class="copy">copy</button><code>module User_id = struct
+  type t = User_id of int
+  let make n = if n &lt;= 0 then None else Some (User_id n)
+  let to_int (User_id n) = n
+end</code></pre></div><div class="card"><h3>Signature boundary</h3><pre><button class="copy">copy</button><code>module type ID = sig
+  type t
+  val make : int -&gt; t option
+  val to_int : t -&gt; int
+end
+
+module Safe_user_id : ID = User_id</code></pre></div></div>
+<div class="callout"><strong>Design move:</strong> expose <code>type t</code>, not the constructor, when invalid values must be impossible outside the module.</div>
+</section>
+
+<section id="functors" data-title="Functors"><h2>11. Functors: modules as functions</h2>
+<p>A functor takes a module and returns a module. Use this for dependency injection, reusable data structures, and policy-driven architecture.</p>
+<pre><button class="copy">copy</button><code>module type ORDERED = sig
+  type t
+  val compare : t -&gt; t -&gt; int
+end
+
+module Make_set (Ord : ORDERED) = struct
+  type elt = Ord.t
+  type t = elt list
+  let empty = []
+  let add x xs = if List.exists (fun y -&gt; Ord.compare x y = 0) xs then xs else x :: xs
+end
+
+module Int_set = Make_set(struct
+  type t = int
+  let compare = Int.compare
+end)</code></pre>
+<div class="diagram"><div class="flow"><span class="node">Policy module</span><span class="arrow">→</span><span class="node">Functor</span><span class="arrow">→</span><span class="node">Specialized module</span></div></div>
+</section>
+
+<section id="oop" data-title="Objects"><h2>12. Objects and classes</h2>
+<p>OCaml has an object system, but idiomatic OCaml often prefers records, variants, modules, and first-class functions. Objects are useful for structural subtyping, plugin-like APIs, or interop with object-heavy designs.</p>
+<pre><button class="copy">copy</button><code>class counter = object
+  val mutable n = 0
+  method inc = n &lt;- n + 1
+  method value = n
+end
+
+let c = new counter
+let () = c#inc</code></pre>
+</section>
+
+<section id="imperative" data-title="Imperative OCaml"><h2>13. Imperative OCaml: refs, arrays, mutation, loops</h2>
+<div class="grid cols-2"><div class="card"><h3>Refs</h3><pre><button class="copy">copy</button><code>let count = ref 0
+count := !count + 1
+let current = !count</code></pre></div><div class="card"><h3>Arrays</h3><pre><button class="copy">copy</button><code>let a = [|1;2;3|]
+a.(0) &lt;- 99
+let x = a.(0)</code></pre></div></div>
+<pre><button class="copy">copy</button><code>for i = 0 to 10 do
+  Printf.printf "%d\n" i
+done
+
+let i = ref 0 in
+while !i &lt; 10 do
+  incr i
+done</code></pre>
+<div class="callout"><strong>Rule:</strong> use mutation locally for performance or state machines; keep external APIs as pure as practical.</div>
+</section>
+
+<section id="collections" data-title="Collections"><h2>14. Collections</h2>
+<table class="matrix"><tr><th>Collection</th><th>Mutation</th><th>Use</th><th>Caution</th></tr><tr><td><code>list</code></td><td>Immutable</td><td>Recursive processing, small/medium sequences.</td><td>Append is O(n); random access poor.</td></tr><tr><td><code>array</code></td><td>Mutable</td><td>Numeric loops, indexed storage.</td><td>Mutation must be controlled.</td></tr><tr><td><code>Seq.t</code></td><td>Lazy-ish pull</td><td>Streaming transformations.</td><td>Know evaluation behavior.</td></tr><tr><td><code>Map</code>/<code>Set</code></td><td>Immutable</td><td>Ordered maps/sets by comparator.</td><td>Requires ordered key module.</td></tr><tr><td><code>Hashtbl</code></td><td>Mutable</td><td>Fast lookup caches.</td><td>Side effects and resizing.</td></tr></table>
+<pre><button class="copy">copy</button><code>module StringMap = Map.Make(String)
+let m = StringMap.empty |&gt; StringMap.add "a" 1 |&gt; StringMap.add "b" 2
+let found = StringMap.find_opt "a" m</code></pre>
+</section>
+
+<section id="io" data-title="IO"><h2>15. I/O, files, JSON, CLI</h2>
+<div class="grid cols-2"><div class="card"><h3>Files</h3><pre><button class="copy">copy</button><code>let read_all path =
+  let ic = open_in path in
+  Fun.protect
+    ~finally:(fun () -&gt; close_in ic)
+    (fun () -&gt; really_input_string ic (in_channel_length ic))</code></pre></div><div class="card"><h3>CLI skeleton</h3><pre><button class="copy">copy</button><code>let usage = "tool [--name NAME]"
+let name = ref "world"
+let specs = ["--name", Arg.Set_string name, "Name to greet"]
+let () =
+  Arg.parse specs ignore usage;
+  Printf.printf "hello %s\n" !name</code></pre></div></div>
+<h3>JSON with Yojson</h3><pre><button class="copy">copy</button><code>(* dune: (libraries yojson) *)
+let json = Yojson.Safe.from_string {|{"name":"Metis","ok":true}|}
+let name = json |&gt; Yojson.Safe.Util.member "name" |&gt; Yojson.Safe.Util.to_string</code></pre>
+</section>
+
+<section id="projects" data-title="Projects"><h2>16. Project structure with Dune</h2>
+<pre><button class="copy">copy</button><code>mkdir hello_ocaml &amp;&amp; cd hello_ocaml
+dune init proj hello_ocaml
+opam switch create . 5.3.0 --deps-only
+eval $(opam env)
+dune build
+dune exec ./bin/main.exe</code></pre>
+<div class="grid cols-2"><div class="card"><h3>Typical layout</h3><pre><button class="copy">copy</button><code>hello_ocaml/
+  dune-project
+  hello_ocaml.opam
+  lib/
+    dune
+    domain.ml
+  bin/
+    dune
+    main.ml
+  test/
+    dune
+    test_domain.ml</code></pre></div><div class="card"><h3>Dune files</h3><pre><button class="copy">copy</button><code>; lib/dune
+(library
+ (name hello_ocaml)
+ (libraries yojson))
+
+; bin/dune
+(executable
+ (public_name hello-ocaml)
+ (name main)
+ (libraries hello_ocaml))</code></pre></div></div>
+</section>
+
+<section id="tests" data-title="Testing"><h2>17. Testing: unit, property, expectation</h2>
+<table class="matrix"><tr><th>Style</th><th>Package</th><th>Use</th></tr><tr><td>Unit</td><td>alcotest</td><td>Explicit cases and regressions.</td></tr><tr><td>Property</td><td>qcheck</td><td>Invariants over generated inputs.</td></tr><tr><td>Inline/expect</td><td>ppx_expect</td><td>Output-oriented behavior snapshots.</td></tr></table>
+<pre><button class="copy">copy</button><code>(* test/test_domain.ml *)
+let test_add () = Alcotest.(check int) "same" 4 (2 + 2)
+
+let () =
+  Alcotest.run "domain" [
+    "math", [ Alcotest.test_case "add" `Quick test_add ]
+  ]</code></pre>
+<pre><button class="copy">copy</button><code>; test/dune
+(test
+ (name test_domain)
+ (libraries alcotest hello_ocaml))</code></pre>
+</section>
+
+<section id="ppx" data-title="PPX"><h2>18. PPX: syntax extensions and derived code</h2>
+<p>PPX preprocessors transform OCaml syntax before compilation. Use them carefully: they reduce boilerplate but add implicit machinery.</p>
+<pre><button class="copy">copy</button><code>type user = {
+  id : int;
+  name : string;
+} [@@deriving show, eq]</code></pre>
+<table class="matrix"><tr><th>PPX</th><th>Typical use</th></tr><tr><td><code>ppx_deriving</code></td><td>Generate equality, printing, JSON helpers.</td></tr><tr><td><code>ppx_yojson_conv</code></td><td>JSON conversion.</td></tr><tr><td><code>ppx_expect</code></td><td>Expectation tests.</td></tr><tr><td><code>ppx_inline_test</code></td><td>Inline unit tests.</td></tr></table>
+</section>
+
+<section id="concurrency" data-title="Concurrency"><h2>19. Concurrency, parallelism, and effects</h2>
+<p>OCaml 5 introduced multicore support and effect handlers. In practice, you should distinguish concurrency, parallelism, and asynchronous I/O.</p>
+<div class="grid cols-3"><div class="card"><h3>Concurrency</h3><p>Many tasks interleaved. Useful for I/O-heavy services.</p></div><div class="card"><h3>Parallelism</h3><p>Multiple domains running on multiple cores. Useful for CPU-heavy work.</p></div><div class="card"><h3>Effects</h3><p>Delimited control mechanism underlying newer concurrency approaches.</p></div></div>
+<pre><button class="copy">copy</button><code>(* Domain example: CPU parallelism sketch *)
+let work n = n * n
+let d = Domain.spawn (fun () -&gt; work 21)
+let result = Domain.join d</code></pre>
+<div class="callout"><strong>Practical rule:</strong> start single-threaded. Add Lwt/Eio/effects/domains only after identifying actual blocking or CPU pressure.</div>
+</section>
+
+<section id="ffi" data-title="FFI"><h2>20. Foreign function interface and C stubs</h2>
+<p>OCaml can call C. Use this for system APIs, performance kernels, or existing libraries. It adds memory-safety obligations, so isolate it behind a typed OCaml module.</p>
+<pre><button class="copy">copy</button><code>(* math_ext.ml *)
+external fast_add : int -&gt; int -&gt; int = "caml_fast_add"</code></pre>
+<pre><button class="copy">copy</button><code>/* math_ext_stubs.c */
+#include &lt;caml/mlvalues.h&gt;
+CAMLprim value caml_fast_add(value a, value b) {
+  return Val_int(Int_val(a) + Int_val(b));
+}</code></pre>
+<pre><button class="copy">copy</button><code>; dune
+(library
+ (name math_ext)
+ (foreign_stubs (language c) (names math_ext_stubs)))</code></pre>
+</section>
+
+<section id="performance" data-title="Performance"><h2>21. Performance model</h2>
+<table class="matrix"><tr><th>Topic</th><th>Guideline</th></tr><tr><td>Tail recursion</td><td>Use accumulators for long recursive traversals.</td></tr><tr><td>Allocation</td><td>Functional transformations allocate. Measure before rewriting.</td></tr><tr><td>Lists vs arrays</td><td>Lists are elegant; arrays are often faster for indexed/numeric workloads.</td></tr><tr><td>Exceptions</td><td>Fine for exceptional escape paths; avoid hot-loop control flow unless measured.</td></tr><tr><td>Modules</td><td>Abstraction is usually cheap, but functors can produce specialized code.</td></tr><tr><td>Flambda</td><td>Optimizing compiler mode can improve inlining and specialization when available.</td></tr></table>
+<pre><button class="copy">copy</button><code>let length_tail xs =
+  let rec loop acc = function
+    | [] -&gt; acc
+    | _ :: rest -&gt; loop (acc + 1) rest
+  in
+  loop 0 xs</code></pre>
+</section>
+
+<section id="architecture" data-title="Architecture"><h2>22. Architecture patterns in OCaml</h2>
+<div class="grid cols-2"><div class="card"><h3>Parse → validate → transform → emit</h3><p>OCaml excels when data must move through typed phases. Use variants to represent phase-specific states.</p><pre><button class="copy">copy</button><code>type raw
+type checked
+type 'phase document = { id : string; body : string }
+
+val parse : string -&gt; raw document
+val validate : raw document -&gt; (checked document, string) result</code></pre></div><div class="card"><h3>Ports and adapters</h3><p>Keep pure domain logic separate from filesystem, network, database, and clock.</p><pre><button class="copy">copy</button><code>module type CLOCK = sig val now : unit -&gt; float end
+module Make_service (Clock : CLOCK) = struct
+  let stamp msg = Printf.sprintf "%f %s" (Clock.now ()) msg
+end</code></pre></div></div>
+<h3>What OCaml is best at</h3><table class="matrix"><tr><th>Strong fit</th><th>Why</th></tr><tr><td>Compilers/interpreters</td><td>ADTs, pattern matching, recursion, modules.</td></tr><tr><td>Static analysis</td><td>Typed ASTs and phase modeling.</td></tr><tr><td>Protocol/data transformation</td><td>Explicit success/error and exhaustive handling.</td></tr><tr><td>Formal-ish business logic</td><td>Invalid states can become unrepresentable.</td></tr><tr><td>Research systems</td><td>Close to PL theory while still practical.</td></tr></table>
+</section>
+
+<section id="exercises" data-title="Exercises"><h2>23. Interactive exercises</h2>
+<div class="quiz card"><h3>1. What type does this have?</h3><pre><code>let f x y = if x then Some y else None</code></pre><button data-answer="a1">Show answer</button><div id="a1" class="answer"><code>bool -&gt; 'a -&gt; 'a option</code>. First argument chooses; second is wrapped in <code>Some</code> or discarded.</div></div>
+<div class="quiz card"><h3>2. Model impossible states</h3><p>Replace <code>{ status : string; reason : string option }</code> with a safer variant.</p><button data-answer="a2">Show answer</button><div id="a2" class="answer"><pre><code>type status =
+  | Active
+  | Suspended of { reason : string }
+  | Deleted of { reason : string; deleted_at : float }</code></pre></div></div>
+<div class="quiz card"><h3>3. Tail recursion rewrite</h3><pre><code>let rec sum = function [] -&gt; 0 | x :: xs -&gt; x + sum xs</code></pre><button data-answer="a3">Show answer</button><div id="a3" class="answer"><pre><code>let sum xs =
+  let rec loop acc = function
+    | [] -&gt; acc
+    | x :: rest -&gt; loop (acc + x) rest
+  in
+  loop 0 xs</code></pre></div></div>
+</section>
+
+<section id="pitfalls" data-title="Pitfalls"><h2>24. Common pitfalls</h2>
+<table class="matrix"><tr><th>Pitfall</th><th>Correction</th></tr><tr><td>Using <code>==</code> for normal equality.</td><td>Use <code>=</code>. <code>==</code> checks physical identity.</td></tr><tr><td>Forgetting float operators.</td><td>Use <code>+.</code>, <code>*.</code>, etc.</td></tr><tr><td>Assuming lists are arrays.</td><td>Lists are linked; use arrays for random access.</td></tr><tr><td>Overusing exceptions for ordinary failures.</td><td>Prefer <code>option</code> or <code>result</code>.</td></tr><tr><td>Exposing constructors for validated data.</td><td>Hide representation behind signatures.</td></tr><tr><td>Using PPX before understanding generated code.</td><td>Learn the manual version first, then derive.</td></tr><tr><td>Treating functors as beginner syntax.</td><td>Learn modules/signatures first; functors are architecture tools.</td></tr></table>
+</section>
+
+<section id="refs" data-title="References"><h2>25. References and next study path</h2>
+<div class="grid cols-2"><div class="card"><h3>Primary references</h3><ul><li><a href="https://ocaml.org/docs/installing-ocaml">OCaml official installation guide</a></li><li><a href="https://ocaml.org/docs">OCaml official documentation</a></li><li><a href="https://dune.readthedocs.io/">Dune documentation</a></li><li><a href="https://ocaml.org/docs/managing-dependencies">Managing dependencies with opam</a></li><li><a href="https://realworldocaml.org/">Real World OCaml, 2nd edition</a></li><li><a href="https://ocaml.org/papers">OCaml papers and PL background</a></li></ul></div><div class="card"><h3>Learning sequence</h3><ol><li>Expressions, functions, pattern matching.</li><li>Records, variants, options, results.</li><li>Lists, maps, sets, hashtables.</li><li>Dune project structure and tests.</li><li>Modules, signatures, abstract types.</li><li>Functors and dependency injection.</li><li>PPX, JSON, CLI, filesystem.</li><li>Concurrency/effects only after the core is stable.</li></ol></div></div>
+<div class="callout"><strong>Conclusion:</strong> OCaml’s substrate is not syntax. It is the habit of making domain structure explicit enough that the compiler can defend it.</div>
+</section>
+
+</main></div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+document.querySelectorAll('pre').forEach(pre=>{const btn=pre.querySelector('button.copy'); if(btn){btn.addEventListener('click',async()=>{await navigator.clipboard.writeText(pre.innerText.replace('copy','').trim());btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)})}});
+document.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>document.getElementById(btn.dataset.answer).classList.toggle('show')));
+const search=document.getElementById('search');search.addEventListener('input',()=>{const q=search.value.toLowerCase();document.querySelectorAll('main section').forEach(s=>{s.style.display=(s.dataset.title||s.id).toLowerCase().includes(q)||s.innerText.toLowerCase().includes(q)?'block':'none'})});
+window.addEventListener('scroll',()=>{const h=document.documentElement; const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; document.getElementById('bar').style.width=p+'%'});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

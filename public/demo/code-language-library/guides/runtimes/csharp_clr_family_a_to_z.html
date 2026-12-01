@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# and the CLR Family | Dense Interactive A-to-Z Field Guide</title>
+<style>
+:root{
+  --bg:#071018;--panel:#0c1722;--panel2:#102131;--ink:#e7f0f4;--muted:#91a8b3;--line:#24404d;
+  --accent:#7ce0c3;--accent2:#e9b872;--warn:#ffcc66;--danger:#ff8e8e;--ok:#8ee6a0;--code:#061018;
+  --shadow:0 12px 30px rgba(0,0,0,.24);--radius:16px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+[data-theme="light"]{--bg:#edf4f4;--panel:#ffffff;--panel2:#f4f9f8;--ink:#10212b;--muted:#4b6570;--line:#c9d8d8;--accent:#087f68;--accent2:#9b5c00;--warn:#8c5d00;--danger:#a32828;--ok:#236b33;--code:#10212b;--shadow:0 10px 26px rgba(31,58,65,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.58}
+a{color:var(--accent)}a:hover{text-decoration-thickness:2px}.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 14px;border-right:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg))}.brand{padding:8px 8px 18px}.eyebrow,.kicker{font:700 11px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2.2rem,5vw,4.9rem);line-height:1.02;margin:.25rem 0 1rem;letter-spacing:-.055em}h2{font-size:clamp(1.45rem,2vw,2.05rem);line-height:1.18;margin:0 0 .7rem}h3{font-size:1.08rem;margin:0 0 .45rem}p{margin:.45rem 0 1rem}.muted{color:var(--muted)}.tiny{font-size:.79rem}.small{font-size:.9rem}.mono{font-family:var(--mono)}.main{min-width:0}.hero{padding:64px clamp(20px,5vw,76px) 34px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 12%,rgba(124,224,195,.15),transparent 34%),radial-gradient(circle at 15% 70%,rgba(233,184,114,.10),transparent 26%)}.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:28px;align-items:end}.hero p{max-width:850px;font-size:1.04rem}.badges,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.badge{display:inline-flex;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(124,224,195,.06);font:700 11px var(--mono);color:var(--accent)}.badge.gold{color:var(--accent2);background:rgba(233,184,114,.06)}.hero-note{padding:15px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(6,16,24,.35)}.content{max-width:1480px;margin:auto;padding:28px clamp(18px,4vw,58px) 80px}.section{scroll-margin-top:16px;padding:28px 0;border-bottom:1px solid var(--line)}.section-head{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;margin-bottom:18px}.section-no{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);font:800 13px var(--mono);color:var(--accent);background:var(--panel)}.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:15px;border-radius:var(--radius);border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}.card.soft{background:var(--panel2);box-shadow:none}.card h3{color:var(--accent2)}.callout{padding:13px 15px;border-left:4px solid var(--accent);background:var(--panel2);border-radius:0 12px 12px 0;margin:12px 0}.callout.warn{border-color:var(--warn)}.callout.danger{border-color:var(--danger)}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--accent);font:700 12px var(--mono);letter-spacing:.05em}code,kbd{font-family:var(--mono)}code{color:#b8f5e4}[data-theme="light"] code{color:#006856}pre{position:relative;overflow:auto;margin:10px 0;padding:15px 14px;border-radius:12px;background:var(--code);color:#e7f0f4;border:1px solid var(--line);font:12.5px/1.55 var(--mono);tab-size:2}pre .copy{position:absolute;right:7px;top:7px}button,.button,select,input{font:inherit}button,.button{cursor:pointer;border:1px solid var(--line);color:var(--ink);background:var(--panel2);padding:8px 10px;border-radius:10px;font-weight:700}button:hover,.button:hover{border-color:var(--accent)}.copy{padding:4px 7px;font:700 11px var(--mono)}.controls{display:grid;gap:8px;margin:10px 0}.controls input,.controls select{width:100%;padding:9px 10px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px}.nav-title{margin:14px 7px 6px;color:var(--muted);font:700 10px var(--mono);letter-spacing:.13em;text-transform:uppercase}.nav a{display:block;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.86rem}.nav a:hover,.nav a.active{color:var(--ink);background:var(--panel2)}.progress-wrap{margin:10px 7px}.progress-track{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}.progress-bar{height:100%;width:0;background:var(--accent)}.check{display:flex;gap:10px;align-items:flex-start}.check input{margin-top:4px;accent-color:var(--accent)}.pillset{display:flex;gap:7px;flex-wrap:wrap}.pill{border-radius:999px;padding:7px 10px;font-size:.84rem}.pill.active{background:var(--accent);color:#062018;border-color:var(--accent)}.diagram{padding:8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:auto}.diagram svg{min-width:740px;width:100%;height:auto}.svg-box{fill:var(--panel2);stroke:var(--line);stroke-width:2}.svg-line{stroke:var(--accent);stroke-width:3;fill:none;marker-end:url(#arrow)}.svg-dash{stroke:var(--accent2);stroke-width:2;fill:none;stroke-dasharray:7 6}.svg-title{fill:var(--ink);font:bold 14px var(--mono)}.svg-note{fill:var(--muted);font:12px var(--mono)}details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin:8px 0}summary{cursor:pointer;font-weight:800;color:var(--accent2)}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.tab{font-size:.82rem}.tab.active{background:var(--accent);color:#062018}.tab-panel{display:none}.tab-panel.active{display:block}.quiz-q{margin:12px 0;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.quiz-q label{display:block;margin:5px 0}.answer{display:none;margin-top:8px;font-size:.9rem}.answer.show{display:block}.term{border-bottom:1px dotted var(--accent);cursor:help}.roadmap{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px;overflow:auto}.road{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:105px}.road b{display:block;color:var(--accent);font:700 12px var(--mono);margin-bottom:5px}.mode-output{min-height:135px}.search-hit{outline:2px solid var(--accent);outline-offset:4px}.hide-level{display:none!important}.footer{padding:26px 0 10px;color:var(--muted);font-size:.85rem}.compact .section{padding:18px 0}.compact .card{padding:11px}.compact p{margin:.3rem 0 .65rem}.compact .section-head{margin-bottom:10px}@media(max-width:1050px){.app{display:block}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{display:none}.hero-grid,.g3,.g4{grid-template-columns:1fr 1fr}.content{padding-top:20px}}@media(max-width:680px){.hero{padding:34px 18px 24px}.hero-grid,.g2,.g3,.g4{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(6,180px)}h1{font-size:3rem}.section-head{grid-template-columns:42px 1fr}.section-no{width:38px;height:38px}.sidebar .row{gap:6px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="csharp-clr">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="csharp-clr" data-library-root="../../">
+<div class="app" id="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="eyebrow">Computer Languages Library</div>
+    <h2 style="margin:.35rem 0">C# + CLR Family</h2>
+    <div class="muted tiny">Language, runtime, tooling, and deployment mapped as one system.</div>
+  </div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search the guide…" aria-label="Search guide">
+    <select id="level" aria-label="Filter by level">
+      <option value="all">All levels</option><option value="foundation">Foundations</option><option value="working">Working developer</option><option value="advanced">Advanced/runtime</option>
+    </select>
+    <div class="row"><button id="theme">Toggle theme</button><button id="compact">Compact</button></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="tiny muted"><span id="progressText">0 / 0 checkpoints</span></div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+  <div class="nav-title">Navigate</div>
+  <nav class="nav" id="nav">
+    <a href="#orientation">00 Orientation</a><a href="#map">01 Family map</a><a href="#setup">02 Setup and workflow</a><a href="#syntax">03 Language core</a><a href="#types">04 Type system</a><a href="#objects">05 Objects and APIs</a><a href="#idioms">06 Modern idioms</a><a href="#data">07 Collections and LINQ</a><a href="#resources">08 Resources and errors</a><a href="#async">09 Async and concurrency</a><a href="#build">10 Build model</a><a href="#runtime">11 CLR internals</a><a href="#memory">12 Memory and performance</a><a href="#meta">13 Metadata and interop</a><a href="#deploy">14 Deployment modes</a><a href="#stacks">15 Application stacks</a><a href="#diagnostics">16 Diagnostics</a><a href="#architecture">17 Architecture</a><a href="#capstone">18 Capstone</a><a href="#quiz">19 Knowledge check</a><a href="#glossary">20 Glossary</a><a href="#sources">21 Sources</a>
+  </nav>
+</aside>
+<main class="main">
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker">A-to-Z interactive field guide · verified 2026-06-02</div>
+      <h1>C# and the CLR family</h1>
+      <p>C# is a language. The Common Language Runtime is an execution environment. The .NET SDK, compiler, base libraries, target frameworks, NuGet packages, and deployment modes form the surrounding system. This guide keeps those layers separate, then reconnects them into a usable mental model.</p>
+      <div class="badges"><span class="badge">Stable baseline: C# 14</span><span class="badge">Stable baseline: .NET 10</span><span class="badge gold">CLI / CTS / CLS</span><span class="badge gold">CoreCLR · Mono · .NET Framework CLR · Native AOT</span></div>
+    </div>
+    <div class="hero-note">
+      <b>How to use this artifact</b>
+      <p class="small muted">Read linearly once. Then use it as a field reference. Search, filter by level, reveal examples, copy commands, test deployment modes, complete checkpoints, and return through the runtime diagrams when an abstraction becomes unclear.</p>
+      <div class="tiny mono">State is stored locally in your browser. No external scripts or network calls.</div>
+    </div>
+  </div>
+</header>
+<div class="content">
+<section class="section" id="orientation" data-level="foundation">
+ <div class="section-head"><div class="section-no">00</div><div><h2>Orientation: the nouns that prevent confusion</h2><p class="muted">Most early .NET confusion is not syntax confusion. It is layer collapse.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>C#</h3><p>A statically typed, general-purpose language with object-oriented, functional, asynchronous, and low-level capabilities. It is commonly compiled by Roslyn into Common Intermediate Language plus metadata.</p></article>
+  <article class="card"><h3>.NET</h3><p>The modern, open-source, cross-platform product line: runtime implementations, libraries, SDK, CLI, application frameworks, and packaging conventions. Beginning with .NET 5, the “.NET Core” product line was renamed “.NET.”</p></article>
+  <article class="card"><h3>CLR</h3><p>The runtime model responsible for managed execution. In practice, the CLR family includes runtime implementations such as CoreCLR, Mono, and the .NET Framework CLR. “CLR” is both a conceptual role and, contextually, a concrete implementation name.</p></article>
+  <article class="card"><h3>CLI</h3><p>The Common Language Infrastructure standardized by ECMA-335. It defines an interoperable execution substrate: types, metadata, assemblies, intermediate language, runtime behavior, and related contracts.</p></article>
+  <article class="card"><h3>CTS and CLS</h3><p>The Common Type System defines how types are declared, used, and managed. The Common Language Specification is the cross-language-friendly subset of rules for public surfaces.</p></article>
+  <article class="card"><h3>BCL / runtime libraries</h3><p>The reusable types you program against: strings, collections, streams, tasks, HTTP, JSON, reflection, diagnostics, and more. Language syntax alone is not the platform.</p></article>
+ </div>
+ <div class="callout"><b>Core distinction:</b> C# code is source. An assembly is a packaged artifact. CIL is a portable instruction layer. Metadata describes types and references. A runtime turns the managed artifact into executable behavior on a machine.</div>
+ <label class="check"><input class="checkpoint" type="checkbox"><span>I can distinguish C#, .NET, CLR, CLI, CTS, CLS, the SDK, runtime libraries, and an assembly.</span></label>
+</section>
+
+<section class="section" id="map" data-level="foundation">
+ <div class="section-head"><div class="section-no">01</div><div><h2>System map: from source file to executing process</h2><p class="muted">Use the visual as the durable map. Everything else in the guide attaches to one of these nodes.</p></div></div>
+ <div class="diagram">
+ <svg viewBox="0 0 1180 530" role="img" aria-label="C# and CLR family execution map">
+ <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+ <rect class="svg-box" x="34" y="48" width="180" height="86" rx="15"/><text class="svg-title" x="54" y="79">C# source</text><text class="svg-note" x="54" y="104">.cs files · syntax</text><text class="svg-note" x="54" y="121">types · expressions</text>
+ <rect class="svg-box" x="280" y="48" width="188" height="86" rx="15"/><text class="svg-title" x="300" y="79">Roslyn compiler</text><text class="svg-note" x="300" y="104">parse · bind · analyze</text><text class="svg-note" x="300" y="121">emit managed artifact</text>
+ <rect class="svg-box" x="535" y="34" width="235" height="114" rx="15"/><text class="svg-title" x="555" y="69">Assembly (.dll / .exe)</text><text class="svg-note" x="555" y="94">CIL instructions</text><text class="svg-note" x="555" y="112">metadata · manifest</text><text class="svg-note" x="555" y="130">resources · references</text>
+ <rect class="svg-box" x="842" y="48" width="225" height="86" rx="15"/><text class="svg-title" x="862" y="79">Host + runtime</text><text class="svg-note" x="862" y="104">load · verify · resolve</text><text class="svg-note" x="862" y="121">execute managed code</text>
+ <path class="svg-line" d="M214 91 L280 91"/><path class="svg-line" d="M468 91 L535 91"/><path class="svg-line" d="M770 91 L842 91"/>
+ <rect class="svg-box" x="76" y="232" width="210" height="92" rx="15"/><text class="svg-title" x="96" y="263">CoreCLR path</text><text class="svg-note" x="96" y="288">JIT / tiered compilation</text><text class="svg-note" x="96" y="306">server · desktop · CLI</text>
+ <rect class="svg-box" x="333" y="232" width="210" height="92" rx="15"/><text class="svg-title" x="353" y="263">Mono path</text><text class="svg-note" x="353" y="288">runtime variant</text><text class="svg-note" x="353" y="306">specialized environments</text>
+ <rect class="svg-box" x="590" y="232" width="210" height="92" rx="15"/><text class="svg-title" x="610" y="263">Framework CLR path</text><text class="svg-note" x="610" y="288">Windows legacy estate</text><text class="svg-note" x="610" y="306">.NET Framework apps</text>
+ <rect class="svg-box" x="847" y="232" width="210" height="92" rx="15"/><text class="svg-title" x="867" y="263">Native AOT path</text><text class="svg-note" x="867" y="288">publish to native code</text><text class="svg-note" x="867" y="306">trim-aware constraints</text>
+ <path class="svg-line" d="M950 134 L950 191 L181 191 L181 232"/><path class="svg-line" d="M950 191 L438 191 L438 232"/><path class="svg-line" d="M950 191 L695 191 L695 232"/><path class="svg-line" d="M950 191 L952 232"/>
+ <rect class="svg-box" x="188" y="410" width="250" height="76" rx="15"/><text class="svg-title" x="208" y="442">Native machine code</text><text class="svg-note" x="208" y="466">CPU-specific instructions</text>
+ <rect class="svg-box" x="520" y="410" width="250" height="76" rx="15"/><text class="svg-title" x="540" y="442">Runtime services</text><text class="svg-note" x="540" y="466">GC · exceptions · threading · loader</text>
+ <rect class="svg-box" x="852" y="410" width="250" height="76" rx="15"/><text class="svg-title" x="872" y="442">Runtime libraries</text><text class="svg-note" x="872" y="466">System.* · framework APIs</text>
+ <path class="svg-dash" d="M181 324 L313 410"/><path class="svg-dash" d="M438 324 L313 410"/><path class="svg-dash" d="M695 324 L645 410"/><path class="svg-dash" d="M952 324 L977 410"/>
+ </svg>
+ </div>
+ <div class="grid g3" style="margin-top:14px">
+  <article class="card soft"><h3>Language family</h3><p>C#, F#, and Visual Basic can target .NET. Other languages can emit CLI-compatible artifacts. C# is the center of this guide, not the only language that can inhabit the runtime.</p></article>
+  <article class="card soft"><h3>Runtime family</h3><p>Modern .NET includes runtime variants. Runtime selection depends on target platform, application model, and publishing mode. Do not treat every .NET process as an identical execution path.</p></article>
+  <article class="card soft"><h3>Artifact family</h3><p>Projects build assemblies and associated configuration files. Packages distribute reusable assets. Applications publish deployable closures. These are related but different boundaries.</p></article>
+ </div>
+</section>
+
+<section class="section" id="setup" data-level="foundation">
+ <div class="section-head"><div class="section-no">02</div><div><h2>Setup and the minimum viable workflow</h2><p class="muted">Start with the SDK and CLI. An IDE improves ergonomics but is not required to understand the build chain.</p></div></div>
+ <div class="grid g2">
+  <article class="card"><h3>Install and inspect</h3><pre><button class="copy">Copy</button>dotnet --info
+dotnet --list-sdks
+dotnet --list-runtimes</pre><p class="small">The SDK contains the build toolchain. A runtime is sufficient to execute compatible published applications, but not to develop them.</p></article>
+  <article class="card"><h3>Create, run, build, test, publish</h3><pre><button class="copy">Copy</button>dotnet new console -n HelloClr
+cd HelloClr
+dotnet run
+dotnet build -c Release
+dotnet test
+dotnet publish -c Release</pre><p class="small"><code>dotnet run</code> is an iteration convenience. <code>dotnet build</code> creates binaries. <code>dotnet publish</code> prepares deployable output.</p></article>
+ </div>
+ <details><summary>Minimal SDK-style project file</summary><pre><button class="copy">Copy</button>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</pre><p><code>TargetFramework</code> selects the API/runtime contract target. <code>Nullable</code> enables compiler analysis for nullable reference flows. SDK-style files are intentionally concise because the SDK supplies defaults.</p></details>
+ <div class="roadmap">
+  <div class="road"><b>1 · AUTHOR</b><span class="small">Write <code>.cs</code> files and project metadata.</span></div><div class="road"><b>2 · RESTORE</b><span class="small">Resolve package graph and assets.</span></div><div class="road"><b>3 · BUILD</b><span class="small">Compile to managed artifacts.</span></div><div class="road"><b>4 · TEST</b><span class="small">Execute verification projects.</span></div><div class="road"><b>5 · PUBLISH</b><span class="small">Create a deployable closure.</span></div><div class="road"><b>6 · OBSERVE</b><span class="small">Monitor behavior in its environment.</span></div>
+ </div>
+ <label class="check"><input class="checkpoint" type="checkbox"><span>I can create a console project, identify its TFM, run it, build it, test it, and publish it from the CLI.</span></label>
+</section>
+
+<section class="section" id="syntax" data-level="foundation">
+ <div class="section-head"><div class="section-no">03</div><div><h2>Language core: enough syntax to become dangerous</h2><p class="muted">C# is expression-rich, type-directed, and intentionally readable. Learn the ordinary path before the specialized path.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Values and inference</h3><pre><button class="copy">Copy</button>string name = "Metis";
+var count = 3;          // inferred as int
+int? maybeCount = null; // nullable value type
+string? note = null;    // nullable reference annotation</pre><p class="small"><code>var</code> is static inference, not dynamic typing.</p></article>
+  <article class="card"><h3>Flow control</h3><pre><button class="copy">Copy</button>foreach (var item in items)
+{
+    if (item.Score >= 90)
+        Console.WriteLine(item.Name);
+}
+
+var label = score switch
+{
+    >= 90 => "high",
+    >= 70 => "medium",
+    _ => "low"
+};</pre></article>
+  <article class="card"><h3>Methods</h3><pre><button class="copy">Copy</button>static decimal Total(
+    IEnumerable&lt;decimal&gt; values,
+    decimal taxRate = 0m)
+{
+    var subtotal = values.Sum();
+    return subtotal * (1 + taxRate);
+}</pre><p class="small">Methods carry return types, parameter types, optional parameters, overloads, and generic type parameters.</p></article>
+  <article class="card"><h3>Tuples and deconstruction</h3><pre><button class="copy">Copy</button>static (int Min, int Max) Range(int[] xs)
+    => (xs.Min(), xs.Max());
+
+var (min, max) = Range([3, 9, 4]);</pre></article>
+  <article class="card"><h3>Local functions and lambdas</h3><pre><button class="copy">Copy</button>int Scale(int x) => x * factor;
+var positives = numbers.Where(x => x > 0)
+                       .Select(Scale);</pre></article>
+  <article class="card"><h3>Names and files</h3><pre><button class="copy">Copy</button>namespace FieldGuide.Runtime;
+
+public sealed class Probe
+{
+    public string Name { get; init; } = "default";
+}</pre><p class="small">File-scoped namespaces reduce indentation. Access modifiers define visibility.</p></article>
+ </div>
+ <details><summary>Language feature ladder</summary><table><thead><tr><th>Need</th><th>Ordinary construct</th><th>Later refinement</th></tr></thead><tbody><tr><td>Branching</td><td><code>if</code>, <code>switch</code></td><td>property, relational, list, recursive patterns</td></tr><tr><td>Iteration</td><td><code>foreach</code>, <code>for</code></td><td>iterators, LINQ, async streams</td></tr><tr><td>Data grouping</td><td>class, struct</td><td>record, record struct, tuple</td></tr><tr><td>Reuse</td><td>methods</td><td>generics, extension members, delegates</td></tr><tr><td>Absence</td><td>null check</td><td>nullable annotations, patterns, option-like domain types</td></tr></tbody></table></details>
+</section>
+
+<section class="section" id="types" data-level="working">
+ <div class="section-head"><div class="section-no">04</div><div><h2>Type system: the real center of gravity</h2><p class="muted">C# type design is not decorative. It shapes allocation, copying, dispatch, nullability, API stability, and cross-language behavior.</p></div></div>
+ <div class="grid g2">
+  <article class="card"><h3>Reference types</h3><p>Variables hold references to objects. Examples: classes, arrays, delegates, interfaces, and <code>string</code>. Assignment copies the reference, not the object.</p><pre><button class="copy">Copy</button>var a = new List&lt;int&gt; { 1 };
+var b = a;
+b.Add(2); // a now observes [1, 2]</pre></article>
+  <article class="card"><h3>Value types</h3><p>Variables directly contain a value. Examples: numeric primitives, enums, structs, tuples, nullable value types. Assignment usually copies the value.</p><pre><button class="copy">Copy</button>var x = new Point(1, 2);
+var y = x;
+y = y with { X = 9 }; // x remains unchanged</pre></article>
+ </div>
+ <div class="grid g4" style="margin-top:14px">
+  <article class="card soft"><h3>class</h3><p class="small">Identity-bearing reference type. Good for mutable entities, services, and polymorphic object graphs.</p></article><article class="card soft"><h3>struct</h3><p class="small">Value type. Good when small, coherent, and semantically value-like. Avoid large mutable structs.</p></article><article class="card soft"><h3>record</h3><p class="small">Concise data-centric type with synthesized value-like equality semantics. Available as reference or value variants.</p></article><article class="card soft"><h3>interface</h3><p class="small">Contract surface. Supports decoupling and polymorphism; use deliberately rather than reflexively.</p></article>
+ </div>
+ <h3 style="margin-top:22px">Interactive type decision probe</h3>
+ <div class="card soft">
+   <div class="pillset" id="typePills"><button class="pill active" data-type="entity">Mutable entity</button><button class="pill" data-type="value">Small value</button><button class="pill" data-type="message">Data message</button><button class="pill" data-type="contract">Behavior contract</button><button class="pill" data-type="hot">Hot-path slice</button></div>
+   <div id="typeOutput" class="callout" style="margin-bottom:0"><b>Start with a class.</b> Use a reference type when identity, sharing, or controlled mutation matters.</div>
+ </div>
+ <div class="grid g2" style="margin-top:14px">
+  <article class="card"><h3>Generics</h3><pre><button class="copy">Copy</button>public static T MaxBy&lt;T, TKey&gt;(
+    IEnumerable&lt;T&gt; source,
+    Func&lt;T, TKey&gt; key)
+    where TKey : IComparable&lt;TKey&gt;
+    => source.MaxBy(key)!;</pre><p class="small">Generics preserve type information and enable reusable algorithms without routinely falling back to <code>object</code>.</p></article>
+  <article class="card"><h3>Nullable reference analysis</h3><pre><button class="copy">Copy</button>static int LengthOrZero(string? text)
+    => text?.Length ?? 0;
+
+static string Normalize(string text)
+    => text.Trim().ToUpperInvariant();</pre><p class="small">Annotations express intent. Compiler warnings identify flows that may dereference <code>null</code> or violate a non-null contract.</p></article>
+ </div>
+ <details><summary>CTS and CLS: why the runtime cares about type contracts</summary><p>The Common Type System defines the runtime-level model for types. The CLS narrows that model to a language-neutral public-interoperability surface. A library can use rich language-specific constructs internally while exposing a more portable public API. This matters when C#, F#, Visual Basic, reflection tooling, serializers, or other consumers meet at assembly boundaries.</p></details>
+ <label class="check"><input class="checkpoint" type="checkbox"><span>I can explain the difference between reference and value semantics, choose among class/struct/record/interface, and describe the purpose of generics and nullable analysis.</span></label>
+</section>
+
+<section class="section" id="objects" data-level="working">
+ <div class="section-head"><div class="section-no">05</div><div><h2>Objects, members, and API shape</h2><p class="muted">Classes are only one mechanism. Good C# APIs combine clear state, constrained mutation, explicit contracts, and unsurprising ownership.</p></div></div>
+ <div class="grid g2">
+  <article class="card"><h3>Properties, constructors, invariants</h3><pre><button class="copy">Copy</button>public sealed class Account
+{
+    public string Id { get; }
+    public decimal Balance { get; private set; }
+
+    public Account(string id, decimal openingBalance)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        if (openingBalance &lt; 0) throw new ArgumentOutOfRangeException(nameof(openingBalance));
+        Id = id;
+        Balance = openingBalance;
+    }
+
+    public void Deposit(decimal amount)
+    {
+        if (amount &lt;= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        Balance += amount;
+    }
+}</pre></article>
+  <article class="card"><h3>Interfaces and composition</h3><pre><button class="copy">Copy</button>public interface IClock
+{
+    DateTimeOffset UtcNow { get; }
+}
+
+public sealed class ExpiryPolicy(IClock clock)
+{
+    public bool IsExpired(DateTimeOffset expiresAt)
+        => clock.UtcNow &gt;= expiresAt;
+}</pre><p class="small">An interface is useful when it creates a meaningful substitution boundary. It is not mandatory around every class.</p></article>
+ </div>
+ <div class="callout warn"><b>Design warning:</b> inheritance is a semantic promise, not a reuse shortcut. Prefer composition when callers should not rely on an “is-a” substitution relationship.</div>
+ <details><summary>Member vocabulary</summary><table><thead><tr><th>Member</th><th>Purpose</th><th>Typical caution</th></tr></thead><tbody><tr><td>Field</td><td>Raw stored state</td><td>Keep public exposure rare</td></tr><tr><td>Property</td><td>Named state access or computed value</td><td>A getter should not hide surprising work</td></tr><tr><td>Method</td><td>Behavior</td><td>Name side effects honestly</td></tr><tr><td>Event</td><td>Publish notifications</td><td>Mind lifetime and subscription leaks</td></tr><tr><td>Indexer</td><td>Array-like access</td><td>Use when access semantics are natural</td></tr><tr><td>Operator</td><td>Domain-appropriate expression syntax</td><td>Avoid cleverness that violates intuition</td></tr></tbody></table></details>
+</section>
+
+<section class="section" id="idioms" data-level="working">
+ <div class="section-head"><div class="section-no">06</div><div><h2>Modern C# idioms: use syntax to reveal constraints</h2><p class="muted">Modern C# is strongest when its features reduce ambiguity rather than merely reduce line count.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Records</h3><pre><button class="copy">Copy</button>public sealed record OrderLine(
+    string Sku,
+    int Quantity,
+    decimal UnitPrice)
+{
+    public decimal Total =&gt; Quantity * UnitPrice;
+}</pre><p class="small">Use for data-centric values and messages when synthesized equality and concise construction match the domain.</p></article>
+  <article class="card"><h3>Pattern matching</h3><pre><button class="copy">Copy</button>static string Describe(object value) =&gt; value switch
+{
+    null =&gt; "absent",
+    string { Length: 0 } =&gt; "empty text",
+    int n when n &lt; 0 =&gt; "negative integer",
+    IEnumerable&lt;object&gt; items =&gt; $"sequence: {items.Count()}",
+    _ =&gt; value.GetType().Name
+};</pre></article>
+  <article class="card"><h3>Collection expressions</h3><pre><button class="copy">Copy</button>int[] first = [1, 2, 3];
+List&lt;int&gt; merged = [.. first, 4, 5];
+ReadOnlySpan&lt;char&gt; vowels = ['a', 'e', 'i', 'o', 'u'];</pre><p class="small">Collection expressions unify common construction syntax across supported collection-like targets.</p></article>
+  <article class="card"><h3>Extension members</h3><pre><button class="copy">Copy</button>public static class SequenceExtensions
+{
+    extension&lt;T&gt;(IEnumerable&lt;T&gt; source)
+    {
+        public bool IsEmpty =&gt; !source.Any();
+    }
+}</pre><p class="small">C# 14 adds extension blocks. Traditional <code>this</code>-parameter extension methods remain important in existing code.</p></article>
+  <article class="card"><h3>Primary constructors</h3><pre><button class="copy">Copy</button>public sealed class Cache(TimeProvider time)
+{
+    public bool IsFresh(DateTimeOffset timestamp)
+        =&gt; time.GetUtcNow() - timestamp &lt; TimeSpan.FromMinutes(5);
+}</pre><p class="small">Useful when constructor parameters naturally support members. Avoid hiding complex initialization.</p></article>
+  <article class="card"><h3>Required initialization</h3><pre><button class="copy">Copy</button>public sealed class EndpointOptions
+{
+    public required Uri BaseUri { get; init; }
+    public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(10);
+}</pre><p class="small">Express construction obligations without forcing every model into a positional constructor.</p></article>
+ </div>
+</section>
+
+<section class="section" id="data" data-level="working">
+ <div class="section-head"><div class="section-no">07</div><div><h2>Collections, iteration, and LINQ</h2><p class="muted">The data path matters because deferred execution, allocation, materialization, and provider translation can change behavior.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Choose a collection by contract</h3><table><tbody><tr><td><code>List&lt;T&gt;</code></td><td>Ordered mutable sequence</td></tr><tr><td><code>Dictionary&lt;TKey,TValue&gt;</code></td><td>Keyed lookup</td></tr><tr><td><code>HashSet&lt;T&gt;</code></td><td>Membership and uniqueness</td></tr><tr><td><code>ImmutableArray&lt;T&gt;</code></td><td>Immutable snapshot-oriented representation</td></tr><tr><td><code>Span&lt;T&gt;</code></td><td>Stack-confined, allocation-conscious view over contiguous memory</td></tr></tbody></table></article>
+  <article class="card"><h3>LINQ pipeline</h3><pre><button class="copy">Copy</button>var names = orders
+    .Where(o =&gt; o.Total &gt;= 100m)
+    .OrderByDescending(o =&gt; o.Total)
+    .Select(o =&gt; o.CustomerName)
+    .Distinct()
+    .ToArray();</pre><p class="small">Ask: when does evaluation happen, how many passes occur, and where does materialization happen?</p></article>
+  <article class="card"><h3>Iterator method</h3><pre><button class="copy">Copy</button>static IEnumerable&lt;int&gt; PositiveSquares(IEnumerable&lt;int&gt; source)
+{
+    foreach (var x in source)
+        if (x &gt; 0)
+            yield return x * x;
+}</pre><p class="small"><code>yield return</code> builds an iterator state machine and supports lazy consumption.</p></article>
+ </div>
+ <details><summary>LINQ-to-Objects versus provider-backed LINQ</summary><p>LINQ syntax can target different execution engines. LINQ-to-Objects executes delegates in-process. A provider such as an ORM may inspect an expression tree and translate supported expressions into another query language. “Valid C#” does not imply “translatable by this provider.” Materializing earlier changes where evaluation happens.</p></details>
+ <div class="callout"><b>Rule of thumb:</b> use LINQ for declarative transformation when it improves legibility. Prefer an explicit loop when it makes allocation, branching, mutation, or short-circuit behavior easier to understand.</div>
+</section>
+
+<section class="section" id="resources" data-level="working">
+ <div class="section-head"><div class="section-no">08</div><div><h2>Errors, resources, and lifetime boundaries</h2><p class="muted">Garbage collection manages memory lifetimes. It does not automatically release every external resource at the moment you are finished with it.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Exceptions</h3><pre><button class="copy">Copy</button>try
+{
+    return await client.GetStringAsync(uri, token);
+}
+catch (HttpRequestException ex) when (ex.StatusCode is not null)
+{
+    logger.LogWarning(ex, "Remote HTTP failure");
+    throw;
+}</pre><p class="small">Catch only when you can add context, recover, translate, or clean up. Preserve stack information with <code>throw;</code>.</p></article>
+  <article class="card"><h3>Deterministic disposal</h3><pre><button class="copy">Copy</button>await using var stream = File.OpenWrite(path);
+await JsonSerializer.SerializeAsync(stream, payload, cancellationToken: token);</pre><p class="small"><code>IDisposable</code> and <code>IAsyncDisposable</code> establish explicit cleanup boundaries for resource-owning objects.</p></article>
+  <article class="card"><h3>Cancellation</h3><pre><button class="copy">Copy</button>static async Task ProcessAsync(
+    IAsyncEnumerable&lt;Item&gt; items,
+    CancellationToken token)
+{
+    await foreach (var item in items.WithCancellation(token))
+        await HandleAsync(item, token);
+}</pre><p class="small">Cancellation is cooperative. Pass tokens through the call chain where cancellation is meaningful.</p></article>
+ </div>
+ <div class="callout warn"><b>Do not conflate:</b> GC reclaims managed memory when objects become unreachable. Disposal expresses timely release of scarce or external resources such as file handles, sockets, database connections, or native handles.</div>
+</section>
+
+<section class="section" id="async" data-level="working">
+ <div class="section-head"><div class="section-no">09</div><div><h2>Async and concurrency: latency is not parallelism</h2><p class="muted">C# async syntax is a compiler-supported control-flow model. It helps a thread avoid blocking while waiting for asynchronous work.</p></div></div>
+ <div class="grid g2">
+  <article class="card"><h3>Asynchronous I/O</h3><pre><button class="copy">Copy</button>static async Task&lt;Weather&gt; FetchAsync(
+    HttpClient client,
+    Uri uri,
+    CancellationToken token)
+{
+    using var response = await client.GetAsync(uri, token);
+    response.EnsureSuccessStatusCode();
+    return (await response.Content.ReadFromJsonAsync&lt;Weather&gt;(cancellationToken: token))!;
+}</pre><p class="small">The compiler transforms an async method into state-machine logic. <code>await</code> marks a suspension point if the awaited operation has not completed.</p></article>
+  <article class="card"><h3>Parallel CPU work</h3><pre><button class="copy">Copy</button>await Parallel.ForEachAsync(
+    inputs,
+    new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+    async (input, token) =&gt; await TransformAsync(input, token));</pre><p class="small">Parallelism intentionally uses multiple execution resources. Bound concurrency; do not create unbounded fan-out.</p></article>
+ </div>
+ <div class="grid g4" style="margin-top:14px">
+  <article class="card soft"><h3>Task</h3><p class="small">Represents eventual completion, not necessarily a new thread.</p></article><article class="card soft"><h3>Thread</h3><p class="small">OS scheduling resource. More threads are not automatically more throughput.</p></article><article class="card soft"><h3>Thread pool</h3><p class="small">Managed worker resource used for many short-lived work items.</p></article><article class="card soft"><h3>Channel</h3><p class="small">Useful producer-consumer primitive for bounded pipelines and backpressure.</p></article>
+ </div>
+ <details><summary>Async failure patterns</summary><table><thead><tr><th>Failure</th><th>Why it happens</th><th>Better move</th></tr></thead><tbody><tr><td>Blocking with <code>.Result</code> / <code>.Wait()</code></td><td>Consumes a thread while awaiting completion; may deadlock in context-sensitive environments</td><td>Use async all the way</td></tr><tr><td>Fire-and-forget without ownership</td><td>Exceptions and cancellation become orphaned</td><td>Return, track, queue, or deliberately supervise the task</td></tr><tr><td>Unbounded <code>Task.WhenAll</code></td><td>Creates load spikes and downstream contention</td><td>Bound concurrency with a worker pool, semaphore, or channel</td></tr><tr><td>Using async for CPU work by reflex</td><td>Async does not make computation cheaper</td><td>Use appropriate parallelism only when measurements justify it</td></tr></tbody></table></details>
+ <label class="check"><input class="checkpoint" type="checkbox"><span>I can explain why Task is not synonymous with thread, why await is not synonymous with parallelism, and how cancellation and bounded concurrency fit the design.</span></label>
+</section>
+
+<section class="section" id="build" data-level="working">
+ <div class="section-head"><div class="section-no">10</div><div><h2>Build model: projects, solutions, packages, TFMs, and artifacts</h2><p class="muted">A build is a graph transformation. The project file is executable configuration for that graph.</p></div></div>
+ <div class="grid g2">
+  <article class="card"><h3>Dependency forms</h3><pre><button class="copy">Copy</button>&lt;ItemGroup&gt;
+  &lt;ProjectReference Include="..\Domain\Domain.csproj" /&gt;
+  &lt;PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" /&gt;
+&lt;/ItemGroup&gt;</pre><p class="small"><code>ProjectReference</code> joins local build nodes. <code>PackageReference</code> resolves published reusable assets through NuGet restore.</p></article>
+  <article class="card"><h3>Multi-target a library</h3><pre><button class="copy">Copy</button>&lt;PropertyGroup&gt;
+  &lt;TargetFrameworks&gt;netstandard2.0;net10.0&lt;/TargetFrameworks&gt;
+&lt;/PropertyGroup&gt;
+
+&lt;ItemGroup Condition="'$(TargetFramework)' == 'net10.0'"&gt;
+  &lt;PackageReference Include="Example.FastPath" Version="1.2.3" /&gt;
+&lt;/ItemGroup&gt;</pre><p class="small">Multi-target when reach and modern capability genuinely require different compiled assets.</p></article>
+ </div>
+ <table><thead><tr><th>Concept</th><th>Meaning</th><th>Examples</th></tr></thead><tbody><tr><td>TFM</td><td>Target Framework Moniker: compile-time target contract</td><td><code>net10.0</code>, <code>net10.0-windows</code>, <code>netstandard2.0</code></td></tr><tr><td>RID</td><td>Runtime Identifier: platform-specific runtime target</td><td><code>win-x64</code>, <code>linux-x64</code>, <code>osx-arm64</code></td></tr><tr><td>Assembly</td><td>Managed code and metadata boundary</td><td><code>Domain.dll</code></td></tr><tr><td>Package</td><td>Distribution unit containing assets and metadata</td><td><code>.nupkg</code></td></tr><tr><td>Publish output</td><td>Deployable closure for a target</td><td>framework-dependent, self-contained, R2R, Native AOT</td></tr></tbody></table>
+ <div class="callout"><b>.NET Standard:</b> treat it as an API compatibility specification for libraries, not as the modern application runtime. Official guidance states that there will be no new .NET Standard versions after 2.1; newer .NET versions share a unified product API surface.</div>
+</section>
+
+<section class="section" id="runtime" data-level="advanced">
+ <div class="section-head"><div class="section-no">11</div><div><h2>CLR internals: managed execution without magical thinking</h2><p class="muted">The runtime is a set of concrete services. Learn their responsibilities and the handoffs between them.</p></div></div>
+ <div class="diagram">
+ <svg viewBox="0 0 1160 470" role="img" aria-label="Managed execution process">
+ <defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+ <style>.ln{stroke:var(--accent);stroke-width:3;fill:none;marker-end:url(#arrow2)}</style>
+ <rect class="svg-box" x="40" y="70" width="190" height="90" rx="14"/><text class="svg-title" x="60" y="104">Assembly load</text><text class="svg-note" x="60" y="130">manifest · references</text><text class="svg-note" x="60" y="148">metadata tables</text>
+ <rect class="svg-box" x="284" y="70" width="190" height="90" rx="14"/><text class="svg-title" x="304" y="104">Type resolution</text><text class="svg-note" x="304" y="130">layout · methods</text><text class="svg-note" x="304" y="148">generic instantiation</text>
+ <rect class="svg-box" x="528" y="70" width="190" height="90" rx="14"/><text class="svg-title" x="548" y="104">Code path</text><text class="svg-note" x="548" y="130">JIT · R2R · Native AOT</text><text class="svg-note" x="548" y="148">CPU-specific output</text>
+ <rect class="svg-box" x="772" y="70" width="190" height="90" rx="14"/><text class="svg-title" x="792" y="104">Execute</text><text class="svg-note" x="792" y="130">calls · exceptions</text><text class="svg-note" x="792" y="148">threads · safepoints</text>
+ <path class="ln" d="M230 115 L284 115"/><path class="ln" d="M474 115 L528 115"/><path class="ln" d="M718 115 L772 115"/>
+ <rect class="svg-box" x="80" y="285" width="200" height="90" rx="14"/><text class="svg-title" x="100" y="319">GC</text><text class="svg-note" x="100" y="345">allocate · trace roots</text><text class="svg-note" x="100" y="363">compact · reclaim</text>
+ <rect class="svg-box" x="352" y="285" width="200" height="90" rx="14"/><text class="svg-title" x="372" y="319">Loader + metadata</text><text class="svg-note" x="372" y="345">bind assemblies</text><text class="svg-note" x="372" y="363">inspect descriptions</text>
+ <rect class="svg-box" x="624" y="285" width="200" height="90" rx="14"/><text class="svg-title" x="644" y="319">Threading</text><text class="svg-note" x="644" y="345">pool · synchronization</text><text class="svg-note" x="644" y="363">task scheduling substrate</text>
+ <rect class="svg-box" x="896" y="285" width="200" height="90" rx="14"/><text class="svg-title" x="916" y="319">Interop</text><text class="svg-note" x="916" y="345">native calls · handles</text><text class="svg-note" x="916" y="363">marshalling boundaries</text>
+ <path class="svg-dash" d="M867 160 L180 285"/><path class="svg-dash" d="M867 160 L452 285"/><path class="svg-dash" d="M867 160 L724 285"/><path class="svg-dash" d="M867 160 L996 285"/>
+ </svg></div>
+ <div class="grid g3" style="margin-top:14px">
+  <article class="card"><h3>Metadata</h3><p>Compilers emit descriptions of types, members, signatures, and references alongside code. The runtime uses metadata to locate classes, lay out objects, resolve calls, generate code, and support runtime services.</p></article>
+  <article class="card"><h3>CIL</h3><p>Common Intermediate Language is a portable instruction representation. In a conventional managed path, JIT compilation converts CIL to machine code as execution demands methods.</p></article>
+  <article class="card"><h3>JIT and tiering</h3><p>Tiered compilation balances startup and steady-state optimization. Early code can be generated quickly or loaded from precompiled form; hotter methods may later receive more optimized code.</p></article>
+  <article class="card"><h3>Assemblies</h3><p>An assembly is the formal unit for deployment, versioning, loading, and visibility. A namespace is an organization scheme; it is not the loader boundary.</p></article>
+  <article class="card"><h3>Managed code</h3><p>Managed code executes under runtime services. It can still interact with unmanaged data, native libraries, OS resources, and unsafe memory constructs when required.</p></article>
+  <article class="card"><h3>Runtime implementations</h3><p>CoreCLR and Mono are runtime components in the modern runtime repository. .NET Framework remains a Windows-specific legacy implementation. Do not infer identical capabilities from shared vocabulary alone.</p></article>
+ </div>
+ <label class="check"><input class="checkpoint" type="checkbox"><span>I can narrate the managed execution process from assembly load through type resolution, native code generation, runtime services, and execution.</span></label>
+</section>
+
+<section class="section" id="memory" data-level="advanced">
+ <div class="section-head"><div class="section-no">12</div><div><h2>Memory and performance: measure the shape of work</h2><p class="muted">The GC is not a reason to ignore allocation. Low-level features are not a reason to optimize blindly.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Generational GC mental model</h3><p>New objects are generally cheap to allocate. Objects that survive collection may be promoted. Long-lived or large objects create different pressure patterns. Focus on allocation rate, retained graphs, pause behavior, and actual workload latency.</p></article>
+  <article class="card"><h3>Span-oriented parsing</h3><pre><button class="copy">Copy</button>static bool TryReadPair(ReadOnlySpan&lt;char&gt; text, out int left, out int right)
+{
+    var comma = text.IndexOf(',');
+    if (comma &lt; 0) { left = right = default; return false; }
+    return int.TryParse(text[..comma], out left)
+        &amp;&amp; int.TryParse(text[(comma + 1)..], out right);
+}</pre><p class="small">A span is a safe, allocation-conscious view over contiguous memory. It has lifetime restrictions by design.</p></article>
+  <article class="card"><h3>Stack allocation</h3><pre><button class="copy">Copy</button>Span&lt;byte&gt; buffer = stackalloc byte[256];
+var written = Encoding.UTF8.GetBytes("hello", buffer);
+var slice = buffer[..written];</pre><p class="small">Use <code>stackalloc</code> for bounded, measured cases. Avoid oversized stack allocations and premature cleverness.</p></article>
+ </div>
+ <table><thead><tr><th>Symptom</th><th>Inspect first</th><th>Common causes</th></tr></thead><tbody><tr><td>High allocation rate</td><td>allocation profile, counters</td><td>temporary strings, repeated materialization, boxing, excessive object churn</td></tr><tr><td>High retained memory</td><td>heap dump, roots</td><td>caches without bounds, static references, event subscriptions, retained graphs</td></tr><tr><td>Slow startup</td><td>startup trace, deployment mode</td><td>JIT work, assembly load, reflection-heavy startup, large dependency closure</td></tr><tr><td>CPU hot path</td><td>trace profile</td><td>algorithmic work, contention, serialization, repeated conversions</td></tr><tr><td>Thread pool starvation</td><td>thread pool metrics, traces</td><td>blocking, sync-over-async, excessive work items, downstream latency</td></tr></tbody></table>
+ <div class="callout"><b>Optimization order:</b> verify the workload, measure, identify the dominant constraint, change one thing, remeasure, and retain the simpler design unless the measured gain justifies added complexity.</div>
+</section>
+
+<section class="section" id="meta" data-level="advanced">
+ <div class="section-head"><div class="section-no">13</div><div><h2>Metadata, reflection, attributes, source generation, and interop</h2><p class="muted">Dynamic capability is powerful. It also changes analyzability, trimming behavior, and Native AOT compatibility.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Attributes</h3><pre><button class="copy">Copy</button>[AttributeUsage(AttributeTargets.Class)]
+public sealed class HandlerAttribute(string route) : Attribute
+{
+    public string Route { get; } = route;
+}
+
+[Handler("orders.created")]
+public sealed class OrderCreatedHandler { }</pre><p class="small">Attributes attach declarative metadata. Frameworks and tooling may inspect them.</p></article>
+  <article class="card"><h3>Reflection</h3><pre><button class="copy">Copy</button>var handlers = typeof(Program).Assembly
+    .DefinedTypes
+    .Where(t =&gt; t.GetCustomAttribute&lt;HandlerAttribute&gt;() is not null)
+    .ToArray();</pre><p class="small">Reflection enables runtime discovery. It can obscure dependencies from static analysis and complicate trimming or AOT.</p></article>
+  <article class="card"><h3>Source generation</h3><p>Source generators shift some work to compilation: inspect source and emit additional source. This can replace runtime discovery in selected designs, improve analyzability, and reduce startup work.</p><pre><button class="copy">Copy</button>[JsonSerializable(typeof(OrderCreated))]
+internal partial class AppJsonContext : JsonSerializerContext { }</pre></article>
+  <article class="card"><h3>P/Invoke</h3><pre><button class="copy">Copy</button>internal static partial class Native
+{
+    [LibraryImport("kernel32", SetLastError = true)]
+    internal static partial nint GetCurrentProcess();
+}</pre><p class="small">Interop crosses into platform-specific native behavior. Treat marshalling, ownership, calling conventions, and error semantics as explicit design concerns.</p></article>
+  <article class="card"><h3>Unsafe code</h3><pre><button class="copy">Copy</button>unsafe static int First(int* ptr) =&gt; *ptr;</pre><p class="small">Unsafe constructs can support specialized interop or performance work. They remove ordinary safety guarantees and require compiler opt-in.</p></article>
+  <article class="card"><h3>Dynamic</h3><pre><button class="copy">Copy</button>dynamic payload = GetExternalObject();
+Console.WriteLine(payload.Name); // binding deferred to runtime</pre><p class="small">Use when the boundary truly is dynamic. Do not surrender static information without a concrete reason.</p></article>
+ </div>
+ <div class="callout warn"><b>AOT boundary:</b> Native AOT uses static analysis and trimming. Reflection-driven or dynamically loaded code may need redesign, annotations, generated metadata, or explicit configuration. Test the publish mode early rather than treating it as a final switch.</div>
+</section>
+
+<section class="section" id="deploy" data-level="advanced">
+ <div class="section-head"><div class="section-no">14</div><div><h2>Deployment modes: choose a runtime contract deliberately</h2><p class="muted">Deployment is not packaging trivia. It changes startup, size, runtime dependency, optimization path, and compatibility constraints.</p></div></div>
+ <div class="card soft">
+  <div class="pillset" id="modePills"><button class="pill active" data-mode="fd">Framework-dependent</button><button class="pill" data-mode="sc">Self-contained</button><button class="pill" data-mode="r2r">ReadyToRun</button><button class="pill" data-mode="aot">Native AOT</button></div>
+  <div id="modeOutput" class="mode-output callout"><b>Framework-dependent deployment</b><p>The target machine supplies a compatible .NET runtime. Publish output is smaller, runtime servicing is centralized, and the ordinary JIT-capable runtime path remains available.</p><code>dotnet publish -c Release</code></div>
+ </div>
+ <table><thead><tr><th>Mode</th><th>Runtime dependency</th><th>Native code timing</th><th>Typical trade-off</th></tr></thead><tbody><tr><td>Framework-dependent</td><td>Compatible runtime installed</td><td>JIT during execution</td><td>Small app closure; runtime managed separately</td></tr><tr><td>Self-contained</td><td>Runtime included with app</td><td>JIT during execution unless combined with another option</td><td>Larger closure; deployment carries runtime</td></tr><tr><td>ReadyToRun</td><td>Runtime path remains</td><td>Some code precompiled; tiered compilation can replace code</td><td>Startup improvement with larger binaries</td></tr><tr><td>Native AOT</td><td>Self-contained native executable</td><td>Publish time</td><td>Fast startup and smaller memory footprint, with static-analysis constraints</td></tr></tbody></table>
+ <details><summary>Commands</summary><pre><button class="copy">Copy</button># Framework-dependent
+dotnet publish -c Release
+
+# Self-contained for a runtime identifier
+dotnet publish -c Release -r linux-x64 --self-contained true
+
+# ReadyToRun
+dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true
+
+# Native AOT
+dotnet publish -c Release -r linux-x64 -p:PublishAot=true</pre></details>
+ <label class="check"><input class="checkpoint" type="checkbox"><span>I can compare framework-dependent, self-contained, ReadyToRun, and Native AOT deployment paths and identify why Native AOT affects design earlier than release day.</span></label>
+</section>
+
+<section class="section" id="stacks" data-level="working">
+ <div class="section-head"><div class="section-no">15</div><div><h2>Application stacks: C# inhabits multiple environments</h2><p class="muted">The language remains recognizable while the framework, host, lifecycle, threading model, and deployment envelope change.</p></div></div>
+ <div class="grid g4">
+  <article class="card"><h3>Console / worker</h3><p class="small">CLI tools, background processors, services, automation, scheduled work, and long-running hosted processes.</p></article>
+  <article class="card"><h3>ASP.NET Core</h3><p class="small">HTTP APIs, web apps, real-time services, cloud workloads, middleware pipelines, dependency injection, configuration, and observability.</p></article>
+  <article class="card"><h3>Desktop</h3><p class="small">Windows desktop stacks such as WPF and Windows Forms, plus cross-platform UI approaches depending on project needs.</p></article>
+  <article class="card"><h3>Mobile / cross-platform UI</h3><p class="small">.NET MAUI application models and platform-specific constraints. Runtime selection and AOT concerns can become central.</p></article>
+  <article class="card"><h3>Browser</h3><p class="small">Blazor WebAssembly and related web models execute within browser constraints. Think carefully about download size, platform APIs, and runtime environment.</p></article>
+  <article class="card"><h3>Cloud functions</h3><p class="small">Event-driven workloads emphasize cold starts, deployment closure, serialization, dependency size, and platform integration.</p></article>
+  <article class="card"><h3>Games</h3><p class="small">Unity and adjacent ecosystems use C# with engine-specific lifecycles, runtime constraints, serialization rules, and performance profiles.</p></article>
+  <article class="card"><h3>Libraries</h3><p class="small">Reusable packages must define compatibility, public API contracts, versioning policy, analyzability, and transitive dependency discipline.</p></article>
+ </div>
+</section>
+
+<section class="section" id="diagnostics" data-level="advanced">
+ <div class="section-head"><div class="section-no">16</div><div><h2>Diagnostics: observe before theorizing</h2><p class="muted">The runtime exposes cross-platform tools for first-pass monitoring, traces, dumps, and process-oriented inspection.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>dotnet-counters</h3><pre><button class="copy">Copy</button>dotnet tool install --global dotnet-counters
+dotnet-counters monitor --process-id &lt;PID&gt;</pre><p class="small">Use for first-level health monitoring: CPU, allocation, GC, exception rate, and other published metrics.</p></article>
+  <article class="card"><h3>dotnet-trace</h3><pre><button class="copy">Copy</button>dotnet tool install --global dotnet-trace
+dotnet-trace collect --process-id &lt;PID&gt;</pre><p class="small">Collect EventPipe traces without requiring a native profiler. Use when counters indicate where deeper evidence is needed.</p></article>
+  <article class="card"><h3>dotnet-dump</h3><pre><button class="copy">Copy</button>dotnet tool install --global dotnet-dump
+dotnet-dump collect --process-id &lt;PID&gt;
+dotnet-dump analyze core_*.dmp</pre><p class="small">Collect and analyze dumps cross-platform. Useful for managed heap, crash, lock, and thread investigation.</p></article>
+ </div>
+ <div class="roadmap" style="grid-template-columns:repeat(5,minmax(150px,1fr))">
+  <div class="road"><b>1 · SYMPTOM</b><span class="small">State what the system is doing, not what you assume caused it.</span></div><div class="road"><b>2 · COUNTERS</b><span class="small">Confirm whether CPU, memory, GC, exceptions, or threading are abnormal.</span></div><div class="road"><b>3 · TRACE / DUMP</b><span class="small">Capture the right artifact while the behavior is present.</span></div><div class="road"><b>4 · LOCALIZE</b><span class="small">Identify dominant stack, root path, contention point, or resource boundary.</span></div><div class="road"><b>5 · VERIFY</b><span class="small">Patch minimally and compare against the same workload.</span></div>
+ </div>
+</section>
+
+<section class="section" id="architecture" data-level="advanced">
+ <div class="section-head"><div class="section-no">17</div><div><h2>Architecture: design for explicit boundaries</h2><p class="muted">Language fluency is not architecture. Architecture begins where ownership, authority, state, time, and failure cross boundaries.</p></div></div>
+ <div class="grid g3">
+  <article class="card"><h3>Domain boundary</h3><p>Keep domain constraints explicit. Model invalid states out where feasible. Avoid leaking persistence or transport mechanics into every layer.</p></article>
+  <article class="card"><h3>Application boundary</h3><p>Coordinate use cases, transactions, retries, idempotency, cancellation, and external calls. This is orchestration, not raw domain meaning.</p></article>
+  <article class="card"><h3>Infrastructure boundary</h3><p>Own database clients, file systems, network APIs, queues, clocks, serialization, native calls, and platform adapters.</p></article>
+  <article class="card"><h3>Package boundary</h3><p>Public APIs are commitments. Keep dependency closures controlled, annotate nullability, consider CLS exposure when needed, and test target matrices.</p></article>
+  <article class="card"><h3>Async boundary</h3><p>Propagate cancellation, bound fan-out, make retry ownership clear, and ensure background work has a supervisor.</p></article>
+  <article class="card"><h3>Observability boundary</h3><p>Emit structured logs, metrics, and traces at meaningful handoffs. Diagnose the system you deployed, not the system you imagined.</p></article>
+ </div>
+ <details><summary>Failure-pattern index</summary><table><thead><tr><th>Pattern</th><th>What collapsed</th><th>Correction</th></tr></thead><tbody><tr><td>“CLR equals C#”</td><td>Language and runtime layers</td><td>Map source, compiler, managed artifact, and runtime separately</td></tr><tr><td>“GC means no leaks”</td><td>Reachability and useful lifetime</td><td>Inspect retained roots, caches, subscriptions, external handles</td></tr><tr><td>“Async makes code faster”</td><td>Latency hiding and computation cost</td><td>Classify I/O wait, CPU work, contention, and backpressure</td></tr><tr><td>“PublishAot is a deployment switch”</td><td>Static analyzability and architecture</td><td>Test trimming/AOT continuously and reduce dynamic discovery</td></tr><tr><td>“A namespace is a module boundary”</td><td>Organization and assembly loading</td><td>Use assemblies, packages, and public API contracts intentionally</td></tr><tr><td>“More abstraction is cleaner”</td><td>Indirection and actual substitution value</td><td>Add interfaces and layers only where they clarify a real boundary</td></tr></tbody></table></details>
+</section>
+
+<section class="section" id="capstone" data-level="working">
+ <div class="section-head"><div class="section-no">18</div><div><h2>Capstone: build a small governed event processor</h2><p class="muted">This project joins the major layers without becoming an application-framework tutorial.</p></div></div>
+ <div class="grid g2">
+  <article class="card"><h3>Goal</h3><p>Build a console worker that reads newline-delimited JSON events, validates each message, routes accepted messages to handlers, records rejected messages, supports cancellation, exposes counters or logs, and can be tested under ordinary and Native AOT publication.</p><ol class="small"><li>Create <code>Domain</code>, <code>Application</code>, <code>Infrastructure</code>, and <code>Cli</code> projects.</li><li>Model events as records and rejection reasons as explicit values.</li><li>Use a bounded <code>Channel&lt;T&gt;</code> between input and workers.</li><li>Use generated JSON serialization metadata.</li><li>Test cancellation, malformed JSON, handler failure, and backpressure.</li><li>Publish framework-dependent, then test Native AOT early.</li></ol></article>
+  <article class="card"><h3>Core model sketch</h3><pre><button class="copy">Copy</button>public sealed record IncomingEvent(
+    string Id,
+    string Kind,
+    JsonElement Payload,
+    DateTimeOffset ReceivedAt);
+
+public sealed record Rejection(
+    string EventId,
+    string Reason,
+    DateTimeOffset RejectedAt);
+
+public interface IEventHandler
+{
+    string Kind { get; }
+    ValueTask HandleAsync(IncomingEvent message, CancellationToken token);
+}</pre></article>
+ </div>
+ <details><summary>Acceptance checklist</summary><div class="grid g2"><label class="check"><input class="checkpoint" type="checkbox"><span>The build graph and TFMs are explicit.</span></label><label class="check"><input class="checkpoint" type="checkbox"><span>Nullable analysis is enabled and warnings are handled.</span></label><label class="check"><input class="checkpoint" type="checkbox"><span>Cancellation flows through I/O and handlers.</span></label><label class="check"><input class="checkpoint" type="checkbox"><span>Concurrency is bounded.</span></label><label class="check"><input class="checkpoint" type="checkbox"><span>Errors are classified and logged at a meaningful boundary.</span></label><label class="check"><input class="checkpoint" type="checkbox"><span>Native AOT publication is attempted before late-stage deployment.</span></label></div></details>
+</section>
+
+<section class="section" id="quiz" data-level="foundation">
+ <div class="section-head"><div class="section-no">19</div><div><h2>Knowledge check</h2><p class="muted">Reveal the answer after committing to an explanation.</p></div></div>
+ <div class="quiz-q"><b>1. Is C# the CLR?</b><button class="reveal">Reveal</button><div class="answer">No. C# is a source language. The CLR is a managed execution environment. C# commonly compiles into managed artifacts consumed by CLR-family implementations.</div></div>
+ <div class="quiz-q"><b>2. Does <code>var</code> mean dynamic typing?</b><button class="reveal">Reveal</button><div class="answer">No. <code>var</code> asks the compiler to infer a static local-variable type from the initializer.</div></div>
+ <div class="quiz-q"><b>3. Why can a GC-managed application still leak resources?</b><button class="reveal">Reveal</button><div class="answer">Objects may remain reachable longer than intended, and external resources may need deterministic disposal. GC reachability is not the same as useful lifetime or timely cleanup.</div></div>
+ <div class="quiz-q"><b>4. Is an async method guaranteed to use another thread?</b><button class="reveal">Reveal</button><div class="answer">No. A Task represents eventual completion. Asynchronous I/O can suspend and resume without dedicating a blocked worker thread during the wait.</div></div>
+ <div class="quiz-q"><b>5. Why can Native AOT affect architecture?</b><button class="reveal">Reveal</button><div class="answer">Native AOT uses static analysis and trimming. Reflection-heavy discovery, runtime code generation, or dynamically loaded dependencies may not be visible to the compiler without redesign or explicit metadata.</div></div>
+ <div class="quiz-q"><b>6. Is a namespace the deployment and loader unit?</b><button class="reveal">Reveal</button><div class="answer">No. An assembly is the formal unit for deployment, loading, versioning, and visibility. A namespace groups names and can span assemblies.</div></div>
+</section>
+
+<section class="section" id="glossary" data-level="foundation">
+ <div class="section-head"><div class="section-no">20</div><div><h2>Glossary: compressed retrieval layer</h2><p class="muted">Use this section as the fast return path after reading the full guide.</p></div></div>
+ <div class="grid g3">
+  <article class="card soft"><h3>Assembly</h3><p class="small">Managed code plus metadata boundary used for loading, deployment, visibility, and versioning.</p></article><article class="card soft"><h3>BCL</h3><p class="small">Base Class Library: foundational reusable APIs such as collections, text, I/O, tasks, and primitives.</p></article><article class="card soft"><h3>CIL / IL</h3><p class="small">Portable instruction layer emitted into managed artifacts and executed through a runtime path.</p></article><article class="card soft"><h3>CLI</h3><p class="small">ECMA-standardized Common Language Infrastructure.</p></article><article class="card soft"><h3>CLS</h3><p class="small">Common Language Specification: interoperable subset for cross-language-friendly public surfaces.</p></article><article class="card soft"><h3>CTS</h3><p class="small">Common Type System: runtime-level rules for types.</p></article><article class="card soft"><h3>CoreCLR</h3><p class="small">A modern .NET runtime implementation, commonly used for server, desktop, and CLI workloads.</p></article><article class="card soft"><h3>GC</h3><p class="small">Garbage collector: automatic managed-memory allocation and reclamation service.</p></article><article class="card soft"><h3>JIT</h3><p class="small">Just-in-time compiler: generates native machine code during execution.</p></article><article class="card soft"><h3>Metadata</h3><p class="small">Descriptions of types, members, signatures, references, and other runtime-consumed information.</p></article><article class="card soft"><h3>Mono</h3><p class="small">A .NET runtime implementation lineage and runtime component used in specialized environments.</p></article><article class="card soft"><h3>Native AOT</h3><p class="small">Publish-time compilation to a self-contained native executable with static-analysis constraints.</p></article><article class="card soft"><h3>NuGet</h3><p class="small">Package ecosystem and tooling used to distribute reusable .NET assets.</p></article><article class="card soft"><h3>ReadyToRun</h3><p class="small">A precompiled format intended to improve startup while retaining runtime participation and possible tiered recompilation.</p></article><article class="card soft"><h3>RID</h3><p class="small">Runtime Identifier such as <code>linux-x64</code> or <code>win-x64</code>.</p></article><article class="card soft"><h3>Roslyn</h3><p class="small">The modern open-source compiler platform for C# and Visual Basic.</p></article><article class="card soft"><h3>SDK</h3><p class="small">Development toolchain: CLI, build tooling, templates, compiler integration, and related assets.</p></article><article class="card soft"><h3>TFM</h3><p class="small">Target Framework Moniker such as <code>net10.0</code> or <code>netstandard2.0</code>.</p></article>
+ </div>
+</section>
+
+<section class="section" id="sources" data-level="foundation">
+ <div class="section-head"><div class="section-no">21</div><div><h2>Primary-source register</h2><p class="muted">Stable baseline and runtime claims are anchored to official Microsoft Learn, ECMA, and dotnet/runtime materials. Preview material is intentionally not the default baseline.</p></div></div>
+ <div class="grid g2 small">
+  <article class="card"><h3>Platform and language baseline</h3><ul><li><a href="https://learn.microsoft.com/en-us/dotnet/core/introduction">Introduction to .NET</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14">What’s new in C# 14</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning">C# language versioning</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview">What’s new in .NET 10</a></li><li><a href="https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core">Microsoft .NET lifecycle</a></li></ul></article>
+  <article class="card"><h3>CLR and standards</h3><ul><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/clr">CLR overview</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/managed-execution-process">Managed execution process</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/common-type-system">Common Type System</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/language-independence">Language independence and CLS</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/standards">ECMA standards for .NET</a></li></ul></article>
+  <article class="card"><h3>Implementations and targeting</h3><ul><li><a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/implementations">.NET implementations</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/net-standard">.NET Standard</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/frameworks">Target frameworks in SDK-style projects</a></li><li><a href="https://github.com/dotnet/runtime">dotnet/runtime repository</a></li><li><a href="https://github.com/dotnet/runtime/blob/main/docs/workflow/README.md">dotnet/runtime workflow overview</a></li></ul></article>
+  <article class="card"><h3>Compilation and deployment</h3><ul><li><a href="https://learn.microsoft.com/en-us/dotnet/core/deploying/">.NET publishing overview</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/deploying/ready-to-run">ReadyToRun overview</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/">Native AOT overview</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/runtime-config/compilation">Compilation configuration settings</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish">dotnet publish</a></li></ul></article>
+  <article class="card"><h3>Language mechanisms</h3><ul><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/functional/pattern-matching">Pattern matching overview</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/">Asynchronous programming</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/collections">Collections</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/">Allocation-conscious C# features</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code">Unsafe code</a></li></ul></article>
+  <article class="card"><h3>Diagnostics</h3><ul><li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/">Diagnostics overview</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-counters">dotnet-counters</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-trace">dotnet-trace</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-dump">dotnet-dump</a></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/diagnostics-in-containers">Diagnostics in Linux containers</a></li></ul></article>
+ </div>
+ <div class="callout"><b>Version boundary:</b> This artifact teaches stable C# 14 and .NET 10 as its default system. Official documentation may also expose preview material for the next language and runtime release. Treat previews as changeable until they become stable.</div>
+</section>
+<footer class="footer">C# and CLR Family · dense interactive field guide · standalone HTML · stable baseline verified against official documentation on 2026-06-02.</footer>
+</div>
+</main>
+</div>
+<script>
+const app=document.getElementById('app');
+const body=document.body;
+const savedTheme=localStorage.getItem('csharp-guide-theme'); if(savedTheme) body.dataset.theme=savedTheme;
+document.getElementById('theme').onclick=()=>{body.dataset.theme=body.dataset.theme==='light'?'':'light';localStorage.setItem('csharp-guide-theme',body.dataset.theme)};
+document.getElementById('compact').onclick=()=>{body.classList.toggle('compact');localStorage.setItem('csharp-guide-compact',body.classList.contains('compact')?'1':'0')};
+if(localStorage.getItem('csharp-guide-compact')==='1') body.classList.add('compact');
+
+document.querySelectorAll('pre').forEach(pre=>{const btn=pre.querySelector('.copy'); if(!btn)return; btn.addEventListener('click',async()=>{const clone=pre.cloneNode(true);clone.querySelector('.copy')?.remove();try{await navigator.clipboard.writeText(clone.textContent.trim());btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',900)}catch{btn.textContent='Select';}})});
+
+const checks=[...document.querySelectorAll('.checkpoint')];
+checks.forEach((c,i)=>{c.checked=localStorage.getItem('csharp-guide-check-'+i)==='1';c.onchange=()=>{localStorage.setItem('csharp-guide-check-'+i,c.checked?'1':'0');updateProgress()}});
+function updateProgress(){const done=checks.filter(c=>c.checked).length;document.getElementById('progressText').textContent=`${done} / ${checks.length} checkpoints`;document.getElementById('progressBar').style.width=(checks.length?100*done/checks.length:0)+'%'} updateProgress();
+
+const typeText={entity:'<b>Start with a class.</b> Use a reference type when identity, sharing, or controlled mutation matters.',value:'<b>Consider a readonly struct or record struct.</b> Use value semantics when the value is small, coherent, and copying is appropriate.',message:'<b>Consider a record.</b> Data messages, immutable snapshots, and value-oriented models often benefit from concise construction and synthesized equality.',contract:'<b>Use an interface when it creates a real substitution boundary.</b> Define behavior that multiple implementations can meaningfully satisfy.',hot:'<b>Consider ReadOnlySpan&lt;T&gt;, Span&lt;T&gt;, or a readonly ref-oriented design.</b> Use only after measuring a hot path and respecting lifetime constraints.'};
+document.querySelectorAll('#typePills .pill').forEach(b=>b.onclick=()=>{document.querySelectorAll('#typePills .pill').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('typeOutput').innerHTML=typeText[b.dataset.type]});
+const modeText={fd:'<b>Framework-dependent deployment</b><p>The target machine supplies a compatible .NET runtime. Publish output is smaller, runtime servicing is centralized, and the ordinary JIT-capable runtime path remains available.</p><code>dotnet publish -c Release</code>',sc:'<b>Self-contained deployment</b><p>The publish output carries the runtime needed for the selected RID. This improves deployment independence but increases the output closure.</p><code>dotnet publish -c Release -r linux-x64 --self-contained true</code>',r2r:'<b>ReadyToRun deployment</b><p>Assemblies include precompiled native representation to improve startup. The runtime still participates, and tiered compilation can replace precompiled code for hotter methods.</p><code>dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true</code>',aot:'<b>Native AOT deployment</b><p>Publish to a self-contained native executable. Startup and memory characteristics can improve, but trimming and static-analysis constraints mean reflection-heavy or dynamic designs need earlier validation.</p><code>dotnet publish -c Release -r linux-x64 -p:PublishAot=true</code>'};
+document.querySelectorAll('#modePills .pill').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modePills .pill').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('modeOutput').innerHTML=modeText[b.dataset.mode]});
+document.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.parentElement.querySelector('.answer').classList.toggle('show'));
+
+const sections=[...document.querySelectorAll('.section')];
+document.getElementById('level').onchange=e=>{const v=e.target.value;sections.forEach(s=>s.classList.toggle('hide-level',v!=='all'&&s.dataset.level!==v))};
+const search=document.getElementById('search'); search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();document.querySelectorAll('.search-hit').forEach(x=>x.classList.remove('search-hit'));if(!q)return;const matches=sections.filter(s=>s.textContent.toLowerCase().includes(q));matches.forEach(s=>s.classList.add('search-hit')); if(matches[0])matches[0].scrollIntoView({behavior:'smooth',block:'start'})});
+
+const navLinks=[...document.querySelectorAll('#nav a')];
+const spy=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id))}})},{rootMargin:'-10% 0px -80% 0px'});sections.forEach(s=>spy.observe(s));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

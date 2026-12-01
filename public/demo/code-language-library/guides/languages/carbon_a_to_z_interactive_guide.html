@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Carbon Language A-to-Z Interactive Guide</title>
+<style>
+:root{
+  --bg:#0f1117;--panel:#171b25;--panel2:#1f2533;--ink:#e8edf6;--muted:#aab5c8;--line:#30384a;--accent:#7dd3fc;--accent2:#a78bfa;--ok:#86efac;--warn:#fde68a;--bad:#fca5a5;--code:#0b1020;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at top left,#182034,#0f1117 45%,#090b10);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent)} code,kbd{background:#111827;border:1px solid #2b3448;border-radius:6px;padding:.12rem .35rem;color:#dbeafe} pre{background:var(--code);border:1px solid #2b3448;border-radius:14px;padding:1rem;overflow:auto;position:relative} pre code{background:transparent;border:0;padding:0;color:#d7e1f7}.wrap{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(13,17,27,.92);border-right:1px solid var(--line);padding:1rem}.brand{font-size:1.35rem;font-weight:800;letter-spacing:.02em}.sub{color:var(--muted);font-size:.9rem}.side input{width:100%;padding:.65rem;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--ink);margin:1rem 0}.nav a{display:block;text-decoration:none;padding:.48rem .55rem;border-radius:8px;color:#d5def0;font-size:.93rem}.nav a:hover{background:#1d2535}.main{padding:2rem 2.2rem 5rem;max-width:1250px}.hero{border:1px solid var(--line);border-radius:24px;padding:2rem;background:linear-gradient(135deg,rgba(125,211,252,.14),rgba(167,139,250,.12),rgba(23,27,37,.95));box-shadow:0 20px 60px rgba(0,0,0,.35)}h1{font-size:clamp(2.2rem,5vw,4.4rem);line-height:1;margin:.2rem 0}.pill{display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--line);background:#121827;border-radius:999px;padding:.35rem .65rem;color:#cbd5e1;margin:.2rem}.grid{display:grid;gap:1rem}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:rgba(23,27,37,.88);border:1px solid var(--line);border-radius:18px;padding:1rem}.card h3{margin-top:0}.muted{color:var(--muted)}.section{margin-top:2rem}.section h2{font-size:2rem;margin:0 0 1rem;border-bottom:1px solid var(--line);padding-bottom:.5rem}.call{border-left:4px solid var(--accent);background:#111827;padding:1rem;border-radius:12px}.warn{border-left-color:var(--warn)}.bad{border-left-color:var(--bad)}.ok{border-left-color:var(--ok)}.tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}.tab{border:1px solid var(--line);background:#131a28;color:var(--ink);padding:.55rem .75rem;border-radius:10px;cursor:pointer}.tab.active{background:linear-gradient(135deg,#155e75,#4c1d95);border-color:#7dd3fc}.tabpane{display:none}.tabpane.active{display:block}.copy{position:absolute;right:.7rem;top:.7rem;border:1px solid #334155;background:#172033;color:#e2e8f0;border-radius:8px;padding:.25rem .5rem;cursor:pointer}.diagram{background:#0b1020;border:1px solid var(--line);border-radius:18px;padding:1rem;overflow:auto}.flow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}.node{border:1px solid #3b4860;background:#141c2b;border-radius:14px;padding:.8rem;min-width:130px;text-align:center}.arrow{font-size:1.5rem;color:var(--accent)}table{width:100%;border-collapse:collapse;background:#111827;border-radius:14px;overflow:hidden}th,td{border:1px solid #2b3448;padding:.7rem;vertical-align:top}th{background:#1f2937}.checklist label{display:block;padding:.45rem;border-bottom:1px solid #253044}.progress{height:10px;background:#111827;border:1px solid var(--line);border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}.quiz button{display:block;margin:.4rem 0;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--line);background:#131a28;color:var(--ink);cursor:pointer;text-align:left}.quiz button.good{border-color:var(--ok)}.quiz button.wrong{border-color:var(--bad)}.kbdrow{display:flex;gap:.5rem;flex-wrap:wrap}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.small{font-size:.9rem}.badge{font-size:.78rem;padding:.2rem .5rem;border-radius:999px;background:#263045;color:#dbeafe}.compare td:first-child{font-weight:700;color:#bfdbfe}.timeline{position:relative;padding-left:1.2rem}.timeline:before{content:"";position:absolute;left:.2rem;top:.2rem;bottom:.2rem;width:2px;background:#334155}.event{position:relative;margin:1rem 0;padding-left:1rem}.event:before{content:"";position:absolute;left:-1.2rem;top:.35rem;width:10px;height:10px;border-radius:50%;background:var(--accent)}.canvasbox{width:100%;height:260px;background:#0b1020;border:1px solid var(--line);border-radius:18px}.term{cursor:pointer;border-bottom:1px dotted var(--accent)}#tip{position:fixed;z-index:20;max-width:360px;background:#050816;border:1px solid #475569;padding:.7rem;border-radius:10px;display:none;box-shadow:0 12px 30px #0008}.flash{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.flash .card{min-height:160px;cursor:pointer;transition:.2s}.flash .card:hover{transform:translateY(-2px)}.hidden{display:none}@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:relative;height:auto}.main{padding:1rem}.g2,.g3,.g4{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="carbon">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="carbon" data-library-root="../../">
+<div class="wrap">
+<aside class="side">
+  <div class="brand">Carbon A-to-Z</div>
+  <div class="sub">Experimental C++ successor language guide</div>
+  <input id="search" placeholder="Filter sections…" />
+  <nav class="nav" id="nav"></nav>
+  <div class="section small muted">Status note: Carbon is experimental. Treat syntax and tools as moving targets until the project publishes stable releases.</div>
+</aside>
+<main class="main">
+<section class="hero" data-title="Overview">
+  <span class="pill">Carbon Language</span><span class="pill">C++ successor strategy</span><span class="pill">Interactive guide</span>
+  <h1>Carbon, from zero to advanced orientation</h1>
+  <p class="muted">A dense, standalone learning artifact for understanding Carbon as a language project, a migration strategy, and a possible future substrate for performance-critical C++ ecosystems.</p>
+  <div class="grid g4">
+    <div class="card"><b>Primary niche</b><br>Modern successor path for C++ codebases.</div>
+    <div class="card"><b>Core promise</b><br>C++-level performance with bidirectional C++ interoperability.</div>
+    <div class="card"><b>Current state</b><br>Experimental; use for evaluation and learning, not production dependency.</div>
+    <div class="card"><b>Best learner</b><br>C++/systems developer who wants migration-aware modern language design.</div>
+  </div>
+</section>
+
+<section class="section" data-title="1. What Carbon Is">
+<h2>1. What Carbon is</h2>
+<div class="call">Carbon is not “better C++ syntax” alone. It is a successor-language experiment: a new language designed to stand beside C++, interoperate with it, and provide a migration path for large existing C++ estates.</div>
+<div class="grid g2">
+<div class="card"><h3>Carbon’s role</h3><p>Think of Carbon as attempting the same ecosystem move as TypeScript for JavaScript or Kotlin for Java: preserve access to the old world while creating a cleaner new one.</p></div>
+<div class="card"><h3>Not Carbon’s role</h3><p>It is not currently a stable production language, not a drop-in C++ compiler mode, not Rust, and not a promise that C++ will disappear.</p></div>
+</div>
+<div class="diagram"><div class="flow"><div class="node">Existing C++ codebase</div><div class="arrow">→</div><div class="node">Carbon interop boundary</div><div class="arrow">→</div><div class="node">New Carbon modules</div><div class="arrow">↔</div><div class="node">Gradual migration</div></div></div>
+</section>
+
+<section class="section" data-title="2. Project Status">
+<h2>2. Project status and epistemic guardrails</h2>
+<table><tr><th>Question</th><th>Current practical answer</th></tr>
+<tr><td>Can I build production systems with Carbon now?</td><td>No. Treat it as an experimental project and learning subject.</td></tr>
+<tr><td>Can I study its syntax and design?</td><td>Yes, with the caveat that details may change.</td></tr>
+<tr><td>What is the target?</td><td>Performance-critical software and migration from existing C++ ecosystems.</td></tr>
+<tr><td>What should I learn before Carbon?</td><td>C++ fundamentals, systems programming, memory models, generics/templates, build systems, and ABI concepts.</td></tr></table>
+<div class="call warn"><b>Practical stance:</b> learn Carbon as a map of where C++ successor design may go. Do not bet a business-critical implementation on it yet.</div>
+</section>
+
+<section class="section" data-title="3. Setup and Trying Carbon">
+<h2>3. Setup and trying Carbon</h2>
+<p>Because Carbon is evolving, the safest setup path is: read the official docs, try examples in Compiler Explorer when available, then clone the repo for local toolchain exploration.</p>
+<div class="tabs"><button class="tab active" data-tab="quicktry">Fast path</button><button class="tab" data-tab="local">Local exploration</button><button class="tab" data-tab="mental">Mental setup</button></div>
+<div id="quicktry" class="tabpane active"><pre><button class="copy">copy</button><code>1. Open the Carbon project README and docs.
+2. Use Carbon on Compiler Explorer for quick experiments.
+3. Compare generated behavior against equivalent C++.
+4. Record which syntax/features are provisional.</code></pre></div>
+<div id="local" class="tabpane"><pre><button class="copy">copy</button><code># Conceptual local workflow. Check current repo docs before running.
+git clone https://github.com/carbon-language/carbon-lang.git
+cd carbon-lang
+# Follow the repository's current build instructions.
+# Expect toolchain details to change while Carbon remains experimental.</code></pre></div>
+<div id="mental" class="tabpane"><div class="grid g3"><div class="card">Learn C++ pain points: headers, templates, build scaling, undefined behavior, ABI constraints.</div><div class="card">Learn modern language answers: modules, packages, generics, pattern matching, safety models.</div><div class="card">Learn migration reality: interop matters more than clean-room design for existing estates.</div></div></div>
+</section>
+
+<section class="section" data-title="4. Core Syntax Tour">
+<h2>4. Core syntax tour</h2>
+<p>Carbon uses introducer keywords such as <code>fn</code>, <code>var</code>, and <code>let</code>. Types are generally written after names. The syntax is meant to be more regular than C++ while remaining familiar to C/C++ developers.</p>
+<div class="grid g2"><div><h3>Function shape</h3><pre><button class="copy">copy</button><code>fn Add(x: i32, y: i32) -&gt; i32 {
+  return x + y;
+}</code></pre></div><div><h3>Variables</h3><pre><button class="copy">copy</button><code>let immutable_count: i32 = 10;
+var mutable_total: i32 = 0;
+mutable_total += immutable_count;</code></pre></div></div>
+<table><tr><th>Concept</th><th>Carbon style</th><th>C++ comparison</th></tr><tr><td>Function declaration</td><td><code>fn Name(arg: Type) -&gt; Type</code></td><td><code>Type Name(Type arg)</code></td></tr><tr><td>Mutable variable</td><td><code>var x: i32 = 1;</code></td><td><code>int x = 1;</code></td></tr><tr><td>Immutable binding</td><td><code>let x: i32 = 1;</code></td><td><code>const int x = 1;</code></td></tr><tr><td>Import</td><td><code>import Package;</code></td><td><code>#include</code> or module import</td></tr></table>
+</section>
+
+<section class="section" data-title="5. Types and Values">
+<h2>5. Types and values</h2>
+<div class="grid g3"><div class="card"><h3>Scalars</h3><p><code>bool</code>, signed integers such as <code>i32</code>, floating types such as <code>f32</code> and <code>f64</code>.</p></div><div class="card"><h3>Tuples</h3><p>Functions can return grouped values such as <code>(i32, bool)</code>.</p></div><div class="card"><h3>Patterns</h3><p>Carbon leans into pattern-like declarations and destructuring to make names and types explicit.</p></div></div>
+<pre><button class="copy">copy</button><code>fn DivideWithRemainder(n: i32, d: i32) -&gt; (i32, i32) {
+  return (n / d, n % d);
+}
+
+var (quotient: i32, remainder: i32) = DivideWithRemainder(17, 5);</code></pre>
+</section>
+
+<section class="section" data-title="6. Control Flow">
+<h2>6. Control flow</h2>
+<div class="grid g2"><div><h3>Conditional</h3><pre><button class="copy">copy</button><code>if (x &lt; 0) {
+  return -x;
+} else {
+  return x;
+}</code></pre></div><div><h3>Loop</h3><pre><button class="copy">copy</button><code>var i: i32 = 0;
+while (i &lt; limit) {
+  Process(i);
+  i += 1;
+}</code></pre></div></div>
+<div class="call">The important design theme is regularity: make declarations and flow easier to scan than legacy C++ while preserving performance-oriented control.</div>
+</section>
+
+<section class="section" data-title="7. Packages, Libraries, Imports">
+<h2>7. Packages, libraries, imports</h2>
+<div class="diagram"><div class="flow"><div class="node">package</div><div class="arrow">contains</div><div class="node">libraries</div><div class="arrow">expose</div><div class="node">APIs</div><div class="arrow">imported by</div><div class="node">source files</div></div></div>
+<pre><button class="copy">copy</button><code>package Geometry;
+
+import Math;
+import Core library "io";
+
+fn Main() -&gt; i32 {
+  Core.Print("Carbon module loaded");
+  return 0;
+}</code></pre>
+<p class="muted">Carbon imports are conceptually closer to module imports than old C/C++ textual include substitution.</p>
+</section>
+
+<section class="section" data-title="8. Functions and APIs">
+<h2>8. Functions and API design</h2>
+<div class="grid g3"><div class="card"><h3>Prefer explicit contracts</h3><p>Use typed parameters and meaningful return types. Avoid hidden mutation where possible.</p></div><div class="card"><h3>Return structure</h3><p>Tuples support direct multi-value returns without ad hoc output parameters.</p></div><div class="card"><h3>Interop boundary</h3><p>When a function crosses C++/Carbon, minimize ambiguous ownership and lifetime semantics.</p></div></div>
+<pre><button class="copy">copy</button><code>fn Clamp(x: f64, low: f64, high: f64) -&gt; f64 {
+  if (x &lt; low) { return low; }
+  if (x &gt; high) { return high; }
+  return x;
+}</code></pre>
+</section>
+
+<section class="section" data-title="9. Classes and Struct-like Data">
+<h2>9. Classes and struct-like data</h2>
+<p>Carbon’s class design is intended to preserve useful object-oriented tools while reducing some of the complexity inherited from C++. The design emphasizes data members, methods, encapsulation, and more constrained inheritance.</p>
+<pre><button class="copy">copy</button><code>class Circle {
+  var radius: f32;
+
+  fn Area[self: Self]() -&gt; f32 {
+    return 3.14159 * self.radius * self.radius;
+  }
+}</code></pre>
+<div class="grid g2"><div class="card"><h3>Data classes</h3><p>Represent structured data with named fields and predictable layout concepts.</p></div><div class="card"><h3>Encapsulated types</h3><p>Use methods and invariants to keep invalid states from spreading.</p></div></div>
+</section>
+
+<section class="section" data-title="10. Inheritance and Polymorphism">
+<h2>10. Inheritance and polymorphism</h2>
+<div class="call warn">Carbon deliberately avoids reproducing every C++ inheritance feature. The direction is simpler: single-inheritance-oriented polymorphic hierarchies with dynamic dispatch where explicitly needed.</div>
+<div class="diagram"><svg width="100%" height="210" viewBox="0 0 900 210" role="img" aria-label="Inheritance diagram"><rect x="360" y="20" width="180" height="55" rx="12" fill="#141c2b" stroke="#7dd3fc"/><text x="450" y="53" text-anchor="middle" fill="#e8edf6">Shape</text><line x1="450" y1="75" x2="230" y2="135" stroke="#7dd3fc"/><line x1="450" y1="75" x2="450" y2="135" stroke="#7dd3fc"/><line x1="450" y1="75" x2="670" y2="135" stroke="#7dd3fc"/><rect x="140" y="135" width="180" height="55" rx="12" fill="#141c2b" stroke="#a78bfa"/><text x="230" y="168" text-anchor="middle" fill="#e8edf6">Circle</text><rect x="360" y="135" width="180" height="55" rx="12" fill="#141c2b" stroke="#a78bfa"/><text x="450" y="168" text-anchor="middle" fill="#e8edf6">Rectangle</text><rect x="580" y="135" width="180" height="55" rx="12" fill="#141c2b" stroke="#a78bfa"/><text x="670" y="168" text-anchor="middle" fill="#e8edf6">Triangle</text></svg></div>
+<table><tr><th>C++ pressure</th><th>Carbon direction</th></tr><tr><td>Complex multiple inheritance, virtual inheritance, slicing hazards</td><td>Simpler polymorphic model; explicit dynamic dispatch; constrained inheritance use cases</td></tr><tr><td>Implicit object model complexity</td><td>More regular, explicit member and method model</td></tr></table>
+</section>
+
+<section class="section" data-title="11. Generics">
+<h2>11. Generics</h2>
+<p>Carbon’s generics are one of its core successor-language design points. The goal is to retain C++-level generic expressivity while improving checking, readability, and error behavior.</p>
+<div class="grid g2"><div class="card"><h3>C++ templates</h3><p>Powerful, compile-time, historically hard to constrain and diagnose.</p></div><div class="card"><h3>Carbon generics</h3><p>Intended to be checked against explicit interfaces and constraints, reducing template-instantiation surprise.</p></div></div>
+<pre><button class="copy">copy</button><code>// Pseudocode-style Carbon direction, subject to language evolution.
+interface Addable {
+  fn Add[self: Self](other: Self) -&gt; Self;
+}
+
+fn Sum[T:! Addable](items: Slice(T)) -&gt; T {
+  var total: T = items[0];
+  // ... accumulate
+  return total;
+}</code></pre>
+</section>
+
+<section class="section" data-title="12. Memory Safety Direction">
+<h2>12. Memory safety direction</h2>
+<p>Carbon’s roadmap now treats memory safety as a major requirement for the language’s evaluation milestone. That means the project is not merely trying to modernize syntax. It is also trying to confront the security expectations now placed on systems languages.</p>
+<div class="grid g3"><div class="card"><h3>Unsafe reality</h3><p>C++ allows high control but permits many memory hazards.</p></div><div class="card"><h3>Safe direction</h3><p>Carbon is working toward a safety strategy comparable in seriousness to other modern languages.</p></div><div class="card"><h3>Interop difficulty</h3><p>Safety must coexist with legacy C++ boundaries, which is the hard part.</p></div></div>
+</section>
+
+<section class="section" data-title="13. C++ Interop">
+<h2>13. C++ interoperability</h2>
+<div class="call">Interop is the hinge. Without strong C++ interop, Carbon becomes just another clean systems language. With it, Carbon can plausibly become a migration layer for existing codebases.</div>
+<div class="diagram"><div class="flow"><div class="node">C++ header/API</div><div class="arrow">import</div><div class="node">Carbon wrapper</div><div class="arrow">call</div><div class="node">Carbon module</div><div class="arrow">export/call back</div><div class="node">C++ application</div></div></div>
+<table class="compare"><tr><th>Boundary issue</th><th>Why it matters</th><th>Design pressure</th></tr><tr><td>Types</td><td>C++ and Carbon types must map predictably.</td><td>Pointer, integer, float, class, enum, and template mapping.</td></tr><tr><td>ABI</td><td>Calling conventions and layout determine binary compatibility.</td><td>Pragmatic interop without promising permanent global ABI stability.</td></tr><tr><td>Ownership</td><td>Who frees memory? Who owns references?</td><td>Must be explicit at the boundary.</td></tr><tr><td>Templates</td><td>C++ libraries often expose templates deeply.</td><td>Interop must handle generic APIs, not only C-style functions.</td></tr></table>
+</section>
+
+<section class="section" data-title="14. Carbon vs C++ vs Rust vs Zig">
+<h2>14. Carbon vs C++ vs Rust vs Zig</h2>
+<table><tr><th>Language</th><th>Best use</th><th>Strength</th><th>Weakness</th></tr><tr><td>C++</td><td>Existing performance-critical software</td><td>Massive ecosystem, control, mature compilers</td><td>Complexity, safety hazards, slow evolution</td></tr><tr><td>Rust</td><td>New safe systems software</td><td>Strong memory safety and package ecosystem</td><td>Migration from C++ can be architecturally hard</td></tr><tr><td>Zig</td><td>Explicit low-level systems work</td><td>Simple control, C interop, build system</td><td>Smaller ecosystem, evolving language</td></tr><tr><td>Carbon</td><td>Potential C++ successor migration path</td><td>Designed around bidirectional C++ interop</td><td>Experimental; not production-stable</td></tr></table>
+</section>
+
+<section class="section" data-title="15. Visual Mental Model">
+<h2>15. Visual mental model</h2>
+<canvas id="modelCanvas" class="canvasbox"></canvas>
+<p class="muted">This diagram models Carbon’s strategic position: C++ ecosystem gravity on the left, modern language design on the right, and migration pressure in the middle.</p>
+</section>
+
+<section class="section" data-title="16. Worked Example: Prime Factor">
+<h2>16. Worked example: smallest factor</h2>
+<p>This mirrors the official documentation’s basic tour pattern: imports, typed parameters, variables, loop, conditional, tuple return.</p>
+<pre><button class="copy">copy</button><code>import Core library "io";
+import Math;
+
+fn SmallestFactor(n: i32) -&gt; (i32, bool) {
+  let limit: i32 = Math.Sqrt(n) as i32;
+  var i: i32 = 2;
+  while (i &lt;= limit) {
+    let remainder: i32 = n % i;
+    if (remainder == 0) {
+      Core.Print("{0} is a factor of {1}", i, n);
+      return (i, false);
+    }
+    if (i == 2) {
+      i = 3;
+    } else {
+      i += 2;
+    }
+  }
+  return (n, true);
+}</code></pre>
+<div class="grid g3"><div class="card"><b>Algorithm</b><br>Check divisibility up to sqrt(n).</div><div class="card"><b>Optimization</b><br>After 2, skip even numbers.</div><div class="card"><b>Return</b><br>Factor plus primality flag.</div></div>
+</section>
+
+<section class="section" data-title="17. Advanced Design Pressures">
+<h2>17. Advanced design pressures</h2>
+<div class="flash">
+<div class="card flip"><h3>ABI</h3><p class="front">Click for concern.</p><p class="back hidden">A stable global ABI can freeze bad decisions. Carbon lists stable ABI as a non-goal, which gives design freedom but complicates binary distribution expectations.</p></div>
+<div class="card flip"><h3>Templates vs generics</h3><p class="front">Click for concern.</p><p class="back hidden">C++ templates are powerful but can create poor diagnostics and late failure. Carbon wants more explicit constraints.</p></div>
+<div class="card flip"><h3>Safety vs migration</h3><p class="front">Click for concern.</p><p class="back hidden">A safe language that cannot cross C++ boundaries is less useful for migration. A permissive language that imports hazards loses safety value.</p></div>
+<div class="card flip"><h3>Governance</h3><p class="front">Click for concern.</p><p class="back hidden">The language must evolve faster than C++ without becoming unstable chaos. Governance is part of the language substrate.</p></div>
+</div>
+</section>
+
+<section class="section" data-title="18. Practical Learning Path">
+<h2>18. Practical learning path</h2>
+<div class="checklist">
+<label><input type="checkbox"> Learn C++ object model, RAII, references, pointers, templates, and build systems.</label>
+<label><input type="checkbox"> Read Carbon README and design overview.</label>
+<label><input type="checkbox"> Recreate small C++ examples in Carbon-style syntax.</label>
+<label><input type="checkbox"> Study Carbon generics and compare them against C++ templates and Rust traits.</label>
+<label><input type="checkbox"> Study C++ interop proposals: type mapping, API importing, macros, object layout.</label>
+<label><input type="checkbox"> Track roadmap updates before treating examples as durable.</label>
+</div><br><div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+
+<section class="section" data-title="19. Mini Quiz">
+<h2>19. Mini quiz</h2>
+<div class="quiz" data-answer="b"><p><b>1.</b> What is Carbon’s most distinctive strategic goal?</p><button data-v="a">Replacing Python for scripting.</button><button data-v="b">Serving as a C++ successor with strong C++ interoperability.</button><button data-v="c">Being a JVM language.</button></div>
+<div class="quiz" data-answer="c"><p><b>2.</b> What should you avoid today?</p><button data-v="a">Reading the design docs.</button><button data-v="b">Trying examples experimentally.</button><button data-v="c">Depending on Carbon for production stability.</button></div>
+<div class="quiz" data-answer="a"><p><b>3.</b> Why are imports important in Carbon?</p><button data-v="a">They reflect a more modular organization than textual inclusion.</button><button data-v="b">They remove all need for packages.</button><button data-v="c">They only work with C headers.</button></div>
+</section>
+
+<section class="section" data-title="20. Reference Map">
+<h2>20. Reference map</h2>
+<table><tr><th>Resource</th><th>Use it for</th></tr><tr><td><a href="https://github.com/carbon-language/carbon-lang" target="_blank">Carbon GitHub repository</a></td><td>Main source for implementation, docs, roadmap, governance, and examples.</td></tr><tr><td><a href="https://docs.carbon-lang.dev/docs/" target="_blank">Carbon documentation index</a></td><td>Accepted docs, project docs, design docs, proposals, guides, and spec areas.</td></tr><tr><td><a href="https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/README.md" target="_blank">Design overview</a></td><td>Language rationale, syntax tour, design status, and unfinished areas.</td></tr><tr><td><a href="https://github.com/carbon-language/carbon-lang/blob/trunk/docs/project/roadmap.md" target="_blank">Roadmap</a></td><td>Milestones, expected experimental releases, and long-range planning.</td></tr></table>
+</section>
+
+<section class="section" data-title="21. Final Synthesis">
+<h2>21. Final synthesis</h2>
+<div class="call ok"><b>Carbon is worth learning if your target plane is C++ evolution.</b> It is not yet worth learning as a production toolchain. The durable value today is conceptual: it teaches how a systems language can be designed around migration, interop, generics, modularity, safety pressure, and governance rather than clean-room purity.</div>
+</section>
+</main></div><div id="tip"></div>
+<script>
+const sections=[...document.querySelectorAll('[data-title]')];const nav=document.getElementById('nav');function buildNav(filter=''){nav.innerHTML='';sections.filter(s=>s.dataset.title.toLowerCase().includes(filter.toLowerCase())).forEach(s=>{const id=s.dataset.title.toLowerCase().replace(/[^a-z0-9]+/g,'-');s.id=id;const a=document.createElement('a');a.href='#'+id;a.textContent=s.dataset.title;nav.appendChild(a);});}buildNav();document.getElementById('search').addEventListener('input',e=>buildNav(e.target.value));
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const txt=b.parentElement.innerText.replace('copy','').trim();navigator.clipboard.writeText(txt);b.textContent='copied';setTimeout(()=>b.textContent='copy',900);}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.getElementById(t.dataset.tab).classList.add('active');}));
+document.querySelectorAll('.checklist input').forEach(cb=>cb.addEventListener('change',()=>{const all=[...document.querySelectorAll('.checklist input')];document.getElementById('bar').style.width=(all.filter(x=>x.checked).length/all.length*100)+'%';}));
+document.querySelectorAll('.quiz').forEach(q=>q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{q.querySelectorAll('button').forEach(x=>x.classList.remove('good','wrong'));b.classList.add(b.dataset.v===q.dataset.answer?'good':'wrong');})));
+document.querySelectorAll('.flip').forEach(c=>c.addEventListener('click',()=>{c.querySelector('.front').classList.toggle('hidden');c.querySelector('.back').classList.toggle('hidden');}));
+const c=document.getElementById('modelCanvas'),ctx=c.getContext('2d');function draw(){c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);const w=c.clientWidth,h=c.clientHeight;ctx.clearRect(0,0,w,h);function box(x,y,t,sub){ctx.fillStyle='#141c2b';ctx.strokeStyle='#7dd3fc';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(x,y,180,66,14);ctx.fill();ctx.stroke();ctx.fillStyle='#e8edf6';ctx.font='700 16px system-ui';ctx.textAlign='center';ctx.fillText(t,x+90,y+27);ctx.fillStyle='#aab5c8';ctx.font='12px system-ui';ctx.fillText(sub,x+90,y+48);}box(35,55,'C++ Gravity','ecosystem, ABI, code');box(w/2-90,35,'Carbon','migration membrane');box(w-215,55,'Modern Design','generics, safety, modules');ctx.strokeStyle='#a78bfa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(215,88);ctx.lineTo(w/2-90,68);ctx.stroke();ctx.beginPath();ctx.moveTo(w/2+90,68);ctx.lineTo(w-215,88);ctx.stroke();ctx.fillStyle='#fde68a';ctx.font='13px system-ui';ctx.fillText('bidirectional interop',w/2,128);ctx.fillText('successor strategy',w/2,151);}draw();addEventListener('resize',draw);
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

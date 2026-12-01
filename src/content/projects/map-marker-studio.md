@@ -10,7 +10,7 @@ demoLabel: "Open the live map editor"
 image: "/assets/project-shots/map-marker-studio/editor-overview.png"
 imageAlt: "Map Marker Studio editor showing example pins across the United States and the editing panel."
 featured: false
-priority: 20
+priority: 5
 status: active
 draft: false
 portfolioGroup: tools
