@@ -1,11 +1,17 @@
 /* EMR Interface Styles */
 
 .emr-container {
+  --chart-link-color: #00695e;
+  --chart-nav-height: 3.25rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   position: relative;
   z-index: 1;
+}
+
+[data-theme='dark'] .emr-container {
+  --chart-link-color: #46cfc1;
 }
 
 /* Tab Navigation */
@@ -14,15 +20,7 @@
   flex: 1;
   gap: 0;
   justify-content: center;
-  /* "safe" keeps the first tabs reachable when they overflow on narrow screens */
-  justify-content: safe center;
-  background: var(--bg-secondary);
-  border-bottom: 2px solid var(--border-color);
   padding: 0 2rem;
-  overflow-x: auto;
-  position: sticky;
-  top: 0;
-  z-index: 100;
 }
 
 .tab-button {
@@ -42,8 +40,13 @@
   color: var(--text-primary);
 }
 
+.tab-button:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: -3px;
+}
+
 .tab-button.active {
-  color: var(--color-teal);
+  color: var(--chart-link-color);
 }
 
 .tab-button.active::after {
@@ -60,6 +63,7 @@
 .tab-panels {
   flex: 1;
   padding-bottom: 7rem;
+  scroll-margin-top: var(--chart-nav-height);
 }
 
 .tab-panel {
@@ -67,7 +71,6 @@
   padding: 3rem 2rem;
   max-width: 900px;
   margin: 0 auto;
-  animation: fadeIn 0.3s ease;
 }
 
 .tab-panel.active {
@@ -118,7 +121,7 @@
 .dock-button:hover {
   background: var(--bg-primary);
   border-color: var(--color-teal);
-  color: var(--color-teal);
+  color: var(--chart-link-color);
 }
 
 .dock-button svg {
@@ -216,13 +219,13 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
+  .emr-container {
+    --chart-nav-height: 5.25rem;
+  }
+
   .tab-panels {
     padding-bottom: 9rem;
   }
-  .tab-navigation {
-    padding: 0 1rem;
-  }
-  
   .tab-button {
     padding: 0.75rem 1rem;
     font-size: 0.85rem;

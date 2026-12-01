@@ -40,15 +40,16 @@ const personSchema = {
   <IntroSequence />
   
   <div class="emr-container">
+    <a class="skip-link" href="#chart-content">Skip to content</a>
     <TabNavigation />
     
-    <div class="tab-panels">
+    <main id="chart-content" class="tab-panels" tabindex="-1">
       <Demographics />
       <History />
       <Diagnosis />
       <Notes />
       <Documents />
-    </div>
+    </main>
     
     <Dock />
   </div>
@@ -58,5 +59,21 @@ const personSchema = {
   /* Additional page-specific styles if needed */
   .emr-container {
     padding-bottom: 80px; /* Space for dock */
+  }
+
+  .skip-link {
+    position: fixed;
+    inset: 0.5rem auto auto 0.5rem;
+    z-index: 5100;
+    transform: translateY(-200%);
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--color-teal);
+    border-radius: 4px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
+
+  .skip-link:focus {
+    transform: none;
   }
 </style>

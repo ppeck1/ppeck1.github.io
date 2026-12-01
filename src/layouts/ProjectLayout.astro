@@ -7,6 +7,7 @@ interface Props {
   title: string;
   description: string;
   date: Date;
+  projectSlug: string;
   tags?: string[];
   github?: string;
   demo?: string;
@@ -17,7 +18,7 @@ interface Props {
   status?: string;
 }
 
-const { title, description, date, tags = [], github, demo, demoLabel, image, imageAlt, links = [], status = 'active' } = Astro.props;
+const { title, description, date, projectSlug, tags = [], github, demo, demoLabel, image, imageAlt, links = [], status = 'active' } = Astro.props;
 
 function formatDate(d: Date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -81,9 +82,9 @@ if (programmingLanguage.length === 1) {
   })} />
   <ThemeToggle />
 
-  <div class="project-container">
-    <nav class="back-nav">
-      <a href="/#diagnosis" class="back-link">
+  <main class="project-container">
+    <nav class="back-nav" aria-label="Project navigation">
+      <a href={`/#project-${projectSlug}`} class="back-link">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
@@ -136,7 +137,7 @@ if (programmingLanguage.length === 1) {
         <slot />
       </div>
     </article>
-  </div>
+  </main>
 </Layout>
 
 <style>
@@ -401,10 +402,19 @@ if (programmingLanguage.length === 1) {
 <script is:inline>
   (function () {
     const backLink = document.querySelector('.back-link');
-    if (backLink) {
-      backLink.addEventListener('click', function () {
-        localStorage.setItem('emr-last-tab', 'diagnosis');
-      });
-    }
+    if (!backLink || !document.referrer || history.length < 2) return;
+    const referrer = new URL(document.referrer);
+    if (referrer.origin !== location.origin || referrer.pathname !== '/') return;
+
+    backLink.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      try {
+        if (sessionStorage.getItem('emr-project-return') !== location.pathname) return;
+      } catch {
+        return;
+      }
+      event.preventDefault();
+      history.back();
+    });
   })();
 </script>

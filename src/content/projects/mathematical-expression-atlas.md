@@ -8,9 +8,9 @@ github: https://github.com/ppeck1/mathcards
 repo: ppeck1/mathcards
 demo: https://ppeck.me/mathcards/?v=0.34.0&build=5f57f939
 demoLabel: Open the atlas
-pinned: true
+pinned: false
 featured: false
-priority: 4
+priority: 1
 image: /images/projects/mathcards-shared-workbench-0-34.png
 imageAlt: "Two function-composition modules share one graph, with lime and rose curves showing how changing the operation order changes the result."
 tags:
@@ -19,7 +19,7 @@ tags:
   - visualization
   - local-first
   - javascript
-portfolioGroup: selected
+portfolioGroup: tools
 sourceVisibility: public
 ---
 
@@ -30,6 +30,8 @@ The result is a browser-based field notebook: short stories beside working calcu
 ## Try it here
 
 The embedded atlas runs from the same repository-backed demo as the full-screen version.
+
+The Code Language Library is a separate lab demo with an interactive map of languages, runtimes, and tools. [Explore the Code Language Library](/demo/code-language-library/)
 
 <div class="demo-embed demo-embed-wide">
   <div class="demo-bar">
@@ -113,4 +115,3 @@ The purpose is personal and practical: make mathematics easier to explore as a l
 - [Source code on GitHub](https://github.com/ppeck1/mathcards)
 - [Build manifest](https://github.com/ppeck1/mathcards/blob/main/dist/build-manifest.json) and [v0.34.0 release record](https://github.com/ppeck1/mathcards/blob/main/docs/RELEASE_0_34_0.md)
 - [Read why I started building it](/blog/math-as-description/)
-- [Explore the Code Language Library](/demo/code-language-library/) for a separate offline reference on languages, runtimes, and tools.

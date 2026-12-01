@@ -21,8 +21,8 @@ Every time someone closes a box in Dibs!, the game plays the next note of one sh
 - Offline saves that restore the accepted moves and resume an unfinished match.
 
 <figure>
-  <img src="/assets/project-shots/dibs/android-board.png" alt="The Android Dibs board after Player 1 captures a box, showing a heart in the captured square and one point in the score strip." style="display: block; width: min(100%, 19rem); margin-inline: auto;" loading="lazy" />
-  <figcaption>Android emulator, build 1.0.0+3. Player 1 has just scored and keeps the turn.</figcaption>
+  <img src="/assets/project-shots/dibs/android-board.png" alt="The Android Dibs board after the red player captures a box, showing a red heart in the square and one point in the score strip." style="display: block; width: min(100%, 19rem); margin-inline: auto;" loading="lazy" />
+  <figcaption>Android emulator, build 1.0.0+3. The red player has just scored and keeps the turn.</figcaption>
 </figure>
 
 ## Current state

@@ -12,7 +12,7 @@ demoLabel: "Download for Windows"
 image: "/assets/project-shots/project-atlas/capsule.png"
 imageAlt: "Project Atlas Capsule showing the accepted state and next action for a synthetic demo project."
 featured: true
-priority: 2
+priority: 4
 portfolioGroup: selected
 sourceVisibility: public
 ---
