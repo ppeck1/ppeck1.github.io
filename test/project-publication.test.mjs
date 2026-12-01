@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectRows, publicSourceUrl, publicProjectLinks } from '../src/lib/project-publication.mjs';
+import { projectRows, selectedProjectRows, publicSourceUrl, publicProjectLinks } from '../src/lib/project-publication.mjs';
 
 const project = (slug, data = {}) => ({ slug, data: {
   title: slug, date: '2026-11-01', status: 'active', repo: `ppeck1/${slug}`, ...data,
@@ -45,4 +45,26 @@ test('metadata loss does not change selected projects or their ordering', () => 
   for (const metadata of [[], [{ full_name: 'ppeck1/second', archived: true }]]) {
     assert.deepEqual(projectRows(projects, metadata).map(({ key, group }) => [key, group]), [['first', 'selected'], ['second', 'selected']]);
   }
+});
+
+test('audience ordering keeps the clinical sequence and promotes only the authored learning lead', () => {
+  const clinical = ['smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas'];
+  const projects = clinical.map((slug, index) => project(slug, { priority: index + 1, portfolioGroup: 'selected' }));
+  projects.push(project('mathematical-expression-atlas', { priority: 5, portfolioGroup: 'selected', audiencePriority: { learning: 0 } }));
+  projects.push(project('supporting-tool', { priority: 0, portfolioGroup: 'tools' }));
+  const rows = projectRows(projects), before = structuredClone(rows);
+  assert.deepEqual(selectedProjectRows(rows).map((row) => row.key), [...clinical, 'mathematical-expression-atlas']);
+  assert.deepEqual(selectedProjectRows(rows, 'learning').map((row) => row.key), ['mathematical-expression-atlas', ...clinical]);
+  assert.deepEqual(rows, before, 'Changing presentation cannot mutate project metadata or remove other groups');
+});
+
+test('a trial action is explicit, separate from the full demo, and optional for other cards', () => {
+  const trial = { label: 'Try a 30-second lesson.', url: 'https://ppeck.me/mathcards/#card/ratio-scale' };
+  const [row] = projectRows([project('atlas', { trial, demo: 'https://ppeck.me/mathcards/' })]);
+  assert.equal(row.trialLabel, trial.label);
+  assert.equal(row.trialUrl, trial.url);
+  assert.equal(row.demoUrl, 'https://ppeck.me/mathcards/');
+  const [ordinary] = projectRows([project('ordinary')]);
+  assert.equal(ordinary.trialUrl, null);
+  assert.equal(ordinary.trialLabel, null);
 });

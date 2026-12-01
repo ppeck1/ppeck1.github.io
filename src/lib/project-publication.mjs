@@ -41,6 +41,8 @@ export function projectRows(projects, repositories = []) {
     return {
       key: slug,
       group: data.portfolioGroup ?? 'tools',
+      priority: data.priority ?? 100,
+      audiencePriority: data.audiencePriority ?? {},
       title: data.title,
       status: meta?.archived ? 'archived' : data.status,
       description: data.description,
@@ -51,8 +53,17 @@ export function projectRows(projects, repositories = []) {
       githubUrl,
       demoUrl: data.demo ?? null,
       demoLinkLabel: data.demoLinkLabel ?? data.demoLabel ?? 'Demo',
+      trialUrl: data.trial?.url ?? null,
+      trialLabel: data.trial?.label ?? null,
       image: data.image ?? (githubUrl ? `https://opengraph.githubusercontent.com/1/${repo}` : null),
       imageAlt: data.imageAlt || `${data.title} preview`,
     };
   });
+}
+
+export function selectedProjectRows(rows, audience = 'clinical') {
+  return rows.filter((row) => row.group === 'selected').sort((a, b) =>
+    (a.audiencePriority?.[audience] ?? a.priority ?? 100) -
+    (b.audiencePriority?.[audience] ?? b.priority ?? 100)
+  );
 }
