@@ -6,13 +6,13 @@ status: active
 draft: false
 github: https://github.com/ppeck1/mathcards
 repo: ppeck1/mathcards
-demo: https://ppeck.me/mathcards/?v=0.33.0&build=7204a01
+demo: https://ppeck.me/mathcards/?v=0.34.0&build=5f57f939
 demoLabel: Open the atlas
 pinned: true
 featured: false
 priority: 4
-image: /images/projects/mathcards-sample-0-24.png
-imageAlt: "The crate lesson shows one mass slider and a shared large comparison of four selected crates with all twelve."
+image: /images/projects/mathcards-shared-workbench-0-34.png
+imageAlt: "Two function-composition modules share one graph, with lime and rose curves showing how changing the operation order changes the result."
 tags:
   - math
   - learning
@@ -34,10 +34,10 @@ The embedded atlas runs from the same repository-backed demo as the full-screen 
 <div class="demo-embed demo-embed-wide">
   <div class="demo-bar">
     <span>Mathematical Expression Atlas — interactive learning prototype</span>
-    <a href="/mathcards/?v=0.33.0&amp;build=7204a01" target="_blank" rel="noopener">Open full screen -&gt;</a>
+    <a href="/mathcards/?v=0.34.0&amp;build=5f57f939" target="_blank" rel="noopener">Open full screen -&gt;</a>
   </div>
   <iframe
-    src="https://ppeck.me/mathcards/?v=0.33.0&amp;build=7204a01"
+    src="https://ppeck.me/mathcards/?v=0.34.0&amp;build=5f57f939"
     width="100%"
     height="820"
     title="Mathematical Expression Atlas interactive demo"
@@ -53,7 +53,7 @@ The challenge was to keep those views connected. A story can make an idea approa
 
 ## What I built
 
-Each concept has a small playground with declared inputs, a mathematical model, and distinct visual representations. The shared interface provides controls, smooth motion, readable number updates, comparison pins, and saved experiments.
+The quantitative lessons have declared inputs, a mathematical model, and distinct visual representations. Guided introductions use worked examples and reasoning stages for proof, notation and other ideas that benefit from a conceptual explanation. The shared interface provides controls, smooth motion, readable number updates, comparison pins, and saved experiments.
 
 The stories follow the selected variable through three stages:
 
@@ -62,6 +62,8 @@ The stories follow the selected variable through three stages:
 3. Find the resulting change in the visual.
 
 Geometry and Graph views offer different ways to inspect the relationship. Selected lessons also have 3D views where a surface or spatial relationship helps explain the mathematics.
+
+The Workbench brings two modules into one shared playground. I can switch between them without losing their inputs, chosen view, camera, pins or inspection settings. Compatible graphs appear together on the same axes. In the image above, changing the order of two functions produces two different curves; the difference stays visible in the same space.
 
 ## One crate, two averages
 
@@ -81,11 +83,13 @@ The topographic map opens with all eight territories visible, including on a pho
 
 Concept records, models, stories, visuals, definitions, and map placement are separate parts. New lessons use the shared host's controls and animation clock. The application runs locally in a browser without an account, API key, or installation.
 
-Some lessons deepen the thinner parts of the map: conditional probability follows a changing inspection window, variance turns cut-length differences into squared areas, and recurrence repeats a retain-and-refill rule through whole-number rounds. Each uses the shared controls and links its notation back to the index.
+The collection now reaches across number theory, geometry, probability, information, computation, neural models and thermodynamics. A game-theory sandbox starts with a duel and continues into mixed strategies and repeated games. Each quantitative lesson connects a bounded model to its story and visuals; the broader introductions keep their worked examples and definitions close by.
 
-Recent work has focused on making the explanations easier to read and trust. Exact logarithm identities keep their exact values, captions have their own space, and formal definitions are typeset as structured mathematics. The collection now filters by the same eight territories as the map and opens with twelve cards at a time. A review also uncovered a mismatch between a committed offline file and its recorded hash; the build now checks the actual bytes and rejects stale generated files before deployment. The computation and proof lessons still connect their stories, rules and changing visuals through the shared controls.
+Explore groups the library by territory and topic, with search when I know what I am looking for. Subjects connects the book roadmap to the available lessons. The index links unfamiliar words and symbols back to the cards that use them.
 
-The reference index is built ahead of time, alongside the offline app. Opening the page uses those prepared links, which removed the long startup wait while keeping definitions and their card references together.
+Recent work has focused on continuity and readability. Keyboard navigation reaches the map, index, notebook and lesson tools. An unfinished number stays correctable when I leave and return, a collapsed story pauses without losing its controls, and long phone readouts wrap without breaking the numerical values apart.
+
+The reference index is built ahead of time, alongside the offline app. Opening the page uses those prepared links, which removed the long startup wait while keeping definitions and their card references together. The build checks the actual offline bytes and rejects stale generated files before deployment.
 
 That modularity matters because the front-end design is still developing. I want to improve how an idea feels without rebuilding the mathematics underneath it.
 
@@ -95,7 +99,9 @@ The live demo is built directly from the public repository. Changes to the main 
 
 ## Current state
 
-This is a working learning prototype with an unfinished visual design. The lessons remain drafts; independent mathematical and pedagogical review is still ahead.
+Version 0.34.0 contains 367 draft cards: 175 quantitative lessons and 192 guided introductions, with 1,839 worked examples and 3,613 searchable reference entries. These are bounded introductions, with room to deepen each subject.
+
+This remains a working learning prototype with an unfinished visual design. Automated checks cover model boundaries, connected calculations and representative browser interactions. Physical-phone and Safari testing, spoken screen-reader review, and independent mathematical and pedagogical review are still ahead.
 
 The design follows a discipline that also matters in clinical informatics and healthcare AI: declare the inputs, state the model's limits, and validate its behavior before publishing.
 
@@ -103,6 +109,6 @@ The purpose is personal and practical: make mathematics easier to explore as a l
 
 ## Explore
 
-- [Open the Mathematical Expression Atlas](https://ppeck.me/mathcards/?v=0.33.0&build=7204a01)
+- [Open the Mathematical Expression Atlas](https://ppeck.me/mathcards/?v=0.34.0&build=5f57f939)
 - [Source code on GitHub](https://github.com/ppeck1/mathcards)
 - [Read why I started building it](/blog/math-as-description/)
