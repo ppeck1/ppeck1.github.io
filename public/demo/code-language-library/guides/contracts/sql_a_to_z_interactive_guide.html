@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SQL A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#182240;--ink:#ecf2ff;--muted:#9fb0d0;--accent:#8bd3ff;--accent2:#c7a7ff;--good:#6ee7b7;--warn:#facc15;--bad:#fb7185;--code:#07111f;--line:#263553;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 20% 0,#1b2e5a 0,#0b1020 34%,#060914 100%);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif} a{color:var(--accent)}
+header{position:sticky;top:0;z-index:10;background:rgba(9,14,29,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1280px;margin:auto;padding:18px}.hero{display:grid;grid-template-columns:1.4fr .6fr;gap:18px;align-items:center}.hero h1{font-size:clamp(34px,5vw,64px);line-height:.95;margin:16px 0 10px}.hero p{color:var(--muted);font-size:18px}.pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);gap:6px;margin:3px;background:rgba(255,255,255,.03)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}nav a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 11px;text-decoration:none;color:var(--ink)}nav a:hover{background:var(--panel2)}
+.grid{display:grid;grid-template-columns:280px 1fr;gap:18px}.side{position:sticky;top:82px;align-self:start;background:rgba(18,26,51,.85);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}.side input{width:100%;border:1px solid var(--line);background:#07111f;color:var(--ink);padding:10px;border-radius:12px}.side a{display:block;padding:7px 8px;text-decoration:none;color:var(--muted);border-radius:8px}.side a:hover{background:var(--panel2);color:var(--ink)}
+main{min-width:0}.card{background:rgba(18,26,51,.82);border:1px solid var(--line);border-radius:20px;margin:18px 0;padding:22px;box-shadow:var(--shadow)}h2{font-size:30px;margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:21px;margin-top:24px}h4{margin-bottom:4px}.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 7px;color:var(--muted);font-size:12px;margin:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.flow{display:flex;flex-wrap:wrap;gap:10px}.box{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:14px;padding:14px}.box strong{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;position:relative}code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:13px;color:#d7e7ff}button{border:1px solid var(--line);background:linear-gradient(180deg,#223153,#15203d);color:var(--ink);padding:8px 11px;border-radius:10px;cursor:pointer}button:hover{border-color:var(--accent)}.copy{position:absolute;right:8px;top:8px;font-size:12px;padding:4px 7px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tab{padding:8px 10px;border-radius:10px}.tab.active{background:var(--accent);color:#06111c}.panel{display:none}.panel.active{display:block}.diagram{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}.diagram div{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(139,211,255,.06)}.arrow:after{content:' →';color:var(--accent)}
+.table{width:100%;border-collapse:collapse;margin:12px 0}.table th,.table td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}.table th{background:#17213f}.kbd{font-family:ui-monospace,monospace;background:#07111f;border:1px solid var(--line);border-radius:6px;padding:1px 5px}.warn{border-left:4px solid var(--warn)}.good{border-left:4px solid var(--good)}.bad{border-left:4px solid var(--bad)}.accent{color:var(--accent)}
+.quiz .answer{display:none;margin-top:8px;color:var(--good)}.quiz.open .answer{display:block}.sandbox textarea{width:100%;min-height:180px;background:#07111f;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,monospace}.output{white-space:pre-wrap;background:#050a13;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:70px;color:#d7e7ff}.timeline{border-left:2px solid var(--line);padding-left:16px}.timeline div{margin:12px 0}.print{float:right}
+@media(max-width:900px){.grid,.hero,.two,.three{grid-template-columns:1fr}.side{position:relative;top:0}.diagram{grid-template-columns:1fr 1fr}}
+@media print{header,.side,button{display:none}.grid{display:block}.card{break-inside:avoid;background:white;color:black}.muted{color:#444}body{background:white;color:black}pre{background:#f5f5f5;color:black}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="sql">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="sql" data-library-root="../../">
+<header><div class="wrap"><strong>SQL A-to-Z Interactive Guide</strong><button class="print" onclick="window.print()">Print / Save PDF</button><nav id="topnav"></nav></div></header>
+<div class="wrap hero">
+<section><span class="pill">relational thinking</span><span class="pill">data modeling</span><span class="pill">recursive CTEs</span><span class="pill">indexes</span><span class="pill">transactions</span><span class="pill">analytics</span><h1>SQL as a language of structure, constraint, and query.</h1><p>This guide treats SQL not as “spreadsheet syntax,” but as a substrate language for modeling facts, enforcing invariants, asking set-based questions, and building durable data systems.</p></section>
+<section class="box"><strong>How to use this file</strong><br>Read in order once. Then use the sidebar as a field manual. Code blocks are copyable. The sandbox is a conceptual simulator, not a real database.</section>
+</div>
+<div class="wrap grid"><aside class="side"><input id="filter" placeholder="Filter sections…"><div id="toc"></div></aside><main id="content">
+<section class="card" id="mental-model"><h2>1. Mental model: what SQL really is</h2><p>SQL is a declarative language. You describe the result you want; the optimizer chooses a physical plan. This is why SQL feels alien to procedural programmers: the query text is not the execution order.</p><div class="diagram"><div class="arrow">Logical question</div><div class="arrow">Relational algebra</div><div class="arrow">Optimizer plan</div><div>Rows returned</div></div><h3>Core principle</h3><p>A table is not an object array. A table is a relation: a set-like structure of tuples constrained by a schema. Good SQL starts by modeling the shape of truth before writing queries.</p><div class="two"><div class="box good"><strong>Use SQL for</strong><br>facts, constraints, joins, aggregation, search, analytics, audit trails, graph-ish traversal, event logs, permissions, reporting.</div><div class="box bad"><strong>Avoid using SQL as</strong><br>a dumping ground for unbounded JSON, an application loop replacement, a file store, a cache with no eviction model, or a place to hide business rules nobody owns.</div></div></section>
+<section class="card" id="dialects"><h2>2. Dialects and portability</h2><p>SQL has a standard, but production SQL is dialectal. PostgreSQL, SQLite, MySQL, SQL Server, Oracle, DuckDB, BigQuery, Snowflake, and MariaDB overlap heavily but differ in types, indexes, JSON, recursion limits, procedural extensions, and optimizer behavior.</p><table class="table"><tr><th>Engine</th><th>Best at</th><th>Watch for</th></tr><tr><td>PostgreSQL</td><td>General-purpose correctness, rich types, JSONB, extensions, CTEs, window functions, robust indexing.</td><td>Planner behavior, vacuum, transaction bloat, extension governance.</td></tr><tr><td>SQLite</td><td>Embedded apps, local-first data, prototypes, small tools, single-file databases.</td><td>Concurrency model, type affinity surprises, limited server features.</td></tr><tr><td>MySQL</td><td>Web workloads, managed hosting, high-read transactional systems.</td><td>SQL modes, JSON indexing patterns, historical permissiveness.</td></tr><tr><td>SQL Server</td><td>Enterprise Windows ecosystems, T-SQL, BI, reporting, governance.</td><td>Licensing, T-SQL specifics, execution plan literacy.</td></tr><tr><td>DuckDB</td><td>Local analytics, columnar querying, Parquet/CSV exploration.</td><td>Not an OLTP replacement.</td></tr></table><p><strong>Rule:</strong> learn standard SQL first, then one serious dialect deeply. PostgreSQL is usually the best default for breadth.</p></section>
+<section class="card" id="syntax-order"><h2>3. SELECT anatomy and logical order</h2><p>The written order is not the logical processing order. This single fact explains many beginner errors.</p><div class="two"><div><h3>Written order</h3><pre><code>SELECT department, COUNT(*) AS n
+FROM employees
+WHERE active = true
+GROUP BY department
+HAVING COUNT(*) &gt; 5
+ORDER BY n DESC
+LIMIT 10;</code></pre></div><div><h3>Logical order</h3><ol><li>FROM / JOIN</li><li>WHERE</li><li>GROUP BY</li><li>HAVING</li><li>SELECT</li><li>DISTINCT</li><li>ORDER BY</li><li>LIMIT / OFFSET</li></ol></div></div><div class="box warn"><strong>Common trap:</strong> <code>WHERE</code> filters rows before aggregation. <code>HAVING</code> filters groups after aggregation.</div></section>
+<section class="card" id="schema"><h2>4. Data structures in SQL: schemas, tables, constraints</h2><p>In SQL, your primary data structures are tables, keys, constraints, indexes, views, materialized views, temp tables, arrays, JSON columns, and recursive relationships.</p><h3>Relational structure</h3><pre><code>CREATE TABLE account (
+  account_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('active','locked','deleted')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE invoice (
+  invoice_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  account_id BIGINT NOT NULL REFERENCES account(account_id),
+  total_cents INTEGER NOT NULL CHECK (total_cents &gt;= 0),
+  paid_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);</code></pre><h3>Constraint-first design</h3><table class="table"><tr><th>Constraint</th><th>Meaning</th><th>Why it matters</th></tr><tr><td>PRIMARY KEY</td><td>Stable row identity</td><td>Prevents ambiguous updates and joins.</td></tr><tr><td>FOREIGN KEY</td><td>Reference must exist</td><td>Prevents orphaned facts.</td></tr><tr><td>UNIQUE</td><td>No duplicate value or tuple</td><td>Enforces business identity.</td></tr><tr><td>CHECK</td><td>Predicate must hold</td><td>Moves invariants into the database.</td></tr><tr><td>NOT NULL</td><td>Value must be known</td><td>Prevents accidental unknown-state spread.</td></tr></table><div class="box good"><strong>Underused pattern:</strong> make invalid states unrepresentable. Do not merely validate in the application. Enforce core invariants in SQL.</div></section>
+<section class="card" id="normalization"><h2>5. Normalization, denormalization, and fact modeling</h2><p>Normalization reduces update anomalies. Denormalization improves reads by duplicating or precomputing data. Neither is moral. The question is where truth should live.</p><div class="three"><div class="box"><strong>1NF</strong><br>Atomic columns. No repeating groups hidden in a cell.</div><div class="box"><strong>2NF</strong><br>Every non-key fact depends on the whole key.</div><div class="box"><strong>3NF</strong><br>Non-key facts do not depend on other non-key facts.</div></div><h3>Decision rule</h3><p>Normalize the write model. Denormalize the read model deliberately with views, materialized views, cache tables, search indexes, or event projections.</p><pre><code>-- Normalized write model
+customer(customer_id, email)
+order_header(order_id, customer_id, placed_at)
+order_line(order_id, sku_id, quantity, unit_price_cents)
+
+-- Deliberate read projection
+customer_lifetime_value(customer_id, order_count, gross_cents, last_order_at)</code></pre></section>
+<section class="card" id="joins"><h2>6. Joins: the relational hinge</h2><p>Joins combine relations by predicates. Most SQL performance and correctness issues come from misunderstood joins, missing predicates, or accidental row multiplication.</p><div class="tabs"><button class="tab active" data-tab="inner">INNER</button><button class="tab" data-tab="left">LEFT</button><button class="tab" data-tab="semi">SEMI / EXISTS</button><button class="tab" data-tab="anti">ANTI</button></div><div class="panel active" id="inner"><pre><code>SELECT o.order_id, c.email
+FROM orders o
+JOIN customer c ON c.customer_id = o.customer_id;</code></pre><p>Only matched rows survive.</p></div><div class="panel" id="left"><pre><code>SELECT c.email, o.order_id
+FROM customer c
+LEFT JOIN orders o ON o.customer_id = c.customer_id;</code></pre><p>All left rows survive. Missing matches become NULL.</p></div><div class="panel" id="semi"><pre><code>SELECT c.*
+FROM customer c
+WHERE EXISTS (
+  SELECT 1 FROM orders o
+  WHERE o.customer_id = c.customer_id
+);</code></pre><p>Return customers that have at least one order, without multiplying rows.</p></div><div class="panel" id="anti"><pre><code>SELECT c.*
+FROM customer c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o
+  WHERE o.customer_id = c.customer_id
+);</code></pre><p>Return customers with no orders. Safer than many NULL-based anti-join patterns.</p></div><div class="box warn"><strong>Row multiplication test:</strong> before joining many tables, ask: “What is the grain of each table?” One row per customer? One row per order? One row per order line?</div></section>
+<section class="card" id="aggregation"><h2>7. Aggregation and grouping</h2><p>Aggregation changes grain. A query that starts as one row per invoice may become one row per customer, department, day, or cohort.</p><pre><code>SELECT customer_id,
+       COUNT(*) AS orders,
+       SUM(total_cents) AS gross_cents,
+       AVG(total_cents) AS avg_order_cents
+FROM orders
+GROUP BY customer_id;</code></pre><h3>Conditional aggregation</h3><pre><code>SELECT customer_id,
+       COUNT(*) FILTER (WHERE status = 'paid') AS paid_orders,
+       COUNT(*) FILTER (WHERE status = 'failed') AS failed_orders
+FROM orders
+GROUP BY customer_id;</code></pre><p class="muted">In engines without <code>FILTER</code>, use <code>SUM(CASE WHEN status='paid' THEN 1 ELSE 0 END)</code>.</p></section>
+<section class="card" id="windows"><h2>8. Window functions: analytics without collapsing rows</h2><p>Window functions calculate across related rows while preserving row-level detail. This is one of the most underused parts of SQL.</p><pre><code>SELECT customer_id, order_id, placed_at, total_cents,
+       ROW_NUMBER() OVER (
+         PARTITION BY customer_id
+         ORDER BY placed_at DESC
+       ) AS order_recency_rank,
+       SUM(total_cents) OVER (
+         PARTITION BY customer_id
+         ORDER BY placed_at
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_lifetime_cents
+FROM orders;</code></pre><table class="table"><tr><th>Function</th><th>Use</th></tr><tr><td>ROW_NUMBER</td><td>Deduping, latest row per group.</td></tr><tr><td>RANK / DENSE_RANK</td><td>Leaderboards with ties.</td></tr><tr><td>LAG / LEAD</td><td>Compare current row to previous or next row.</td></tr><tr><td>SUM/AVG over window</td><td>Running totals, moving averages.</td></tr><tr><td>NTILE</td><td>Bucket rows into quantiles.</td></tr></table><div class="box good"><strong>Often better than self-joins:</strong> use <code>LAG()</code> for previous-state comparison and <code>ROW_NUMBER()</code> for latest-row extraction.</div></section>
+<section class="card" id="recursion"><h2>9. Recursion: CTEs for trees, graphs, calendars, and transitive closure</h2><p>Recursive CTEs let SQL repeatedly feed a result back into itself. The structure has an anchor query, a recursive query, and a termination condition.</p><pre><code>WITH RECURSIVE org AS (
+  -- anchor
+  SELECT employee_id, manager_id, name, 0 AS depth,
+         name AS path
+  FROM employee
+  WHERE manager_id IS NULL
+
+  UNION ALL
+
+  -- recursive step
+  SELECT e.employee_id, e.manager_id, e.name,
+         org.depth + 1,
+         org.path || ' &gt; ' || e.name
+  FROM employee e
+  JOIN org ON e.manager_id = org.employee_id
+)
+SELECT * FROM org
+ORDER BY path;</code></pre><h3>Cycle-safe recursion</h3><pre><code>WITH RECURSIVE walk AS (
+  SELECT id, parent_id, ARRAY[id] AS seen
+  FROM node
+  WHERE id = 1
+
+  UNION ALL
+
+  SELECT n.id, n.parent_id, seen || n.id
+  FROM node n
+  JOIN walk w ON n.parent_id = w.id
+  WHERE NOT n.id = ANY(w.seen)
+)
+SELECT * FROM walk;</code></pre><div class="box warn"><strong>Advanced warning:</strong> recursive SQL is excellent for trees and bounded traversals. For large arbitrary graphs, use graph-aware storage or specialized traversal logic.</div></section>
+<section class="card" id="indexes"><h2>10. Indexes: physical shortcuts for logical questions</h2><p>An index is a data structure maintained by the database to accelerate access patterns. Every index speeds some reads and slows some writes. Indexes should be designed from queries, not from vibes.</p><table class="table"><tr><th>Index type</th><th>Use</th><th>Notes</th></tr><tr><td>B-tree</td><td>Equality, ranges, ordering</td><td>Default workhorse.</td></tr><tr><td>Composite</td><td>Multi-column predicates</td><td>Column order matters.</td></tr><tr><td>Partial / filtered</td><td>Subset of rows</td><td>Great for active records, queues.</td></tr><tr><td>Expression</td><td>Computed lookup</td><td>Example: lower(email).</td></tr><tr><td>GIN / inverted</td><td>Arrays, JSONB, full-text in PostgreSQL</td><td>Powerful but heavier.</td></tr><tr><td>BRIN</td><td>Huge naturally ordered tables</td><td>Time-series, append-only logs.</td></tr></table><h3>Composite index rule</h3><pre><code>-- Query
+SELECT * FROM event
+WHERE account_id = 42
+  AND created_at &gt;= now() - interval '30 days'
+ORDER BY created_at DESC;
+
+-- Useful index
+CREATE INDEX event_account_created_idx
+ON event (account_id, created_at DESC);</code></pre><h3>Partial index for queues</h3><pre><code>CREATE INDEX job_ready_idx
+ON job (priority DESC, created_at)
+WHERE status = 'ready';</code></pre><div class="box good"><strong>Less-known pattern:</strong> index the queue subset, not the whole job table. This keeps the hot path small.</div></section>
+<section class="card" id="plans"><h2>11. EXPLAIN: reading what the database will actually do</h2><p>The optimizer converts SQL into a plan: scans, joins, sorts, aggregates, filters, and materialization. Learn this early.</p><pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT customer_id, COUNT(*)
+FROM orders
+WHERE placed_at &gt;= DATE '2026-01-01'
+GROUP BY customer_id;</code></pre><table class="table"><tr><th>Plan term</th><th>Meaning</th></tr><tr><td>Seq Scan</td><td>Reads table directly. Fine for small tables or broad filters.</td></tr><tr><td>Index Scan</td><td>Uses index, then table rows.</td></tr><tr><td>Index Only Scan</td><td>Can answer from index if visibility permits.</td></tr><tr><td>Nested Loop</td><td>Good for small outer sets with indexed inner lookups.</td></tr><tr><td>Hash Join</td><td>Builds hash table to join larger sets.</td></tr><tr><td>Sort</td><td>Can be expensive if not supported by index.</td></tr></table></section>
+<section class="card" id="transactions"><h2>12. Transactions, isolation, locking, and correctness</h2><p>A transaction is a unit of work that should succeed or fail together. The ACID properties are atomicity, consistency, isolation, and durability.</p><pre><code>BEGIN;
+
+UPDATE account
+SET balance_cents = balance_cents - 5000
+WHERE account_id = 1;
+
+UPDATE account
+SET balance_cents = balance_cents + 5000
+WHERE account_id = 2;
+
+COMMIT;</code></pre><h3>Isolation anomalies</h3><table class="table"><tr><th>Anomaly</th><th>Meaning</th><th>Defense</th></tr><tr><td>Dirty read</td><td>Read uncommitted data</td><td>Most major engines prevent by default.</td></tr><tr><td>Non-repeatable read</td><td>Same row changes during transaction</td><td>Repeatable read or stronger.</td></tr><tr><td>Phantom read</td><td>New rows appear matching predicate</td><td>Serializable / predicate locking / careful design.</td></tr><tr><td>Lost update</td><td>Two writers overwrite each other</td><td>Locks, version columns, atomic updates.</td></tr></table><h3>Optimistic concurrency</h3><pre><code>UPDATE document
+SET body = :new_body,
+    version = version + 1
+WHERE document_id = :id
+  AND version = :expected_version;</code></pre><p>If zero rows update, someone else changed it first.</p></section>
+<section class="card" id="json"><h2>13. JSON, arrays, and hybrid modeling</h2><p>Modern SQL engines can store semi-structured data, but JSON should not become a landfill. Use JSON for variable attributes, external payload capture, audit snapshots, and schema-evolving edges. Use relational columns for facts you filter, join, constrain, or aggregate often.</p><pre><code>CREATE TABLE intake_event (
+  event_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  source TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- PostgreSQL-style query
+SELECT payload -&gt;&gt; 'patient_id' AS patient_id,
+       payload #&gt;&gt; '{vitals,heart_rate}' AS heart_rate
+FROM intake_event
+WHERE payload @&gt; '{"type":"triage"}';</code></pre><div class="box warn"><strong>Rule:</strong> promote JSON fields into typed columns when they become operationally important.</div></section>
+<section class="card" id="views"><h2>14. Views, materialized views, generated columns</h2><p>A view is a stored query. A materialized view stores the result of a query. A generated column stores a computed expression as part of table design.</p><pre><code>CREATE VIEW active_customer AS
+SELECT * FROM customer
+WHERE status = 'active';
+
+CREATE MATERIALIZED VIEW daily_revenue AS
+SELECT date_trunc('day', paid_at) AS day,
+       SUM(total_cents) AS revenue_cents
+FROM invoice
+WHERE paid_at IS NOT NULL
+GROUP BY 1;</code></pre><p>Views express reusable semantics. Materialized views trade freshness for speed.</p></section>
+<section class="card" id="events"><h2>15. SQL as event log and audit substrate</h2><p>One powerful pattern: store immutable events, then derive current state. This improves traceability and temporal reasoning.</p><pre><code>CREATE TABLE account_event (
+  event_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  account_id BIGINT NOT NULL,
+  event_type TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+SELECT account_id,
+       MAX(occurred_at) FILTER (WHERE event_type='locked') AS last_locked_at,
+       MAX(occurred_at) FILTER (WHERE event_type='unlocked') AS last_unlocked_at
+FROM account_event
+GROUP BY account_id;</code></pre><div class="box good"><strong>Underused use:</strong> SQL is excellent for auditability when you store append-only facts and derive state intentionally.</div></section>
+<section class="card" id="security"><h2>16. Security: injection, roles, row-level security</h2><p>SQL injection happens when user input becomes SQL syntax. Parameterize values. Do not concatenate raw user input into query strings.</p><pre><code>-- Bad
+query = "SELECT * FROM users WHERE email = '" + email + "'";
+
+-- Good: parameterized
+SELECT * FROM users WHERE email = ?;</code></pre><h3>Row-level security pattern</h3><pre><code>ALTER TABLE document ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation ON document
+USING (tenant_id = current_setting('app.tenant_id')::uuid);</code></pre><p>Use least privilege. Application accounts should not own the database schema in production.</p></section>
+<section class="card" id="migrations"><h2>17. Migrations and schema evolution</h2><p>Schema changes are code. They need review, ordering, rollback strategy, and production safety.</p><div class="flow"><span class="tag">expand</span><span class="tag">backfill</span><span class="tag">dual-write if needed</span><span class="tag">read switch</span><span class="tag">contract</span><span class="tag">cleanup</span></div><pre><code>-- Safer migration pattern
+ALTER TABLE customer ADD COLUMN normalized_email TEXT;
+
+UPDATE customer
+SET normalized_email = lower(email)
+WHERE normalized_email IS NULL;
+
+CREATE UNIQUE INDEX CONCURRENTLY customer_normalized_email_uq
+ON customer (normalized_email);
+
+ALTER TABLE customer
+ALTER COLUMN normalized_email SET NOT NULL;</code></pre><p class="muted">Exact syntax varies by engine. PostgreSQL supports concurrent index creation; other engines have their own online DDL behavior.</p></section>
+<section class="card" id="advanced-patterns"><h2>18. Advanced patterns people underuse</h2><div class="two"><div class="box"><strong>LATERAL joins</strong><br>Run a subquery per row cleanly. Useful for top-N per parent.</div><div class="box"><strong>Recursive CTEs</strong><br>Hierarchy, dependency traversal, generated calendars.</div><div class="box"><strong>Exclusion constraints</strong><br>Prevent overlapping ranges, especially bookings.</div><div class="box"><strong>Partial indexes</strong><br>Make hot-path queries small.</div><div class="box"><strong>Generated columns</strong><br>Promote derived facts into indexed structure.</div><div class="box"><strong>Window frames</strong><br>Precise running and moving calculations.</div><div class="box"><strong>UPSERT</strong><br>Idempotent writes for imports and sync.</div><div class="box"><strong>CTEs for readability</strong><br>Layer meaning. Do not over-materialize unintentionally.</div></div><h3>Top-N per group</h3><pre><code>SELECT *
+FROM (
+  SELECT p.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY category_id
+           ORDER BY score DESC
+         ) AS rn
+  FROM product p
+) ranked
+WHERE rn &lt;= 3;</code></pre><h3>UPSERT</h3><pre><code>INSERT INTO inventory (sku, quantity)
+VALUES ('ABC-1', 10)
+ON CONFLICT (sku)
+DO UPDATE SET quantity = inventory.quantity + EXCLUDED.quantity;</code></pre></section>
+<section class="card" id="anti-patterns"><h2>19. Anti-patterns</h2><table class="table"><tr><th>Anti-pattern</th><th>Why it hurts</th><th>Better move</th></tr><tr><td>SELECT *</td><td>Fragile, broad, slow over time.</td><td>Select explicit columns.</td></tr><tr><td>Offset pagination at scale</td><td>Database scans and discards rows.</td><td>Keyset pagination.</td></tr><tr><td>Storing comma-separated IDs</td><td>Breaks constraints and joins.</td><td>Join table.</td></tr><tr><td>Business rules only in app code</td><td>Multiple writers can violate truth.</td><td>Database constraints for invariants.</td></tr><tr><td>Blind indexing every column</td><td>Write overhead and planner confusion.</td><td>Index actual access patterns.</td></tr><tr><td>Using NULL as many meanings</td><td>Ambiguous unknown, absent, deleted, not applicable.</td><td>Model state explicitly.</td></tr></table><h3>Keyset pagination</h3><pre><code>SELECT *
+FROM post
+WHERE (created_at, post_id) &lt; (:last_created_at, :last_post_id)
+ORDER BY created_at DESC, post_id DESC
+LIMIT 50;</code></pre></section>
+<section class="card" id="practice"><h2>20. Practice path: from simple to advanced</h2><ol><li>Create tables with keys and constraints.</li><li>Write SELECT, WHERE, ORDER BY, LIMIT.</li><li>Master joins and grain.</li><li>Aggregate with GROUP BY and HAVING.</li><li>Use CTEs to stage meaning.</li><li>Use window functions for analytics.</li><li>Read EXPLAIN plans.</li><li>Design indexes from real queries.</li><li>Use transactions and concurrency-safe updates.</li><li>Build recursive CTEs.</li><li>Design event logs and audit tables.</li><li>Practice migrations on copied production-like data.</li></ol><div class="quiz box" onclick="this.classList.toggle('open')"><strong>Check yourself:</strong> Why can’t you usually reference a SELECT alias in WHERE?<div class="answer">Because WHERE is logically evaluated before SELECT. Use a subquery, CTE, or repeat the expression.</div></div><div class="quiz box" onclick="this.classList.toggle('open')"><strong>Check yourself:</strong> When is LEFT JOIN accidentally turned into INNER JOIN?<div class="answer">When you put a right-table condition in WHERE instead of ON, filtering away NULL-extended rows.</div></div></section>
+<section class="card sandbox" id="sandbox"><h2>21. Mini sandbox: query reasoning simulator</h2><p class="muted">This does not execute SQL. It detects concepts in your query and returns guidance.</p><textarea id="sqlbox">WITH recent AS (
+  SELECT customer_id, total_cents, placed_at
+  FROM orders
+  WHERE placed_at &gt;= CURRENT_DATE - INTERVAL '30 days'
+)
+SELECT customer_id,
+       SUM(total_cents) AS gross_cents,
+       RANK() OVER (ORDER BY SUM(total_cents) DESC) AS revenue_rank
+FROM recent
+GROUP BY customer_id;</textarea><br><button onclick="analyzeSQL()">Analyze query</button><div class="output" id="out"></div></section>
+<section class="card" id="references"><h2>22. References and further study</h2><ul><li>PostgreSQL current documentation: WITH queries, JSON functions, indexes, EXPLAIN, transactions.</li><li>SQLite documentation: WITH / recursive CTEs and window functions.</li><li>MySQL 8.4 reference manual: CTEs, JSON_TABLE, window functions, optimizer behavior.</li><li>Microsoft SQL Server documentation: T-SQL, query processing, indexing, JSON features, isolation.</li><li>Use engine docs first. Blog posts are useful only after you know the dialect and version.</li></ul></section>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('main section')];const toc=document.getElementById('toc'),topnav=document.getElementById('topnav');sections.forEach(s=>{const h=s.querySelector('h2').textContent;const a=document.createElement('a');a.href='#'+s.id;a.textContent=h;toc.appendChild(a);const b=a.cloneNode(true);topnav.appendChild(b)});
+document.getElementById('filter').addEventListener('input',e=>{const q=e.target.value.toLowerCase();[...toc.children].forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none')});
+document.querySelectorAll('pre').forEach(pre=>{const btn=document.createElement('button');btn.textContent='copy';btn.className='copy';btn.onclick=()=>navigator.clipboard.writeText(pre.innerText.replace(/^copy\n/,''));pre.appendChild(btn)});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')}));
+function analyzeSQL(){const q=document.getElementById('sqlbox').value.toLowerCase();let notes=[];if(q.includes('with recursive'))notes.push('Recursive CTE detected: verify anchor, recursive step, termination, and cycle control.');else if(q.includes('with '))notes.push('CTE detected: useful for staging meaning; check whether your engine materializes or inlines it.');if(q.includes(' over '))notes.push('Window function detected: preserves row grain unless combined with aggregation. Confirm PARTITION BY and ORDER BY.');if(q.includes('group by'))notes.push('Aggregation detected: identify the output grain explicitly.');if(q.includes('left join')&&q.includes(' where '))notes.push('LEFT JOIN plus WHERE detected: make sure right-table filters do not erase NULL-extended rows.');if(q.includes('select *'))notes.push('SELECT * detected: acceptable for exploration, risky for production interfaces.');if(q.includes('offset'))notes.push('OFFSET detected: consider keyset pagination for large ordered sets.');if(q.includes('json'))notes.push('JSON detected: promote frequently queried facts into typed/indexed columns.');if(!notes.length)notes.push('Basic query shape. Check predicates, grain, indexes, and transaction context.');document.getElementById('out').textContent=notes.map((n,i)=>(i+1)+'. '+n).join('\n')}
+analyzeSQL();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

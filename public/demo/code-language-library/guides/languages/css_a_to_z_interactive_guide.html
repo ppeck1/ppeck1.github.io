@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS A-to-Z: Dense Interactive Guide</title>
+<style>
+@layer reset, base, layout, components, utilities;
+@layer reset {
+  *,*::before,*::after { box-sizing: border-box; }
+  body { margin: 0; }
+  button,input,textarea,select { font: inherit; }
+  img,svg { max-width: 100%; }
+}
+@layer base {
+  :root {
+    color-scheme: dark;
+    --bg: #090b10;
+    --panel: #111622;
+    --panel2: #151c2b;
+    --ink: #eef3ff;
+    --muted: #a9b4c8;
+    --line: #2a3448;
+    --accent: #79c7ff;
+    --accent2: #d6a3ff;
+    --good: #8bf0ba;
+    --warn: #ffd37a;
+    --bad: #ff8a9a;
+    --radius: 18px;
+    --shadow: 0 18px 60px rgb(0 0 0 / .35);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(circle at top left, rgb(121 199 255 / .20), transparent 30rem),
+      radial-gradient(circle at top right, rgb(214 163 255 / .14), transparent 28rem),
+      linear-gradient(180deg, #080a10, #0b0f17 40%, #07090d);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+  a { color: var(--accent); }
+  code, pre { font-family: var(--mono); }
+  pre {
+    background: #06080d;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem;
+    overflow: auto;
+    color: #dce8ff;
+  }
+  p { margin: .7rem 0; }
+}
+@layer layout {
+  .app {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    border-right: 1px solid var(--line);
+    background: rgb(9 12 19 / .9);
+    backdrop-filter: blur(14px);
+    padding: 1rem;
+  }
+  main { min-width: 0; }
+  .hero {
+    padding: clamp(2rem, 5vw, 5rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+  @media (width < 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; }
+  }
+}
+@layer components {
+  .brand {
+    display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem;
+    font-weight: 800; letter-spacing: .02em;
+  }
+  .orb {
+    inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%;
+    background: conic-gradient(from 180deg, var(--accent), var(--accent2), var(--good), var(--accent));
+    box-shadow: 0 0 35px rgb(121 199 255 / .45);
+  }
+  .search {
+    width: 100%; background: #080b12; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px; padding: .8rem .9rem;
+    margin: .5rem 0 1rem;
+  }
+  .toc { display: grid; gap: .25rem; }
+  .toc a {
+    display: block; text-decoration: none; color: var(--muted);
+    padding: .42rem .55rem; border-radius: 10px; font-size: .9rem;
+  }
+  .toc a:hover { background: var(--panel2); color: var(--ink); }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 5.8rem);
+    line-height: .95;
+    margin: 0 0 1rem;
+    letter-spacing: -.06em;
+  }
+  .hero p { max-width: 85ch; color: var(--muted); font-size: 1.08rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+  .chip {
+    border: 1px solid var(--line); background: rgb(255 255 255 / .04);
+    padding: .45rem .7rem; border-radius: 999px; color: var(--muted); font-size: .86rem;
+  }
+  .panel, .guide-section, .demo {
+    background: linear-gradient(180deg, rgb(255 255 255 / .055), rgb(255 255 255 / .025));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .guide-section { padding: clamp(1rem, 2.5vw, 2rem); scroll-margin-top: 1rem; }
+  .section-kicker { color: var(--accent); font-family: var(--mono); font-size: .78rem; }
+  .guide-section h2 { margin: .15rem 0 1rem; font-size: clamp(1.4rem, 3vw, 2.2rem); }
+  .section-body { color: #dbe4f5; }
+  .grid2 { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:1rem; }
+  .demo { padding: 1rem; }
+  .demo h3 { margin-top: 0; }
+  .controls { display:flex; flex-wrap:wrap; gap:.5rem; margin:.7rem 0; }
+  .controls button, .controls label {
+    border:1px solid var(--line); background:#0a0e17; color:var(--ink);
+    border-radius:12px; padding:.55rem .75rem; cursor:pointer;
+  }
+  .live-card {
+    --h: 205; --radius-live: 18px; --gap-live: 1rem;
+    padding: 1rem; border-radius: var(--radius-live);
+    background: linear-gradient(135deg, hsl(var(--h) 80% 28%), hsl(calc(var(--h) + 55) 70% 18%));
+    border: 1px solid rgb(255 255 255 / .16);
+    display:grid; gap:var(--gap-live);
+    transition: 300ms ease;
+  }
+  .mini-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:.7rem; }
+  .mini-grid > div { background: rgb(255 255 255 / .1); border:1px solid rgb(255 255 255 / .12); padding:1rem; border-radius:12px; }
+  .cascade-stack { display:grid; gap:.5rem; }
+  .cascade-stack div { padding:.8rem; border-radius:12px; border:1px solid var(--line); }
+  .specificity-meter { height: 1rem; background:#05070b; border:1px solid var(--line); border-radius:99px; overflow:hidden; }
+  .specificity-meter span { display:block; height:100%; width:32%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .ref-list li { margin:.5rem 0; }
+}
+@layer utilities {
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="css">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="css" data-library-root="../../">
+<div class="app">
+<aside>
+  <div class="brand"><div class="orb"></div><div>CSS A-to-Z<br><span class="muted">interactive field guide</span></div></div>
+  <input class="search" id="search" placeholder="Filter sections: grid, recursion, tokens, layer...">
+  <nav class="toc" id="toc">
+    <a href="#s00">00. Orientation: CSS as a constraint language</a><a href="#s01">01. The absolute basics: rules, selectors, declarations</a><a href="#s02">02. The cascade: why CSS feels weird until it becomes powerful</a><a href="#s03">03. CSS architecture: layers, tokens, components, utilities</a><a href="#s04">04. Data structures in CSS: custom properties as inherited state</a><a href="#s05">05. Typed custom properties with @property</a><a href="#s06">06. Recursion and self-reference in CSS</a><a href="#s07">07. Selectors: the query language of CSS</a><a href="#s08">08. Box model and formatting contexts</a><a href="#s09">09. Layout substrate: normal flow before flex/grid</a><a href="#s10">10. Flexbox: distribution along one axis</a><a href="#s11">11. Grid: explicit tracks, implicit tracks, and layout as topology</a><a href="#s12">12. Intrinsic sizing: the hidden advanced layer</a><a href="#s13">13. Container queries: component-local responsiveness</a><a href="#s14">14. Media queries and user preference queries</a><a href="#s15">15. Color systems: modern CSS color is no longer just hex</a><a href="#s16">16. Typography: CSS as reading-system design</a><a href="#s17">17. State: CSS without JavaScript</a><a href="#s18">18. Animation and motion: transforms beat layout changes</a><a href="#s19">19. Transforms, stacking contexts, and compositing</a><a href="#s20">20. Pseudo-elements: generating presentational structure</a><a href="#s21">21. Counters: CSS has tree-aware numbering</a><a href="#s22">22. CSS functions: a compact computation toolkit</a><a href="#s23">23. Logical properties and internationalization</a><a href="#s24">24. Accessibility: CSS can help or harm</a><a href="#s25">25. Print CSS and paged media</a><a href="#s26">26. CSS for SVG, MathML, and non-HTML contexts</a><a href="#s27">27. Web components and shadow DOM styling</a><a href="#s28">28. CSS nesting</a><a href="#s29">29. Scoping with @scope</a><a href="#s30">30. Cascade layers vs specificity wars</a><a href="#s31">31. Utility CSS without losing semantics</a><a href="#s32">32. CSS as configuration surface</a><a href="#s33">33. Design tokens: naming matters</a><a href="#s34">34. Theming: attributes, layers, media, and tokens</a><a href="#s35">35. Forms: CSS states and browser-native affordances</a><a href="#s36">36. Dialog, popover, anchor positioning</a><a href="#s37">37. Scroll systems</a><a href="#s38">38. Performance: CSS can be cheap or expensive</a><a href="#s39">39. Debugging method</a><a href="#s40">40. Things people do not know CSS can do</a><a href="#s41">41. Ways CSS should be used but often is not</a><a href="#s42">42. When not to use CSS alone</a><a href="#s43">43. A-Z property field guide</a><a href="#s44">44. Learning path from beginner to advanced</a><a href="#s45">45. Reference map</a>
+  </nav>
+</aside>
+<main>
+  <header class="hero">
+    <h1>CSS from substrate to system.</h1>
+    <p>This is a dense, practical, A-to-Z guide to CSS as code: syntax, cascade, architecture, data structures, recursion-like patterns, layout algorithms, state, animation, accessibility, print, performance, and modern underused features.</p>
+    <div class="chips">
+      <span class="chip">Cascade</span><span class="chip">Grid</span><span class="chip">Flexbox</span><span class="chip">Custom properties</span><span class="chip">@layer</span><span class="chip">Container queries</span><span class="chip">:has()</span><span class="chip">@property</span><span class="chip">Print CSS</span>
+    </div>
+  </header>
+  <div class="content">
+    <section class="panel" style="padding:1.25rem">
+      <h2>Interactive demos</h2>
+      <div class="grid2">
+        <div class="demo">
+          <h3>Custom-property state surface</h3>
+          <p class="muted">CSS variables behave like inherited live inputs. Change the sliders and watch the component update without changing its structure.</p>
+          <label>Hue <input id="hue" type="range" min="0" max="360" value="205"></label><br>
+          <label>Radius <input id="radius" type="range" min="0" max="36" value="18"></label><br>
+          <label>Gap <input id="gap" type="range" min="4" max="32" value="16"></label>
+          <div class="live-card" id="liveCard" style="margin-top:1rem">
+            <strong>Component API via CSS tokens</strong>
+            <div class="mini-grid"><div>surface</div><div>state</div><div>layout</div></div>
+          </div>
+        </div>
+        <div class="demo">
+          <h3>Cascade resolver model</h3>
+          <p class="muted">The cascade is a decision pipeline. Layer order and specificity are separate axes.</p>
+          <div class="cascade-stack">
+            <div>1. Origin / importance</div>
+            <div>2. Cascade layer</div>
+            <div>3. Specificity <div class="specificity-meter"><span id="specBar"></span></div></div>
+            <div>4. Scope proximity</div>
+            <div>5. Source order</div>
+          </div>
+          <div class="controls">
+            <button onclick="setSpec(20)">:where(.button)</button>
+            <button onclick="setSpec(48)">.button.primary</button>
+            <button onclick="setSpec(86)">#app .button.primary:hover</button>
+          </div>
+        </div>
+        <div class="demo">
+          <h3>Grid as topology</h3>
+          <p class="muted">Resize the browser. The grid uses auto-fit/minmax to solve card count without breakpoints.</p>
+          <div class="mini-grid">
+            <div>Node A</div><div>Node B</div><div>Node C</div><div>Node D</div><div>Node E</div><div>Node F</div>
+          </div>
+        </div>
+        <div class="demo">
+          <h3>CSS decision checklist</h3>
+          <ol>
+            <li>Can semantic HTML provide the behavior?</li>
+            <li>Can normal flow solve it?</li>
+            <li>Is it one-dimensional? Use flex.</li>
+            <li>Is it two-dimensional? Use grid.</li>
+            <li>Is it component-local? Use container query.</li>
+            <li>Is it repeated value/state? Use custom property.</li>
+            <li>Is it precedence? Use @layer before specificity escalation.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    
+<section class="guide-section" id="s00" data-title="orientation: css as a constraint language">
+  <div class="section-kicker">Section 00</div>
+  <h2>Orientation: CSS as a constraint language</h2>
+  <div class="section-body"><pre><code>CSS is not “paint after HTML.” It is a declarative constraint system for rendering structured documents across media. A CSS rule describes a desired relationship between selected nodes, inherited values, layout algorithms, visual formatting contexts, device constraints, and user preferences.
+
+Mental model:
+- HTML provides semantic structure.
+- CSS maps structure into presentation.
+- The cascade resolves conflicts.
+- Layout algorithms solve geometry.
+- Paint/compositing renders layers.
+- Media, container, state, and feature queries branch the ruleset.
+- Custom properties let values behave like live, inherited data.
+- @property lets those values become typed, animatable state.
+
+CSS is code because it has syntax, scoping, variables, conditionals, functions, imports, modules, dependency graphs, inheritance, conflict resolution, recursion-like self-reference, and runtime state. It is not procedural code. You do not say “move this box here.” You declare constraints and let the browser’s layout engine solve them.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s01" data-title="the absolute basics: rules, selectors, declarations">
+  <div class="section-kicker">Section 01</div>
+  <h2>The absolute basics: rules, selectors, declarations</h2>
+  <div class="section-body"><p>A CSS rule is selector + declaration block.
+
+.selector {
+  property: value;
+}
+
+A declaration assigns one property value. A selector targets elements. An at-rule changes the context in which rules are interpreted.
+
+Core units:
+- Selector: what is affected.
+- Property: what dimension of rendering is changed.
+- Value: the assigned token stream.
+- Declaration: property/value pair.
+- Rule: selector plus declarations.
+- Stylesheet: ordered rule graph.
+- Cascade: conflict resolver.
+- Box tree: generated layout objects, not always identical to the DOM.
+- Stacking context: paint-order island.
+- Containing block: geometry reference.
+- Formatting context: layout algorithm boundary.</p></div>
+</section>
+
+
+<section class="guide-section" id="s02" data-title="the cascade: why css feels weird until it becomes powerful">
+  <div class="section-kicker">Section 02</div>
+  <h2>The cascade: why CSS feels weird until it becomes powerful</h2>
+  <div class="section-body"><p>The cascade decides which declaration wins. It is not “last rule wins” except as the final tie-breaker.
+
+Order of decision:
+1. Origin and importance: user-agent, user, author, animations, !important, transitions.
+2. Cascade layer order.
+3. Specificity.
+4. Scoping proximity where @scope applies.
+5. Source order.
+
+Specificity:
+- Inline style: strongest normal author declaration.
+- ID selector: high weight.
+- Class, attribute, pseudo-class: middle weight.
+- Type and pseudo-element: low weight.
+- :where() contributes zero specificity.
+- :is(), :has(), :not() take specificity from their arguments.
+
+Use specificity as a scarce resource. Modern CSS should often use @layer and :where() to lower accidental strength, not fight with more selectors.</p></div>
+</section>
+
+
+<section class="guide-section" id="s03" data-title="css architecture: layers, tokens, components, utilities">
+  <div class="section-kicker">Section 03</div>
+  <h2>CSS architecture: layers, tokens, components, utilities</h2>
+  <div class="section-body"><p>A scalable CSS architecture usually has layers:
+
+@layer reset, base, tokens, layout, components, utilities, overrides;
+
+- reset: normalize browser defaults.
+- base: document-level typography and default element behavior.
+- tokens: design variables.
+- layout: grid/flex/flow primitives.
+- components: reusable UI patterns.
+- utilities: small one-job classes.
+- overrides: intentional local exceptions.
+
+The important move is not choosing BEM vs utility vs CSS Modules. The important move is creating an explicit precedence model. Cascade layers let architecture live in the language rather than in naming conventions alone.</p></div>
+</section>
+
+
+<section class="guide-section" id="s04" data-title="data structures in css: custom properties as inherited state">
+  <div class="section-kicker">Section 04</div>
+  <h2>Data structures in CSS: custom properties as inherited state</h2>
+  <div class="section-body"><pre><code>CSS does not have objects and arrays in the JavaScript sense, but it has data-bearing token streams.
+
+Common CSS data structures:
+- Scalar token: --gap: 1rem;
+- Semantic token: --color-surface: #111827;
+- Alias token: --card-bg: var(--color-surface);
+- Tuple: --shadow-elevation-2: 0 12px 30px rgb(0 0 0 / .22);
+- Switch token: --open: 1;
+- Enum-like token: --theme: dark; usually consumed through selectors/attributes, not direct comparison.
+- Map by scope: [data-theme=&quot;dark&quot;] { --bg: black; --fg: white; }
+- Responsive token: @container (min-width: 40rem) { --columns: 3; }
+
+Custom properties are inherited by default. That makes them closer to live contextual state than constants.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s05" data-title="typed custom properties with @property">
+  <div class="section-kicker">Section 05</div>
+  <h2>Typed custom properties with @property</h2>
+  <div class="section-body"><pre><code>@property turns a loose custom property into a typed, animatable CSS variable.
+
+@property --spin {
+  syntax: &quot;&lt;angle&gt;&quot;;
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.logo {
+  rotate: var(--spin);
+  transition: --spin 600ms;
+}
+
+.logo:hover {
+  --spin: 20deg;
+}
+
+Use @property when:
+- You need animation between values.
+- You need an initial value independent of inheritance.
+- You want to prevent invalid token streams.
+- You want CSS variables to behave like typed public component inputs.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s06" data-title="recursion and self-reference in css">
+  <div class="section-kicker">Section 06</div>
+  <h2>Recursion and self-reference in CSS</h2>
+  <div class="section-body"><pre><code>CSS is not generally recursive in the procedural sense, but it supports recursion-like patterns:
+
+1. Inheritance recursion:
+   A value flows from parent to child through the tree.
+
+2. var() fallback chains:
+   color: var(--button-fg, var(--surface-fg, CanvasText));
+
+3. Structural recursion:
+   .tree :where(.tree) { ... } styles nested repeated structures.
+
+4. Counter recursion:
+   counters(section, &quot;.&quot;) recursively accumulates nested numbering.
+
+5. Selector recursion:
+   :has() lets ancestors respond to descendant state.
+
+6. Component recursion:
+   A component can style itself based on nested copies, depth, or local tokens.
+
+7. Algorithmic recursion by layout:
+   Grid, flex, fragmentation, line wrapping, and intrinsic sizing repeatedly resolve constraints until a layout is found.
+
+The danger is accidental recursive dependency:
+--a: var(--b);
+--b: var(--a);
+CSS detects invalid cycles and falls back.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s07" data-title="selectors: the query language of css">
+  <div class="section-kicker">Section 07</div>
+  <h2>Selectors: the query language of CSS</h2>
+  <div class="section-body"><p>Selectors are CSS’s DOM query language.
+
+Core selector types:
+- Type: article
+- Class: .card
+- ID: #app
+- Attribute: [data-state=&quot;open&quot;]
+- Descendant: .nav a
+- Child: .nav &gt; a
+- Adjacent sibling: h2 + p
+- General sibling: h2 ~ p
+- Pseudo-class: :hover, :focus-visible, :checked
+- Pseudo-element: ::before, ::marker, ::backdrop
+
+Modern selectors:
+- :is() compresses selector lists.
+- :where() compresses while adding zero specificity.
+- :not() excludes.
+- :has() selects based on descendants or following structure.
+- :nth-child(An+B of selector) targets patterned subsets.
+
+Use selectors to express stateful relationships. Avoid using them as brittle DOM path descriptions.</p></div>
+</section>
+
+
+<section class="guide-section" id="s08" data-title="box model and formatting contexts">
+  <div class="section-kicker">Section 08</div>
+  <h2>Box model and formatting contexts</h2>
+  <div class="section-body"><p>Every element generates zero or more boxes. The basic rectangular model is:
+
+content box → padding → border → margin
+
+box-sizing:
+- content-box: width applies to content only.
+- border-box: width includes content, padding, and border.
+
+Formatting contexts:
+- Block formatting context: block layout isolation.
+- Inline formatting context: text and inline boxes.
+- Flex formatting context: one-dimensional distribution.
+- Grid formatting context: two-dimensional placement.
+- Table formatting context: table algorithm.
+- Flow-root: create block formatting context intentionally.
+- Containment: isolate layout, style, paint, or size.
+
+Knowing formatting contexts explains most “why did this margin collapse,” “why is this overflowing,” and “why did z-index not work” problems.</p></div>
+</section>
+
+
+<section class="guide-section" id="s09" data-title="layout substrate: normal flow before flex/grid">
+  <div class="section-kicker">Section 09</div>
+  <h2>Layout substrate: normal flow before flex/grid</h2>
+  <div class="section-body"><p>Normal flow is not obsolete. It is the default layout algorithm and should do most document layout.
+
+Use normal flow for:
+- articles
+- forms
+- paragraphs
+- vertical document rhythm
+- simple pages
+- stacked content
+- accessible source-order alignment
+
+Use flex for:
+- one-dimensional alignment
+- nav bars
+- button groups
+- centering
+- equal-height rows
+- content that wraps but does not require strict columns
+
+Use grid for:
+- two-dimensional layout
+- page shells
+- card galleries
+- dashboards
+- named regions
+- overlapping panels
+- intrinsic responsive tracks
+
+Use positioning for:
+- intentional removal from flow
+- overlays
+- badges
+- sticky headers
+- anchored UI</p></div>
+</section>
+
+
+<section class="guide-section" id="s10" data-title="flexbox: distribution along one axis">
+  <div class="section-kicker">Section 10</div>
+  <h2>Flexbox: distribution along one axis</h2>
+  <div class="section-body"><p>Flexbox is a negotiation between item base sizes, free space, shrink factors, grow factors, wrapping, and alignment.
+
+Main concepts:
+- flex container creates flex formatting context.
+- main axis follows flex-direction.
+- cross axis is perpendicular.
+- flex-basis sets starting size.
+- flex-grow consumes positive free space.
+- flex-shrink gives up space under pressure.
+- min-width:auto often causes overflow; set min-width:0 on flex children that should shrink.
+
+Common robust pattern:
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space, 1rem);
+  align-items: center;
+}
+
+.sidebar-layout {
+  display: flex;
+  gap: 1rem;
+}
+.sidebar-layout &gt; :first-child { flex: 0 0 16rem; }
+.sidebar-layout &gt; :last-child { flex: 1 1 0; min-width: 0; }</p></div>
+</section>
+
+
+<section class="guide-section" id="s11" data-title="grid: explicit tracks, implicit tracks, and layout as topology">
+  <div class="section-kicker">Section 11</div>
+  <h2>Grid: explicit tracks, implicit tracks, and layout as topology</h2>
+  <div class="section-body"><p>Grid is CSS’s most powerful layout primitive.
+
+Core pieces:
+- grid-template-columns / rows define explicit tracks.
+- grid-auto-columns / rows define implicit tracks.
+- grid-template-areas names layout zones.
+- gap defines gutters.
+- fr distributes remaining space.
+- minmax() gives constraints.
+- auto-fit and auto-fill produce responsive repetition.
+- subgrid lets children align to ancestor tracks.
+
+Canonical responsive grid:
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+Grid should be used more often for application UIs. It makes spatial intent explicit.</p></div>
+</section>
+
+
+<section class="guide-section" id="s12" data-title="intrinsic sizing: the hidden advanced layer">
+  <div class="section-kicker">Section 12</div>
+  <h2>Intrinsic sizing: the hidden advanced layer</h2>
+  <div class="section-body"><p>Intrinsic sizing lets content participate in layout.
+
+Important values:
+- min-content: smallest size without avoidable overflow.
+- max-content: preferred unwrapped size.
+- fit-content: clamp between available and intrinsic.
+- auto: context-dependent; not “automatic magic.”
+- fr: share of leftover space after fixed/intrinsic tracks.
+- minmax(): lower and upper bounds.
+- clamp(): bounded fluid value.
+
+Example:
+h1 {
+  font-size: clamp(2rem, 6vw, 6rem);
+}
+
+.card {
+  width: min(100%, 42rem);
+}
+
+.layout {
+  grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr);
+}</p></div>
+</section>
+
+
+<section class="guide-section" id="s13" data-title="container queries: component-local responsiveness">
+  <div class="section-kicker">Section 13</div>
+  <h2>Container queries: component-local responsiveness</h2>
+  <div class="section-body"><p>Viewport media queries ask: “How big is the browser?”
+Container queries ask: “How big is the component’s context?”
+
+.card-shell {
+  container-type: inline-size;
+}
+
+@container (min-width: 42rem) {
+  .card {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+  }
+}
+
+Use container queries for reusable components. A card should adapt differently in a sidebar, modal, grid, or full-width feature slot without needing page-specific classes.</p></div>
+</section>
+
+
+<section class="guide-section" id="s14" data-title="media queries and user preference queries">
+  <div class="section-kicker">Section 14</div>
+  <h2>Media queries and user preference queries</h2>
+  <div class="section-body"><p>Media queries still matter for device, output, and preference conditions.
+
+Examples:
+@media (prefers-color-scheme: dark) { ... }
+@media (prefers-reduced-motion: reduce) { ... }
+@media (prefers-contrast: more) { ... }
+@media print { ... }
+@media (hover: hover) and (pointer: fine) { ... }
+@media (width &gt;= 60rem) { ... }
+
+Modern CSS supports range syntax:
+@media (30rem &lt;= width &lt;= 80rem) { ... }
+
+Prefer capability and preference queries over device assumptions.</p></div>
+</section>
+
+
+<section class="guide-section" id="s15" data-title="color systems: modern css color is no longer just hex">
+  <div class="section-kicker">Section 15</div>
+  <h2>Color systems: modern CSS color is no longer just hex</h2>
+  <div class="section-body"><p>Modern CSS color includes:
+- named colors
+- hex
+- rgb()
+- hsl()
+- hwb()
+- lab()
+- lch()
+- oklab()
+- oklch()
+- color-mix()
+- relative color syntax in newer implementations
+
+OKLCH is useful for design systems because lightness, chroma, and hue are perceptually friendlier than RGB channels.
+
+Example:
+:root {
+  --brand: oklch(65% 0.18 280);
+  --brand-soft: color-mix(in oklch, var(--brand), white 75%);
+}
+
+Use color-scheme to let browser-controlled UI adapt:
+:root { color-scheme: light dark; }</p></div>
+</section>
+
+
+<section class="guide-section" id="s16" data-title="typography: css as reading-system design">
+  <div class="section-kicker">Section 16</div>
+  <h2>Typography: CSS as reading-system design</h2>
+  <div class="section-body"><p>Typography in CSS is layout, accessibility, rhythm, and hierarchy.
+
+Key properties:
+- font-family
+- font-size
+- font-weight
+- line-height
+- letter-spacing
+- text-wrap
+- text-wrap: balance
+- text-wrap: pretty
+- font-variation-settings
+- font-optical-sizing
+- font-feature-settings
+- hyphens
+- hanging-punctuation
+- leading-trim is emerging but not broadly safe as a default.
+
+Good defaults:
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+p {
+  max-width: 70ch;
+}</p></div>
+</section>
+
+
+<section class="guide-section" id="s17" data-title="state: css without javascript">
+  <div class="section-kicker">Section 17</div>
+  <h2>State: CSS without JavaScript</h2>
+  <div class="section-body"><pre><code>CSS can represent and respond to state.
+
+Sources of state:
+- :hover
+- :focus-visible
+- :checked
+- :target
+- :valid / :invalid
+- :user-invalid
+- :placeholder-shown
+- [open] on details/dialog patterns
+- popover state
+- :has()
+- data attributes set by HTML or JS
+- custom properties inherited from scoped containers
+
+Examples:
+.tabs:has(#tab-a:checked) [data-panel=&quot;a&quot;] { display: block; }
+.form:has(:invalid) .submit { opacity: .5; }
+.card:has(img) { grid-template-columns: auto 1fr; }
+
+CSS state should handle presentation and interaction affordance. Business logic still belongs elsewhere.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s18" data-title="animation and motion: transforms beat layout changes">
+  <div class="section-kicker">Section 18</div>
+  <h2>Animation and motion: transforms beat layout changes</h2>
+  <div class="section-body"><pre><code>CSS animations are strongest when animating compositor-friendly properties:
+- transform
+- opacity
+- filter sometimes
+- clip-path sometimes
+- custom properties when typed
+
+Avoid animating:
+- width/height where possible
+- top/left for movement
+- box-shadow heavily
+- layout-heavy properties in large lists
+
+Use:
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+Motion should clarify state transitions, not decorate every state change.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s19" data-title="transforms, stacking contexts, and compositing">
+  <div class="section-kicker">Section 19</div>
+  <h2>Transforms, stacking contexts, and compositing</h2>
+  <div class="section-body"><p>z-index only works inside stacking contexts. Many properties create new stacking contexts:
+- position + z-index
+- opacity less than 1
+- transform
+- filter
+- isolation:isolate
+- contain: paint
+- will-change
+- mix-blend-mode
+- fixed/sticky positioning in many cases
+
+Debugging rule:
+If z-index “doesn’t work,” find the stacking context boundary.
+
+Use isolation:isolate on major app shells to prevent blending and z-index leakage.</p></div>
+</section>
+
+
+<section class="guide-section" id="s20" data-title="pseudo-elements: generating presentational structure">
+  <div class="section-kicker">Section 20</div>
+  <h2>Pseudo-elements: generating presentational structure</h2>
+  <div class="section-body"><p>Pseudo-elements let CSS create presentational boxes:
+- ::before
+- ::after
+- ::marker
+- ::selection
+- ::backdrop
+- ::file-selector-button
+- ::first-letter
+- ::first-line
+
+Use pseudo-elements for:
+- icons that are decorative
+- underlines and ornaments
+- overlays
+- badges
+- generated counters
+- focus rings around complex shapes
+
+Do not use pseudo-elements for meaningful content unless there is an accessible alternative.</p></div>
+</section>
+
+
+<section class="guide-section" id="s21" data-title="counters: css has tree-aware numbering">
+  <div class="section-kicker">Section 21</div>
+  <h2>Counters: CSS has tree-aware numbering</h2>
+  <div class="section-body"><p>Counters are underused.
+
+Example:
+article {
+  counter-reset: h2;
+}
+
+h2 {
+  counter-increment: h2;
+}
+
+h2::before {
+  content: counter(h2) &quot;. &quot;;
+}
+
+Nested counters:
+ol {
+  counter-reset: item;
+}
+li {
+  counter-increment: item;
+}
+li::marker {
+  content: counters(item, &quot;.&quot;) &quot; &quot;;
+}
+
+Counters can make legal documents, specs, outlines, nested protocols, and generated documentation clearer without manual numbering.</p></div>
+</section>
+
+
+<section class="guide-section" id="s22" data-title="css functions: a compact computation toolkit">
+  <div class="section-kicker">Section 22</div>
+  <h2>CSS functions: a compact computation toolkit</h2>
+  <div class="section-body"><pre><code>CSS has functional values:
+- var()
+- calc()
+- min()
+- max()
+- clamp()
+- color-mix()
+- attr() limited but evolving
+- url()
+- linear-gradient()
+- radial-gradient()
+- conic-gradient()
+- repeat()
+- minmax()
+- fit-content()
+- env()
+- light-dark()
+- transform functions: translate(), rotate(), scale(), matrix()
+
+CSS computation is value-level, not statement-level. The result is still a declared value.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s23" data-title="logical properties and internationalization">
+  <div class="section-kicker">Section 23</div>
+  <h2>Logical properties and internationalization</h2>
+  <div class="section-body"><pre><code>Use logical properties when layout should respect writing mode and direction.
+
+Physical:
+margin-left
+padding-right
+border-top
+width
+height
+
+Logical:
+margin-inline-start
+padding-inline-end
+border-block-start
+inline-size
+block-size
+
+Example:
+.card {
+  padding-block: 1rem;
+  padding-inline: 1.25rem;
+}
+
+This makes layouts more robust for right-to-left languages, vertical writing modes, and future localization.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s24" data-title="accessibility: css can help or harm">
+  <div class="section-kicker">Section 24</div>
+  <h2>Accessibility: CSS can help or harm</h2>
+  <div class="section-body"><pre><code>CSS affects accessibility directly.
+
+Do:
+- Preserve focus visibility.
+- Respect reduced motion.
+- Maintain contrast.
+- Keep source order meaningful.
+- Avoid hiding focusable content with only opacity or off-screen tricks.
+- Use visibility/display/inert/hidden appropriately.
+- Prefer rem for text scaling.
+- Test zoom at 200%.
+- Test forced colors mode if possible.
+
+Do not:
+- Remove outline globally.
+- Use color alone to express state.
+- Use visually generated content as the only content.
+- Reorder critical interactive UI with CSS in a way that breaks keyboard flow.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s25" data-title="print css and paged media">
+  <div class="section-kicker">Section 25</div>
+  <h2>Print CSS and paged media</h2>
+  <div class="section-body"><p>Print CSS is neglected and often valuable.
+
+@media print {
+  nav, .no-print { display: none; }
+  body { color: black; background: white; }
+  a[href]::after { content: &quot; (&quot; attr(href) &quot;)&quot;; }
+  article { max-width: none; }
+  h2 { break-after: avoid; }
+  figure { break-inside: avoid; }
+}
+
+CSS can support documentation exports, invoices, clinical packets, technical specs, offline guides, and printable checklists.</p></div>
+</section>
+
+
+<section class="guide-section" id="s26" data-title="css for svg, mathml, and non-html contexts">
+  <div class="section-kicker">Section 26</div>
+  <h2>CSS for SVG, MathML, and non-HTML contexts</h2>
+  <div class="section-body"><pre><code>CSS applies beyond ordinary HTML:
+- SVG styling
+- MathML rendering
+- XML dialects
+- print media
+- speech-related media in theory
+- browser UI pseudo-elements where allowed
+- web components through shadow parts/custom properties
+
+In SVG, CSS can control fill, stroke, stroke-width, opacity, filters, transforms, and animation. This makes CSS a vector-graphics control layer.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s27" data-title="web components and shadow dom styling">
+  <div class="section-kicker">Section 27</div>
+  <h2>Web components and shadow DOM styling</h2>
+  <div class="section-body"><p>Shadow DOM changes CSS boundaries.
+
+Tools:
+- :host targets the component host.
+- :host(.variant) responds to host classes.
+- ::part(name) exposes internal parts for external styling.
+- ::slotted(selector) styles slotted light-DOM content.
+- custom properties cross shadow boundaries through inheritance.
+
+Good component design exposes tokens and parts instead of demanding global selectors.</p></div>
+</section>
+
+
+<section class="guide-section" id="s28" data-title="css nesting">
+  <div class="section-kicker">Section 28</div>
+  <h2>CSS nesting</h2>
+  <div class="section-body"><p>Native CSS nesting reduces repetition.
+
+.card {
+  padding: 1rem;
+
+  &amp; h2 {
+    margin-block-start: 0;
+  }
+
+  &amp;:hover {
+    border-color: currentColor;
+  }
+
+  @media (width &gt;= 48rem) {
+    padding: 2rem;
+  }
+}
+
+Rules:
+- Use &amp; when needed to clarify the parent selector.
+- Avoid nesting too deeply.
+- Nest for locality, not for specificity escalation.</p></div>
+</section>
+
+
+<section class="guide-section" id="s29" data-title="scoping with @scope">
+  <div class="section-kicker">Section 29</div>
+  <h2>Scoping with @scope</h2>
+  <div class="section-body"><pre><code>@scope lets you limit selectors to a subtree.
+
+@scope (.article) {
+  h2 { font-size: 1.5rem; }
+  p { line-height: 1.65; }
+}
+
+This is useful for prose blocks, embedded content, CMS output, documentation, and design systems where you need local rules without globally renaming everything.
+
+Browser support should be checked before relying on it for production-critical behavior.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s30" data-title="cascade layers vs specificity wars">
+  <div class="section-kicker">Section 30</div>
+  <h2>Cascade layers vs specificity wars</h2>
+  <div class="section-body"><pre><code>Bad pattern:
+.component .thing .nested .target.button.primary { ... }
+
+Better pattern:
+@layer base, components, utilities;
+
+@layer components {
+  .button { ... }
+}
+
+@layer utilities {
+  .text-center { text-align: center; }
+}
+
+Utilities can intentionally win by layer order without heavy selectors. Reset rules can stay weak. Component rules can remain readable.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s31" data-title="utility css without losing semantics">
+  <div class="section-kicker">Section 31</div>
+  <h2>Utility CSS without losing semantics</h2>
+  <div class="section-body"><p>Utility CSS is useful when:
+- values are tokenized
+- composition is clearer than naming another component
+- one-off layout is common
+- design constraints are enforced
+
+Utility CSS fails when:
+- it becomes arbitrary inline styling in class attributes
+- it replaces semantic HTML understanding
+- it hides repeated patterns that should become components
+- it lacks a token system
+
+A strong compromise:
+- semantic components for durable UI
+- utilities for spacing, alignment, visibility, and rare overrides
+- cascade layers for predictable precedence</p></div>
+</section>
+
+
+<section class="guide-section" id="s32" data-title="css as configuration surface">
+  <div class="section-kicker">Section 32</div>
+  <h2>CSS as configuration surface</h2>
+  <div class="section-body"><pre><code>CSS can be a safe configuration layer.
+
+Example:
+.product-card {
+  --accent: var(--brand);
+  --density: 1;
+  --radius: 1rem;
+  padding: calc(var(--density) * 1rem);
+  border-radius: var(--radius);
+}
+
+[data-density=&quot;compact&quot;] .product-card {
+  --density: .65;
+}
+
+This lets product/design state change without rewriting component internals.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s33" data-title="design tokens: naming matters">
+  <div class="section-kicker">Section 33</div>
+  <h2>Design tokens: naming matters</h2>
+  <div class="section-body"><p>Token levels:
+1. Primitive: --blue-600, --space-4
+2. Semantic: --color-action, --surface-raised
+3. Component: --button-bg, --card-gap
+4. State: --button-bg-hover, --input-border-invalid
+
+Avoid using primitive tokens directly everywhere. Semantic tokens allow themes and future redesigns.
+
+Bad:
+color: #3b82f6;
+
+Better:
+color: var(--color-link);
+
+Best in component:
+color: var(--link-fg, var(--color-link));</p></div>
+</section>
+
+
+<section class="guide-section" id="s34" data-title="theming: attributes, layers, media, and tokens">
+  <div class="section-kicker">Section 34</div>
+  <h2>Theming: attributes, layers, media, and tokens</h2>
+  <div class="section-body"><p>Theme architecture:
+:root {
+  color-scheme: light dark;
+  --bg: Canvas;
+  --fg: CanvasText;
+}
+
+[data-theme=&quot;dark&quot;] {
+  --bg: #0b0f19;
+  --fg: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0b0f19;
+    --fg: #f8fafc;
+  }
+}
+
+Use data-theme for explicit user choice. Use media query for default preference. Store the preference in JS if needed; keep visual values in CSS.</p></div>
+</section>
+
+
+<section class="guide-section" id="s35" data-title="forms: css states and browser-native affordances">
+  <div class="section-kicker">Section 35</div>
+  <h2>Forms: CSS states and browser-native affordances</h2>
+  <div class="section-body"><p>Forms have rich CSS state:
+- :required
+- :optional
+- :valid
+- :invalid
+- :user-invalid
+- :placeholder-shown
+- :checked
+- :indeterminate
+- :disabled
+- :enabled
+- :read-only
+- :read-write
+- :focus-within
+
+Example:
+.field:focus-within {
+  border-color: var(--focus);
+}
+
+.field:has(input:user-invalid) {
+  border-color: var(--danger);
+}
+
+Use accent-color for native controls:
+:root { accent-color: var(--brand); }</p></div>
+</section>
+
+
+<section class="guide-section" id="s36" data-title="dialog, popover, anchor positioning">
+  <div class="section-kicker">Section 36</div>
+  <h2>Dialog, popover, anchor positioning</h2>
+  <div class="section-body"><p>Modern CSS increasingly handles UI once reserved for JavaScript-heavy libraries:
+- &lt;dialog&gt; with ::backdrop
+- popover attribute with :popover-open
+- position: sticky
+- scroll-margin
+- scroll-snap
+- anchor positioning where supported/appropriate
+
+The direction is clear: use HTML for behavior primitives, CSS for stateful presentation, JS for orchestration only when needed.</p></div>
+</section>
+
+
+<section class="guide-section" id="s37" data-title="scroll systems">
+  <div class="section-kicker">Section 37</div>
+  <h2>Scroll systems</h2>
+  <div class="section-body"><pre><code>CSS can define scroll behavior:
+- scroll-behavior
+- scroll-margin
+- scroll-padding
+- scroll-snap-type
+- scroll-snap-align
+- overscroll-behavior
+- position: sticky
+- scrollbar-gutter
+- scrollbar-color / scrollbar-width in supporting browsers
+
+Use scroll-margin-top for anchored headings behind sticky headers:
+:target {
+  scroll-margin-block-start: 6rem;
+}</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s38" data-title="performance: css can be cheap or expensive">
+  <div class="section-kicker">Section 38</div>
+  <h2>Performance: CSS can be cheap or expensive</h2>
+  <div class="section-body"><p>Performance principles:
+- Prefer transform/opacity for animation.
+- Avoid huge expensive shadows over large areas.
+- Use containment for isolated widgets.
+- Avoid broad selectors in massive dynamic DOMs when unnecessary.
+- Avoid layout thrashing from JS repeatedly reading/writing style.
+- Use content-visibility for long off-screen content with care.
+- Use will-change sparingly and remove it when not needed.
+- Prefer class/data-attribute state flips over injecting many inline styles.
+
+CSS cost comes from style recalculation, layout, paint, and compositing.</p></div>
+</section>
+
+
+<section class="guide-section" id="s39" data-title="debugging method">
+  <div class="section-kicker">Section 39</div>
+  <h2>Debugging method</h2>
+  <div class="section-body"><pre><code>CSS debugging sequence:
+1. Check whether the selector matches.
+2. Check whether the declaration is crossed out.
+3. Check cascade layer, specificity, importance, source order.
+4. Check inherited/computed value.
+5. Check box model dimensions.
+6. Check containing block.
+7. Check formatting context.
+8. Check overflow.
+9. Check stacking context.
+10. Check media/container query condition.
+11. Check browser support.
+12. Reduce to a minimal reproduction.
+
+Most CSS bugs are not bugs in CSS. They are hidden assumptions about layout context.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s40" data-title="things people do not know css can do">
+  <div class="section-kicker">Section 40</div>
+  <h2>Things people do not know CSS can do</h2>
+  <div class="section-body"><p>Underused capabilities:
+- Number nested headings with counters.
+- Style parent based on child state with :has().
+- Build component-local responsive systems with container queries.
+- Use @layer to stop specificity wars.
+- Use :where() to lower specificity intentionally.
+- Build theme/state APIs with custom properties.
+- Type and animate variables with @property.
+- Generate print-ready documents.
+- Style native controls better with accent-color and appearance-aware choices.
+- Use logical properties for internationalization.
+- Use content-visibility and containment for performance.
+- Use CSS gradients as generated images.
+- Use grid to create overlapping editorial layouts without absolute positioning.
+- Use CSS to encode design governance: tokens, constraints, state surfaces.</p></div>
+</section>
+
+
+<section class="guide-section" id="s41" data-title="ways css should be used but often is not">
+  <div class="section-kicker">Section 41</div>
+  <h2>Ways CSS should be used but often is not</h2>
+  <div class="section-body"><pre><code>CSS should be used as:
+- A design-system contract.
+- A constraint solver for layout.
+- A state visualization layer.
+- A print/document rendering layer.
+- A theming engine.
+- A runtime configuration layer through custom properties.
+- A localization-aware layout layer through logical properties.
+- A governance layer that prevents arbitrary visual drift.
+- A progressive enhancement surface that allows usable fallback.
+
+CSS should not be treated as:
+- A bag of visual hacks.
+- A dumping ground for one-off overrides.
+- A specificity arms race.
+- A JavaScript replacement for business logic.
+- A reason to ignore semantic HTML.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s42" data-title="when not to use css alone">
+  <div class="section-kicker">Section 42</div>
+  <h2>When not to use CSS alone</h2>
+  <div class="section-body"><pre><code>Do not force CSS to solve:
+- complex business logic
+- persistent application state
+- data validation beyond presentation
+- security decisions
+- async workflows
+- analytics
+- dynamic content generation
+- accessibility semantics that belong in HTML
+- large state machines where JS would be clearer
+
+CSS can express visual consequences of state. It should not own the whole state domain.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s43" data-title="a-z property field guide">
+  <div class="section-kicker">Section 43</div>
+  <h2>A-Z property field guide</h2>
+  <div class="section-body"><p>A: align-content, align-items, animation, appearance, aspect-ratio
+B: background, border, box-shadow, box-sizing
+C: color, columns, contain, content, counter-reset, cursor
+D: display
+F: filter, flex, float, font
+G: gap, grid
+H: height, hyphens
+I: inset, isolation
+J: justify-content, justify-items
+L: left, line-height, list-style
+M: margin, mask, max-width, min-width, mix-blend-mode
+O: opacity, order, outline, overflow
+P: padding, perspective, place-content, pointer-events, position
+R: resize, rotate
+S: scale, scroll-*, shape-outside
+T: text-*, top, transform, transition, translate
+U: unicode-bidi, user-select
+V: vertical-align, visibility
+W: white-space, width, will-change, writing-mode
+Z: z-index
+
+Do not memorize all properties first. Learn the algorithms: cascade, inheritance, formatting contexts, intrinsic sizing, paint order.</p></div>
+</section>
+
+
+<section class="guide-section" id="s44" data-title="learning path from beginner to advanced">
+  <div class="section-kicker">Section 44</div>
+  <h2>Learning path from beginner to advanced</h2>
+  <div class="section-body"><pre><code>Stage 1:
+- Rules, selectors, color, spacing, typography.
+- Box model.
+- Normal flow.
+
+Stage 2:
+- Flexbox.
+- Grid.
+- Responsive design.
+- Media queries.
+- DevTools debugging.
+
+Stage 3:
+- Cascade layers.
+- Custom properties.
+- Design tokens.
+- Container queries.
+- Logical properties.
+- Accessibility states.
+
+Stage 4:
+- Intrinsic sizing.
+- Stacking contexts.
+- Animation/compositing.
+- CSS architecture.
+- Print CSS.
+- Web components.
+
+Stage 5:
+- CSSWG specs.
+- Browser compatibility strategy.
+- Performance profiling.
+- Typed custom properties.
+- Progressive enhancement.
+- Building CSS as a governed system.</code></pre></div>
+</section>
+
+
+<section class="guide-section" id="s45" data-title="reference map">
+  <div class="section-kicker">Section 45</div>
+  <h2>Reference map</h2>
+  <div class="section-body"><pre><code>Primary references:
+- MDN CSS landing/reference: practical documentation for properties, concepts, at-rules, selectors, pseudo-classes, pseudo-elements, and CSSOM.
+- W3C CSS Snapshot 2024: formal current-state snapshot of CSS specs as of 2024.
+- CSSWG current work and editor drafts: evolving modules and drafts.
+- web.dev Learn CSS: applied tutorials and modern CSS patterns.
+- Browser DevTools: the actual runtime truth for computed values, layout, layers, and performance.
+
+Browser support rule:
+Do not decide from memory. Check MDN compatibility data, Can I Use, or direct browser testing when using newer features like @scope, newer color syntax, anchor positioning, or advanced container/style queries.</code></pre></div>
+</section>
+
+    <section class="guide-section" id="references">
+      <div class="section-kicker">References</div>
+      <h2>Active reference links</h2>
+      <ul class="ref-list">
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS">MDN: CSS overview</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference">MDN: CSS reference</a></li>
+        <li><a href="https://www.w3.org/TR/css-2024/">W3C: CSS Snapshot 2024</a></li>
+        <li><a href="https://www.w3.org/Style/CSS/current-work.en.html">W3C CSS Working Group: current work</a></li>
+        <li><a href="https://drafts.csswg.org/">CSSWG editor drafts</a></li>
+        <li><a href="https://web.dev/learn/css/welcome">web.dev Learn CSS</a></li>
+        <li><a href="https://web.dev/learn/css/container-queries">web.dev: Container queries</a></li>
+        <li><a href="https://web.dev/learn/css/custom-properties">web.dev: Custom properties</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+</div>
+<script>
+const search = document.getElementById('search');
+const sections = [...document.querySelectorAll('.guide-section')];
+const tocLinks = [...document.querySelectorAll('#toc a')];
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  sections.forEach(sec => {
+    const hit = !q || sec.textContent.toLowerCase().includes(q) || sec.dataset.title.includes(q);
+    sec.classList.toggle('hidden', !hit);
+  });
+  tocLinks.forEach(a => {
+    const target = document.querySelector(a.getAttribute('href'));
+    a.classList.toggle('hidden', target && target.classList.contains('hidden'));
+  });
+});
+const card = document.getElementById('liveCard');
+document.getElementById('hue').addEventListener('input', e => card.style.setProperty('--h', e.target.value));
+document.getElementById('radius').addEventListener('input', e => card.style.setProperty('--radius-live', e.target.value + 'px'));
+document.getElementById('gap').addEventListener('input', e => card.style.setProperty('--gap-live', e.target.value + 'px'));
+function setSpec(v) {
+  document.getElementById('specBar').style.width = v + '%';
+}
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

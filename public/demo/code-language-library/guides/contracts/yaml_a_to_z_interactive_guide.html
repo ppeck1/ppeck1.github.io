@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAML A-to-Z Interactive Guide</title>
+<style>
+:root {
+  --bg:#0f1117; --panel:#171b24; --panel2:#202636; --text:#f3f0e8; --muted:#b8b3a6; --line:#33394a;
+  --accent:#d59d19; --accent2:#66d9ef; --danger:#ff6b6b; --warn:#f7c873; --ok:#78d381; --code:#0b0d12;
+  --shadow: 0 20px 60px rgba(0,0,0,.35); --radius:18px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+body.light { --bg:#f7f4ec; --panel:#fffaf0; --panel2:#f0eadc; --text:#151515; --muted:#5f5b52; --line:#d8d0bf; --code:#f2eee5; --shadow:0 18px 48px rgba(60,45,20,.15); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:radial-gradient(circle at 20% 0%, rgba(213,157,25,.18), transparent 38%), radial-gradient(circle at 80% 20%, rgba(102,217,239,.12), transparent 32%), var(--bg); color:var(--text); font-family:var(--sans); line-height:1.58; }
+a { color:var(--accent2); }
+.layout { display:grid; grid-template-columns:310px minmax(0, 1fr); min-height:100vh; }
+aside { position:sticky; top:0; height:100vh; overflow:auto; border-right:1px solid var(--line); background:rgba(15,17,23,.83); backdrop-filter: blur(16px); padding:18px; }
+body.light aside { background:rgba(255,250,240,.84); }
+.brand { display:flex; gap:12px; align-items:center; margin-bottom:16px; }
+.logo { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),#6b0f1a); box-shadow:var(--shadow); color:#101010; font-weight:900; }
+.brand h1 { font-size:17px; line-height:1.1; margin:0; }
+.brand p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+.search { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); margin:10px 0 12px; }
+.nav { display:flex; flex-direction:column; gap:4px; }
+.nav a { text-decoration:none; color:var(--muted); padding:8px 9px; border-radius:10px; display:flex; gap:8px; align-items:center; font-size:13px; }
+.nav a span { color:var(--accent); font-family:var(--mono); font-size:11px; }
+.nav a:hover, .nav a.active { background:var(--panel2); color:var(--text); }
+.side-actions { display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; }
+button, .button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:9px 12px; cursor:pointer; font-weight:700; }
+button:hover { border-color:var(--accent); }
+main { max-width:1180px; width:100%; margin:0 auto; padding:28px; }
+.hero { min-height:420px; display:grid; align-items:center; padding:52px 0 34px; }
+.hero-card { background:linear-gradient(145deg, rgba(23,27,36,.92), rgba(32,38,54,.74)); border:1px solid var(--line); border-radius:28px; padding:36px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+body.light .hero-card { background:linear-gradient(145deg, rgba(255,250,240,.95), rgba(240,234,220,.82)); }
+.hero-card:after { content:""; position:absolute; right:-80px; top:-80px; width:260px; height:260px; border-radius:50%; background:rgba(213,157,25,.16); }
+.kicker { color:var(--accent); text-transform:uppercase; letter-spacing:.16em; font-size:12px; font-weight:900; }
+h1.big { font-size:clamp(42px,7vw,78px); line-height:.93; margin:12px 0 18px; letter-spacing:-.055em; }
+.hero p { max-width:840px; font-size:18px; color:var(--muted); }
+.hero-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:22px; }
+.metric { background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:16px; padding:14px; }
+.metric strong { display:block; color:var(--accent2); font-size:20px; }
+.section { background:rgba(23,27,36,.8); border:1px solid var(--line); border-radius:24px; padding:28px; margin:22px 0; box-shadow:0 12px 38px rgba(0,0,0,.13); }
+body.light .section { background:rgba(255,250,240,.9); }
+.section h2 { font-size:clamp(26px,3vw,40px); line-height:1.08; margin:4px 0 18px; letter-spacing:-.03em; }
+.eyebrow { color:var(--accent); font-weight:900; font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+h3 { margin:0 0 10px; }
+.grid { display:grid; gap:14px; }
+.grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+.card { border:1px solid var(--line); background:var(--panel); border-radius:var(--radius); padding:18px; overflow:hidden; }
+.card.warn { border-color:rgba(247,200,115,.45); } .card.danger, .callout.danger { border-color:rgba(255,107,107,.55); }
+.callout { border:1px solid var(--line); border-left:5px solid var(--accent); background:var(--panel); border-radius:16px; padding:15px 16px; margin:16px 0; }
+.code { position:relative; background:var(--code); border:1px solid var(--line); border-radius:14px; padding:14px; overflow:auto; margin:12px 0; }
+.code code { font-family:var(--mono); font-size:13px; white-space:pre; color:#f5f0e6; }
+body.light .code code { color:#1a1815; }
+.copy { position:absolute; right:8px; top:8px; padding:4px 8px; font-size:11px; opacity:.75; }
+.table-wrap { overflow:auto; border:1px solid var(--line); border-radius:16px; margin:14px 0; }
+table { width:100%; border-collapse:collapse; min-width:720px; }
+th,td { border-bottom:1px solid var(--line); padding:11px 12px; text-align:left; vertical-align:top; }
+th { background:var(--panel2); color:var(--accent); }
+tr:last-child td { border-bottom:0; }
+.visual { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:16px; overflow:hidden; margin:18px 0; }
+svg { width:100%; height:auto; color:var(--accent2); }
+.svg-box rect { fill:rgba(102,217,239,.08); stroke:var(--accent2); stroke-width:2; }
+.svg-box.small rect { fill:rgba(213,157,25,.08); stroke:var(--accent); }
+svg text { fill:var(--text); font-size:18px; font-weight:700; }
+svg .muted, svg .caption { fill:var(--muted); font-size:14px; font-weight:500; }
+.controls { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+select, textarea { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; }
+.result { margin-top:12px; border:1px dashed var(--line); background:rgba(255,255,255,.035); border-radius:14px; padding:12px; min-height:46px; }
+.schemaBox { margin-right:8px; } label { display:block; margin:8px 0; }
+.tabs { border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+.tab-buttons { display:flex; flex-wrap:wrap; gap:0; background:var(--panel2); border-bottom:1px solid var(--line); }
+.tab { border-radius:0; border:0; border-right:1px solid var(--line); }
+.tab.active { background:var(--accent); color:#111; }
+.tab-panel { display:none; padding:18px; } .tab-panel.active { display:block; }
+.playground { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,.85fr); gap:16px; }
+textarea#yamlInput { width:100%; min-height:430px; font-family:var(--mono); font-size:14px; line-height:1.45; resize:vertical; }
+.tree ul { list-style:none; margin:0 0 0 16px; padding-left:13px; border-left:1px solid var(--line); }
+.tree li { margin:6px 0; font-family:var(--mono); font-size:13px; }
+.check li::marker { color:var(--ok); }
+.refs li { margin:8px 0; }
+.progress { position:fixed; top:0; left:0; height:4px; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); z-index:20; }
+.badge { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:4px 8px; margin:3px; color:var(--muted); font-size:12px; }
+.hidden-by-search { display:none !important; }
+@media (max-width: 980px) { .layout { grid-template-columns:1fr; } aside { position:relative; height:auto; } main { padding:16px; } .hero-grid,.grid.two,.grid.three,.split,.playground { grid-template-columns:1fr; } .nav { max-height:260px; overflow:auto; } }
+@media print { aside,.side-actions,.copy,.progress { display:none; } .layout { display:block; } body { background:white; color:black; } .section,.hero-card,.card { box-shadow:none; break-inside:avoid; } }
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="yaml">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="yaml" data-library-root="../../">
+<div class="progress" id="progress"></div>
+<div class="layout">
+<aside>
+  <div class="brand"><div class="logo">Y</div><div><h1>YAML A-to-Z</h1><p>Interactive dense guide</p></div></div>
+  <input id="search" class="search" placeholder="Search sections…" aria-label="Search sections">
+  <div class="side-actions"><button id="theme" type="button">theme</button><button id="expand" type="button">open details</button><button onclick="window.print()" type="button">print</button></div>
+  <nav class="nav" id="nav"><a href="#orientation"><span>01</span>1. Orientation</a>
+<a href="#data-model"><span>02</span>2. The YAML data model</a>
+<a href="#syntax-core"><span>03</span>3. Core syntax from simple to advanced</a>
+<a href="#scalars"><span>04</span>4. Scalars</a>
+<a href="#multiline"><span>05</span>5. Multiline scalars</a>
+<a href="#comments-docs"><span>06</span>6. Comments, document streams, and boundaries</a>
+<a href="#anchors"><span>07</span>7. Anchors, aliases, and merge keys</a>
+<a href="#tags"><span>08</span>8. Tags, directives, and explicit typing</a>
+<a href="#versioning"><span>09</span>9. YAML 1.1 vs YAML 1.2 behavior</a>
+<a href="#json-compat"><span>10</span>10. YAML and JSON</a>
+<a href="#schema-validation"><span>11</span>11. Schema validation</a>
+<a href="#security"><span>12</span>12. Security and safety</a>
+<a href="#tooling"><span>13</span>13. Tooling ecosystem</a>
+<a href="#design"><span>14</span>14. Designing good YAML configuration</a>
+<a href="#patterns"><span>15</span>15. Production patterns and anti-patterns</a>
+<a href="#cookbook"><span>16</span>16. Cookbook</a>
+<a href="#playground"><span>17</span>17. Interactive YAML playground</a>
+<a href="#advanced"><span>18</span>18. Advanced internals</a>
+<a href="#migration"><span>19</span>19. Versioning, migration, and compatibility</a>
+<a href="#checklists"><span>20</span>20. Operational checklists</a>
+<a href="#cheatsheet"><span>21</span>21. Syntax cheat sheet</a>
+<a href="#comparison"><span>22</span>22. YAML compared with adjacent data languages</a>
+<a href="#failure-modes"><span>23</span>23. Failure modes most teams underestimate</a>
+<a href="#references"><span>24</span>24. References and source trail</a></nav>
+</aside>
+<main>
+  <header class="hero"><div class="hero-card"><div class="kicker">Data serialization · configuration · schema discipline</div><h1 class="big">YAML from first principles to production governance.</h1><p>A compact but dense A-to-Z guide covering syntax, data modeling, multiline text, anchors, tags, schema validation, security, parser differences, real-world ecosystem patterns, and practical review heuristics.</p><div class="hero-grid"><div class="metric"><strong>3</strong>node kinds</div><div class="metric"><strong>24</strong>sections</div><div class="metric"><strong>offline</strong>single-file HTML</div><div class="metric"><strong>interactive</strong>lint + diagrams</div></div></div></header>
+  <section id="orientation" class="section"><div class="eyebrow">Mental model first</div><h2>1. Orientation: what YAML is actually for</h2>
+<p>YAML is a human-oriented data serialization language. Its job is not computation. Its job is to express structured data in a way humans can read, edit, review, diff, and hand off. Treat YAML as a <strong>configuration and data boundary language</strong>, not as a programming language.</p>
+<div class="grid two">
+  <div class="card"><h3>YAML is good at</h3><ul><li>Configuration files</li><li>Deployment descriptors</li><li>Human-editable structured data</li><li>Policy, automation, workflows, manifests</li><li>Documents where comments matter</li></ul></div>
+  <div class="card warn"><h3>YAML is risky for</h3><ul><li>Untrusted input with unsafe loaders</li><li>Large deeply nested data</li><li>Ambiguous scalar values</li><li>Configuration that becomes hidden code</li><li>State requiring exact round-trip fidelity across tools</li></ul></div>
+</div>
+<figure class="visual">
+<svg viewBox="0 0 920 230" role="img" aria-label="YAML pipeline diagram"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="currentColor"/></marker></defs>
+<g class="svg-box"><rect x="20" y="55" width="155" height="90" rx="16"/><text x="97" y="92" text-anchor="middle">YAML text</text><text x="97" y="119" text-anchor="middle" class="muted">indentation + tokens</text></g>
+<path d="M185 100 H260" marker-end="url(#arrow)"/>
+<g class="svg-box"><rect x="270" y="55" width="155" height="90" rx="16"/><text x="347" y="92" text-anchor="middle">Parser</text><text x="347" y="119" text-anchor="middle" class="muted">events</text></g>
+<path d="M435 100 H510" marker-end="url(#arrow)"/>
+<g class="svg-box"><rect x="520" y="55" width="160" height="90" rx="16"/><text x="600" y="92" text-anchor="middle">Representation</text><text x="600" y="119" text-anchor="middle" class="muted">graph of nodes</text></g>
+<path d="M690 100 H765" marker-end="url(#arrow)"/>
+<g class="svg-box"><rect x="775" y="55" width="125" height="90" rx="16"/><text x="837" y="92" text-anchor="middle">Native</text><text x="837" y="119" text-anchor="middle" class="muted">objects</text></g>
+<text x="460" y="190" text-anchor="middle" class="caption">The visible file is not the whole semantics. Loader, schema, tags, and application rules complete the meaning.</text>
+</svg></figure>
+<div class="callout"><strong>Working rule:</strong> write YAML so that another human can correctly edit it without knowing the parser’s edge cases.</div>
+</section>
+<section id="data-model" class="section"><div class="eyebrow">Three node kinds</div><h2>2. The YAML data model</h2>
+<p>Everything in YAML reduces to three node kinds: <strong>scalar</strong>, <strong>sequence</strong>, and <strong>mapping</strong>. Advanced YAML is mostly about how these nodes are written, tagged, anchored, validated, transformed, and loaded into application-specific objects.</p>
+<div class="grid three">
+  <div class="card"><h3>Scalar</h3><p>A single value.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">name: Paul
+age: 39
+active: true
+empty: null
+quoted: &quot;0123&quot;</code></pre></div>
+  <div class="card"><h3>Sequence</h3><p>An ordered list.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">languages:
+  - YAML
+  - JSON
+  - TOML
+  - XML</code></pre></div>
+  <div class="card"><h3>Mapping</h3><p>A key-value association.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">service:
+  name: api
+  port: 8080
+  replicas: 3</code></pre></div>
+</div>
+<details open><summary>Why this matters</summary><p>Most YAML confusion comes from mixing <em>surface syntax</em> with <em>semantic shape</em>. The surface may use block style, flow style, anchors, tags, or multiline forms, but the resulting shape is still scalars, sequences, and mappings.</p></details>
+</section>
+<section id="syntax-core" class="section"><div class="eyebrow">Indentation, mappings, sequences, flow</div><h2>3. Core syntax from simple to advanced</h2>
+<div class="split"><div>
+<h3>Block style mappings</h3>
+<pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">app:
+  name: inventory-api
+  environment: production
+  port: 8080
+  features:
+    audit_log: true
+    cache: redis</code></pre>
+</div><div>
+<h3>Block style sequences</h3>
+<pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">containers:
+  - name: web
+    image: nginx:1.27
+    ports:
+      - 80
+      - 443
+  - name: sidecar
+    image: fluentbit:latest</code></pre>
+</div></div>
+<div class="grid two">
+<div class="card"><h3>Flow style</h3><p>Useful for tiny values, bad for large configs.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">ports: [80, 443]
+labels: {tier: web, owner: platform}
+points:
+  - {x: 1, y: 2}
+  - {x: 3, y: 4}</code></pre></div>
+<div class="card"><h3>Indentation rules</h3><ul><li>Use spaces, not tabs.</li><li>Choose 2 spaces unless a tool requires otherwise.</li><li>Sibling keys must align exactly.</li><li>Children must be indented deeper than parents.</li><li>Do not align values with decorative spacing unless your team enforces it.</li></ul></div>
+</div>
+<figure class="visual"><svg viewBox="0 0 920 300" role="img" aria-label="Indentation tree"><g class="svg-box"><rect x="30" y="20" width="180" height="50" rx="12"/><text x="120" y="52" text-anchor="middle">root mapping</text></g><path d="M120 70 V105"/><path d="M120 105 H295"/><path d="M120 105 H545"/><g class="svg-box"><rect x="230" y="105" width="130" height="48" rx="12"/><text x="295" y="136" text-anchor="middle">app</text></g><g class="svg-box"><rect x="480" y="105" width="130" height="48" rx="12"/><text x="545" y="136" text-anchor="middle">database</text></g><path d="M295 153 V190"/><path d="M295 190 H205"/><path d="M295 190 H385"/><g class="svg-box small"><rect x="145" y="190" width="120" height="42" rx="10"/><text x="205" y="217" text-anchor="middle">name</text></g><g class="svg-box small"><rect x="325" y="190" width="120" height="42" rx="10"/><text x="385" y="217" text-anchor="middle">port</text></g><path d="M545 153 V190"/><path d="M545 190 H520"/><path d="M545 190 H700"/><g class="svg-box small"><rect x="460" y="190" width="120" height="42" rx="10"/><text x="520" y="217" text-anchor="middle">host</text></g><g class="svg-box small"><rect x="640" y="190" width="120" height="42" rx="10"/><text x="700" y="217" text-anchor="middle">pool</text></g><text x="455" y="275" text-anchor="middle" class="caption">Indentation is the visible form of tree depth. Misalignment changes structure.</text></svg></figure>
+</section>
+<section id="scalars" class="section"><div class="eyebrow">Most production bugs live here</div><h2>4. Scalars: strings, numbers, booleans, nulls</h2>
+<p>YAML’s surface is pleasant because many scalars can be written without quotes. That same convenience creates ambiguity. Quote values when the exact type matters, when a value resembles a number, boolean, null, date, colon-containing string, leading-zero code, version number, or command.</p>
+<div class="table-wrap"><table><thead><tr><th>Value</th><th>Risk</th><th>Safer form</th><th>Reason</th></tr></thead><tbody>
+<tr><td><code>yes</code></td><td>YAML 1.1 boolean in many tools</td><td><code>"yes"</code></td><td>Preserve string intent.</td></tr>
+<tr><td><code>on</code></td><td>Boolean in older schemas/tools</td><td><code>"on"</code></td><td>Common in GitHub Actions and env vars.</td></tr>
+<tr><td><code>0123</code></td><td>Leading zero ambiguity</td><td><code>"0123"</code></td><td>ZIP codes, IDs, codes are strings.</td></tr>
+<tr><td><code>1.0</code></td><td>Float, not version string</td><td><code>"1.0"</code></td><td>Version identity is not arithmetic.</td></tr>
+<tr><td><code>2026-06-02</code></td><td>Date/timestamp in some loaders</td><td><code>"2026-06-02"</code></td><td>Preserve lexical value.</td></tr>
+<tr><td><code>null</code>, <code>~</code></td><td>Null</td><td><code>"null"</code></td><td>Use only if string literal is meant.</td></tr>
+</tbody></table></div>
+<div class="split"><div><h3>Plain scalar</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">safe_string: hello
+risky_string: on
+path: /var/lib/app
+url: https://example.com</code></pre></div><div><h3>Quoted scalar</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">explicit_string: &quot;on&quot;
+single_quoted: &#x27;literal backslash: \n&#x27;
+double_quoted: &quot;line
+with escape&quot;
+code: &quot;00123&quot;</code></pre></div></div>
+<div class="callout danger"><strong>Operational heuristic:</strong> use plain scalars for ordinary prose-like strings only. Use quotes for identifiers, ports-as-strings, versions, dates, env vars, feature flags, and anything read by automation.</div>
+</section>
+<section id="multiline" class="section"><div class="eyebrow">Literal vs folded blocks</div><h2>5. Multiline scalars</h2>
+<p>YAML has two major block scalar families: <strong>literal</strong> (<code>|</code>) and <strong>folded</strong> (<code>&gt;</code>). Literal preserves line breaks. Folded converts most line breaks into spaces while preserving paragraph breaks. Chomp indicators control trailing newlines.</p>
+<div class="grid two">
+<div class="card"><h3>Literal block <code>|</code></h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">script: |
+  set -euo pipefail
+  echo &quot;Deploying&quot;
+  ./deploy.sh</code></pre><p>Use for scripts, certificates, config snippets, logs, exact text.</p></div>
+<div class="card"><h3>Folded block <code>&gt;</code></h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">message: &gt;
+  This becomes one long line
+  unless there is a blank line.
+
+  This is a new paragraph.</code></pre><p>Use for wrapped prose, descriptions, annotations.</p></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Indicator</th><th>Meaning</th><th>Typical use</th></tr></thead><tbody><tr><td><code>|</code></td><td>Preserve line breaks</td><td>Scripts, PEM, exact text</td></tr><tr><td><code>&gt;</code></td><td>Fold line breaks to spaces</td><td>Descriptions, prose</td></tr><tr><td><code>|-</code>, <code>&gt;-</code></td><td>Strip final newline</td><td>Exact env var or token payload</td></tr><tr><td><code>|+</code>, <code>&gt;+</code></td><td>Keep extra trailing newlines</td><td>Rare; exact document text</td></tr><tr><td><code>|2</code></td><td>Explicit indentation indicator</td><td>When leading spaces matter</td></tr></tbody></table></div>
+</section>
+<section id="comments-docs" class="section"><div class="eyebrow">YAML as a stream format</div><h2>6. Comments, document streams, and boundaries</h2>
+<p>YAML comments are for human context and are not part of the data model. Do not rely on comments surviving parse/emit round trips unless your tool explicitly preserves them.</p>
+<div class="split"><div><h3>Single document</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">---
+name: app
+version: &quot;1.0&quot;
+# End marker is optional
+...</code></pre></div><div><h3>Multiple documents in one stream</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">---
+kind: Service
+metadata:
+  name: api
+---
+kind: Deployment
+metadata:
+  name: api
+...</code></pre></div></div>
+<div class="card"><h3>When multi-document YAML is appropriate</h3><p>Use it for manifest streams where a consumer expects multiple resources in one file, such as Kubernetes manifests. Avoid it for ordinary application config unless the application clearly defines stream semantics.</p></div>
+</section>
+<section id="anchors" class="section"><div class="eyebrow">Reuse without preprocessing</div><h2>7. Anchors, aliases, and merge keys</h2>
+<p>Anchors mark a node. Aliases refer to that node. Merge keys are a widely supported YAML feature for merging mappings, but they are a common portability edge because not every tool handles them equally.</p>
+<div class="grid two"><div class="card"><h3>Anchor and alias</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">defaults: &amp;defaults
+  retries: 3
+  timeout: 30
+
+service_a:
+  &lt;&lt;: *defaults
+  url: https://a.example
+
+service_b:
+  &lt;&lt;: *defaults
+  timeout: 10
+  url: https://b.example</code></pre></div><div class="card warn"><h3>Use carefully</h3><ul><li>Good for local, human-reviewed repetition.</li><li>Bad when downstream tools render, transform, diff, or patch YAML.</li><li>Aliases can create unexpected shared identity in some loaders.</li><li>Large anchor systems become a hidden template language.</li></ul></div></div>
+<figure class="visual"><svg viewBox="0 0 920 280" role="img" aria-label="Anchor alias diagram"><g class="svg-box"><rect x="60" y="40" width="240" height="95" rx="16"/><text x="180" y="75" text-anchor="middle">&amp;defaults</text><text x="180" y="104" text-anchor="middle" class="muted">retries: 3, timeout: 30</text></g><path d="M300 90 H420" marker-end="url(#arrow)"/><path d="M300 90 C390 175, 440 195, 530 200" marker-end="url(#arrow)"/><g class="svg-box"><rect x="430" y="40" width="230" height="95" rx="16"/><text x="545" y="75" text-anchor="middle">service_a</text><text x="545" y="104" text-anchor="middle" class="muted">&lt;&lt;: *defaults</text></g><g class="svg-box"><rect x="540" y="160" width="260" height="95" rx="16"/><text x="670" y="195" text-anchor="middle">service_b</text><text x="670" y="224" text-anchor="middle" class="muted">inherits then overrides timeout</text></g></svg></figure>
+</section>
+<section id="tags" class="section"><div class="eyebrow">Power features</div><h2>8. Tags, directives, and explicit typing</h2>
+<p>Tags tell a processor what kind of node it is. Most day-to-day YAML avoids explicit tags, but they matter in advanced systems and in security review because some libraries historically used tags to instantiate native objects.</p>
+<div class="grid two"><div class="card"><h3>Explicit scalar tags</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">as_string: !!str 123
+as_int: !!int &quot;123&quot;
+as_bool: !!bool &quot;true&quot;
+as_null: !!null &quot;&quot;</code></pre></div><div class="card"><h3>Directives</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">%YAML 1.2
+---
+name: explicit-versioned-document</code></pre></div></div>
+<div class="callout danger"><strong>Security rule:</strong> use safe loaders for untrusted YAML. Do not enable arbitrary object construction unless the source and execution path are controlled.</div>
+</section>
+<section id="versioning" class="section"><div class="eyebrow">The compatibility trap</div><h2>9. YAML 1.1 vs YAML 1.2 behavior</h2>
+<p>The current YAML language line is 1.2, with revision 1.2.2. YAML 1.2 was designed to align better with JSON, but many tools and habits still reflect YAML 1.1 behavior. The most visible production issue is implicit typing of words such as <code>yes</code>, <code>no</code>, <code>on</code>, and <code>off</code>.</p>
+<div class="interactive card"><h3>Version difference explorer</h3><p>Select a value to see the common interpretation risk.</p><div class="controls"><select id="versionValue"><option>yes</option><option>on</option><option>true</option><option>0123</option><option>2026-06-02</option><option>null</option><option>1.0</option></select><button id="versionExplain" type="button">explain</button></div><div id="versionOut" class="result"></div></div>
+<div class="table-wrap"><table><thead><tr><th>Scalar</th><th>YAML 1.1 risk</th><th>YAML 1.2-oriented expectation</th><th>Practical advice</th></tr></thead><tbody><tr><td><code>yes</code>/<code>no</code></td><td>Boolean</td><td>String unless schema says otherwise</td><td>Quote it.</td></tr><tr><td><code>on</code>/<code>off</code></td><td>Boolean</td><td>String unless schema says otherwise</td><td>Quote it.</td></tr><tr><td><code>true</code>/<code>false</code></td><td>Boolean</td><td>Boolean</td><td>Use only for true booleans.</td></tr><tr><td><code>null</code>/<code>~</code></td><td>Null</td><td>Null in common schemas</td><td>Quote literal strings.</td></tr><tr><td><code>0123</code></td><td>Possible octal/number ambiguity</td><td>Parser-dependent practical risk</td><td>Quote codes/IDs.</td></tr></tbody></table></div>
+</section>
+<section id="json-compat" class="section"><div class="eyebrow">Subset claim vs real-world tooling</div><h2>10. YAML and JSON</h2>
+<p>YAML 1.2 aims for JSON compatibility, and ordinary JSON documents are commonly consumed by YAML processors. In practice, “JSON is YAML” should be treated as a portability guideline, not a license to ignore parser differences, schema differences, comments, tags, anchors, duplicate keys, ordering, and loader behavior.</p>
+<div class="split"><div><h3>JSON-looking YAML</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="json">{&quot;name&quot;:&quot;app&quot;,&quot;ports&quot;:[80,443],&quot;enabled&quot;:true}</code></pre></div><div><h3>Equivalent idiomatic YAML</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">name: app
+ports:
+  - 80
+  - 443
+enabled: true</code></pre></div></div>
+<div class="callout"><strong>Practical stance:</strong> use JSON when machines are the primary editors; use YAML when humans are primary editors and comments/readability matter.</div>
+</section>
+<section id="schema-validation" class="section"><div class="eyebrow">Make the invisible contract explicit</div><h2>11. Schema validation</h2>
+<p>YAML by itself says whether a document is syntactically valid. It does not know whether your service requires <code>replicas</code>, whether <code>port</code> must be 1–65535, or whether <code>environment</code> must be one of <code>dev</code>, <code>stage</code>, or <code>prod</code>. That is schema territory.</p>
+<div class="grid two"><div class="card"><h3>YAML instance</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">name: inventory-api
+environment: prod
+port: 8080
+replicas: 3
+features:
+  audit_log: true</code></pre></div><div class="card"><h3>JSON Schema written as YAML</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">$schema: https://json-schema.org/draft/2020-12/schema
+type: object
+required: [name, environment, port]
+properties:
+  name:
+    type: string
+  environment:
+    enum: [dev, stage, prod]
+  port:
+    type: integer
+    minimum: 1
+    maximum: 65535
+  replicas:
+    type: integer
+    minimum: 1
+additionalProperties: false</code></pre></div></div>
+<div class="card"><h3>Validation layers</h3><ol><li><strong>Syntax validation:</strong> can the YAML parse?</li><li><strong>Schema validation:</strong> does the shape match the contract?</li><li><strong>Semantic validation:</strong> do the values make operational sense?</li><li><strong>Policy validation:</strong> does the config comply with organization rules?</li><li><strong>Runtime validation:</strong> does the consuming system accept and behave as expected?</li></ol></div>
+<div class="interactive card"><h3>Mini schema reasoning exercise</h3><p>Toggle each field to see whether the toy config passes the simplified contract.</p><label><input type="checkbox" class="schemaBox" data-field="name" checked> name present</label><label><input type="checkbox" class="schemaBox" data-field="env" checked> environment is prod/stage/dev</label><label><input type="checkbox" class="schemaBox" data-field="port" checked> port is integer 1–65535</label><label><input type="checkbox" class="schemaBox" data-field="extra"> extra property present</label><div id="schemaOut" class="result"></div></div>
+</section>
+<section id="security" class="section"><div class="eyebrow">YAML can be an execution boundary</div><h2>12. Security and safety</h2>
+<p>YAML often crosses trust boundaries: CI workflows, deployment manifests, package metadata, cloud-init files, IaC templates, Kubernetes resources, Ansible playbooks, and application config. A YAML file can change what code runs, where secrets go, what network is exposed, and which permissions exist.</p>
+<div class="grid two"><div class="card danger"><h3>Unsafe patterns</h3><ul><li>Using unsafe object loaders on untrusted YAML.</li><li>Letting PRs modify CI workflows without review.</li><li>Accepting arbitrary anchors/aliases in high-scale inputs.</li><li>Storing secrets directly in YAML.</li><li>Allowing duplicate keys to silently override.</li><li>Mixing templates and YAML without rendering validation.</li></ul></div><div class="card"><h3>Safer patterns</h3><ul><li>Use safe loaders.</li><li>Validate after template rendering.</li><li>Use secret managers or sealed/encrypted secret workflows.</li><li>Pin schemas and tool versions.</li><li>Lint in CI.</li><li>Disallow unknown fields where possible.</li><li>Keep privileges explicit and minimal.</li></ul></div></div>
+<div class="callout danger"><strong>Review rule:</strong> a YAML change is not “just config” when a system executes, deploys, authenticates, routes, scales, or grants permissions from it.</div>
+</section>
+<section id="tooling" class="section"><div class="eyebrow">Parsers, linters, formatters, query tools</div><h2>13. Tooling ecosystem</h2>
+<div class="table-wrap"><table><thead><tr><th>Need</th><th>Common tools</th><th>What to watch</th></tr></thead><tbody><tr><td>Parse in Python</td><td>PyYAML, ruamel.yaml</td><td>Safe load vs unsafe load; comment preservation.</td></tr><tr><td>Parse in JS/TS</td><td>yaml package, js-yaml</td><td>Schema/version behavior and duplicate key policy.</td></tr><tr><td>Parse in Go</td><td>gopkg.in/yaml.v3, sigs.k8s.io/yaml</td><td>JSON struct tag mapping, Kubernetes conversion behavior.</td></tr><tr><td>Lint</td><td>yamllint, Spectral, kube-linter, actionlint</td><td>Tool-specific rules and false positives.</td></tr><tr><td>Query/transform</td><td>yq, jq after conversion</td><td>Round-trip fidelity, comments, anchors.</td></tr><tr><td>Validate</td><td>JSON Schema validators, kubeconform, kubeval, OpenAPI validators</td><td>Schema draft compatibility.</td></tr><tr><td>Editor support</td><td>VS Code YAML extension, schema store</td><td>Correct schema association.</td></tr></tbody></table></div>
+<div class="grid two"><div class="card"><h3>Example yamllint config</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">---
+extends: default
+rules:
+  line-length:
+    max: 120
+    level: warning
+  truthy:
+    allowed-values: [&#x27;true&#x27;, &#x27;false&#x27;]
+  indentation:
+    spaces: 2
+    indent-sequences: consistent</code></pre></div><div class="card"><h3>Example yq commands</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="bash"># Read a field
+yq &#x27;.service.port&#x27; config.yaml
+
+# Update a field
+yq -i &#x27;.service.replicas = 3&#x27; config.yaml
+
+# Convert YAML to JSON
+yq -o=json &#x27;.&#x27; config.yaml</code></pre></div></div>
+</section>
+<section id="design" class="section"><div class="eyebrow">A durable config discipline</div><h2>14. Designing good YAML configuration</h2>
+<p>Good YAML is not merely valid. It is stable under human editing, reviewable in diffs, compatible with tooling, and difficult to misinterpret.</p>
+<div class="grid three"><div class="card"><h3>Shape</h3><ul><li>Prefer explicit sections.</li><li>Limit nesting depth.</li><li>Use sequences for repeated things.</li><li>Use mappings for named things.</li><li>Keep polymorphism rare.</li></ul></div><div class="card"><h3>Names</h3><ul><li>Use consistent key casing.</li><li>Prefer singular vs plural intentionally.</li><li>Avoid abbreviations unless domain-standard.</li><li>Keep booleans affirmative: <code>enabled</code>, not <code>notDisabled</code>.</li></ul></div><div class="card"><h3>Evolution</h3><ul><li>Add version fields.</li><li>Deprecate before removing.</li><li>Validate unknown fields.</li><li>Document defaults.</li><li>Make migrations explicit.</li></ul></div></div>
+<div class="split"><div><h3>Less durable</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">cfg:
+  x: true
+  stuff:
+    - api,8080,prod
+    - web,80,prod</code></pre></div><div><h3>More durable</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">schema_version: 1
+services:
+  - name: api
+    port: 8080
+    environment: prod
+    enabled: true
+  - name: web
+    port: 80
+    environment: prod
+    enabled: true</code></pre></div></div>
+<div class="callout"><strong>Design invariant:</strong> every key should have a stable meaning, a known type, an owner, a defaulting rule, and a validation rule.</div>
+</section>
+<section id="patterns" class="section"><div class="eyebrow">How YAML succeeds or rots</div><h2>15. Production patterns and anti-patterns</h2>
+<div class="grid two"><div class="card"><h3>Patterns that scale</h3><ul><li><strong>Schema-first config:</strong> document the allowed shape before teams copy examples.</li><li><strong>Small overlays:</strong> base config plus environment-specific patches.</li><li><strong>Generated lock files:</strong> separate human source from machine-resolved output.</li><li><strong>Examples as tests:</strong> every example file validates in CI.</li><li><strong>Explicit defaults:</strong> avoid invisible behavior when stakes are high.</li></ul></div><div class="card warn"><h3>Anti-patterns</h3><ul><li><strong>YAML as a programming language:</strong> complex anchors, custom tags, template sprawl.</li><li><strong>Stringly typed everything:</strong> every value is text until runtime explodes.</li><li><strong>Silent unknown fields:</strong> typos are accepted and ignored.</li><li><strong>Mixed abstraction layers:</strong> one file configures app, infra, secret policy, and rollout logic.</li><li><strong>Parser lottery:</strong> local tool, CI tool, and runtime tool parse differently.</li></ul></div></div>
+<div class="interactive card"><h3>Config design rubric</h3><p>Score a YAML file before adopting it as an interface.</p><div class="rubric" id="rubric"></div><div id="rubricOut" class="result"></div></div>
+</section>
+<section id="cookbook" class="section"><div class="eyebrow">Read examples by ecosystem</div><h2>16. Cookbook: real-world YAML forms</h2>
+<div class="tabs"><div class="tab-buttons" role="tablist"><button class="tab active" data-tab="k8s">Kubernetes</button><button class="tab" data-tab="gha">GitHub Actions</button><button class="tab" data-tab="compose">Docker Compose</button><button class="tab" data-tab="ansible">Ansible</button><button class="tab" data-tab="openapi">OpenAPI</button><button class="tab" data-tab="cloudinit">cloud-init</button></div>
+<div class="tab-panel active" id="tab-k8s"><p>Kubernetes YAML is API-object YAML. The true contract is the Kubernetes API schema, not YAML alone.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: inventory-api
+  template:
+    metadata:
+      labels:
+        app: inventory-api
+    spec:
+      containers:
+        - name: api
+          image: example/inventory-api:1.0.0
+          ports:
+            - containerPort: 8080</code></pre></div>
+<div class="tab-panel" id="tab-gha"><p>GitHub Actions YAML is a workflow language. Watch <code>on</code>: it is a key and should remain exact.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests
+        run: npm test</code></pre></div>
+<div class="tab-panel" id="tab-compose"><p>Compose YAML defines multi-container app topology. Prefer explicit service names, healthchecks, and named volumes.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">services:
+  web:
+    image: nginx:1.27
+    ports:
+      - &quot;8080:80&quot;
+    depends_on:
+      - api
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+  db:
+    image: postgres:16
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:</code></pre></div>
+<div class="tab-panel" id="tab-ansible"><p>Ansible YAML expresses tasks. It is declarative-looking but can execute substantial operational change.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">- name: Configure web servers
+  hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Ensure service is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true</code></pre></div>
+<div class="tab-panel" id="tab-openapi"><p>OpenAPI YAML describes HTTP APIs. Schema clarity matters because clients, docs, tests, and gateways may be generated from it.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">openapi: 3.1.0
+info:
+  title: Inventory API
+  version: &quot;1.0.0&quot;
+paths:
+  /items:
+    get:
+      responses:
+        &quot;200&quot;:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, name]
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string</code></pre></div>
+<div class="tab-panel" id="tab-cloudinit"><p>cloud-init YAML configures machines at first boot. Treat it like boot-time code.</p><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">#cloud-config
+package_update: true
+packages:
+  - nginx
+write_files:
+  - path: /etc/motd
+    content: |
+      Managed by cloud-init.
+runcmd:
+  - systemctl enable nginx
+  - systemctl start nginx</code></pre></div></div>
+</section>
+<section id="playground" class="section"><div class="eyebrow">Heuristic linting and structure view</div><h2>17. Interactive YAML playground</h2>
+<p>This offline playground intentionally uses a small heuristic analyzer rather than a full YAML parser. It is meant to teach review instincts: indentation, duplicate keys, risky scalars, anchors, aliases, and multiline blocks.</p>
+<div class="playground"><textarea id="yamlInput" spellcheck="false">app:
+  name: inventory-api
+  port: 8080
+  enabled: true
+  env:
+    LOG_LEVEL: info
+    FEATURE_FLAG: "on"
+  replicas: 3
+  command: |
+    set -e
+    echo "starting"
+</textarea><div class="playout"><button id="analyzeYaml" type="button">analyze YAML</button><div id="lintOut" class="result"></div><h3>Indentation outline</h3><div id="outlineOut" class="tree"></div></div></div>
+</section>
+<section id="advanced" class="section"><div class="eyebrow">Representation graph, events, round-trip limits</div><h2>18. Advanced internals</h2>
+<p>Advanced YAML work requires separating five layers:</p>
+<ol><li><strong>Presentation:</strong> the characters, indentation, comments, style choices, and ordering visible in the file.</li><li><strong>Serialization tree:</strong> the structural tree emitted by a parser.</li><li><strong>Representation graph:</strong> nodes with tags, anchors, aliases, and identity relationships.</li><li><strong>Native objects:</strong> language-specific maps, lists, strings, numbers, booleans, nulls, dates, or custom objects.</li><li><strong>Application semantics:</strong> what the consuming system does with the loaded values.</li></ol>
+<div class="grid two"><div class="card"><h3>Round-trip danger</h3><p>Parse and emit may reorder keys, drop comments, normalize quotes, expand anchors, alter scalar style, or change implicit typing. Use round-trip-aware libraries only when preserving human-authored presentation matters.</p></div><div class="card"><h3>Event stream idea</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="text">StreamStart
+DocumentStart
+MappingStart
+Scalar(&quot;app&quot;)
+MappingStart
+Scalar(&quot;name&quot;)
+Scalar(&quot;api&quot;)
+MappingEnd
+DocumentEnd
+StreamEnd</code></pre></div></div>
+<div class="callout"><strong>Advanced rule:</strong> when YAML is part of a public contract, pin parser behavior and test examples across every language/tool that consumes it.</div>
+</section>
+<section id="migration" class="section"><div class="eyebrow">Make change survivable</div><h2>19. Versioning, migration, and compatibility</h2>
+<div class="grid two"><div class="card"><h3>Versioned config</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">schema_version: 2
+service:
+  name: inventory-api
+runtime:
+  image: example/inventory-api:2.0.0
+  replicas:
+    min: 2
+    max: 10</code></pre></div><div class="card"><h3>Compatibility strategy</h3><ul><li>Read old versions for a defined window.</li><li>Emit current version only.</li><li>Keep migration scripts deterministic.</li><li>Fail loudly on unknown future versions.</li><li>Document breaking changes with examples.</li></ul></div></div>
+<p>Compatibility is not just syntax. A YAML file can remain parseable while becoming semantically invalid for the consuming system.</p>
+</section>
+<section id="checklists" class="section"><div class="eyebrow">Review before trust</div><h2>20. Operational checklists</h2>
+<div class="grid two"><div class="card"><h3>Author checklist</h3><ul class="check"><li>Spaces only, consistent indentation.</li><li>Risky scalars quoted.</li><li>Required fields present.</li><li>Unknown fields rejected or documented.</li><li>Examples validate in CI.</li><li>Secrets not committed.</li><li>Comments explain why, not just what.</li><li>Rendered output validated after templating.</li></ul></div><div class="card"><h3>Reviewer checklist</h3><ul class="check"><li>Does this config grant permissions?</li><li>Does it change runtime execution?</li><li>Could duplicate keys hide overrides?</li><li>Could an environment variable be mis-typed?</li><li>Are anchors making logic invisible?</li><li>Do CI/runtime parsers match local parser behavior?</li><li>Is rollback obvious?</li><li>Is the blast radius bounded?</li></ul></div></div>
+<div class="callout"><strong>Conclusion:</strong> YAML is safest when treated as a governed interface: parseable, validated, reviewed, versioned, and constrained.</div>
+</section>
+
+<section id="cheatsheet" class="section"><div class="eyebrow">Compact reference</div><h2>21. Syntax cheat sheet</h2>
+<p>This section compresses the surface grammar and common authoring decisions into a working reference.</p>
+<div class="table-wrap"><table><thead><tr><th>Need</th><th>YAML form</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Mapping</td><td><code>key: value</code></td><td>Key-value pair. Keys are usually strings.</td></tr>
+<tr><td>Nested mapping</td><td><code>parent:
+  child: value</code></td><td>Child indentation must be deeper than parent.</td></tr>
+<tr><td>Sequence</td><td><code>- item</code></td><td>Dash introduces list item.</td></tr>
+<tr><td>Sequence of maps</td><td><code>- name: api
+  port: 8080</code></td><td>Common for containers, routes, tasks, jobs.</td></tr>
+<tr><td>Flow list</td><td><code>[a, b, c]</code></td><td>Good for short lists only.</td></tr>
+<tr><td>Flow map</td><td><code>{a: 1, b: 2}</code></td><td>Good for small coordinate-like records.</td></tr>
+<tr><td>Comment</td><td><code># note</code></td><td>Not part of the data model.</td></tr>
+<tr><td>Literal text</td><td><code>|</code></td><td>Preserves newlines.</td></tr>
+<tr><td>Folded text</td><td><code>&gt;</code></td><td>Folds most line breaks to spaces.</td></tr>
+<tr><td>Strip final newline</td><td><code>|-</code> or <code>&gt;-</code></td><td>Useful for exact string payloads.</td></tr>
+<tr><td>Anchor</td><td><code>&amp;name</code></td><td>Marks a node for reuse.</td></tr>
+<tr><td>Alias</td><td><code>*name</code></td><td>Refers to an anchored node.</td></tr>
+<tr><td>Merge</td><td><code>&lt;&lt;: *defaults</code></td><td>Useful but portability-sensitive.</td></tr>
+<tr><td>Tag</td><td><code>!!str 123</code></td><td>Explicit type instruction to loader.</td></tr>
+<tr><td>Document start</td><td><code>---</code></td><td>Separates documents in streams.</td></tr>
+<tr><td>Document end</td><td><code>...</code></td><td>Explicit end; often omitted.</td></tr>
+</tbody></table></div>
+<div class="grid two"><div class="card"><h3>Dense canonical example</h3><pre class="code"><button class="copy" type="button">copy</button><code data-lang="yaml">%YAML 1.2
+---
+schema_version: 1
+metadata:
+  name: example
+  labels: {tier: backend, owner: platform}
+defaults: &amp;service_defaults
+  retries: 3
+  timeout_seconds: 30
+services:
+  - &lt;&lt;: *service_defaults
+    name: api
+    image: example/api:1.0.0
+    ports: [8080]
+    env:
+      FEATURE_FLAG: &quot;on&quot;
+      RELEASE_DATE: &quot;2026-06-02&quot;
+    startup: |
+      set -e
+      ./migrate
+      ./serve
+...</code></pre></div><div class="card"><h3>Style defaults</h3><ul><li>2-space indentation.</li><li>No tabs.</li><li>Quote risky strings.</li><li>Prefer block style for human-authored config.</li><li>Use flow style only for small inline records.</li><li>Avoid clever anchors in public interfaces.</li><li>Validate rendered YAML, not just source templates.</li></ul></div></div>
+</section>
+<section id="comparison" class="section"><div class="eyebrow">Language fit</div><h2>22. YAML compared with adjacent data languages</h2>
+<p>YAML sits between strict machine serialization and human-facing configuration. It is often chosen because it is easier to read than JSON, less verbose than XML, and more general than TOML, but it is also easier to misparse than all three when tooling is inconsistent.</p>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Best fit</th><th>Strength</th><th>Weakness</th><th>Use instead of YAML when…</th></tr></thead><tbody>
+<tr><td>JSON</td><td>APIs, machine exchange, logs</td><td>Strict, ubiquitous, simple model</td><td>No comments, noisy for humans</td><td>Machines are primary producers/consumers.</td></tr>
+<tr><td>TOML</td><td>Application config, package metadata</td><td>Clearer scalar typing, less foot-gunny</td><td>Less expressive for nested manifest streams</td><td>The config is mostly tables and simple values.</td></tr>
+<tr><td>XML</td><td>Document markup, mixed content, legacy systems</td><td>Namespaces, schemas, document structure</td><td>Verbose, heavy for simple config</td><td>Order, attributes, namespaces, or mixed text matter.</td></tr>
+<tr><td>HCL</td><td>Infrastructure definitions</td><td>Domain-friendly expressions and blocks</td><td>Toolchain-specific</td><td>You need Terraform/OpenTofu-style IaC language features.</td></tr>
+<tr><td>INI</td><td>Very simple config</td><td>Simple and old</td><td>No universal nested model</td><td>The shape is flat sections and strings.</td></tr>
+<tr><td>Protocol Buffers</td><td>Typed service contracts</td><td>Strong schema, binary efficiency</td><td>Less human-editable</td><td>Typed RPC/data contracts matter more than hand editing.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Choice rule:</strong> YAML is justified when humans must edit structured data and comments/readability matter enough to pay for validation discipline.</div>
+</section>
+<section id="failure-modes" class="section"><div class="eyebrow">Failure analysis</div><h2>23. Failure modes most teams underestimate</h2>
+<div class="grid two"><div class="card warn"><h3>Parser and loader mismatch</h3><p>A file passes local tooling but fails in runtime, or resolves different types in CI. Prevent it by testing with the same parser path the runtime uses.</p></div><div class="card warn"><h3>Template output drift</h3><p>Helm, Jinja, Kustomize, CI expressions, and environment substitution can produce YAML that differs from reviewed source. Validate final rendered output.</p></div><div class="card warn"><h3>Duplicate-key override</h3><p>Some parsers reject duplicates; others keep the last value. Duplicate keys can hide malicious or accidental overrides.</p></div><div class="card warn"><h3>Implicit scalar mutation</h3><p>Dates, booleans, numbers, and nulls can become native types before application code sees them.</p></div><div class="card warn"><h3>Comments as false authority</h3><p>Comments can lie, drift, or be stripped. Contracts must live in schema and tests, not comments alone.</p></div><div class="card warn"><h3>Config becoming code</h3><p>Anchors, aliases, templates, expressions, and custom tags can accumulate into an undocumented programming language.</p></div></div>
+<div class="card"><h3>Hardening sequence</h3><ol><li>Pick the consuming parser and schema version.</li><li>Define a schema or API contract.</li><li>Lint for readability and risky scalars.</li><li>Reject duplicate keys.</li><li>Render templates in CI.</li><li>Validate rendered output.</li><li>Run semantic/policy checks.</li><li>Keep examples as executable tests.</li></ol></div>
+</section>
+
+<section id="references" class="section"><div class="eyebrow">Primary and practical references</div><h2>24. References and source trail</h2>
+<ul class="refs">
+<li><a href="https://yaml.org/" target="_blank" rel="noreferrer">YAML.org official site</a></li>
+<li><a href="https://yaml.org/spec/1.2.2/" target="_blank" rel="noreferrer">YAML 1.2.2 specification</a></li>
+<li><a href="https://yaml.org/spec/1.2.2/ext/changes/" target="_blank" rel="noreferrer">Changes in YAML 1.2.2</a></li>
+<li><a href="https://json-schema.org/" target="_blank" rel="noreferrer">JSON Schema official site</a></li>
+<li><a href="https://json-schema-everywhere.github.io/yaml" target="_blank" rel="noreferrer">JSON Schema Everywhere: YAML validation notes</a></li>
+<li><a href="https://github.com/redhat-developer/vscode-yaml" target="_blank" rel="noreferrer">VS Code YAML extension and schema association</a></li>
+<li><a href="https://yamllint.readthedocs.io/" target="_blank" rel="noreferrer">yamllint documentation</a></li>
+<li><a href="https://mikefarah.gitbook.io/yq/" target="_blank" rel="noreferrer">yq documentation</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/" target="_blank" rel="noreferrer">Kubernetes object documentation</a></li>
+<li><a href="https://docs.github.com/actions" target="_blank" rel="noreferrer">GitHub Actions documentation</a></li>
+<li><a href="https://docs.docker.com/compose/" target="_blank" rel="noreferrer">Docker Compose documentation</a></li>
+<li><a href="https://docs.ansible.com/" target="_blank" rel="noreferrer">Ansible documentation</a></li>
+<li><a href="https://spec.openapis.org/oas/latest.html" target="_blank" rel="noreferrer">OpenAPI specification</a></li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+const $ = (q, el=document) => el.querySelector(q);
+const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+
+function updateProgress() {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  $('#progress').style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+updateProgress();
+
+$('#theme').addEventListener('click', () => document.body.classList.toggle('light'));
+$('#expand').addEventListener('click', () => $$('details').forEach(d => d.open = true));
+
+$$('.copy').forEach(btn => btn.addEventListener('click', async () => {
+  const text = btn.parentElement.querySelector('code').innerText;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'copied'; setTimeout(()=>btn.textContent='copy',900); }
+  catch { btn.textContent = 'select'; }
+}));
+
+const navLinks = $$('#nav a');
+const sections = $$('.section');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, {rootMargin:'-35% 0px -60% 0px', threshold:0});
+sections.forEach(s => obs.observe(s));
+
+$('#search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  sections.forEach(s => {
+    const hit = !q || s.innerText.toLowerCase().includes(q);
+    s.classList.toggle('hidden-by-search', !hit);
+  });
+  navLinks.forEach(a => {
+    const target = $(a.getAttribute('href'));
+    a.classList.toggle('hidden-by-search', target && target.classList.contains('hidden-by-search'));
+  });
+});
+
+const versionFacts = {
+  'yes': ['YAML 1.1 often treats this as boolean true.', 'YAML 1.2 core-like behavior generally treats only true/false as booleans.', 'Quote it when you mean the string "yes".'],
+  'on': ['YAML 1.1 often treats this as boolean true.', 'In many 1.2-oriented contexts this is a string, but ecosystem behavior varies.', 'Quote it, especially in env vars and workflow files.'],
+  'true': ['Boolean in both common expectations.', 'Use unquoted only when a real boolean is intended.', 'Use "true" when the consumer expects text.'],
+  '0123': ['Can be interpreted through legacy numeric rules or normalized by tooling.', 'Codes with leading zeroes should not be numeric.', 'Quote postal codes, IDs, account codes, and versions.'],
+  '2026-06-02': ['Some loaders produce a date/timestamp object.', 'Some loaders produce a string depending on schema.', 'Quote it unless the consumer explicitly expects a date type.'],
+  'null': ['Commonly resolves as null.', 'Same practical risk in modern tooling.', 'Quote it if you mean four letters.'],
+  '1.0': ['Usually a float, not a version identifier.', 'Same practical risk.', 'Quote versions.']
+};
+function explainVersion() {
+  const v = $('#versionValue').value;
+  $('#versionOut').innerHTML = `<strong>${v}</strong><ul>${versionFacts[v].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+$('#versionExplain').addEventListener('click', explainVersion);
+explainVersion();
+
+function schemaCheck() {
+  const state = Object.fromEntries($$('.schemaBox').map(b => [b.dataset.field, b.checked]));
+  const errors = [];
+  if(!state.name) errors.push('missing required field: name');
+  if(!state.env) errors.push('environment not in enum: dev, stage, prod');
+  if(!state.port) errors.push('port must be integer from 1 to 65535');
+  if(state.extra) errors.push('additionalProperties is false; extra key rejected');
+  $('#schemaOut').innerHTML = errors.length ? `<strong class="bad">Invalid</strong><ul>${errors.map(e=>`<li>${e}</li>`).join('')}</ul>` : '<strong style="color:var(--ok)">Valid under the toy contract.</strong>';
+}
+$$('.schemaBox').forEach(b => b.addEventListener('change', schemaCheck));
+schemaCheck();
+
+const rubricItems = [
+  'Schema exists and is versioned', 'Unknown fields are rejected or documented', 'Risky scalars are quoted',
+  'Secrets are externalized', 'Examples validate in CI', 'Nesting depth stays readable', 'Rollback path is clear', 'Parser/tool versions are pinned'
+];
+$('#rubric').innerHTML = rubricItems.map((r,i)=>`<label><input type="checkbox" class="rub" data-i="${i}"> ${r}</label>`).join('');
+function scoreRubric() {
+  const n = $$('.rub').filter(x=>x.checked).length;
+  const label = n >= 7 ? 'Strong interface' : n >= 5 ? 'Usable but needs hardening' : n >= 3 ? 'Fragile' : 'High-risk YAML interface';
+  $('#rubricOut').innerHTML = `<strong>${n} / ${rubricItems.length}: ${label}</strong>`;
+}
+$$('.rub').forEach(b => b.addEventListener('change', scoreRubric));
+scoreRubric();
+
+function analyzeYaml() {
+  const text = $('#yamlInput').value.replace(/\r\n/g,'\n');
+  const lines = text.split('\n');
+  const warnings = [];
+  const keyStack = new Map();
+  const outline = [];
+  const risky = /:\s*(yes|no|on|off|null|~|\d+\.\d+|0\d+|\d{4}-\d{2}-\d{2})\s*(#.*)?$/i;
+  let inBlock = false, blockIndent = 0;
+  lines.forEach((line, idx) => {
+    const n = idx + 1;
+    if(/	/.test(line)) warnings.push(`Line ${n}: tab character found; YAML indentation should use spaces.`);
+    if(/^\s*#|^\s*$/.test(line)) return;
+    const indent = (line.match(/^ */)||[''])[0].length;
+    if(inBlock && indent > blockIndent) return;
+    inBlock = false;
+    if(/^\s*[^:]+:\s*[|>]([-+])?(\d+)?\s*(#.*)?$/.test(line)) { inBlock = true; blockIndent = indent; }
+    if(risky.test(line)) warnings.push(`Line ${n}: risky unquoted scalar; quote it if string identity matters.`);
+    if(/&[A-Za-z0-9_-]+/.test(line)) warnings.push(`Line ${n}: anchor found; confirm downstream tools preserve/resolve it as expected.`);
+    if(/\*[A-Za-z0-9_-]+/.test(line)) warnings.push(`Line ${n}: alias found; confirm merge/identity behavior.`);
+    const m = line.match(/^\s*(?:-\s*)?([A-Za-z0-9_.-]+):(?:\s|$)/);
+    if(m) {
+      const scope = indent + ':' + m[1];
+      if(keyStack.has(scope)) warnings.push(`Line ${n}: possible duplicate key '${m[1]}' at indentation ${indent}; previous at line ${keyStack.get(scope)}.`);
+      keyStack.set(scope, n);
+      outline.push({indent, key:m[1], line:n});
+    }
+  });
+  if(!warnings.length) warnings.push('No heuristic warnings found. This is not a full parse or schema validation.');
+  $('#lintOut').innerHTML = `<ul>${warnings.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  const root = document.createElement('ul');
+  const stack = [{indent:-1, ul:root}];
+  outline.forEach(item => {
+    while(stack.length && item.indent <= stack[stack.length-1].indent) stack.pop();
+    const li = document.createElement('li');
+    li.textContent = `${' '.repeat(Math.max(0,item.indent))}${item.key}  (line ${item.line})`;
+    const ul = document.createElement('ul');
+    li.appendChild(ul);
+    stack[stack.length-1].ul.appendChild(li);
+    stack.push({indent:item.indent, ul});
+  });
+  $('#outlineOut').innerHTML = '';
+  $('#outlineOut').appendChild(root);
+}
+$('#analyzeYaml').addEventListener('click', analyzeYaml);
+analyzeYaml();
+
+$$('.tab').forEach(btn => btn.addEventListener('click', () => {
+  const id = btn.dataset.tab;
+  $$('.tab').forEach(b => b.classList.toggle('active', b === btn));
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+}));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XML A-to-Z · Interactive Field Manual</title>
+<style>
+:root{--bg:#08111b;--bg2:#0d1825;--panel:#122235;--panel2:#172b42;--line:#29445f;--ink:#eef6ff;--muted:#9fb6ca;--accent:#55d6be;--accent2:#7eb8ff;--warn:#ffce69;--danger:#ff7d8d;--ok:#84e296;--code:#071019;--shadow:0 16px 40px rgba(0,0,0,.28);--radius:15px}
+:root.light{--bg:#eef4f8;--bg2:#f9fbfd;--panel:#ffffff;--panel2:#edf5fb;--line:#c8dbe8;--ink:#102235;--muted:#526b7e;--accent:#087d75;--accent2:#246fbb;--warn:#985c00;--danger:#b5243f;--ok:#16762e;--code:#102131;--shadow:0 12px 30px rgba(36,64,89,.13)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent2)}button,input,textarea,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(7,16,26,.87);backdrop-filter:blur(13px);border-right:1px solid var(--line);padding:17px}.light .sidebar{background:rgba(249,252,255,.93)}.brand{display:flex;gap:11px;align-items:center;margin-bottom:15px}.brand-mark{width:44px;height:44px;border:1px solid var(--accent);border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(85,214,190,.2),rgba(126,184,255,.12));font-weight:900;color:var(--accent)}.brand h1{font-size:17px;margin:0;line-height:1.15}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}.search{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:9px 10px;margin:7px 0 10px}.progressbox{border:1px solid var(--line);border-radius:10px;padding:9px;margin:5px 0 12px;background:rgba(85,214,190,.05)}.progresshead{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}.progressrail{height:7px;border-radius:20px;background:var(--panel2);overflow:hidden;margin-top:7px}.progressbar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}.nav a{display:block;text-decoration:none;color:var(--muted);padding:6px 8px;border-radius:7px;font-size:12px}.nav a:hover,.nav a.active{background:rgba(85,214,190,.11);color:var(--ink)}.nav .group{margin-top:9px;color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.12em;padding:5px 8px}.side-actions{display:flex;gap:7px;margin-top:13px}.smallbtn{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:7px 9px;font-size:12px}.content{min-width:0}.hero{position:relative;overflow:hidden;padding:54px clamp(22px,5vw,72px) 38px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 75% 10%,rgba(85,214,190,.16),transparent 32%),radial-gradient(circle at 80% 100%,rgba(126,184,255,.12),transparent 33%)}.hero:after{content:"< / >";position:absolute;right:5vw;top:8px;font:900 clamp(74px,13vw,180px)/1 ui-monospace,monospace;color:rgba(126,184,255,.07);letter-spacing:-.17em}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}.hero h2{font-size:clamp(34px,6vw,70px);line-height:1;margin:7px 0 10px;letter-spacing:-.06em;max-width:900px}.hero p{max-width:840px;color:var(--muted);font-size:17px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:19px}.chip{border:1px solid var(--line);border-radius:30px;padding:5px 9px;font-size:11px;background:rgba(18,34,53,.75);color:var(--muted)}.light .chip{background:#fff}.main{padding:20px clamp(15px,4vw,60px) 60px;max-width:1480px;margin:auto}.section{scroll-margin-top:15px;margin:22px 0 34px}.section-head{display:flex;align-items:end;gap:13px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}.section-num{font:900 33px/1 ui-monospace,monospace;color:var(--accent);opacity:.75}.section h2{margin:0;font-size:26px;letter-spacing:-.035em}.section-kicker{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}.grid{display:grid;gap:13px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:rgba(18,34,53,.78);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}.light .card{background:rgba(255,255,255,.89)}.card h3,.card h4{margin:0 0 7px;line-height:1.25}.card p{margin:7px 0;color:var(--muted)}.card ul,.card ol{margin:7px 0;padding-left:20px}.card li{margin:4px 0}.callout{border-left:4px solid var(--accent);padding:11px 13px;background:rgba(85,214,190,.08);border-radius:0 10px 10px 0;margin:11px 0;color:var(--muted)}.warn{border-left-color:var(--warn);background:rgba(255,206,105,.08)}.danger{border-left-color:var(--danger);background:rgba(255,125,141,.09)}.good{border-left-color:var(--ok);background:rgba(132,226,150,.08)}.label{display:inline-block;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-size:10px;font-weight:800}.tag{display:inline-block;padding:2px 7px;border:1px solid var(--line);border-radius:20px;font-size:11px;color:var(--muted);margin:2px}.codewrap{position:relative;margin:9px 0}.copy{position:absolute;right:7px;top:7px;border:1px solid #395570;border-radius:7px;background:#122235;color:#dff7ff;padding:4px 7px;font-size:11px}pre{overflow:auto;margin:0;padding:14px;background:var(--code);color:#d6f0ff;border:1px solid #29445f;border-radius:11px;font:12px/1.55 "SFMono-Regular",Consolas,"Liberation Mono",monospace;tab-size:2}code.inline{background:rgba(126,184,255,.12);padding:2px 5px;border-radius:5px;color:var(--accent2)}table{width:100%;border-collapse:collapse;margin:9px 0;font-size:13px}th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}th{background:rgba(126,184,255,.08);color:var(--accent2)}td{color:var(--muted)}.svgbox{padding:11px;background:rgba(5,15,24,.38);border:1px solid var(--line);border-radius:12px;overflow:auto}.light .svgbox{background:#f8fcff}svg text{font-family:ui-sans-serif,system-ui;fill:var(--ink)}svg .muted{fill:var(--muted)}svg .box{fill:var(--panel);stroke:var(--line);stroke-width:2}svg .hot{fill:rgba(85,214,190,.15);stroke:var(--accent);stroke-width:2}svg .blue{fill:rgba(126,184,255,.15);stroke:var(--accent2);stroke-width:2}svg .line{stroke:var(--muted);stroke-width:2;fill:none}svg .dash{stroke-dasharray:6 5}.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 10px}.tab{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 9px;font-size:12px}.tab.active{border-color:var(--accent);color:var(--ink);background:rgba(85,214,190,.11)}.tabpane{display:none}.tabpane.active{display:block}.lab{border:1px solid var(--accent);background:linear-gradient(135deg,rgba(85,214,190,.08),rgba(126,184,255,.05));border-radius:16px;padding:15px;margin:15px 0}.lab h3{margin:0 0 5px}.lab textarea{width:100%;min-height:230px;background:var(--code);color:#d6f0ff;border:1px solid var(--line);border-radius:10px;padding:11px;font:12px/1.5 ui-monospace,monospace;resize:vertical}.lab input,.lab select{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.btn{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);padding:8px 10px}.btn.primary{border-color:var(--accent);background:rgba(85,214,190,.15)}.status{border-radius:9px;padding:9px;margin:8px 0;background:var(--panel);border:1px solid var(--line);color:var(--muted)}.status.ok{border-color:var(--ok);color:var(--ok)}.status.bad{border-color:var(--danger);color:var(--danger)}.tree{font:12px/1.5 ui-monospace,monospace;overflow:auto;max-height:440px;background:rgba(5,15,24,.35);padding:8px;border-radius:9px;border:1px solid var(--line)}.tree ul{list-style:none;margin:0;padding-left:17px}.tree button{border:0;background:transparent;color:var(--ink);font:inherit;padding:2px;text-align:left}.tree .node-el{color:var(--accent2)}.tree .node-text{color:var(--warn)}.tree .node-attr{color:var(--accent)}.result{white-space:pre-wrap;overflow:auto;max-height:360px;font:12px/1.5 ui-monospace,monospace;background:rgba(5,15,24,.35);border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--muted)}.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}.meter div{border:1px solid var(--line);border-radius:9px;padding:9px;text-align:center;color:var(--muted);font-size:12px}.meter strong{display:block;color:var(--ink);font-size:19px}.accordion{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}.accordion button{width:100%;border:0;background:var(--panel2);color:var(--ink);padding:10px 12px;text-align:left;font-weight:700}.accordion .body{display:none;padding:10px 12px;color:var(--muted);background:rgba(18,34,53,.45)}.accordion.open .body{display:block}.checklist label{display:block;border-bottom:1px solid var(--line);padding:8px 0;color:var(--muted)}.checklist input{margin-right:8px}.quiz-q{margin:11px 0;padding:11px;border:1px solid var(--line);border-radius:10px}.quiz-q label{display:block;color:var(--muted);margin:3px 0}.quiz-feedback{font-weight:700;margin-top:9px}.foot{padding:25px clamp(22px,5vw,72px);border-top:1px solid var(--line);color:var(--muted);font-size:12px}.hidden{display:none!important}.focus .card p,.focus .card li,.focus td{font-size:14px}.pillrow{display:flex;gap:5px;flex-wrap:wrap}.mini{font-size:12px;color:var(--muted)}.split{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}.wide{grid-column:1/-1}.sticky-note{background:rgba(255,206,105,.08);border:1px dashed var(--warn);padding:11px;border-radius:10px;color:var(--muted)}.source-list li{margin:7px 0}.source-list a{word-break:break-all}.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 5px;font-size:11px;background:var(--panel2)}
+@media(max-width:1050px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media(max-width:820px){.app{display:block}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{columns:2}.nav .group{column-span:all}.hero{padding-top:32px}.hero:after{display:none}.g2,.g3,.g4{grid-template-columns:1fr}.section-kicker{display:none}.main{padding-inline:14px}.meter{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="xml">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="xml" data-library-root="../../">
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">XML</div><div><h1>XML A-to-Z</h1><small>Interactive field manual</small></div></div>
+  <input id="navSearch" class="search" placeholder="Filter modules…" aria-label="Filter modules">
+  <div class="progressbox"><div class="progresshead"><span>Reading position</span><span id="progressPct">0%</span></div><div class="progressrail"><div class="progressbar" id="progressBar"></div></div></div>
+  <nav class="nav" id="nav">
+    <div class="group">Foundations</div>
+    <a href="#orientation">00 · Orientation</a><a href="#mental-model">01 · Mental model</a><a href="#syntax">02 · Syntax anatomy</a><a href="#modeling">03 · Modeling data</a><a href="#namespaces">04 · Namespaces</a>
+    <div class="group">Contracts and selection</div>
+    <a href="#validation">05 · Validation stack</a><a href="#dtd">06 · DTD</a><a href="#xsd">07 · XSD</a><a href="#other-schema">08 · RELAX NG + Schematron</a><a href="#xpath">09 · XPath</a>
+    <div class="group">Transformation and runtime</div>
+    <a href="#xslt">10 · XSLT</a><a href="#xquery">11 · XQuery</a><a href="#parsers">12 · Parsing strategies</a><a href="#apis">13 · Programming APIs</a><a href="#serialization">14 · Serialization</a>
+    <div class="group">Production engineering</div>
+    <a href="#security">15 · Security</a><a href="#performance">16 · Performance</a><a href="#versioning">17 · Versioning</a><a href="#ecosystem">18 · XML ecosystems</a><a href="#patterns">19 · Patterns + anti-patterns</a>
+    <div class="group">Practice</div>
+    <a href="#walkthrough">20 · End-to-end project</a><a href="#labs">21 · Browser labs</a><a href="#quiz">22 · Knowledge check</a><a href="#reference">23 · Reference sheets</a><a href="#sources">24 · Sources</a>
+  </nav>
+  <div class="side-actions"><button class="smallbtn" id="themeBtn">Theme</button><button class="smallbtn" id="focusBtn">Density</button></div>
+</aside>
+<div class="content">
+<header class="hero">
+  <div class="eyebrow">Markup · contracts · trees · transformation</div>
+  <h2>XML, from first tag to production architecture</h2>
+  <p>A browser-native, self-contained manual for learning XML as a language family and systems substrate. Start with well-formed documents. End with schema strategy, XPath, XSLT, streaming parsers, canonicalization, secure processing, and durable interface design.</p>
+  <div class="chips"><span class="chip">XML 1.0 Fifth Edition</span><span class="chip">Namespaces 1.0 Third Edition</span><span class="chip">XSD 1.1</span><span class="chip">XPath 3.1 concepts</span><span class="chip">XSLT 3.0 concepts</span><span class="chip">XQuery 3.1 concepts</span><span class="chip">Local interactive labs</span></div>
+</header>
+<main class="main">
+<section class="section" id="orientation"><div class="section-head"><div class="section-num">00</div><h2>Orientation</h2><div class="section-kicker">What XML is, and how to use this manual</div></div>
+<div class="grid g3">
+<div class="card"><span class="label">Definition</span><h3>A syntax for labeled trees</h3><p>XML is a text serialization for structured documents and data. It gives you elements, attributes, text nodes, namespaces, comments, processing instructions, and optional document type information. It does not prescribe your business vocabulary.</p></div>
+<div class="card"><span class="label">Core distinction</span><h3>Well-formed is not valid</h3><p><strong>Well-formed</strong> means the document follows XML grammar. <strong>Valid</strong> means it also satisfies a chosen contract such as a DTD, XSD, RELAX NG schema, or Schematron rule set.</p></div>
+<div class="card"><span class="label">Best fit</span><h3>Use XML when structure must travel</h3><p>XML remains effective for mixed-content documents, namespaced vocabularies, durable integration contracts, standards-heavy domains, transformations, and streaming workloads.</p></div>
+</div>
+<div class="card"><h3>Learning route</h3><table><tr><th>Route</th><th>Modules</th><th>Outcome</th></tr><tr><td>Fast practical</td><td>01 → 04 → 09 → 12 → 15 → 21</td><td>Read, query, parse, and harden XML safely.</td></tr><tr><td>Schema designer</td><td>03 → 08 → 17 → 19 → 20</td><td>Design durable vocabularies and validation layers.</td></tr><tr><td>Transformation engineer</td><td>09 → 11 → 14 → 16</td><td>Select, reshape, serialize, and optimize data flows.</td></tr><tr><td>Complete route</td><td>00 → 24</td><td>Build a systems-level mental model.</td></tr></table></div>
+</section>
+
+<section class="section" id="mental-model"><div class="section-head"><div class="section-num">01</div><h2>Mental model: text, tree, infoset, contract</h2><div class="section-kicker">One document, several useful views</div></div>
+<div class="split"><div class="card"><h3>Four layers</h3><ol><li><strong>Bytes:</strong> encoded octets, usually UTF-8.</li><li><strong>Characters and markup:</strong> angle brackets, attributes, entity references, and text.</li><li><strong>Tree / information set:</strong> document node, element nodes, attributes, text, namespaces, comments, and processing instructions.</li><li><strong>Application meaning:</strong> the domain semantics assigned by your vocabulary and validation rules.</li></ol><div class="callout">A parser turns serialized text into a usable model. A serializer writes a model back to text. A validator evaluates the model against a contract. A query engine selects parts of the model.</div></div>
+<div class="svgbox"><svg viewBox="0 0 700 300" width="100%" role="img" aria-label="XML processing pipeline"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--muted)"/></marker></defs><rect class="hot" x="18" y="105" rx="15" width="125" height="75"/><text x="80" y="135" text-anchor="middle" font-weight="700">Bytes</text><text class="muted" x="80" y="157" text-anchor="middle" font-size="13">UTF-8 / UTF-16</text><path class="line" marker-end="url(#arrow)" d="M145 142 H205"/><rect class="box" x="210" y="105" rx="15" width="125" height="75"/><text x="272" y="135" text-anchor="middle" font-weight="700">Parser</text><text class="muted" x="272" y="157" text-anchor="middle" font-size="13">grammar + entities</text><path class="line" marker-end="url(#arrow)" d="M337 142 H397"/><rect class="blue" x="402" y="105" rx="15" width="125" height="75"/><text x="464" y="135" text-anchor="middle" font-weight="700">Tree</text><text class="muted" x="464" y="157" text-anchor="middle" font-size="13">nodes + values</text><path class="line" marker-end="url(#arrow)" d="M529 142 H589"/><rect class="box" x="594" y="105" rx="15" width="90" height="75"/><text x="639" y="135" text-anchor="middle" font-weight="700">Use</text><text class="muted" x="639" y="157" text-anchor="middle" font-size="13">query / map</text><rect class="box" x="400" y="220" rx="13" width="130" height="57"/><text x="465" y="246" text-anchor="middle" font-weight="700">Schema</text><text class="muted" x="465" y="265" text-anchor="middle" font-size="12">validates contract</text><path class="line dash" marker-end="url(#arrow)" d="M465 218 V185"/></svg></div></div>
+<div class="grid g3"><div class="card"><h3>XML vs HTML</h3><p>HTML has a predefined vocabulary and browser error recovery rules. XML is extensible and strict. A malformed XML document is an error, not an invitation to guess.</p></div><div class="card"><h3>XML vs JSON</h3><p>JSON is often lighter for application data. XML has first-class mixed content, attributes, namespaces, comments, processing instructions, document order, schema ecosystems, and mature streaming and transformation models.</p></div><div class="card"><h3>XML vs YAML</h3><p>YAML is optimized for human-authored configuration. XML is typically stronger when machine contracts, explicit namespaces, deterministic parsing rules, and transformation tooling matter more than brevity.</p></div></div>
+</section>
+
+<section class="section" id="syntax"><div class="section-head"><div class="section-num">02</div><h2>Syntax anatomy</h2><div class="section-kicker">The rules that make a document well-formed</div></div>
+<div class="split"><div class="card"><h3>A complete small document</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;catalog generated="2026-06-02"&gt;
+  &lt;book id="b-101" available="true"&gt;
+    &lt;title&gt;Trees &amp;amp; Contracts&lt;/title&gt;
+    &lt;author&gt;A. Node&lt;/author&gt;
+    &lt;price currency="USD"&gt;24.95&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</code></pre></div><p>The declaration is optional. The document element is not. Attributes are quoted. Text escapes the ampersand. Element order is preserved.</p></div>
+<div class="card"><h3>Well-formedness invariants</h3><ul><li>Exactly one document element.</li><li>Every start-tag has a matching end-tag, unless self-closing.</li><li>Elements nest; they never overlap.</li><li>Attribute names are unique within an element.</li><li>Attribute values are quoted.</li><li>Reserved characters are escaped where required.</li><li>Names and characters obey XML rules.</li></ul></div></div>
+<div class="grid g4">
+<div class="card"><h4>Elements</h4><div class="codewrap"><pre><code>&lt;item&gt;text&lt;/item&gt;
+&lt;empty/&gt;</code></pre></div><p>Elements carry hierarchical structure. Empty element syntax is shorthand for a start-tag immediately followed by an end-tag.</p></div>
+<div class="card"><h4>Attributes</h4><div class="codewrap"><pre><code>&lt;item id="42" active="true"/&gt;</code></pre></div><p>Attributes are unordered name-value pairs attached to an element. Their values are strings until a schema or application assigns types.</p></div>
+<div class="card"><h4>Text + escaping</h4><div class="codewrap"><pre><code>&amp;lt;  &amp;gt;  &amp;amp;
+&amp;quot;  &amp;apos;</code></pre></div><p>In text, escape <code class="inline">&amp;</code> and <code class="inline">&lt;</code>. In attribute values, also escape the delimiter quote as needed.</p></div>
+<div class="card"><h4>CDATA</h4><div class="codewrap"><pre><code>&lt;![CDATA[
+  if (x &lt; 3 &amp;&amp; y &gt; 1) {}
+]]&gt;</code></pre></div><p>CDATA is a serialization convenience for text. It cannot contain the terminator <code class="inline">]]&gt;</code>. It does not create a special node type in the data model you should depend upon.</p></div>
+</div>
+<div class="grid g3">
+<div class="card"><h4>Comments</h4><div class="codewrap"><pre><code>&lt;!-- human note; no double hyphen --&gt;</code></pre></div><p>Comments are optional information. Do not use them as hidden business data.</p></div>
+<div class="card"><h4>Processing instructions</h4><div class="codewrap"><pre><code>&lt;?xml-stylesheet type="text/xsl" href="view.xsl"?&gt;</code></pre></div><p>A processing instruction targets an application. It is not an element and does not belong to your ordinary content vocabulary.</p></div>
+<div class="card"><h4>Entity and character references</h4><div class="codewrap"><pre><code>&amp;amp;copy;   &amp;amp;#169;   &amp;amp;#x00A9;</code></pre></div><p>Character references denote Unicode code points. General entities may be declared through a DTD, but external entity processing is a security boundary.</p></div>
+</div>
+<div class="callout warn"><strong>Whitespace:</strong> XML preserves character data. Pretty-print indentation can become text nodes. Whether whitespace is meaningful depends on your vocabulary, schema, parser configuration, and consuming code.</div>
+</section>
+
+<section class="section" id="modeling"><div class="section-head"><div class="section-num">03</div><h2>Modeling data</h2><div class="section-kicker">Choose a vocabulary before writing a schema</div></div>
+<div class="grid g3">
+<div class="card"><h3>Elements for domain structure</h3><p>Use elements for values that may repeat, nest, contain mixed content, need ordering, or may evolve into richer structures.</p><div class="codewrap"><pre><code>&lt;customer&gt;
+  &lt;name&gt;Ada&lt;/name&gt;
+  &lt;address&gt;...&lt;/address&gt;
+&lt;/customer&gt;</code></pre></div></div>
+<div class="card"><h3>Attributes for metadata</h3><p>Use attributes for compact metadata, identifiers, flags, classifications, and values that naturally qualify an element.</p><div class="codewrap"><pre><code>&lt;customer id="c42" status="active"/&gt;</code></pre></div></div>
+<div class="card"><h3>Mixed content for documents</h3><p>XML is unusually strong when prose and structure coexist.</p><div class="codewrap"><pre><code>&lt;p&gt;Use &lt;code&gt;xs:choice&lt;/code&gt;
+when one branch is allowed.&lt;/p&gt;</code></pre></div></div>
+</div>
+<div class="card"><h3>Modeling decisions</h3><table><tr><th>Question</th><th>Prefer element</th><th>Prefer attribute</th></tr><tr><td>Can the value repeat?</td><td>Usually yes</td><td>No: attribute names are unique per element</td></tr><tr><td>Does order matter?</td><td>Yes</td><td>No: attribute order is not semantically meaningful</td></tr><tr><td>Could it gain internal structure?</td><td>Yes</td><td>Usually no</td></tr><tr><td>Is it an identifier, flag, or qualifier?</td><td>Sometimes</td><td>Often</td></tr><tr><td>Will humans author substantial prose?</td><td>Yes</td><td>No</td></tr></table></div>
+<div class="grid g2"><div class="card"><h3>Data-centric XML</h3><div class="codewrap"><pre><code>&lt;order id="o-7"&gt;
+  &lt;line sku="A1" qty="2"/&gt;
+  &lt;line sku="B9" qty="1"/&gt;
+&lt;/order&gt;</code></pre></div><p>Usually predictable content models, schema typing, and machine-generated values.</p></div><div class="card"><h3>Document-centric XML</h3><div class="codewrap"><pre><code>&lt;section&gt;
+  &lt;title&gt;Safety&lt;/title&gt;
+  &lt;p&gt;Disable &lt;em&gt;external&lt;/em&gt; entities.&lt;/p&gt;
+&lt;/section&gt;</code></pre></div><p>Mixed content, ordering, annotations, cross-references, and editorial workflows.</p></div></div>
+</section>
+
+<section class="section" id="namespaces"><div class="section-head"><div class="section-num">04</div><h2>Namespaces</h2><div class="section-kicker">Identity across vocabularies</div></div>
+<div class="split"><div class="card"><h3>Namespace identity is the URI, not the prefix</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;lib:catalog
+  xmlns:lib="urn:example:library"
+  xmlns:meta="urn:example:metadata"&gt;
+  &lt;lib:book meta:source="archive"&gt;
+    &lt;lib:title&gt;Namespace Rules&lt;/lib:title&gt;
+  &lt;/lib:book&gt;
+&lt;/lib:catalog&gt;</code></pre></div><p><code class="inline">lib</code> and <code class="inline">meta</code> are local aliases. Another document may use different prefixes for the same namespace URIs without changing expanded-name identity.</p></div>
+<div class="svgbox"><svg viewBox="0 0 680 275" width="100%"><rect class="box" x="18" y="42" rx="13" width="185" height="67"/><text x="110" y="69" text-anchor="middle" font-weight="700">lib:title</text><text class="muted" x="110" y="90" text-anchor="middle" font-size="13">qualified name</text><path class="line" d="M205 75 H270"/><rect class="hot" x="275" y="25" rx="13" width="190" height="100"/><text x="370" y="57" text-anchor="middle" font-weight="700">expanded name</text><text class="muted" x="370" y="83" text-anchor="middle" font-size="12">{urn:example:library}</text><text class="muted" x="370" y="103" text-anchor="middle" font-size="12">title</text><path class="line" d="M467 75 H530"/><rect class="blue" x="535" y="42" rx="13" width="128" height="67"/><text x="599" y="70" text-anchor="middle" font-weight="700">identity</text><text class="muted" x="599" y="90" text-anchor="middle" font-size="13">stable</text><rect class="box" x="275" y="170" rx="13" width="190" height="69"/><text x="370" y="198" text-anchor="middle" font-weight="700">Prefix can change</text><text class="muted" x="370" y="219" text-anchor="middle" font-size="12">lib → l → inventory</text><path class="line dash" d="M370 128 V167"/></svg></div></div>
+<div class="grid g3"><div class="card"><h3>Default namespace</h3><div class="codewrap"><pre><code>&lt;catalog xmlns="urn:example:library"&gt;
+  &lt;book id="b1"/&gt;
+&lt;/catalog&gt;</code></pre></div><p>The default namespace applies to unprefixed <strong>element</strong> names. It does not apply to the unprefixed <code class="inline">id</code> attribute.</p></div><div class="card"><h3>Reserved prefixes</h3><p><code class="inline">xml</code> is bound to the XML namespace. <code class="inline">xmlns</code> is reserved for namespace declarations. Do not rebind or misuse them.</p></div><div class="card"><h3>Querying namespaced documents</h3><p>XPath queries typically need a prefix-to-URI resolver even when the source document uses a default namespace. The query prefix is your local alias.</p></div></div>
+<div class="callout"><strong>Rule of thumb:</strong> Treat a namespace URI as a stable vocabulary identifier, not necessarily as a URL you fetch at runtime.</div>
+</section>
+
+<section class="section" id="validation"><div class="section-head"><div class="section-num">05</div><h2>Validation stack</h2><div class="section-kicker">Different tools catch different failure classes</div></div>
+<div class="svgbox"><svg viewBox="0 0 820 270" width="100%"><rect class="hot" x="35" y="28" rx="14" width="750" height="45"/><text x="410" y="56" text-anchor="middle" font-weight="700">1 · Well-formed XML: grammar, nesting, names, escapes</text><rect class="blue" x="70" y="90" rx="14" width="680" height="45"/><text x="410" y="118" text-anchor="middle" font-weight="700">2 · Structural schema: DTD / XSD / RELAX NG</text><rect class="box" x="105" y="152" rx="14" width="610" height="45"/><text x="410" y="180" text-anchor="middle" font-weight="700">3 · Rule validation: Schematron / XSD 1.1 assertions / code</text><rect class="box" x="140" y="214" rx="14" width="540" height="40"/><text x="410" y="240" text-anchor="middle" font-weight="700">4 · Business process checks: state, authority, external facts</text></svg></div>
+<div class="grid g4"><div class="card"><h4>DTD</h4><p>Compact grammar and entity declarations. Historically important. Limited type system and weak namespace ergonomics.</p></div><div class="card"><h4>XSD</h4><p>Rich structural constraints, datatypes, namespace support, occurrence rules, reusable type definitions, and identity constraints.</p></div><div class="card"><h4>RELAX NG</h4><p>Pattern-oriented schema language with XML and compact syntaxes. Often easier to read for flexible structural grammars.</p></div><div class="card"><h4>Schematron</h4><p>Rule-oriented assertions, usually expressed with XPath. Useful for cross-field and contextual rules.</p></div></div>
+<div class="card"><h3>Use layered validation</h3><table><tr><th>Need</th><th>Best first tool</th><th>Example</th></tr><tr><td>Require exactly one title before any line items</td><td>XSD / RELAX NG</td><td>Structural content model</td></tr><tr><td>Restrict status to a known set</td><td>XSD datatype restriction</td><td><code class="inline">draft | active | retired</code></td></tr><tr><td>Require end date ≥ start date</td><td>Schematron, XSD 1.1 assertion, or code</td><td>Cross-field relationship</td></tr><tr><td>Verify customer ID exists in another system</td><td>Application logic</td><td>External state</td></tr></table></div>
+</section>
+
+<section class="section" id="dtd"><div class="section-head"><div class="section-num">06</div><h2>DTD: document type definitions</h2><div class="section-kicker">Grammar declarations and the entity boundary</div></div>
+<div class="split"><div class="card"><h3>Internal subset example</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;!DOCTYPE catalog [
+  &lt;!ELEMENT catalog (book+)&gt;
+  &lt;!ELEMENT book (title, price)&gt;
+  &lt;!ATTLIST book id ID #REQUIRED&gt;
+  &lt;!ELEMENT title (#PCDATA)&gt;
+  &lt;!ELEMENT price (#PCDATA)&gt;
+]&gt;
+&lt;catalog&gt;
+  &lt;book id="b1"&gt;
+    &lt;title&gt;DTD Basics&lt;/title&gt;
+    &lt;price&gt;19.50&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</code></pre></div></div>
+<div class="card"><h3>Read the content model</h3><ul><li><code class="inline">(book+)</code>: one or more books.</li><li><code class="inline">(title, price)</code>: title followed by price.</li><li><code class="inline">ID #REQUIRED</code>: required identifier attribute.</li><li><code class="inline">#PCDATA</code>: parsed character data.</li></ul><div class="callout danger"><strong>Security boundary:</strong> untrusted XML should not be allowed to resolve arbitrary DTDs or external entities. Configure the parser explicitly.</div></div></div>
+<div class="grid g3"><div class="card"><h3>Strengths</h3><ul><li>Concise grammar.</li><li>Legacy document ecosystems.</li><li>Entity declarations for controlled environments.</li><li>Broad historical tooling support.</li></ul></div><div class="card"><h3>Limitations</h3><ul><li>Limited datatypes.</li><li>No native namespace-aware type model.</li><li>Awkward modularity.</li><li>Entity facilities expand attack surface.</li></ul></div><div class="card"><h3>Practical position</h3><p>Understand DTDs because you will encounter them. Prefer safer, more expressive contracts for new data-centric systems unless a document standard or controlled workflow specifically requires them.</p></div></div>
+</section>
+
+<section class="section" id="xsd"><div class="section-head"><div class="section-num">07</div><h2>XSD: XML Schema Definition Language</h2><div class="section-kicker">Typed structural contracts</div></div>
+<div class="split"><div class="card"><h3>Minimal XSD</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;xs:element name="catalog"&gt;
+    &lt;xs:complexType&gt;
+      &lt;xs:sequence&gt;
+        &lt;xs:element name="book" maxOccurs="unbounded"&gt;
+          &lt;xs:complexType&gt;
+            &lt;xs:sequence&gt;
+              &lt;xs:element name="title" type="xs:string"/&gt;
+              &lt;xs:element name="price" type="xs:decimal"/&gt;
+            &lt;/xs:sequence&gt;
+            &lt;xs:attribute name="id" type="xs:ID" use="required"/&gt;
+          &lt;/xs:complexType&gt;
+        &lt;/xs:element&gt;
+      &lt;/xs:sequence&gt;
+    &lt;/xs:complexType&gt;
+  &lt;/xs:element&gt;
+&lt;/xs:schema&gt;</code></pre></div></div>
+<div class="card"><h3>XSD vocabulary</h3><table><tr><th>Construct</th><th>Purpose</th></tr><tr><td><code class="inline">xs:element</code></td><td>Declare element names and types.</td></tr><tr><td><code class="inline">xs:complexType</code></td><td>Model elements with children and/or attributes.</td></tr><tr><td><code class="inline">xs:simpleType</code></td><td>Restrict scalar lexical/value spaces.</td></tr><tr><td><code class="inline">xs:sequence</code></td><td>Require ordered children.</td></tr><tr><td><code class="inline">xs:choice</code></td><td>Allow one branch among alternatives.</td></tr><tr><td><code class="inline">minOccurs / maxOccurs</code></td><td>Control cardinality.</td></tr></table></div></div>
+<div class="grid g3"><div class="card"><h3>Facets</h3><div class="codewrap"><pre><code>&lt;xs:simpleType name="SkuType"&gt;
+  &lt;xs:restriction base="xs:string"&gt;
+    &lt;xs:pattern value="[A-Z]{2}-[0-9]{4}"/&gt;
+  &lt;/xs:restriction&gt;
+&lt;/xs:simpleType&gt;</code></pre></div><p>Facets constrain values: enumeration, pattern, length, bounds, digits, and whitespace handling.</p></div><div class="card"><h3>Identity constraints</h3><div class="codewrap"><pre><code>&lt;xs:key name="bookKey"&gt;
+  &lt;xs:selector xpath="book"/&gt;
+  &lt;xs:field xpath="@id"/&gt;
+&lt;/xs:key&gt;</code></pre></div><p><code class="inline">xs:key</code>, <code class="inline">xs:unique</code>, and <code class="inline">xs:keyref</code> express document-internal identity relationships.</p></div><div class="card"><h3>XSD 1.1 assertions</h3><div class="codewrap"><pre><code>&lt;xs:assert test="@status != 'sale'
+  or price &lt; originalPrice"/&gt;</code></pre></div><p>XSD 1.1 adds assertion-style validation for relationships that pure content models cannot express cleanly.</p></div></div>
+<div class="grid g2"><div class="card"><h3>Modularity</h3><ul><li><code class="inline">xs:include</code>: combine schemas for the same target namespace.</li><li><code class="inline">xs:import</code>: refer to components from another namespace.</li><li>Global named types enable reuse.</li><li><code class="inline">xs:any</code> and wildcards enable bounded extension points.</li></ul></div><div class="card"><h3>Caution: schema complexity is real</h3><p>XSD can express extensive type systems. Do not spend complexity merely because it is available. Design the simplest contract that protects the receiving system and supports deliberate evolution.</p><div class="callout">For interoperability, document the schema version, target namespace policy, extension points, and validation expectations alongside the XSD.</div></div></div>
+</section>
+
+<section class="section" id="other-schema"><div class="section-head"><div class="section-num">08</div><h2>RELAX NG and Schematron</h2><div class="section-kicker">Alternative and complementary schema tools</div></div>
+<div class="grid g2"><div class="card"><h3>RELAX NG compact syntax</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>start = element catalog { book+ }
+book = element book {
+  attribute id { xsd:ID },
+  element title { text },
+  element price { xsd:decimal }
+}</code></pre></div><p>RELAX NG treats schemas as patterns. Its compact syntax can make structural grammars easier to read and author.</p></div>
+<div class="card"><h3>Schematron rule example</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;sch:pattern xmlns:sch="http://purl.oclc.org/dsdl/schematron"&gt;
+  &lt;sch:rule context="book[@status='sale']"&gt;
+    &lt;sch:assert test="price &lt; originalPrice"&gt;
+      Sale price must be lower than original price.
+    &lt;/sch:assert&gt;
+  &lt;/sch:rule&gt;
+&lt;/sch:pattern&gt;</code></pre></div><p>Schematron applies assertions in context, commonly using XPath. It complements grammar validation rather than replacing every structural schema.</p></div></div>
+<div class="card"><h3>Choosing a schema language</h3><table><tr><th>Situation</th><th>Default direction</th></tr><tr><td>Existing ecosystem mandates one schema language</td><td>Follow the ecosystem contract.</td></tr><tr><td>Typed integration payloads and mainstream enterprise tooling</td><td>XSD is usually the practical default.</td></tr><tr><td>Flexible document grammars and readable patterns</td><td>Evaluate RELAX NG.</td></tr><tr><td>Cross-field or context-sensitive rules</td><td>Add Schematron, XSD 1.1 assertions, or application logic.</td></tr><tr><td>Untrusted input</td><td>Schema choice does not replace parser hardening and resource limits.</td></tr></table></div>
+</section>
+
+<section class="section" id="xpath"><div class="section-head"><div class="section-num">09</div><h2>XPath</h2><div class="section-kicker">Navigate and select nodes</div></div>
+<div class="split"><div class="card"><h3>Read a path expression</h3><div class="codewrap"><pre><code>/catalog/book[@available='true']/title</code></pre></div><ol><li>Start at the document root.</li><li>Select the <code class="inline">catalog</code> document element.</li><li>Select child <code class="inline">book</code> elements.</li><li>Keep books whose <code class="inline">available</code> attribute equals <code class="inline">true</code>.</li><li>Select each matching child <code class="inline">title</code>.</li></ol></div>
+<div class="card"><h3>XPath building blocks</h3><table><tr><th>Syntax</th><th>Meaning</th></tr><tr><td><code class="inline">/</code></td><td>Root path or child separator.</td></tr><tr><td><code class="inline">//</code></td><td>Descendant-or-self shortcut; convenient but potentially broad.</td></tr><tr><td><code class="inline">@id</code></td><td>Attribute axis shortcut.</td></tr><tr><td><code class="inline">[predicate]</code></td><td>Filter the current selection.</td></tr><tr><td><code class="inline">text()</code></td><td>Select text nodes.</td></tr><tr><td><code class="inline">*</code></td><td>Wildcard node test for elements on the selected axis.</td></tr></table></div></div>
+<div class="grid g3"><div class="card"><h3>Axes</h3><div class="codewrap"><pre><code>child::book
+ancestor::section
+following-sibling::item
+attribute::id
+self::node()</code></pre></div><p>Axes make relationships explicit. Most code uses child, descendant, parent, ancestor, sibling, attribute, and self relationships.</p></div><div class="card"><h3>Predicates</h3><div class="codewrap"><pre><code>//book[price &lt; 30]
+//book[position() &lt;= 3]
+//book[contains(title, 'XML')]</code></pre></div><p>Predicates apply conditions in the current context. Numeric predicates and position-dependent logic require careful reading.</p></div><div class="card"><h3>XPath versions</h3><p>XPath evolved beyond its original browser-era model. XPath 3.1 supports richer expressions, functions, maps, and arrays. The browser lab below deliberately uses the widely available DOM XPath evaluator, which is effectively an XPath 1.0 workbench.</p></div></div>
+<div class="callout warn"><strong>Performance note:</strong> A leading <code class="inline">//</code> can search broadly. Prefer paths grounded in known structure when scale and predictability matter.</div>
+</section>
+
+<section class="section" id="xslt"><div class="section-head"><div class="section-num">10</div><h2>XSLT</h2><div class="section-kicker">Rule-driven tree transformation</div></div>
+<div class="split"><div class="card"><h3>Transform XML into HTML</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;xsl:stylesheet version="1.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"&gt;
+  &lt;xsl:output method="html"/&gt;
+  &lt;xsl:template match="/catalog"&gt;
+    &lt;ul&gt;
+      &lt;xsl:apply-templates select="book"/&gt;
+    &lt;/ul&gt;
+  &lt;/xsl:template&gt;
+  &lt;xsl:template match="book"&gt;
+    &lt;li&gt;
+      &lt;xsl:value-of select="title"/&gt;
+    &lt;/li&gt;
+  &lt;/xsl:template&gt;
+&lt;/xsl:stylesheet&gt;</code></pre></div></div>
+<div class="card"><h3>Think in templates</h3><p>An XSLT stylesheet contains templates. Each template matches nodes and emits result nodes or text. Templates can apply other templates, call named templates, bind variables, group, sort, and branch.</p><div class="callout">XSLT is strongest when the problem is naturally described as tree-to-tree or tree-to-text transformation.</div></div></div>
+<div class="grid g3"><div class="card"><h3>Identity transform pattern</h3><div class="codewrap"><pre><code>&lt;xsl:template match="@*|node()"&gt;
+  &lt;xsl:copy&gt;
+    &lt;xsl:apply-templates select="@*|node()"/&gt;
+  &lt;/xsl:copy&gt;
+&lt;/xsl:template&gt;</code></pre></div><p>Copy everything by default, then override specific matches. Useful for targeted edits.</p></div><div class="card"><h3>Modes and pipelines</h3><p>Modes allow different template sets to process the same input for different purposes. Larger transformations often become explicit pipelines: normalize, enrich, render, serialize.</p></div><div class="card"><h3>XSLT 3.0 direction</h3><p>XSLT 3.0 adds modern capabilities including packages, streaming-related features, maps, arrays, and functions. Runtime feature support depends on the processor.</p></div></div>
+</section>
+
+<section class="section" id="xquery"><div class="section-head"><div class="section-num">11</div><h2>XQuery</h2><div class="section-kicker">Query, construct, and reshape XML collections</div></div>
+<div class="split"><div class="card"><h3>FLWOR expression</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>for $book in doc("catalog.xml")/catalog/book
+where xs:decimal($book/price) lt 30
+order by $book/title
+return
+  &lt;result id="{$book/@id}"&gt;
+    {$book/title}
+  &lt;/result&gt;</code></pre></div></div>
+<div class="card"><h3>Read FLWOR</h3><ul><li><strong>for:</strong> iterate over selected items.</li><li><strong>let:</strong> bind intermediate values.</li><li><strong>where:</strong> filter tuples.</li><li><strong>order by:</strong> sort results.</li><li><strong>return:</strong> construct the output sequence.</li></ul><p>XQuery uses XPath as a core expression language and adds powerful construction and query composition.</p></div></div>
+<div class="grid g3"><div class="card"><h3>Use cases</h3><ul><li>XML databases and repositories.</li><li>Document extraction.</li><li>Reporting and reshaping.</li><li>Collection queries.</li><li>Hybrid XML/JSON processing in modern engines.</li></ul></div><div class="card"><h3>Sequences matter</h3><p>XPath and XQuery evaluate expressions over sequences. A result can contain zero, one, or many items. This mental model differs from APIs that assume one object or one row.</p></div><div class="card"><h3>Construction</h3><p>XQuery can return source nodes, atomized values, or newly constructed XML. That makes it useful for query-and-render workflows.</p></div></div>
+</section>
+
+<section class="section" id="parsers"><div class="section-head"><div class="section-num">12</div><h2>Parsing strategies</h2><div class="section-kicker">Choose memory, control, and ergonomics deliberately</div></div>
+<div class="svgbox"><svg viewBox="0 0 900 310" width="100%"><defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--muted)"/></marker></defs><text x="26" y="31" font-weight="700">Input stream</text><path class="line" marker-end="url(#arrow2)" d="M25 51 H855"/><rect class="hot" x="45" y="90" rx="13" width="170" height="105"/><text x="130" y="121" text-anchor="middle" font-weight="700">DOM</text><text class="muted" x="130" y="148" text-anchor="middle" font-size="12">build full tree</text><text class="muted" x="130" y="169" text-anchor="middle" font-size="12">easy random access</text><rect class="blue" x="260" y="90" rx="13" width="170" height="105"/><text x="345" y="121" text-anchor="middle" font-weight="700">SAX</text><text class="muted" x="345" y="148" text-anchor="middle" font-size="12">push callbacks</text><text class="muted" x="345" y="169" text-anchor="middle" font-size="12">low memory</text><rect class="box" x="475" y="90" rx="13" width="170" height="105"/><text x="560" y="121" text-anchor="middle" font-weight="700">StAX / pull</text><text class="muted" x="560" y="148" text-anchor="middle" font-size="12">consumer advances</text><text class="muted" x="560" y="169" text-anchor="middle" font-size="12">streaming control</text><rect class="box" x="690" y="90" rx="13" width="170" height="105"/><text x="775" y="121" text-anchor="middle" font-weight="700">Binding</text><text class="muted" x="775" y="148" text-anchor="middle" font-size="12">objects / records</text><text class="muted" x="775" y="169" text-anchor="middle" font-size="12">convenient, opinionated</text><text class="muted" x="85" y="249" font-size="13">more retained tree</text><path class="line" marker-end="url(#arrow2)" d="M200 245 H695"/><text class="muted" x="690" y="269" text-anchor="end" font-size="13">more streaming discipline</text></svg></div>
+<div class="card"><table><tr><th>Model</th><th>Memory</th><th>Control flow</th><th>Good for</th><th>Trade-off</th></tr><tr><td>DOM</td><td>Retains tree</td><td>Navigate after parse</td><td>Small/medium documents, editing, arbitrary traversal</td><td>Memory cost grows with tree size</td></tr><tr><td>SAX</td><td>Low</td><td>Parser pushes events</td><td>Large streams, simple extraction, ingestion</td><td>State management can become awkward</td></tr><tr><td>StAX / pull parser</td><td>Low</td><td>Consumer requests next event</td><td>Streaming pipelines with local control</td><td>Still requires disciplined state handling</td></tr><tr><td>Data binding</td><td>Varies</td><td>Map XML to objects</td><td>Stable application payloads</td><td>Can obscure mixed content, namespaces, and unknown extensions</td></tr></table></div>
+<div class="callout"><strong>Heuristic:</strong> Start with DOM for clarity when documents are bounded. Move to streaming when payload size, latency, or memory pressure justify the additional state-machine complexity.</div>
+</section>
+
+<section class="section" id="apis"><div class="section-head"><div class="section-num">13</div><h2>Programming APIs</h2><div class="section-kicker">Concrete parsing patterns</div></div>
+<div class="tabs" data-tabs="api"><button class="tab active" data-tab="browser">Browser</button><button class="tab" data-tab="python">Python</button><button class="tab" data-tab="java">Java</button><button class="tab" data-tab="dotnet">.NET</button><button class="tab" data-tab="shell">CLI</button></div>
+<div class="tabpane active" data-pane="api-browser"><div class="card"><h3>Browser DOMParser</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>const parser = new DOMParser();
+const doc = parser.parseFromString(xmlText, "application/xml");
+const error = doc.querySelector("parsererror");
+if (error) throw new Error(error.textContent);
+
+const titles = [...doc.querySelectorAll("book &gt; title")]
+  .map(node =&gt; node.textContent);</code></pre></div><p>Browser XML parsing is useful for local tooling, demonstrations, and client-side document inspection. CSS selectors are not a substitute for namespace-aware XPath in every XML vocabulary.</p></div></div>
+<div class="tabpane" data-pane="api-python"><div class="card"><h3>Python ElementTree</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>from xml.etree import ElementTree as ET
+
+root = ET.fromstring(xml_text)
+for book in root.findall("./book"):
+    print(book.get("id"), book.findtext("title"))</code></pre></div><p>Use a hardened XML library or safe configuration for untrusted XML. The standard-library API is convenient, but security requirements depend on parser behavior and application context.</p></div></div>
+<div class="tabpane" data-pane="api-java"><div class="card"><h3>Java hardened DocumentBuilderFactory direction</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+factory.setNamespaceAware(true);
+factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+factory.setXIncludeAware(false);
+factory.setExpandEntityReferences(false);
+
+Document doc = factory.newDocumentBuilder().parse(inputStream);</code></pre></div><p>Parser-specific hardening must be verified against the actual library and runtime version. Treat this as a starting direction, then follow maintained security guidance and tests.</p></div></div>
+<div class="tabpane" data-pane="api-dotnet"><div class="card"><h3>.NET XmlReader direction</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>var settings = new XmlReaderSettings {
+    DtdProcessing = DtdProcessing.Prohibit,
+    XmlResolver = null,
+    MaxCharactersInDocument = 10_000_000
+};
+using var reader = XmlReader.Create(stream, settings);
+while (reader.Read()) {
+    // consume nodes safely
+}</code></pre></div><p>Set explicit resource limits and prohibit DTD processing for untrusted documents unless a controlled use case requires otherwise.</p></div></div>
+<div class="tabpane" data-pane="api-shell"><div class="card"><h3>Command-line workflow</h3><div class="codewrap"><button class="copy">Copy</button><pre><code># Well-formedness check
+xmllint --noout catalog.xml
+
+# Validate against XSD
+xmllint --noout --schema catalog.xsd catalog.xml
+
+# XPath selection
+xmllint --xpath '/catalog/book/title/text()' catalog.xml
+
+# Pretty print
+xmllint --format catalog.xml</code></pre></div><p>Command-line tooling is useful in CI, migration scripts, diagnostics, and reproducible validation workflows.</p></div></div>
+</section>
+
+<section class="section" id="serialization"><div class="section-head"><div class="section-num">14</div><h2>Serialization, encoding, and canonicalization</h2><div class="section-kicker">Textual differences can hide semantic equivalence</div></div>
+<div class="grid g3"><div class="card"><h3>Encoding</h3><div class="codewrap"><pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code></pre></div><p>Keep producer bytes, declared encoding, transport metadata, and decoder behavior aligned. UTF-8 is usually the simplest default.</p></div><div class="card"><h3>Equivalent-looking variants</h3><div class="codewrap"><pre><code>&lt;item a="1" b="2"/&gt;
+&lt;item b="2" a="1"&gt;&lt;/item&gt;</code></pre></div><p>Attribute order and empty-element spelling differ textually without changing ordinary element semantics.</p></div><div class="card"><h3>Canonicalization</h3><p>Canonical XML defines a normalized serialization used when byte-level consistency matters, notably in signing and comparison workflows. Do not invent your own normalization rules casually.</p></div></div>
+<div class="card"><h3>Serialization checklist</h3><table><tr><th>Concern</th><th>Decision</th></tr><tr><td>Character encoding</td><td>Declare and test UTF-8 unless a contract requires otherwise.</td></tr><tr><td>Pretty printing</td><td>Use for diagnostics; avoid assuming indentation is semantically invisible in mixed-content documents.</td></tr><tr><td>Line endings</td><td>Expect normalization behavior; test cross-platform pipelines.</td></tr><tr><td>Namespace prefixes</td><td>Preserve semantic namespace URIs; do not mistake prefix spelling for identity.</td></tr><tr><td>Signatures and hashes</td><td>Use standards-based canonicalization and signature profiles.</td></tr></table></div>
+</section>
+
+<section class="section" id="security"><div class="section-head"><div class="section-num">15</div><h2>Security</h2><div class="section-kicker">Treat the parser as an input boundary</div></div>
+<div class="split"><div class="svgbox"><svg viewBox="0 0 730 330" width="100%"><defs><marker id="arrow3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--muted)"/></marker></defs><rect class="box" x="25" y="115" rx="13" width="135" height="84"/><text x="92" y="147" text-anchor="middle" font-weight="700">Untrusted XML</text><text class="muted" x="92" y="170" text-anchor="middle" font-size="12">uploads · APIs · feeds</text><path class="line" marker-end="url(#arrow3)" d="M163 157 H244"/><rect class="hot" x="250" y="82" rx="15" width="205" height="150"/><text x="352" y="117" text-anchor="middle" font-weight="700">Hardened parser</text><text class="muted" x="352" y="145" text-anchor="middle" font-size="12">DTD policy · resolvers off</text><text class="muted" x="352" y="165" text-anchor="middle" font-size="12">limits · schema · timeouts</text><text class="muted" x="352" y="185" text-anchor="middle" font-size="12">observability · tests</text><path class="line" marker-end="url(#arrow3)" d="M458 157 H539"/><rect class="blue" x="545" y="115" rx="13" width="155" height="84"/><text x="622" y="147" text-anchor="middle" font-weight="700">Application</text><text class="muted" x="622" y="170" text-anchor="middle" font-size="12">bounded, validated data</text><path class="line dash" d="M353 79 V25"/><text x="353" y="18" text-anchor="middle" font-size="13" fill="var(--danger)">deny implicit network / file resolution</text></svg></div>
+<div class="card"><h3>Default stance</h3><p>For untrusted XML, disable DTD processing and external entity resolution unless a controlled requirement explicitly needs them. Apply parser-specific hardening, resource limits, schema controls, timeouts, and tests.</p><div class="callout danger"><strong>XXE:</strong> unsafe external entity handling can expose local files, reach internal services, and enable denial-of-service conditions. Parser defaults vary across libraries and versions.</div></div></div>
+<div class="grid g3"><div class="card"><h3>Threat classes</h3><ul><li>External entity retrieval (XXE).</li><li>Entity expansion denial of service.</li><li>Oversized documents and deep nesting.</li><li>Expensive schema or XPath evaluation.</li><li>Untrusted XSLT extension functions or document fetches.</li><li>Signature wrapping and validation confusion.</li></ul></div><div class="card"><h3>Boundary controls</h3><ul><li>Disable DTDs when not needed.</li><li>Disable external general and parameter entities.</li><li>Disable arbitrary resolvers and XInclude where unused.</li><li>Set byte, character, node, depth, and time limits.</li><li>Validate allowlisted schemas locally.</li><li>Log rejected documents without leaking secrets.</li></ul></div><div class="card"><h3>Trust separation</h3><p>Do not assume “valid XML” means “safe XML.” Grammar validation, schema validation, business authorization, signature verification, and resource governance solve different problems.</p></div></div>
+<div class="accordion"><button>Security configuration is parser-specific. Expand the production checklist.</button><div class="body"><ol><li>Inventory every XML parser, transformer, validator, and deserializer in the data path.</li><li>Identify whether any stage resolves external entities, DTDs, schemas, XIncludes, XSLT imports, or network resources.</li><li>Make resolution policy explicit; use deny-by-default resolvers.</li><li>Apply size, depth, recursion, expansion, and execution limits.</li><li>Test malicious samples in CI: external file entity, internal network entity, nested expansion, deep nesting, oversized attributes, and expensive queries.</li><li>Patch libraries and verify behavior after upgrades.</li></ol></div></div>
+</section>
+
+<section class="section" id="performance"><div class="section-head"><div class="section-num">16</div><h2>Performance engineering</h2><div class="section-kicker">Optimize the data path, not only the syntax</div></div>
+<div class="grid g3"><div class="card"><h3>Choose bounded representations</h3><p>Do not materialize a multi-gigabyte tree to extract three values. Use streaming parsers, iterative processing, and backpressure for large feeds.</p></div><div class="card"><h3>Compile reusable assets</h3><p>Cache compiled schemas, XPath expressions, and stylesheets where your runtime supports it. Avoid repeated setup costs inside record loops.</p></div><div class="card"><h3>Constrain expensive features</h3><p>Broad descendant searches, arbitrary recursion, large identity sets, remote schema fetches, and unconstrained transforms can dominate latency.</p></div></div>
+<div class="card"><h3>Optimization map</h3><table><tr><th>Symptom</th><th>Likely cause</th><th>First adjustment</th></tr><tr><td>Memory spikes on ingestion</td><td>Full-tree DOM parse</td><td>Switch extraction stage to pull/SAX streaming.</td></tr><tr><td>High per-document latency</td><td>Repeated schema/XPath/XSLT compilation</td><td>Compile once, reuse safely.</td></tr><tr><td>Unexpected network dependency</td><td>External schema/entity resolution</td><td>Use local catalogs and deny arbitrary resolution.</td></tr><tr><td>Query slowdown with larger trees</td><td>Broad <code class="inline">//</code> selection or repeated traversal</td><td>Anchor paths and restructure repeated lookups.</td></tr><tr><td>Pipeline stalls</td><td>No backpressure or giant output buffering</td><td>Stream records and bound queues.</td></tr></table></div>
+</section>
+
+<section class="section" id="versioning"><div class="section-head"><div class="section-num">17</div><h2>Versioning and durable contracts</h2><div class="section-kicker">Make change explicit without making evolution impossible</div></div>
+<div class="grid g3"><div class="card"><h3>Namespace versioning</h3><p>Changing a namespace URI creates a distinct vocabulary identity. Use this for genuinely breaking changes, not every minor release.</p><div class="codewrap"><pre><code>urn:example:orders:v1
+urn:example:orders:v2</code></pre></div></div><div class="card"><h3>Attribute or element version</h3><p>A document-level version can guide parsing and migration while preserving namespace identity for compatible evolution.</p><div class="codewrap"><pre><code>&lt;orders version="1.3"&gt;...&lt;/orders&gt;</code></pre></div></div><div class="card"><h3>Capability-oriented extension</h3><p>Use documented extension points, foreign namespaces, and tolerant readers where appropriate. Reject unknown data when silent loss would be unsafe.</p></div></div>
+<div class="card"><h3>Compatibility design</h3><table><tr><th>Change</th><th>Often backward-compatible?</th><th>Notes</th></tr><tr><td>Add optional element at a defined extension point</td><td>Often</td><td>Only if readers tolerate and preserve or safely ignore it.</td></tr><tr><td>Add required element</td><td>Usually not</td><td>Older producers cannot supply it.</td></tr><tr><td>Change namespace URI</td><td>No by default</td><td>Expanded names change identity.</td></tr><tr><td>Widen enumeration</td><td>Maybe</td><td>Older readers may reject unknown values.</td></tr><tr><td>Narrow value constraints</td><td>Risky</td><td>Existing documents may become invalid.</td></tr><tr><td>Change element order in a sequence</td><td>Usually not</td><td>Ordered content models will reject it.</td></tr></table></div>
+<div class="callout"><strong>Stewardship rule:</strong> Publish a compatibility policy. Include examples, migration notes, schema locations or catalogs, deprecation windows, and consumer expectations.</div>
+</section>
+
+<section class="section" id="ecosystem"><div class="section-head"><div class="section-num">18</div><h2>XML ecosystems</h2><div class="section-kicker">The substrate appears in many domains</div></div>
+<div class="grid g4"><div class="card"><h3>Documents</h3><p>DocBook, DITA, JATS, TEI, office formats, e-books, publishing workflows, and archival exchange.</p></div><div class="card"><h3>Web and UI</h3><p>SVG, MathML, RSS/Atom, sitemaps, SOAP/WSDL, XSLT, and configuration formats.</p></div><div class="card"><h3>Healthcare</h3><p>Clinical document exchange and healthcare integration profiles frequently use XML alongside other serializations.</p></div><div class="card"><h3>Enterprise and government</h3><p>Regulatory filings, financial messaging, metadata standards, records systems, and long-lived integration contracts.</p></div></div>
+<div class="card"><h3>Why XML persists</h3><p>XML is not universally the smallest or simplest wire format. It persists where named vocabularies, mixed content, namespaces, schemas, transformations, signatures, streaming, and long-lived standards outweigh terseness. The correct question is not “Is XML modern?” but “Does its semantic and tooling model fit the boundary?”</p></div>
+</section>
+
+<section class="section" id="patterns"><div class="section-head"><div class="section-num">19</div><h2>Patterns and anti-patterns</h2><div class="section-kicker">Operational judgment</div></div>
+<div class="grid g2"><div class="card"><h3>Patterns that age well</h3><ul><li>Stable namespace policy with deliberate breaking versions.</li><li>Small, composable schemas with documented extension points.</li><li>Layered validation: grammar, structure, rules, business logic.</li><li>Local schema catalogs instead of uncontrolled network fetches.</li><li>Streaming ingestion for large record sets.</li><li>Round-trip tests for unknown extensions and mixed content.</li><li>Explicit parser hardening for every trust boundary.</li></ul></div><div class="card"><h3>Anti-patterns</h3><ul><li>Using attributes for complex nested records.</li><li>Depending on prefix spelling instead of namespace URIs.</li><li>Assuming pretty-printed whitespace never matters.</li><li>Parsing untrusted XML with implicit defaults.</li><li>Using schemas as a substitute for authorization.</li><li>Creating a new namespace for every patch release.</li><li>Materializing huge DOM trees for one-pass extraction.</li></ul></div></div>
+</section>
+
+<section class="section" id="walkthrough"><div class="section-head"><div class="section-num">20</div><h2>End-to-end project: a catalog contract</h2><div class="section-kicker">Vocabulary → schema → query → transform → runtime</div></div>
+<div class="card"><h3>1 · Instance document</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;catalog xmlns="urn:example:catalog:v1" generated="2026-06-02"&gt;
+  &lt;book id="b-101" available="true"&gt;
+    &lt;title&gt;Trees and Contracts&lt;/title&gt;
+    &lt;author&gt;A. Node&lt;/author&gt;
+    &lt;price currency="USD"&gt;24.95&lt;/price&gt;
+    &lt;tags&gt;&lt;tag&gt;xml&lt;/tag&gt;&lt;tag&gt;architecture&lt;/tag&gt;&lt;/tags&gt;
+  &lt;/book&gt;
+  &lt;book id="b-102" available="false"&gt;
+    &lt;title&gt;Streaming Boundaries&lt;/title&gt;
+    &lt;author&gt;P. Parser&lt;/author&gt;
+    &lt;price currency="USD"&gt;39.00&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</code></pre></div></div>
+<div class="grid g2"><div class="card"><h3>2 · Schema skeleton</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>&lt;xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  targetNamespace="urn:example:catalog:v1"
+  xmlns:c="urn:example:catalog:v1"
+  elementFormDefault="qualified"&gt;
+  &lt;xs:element name="catalog" type="c:CatalogType"/&gt;
+  &lt;xs:complexType name="CatalogType"&gt;
+    &lt;xs:sequence&gt;
+      &lt;xs:element name="book" type="c:BookType"
+        minOccurs="0" maxOccurs="unbounded"/&gt;
+    &lt;/xs:sequence&gt;
+    &lt;xs:attribute name="generated" type="xs:date" use="required"/&gt;
+  &lt;/xs:complexType&gt;
+  &lt;xs:complexType name="BookType"&gt;
+    &lt;xs:sequence&gt;
+      &lt;xs:element name="title" type="xs:string"/&gt;
+      &lt;xs:element name="author" type="xs:string"/&gt;
+      &lt;xs:element name="price" type="c:PriceType"/&gt;
+      &lt;xs:element name="tags" minOccurs="0"/&gt;
+    &lt;/xs:sequence&gt;
+    &lt;xs:attribute name="id" type="xs:ID" use="required"/&gt;
+    &lt;xs:attribute name="available" type="xs:boolean" use="required"/&gt;
+  &lt;/xs:complexType&gt;
+  &lt;xs:complexType name="PriceType"&gt;
+    &lt;xs:simpleContent&gt;
+      &lt;xs:extension base="xs:decimal"&gt;
+        &lt;xs:attribute name="currency" type="xs:string" use="required"/&gt;
+      &lt;/xs:extension&gt;
+    &lt;/xs:simpleContent&gt;
+  &lt;/xs:complexType&gt;
+&lt;/xs:schema&gt;</code></pre></div></div>
+<div class="card"><h3>3 · Namespace-aware XPath</h3><div class="codewrap"><pre><code>declare namespace c = "urn:example:catalog:v1";
+/c:catalog/c:book[@available = true()]/c:title</code></pre></div><p>In browser XPath 1.0 syntax, the attribute comparison would normally use the lexical string: <code class="inline">@available='true'</code>. Namespace-aware query engines need a resolver mapping your chosen <code class="inline">c</code> prefix to the namespace URI.</p><h3>4 · Runtime policy</h3><ul><li>Reject documents over the documented size limit.</li><li>Disable DTD and external entity resolution.</li><li>Validate against an allowlisted local schema.</li><li>Use a streaming parser if catalogs can be large.</li><li>Log schema version, rejection class, and processing duration.</li></ul></div></div>
+<div class="card"><h3>5 · Evolution plan</h3><p>Add optional metadata through a documented extension point or compatible optional element. Introduce <code class="inline">urn:example:catalog:v2</code> only when a deliberate breaking change changes vocabulary identity or consumer assumptions.</p></div>
+</section>
+
+<section class="section" id="labs"><div class="section-head"><div class="section-num">21</div><h2>Browser labs</h2><div class="section-kicker">Run locally: parse, inspect, query</div></div>
+<div class="lab"><h3>Lab A · XML parser and tree inspector</h3><p class="mini">Edit the XML, then parse it. The browser’s XML parser checks well-formedness. This lab does not validate XSD or DTD contracts.</p>
+<textarea id="xmlInput" spellcheck="false">&lt;catalog xmlns="urn:example:catalog:v1" generated="2026-06-02"&gt;
+  &lt;book id="b-101" available="true"&gt;
+    &lt;title&gt;Trees and Contracts&lt;/title&gt;
+    &lt;author&gt;A. Node&lt;/author&gt;
+    &lt;price currency="USD"&gt;24.95&lt;/price&gt;
+  &lt;/book&gt;
+  &lt;book id="b-102" available="false"&gt;
+    &lt;title&gt;Streaming Boundaries&lt;/title&gt;
+    &lt;author&gt;P. Parser&lt;/author&gt;
+    &lt;price currency="USD"&gt;39.00&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</textarea>
+<div class="actions"><button class="btn primary" id="parseBtn">Parse XML</button><button class="btn" id="brokenBtn">Load malformed sample</button><button class="btn" id="plainBtn">Load no-namespace sample</button><button class="btn" id="resetBtn">Reset sample</button></div><div id="parseStatus" class="status">Not parsed yet.</div><div class="meter"><div><strong id="mElements">0</strong>elements</div><div><strong id="mAttrs">0</strong>attributes</div><div><strong id="mText">0</strong>text nodes</div><div><strong id="mDepth">0</strong>max depth</div></div>
+<div class="grid g2" style="margin-top:10px"><div><span class="label">Tree</span><div class="tree" id="treeOut"></div></div><div><span class="label">Selected node</span><div class="result" id="nodeOut">Click a node after parsing.</div></div></div></div>
+<div class="lab"><h3>Lab B · XPath workbench</h3><p class="mini">The browser evaluator uses XPath 1.0. The namespace prefix below is local to your query and maps to the document’s catalog namespace.</p><div class="grid g2"><div><label class="label" for="xpathInput">XPath expression</label><input id="xpathInput" value="/c:catalog/c:book[@available='true']/c:title"></div><div><label class="label" for="nsInput">Namespace map: prefix=URI</label><input id="nsInput" value="c=urn:example:catalog:v1"></div></div><div class="actions"><button class="btn primary" id="xpathBtn">Evaluate XPath</button><button class="btn" data-xpath="count(/c:catalog/c:book)">Count books</button><button class="btn" data-xpath="//c:price[@currency='USD']">USD prices</button><button class="btn" data-xpath="string(/c:catalog/@generated)">Generated date</button></div><div class="status" id="xpathStatus">Parse XML first, then evaluate an expression.</div><div class="result" id="xpathOut"></div></div>
+<div class="lab"><h3>Lab C · Parser strategy selector</h3><p class="mini">Choose the workload. The recommendation is heuristic, not a benchmark.</p><div class="grid g3"><div><label class="label">Document size</label><select id="sizeSel"><option value="small">Small: under a few MB</option><option value="medium">Medium: bounded tens of MB</option><option value="large">Large or unbounded stream</option></select></div><div><label class="label">Traversal pattern</label><select id="traverseSel"><option value="random">Random access / editing</option><option value="extract">One-pass extraction</option><option value="bind">Stable object mapping</option></select></div><div><label class="label">Mixed content?</label><select id="mixedSel"><option value="no">Mostly structured data</option><option value="yes">Document-like mixed content</option></select></div></div><div class="actions"><button class="btn primary" id="strategyBtn">Recommend strategy</button></div><div class="status" id="strategyOut">Choose a workload and request a recommendation.</div></div>
+</section>
+
+<section class="section" id="quiz"><div class="section-head"><div class="section-num">22</div><h2>Knowledge check</h2><div class="section-kicker">Ten questions with immediate scoring</div></div>
+<div class="card" id="quizBox">
+<div class="quiz-q" data-answer="b"><strong>1. What does well-formed XML guarantee?</strong><label><input type="radio" name="q1" value="a"> Business rules are satisfied.</label><label><input type="radio" name="q1" value="b"> XML grammar rules are satisfied.</label><label><input type="radio" name="q1" value="c"> The document is safe to parse with defaults.</label></div>
+<div class="quiz-q" data-answer="c"><strong>2. What identifies a namespace?</strong><label><input type="radio" name="q2" value="a"> Prefix spelling only.</label><label><input type="radio" name="q2" value="b"> Schema filename only.</label><label><input type="radio" name="q2" value="c"> Namespace URI.</label></div>
+<div class="quiz-q" data-answer="a"><strong>3. Does a default namespace apply to unprefixed attributes?</strong><label><input type="radio" name="q3" value="a"> No.</label><label><input type="radio" name="q3" value="b"> Always.</label><label><input type="radio" name="q3" value="c"> Only in XSD 1.1.</label></div>
+<div class="quiz-q" data-answer="b"><strong>4. Which model is usually best for huge one-pass extraction?</strong><label><input type="radio" name="q4" value="a"> DOM only.</label><label><input type="radio" name="q4" value="b"> SAX or pull streaming.</label><label><input type="radio" name="q4" value="c"> Pretty printing.</label></div>
+<div class="quiz-q" data-answer="c"><strong>5. What should be disabled by default for untrusted XML when not needed?</strong><label><input type="radio" name="q5" value="a"> UTF-8.</label><label><input type="radio" name="q5" value="b"> Element nesting.</label><label><input type="radio" name="q5" value="c"> DTDs and external entity resolution.</label></div>
+<div class="quiz-q" data-answer="a"><strong>6. What is XPath primarily for?</strong><label><input type="radio" name="q6" value="a"> Selecting and navigating nodes.</label><label><input type="radio" name="q6" value="b"> Encrypting documents.</label><label><input type="radio" name="q6" value="c"> Declaring encodings.</label></div>
+<div class="quiz-q" data-answer="c"><strong>7. Which validation layer is best for checking an external customer record exists?</strong><label><input type="radio" name="q7" value="a"> XML grammar only.</label><label><input type="radio" name="q7" value="b"> CDATA.</label><label><input type="radio" name="q7" value="c"> Application logic against external state.</label></div>
+<div class="quiz-q" data-answer="b"><strong>8. What does canonicalization address?</strong><label><input type="radio" name="q8" value="a"> Replacing schemas.</label><label><input type="radio" name="q8" value="b"> Normalized serialization for byte-sensitive workflows.</label><label><input type="radio" name="q8" value="c"> Converting XML into SQL automatically.</label></div>
+<div class="quiz-q" data-answer="a"><strong>9. What is XSLT naturally suited for?</strong><label><input type="radio" name="q9" value="a"> Tree-to-tree or tree-to-text transformation.</label><label><input type="radio" name="q9" value="b"> Setting firewall policy.</label><label><input type="radio" name="q9" value="c"> Replacing Unicode.</label></div>
+<div class="quiz-q" data-answer="b"><strong>10. Which is generally a breaking change?</strong><label><input type="radio" name="q10" value="a"> Adding an optional extension at a documented extension point.</label><label><input type="radio" name="q10" value="b"> Changing the namespace URI.</label><label><input type="radio" name="q10" value="c"> Reformatting indentation in a data-centric document after testing.</label></div>
+<button class="btn primary" id="scoreBtn">Score quiz</button><div class="quiz-feedback" id="quizFeedback"></div></div>
+</section>
+
+<section class="section" id="reference"><div class="section-head"><div class="section-num">23</div><h2>Reference sheets</h2><div class="section-kicker">Keep these near the keyboard</div></div>
+<div class="grid g2"><div class="card"><h3>Escaping reference</h3><table><tr><th>Character</th><th>Reference</th><th>Required where?</th></tr><tr><td><code class="inline">&amp;</code></td><td><code class="inline">&amp;amp;</code></td><td>Text and attributes</td></tr><tr><td><code class="inline">&lt;</code></td><td><code class="inline">&amp;lt;</code></td><td>Text and attributes</td></tr><tr><td><code class="inline">&gt;</code></td><td><code class="inline">&amp;gt;</code></td><td>Escape when needed for clarity or to avoid forbidden sequences</td></tr><tr><td><code class="inline">"</code></td><td><code class="inline">&amp;quot;</code></td><td>Double-quoted attributes</td></tr><tr><td><code class="inline">'</code></td><td><code class="inline">&amp;apos;</code></td><td>Single-quoted attributes</td></tr></table></div>
+<div class="card"><h3>XPath reference</h3><table><tr><th>Expression</th><th>Meaning</th></tr><tr><td><code class="inline">/root/item</code></td><td>Child items beneath root</td></tr><tr><td><code class="inline">//item</code></td><td>Items at any descendant depth</td></tr><tr><td><code class="inline">//item[@id='x']</code></td><td>Item with attribute value</td></tr><tr><td><code class="inline">//item[1]</code></td><td>First item in each relevant context</td></tr><tr><td><code class="inline">(//item)[1]</code></td><td>First item in the combined result</td></tr><tr><td><code class="inline">count(//item)</code></td><td>Number of selected items</td></tr></table></div></div>
+<div class="grid g3"><div class="card"><h3>Production acceptance checklist</h3><div class="checklist"><label><input type="checkbox"> Trust boundary documented</label><label><input type="checkbox"> Parser hardening explicit</label><label><input type="checkbox"> Size and depth limits tested</label><label><input type="checkbox"> Schema allowlist local</label><label><input type="checkbox"> Namespace policy written</label><label><input type="checkbox"> Versioning strategy written</label><label><input type="checkbox"> Mixed-content round-trip tested</label><label><input type="checkbox"> Observability added</label></div></div><div class="card"><h3>Design review prompts</h3><ul><li>What is the vocabulary’s stable identity?</li><li>Which nodes may repeat or evolve?</li><li>Which rules belong in schema vs code?</li><li>What happens to unknown extensions?</li><li>What is the maximum safe document size?</li><li>Can any stage resolve network or file resources?</li><li>What breaks when version 2 arrives?</li></ul></div><div class="card"><h3>Debugging sequence</h3><ol><li>Confirm bytes and encoding.</li><li>Check well-formedness.</li><li>Inspect namespaces as expanded names.</li><li>Validate against the intended schema version.</li><li>Test XPath with explicit resolver mapping.</li><li>Inspect whitespace and mixed content.</li><li>Trace resolver/network activity.</li><li>Measure before optimizing.</li></ol></div></div>
+<div class="accordion"><button>Glossary</button><div class="body"><table><tr><th>Term</th><th>Meaning</th></tr><tr><td>Document element</td><td>The single outermost element of an XML document.</td></tr><tr><td>Expanded name</td><td>A local name paired with its namespace URI.</td></tr><tr><td>Well-formed</td><td>Conforms to XML grammar.</td></tr><tr><td>Valid</td><td>Conforms to a selected schema or contract.</td></tr><tr><td>Infoset</td><td>An abstract information model for XML content.</td></tr><tr><td>DTD</td><td>Document type definition: grammar and entity declarations.</td></tr><tr><td>XSD</td><td>XML Schema Definition Language: typed structural schema.</td></tr><tr><td>XPath</td><td>Expression language for selecting and computing over nodes and values.</td></tr><tr><td>XSLT</td><td>Transformation language centered on template rules.</td></tr><tr><td>XQuery</td><td>Query and construction language built around sequences and XPath expressions.</td></tr><tr><td>XXE</td><td>External entity attack class caused by unsafe resolution behavior.</td></tr><tr><td>Canonicalization</td><td>Standards-based normalized XML serialization.</td></tr></table></div></div>
+</section>
+
+<section class="section" id="sources"><div class="section-head"><div class="section-num">24</div><h2>Primary and security sources</h2><div class="section-kicker">Standards profile used for this manual</div></div>
+<div class="card"><p>This manual is a teaching synthesis. Normative behavior comes from the relevant specifications and the implementation documentation for your parser, validator, transformer, or query engine.</p><ol class="source-list"><li><a href="https://www.w3.org/TR/xml/">W3C: Extensible Markup Language (XML) 1.0 (Fifth Edition)</a></li><li><a href="https://www.w3.org/TR/xml-names/">W3C: Namespaces in XML 1.0 (Third Edition)</a></li><li><a href="https://www.w3.org/TR/xmlschema11-1/">W3C: XML Schema Definition Language (XSD) 1.1 Part 1: Structures</a></li><li><a href="https://www.w3.org/TR/xmlschema11-2/">W3C: XML Schema Definition Language (XSD) 1.1 Part 2: Datatypes</a></li><li><a href="https://www.w3.org/TR/xpath-31/">W3C: XML Path Language (XPath) 3.1</a></li><li><a href="https://www.w3.org/TR/xslt-30/">W3C: XSL Transformations (XSLT) Version 3.0</a></li><li><a href="https://www.w3.org/TR/xquery-31/">W3C: XQuery 3.1: An XML Query Language</a></li><li><a href="https://www.w3.org/TR/xml-c14n11/">W3C: Canonical XML Version 1.1</a></li><li><a href="https://www.w3.org/TR/xmlbase/">W3C: XML Base (Second Edition)</a></li><li><a href="https://www.oasis-open.org/standard/relaxng-spec/">OASIS: RELAX NG Specification</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html">OWASP: XML External Entity Prevention Cheat Sheet</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/XML_Security_Cheat_Sheet.html">OWASP: XML Security Cheat Sheet</a></li></ol></div>
+</section>
+</main>
+<footer class="foot"><strong>XML A-to-Z Interactive Field Manual</strong><br>Self-contained HTML. No external scripts, fonts, or network calls are required for the labs. Standards links are provided for deeper reading.</footer>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const defaultXML=`<catalog xmlns="urn:example:catalog:v1" generated="2026-06-02">
+  <book id="b-101" available="true">
+    <title>Trees and Contracts</title>
+    <author>A. Node</author>
+    <price currency="USD">24.95</price>
+  </book>
+  <book id="b-102" available="false">
+    <title>Streaming Boundaries</title>
+    <author>P. Parser</author>
+    <price currency="USD">39.00</price>
+  </book>
+</catalog>`;
+const plainXML=`<catalog generated="2026-06-02">
+  <book id="b-201" available="true"><title>Plain XML</title><price currency="USD">15.00</price></book>
+  <book id="b-202" available="true"><title>XPath Practice</title><price currency="EUR">28.00</price></book>
+</catalog>`;
+let currentDoc=null;
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function progress(){const el=document.documentElement;const max=el.scrollHeight-el.clientHeight;const pct=max?Math.round(el.scrollTop/max*100):0;$('#progressBar').style.width=pct+'%';$('#progressPct').textContent=pct+'%';}
+addEventListener('scroll',progress,{passive:true});progress();
+$('#themeBtn').onclick=()=>document.documentElement.classList.toggle('light');
+$('#focusBtn').onclick=()=>document.body.classList.toggle('focus');
+$('#navSearch').oninput=e=>{const q=e.target.value.toLowerCase();$$('#nav a').forEach(a=>a.classList.toggle('hidden',!a.textContent.toLowerCase().includes(q)));};
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-25% 0px -65% 0px'});$$('.section').forEach(s=>observer.observe(s));
+$$('.copy').forEach(btn=>btn.onclick=async()=>{const text=btn.parentElement.querySelector('code').innerText;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}catch{btn.textContent='Select manually';}});
+$$('.accordion button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+$$('[data-tabs]').forEach(w=>{const key=w.dataset.tabs;w.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{w.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));$$(`[data-pane^="${key}-"]`).forEach(p=>p.classList.toggle('active',p.dataset.pane===`${key}-${tab.dataset.tab}`));});});
+function parseXML(){const parser=new DOMParser();const doc=parser.parseFromString($('#xmlInput').value,'application/xml');const err=doc.querySelector('parsererror');if(err){currentDoc=null;$('#parseStatus').className='status bad';$('#parseStatus').textContent='Malformed XML: '+err.textContent.replace(/\s+/g,' ').slice(0,360);$('#treeOut').innerHTML='';$('#nodeOut').textContent='Fix the malformed XML and parse again.';setMeters(0,0,0,0);return;}currentDoc=doc;const metrics=measure(doc.documentElement);setMeters(metrics.elements,metrics.attrs,metrics.text,metrics.depth);$('#parseStatus').className='status ok';$('#parseStatus').textContent=`Well-formed XML. Root element: ${doc.documentElement.nodeName}. Namespace URI: ${doc.documentElement.namespaceURI||'(none)'}`;$('#treeOut').innerHTML='';$('#treeOut').appendChild(renderNode(doc.documentElement));$('#nodeOut').textContent='Click a node to inspect it.';}
+function setMeters(a,b,c,d){$('#mElements').textContent=a;$('#mAttrs').textContent=b;$('#mText').textContent=c;$('#mDepth').textContent=d;}
+function measure(root){let elements=0,attrs=0,text=0,depth=0;function walk(n,d){if(n.nodeType===1){elements++;attrs+=n.attributes.length;depth=Math.max(depth,d);}if(n.nodeType===3&&n.nodeValue.trim())text++;n.childNodes.forEach(c=>walk(c,d+1));}walk(root,1);return{elements,attrs,text,depth};}
+function nodeInfo(n){if(n.nodeType===1){return [`TYPE: element`,`NODE NAME: ${n.nodeName}`,`LOCAL NAME: ${n.localName}`,`PREFIX: ${n.prefix||'(none)'}`,`NAMESPACE URI: ${n.namespaceURI||'(none)'}`,`ATTRIBUTES: ${[...n.attributes].map(a=>`${a.name}="${a.value}"`).join(', ')||'(none)'}`,`TEXT CONTENT: ${n.textContent.trim().slice(0,500)||'(empty)'}`].join('\n');}if(n.nodeType===3)return `TYPE: text\nVALUE: ${n.nodeValue}`;if(n.nodeType===8)return `TYPE: comment\nVALUE: ${n.nodeValue}`;return `TYPE: node ${n.nodeType}\nNAME: ${n.nodeName}`;}
+function renderNode(n){const li=document.createElement('li'),b=document.createElement('button');if(n.nodeType===1){b.className='node-el';b.textContent='<'+n.nodeName+'>';b.onclick=()=>$('#nodeOut').textContent=nodeInfo(n);li.appendChild(b);if(n.attributes.length){const ulA=document.createElement('ul');[...n.attributes].forEach(a=>{const x=document.createElement('li'),ab=document.createElement('button');ab.className='node-attr';ab.textContent='@'+a.name+'="'+a.value+'"';ab.onclick=()=>$('#nodeOut').textContent=`TYPE: attribute\nNAME: ${a.name}\nLOCAL NAME: ${a.localName}\nPREFIX: ${a.prefix||'(none)'}\nNAMESPACE URI: ${a.namespaceURI||'(none)'}\nVALUE: ${a.value}`;x.appendChild(ab);ulA.appendChild(x)});li.appendChild(ulA);}const kids=[...n.childNodes].filter(c=>c.nodeType===1||(c.nodeType===3&&c.nodeValue.trim())||c.nodeType===8);if(kids.length){const ul=document.createElement('ul');kids.forEach(k=>ul.appendChild(renderNode(k)));li.appendChild(ul);}}else if(n.nodeType===3){b.className='node-text';b.textContent='#text "'+n.nodeValue.trim().slice(0,80)+'"';b.onclick=()=>$('#nodeOut').textContent=nodeInfo(n);li.appendChild(b);}else if(n.nodeType===8){b.textContent='<!-- '+n.nodeValue+' -->';b.onclick=()=>$('#nodeOut').textContent=nodeInfo(n);li.appendChild(b);}return li;}
+$('#parseBtn').onclick=parseXML;$('#brokenBtn').onclick=()=>{$('#xmlInput').value='<catalog><book><title>Broken nesting</book></title></catalog>';parseXML();};$('#plainBtn').onclick=()=>{$('#xmlInput').value=plainXML;$('#xpathInput').value="/catalog/book[@available='true']/title";$('#nsInput').value='';parseXML();};$('#resetBtn').onclick=()=>{$('#xmlInput').value=defaultXML;$('#xpathInput').value="/c:catalog/c:book[@available='true']/c:title";$('#nsInput').value='c=urn:example:catalog:v1';parseXML();};
+function nsResolver(){const map={};$('#nsInput').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).forEach(pair=>{const i=pair.indexOf('=');if(i>0)map[pair.slice(0,i).trim()]=pair.slice(i+1).trim();});return prefix=>map[prefix]||null;}
+function evalXPath(){if(!currentDoc)parseXML();if(!currentDoc)return;const xp=$('#xpathInput').value;try{const r=currentDoc.evaluate(xp,currentDoc,nsResolver(),XPathResult.ANY_TYPE,null);let out=[],kind='';switch(r.resultType){case XPathResult.NUMBER_TYPE:kind='number';out=[String(r.numberValue)];break;case XPathResult.STRING_TYPE:kind='string';out=[r.stringValue];break;case XPathResult.BOOLEAN_TYPE:kind='boolean';out=[String(r.booleanValue)];break;default:kind='nodes';let n,i=0;while(n=r.iterateNext()){i++;out.push(`[${i}] ${n.nodeType===2?'@':''}${n.nodeName}: ${n.nodeValue??n.textContent.trim()}`);}if(!out.length)out=['(no matching nodes)'];}$('#xpathStatus').className='status ok';$('#xpathStatus').textContent=`XPath evaluated. Result kind: ${kind}.`;$('#xpathOut').textContent=out.join('\n');}catch(e){$('#xpathStatus').className='status bad';$('#xpathStatus').textContent='XPath error: '+e.message;$('#xpathOut').textContent='';}}
+$('#xpathBtn').onclick=evalXPath;$$('[data-xpath]').forEach(b=>b.onclick=()=>{$('#xpathInput').value=b.dataset.xpath;evalXPath();});
+$('#strategyBtn').onclick=()=>{const size=$('#sizeSel').value,t=$('#traverseSel').value,m=$('#mixedSel').value;let text;if(size==='large'&&t==='extract')text='Recommended: pull parser or SAX. Stream records, enforce byte/depth limits, and avoid building a complete tree.';else if(t==='bind'&&m==='no'&&size!=='large')text='Recommended: data binding can be effective if the vocabulary is stable. Preserve namespace handling and define behavior for unknown extensions.';else if(t==='random'||m==='yes')text='Recommended: DOM or a document-oriented tree model for clarity and arbitrary navigation. Keep document size bounded.';else text='Recommended: start with DOM for simplicity, measure, then move hot paths to pull streaming if memory or latency requires it.';$('#strategyOut').className='status ok';$('#strategyOut').textContent=text;};
+$('#scoreBtn').onclick=()=>{let score=0,answered=0;$$('.quiz-q').forEach(q=>{const x=q.querySelector('input:checked');if(x){answered++;if(x.value===q.dataset.answer)score++;}});$('#quizFeedback').textContent=`Score: ${score}/10. Answered: ${answered}/10. ${score===10?'Contract understood.':score>=8?'Strong operational grasp. Review the missed items.':'Revisit the relevant modules, then rescore.'}`;};
+parseXML();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

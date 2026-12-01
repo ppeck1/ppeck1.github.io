@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solidity A-to-Z Interactive Field Guide</title>
+<style>
+:root{--bg:#081018;--panel:#0f1b27;--panel2:#132333;--text:#e8f0f6;--muted:#9ab0c2;--line:#294153;--accent:#5cc8ff;--accent2:#a78bfa;--good:#67e8a6;--warn:#ffd166;--bad:#ff7b8b;--code:#071019;--shadow:0 12px 38px rgba(0,0,0,.28);--sidebar:292px;--radius:16px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.light{--bg:#f4f8fb;--panel:#fff;--panel2:#edf5fb;--text:#152332;--muted:#50687b;--line:#c9dbe8;--accent:#006da3;--accent2:#6845c7;--good:#08794e;--warn:#8a5900;--bad:#b4233b;--code:#10202d;--shadow:0 12px 32px rgba(28,61,83,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.58}a{color:var(--accent)}button,input{font:inherit}code{font-family:var(--mono)}
+.layout{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:18px;background:linear-gradient(180deg,var(--panel),var(--bg))}.brand{display:flex;gap:10px;align-items:center;margin-bottom:14px}.mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071019;font-weight:900}.brand strong{display:block}.brand small{color:var(--muted)}.search{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:10px 11px;border-radius:10px;margin:4px 0 12px}.nav a{display:block;text-decoration:none;color:var(--muted);padding:7px 9px;border-left:2px solid transparent;font-size:.91rem;border-radius:7px}.nav a:hover,.nav a.active{background:var(--panel2);color:var(--text);border-left-color:var(--accent)}.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 10px;cursor:pointer}.btn:hover{border-color:var(--accent)}.progress-shell{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}.progress{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--good));transition:width .25s}.progress-label{font-size:.78rem;color:var(--muted);margin-top:5px}.main{min-width:0}.hero{padding:58px clamp(22px,5vw,78px) 40px;background:radial-gradient(circle at 74% 20%,rgba(92,200,255,.16),transparent 36%),radial-gradient(circle at 58% 100%,rgba(167,139,250,.13),transparent 38%);border-bottom:1px solid var(--line)}.hero h1{font-size:clamp(2.15rem,5vw,4.7rem);line-height:1.02;margin:10px 0 14px;max-width:1020px;letter-spacing:-.055em}.hero p{max-width:880px;color:var(--muted);font-size:1.07rem}.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:900px;margin-top:24px}.metric{background:rgba(15,27,39,.68);border:1px solid var(--line);border-radius:13px;padding:12px}.light .metric{background:rgba(255,255,255,.75)}.metric b{display:block;color:var(--accent);font-size:1.08rem}.metric span{font-size:.78rem;color:var(--muted)}
+.content{padding:20px clamp(18px,4vw,68px) 80px;max-width:1560px}.section{padding:34px 0 10px;scroll-margin-top:12px;border-bottom:1px solid rgba(41,65,83,.6)}.section h2{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:-.035em;margin:0 0 8px}.section>.lede{max-width:1000px;color:var(--muted);margin-top:0}.eyebrow{font:700 .72rem var(--mono);text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}.card h3{margin:0 0 7px;font-size:1.06rem}.card p{margin:.35rem 0;color:var(--muted)}.card ul,.card ol{padding-left:1.15rem;color:var(--muted);margin:.45rem 0}.card li{margin:.24rem 0}.callout{border-left:4px solid var(--accent);background:var(--panel2);border-radius:10px;padding:11px 14px;margin:13px 0}.callout.warn{border-color:var(--warn)}.callout.bad{border-color:var(--bad)}.callout.good{border-color:var(--good)}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.75rem;color:var(--muted);margin:2px 2px 2px 0}.pill.good{color:var(--good);border-color:var(--good)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+.code-wrap{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--code);margin:12px 0}.code-head{display:flex;align-items:center;gap:10px;background:#0e1c28;color:#d4e5ef;padding:7px 10px;border-bottom:1px solid #294153;font-size:.78rem}.code-head span:first-child{flex:1}.lang{color:#9ab0c2}.copy{background:#172b3b;color:#d8e8f2;border:1px solid #36556b;border-radius:7px;padding:3px 8px;cursor:pointer;font-size:.75rem}.copy:hover{border-color:#5cc8ff}pre{margin:0;padding:14px;overflow:auto;color:#d9e8f1;font-size:.83rem;line-height:1.55;tab-size:2}.inline{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 4px;font-family:var(--mono);font-size:.9em}details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--text)}.details-body{padding:0 14px 14px;color:var(--muted)}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0;overflow:auto}.diagram svg{min-width:720px;width:100%;height:auto}.diagram text{font-family:var(--sans);fill:var(--text)}.diagram .muted{fill:var(--muted)}.diagram .box{fill:var(--panel2);stroke:var(--line);stroke-width:2}.diagram .accent{fill:rgba(92,200,255,.12);stroke:var(--accent);stroke-width:2}.diagram .violet{fill:rgba(167,139,250,.12);stroke:var(--accent2);stroke-width:2}.diagram .good{fill:rgba(103,232,166,.1);stroke:var(--good);stroke-width:2}.diagram .arrow{stroke:var(--muted);stroke-width:2;marker-end:url(#arrow)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 10px;cursor:pointer}.tab.on{background:var(--panel2);color:var(--text);border-color:var(--accent)}.tab-panel{display:none}.tab-panel.on{display:block}.checklist label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;color:var(--muted)}.checklist input{margin-top:5px;accent-color:var(--accent)}.quiz-option{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px;margin:7px 0;cursor:pointer}.quiz-option:hover{border-color:var(--accent)}.quiz-option.correct{border-color:var(--good)}.quiz-option.wrong{border-color:var(--bad)}.feedback{color:var(--muted);min-height:1.4em}.sim-row{display:grid;grid-template-columns:1fr 90px;gap:10px;margin:7px 0}.sim-row select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}.slot{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px;margin:6px 0;font-family:var(--mono);font-size:.78rem}.slotbar{display:flex;min-height:36px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.slotbar span{display:grid;place-items:center;min-width:22px;border-right:1px solid var(--line);background:rgba(92,200,255,.13);font-size:.7rem;overflow:hidden}.slotbar span:nth-child(even){background:rgba(167,139,250,.13)}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem}th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}th{background:var(--panel2)}td{color:var(--muted)}.kbd{font:700 .74rem var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 4px}.hidden-by-search{display:none!important}.footer{padding:30px clamp(18px,4vw,68px);color:var(--muted);border-top:1px solid var(--line);font-size:.85rem}.refs li{margin:.4rem 0}.small{font-size:.82rem;color:var(--muted)}.dense .card{padding:12px}.dense .section{padding-top:25px}.dense body{line-height:1.45}
+@media(max-width:1040px){.layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.hero-grid,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:740px){.hero{padding:34px 18px 26px}.content{padding:10px 14px 48px}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3,.g4,.hero-grid{grid-template-columns:1fr}.diagram svg{min-width:650px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="solidity">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="solidity" data-library-root="../../">
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="mark">S</div><div><strong>Solidity Field Guide</strong><small>0.8.35 baseline · June 2026</small></div></div>
+  <input id="search" class="search" placeholder="Filter topics…" aria-label="Filter topics">
+  <div class="side-actions"><button id="theme" class="btn">Light mode</button><button id="density" class="btn">Dense mode</button></div>
+  <div class="progress-shell"><div id="progress" class="progress"></div></div><div id="progressLabel" class="progress-label">Checklist progress: 0%</div>
+  <nav id="nav" class="nav"></nav>
+</aside>
+<main class="main">
+<header class="hero">
+  <div class="eyebrow">Executable agreements · EVM systems · security-first engineering</div>
+  <h1>Solidity from first contract to governed production deployment.</h1>
+  <p>A standalone, interactive A-to-Z guide to Solidity syntax, the EVM mental model, storage and ABI mechanics, toolchains, standards, testing, upgradeability, gas, security, and operational stewardship. It targets stable Solidity <strong>0.8.35</strong>. Treat every deployed contract as an adversarial public API with irreversible consequences.</p>
+  <div class="hero-grid">
+    <div class="metric"><b>18 chapters</b><span>simple → advanced → production</span></div>
+    <div class="metric"><b>4 visual labs</b><span>EVM flow, calls, storage, lifecycle</span></div>
+    <div class="metric"><b>Security-first</b><span>threat model before deployment</span></div>
+    <div class="metric"><b>Offline HTML</b><span>search, copy, quizzes, saved checks</span></div>
+  </div>
+</header>
+<div class="content">
+<section class="section" id="orientation" data-title="0. Orientation: what Solidity is for"><div class="eyebrow">START HERE</div><h2>0. Orientation: what Solidity is for</h2><p class="lede">Solidity is a statically typed, contract-oriented language used to compile programs for the Ethereum Virtual Machine. The syntax can feel familiar; the operating environment is not. Your code is replicated, publicly callable, gas-metered, value-bearing, and hostile by default.</p>
+<div class="grid g3">
+<article class="card "><h3>A contract is a state machine</h3><p>Inputs arrive as transactions or read-only calls. Valid transitions update persistent state. Invalid transitions revert atomically.</p><p><span class="pill ">deterministic</span><span class="pill ">public API</span><span class="pill ">atomic revert</span></p></article>
+<article class="card "><h3>The EVM is not a web server</h3><p>Contracts do not wake themselves up, keep secret application data, or call external web APIs directly. A transaction or call must trigger execution.</p><p><span class="pill ">no cron</span><span class="pill ">no native HTTP</span><span class="pill ">gas metering</span></p></article>
+<article class="card "><h3>Security is architecture</h3><p>A correct happy-path demo is not enough. Design permissions, value flow, failure handling, invariants, and upgrade authority before implementation.</p><p><span class="pill ">least privilege</span><span class="pill ">checks-effects-interactions</span><span class="pill ">audit trail</span></p></article>
+</div>
+<div class="callout warn"><strong>Scope boundary:</strong> this is an engineering guide, not a substitute for protocol-specific threat modeling, independent review, formal verification where justified, or a production audit.</div>
+<div class="grid g2">
+<article class="card "><h3>Learning route</h3><ol><li>Build a mental model of EVM execution.</li><li>Write and inspect a minimal contract.</li><li>Master types, data locations, ABI, logs, and calls.</li><li>Model security failures and tests.</li><li>Adopt a disciplined release and operations process.</li></ol></article>
+<article class="card "><h3>Checklist: first pass</h3><div class="checklist"><label><input type="checkbox" data-check="orient-evm">Explain why a contract cannot autonomously run later.</label><label><input type="checkbox" data-check="orient-state">Describe contract code as constrained state transitions.</label><label><input type="checkbox" data-check="orient-risk">Name at least three external-call risks before deployment.</label></div></article>
+</div>
+</section>
+<section class="section" id="evm" data-title="1. The EVM mental model"><div class="eyebrow">FOUNDATION</div><h2>1. The EVM mental model</h2><p class="lede">Execution starts with a message: a transaction from an externally owned account, or a call from another contract. Every state-changing transaction consumes gas, executes deterministically on each validating node, and either commits its state changes or reverts.</p>
+<div class="diagram" aria-label="EVM execution diagram">
+<svg viewBox="0 0 1120 330" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ab0c2"/></marker></defs>
+<rect class="accent" x="30" y="95" width="190" height="120" rx="18"/><text x="55" y="132" font-size="18" font-weight="700">Signed transaction</text><text class="muted" x="55" y="160">to · value · calldata</text><text class="muted" x="55" y="184">gas limit · fee fields</text>
+<line class="arrow" x1="220" y1="155" x2="315" y2="155"/>
+<rect class="violet" x="320" y="70" width="220" height="170" rx="18"/><text x="348" y="110" font-size="18" font-weight="700">EVM execution</text><text class="muted" x="348" y="140">stack · memory · calldata</text><text class="muted" x="348" y="166">storage reads / writes</text><text class="muted" x="348" y="192">logs · subcalls · revert</text>
+<line class="arrow" x1="540" y1="112" x2="650" y2="78"/><line class="arrow" x1="540" y1="198" x2="650" y2="232"/>
+<rect class="good" x="660" y="35" width="195" height="105" rx="18"/><text x="690" y="75" font-size="18" font-weight="700">Commit</text><text class="muted" x="690" y="102">state + logs persist</text>
+<rect class="box" x="660" y="185" width="195" height="105" rx="18"/><text x="690" y="225" font-size="18" font-weight="700">Revert</text><text class="muted" x="690" y="252">state changes discarded</text>
+<line class="arrow" x1="855" y1="88" x2="955" y2="88"/><line class="arrow" x1="855" y1="238" x2="955" y2="238"/>
+<rect class="box" x="965" y="48" width="130" height="80" rx="15"/><text x="990" y="84" font-size="17" font-weight="700">Receipt</text><text class="muted" x="990" y="106">status · logs</text>
+<rect class="box" x="965" y="198" width="130" height="80" rx="15"/><text x="990" y="234" font-size="17" font-weight="700">Receipt</text><text class="muted" x="990" y="256">failure data</text>
+</svg></div>
+<div class="grid g4">
+<article class="card"><h3>Stack</h3><p>Fast 256-bit word stack used by opcodes. Depth and compiler allocation constraints matter.</p></article>
+<article class="card"><h3>Memory</h3><p>Temporary, byte-addressed, transaction-call-local working space. Expanded as needed; not persisted.</p></article>
+<article class="card"><h3>Storage</h3><p>Persistent contract state. Expensive to modify. Layout is part of the contract’s compatibility surface.</p></article>
+<article class="card"><h3>Calldata</h3><p>Read-only input bytes for an external call. Often cheaper than copying reference inputs into memory.</p></article>
+</div>
+<div class="grid g2">
+<article class="card"><h3>Read path</h3><p>A client can simulate a <span class="inline">view</span> or <span class="inline">pure</span> call through an RPC node. No transaction is mined and no lasting state mutation occurs.</p></article>
+<article class="card"><h3>Write path</h3><p>A signer broadcasts a transaction. Execution is gas-metered. A receipt records success or failure and emitted logs.</p></article>
+</div>
+<div class="callout"><strong>Core distinction:</strong> Solidity is only the source language. The deployed artifact is EVM bytecode plus interface metadata, compiler metadata, and an operational context.</div>
+</section>
+<section class="section" id="setup" data-title="2. Setup: Remix, Foundry, or Hardhat 3"><div class="eyebrow">TOOLCHAIN</div><h2>2. Setup: Remix, Foundry, or Hardhat 3</h2><p class="lede">Use Remix for the first hour, then move to a reproducible local project. Foundry provides a Rust-based Solidity-native toolkit. Hardhat 3 provides an extensible Ethereum development environment with Solidity tests and TypeScript integration paths.</p>
+<div class="grid g3">
+<article class="card "><h3>Remix: zero-install lab</h3><p>Use the browser IDE for short experiments, compilation, local VM deployments, transaction inspection, and step-through debugging.</p><p><span class="pill good">fastest start</span><span class="pill ">visual debugger</span></p></article>
+<article class="card "><h3>Foundry: Solidity-native loop</h3><p><span class="inline">forge</span> builds and tests, <span class="inline">anvil</span> runs a local node, <span class="inline">cast</span> interacts with chains, and <span class="inline">chisel</span> prototypes expressions.</p><p><span class="pill good">fast tests</span><span class="pill ">fuzz / invariant</span></p></article>
+<article class="card "><h3>Hardhat 3: extensible project</h3><p>Use plugins, Solidity tests, TypeScript integration tests, deployment scripts, or the official Ignition deployment path.</p><p><span class="pill ">plugin ecosystem</span><span class="pill ">Ignition</span></p></article>
+</div>
+<div class="tabs" data-tabs="setup-tabs"><button class="tab on" data-target="setup-remix">Remix</button><button class="tab" data-target="setup-foundry">Foundry</button><button class="tab" data-target="setup-hardhat">Hardhat 3</button></div>
+<div id="setup-remix" class="tab-panel on">
+<div class="code-wrap"><div class="code-head"><span>First five minutes in Remix</span><span class="lang">Workflow</span><button class="copy" type="button">Copy</button></div><pre><code>1. Open Remix IDE.
+2. Create HelloStorage.sol.
+3. Choose compiler 0.8.35.
+4. Compile.
+5. Open Deploy &amp; Run, choose Remix VM, deploy.
+6. Call value() as a read.
+7. Call setValue(42) as a transaction.
+8. Inspect the receipt and ValueChanged log.
+9. Open the debugger on the transaction.</code></pre></div>
+</div>
+<div id="setup-foundry" class="tab-panel">
+<div class="code-wrap"><div class="code-head"><span>Foundry quick start</span><span class="lang">Shell</span><button class="copy" type="button">Copy</button></div><pre><code>curl -L https://foundry.paradigm.xyz | bash
+foundryup
+forge init solidity-lab
+cd solidity-lab
+forge build
+forge test -vvv
+anvil
+# In another shell:
+cast block-number --rpc-url http://127.0.0.1:8545</code></pre></div>
+</div>
+<div id="setup-hardhat" class="tab-panel">
+<div class="code-wrap"><div class="code-head"><span>Hardhat 3 quick start</span><span class="lang">Shell</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir solidity-hardhat &amp;&amp; cd solidity-hardhat
+npm init -y
+npm install --save-dev hardhat
+npx hardhat --init
+npx hardhat build
+npx hardhat test</code></pre></div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>HelloStorage.sol</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.35;
+
+contract HelloStorage {
+    uint256 public value;
+
+    event ValueChanged(address indexed caller, uint256 oldValue, uint256 newValue);
+
+    function setValue(uint256 newValue) external {
+        uint256 oldValue = value;
+        value = newValue;
+        emit ValueChanged(msg.sender, oldValue, newValue);
+    }
+}</code></pre></div>
+<div class="callout good"><strong>Practice:</strong> deploy the same minimal contract in Remix and one local toolchain. Inspect the generated ABI and locate the event definition, public getter, and state-changing function.</div>
+</section>
+<section class="section" id="source" data-title="3. Source-file anatomy and syntax"><div class="eyebrow">LANGUAGE CORE</div><h2>3. Source-file anatomy and syntax</h2><p class="lede">A Solidity source file combines pragmas, imports, top-level definitions, and contract-like units. Contracts can declare state variables, functions, modifiers, events, custom errors, structs, enums, interfaces, libraries, and inheritance relationships.</p>
+<div class="code-wrap"><div class="code-head"><span>An annotated source skeleton</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.35;
+
+import {IERC20} from &quot;@openzeppelin/contracts/token/ERC20/IERC20.sol&quot;;
+
+/// @title Treasury
+/// @notice Example shape only. Not production-ready.
+contract Treasury {
+    error Unauthorized(address caller);
+    error ZeroAddress();
+
+    enum Status { Pending, Active, Frozen }
+    struct Account { uint128 balance; uint64 updatedAt; Status status; }
+
+    address public immutable governor;
+    mapping(address user =&gt; Account account) internal accounts;
+
+    event Credited(address indexed user, uint256 amount);
+
+    modifier onlyGovernor() {
+        if (msg.sender != governor) revert Unauthorized(msg.sender);
+        _;
+    }
+
+    constructor(address initialGovernor) {
+        if (initialGovernor == address(0)) revert ZeroAddress();
+        governor = initialGovernor;
+    }
+
+    function credit(address user, uint128 amount) external onlyGovernor {
+        accounts[user].balance += amount;
+        accounts[user].updatedAt = uint64(block.timestamp);
+        emit Credited(user, amount);
+    }
+}</code></pre></div>
+<div class="grid g3">
+<article class="card "><h3>Pragma discipline</h3><p><span class="inline">pragma solidity 0.8.35;</span> pins the compiler for reproducibility. A range can be useful for libraries, but the deployed build should be deliberate and repeatable.</p></article>
+<article class="card "><h3>Imports are build inputs</h3><p>Use explicit named imports. Lock dependency versions. Review dependency changes as code changes, not passive upgrades.</p></article>
+<article class="card "><h3>NatSpec is operational documentation</h3><p>Use <span class="inline">///</span> or Doxygen-style comments for public and external behavior, invariants, parameters, returns, and security assumptions.</p></article>
+</div>
+<div class="callout"><strong>Recommended declaration order:</strong> types, state variables, events, errors, modifiers, then functions. The official style guide uses this order to make contracts easier to scan.</div>
+</section>
+<section class="section" id="types" data-title="4. Types, values, and data locations"><div class="eyebrow">LANGUAGE CORE</div><h2>4. Types, values, and data locations</h2><p class="lede">Solidity is statically typed and has default values rather than undefined or null. The critical distinction is not merely type shape; it is where a value lives and whether assignment copies data or creates a reference.</p>
+<div class="grid g3">
+<article class="card"><h3>Value types</h3><ul><li><span class="inline">bool</span></li><li><span class="inline">uint8</span> … <span class="inline">uint256</span></li><li><span class="inline">int8</span> … <span class="inline">int256</span></li><li><span class="inline">address</span> and <span class="inline">address payable</span></li><li><span class="inline">bytes1</span> … <span class="inline">bytes32</span></li><li><span class="inline">enum</span>, function types, user-defined value types</li></ul></article>
+<article class="card"><h3>Reference types</h3><ul><li>arrays, including <span class="inline">bytes</span> and <span class="inline">string</span></li><li><span class="inline">mapping(K =&gt; V)</span></li><li><span class="inline">struct</span></li><li>must carry an appropriate data location in many contexts</li></ul></article>
+<article class="card"><h3>Data locations</h3><ul><li><span class="inline">storage</span>: persistent contract state</li><li><span class="inline">memory</span>: temporary mutable working data</li><li><span class="inline">calldata</span>: external read-only arguments</li><li><span class="inline">transient</span>: transaction-scoped value-type state variables</li></ul></article>
+</div>
+<div class="grid g2">
+<article class="card"><h3>Defaults matter</h3><table><tr><th>Type</th><th>Default</th></tr><tr><td><span class="inline">bool</span></td><td><span class="inline">false</span></td></tr><tr><td>integer</td><td><span class="inline">0</span></td></tr><tr><td><span class="inline">address</span></td><td><span class="inline">address(0)</span></td></tr><tr><td>enum</td><td>first member</td></tr><tr><td>dynamic array</td><td>empty</td></tr><tr><td>mapping lookup</td><td>default value of mapped type</td></tr></table></article>
+<article class="card"><h3>Default-value ambiguity</h3><p>A mapping cannot distinguish “never written” from “explicitly written as zero” without an additional sentinel or boolean. Design around that ambiguity.</p><div class="callout warn"><strong>Example:</strong> use <span class="inline">mapping(address =&gt; bool) exists</span> when membership itself matters.</div></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Copying versus referencing</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>struct Profile { uint256 score; }
+Profile[] internal profiles;
+
+function update(uint256 i) external {
+    Profile storage p = profiles[i]; // reference into persistent state
+    p.score += 1;                    // persists
+
+    Profile memory snapshot = profiles[i]; // copy
+    snapshot.score += 1;                   // does not persist
+}</code></pre></div>
+<div class="callout warn"><strong>Arithmetic:</strong> Solidity 0.8.x reverts on integer overflow and underflow by default. Use <span class="inline">unchecked { ... }</span> only where wraparound or proven bounds are intentional.</div>
+</section>
+<section class="section" id="functions" data-title="5. Functions, modifiers, errors, and special entry points"><div class="eyebrow">LANGUAGE CORE</div><h2>5. Functions, modifiers, errors, and special entry points</h2><p class="lede">Every callable function is a trust boundary. Declare visibility, mutability, error behavior, authorization, and Ether handling deliberately.</p>
+<div class="grid g4">
+<article class="card "><h3>Visibility</h3><ul><li><span class="inline">external</span>: interface entry point</li><li><span class="inline">public</span>: external and internal use</li><li><span class="inline">internal</span>: contract and descendants</li><li><span class="inline">private</span>: declaring contract only</li></ul></article>
+<article class="card "><h3>Mutability</h3><ul><li><span class="inline">pure</span>: no state reads</li><li><span class="inline">view</span>: read state, no mutation</li><li><span class="inline">payable</span>: may receive ETH</li><li>unmarked: may mutate state</li></ul></article>
+<article class="card "><h3>Failure tools</h3><ul><li><span class="inline">revert CustomError(...)</span></li><li><span class="inline">require(condition, ...)</span></li><li><span class="inline">assert(condition)</span> for invariants</li><li><span class="inline">try/catch</span> for external calls / creation</li></ul></article>
+<article class="card "><h3>Special functions</h3><ul><li><span class="inline">constructor</span>: deployment initialization</li><li><span class="inline">receive()</span>: empty calldata ETH receipt</li><li><span class="inline">fallback()</span>: unmatched calldata path</li></ul></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Custom errors and a modifier</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>error Unauthorized(address caller);
+error InvalidAmount(uint256 amount);
+
+address public immutable owner;
+
+modifier onlyOwner() {
+    if (msg.sender != owner) revert Unauthorized(msg.sender);
+    _;
+}
+
+function setLimit(uint256 newLimit) external onlyOwner {
+    if (newLimit == 0) revert InvalidAmount(newLimit);
+    limit = newLimit;
+}</code></pre></div>
+<div class="callout"><strong>Modifier rule:</strong> use modifiers for small, obvious cross-cutting guards. Keep complex state transitions in functions so control flow remains auditable.</div>
+</section>
+<section class="section" id="storage" data-title="6. Storage, memory, calldata, and transient storage"><div class="eyebrow">INTERNALS</div><h2>6. Storage, memory, calldata, and transient storage</h2><p class="lede">Persistent storage is a compatibility surface. Variables are packed into 32-byte slots when rules permit; mappings and dynamic arrays use hashed locations. Memory has a distinct layout. Transient storage is cleared at the end of the transaction and currently applies to value-type state variables.</p>
+<div class="diagram">
+<svg viewBox="0 0 1120 270" role="img" aria-label="Solidity data location comparison">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ab0c2"/></marker></defs>
+<rect class="accent" x="30" y="45" width="240" height="170" rx="18"/><text x="58" y="82" font-size="19" font-weight="700">storage</text><text class="muted" x="58" y="114">persistent across transactions</text><text class="muted" x="58" y="142">32-byte slots · packing rules</text><text class="muted" x="58" y="170">expensive writes</text>
+<rect class="violet" x="310" y="45" width="240" height="170" rx="18"/><text x="338" y="82" font-size="19" font-weight="700">memory</text><text class="muted" x="338" y="114">temporary call-local workspace</text><text class="muted" x="338" y="142">free memory pointer</text><text class="muted" x="338" y="170">never persisted</text>
+<rect class="box" x="590" y="45" width="240" height="170" rx="18"/><text x="618" y="82" font-size="19" font-weight="700">calldata</text><text class="muted" x="618" y="114">read-only external input</text><text class="muted" x="618" y="142">ABI-encoded bytes</text><text class="muted" x="618" y="170">avoid copy when possible</text>
+<rect class="good" x="870" y="45" width="220" height="170" rx="18"/><text x="898" y="82" font-size="19" font-weight="700">transient</text><text class="muted" x="898" y="114">transaction-scoped state</text><text class="muted" x="898" y="142">separate address space</text><text class="muted" x="898" y="170">value types currently</text>
+</svg></div>
+<div class="grid g2">
+<article class="card"><h3>Interactive storage-packing lab</h3><p>Choose a scenario. This simplified simulator demonstrates static elementary-value packing. Dynamic arrays, mappings, inheritance, explicit layout bases, and structs require full compiler layout inspection.</p><div class="tabs"><button class="tab on pack-scenario" data-scenario="efficient">Efficient order</button><button class="tab pack-scenario" data-scenario="wasteful">Wasteful order</button><button class="tab pack-scenario" data-scenario="custom">Custom</button></div><div id="packingInputs"></div><div id="packingOutput"></div></article>
+<article class="card"><h3>Why ordering matters</h3><p>Static values smaller than 32 bytes can share a slot when they fit. A sequence such as <span class="inline">uint128, uint128, uint256</span> can occupy two slots, while <span class="inline">uint128, uint256, uint128</span> occupies three.</p><div class="callout warn"><strong>Do not optimize blindly:</strong> packing can reduce storage slots but may add read-modify-write overhead. Preserve upgrade compatibility first.</div></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Transient storage example</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>// Transaction-scoped lock. Verify target-chain support and compiler version.
+bool transient locked;
+
+modifier nonReentrantTransient() {
+    require(!locked, &quot;reentrant&quot;);
+    locked = true;
+    _;
+    locked = false;
+}</code></pre></div>
+<div class="grid g3">
+<article class="card"><h3>Mappings</h3><p>The declared slot acts as a seed; keyed values are stored at hashed locations. You cannot enumerate a mapping on-chain unless you maintain an index separately.</p></article>
+<article class="card"><h3>Dynamic arrays</h3><p>The base slot stores length for ordinary dynamic arrays. Elements live beginning at a Keccak-derived location.</p></article>
+<article class="card"><h3>Upgrade warning</h3><p>Never reorder, remove, or reinterpret existing proxy-backed storage fields casually. Treat storage layout changes as schema migrations.</p></article>
+</div>
+</section>
+<section class="section" id="abi" data-title="7. ABI, calldata, selectors, events, and logs"><div class="eyebrow">INTERFACE</div><h2>7. ABI, calldata, selectors, events, and logs</h2><p class="lede">The ABI is the schema that lets clients and contracts encode calls and decode returns. Encoding is not self-describing: consumers need the expected type schema. Function selectors, event topics, and revert data are the mechanical interface surface.</p>
+<div class="diagram"><svg viewBox="0 0 1120 285" role="img" aria-label="ABI calldata diagram">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ab0c2"/></marker></defs>
+<rect class="accent" x="30" y="85" width="180" height="100" rx="16"/><text x="55" y="124" font-size="18" font-weight="700">Client intent</text><text class="muted" x="55" y="151">transfer(to, 10)</text>
+<line class="arrow" x1="210" y1="135" x2="298" y2="135"/>
+<rect class="violet" x="305" y="55" width="280" height="160" rx="16"/><text x="334" y="94" font-size="18" font-weight="700">ABI encoding</text><text class="muted" x="334" y="124">4-byte function selector</text><text class="muted" x="334" y="151">32-byte argument words</text><text class="muted" x="334" y="178">dynamic offsets when needed</text>
+<line class="arrow" x1="585" y1="135" x2="672" y2="135"/>
+<rect class="good" x="680" y="55" width="200" height="160" rx="16"/><text x="708" y="94" font-size="18" font-weight="700">calldata</text><text class="muted" x="708" y="124">0xa9059cbb…</text><text class="muted" x="708" y="151">read-only bytes</text><text class="muted" x="708" y="178">decoded by contract</text>
+<line class="arrow" x1="880" y1="135" x2="958" y2="135"/>
+<rect class="box" x="965" y="85" width="130" height="100" rx="16"/><text x="989" y="124" font-size="18" font-weight="700">EVM</text><text class="muted" x="989" y="151">dispatch</text>
+</svg></div>
+<div class="grid g3">
+<article class="card"><h3>Function selector</h3><p>The first four bytes of the Keccak-256 hash of a canonical function signature. Example: <span class="inline">transfer(address,uint256)</span>.</p></article>
+<article class="card"><h3>Events</h3><p>Logs are efficient off-chain observability primitives. Indexed parameters become searchable topics. Contracts generally cannot read historical logs as state.</p></article>
+<article class="card"><h3>Custom errors</h3><p>Revert data can encode an error selector and arguments. Prefer concise custom errors when clients need structured failure information.</p></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Encoding helpers</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>bytes4 selector = bytes4(keccak256(&quot;transfer(address,uint256)&quot;));
+bytes memory payload = abi.encodeWithSelector(selector, recipient, amount);
+
+// Packed encoding can be ambiguous with multiple dynamic fields.
+bytes32 digest = keccak256(abi.encode(domain, user, amount, nonce));</code></pre></div>
+<div class="callout warn"><strong>Collision warning:</strong> use <span class="inline">abi.encodePacked</span> carefully. Concatenating multiple dynamic values can be ambiguous. Prefer <span class="inline">abi.encode</span> for structured hashing unless the packed format is unambiguously specified.</div>
+</section>
+<section class="section" id="calls" data-title="8. Calls, ETH flow, delegatecall, and contract creation"><div class="eyebrow">COMPOSITION</div><h2>8. Calls, ETH flow, delegatecall, and contract creation</h2><p class="lede">Cross-contract calls are where control leaves your component. Assume the callee can revert, consume gas, call other contracts, and re-enter your system before the original frame returns.</p>
+<div class="diagram"><svg viewBox="0 0 1120 320" role="img" aria-label="External call and reentrancy diagram">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ab0c2"/></marker></defs>
+<rect class="accent" x="70" y="90" width="260" height="150" rx="18"/><text x="105" y="128" font-size="19" font-weight="700">Your vault</text><text class="muted" x="105" y="160">1. validate withdrawal</text><text class="muted" x="105" y="188">2. update accounting</text><text class="muted" x="105" y="216">3. external call last</text>
+<line class="arrow" x1="330" y1="155" x2="505" y2="155"/>
+<rect class="violet" x="515" y="90" width="250" height="150" rx="18"/><text x="550" y="128" font-size="19" font-weight="700">Recipient contract</text><text class="muted" x="550" y="160">fallback / receive</text><text class="muted" x="550" y="188">arbitrary behavior</text><text class="muted" x="550" y="216">may call back</text>
+<path d="M640 240 C640 295, 200 300, 200 242" class="arrow" fill="none"/><text class="muted" x="310" y="290">possible re-entrant callback</text>
+<line class="arrow" x1="765" y1="155" x2="900" y2="155"/>
+<rect class="good" x="910" y="105" width="155" height="105" rx="18"/><text x="942" y="145" font-size="19" font-weight="700">Return</text><text class="muted" x="942" y="175">success / revert</text>
+</svg></div>
+<div class="grid g3">
+<article class="card"><h3><span class="inline">call</span></h3><p>Low-level message call. Returns <span class="inline">(bool, bytes)</span>. Check success and reason about reentrancy. For ETH transfer, pair with CEI and often a guard.</p></article>
+<article class="card"><h3><span class="inline">staticcall</span></h3><p>Executes a call in a read-only context. State mutation is disallowed in the invoked execution frame.</p></article>
+<article class="card"><h3><span class="inline">delegatecall</span></h3><p>Runs another contract’s code in the caller’s context. Storage, sender, and value semantics make this powerful and dangerous. It underlies common proxy designs.</p></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Checks → effects → interactions</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>error TransferFailed();
+
+mapping(address =&gt; uint256) public withdrawable;
+
+function withdraw() external nonReentrant {
+    uint256 amount = withdrawable[msg.sender];
+    withdrawable[msg.sender] = 0; // Effects before interaction.
+
+    (bool ok, ) = payable(msg.sender).call{value: amount}(&quot;&quot;);
+    if (!ok) revert TransferFailed();
+}</code></pre></div>
+<div class="grid g2">
+<article class="card"><h3>Creation</h3><p><span class="inline">new Contract(args)</span> deploys from a contract. <span class="inline">CREATE2</span> supports deterministic address derivation from deployer, salt, and initialization-code hash.</p></article>
+<article class="card"><h3>Authorization trap</h3><p>Do not authorize with <span class="inline">tx.origin</span>. Authenticate the immediate caller with <span class="inline">msg.sender</span> and explicit role logic.</p></article>
+</div>
+</section>
+<section class="section" id="patterns" data-title="9. Secure design patterns and OpenZeppelin building blocks"><div class="eyebrow">DESIGN</div><h2>9. Secure design patterns and OpenZeppelin building blocks</h2><p class="lede">Prefer small, explicit, composable components. Use community-vetted implementations where appropriate, but still understand their assumptions, versions, extension points, and upgrade implications.</p>
+<div class="grid g3">
+<article class="card"><h3>Access control</h3><p>Use ownership for a simple single-admin model or role-based permissions for separated capabilities. Consider multisig control, timelocks, and emergency roles.</p></article>
+<article class="card"><h3>Pull payments</h3><p>Record an entitlement, then let the recipient withdraw. This separates accounting from arbitrary recipient execution and improves failure handling.</p></article>
+<article class="card"><h3>Pause with governance</h3><p>A pause mechanism can constrain damage during an incident. Define exactly what pauses, who can pause, who can unpause, and how authority is monitored.</p></article>
+<article class="card"><h3>Checks-effects-interactions</h3><p>Validate preconditions, commit internal accounting, then make external calls. A guard supplements this pattern; it does not replace careful state design.</p></article>
+<article class="card"><h3>Least privilege</h3><p>Separate minting, pausing, upgrading, fee-setting, and treasury actions when the operational model requires separation.</p></article>
+<article class="card"><h3>Invariants</h3><p>Write the facts that must always remain true: conservation, solvency, monotonic nonces, supply caps, authorization boundaries, and upgrade constraints.</p></article>
+</div>
+<div class="callout"><strong>OpenZeppelin Contracts 5.x:</strong> use the current package documentation. Paths and APIs differ across major versions. Pin the dependency and read the specific API reference for the installed version.</div>
+</section>
+<section class="section" id="standards" data-title="10. Token and protocol standards"><div class="eyebrow">INTEROPERABILITY</div><h2>10. Token and protocol standards</h2><p class="lede">Standards are interface contracts with ecosystem assumptions. Implementing a token is not merely adding a balance mapping. Use vetted libraries, understand extension interactions, and test integrations against non-ideal counterparties.</p>
+<div class="grid g4">
+<article class="card"><h3>ERC-20</h3><p>Fungible balances, transfer flows, allowances, and approval risks. Integrators must handle token behavior variations carefully.</p></article>
+<article class="card"><h3>ERC-721</h3><p>Non-fungible token ownership, approvals, transfers, and receiver checks for safe transfers.</p></article>
+<article class="card"><h3>ERC-1155</h3><p>Multi-token standard supporting fungible and non-fungible-style IDs with batch operations.</p></article>
+<article class="card"><h3>ERC-4626</h3><p>Tokenized vault interface for shares over a single underlying ERC-20 asset. Rounding and inflation-attack analysis are essential.</p></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Minimal ERC-20 extension shape</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.35;
+
+import {ERC20} from &quot;@openzeppelin/contracts/token/ERC20/ERC20.sol&quot;;
+import {Ownable} from &quot;@openzeppelin/contracts/access/Ownable.sol&quot;;
+
+contract CappedMintableToken is ERC20, Ownable {
+    error CapExceeded(uint256 attemptedSupply, uint256 cap);
+    uint256 public immutable cap;
+
+    constructor(address initialOwner, uint256 initialCap)
+        ERC20(&quot;Example Token&quot;, &quot;EXT&quot;)
+        Ownable(initialOwner)
+    {
+        cap = initialCap;
+    }
+
+    function mint(address to, uint256 amount) external onlyOwner {
+        uint256 attempted = totalSupply() + amount;
+        if (attempted &gt; cap) revert CapExceeded(attempted, cap);
+        _mint(to, amount);
+    }
+}</code></pre></div>
+<div class="callout warn"><strong>Standards do not erase risk:</strong> extensions can conflict; arbitrary tokens can return unexpected values, take fees, rebase, blacklist, callback, or otherwise violate naive assumptions. Test the integration contract, not only your own token.</div>
+</section>
+<section class="section" id="testing" data-title="11. Testing: examples, fuzzing, invariants, forks, and traces"><div class="eyebrow">VERIFICATION</div><h2>11. Testing: examples, fuzzing, invariants, forks, and traces</h2><p class="lede">A test suite should prove behavior at multiple layers: direct examples, edge cases, randomized fuzz inputs, stateful invariant runs, integration tests, fork tests where appropriate, and manual trace inspection for critical paths.</p>
+<div class="grid g3">
+<article class="card "><h3>Example tests</h3><p>Assert expected outputs and explicit failure cases. Include boundaries: zero, max values, duplicate operations, invalid roles, and paused states.</p></article>
+<article class="card "><h3>Fuzz tests</h3><p>Let the test runner vary inputs. Express preconditions narrowly, then assert a property over a broad domain.</p></article>
+<article class="card "><h3>Invariant tests</h3><p>Generate sequences of actions and assert system-level properties after arbitrary operation histories.</p></article>
+<article class="card "><h3>Fork tests</h3><p>Exercise live protocol integrations against a forked chain state. Pin block numbers for reproducibility.</p></article>
+<article class="card "><h3>Differential tests</h3><p>Compare two implementations, versions, or models over the same input corpus.</p></article>
+<article class="card "><h3>Trace review</h3><p>Inspect failing traces, event sequences, call graphs, storage effects, revert data, and gas changes.</p></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>test/Counter.t.sol</span><span class="lang">Solidity / Forge-style test</span><button class="copy" type="button">Copy</button></div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.35;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {Counter} from &quot;../src/Counter.sol&quot;;
+
+contract CounterTest is Test {
+    Counter counter;
+
+    function setUp() public {
+        counter = new Counter();
+    }
+
+    function test_Increment() public {
+        counter.increment();
+        assertEq(counter.number(), 1);
+    }
+
+    function testFuzz_SetNumber(uint256 x) public {
+        counter.setNumber(x);
+        assertEq(counter.number(), x);
+    }
+}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>Useful Foundry commands</span><span class="lang">Shell</span><button class="copy" type="button">Copy</button></div><pre><code>forge build
+forge test -vvv
+forge test --match-test testFuzz_SetNumber -vvvv
+forge test --gas-report
+forge snapshot
+anvil
+cast call &lt;address&gt; &quot;balanceOf(address)(uint256)&quot; &lt;user&gt; --rpc-url &lt;url&gt;</code></pre></div>
+<div class="callout good"><strong>Make invariants executable:</strong> write solvency, supply, authorization, and monotonicity properties as tests before optimizing code.</div>
+</section>
+<section class="section" id="security" data-title="12. Security threat model"><div class="eyebrow">SECURITY</div><h2>12. Security threat model</h2><p class="lede">Security review starts from assets, actors, permissions, dependencies, trust assumptions, and invariants. The checklist below is not exhaustive; it is a structured starting point.</p>
+<div class="grid g3">
+<article class="card"><h3>Reentrancy</h3><p>External control returns before your function completes. Use CEI, pull flows, guards, and state-machine design.</p></article>
+<article class="card"><h3>Broken access control</h3><p>Missing guards, wrong role admins, unsafe initializers, compromised keys, and authority concentration.</p></article>
+<article class="card"><h3>Unchecked low-level results</h3><p><span class="inline">call</span>, token calls, and downstream protocol actions can fail or return unexpected data.</p></article>
+<article class="card"><h3>Storage collisions</h3><p>Upgradeable systems can corrupt state through layout mistakes, delegatecall misuse, or namespace collisions.</p></article>
+<article class="card"><h3>Signature replay</h3><p>Bind signed intents to domain, chain, contract, signer, nonce, deadline, and exact action semantics.</p></article>
+<article class="card"><h3>Oracle manipulation</h3><p>Spot prices, thin liquidity, stale updates, decimal assumptions, and cross-market timing can break protocols.</p></article>
+<article class="card"><h3>MEV and ordering</h3><p>Public mempools expose pending intent. Reason about front-running, sandwiching, griefing, and race conditions.</p></article>
+<article class="card"><h3>Denial of service</h3><p>Unbounded loops, push-payment fan-out, storage growth, revert griefing, and gas-sensitive assumptions.</p></article>
+<article class="card"><h3>Accounting and rounding</h3><p>Precision loss, donation effects, conversion asymmetry, fee paths, share inflation, and unit mismatch.</p></article>
+<article class="card"><h3>Randomness</h3><p>Block-derived values are generally unsuitable for adversarial randomness. Use an appropriate verified mechanism.</p></article>
+<article class="card"><h3>Forced ETH and assumptions</h3><p>Do not assume contract balance changes only through your expected payable functions.</p></article>
+<article class="card"><h3>Compiler and chain assumptions</h3><p>Pin versions, review known compiler bugs, set the target EVM deliberately, and verify chain feature support.</p></article>
+</div>
+<div class="grid g2">
+<article class="card"><h3>Security review worksheet</h3><div class="checklist">
+<label><input type="checkbox" data-check="sec-assets">List assets and quantities at risk.</label>
+<label><input type="checkbox" data-check="sec-roles">List roles, role admins, key custody, and recovery.</label>
+<label><input type="checkbox" data-check="sec-calls">Mark every external call and callback path.</label>
+<label><input type="checkbox" data-check="sec-invariants">Write solvency and authorization invariants.</label>
+<label><input type="checkbox" data-check="sec-deps">Pin and review compiler and dependency versions.</label>
+<label><input type="checkbox" data-check="sec-failure">Model paused, degraded, and incident states.</label>
+</div></article>
+<article class="card"><h3>Quiz: safest basic withdrawal order?</h3><button class="quiz-option" data-correct="false">External transfer → subtract balance → validate</button><button class="quiz-option" data-correct="true">Validate → subtract balance → external transfer</button><button class="quiz-option" data-correct="false">External transfer → validate → emit event</button><p class="feedback"></p></article>
+</div>
+</section>
+<section class="section" id="upgrades" data-title="13. Proxies, upgradeability, and namespaced storage"><div class="eyebrow">ADVANCED</div><h2>13. Proxies, upgradeability, and namespaced storage</h2><p class="lede">Upgradeability trades immutability for a governance and migration surface. Proxy patterns typically route calls through delegatecall, so storage layout, initializer safety, upgrade authorization, and observability become first-class concerns.</p>
+<div class="diagram"><svg viewBox="0 0 1120 295" role="img" aria-label="Proxy upgrade diagram">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ab0c2"/></marker></defs>
+<rect class="accent" x="45" y="95" width="190" height="105" rx="18"/><text x="82" y="136" font-size="19" font-weight="700">User call</text><text class="muted" x="82" y="167">proxy address</text>
+<line class="arrow" x1="235" y1="148" x2="350" y2="148"/>
+<rect class="violet" x="360" y="60" width="250" height="175" rx="18"/><text x="393" y="102" font-size="19" font-weight="700">Proxy</text><text class="muted" x="393" y="134">holds application storage</text><text class="muted" x="393" y="162">delegatecall routes logic</text><text class="muted" x="393" y="190">upgrade authority matters</text>
+<line class="arrow" x1="610" y1="148" x2="735" y2="148"/>
+<rect class="good" x="745" y="60" width="240" height="175" rx="18"/><text x="780" y="102" font-size="19" font-weight="700">Implementation</text><text class="muted" x="780" y="134">logic bytecode</text><text class="muted" x="780" y="162">executes against proxy state</text><text class="muted" x="780" y="190">versioned and reviewed</text>
+<path class="arrow" d="M485 60 C485 18, 864 18, 864 58" fill="none"/><text class="muted" x="592" y="31">upgrade changes implementation target</text>
+</svg></div>
+<div class="grid g3">
+<article class="card"><h3>ERC-1967</h3><p>Defines consistent proxy storage slots for implementation and related proxy information so tooling can inspect proxies consistently.</p></article>
+<article class="card"><h3>ERC-7201</h3><p>Defines namespaced storage layout annotations and a safe namespace-slot derivation formula for modular or upgradeable layouts.</p></article>
+<article class="card"><h3>Solidity 0.8.35</h3><p>Adds the compile-time <span class="inline">erc7201(string)</span> builtin, usable in a layout specifier to derive an ERC-7201 namespace base slot.</p></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>0.8.35 namespaced layout shape</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>pragma solidity 0.8.35;
+
+contract TreasuryStorage layout at erc7201(&quot;example.storage.Treasury&quot;) {
+    uint256 public totalAssets;
+    mapping(address =&gt; uint256) public balanceOf;
+}</code></pre></div>
+<div class="callout warn"><strong>Upgrade checklist:</strong> initialize once, disable unsafe implementation initialization paths where applicable, validate storage layout changes, constrain upgrade authority, separate proposer and executor roles when justified, add delays, verify implementation code, and monitor upgrade events.</div>
+</section>
+<section class="section" id="assembly" data-title="14. Yul and inline assembly"><div class="eyebrow">ADVANCED</div><h2>14. Yul and inline assembly</h2><p class="lede">Inline assembly gives low-level control near the EVM, but bypasses important Solidity safety checks. Use it only where necessary, isolate it, document assumptions, test it deeply, and prefer a reviewed library when possible.</p>
+<div class="grid g2">
+<article class="card"><h3>Use cases</h3><ul><li>specialized low-level libraries</li><li>gas-sensitive routines proven by benchmarks</li><li>opcode-level operations unavailable or awkward in Solidity</li><li>carefully reviewed proxy internals</li></ul></article>
+<article class="card"><h3>Risks</h3><ul><li>memory-model violations</li><li>incorrect offsets and lengths</li><li>storage corruption</li><li>optimizer assumption violations</li><li>revert-data mishandling</li></ul></article>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Memory-safe revert bubbling shape</span><span class="lang">Solidity + Yul</span><button class="copy" type="button">Copy</button></div><pre><code>(bool ok, bytes memory returndata) = target.call(payload);
+if (!ok) {
+    assembly (&quot;memory-safe&quot;) {
+        revert(add(returndata, 0x20), mload(returndata))
+    }
+}</code></pre></div>
+<div class="callout warn"><strong>Memory model:</strong> annotating an assembly block as <span class="inline">memory-safe</span> is a promise to the compiler. A false promise can cause incorrect and undefined behavior that tests may not easily discover.</div>
+</section>
+<section class="section" id="gas" data-title="15. Gas engineering without cargo cults"><div class="eyebrow">OPTIMIZATION</div><h2>15. Gas engineering without cargo cults</h2><p class="lede">Gas is part of user experience and denial-of-service analysis. Optimize after correctness, measure before and after, and preserve readability unless the gain is material and justified.</p>
+<div class="grid g3">
+<article class="card"><h3>High-leverage choices</h3><ul><li>avoid unnecessary persistent writes</li><li>bound loops and state growth</li><li>use calldata for external read-only reference inputs</li><li>use custom errors</li><li>batch deliberately</li></ul></article>
+<article class="card"><h3>Storage choices</h3><ul><li>pack fields when compatible with upgrade constraints</li><li>favor pull over fan-out payment loops</li><li>avoid redundant state derivable off-chain</li><li>measure read-modify-write effects</li></ul></article>
+<article class="card"><h3>Compiler choices</h3><ul><li>pin compiler version</li><li>configure optimizer deliberately</li><li>test the chosen EVM target</li><li>compare bytecode size and gas snapshots</li><li>review via-IR choices in context</li></ul></article>
+</div>
+<div class="callout"><strong>Optimization rule:</strong> prove the invariant, measure the baseline, change one thing, rerun functional tests and gas snapshots, then document the tradeoff.</div>
+</section>
+<section class="section" id="deployment" data-title="16. Deployment, verification, and operations"><div class="eyebrow">PRODUCTION</div><h2>16. Deployment, verification, and operations</h2><p class="lede">Deployment is a controlled release, not the end of development. Compile reproducibly, verify source, constrain administrative authority, monitor on-chain events, prepare incident actions, and preserve an auditable record.</p>
+<div class="diagram"><svg viewBox="0 0 1120 240" role="img" aria-label="Deployment lifecycle">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ab0c2"/></marker></defs>
+<rect class="accent" x="25" y="72" width="155" height="96" rx="16"/><text x="52" y="110" font-size="17" font-weight="700">Specify</text><text class="muted" x="52" y="137">invariants · roles</text>
+<line class="arrow" x1="180" y1="120" x2="222" y2="120"/><rect class="box" x="230" y="72" width="155" height="96" rx="16"/><text x="258" y="110" font-size="17" font-weight="700">Implement</text><text class="muted" x="258" y="137">pin · review</text>
+<line class="arrow" x1="385" y1="120" x2="427" y2="120"/><rect class="violet" x="435" y="72" width="155" height="96" rx="16"/><text x="469" y="110" font-size="17" font-weight="700">Verify</text><text class="muted" x="469" y="137">test · analyze</text>
+<line class="arrow" x1="590" y1="120" x2="632" y2="120"/><rect class="good" x="640" y="72" width="155" height="96" rx="16"/><text x="675" y="110" font-size="17" font-weight="700">Deploy</text><text class="muted" x="675" y="137">verify source</text>
+<line class="arrow" x1="795" y1="120" x2="837" y2="120"/><rect class="accent" x="845" y="72" width="155" height="96" rx="16"/><text x="875" y="110" font-size="17" font-weight="700">Operate</text><text class="muted" x="875" y="137">monitor · respond</text>
+</svg></div>
+<div class="grid g2">
+<article class="card"><h3>Release checklist</h3><div class="checklist">
+<label><input type="checkbox" data-check="deploy-compiler">Pin compiler, EVM target, optimizer settings, and dependency lockfile.</label>
+<label><input type="checkbox" data-check="deploy-bugs">Review compiler known-bug list for the selected version and pipeline.</label>
+<label><input type="checkbox" data-check="deploy-test">Run example, negative, fuzz, invariant, integration, and gas regression tests.</label>
+<label><input type="checkbox" data-check="deploy-layout">Inspect storage layout and bytecode-size reports.</label>
+<label><input type="checkbox" data-check="deploy-roles">Verify owner, role admins, multisig members, timelocks, and pause authority.</label>
+<label><input type="checkbox" data-check="deploy-verify">Verify deployed source and constructor arguments on the relevant explorer.</label>
+<label><input type="checkbox" data-check="deploy-monitor">Monitor value movement, role changes, upgrades, pauses, and anomaly thresholds.</label>
+<label><input type="checkbox" data-check="deploy-runbook">Write an incident runbook before launch.</label>
+</div></article>
+<article class="card"><h3>Compiler configuration record</h3><p>Preserve the compiler version, source tree, dependency lockfile, optimizer settings, optimizer runs, EVM target, via-IR choice, remappings, constructor arguments, libraries, bytecode hashes, verified addresses, and release approvals.</p><div class="callout warn"><strong>Stable versus experimental:</strong> Solidity 0.8.35 gates in-development features behind a top-level experimental flag. Do not let an experimental compiler feature enter production accidentally.</div></article>
+</div>
+</section>
+<section class="section" id="capstone" data-title="17. Capstone: build a governed vault, then critique it"><div class="eyebrow">PRACTICE</div><h2>17. Capstone: build a governed vault, then critique it</h2><p class="lede">The capstone is intentionally educational: read the first implementation, locate the design defect, inspect the corrected skeleton, then write tests around the invariant. This mirrors real review work better than copying a “finished” contract.</p>
+<div class="callout warn"><strong>Review prompt:</strong> the first version below claims to queue withdrawals but uses the same balance mapping for both deposits and withdrawals. Find the semantic defect before reading the patch.</div>
+<div class="code-wrap"><div class="code-head"><span>src/GovernedVault.sol</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.35;
+
+import {Ownable2Step} from &quot;@openzeppelin/contracts/access/Ownable2Step.sol&quot;;
+import {Pausable} from &quot;@openzeppelin/contracts/utils/Pausable.sol&quot;;
+import {ReentrancyGuard} from &quot;@openzeppelin/contracts/utils/ReentrancyGuard.sol&quot;;
+
+/// @title GovernedVault
+/// @notice Minimal educational ETH vault with delayed pull withdrawals.
+/// @dev Production use still requires threat modeling, tests, review, and audit.
+contract GovernedVault is Ownable2Step, Pausable, ReentrancyGuard {
+    error ZeroAmount();
+    error InsufficientCredit(uint256 requested, uint256 available);
+    error TransferFailed();
+
+    mapping(address account =&gt; uint256 amount) public credit;
+
+    event Deposited(address indexed account, uint256 amount);
+    event WithdrawalQueued(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+
+    constructor(address initialOwner) Ownable(initialOwner) {}
+
+    receive() external payable {
+        deposit();
+    }
+
+    function deposit() public payable whenNotPaused {
+        if (msg.value == 0) revert ZeroAmount();
+        credit[msg.sender] += msg.value;
+        emit Deposited(msg.sender, msg.value);
+    }
+
+    function queueWithdrawal(uint256 amount) external whenNotPaused {
+        if (amount == 0) revert ZeroAmount();
+        uint256 available = credit[msg.sender];
+        if (amount &gt; available) revert InsufficientCredit(amount, available);
+        credit[msg.sender] = available - amount;
+        emit WithdrawalQueued(msg.sender, amount);
+    }
+
+    function withdraw(uint256 amount) external nonReentrant {
+        // Educational simplification: withdrawal entitlement would normally
+        // be tracked separately from deposited credit and may have a delay.
+        if (amount == 0) revert ZeroAmount();
+        uint256 available = credit[msg.sender];
+        if (amount &gt; available) revert InsufficientCredit(amount, available);
+
+        credit[msg.sender] = available - amount; // Effects before interaction.
+        (bool ok, ) = payable(msg.sender).call{value: amount}(&quot;&quot;);
+        if (!ok) revert TransferFailed();
+
+        emit Withdrawn(msg.sender, amount);
+    }
+
+    function pause() external onlyOwner { _pause(); }
+    function unpause() external onlyOwner { _unpause(); }
+}</code></pre></div>
+<details ><summary>Open the critique</summary><div class="details-body"><p>The implementation conflates deposited credit with withdrawal entitlement. <span class="inline">queueWithdrawal</span> reduces credit but does not create a withdrawable balance. The separate <span class="inline">withdraw(uint256)</span> function also withdraws directly from remaining credit, so it bypasses the claimed queued-withdrawal model. The contract is not internally coherent even though the individual lines compile.</p></div></details>
+<div class="code-wrap"><div class="code-head"><span>A corrected pull-payment skeleton</span><span class="lang">Solidity</span><button class="copy" type="button">Copy</button></div><pre><code>mapping(address =&gt; uint256) public deposited;
+mapping(address =&gt; uint256) public withdrawable;
+
+function requestWithdrawal(uint256 amount) external {
+    uint256 available = deposited[msg.sender];
+    if (amount &gt; available) revert InsufficientCredit(amount, available);
+    deposited[msg.sender] = available - amount;
+    withdrawable[msg.sender] += amount;
+}
+
+function withdraw() external nonReentrant {
+    uint256 amount = withdrawable[msg.sender];
+    withdrawable[msg.sender] = 0; // Effects before interaction.
+    (bool ok, ) = payable(msg.sender).call{value: amount}(&quot;&quot;);
+    if (!ok) revert TransferFailed();
+}</code></pre></div>
+<div class="grid g2">
+<article class="card "><h3>Tests to write</h3><ol><li>Deposit updates only <span class="inline">deposited</span>.</li><li>Request reduces deposited and increases withdrawable by equal amount.</li><li>Withdraw zeroes entitlement before the external call.</li><li>A reentrant recipient cannot withdraw twice.</li><li>Total liabilities remain bounded by held ETH under the selected accounting model.</li></ol></article>
+<article class="card "><h3>Architecture lesson</h3><p>Security defects often begin as language defects in the model: one variable silently carries two meanings, one role holds incompatible powers, or one operation mixes internal accounting with external control flow.</p><p><span class="pill warn">state semantics</span><span class="pill ">separate ledgers</span><span class="pill good">executable invariants</span></p></article>
+</div>
+</section>
+<section class="section" id="reference" data-title="18. Quick reference and official sources"><div class="eyebrow">REFERENCE</div><h2>18. Quick reference and official sources</h2><p class="lede">Use the official documentation for the version you compile. The links below are the primary anchors used for this field guide and the correct place to verify details that may change.</p>
+<div class="grid g2">
+<article class="card"><h3>Syntax scan</h3><table><tr><th>Concern</th><th>Common form</th></tr><tr><td>compiler pin</td><td><span class="inline">pragma solidity 0.8.35;</span></td></tr><tr><td>custom error</td><td><span class="inline">error Unauthorized(address caller);</span></td></tr><tr><td>event</td><td><span class="inline">event Paid(address indexed user, uint256 amount);</span></td></tr><tr><td>mapping</td><td><span class="inline">mapping(address =&gt; uint256) balance;</span></td></tr><tr><td>external input array</td><td><span class="inline">address[] calldata users</span></td></tr><tr><td>ETH receipt</td><td><span class="inline">receive() external payable</span></td></tr><tr><td>low-level ETH call</td><td><span class="inline">payable(to).call{value: amount}("")</span></td></tr><tr><td>hash structured data</td><td><span class="inline">keccak256(abi.encode(...))</span></td></tr></table></article>
+<article class="card"><h3>Operational scan</h3><table><tr><th>Before launch</th><th>Question</th></tr><tr><td>assets</td><td>What can be stolen, frozen, inflated, or made insolvent?</td></tr><tr><td>authority</td><td>Who can change state, upgrade code, pause, mint, or recover?</td></tr><tr><td>calls</td><td>Where does control leave the contract?</td></tr><tr><td>accounting</td><td>Which invariants conserve value or constrain supply?</td></tr><tr><td>compatibility</td><td>Which compiler, chain, dependency, ABI, and storage assumptions are locked?</td></tr><tr><td>operations</td><td>Which events, thresholds, and incident actions are monitored?</td></tr></table></article>
+</div>
+<article class="card refs"><h3>Primary references</h3><ol>
+<li><a href="https://www.soliditylang.org/blog/2026/04/29/solidity-0.8.35-release-announcement/" target="_blank" rel="noreferrer">Solidity 0.8.35 release announcement</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/" target="_blank" rel="noreferrer">Solidity 0.8.35 documentation</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/security-considerations.html" target="_blank" rel="noreferrer">Solidity security considerations</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/bugs.html" target="_blank" rel="noreferrer">Solidity known compiler bugs</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/internals/layout_in_storage.html" target="_blank" rel="noreferrer">Storage and transient-storage layout</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/abi-spec.html" target="_blank" rel="noreferrer">Contract ABI specification</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/assembly.html" target="_blank" rel="noreferrer">Inline assembly</a> and <a href="https://docs.soliditylang.org/en/v0.8.35/yul.html" target="_blank" rel="noreferrer">Yul</a></li>
+<li><a href="https://docs.soliditylang.org/en/v0.8.35/smtchecker.html" target="_blank" rel="noreferrer">SMTChecker and formal verification</a></li>
+<li><a href="https://ethereum.org/developers/docs/evm/" target="_blank" rel="noreferrer">Ethereum Virtual Machine overview</a></li>
+<li><a href="https://ethereum.org/developers/docs/smart-contracts/security/" target="_blank" rel="noreferrer">Ethereum smart-contract security resources</a></li>
+<li><a href="https://docs.openzeppelin.com/contracts/5.x" target="_blank" rel="noreferrer">OpenZeppelin Contracts 5.x</a>, <a href="https://docs.openzeppelin.com/contracts/5.x/access-control" target="_blank" rel="noreferrer">access control</a>, and <a href="https://docs.openzeppelin.com/upgrades" target="_blank" rel="noreferrer">upgrades</a></li>
+<li><a href="https://getfoundry.sh/" target="_blank" rel="noreferrer">Foundry</a>, <a href="https://hardhat.org/docs/getting-started" target="_blank" rel="noreferrer">Hardhat 3</a>, and <a href="https://remix-ide.readthedocs.io/" target="_blank" rel="noreferrer">Remix IDE</a></li>
+<li><a href="https://eips.ethereum.org/EIPS/eip-1967" target="_blank" rel="noreferrer">ERC-1967 proxy slots</a>, <a href="https://eips.ethereum.org/EIPS/eip-7201" target="_blank" rel="noreferrer">ERC-7201 namespaced storage</a>, <a href="https://eips.ethereum.org/EIPS/eip-712" target="_blank" rel="noreferrer">EIP-712 typed structured data</a>, and <a href="https://eips.ethereum.org/EIPS/eip-4626" target="_blank" rel="noreferrer">ERC-4626 tokenized vaults</a></li>
+</ol></article>
+<div class="callout good"><strong>Closure:</strong> the shortest production rule is: model the state machine, constrain authority, make external control flow visible, encode invariants as tests, pin the build, review the layout, verify the deployment, and monitor the system.</div>
+</section>
+</div>
+<footer class="footer">Solidity A-to-Z Interactive Field Guide · stable baseline: Solidity 0.8.35 · generated June 2026 · educational engineering reference</footer>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('.section')];
+const nav=document.getElementById('nav');
+sections.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title;a.dataset.id=s.id;nav.appendChild(a)});
+const links=[...nav.querySelectorAll('a')];
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.dataset.id===e.target.id))}})},{rootMargin:'-25% 0px -65% 0px'});sections.forEach(s=>observer.observe(s));
+
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();sections.forEach(s=>{const hit=!q||s.textContent.toLowerCase().includes(q);s.classList.toggle('hidden-by-search',!hit);const a=nav.querySelector('[data-id="'+s.id+'"]');if(a)a.classList.toggle('hidden-by-search',!hit)})});
+
+document.getElementById('theme').addEventListener('click',()=>{document.body.classList.toggle('light');document.getElementById('theme').textContent=document.body.classList.contains('light')?'Dark mode':'Light mode'});
+document.getElementById('density').addEventListener('click',()=>{document.body.classList.toggle('dense');document.getElementById('density').textContent=document.body.classList.contains('dense')?'Comfort mode':'Dense mode'});
+
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.closest('.code-wrap').querySelector('code').innerText;try{await navigator.clipboard.writeText(t);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1100)}catch{b.textContent='Select text';setTimeout(()=>b.textContent='Copy',1400)}}));
+
+document.querySelectorAll('[data-tabs]').forEach(group=>{group.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{group.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');const parent=group.parentElement;parent.querySelectorAll(':scope > .tab-panel').forEach(p=>p.classList.toggle('on',p.id===btn.dataset.target))}))});
+
+const checks=[...document.querySelectorAll('[data-check]')];
+const safeStore={get(key){try{return window.localStorage.getItem(key)}catch{return null}},set(key,value){try{window.localStorage.setItem(key,value)}catch{}}};
+function updateProgress(){const done=checks.filter(c=>c.checked).length;const pct=checks.length?Math.round(done/checks.length*100):0;document.getElementById('progress').style.width=pct+'%';document.getElementById('progressLabel').textContent='Checklist progress: '+pct+'% ('+done+'/'+checks.length+')'}
+checks.forEach(c=>{c.checked=safeStore.get('solidity-check-'+c.dataset.check)==='1';c.addEventListener('change',()=>{safeStore.set('solidity-check-'+c.dataset.check,c.checked?'1':'0');updateProgress()})});updateProgress();
+
+document.querySelectorAll('.quiz-option').forEach(b=>b.addEventListener('click',()=>{const wrap=b.closest('.card');wrap.querySelectorAll('.quiz-option').forEach(x=>x.classList.remove('correct','wrong'));const ok=b.dataset.correct==='true';b.classList.add(ok?'correct':'wrong');wrap.querySelector('.feedback').textContent=ok?'Correct. Internal accounting changes should occur before the external transfer. Add a guard where appropriate.':'Not safe. External control should not occur before your accounting state is committed.'}));
+
+const sizes={uint8:1,uint16:2,uint32:4,uint64:8,uint128:16,uint256:32,address:20,bool:1,bytes32:32};
+let scenario='efficient';
+const scenarios={efficient:['uint128','uint128','uint256'],wasteful:['uint128','uint256','uint128'],custom:['address','bool','uint64','uint128']};
+function drawPacking(){const types=scenarios[scenario];const holder=document.getElementById('packingInputs');holder.innerHTML='';types.forEach((t,i)=>{const row=document.createElement('div');row.className='sim-row';const sel=document.createElement('select');Object.keys(sizes).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k+' ('+sizes[k]+' B)';o.selected=k===t;sel.appendChild(o)});sel.addEventListener('change',()=>{scenarios[scenario][i]=sel.value;drawPacking()});row.appendChild(sel);const label=document.createElement('div');label.className='small';label.textContent='field '+(i+1);row.appendChild(label);holder.appendChild(row)});
+let slots=[],current=[],used=0;types.forEach((t,i)=>{const n=sizes[t];if(n===32||used+n>32){if(current.length)slots.push(current);current=[];used=0}current.push({t,n,i});used+=n;if(used===32){slots.push(current);current=[];used=0}});if(current.length)slots.push(current);
+const out=document.getElementById('packingOutput');out.innerHTML='<p><strong>'+slots.length+' slot(s)</strong> in this simplified layout</p>'+slots.map((slot,idx)=>'<div class="slot"><div>slot '+idx+'</div><div class="slotbar">'+slot.map(x=>'<span style="flex:'+x.n+'" title="'+x.t+': '+x.n+' bytes">'+x.t+'</span>').join('')+'</div></div>').join('')}
+document.querySelectorAll('.pack-scenario').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.pack-scenario').forEach(x=>x.classList.remove('on'));b.classList.add('on');scenario=b.dataset.scenario;drawPacking()}));drawPacking();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

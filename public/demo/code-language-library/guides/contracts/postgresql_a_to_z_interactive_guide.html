@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PostgreSQL A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#11182b;--panel2:#17213a;--ink:#e8eefc;--muted:#9fb0d0;--accent:#7dd3fc;--accent2:#a78bfa;--good:#86efac;--warn:#fde68a;--bad:#fca5a5;--code:#07111f;--border:#283752}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#162447,#0b1020 42%,#060912);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}a{color:var(--accent)}header{padding:42px 34px 28px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(125,211,252,.12),rgba(167,139,250,.12))}h1{font-size:clamp(2rem,4vw,4.2rem);line-height:1;margin:0 0 12px}h2{font-size:1.65rem;margin:42px 0 14px;border-left:5px solid var(--accent);padding-left:12px}h3{font-size:1.15rem;margin:28px 0 10px;color:#dbeafe}p{max-width:980px}.sub{font-size:1.15rem;color:var(--muted);max-width:1100px}.wrap{display:grid;grid-template-columns:290px 1fr;min-height:100vh}nav{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(8,13,26,.86);border-right:1px solid var(--border);padding:20px}nav input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:#081225;color:var(--ink);margin-bottom:12px}nav a{display:block;text-decoration:none;color:var(--muted);padding:7px 8px;border-radius:8px;font-size:.92rem}nav a:hover{background:var(--panel2);color:var(--ink)}main{padding:28px 34px 70px;max-width:1320px}.card{background:linear-gradient(180deg,rgba(23,33,58,.95),rgba(17,24,43,.95));border:1px solid var(--border);border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 12px 34px rgba(0,0,0,.25)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.pill{display:inline-block;padding:4px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);margin:3px;font-size:.82rem}.tag-good{color:var(--good)}.tag-warn{color:var(--warn)}.tag-bad{color:var(--bad)}pre{background:var(--code);border:1px solid #20324d;border-radius:14px;padding:16px;overflow:auto;position:relative}code{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;font-size:.92rem}.copy{position:absolute;right:10px;top:10px;background:#1e293b;color:var(--ink);border:1px solid #334155;border-radius:8px;padding:5px 8px;cursor:pointer}.copy:hover{background:#334155}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tabs button,.toggle{background:#111c33;color:var(--ink);border:1px solid var(--border);border-radius:999px;padding:8px 12px;cursor:pointer}.tabs button.active,.toggle.active{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#06111f}.tab{display:none}.tab.active{display:block}.diagram{font-family:ui-monospace,monospace;white-space:pre;overflow:auto;background:#07111f;border:1px dashed #365071;border-radius:14px;padding:18px;color:#c7d2fe}.callout{border-left:4px solid var(--warn);padding:12px 16px;background:rgba(253,230,138,.08);border-radius:12px;margin:14px 0}.danger{border-left-color:var(--bad);background:rgba(252,165,165,.08)}.ok{border-left-color:var(--good);background:rgba(134,239,172,.08)}table{width:100%;border-collapse:collapse;margin:16px 0;background:rgba(7,17,31,.45);border-radius:12px;overflow:hidden}th,td{border:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}th{background:#101a30;color:#bfdbfe}.kbd{font-family:ui-monospace,monospace;background:#0f172a;border:1px solid #334155;border-bottom-width:3px;border-radius:6px;padding:1px 6px}.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.node{border:1px solid var(--border);background:#0d1729;border-radius:14px;padding:14px}.small{font-size:.9rem;color:var(--muted)}.refs li{margin:7px 0}@media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:relative;height:auto}main{padding:22px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="postgresql">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="postgresql" data-library-root="../../">
+<header>
+<h1>PostgreSQL A-to-Z Interactive Guide</h1>
+<p class="sub">A dense, code-first map from first principles to advanced PostgreSQL: schema design, relational modeling, constraints, indexes, CTEs, recursion, JSONB, full-text search, procedures, triggers, partitioning, security, concurrency, performance, operations, and underused patterns.</p>
+<div><span class="pill">PostgreSQL 18-aware</span><span class="pill">SQL + PL/pgSQL</span><span class="pill">data structures</span><span class="pill">recursive queries</span><span class="pill">performance</span><span class="pill">systems architecture</span></div>
+</header>
+<div class="wrap">
+<nav>
+<input id="filter" placeholder="Filter sections..." />
+<a href="#mental-model">Mental model</a>
+<a href="#setup">Setup</a>
+<a href="#syntax">SQL syntax core</a>
+<a href="#types">Types</a>
+<a href="#structures">Data structures</a>
+<a href="#ddl">DDL and constraints</a>
+<a href="#dml">DML patterns</a>
+<a href="#joins">Joins</a>
+<a href="#aggregates">Aggregates</a>
+<a href="#windows">Window functions</a>
+<a href="#ctes">CTEs and recursion</a>
+<a href="#jsonb">JSONB</a>
+<a href="#arrays">Arrays and ranges</a>
+<a href="#indexes">Indexes</a>
+<a href="#fts">Full-text search</a>
+<a href="#transactions">Transactions</a>
+<a href="#functions">Functions</a>
+<a href="#triggers">Triggers</a>
+<a href="#views">Views</a>
+<a href="#partitioning">Partitioning</a>
+<a href="#security">Security</a>
+<a href="#performance">Performance</a>
+<a href="#ops">Operations</a>
+<a href="#patterns">Underused patterns</a>
+<a href="#anti-patterns">Anti-patterns</a>
+<a href="#project">Capstone schema</a>
+<a href="#references">References</a>
+</nav>
+<main>
+<section id="mental-model" class="card">
+<h2>1. Mental model: PostgreSQL is not “just SQL”</h2>
+<p>PostgreSQL is a relational database, a type system, a constraint engine, a query planner, a transaction coordinator, a programmable runtime, a document store when needed, a search engine for moderate workloads, and an operational substrate. Treat it as a programmable data integrity system, not merely a persistence bucket.</p>
+<div class="diagram">client/app
+  │ SQL protocol
+  ▼
+parser → rewriter → planner/optimizer → executor
+                       │                 │
+                       │                 ├─ MVCC snapshots
+                       │                 ├─ indexes / heap pages
+                       │                 ├─ WAL / durability
+                       │                 └─ locks / isolation
+                       ▼
+                  statistics + cost model</div>
+<div class="grid">
+<div class="node"><b>Table</b><br/>A typed relation. Rows are facts. Columns are attributes. Constraints define valid reality.</div>
+<div class="node"><b>Index</b><br/>A secondary access path. It accelerates some read predicates while adding write and storage cost.</div>
+<div class="node"><b>Transaction</b><br/>A bounded unit of truth. MVCC lets readers and writers coexist through snapshots.</div>
+<div class="node"><b>Planner</b><br/>A probabilistic decision engine. Bad statistics create bad plans.</div>
+</div>
+</section>
+<section id="setup" class="card">
+<h2>2. Setup: local, Docker, psql, and first database</h2>
+<div class="tabs"><button class="active" data-tab="setup-docker">Docker</button><button data-tab="setup-native">Native</button><button data-tab="setup-psql">psql basics</button></div>
+<div id="setup-docker" class="tab active"><pre><button class="copy">copy</button><code># Run PostgreSQL locally
+mkdir pg-lab && cd pg-lab
+cat > compose.yml <<'YAML'
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app_pw
+      POSTGRES_DB: appdb
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
+YAML
+
+docker compose up -d
+psql "postgresql://app:app_pw@localhost:5432/appdb"</code></pre></div>
+<div id="setup-native" class="tab"><pre><button class="copy">copy</button><code># Ubuntu/Debian pattern
+sudo apt update
+sudo apt install postgresql postgresql-contrib
+sudo -u postgres createuser --interactive
+sudo -u postgres createdb appdb
+psql appdb</code></pre></div>
+<div id="setup-psql" class="tab"><pre><button class="copy">copy</button><code>\l                  -- list databases
+\c appdb            -- connect
+\dt                 -- list tables
+\d+ table_name      -- inspect table
+\x                  -- expanded output
+\timing             -- query timing
+\watch 1            -- rerun query every second
+\copy table TO 'x.csv' CSV HEADER</code></pre></div>
+</section>
+<section id="syntax" class="card">
+<h2>3. SQL syntax core</h2>
+<pre><button class="copy">copy</button><code>-- SELECT logical order is not the same as written order.
+-- Logical: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+SELECT customer_id, count(*) AS orders, sum(total_cents) AS revenue
+FROM orders
+WHERE status = 'paid'
+GROUP BY customer_id
+HAVING sum(total_cents) > 10000
+ORDER BY revenue DESC
+LIMIT 20;</code></pre>
+<table><tr><th>Clause</th><th>Purpose</th><th>Common failure</th></tr><tr><td>WHERE</td><td>Filter rows before grouping.</td><td>Trying to use aggregate aliases here.</td></tr><tr><td>GROUP BY</td><td>Collapse rows into groups.</td><td>Selecting non-grouped columns accidentally.</td></tr><tr><td>HAVING</td><td>Filter groups after aggregation.</td><td>Using it when WHERE would be cheaper.</td></tr><tr><td>ORDER BY</td><td>Sort final result.</td><td>Sorting huge sets without an index or limit strategy.</td></tr></table>
+</section>
+<section id="types" class="card">
+<h2>4. PostgreSQL type system</h2>
+<p>The type system is one of PostgreSQL’s major advantages. Model the domain with narrow, meaningful types. Avoid collapsing everything into <code>text</code> or unstructured <code>jsonb</code>.</p>
+<div class="grid">
+<div class="node"><b>Identity</b><br/><code>bigint generated always as identity</code>, <code>uuid</code>, PostgreSQL 18 <code>uuidv7()</code></div>
+<div class="node"><b>Text</b><br/><code>text</code>, <code>varchar(n)</code>, <code>citext</code> extension for case-insensitive text</div>
+<div class="node"><b>Time</b><br/><code>timestamptz</code> for moments, <code>timestamp</code> for wall-clock concepts</div>
+<div class="node"><b>Money</b><br/>Use integer cents or <code>numeric</code>. Avoid float for currency.</div>
+<div class="node"><b>Enums</b><br/>Good for stable states; less good for fast-changing business taxonomies.</div>
+<div class="node"><b>Composite/domain</b><br/>Underused: encode reusable constraints into domain types.</div>
+</div>
+<pre><button class="copy">copy</button><code>CREATE DOMAIN email_text AS text
+CHECK (VALUE ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$');
+
+CREATE TYPE order_status AS ENUM ('draft', 'paid', 'fulfilled', 'cancelled');
+
+CREATE TABLE customers (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email email_text NOT NULL UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);</code></pre>
+</section>
+<section id="structures" class="card">
+<h2>5. Data structures in PostgreSQL</h2>
+<p>PostgreSQL supports more than flat tables. The key is choosing the structure that preserves integrity while keeping access predictable.</p>
+<table><tr><th>Structure</th><th>Use</th><th>PostgreSQL implementation</th><th>Warning</th></tr><tr><td>Entity table</td><td>Stable objects: user, order, account</td><td>Normal table + primary key</td><td>Do not make every object a JSON blob.</td></tr><tr><td>Join table</td><td>Many-to-many relations</td><td>Composite PK with two FKs</td><td>Add payload columns only if the relationship itself has state.</td></tr><tr><td>Tree</td><td>Categories, org charts</td><td>Adjacency list, closure table, <code>ltree</code></td><td>Recursive reads can be expensive without indexes.</td></tr><tr><td>Graph-lite</td><td>Edges between nodes</td><td><code>nodes</code> + <code>edges</code> table</td><td>PostgreSQL is not a full graph DB, but handles many graph-shaped workloads.</td></tr><tr><td>Document adjunct</td><td>Sparse metadata</td><td><code>jsonb</code> + check constraints + GIN/expression indexes</td><td>Index based on actual queries.</td></tr><tr><td>Time-series</td><td>Measurements/events</td><td>Partitioned table, BRIN, hypertable extension if needed</td><td>Retention and vacuum strategy matter.</td></tr></table>
+<pre><button class="copy">copy</button><code>-- Graph-lite schema
+CREATE TABLE node (
+  id uuid PRIMARY KEY DEFAULT uuidv7(),
+  kind text NOT NULL,
+  label text NOT NULL,
+  attrs jsonb NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE edge (
+  source_id uuid NOT NULL REFERENCES node(id) ON DELETE CASCADE,
+  target_id uuid NOT NULL REFERENCES node(id) ON DELETE CASCADE,
+  relation text NOT NULL,
+  weight numeric NOT NULL DEFAULT 1,
+  PRIMARY KEY (source_id, target_id, relation)
+);</code></pre>
+</section>
+<section id="ddl" class="card">
+<h2>6. DDL and constraints: make invalid states unrepresentable</h2>
+<pre><button class="copy">copy</button><code>CREATE TABLE booking (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  room_id bigint NOT NULL,
+  starts_at timestamptz NOT NULL,
+  ends_at timestamptz NOT NULL,
+  status text NOT NULL CHECK (status IN ('held','confirmed','cancelled')),
+  CHECK (ends_at > starts_at)
+);
+
+-- Exclusion constraint: prevent overlapping confirmed bookings per room.
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+ALTER TABLE booking ADD CONSTRAINT no_room_overlap
+EXCLUDE USING gist (
+  room_id WITH =,
+  tstzrange(starts_at, ends_at, '[)') WITH &&
+)
+WHERE (status = 'confirmed');</code></pre>
+<div class="callout ok"><b>Underused:</b> exclusion constraints can enforce scheduling, geometry, range-overlap, and resource-allocation rules at the database layer.</div>
+</section>
+<section id="dml" class="card"><h2>7. DML: inserts, updates, upserts, deletes</h2>
+<pre><button class="copy">copy</button><code>INSERT INTO customers(email) VALUES ('paul@example.com')
+ON CONFLICT (email) DO UPDATE
+SET created_at = customers.created_at
+RETURNING id, email;
+
+UPDATE orders
+SET status = 'paid', paid_at = now()
+WHERE id = $1 AND status = 'draft'
+RETURNING *;
+
+DELETE FROM sessions
+WHERE expires_at < now()
+RETURNING id;</code></pre>
+<p><code>RETURNING</code> is a PostgreSQL strength. Use it to avoid a second query after mutations.</p>
+</section>
+<section id="joins" class="card"><h2>8. Joins as relationship operators</h2>
+<pre><button class="copy">copy</button><code>-- Inner: only matches
+SELECT o.id, c.email FROM orders o JOIN customers c ON c.id = o.customer_id;
+
+-- Left: keep all left rows
+SELECT c.email, count(o.id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.email;
+
+-- Anti-join: customers with no orders
+SELECT c.* FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);</code></pre>
+<div class="callout"><b>Planner note:</b> <code>NOT EXISTS</code> is often clearer and safer than <code>NOT IN</code>, especially with NULL behavior.</div>
+</section>
+<section id="aggregates" class="card"><h2>9. Aggregates beyond count and sum</h2>
+<pre><button class="copy">copy</button><code>SELECT
+  customer_id,
+  count(*) FILTER (WHERE status = 'paid') AS paid_orders,
+  count(*) FILTER (WHERE status = 'cancelled') AS cancelled_orders,
+  percentile_cont(0.5) WITHIN GROUP (ORDER BY total_cents) AS median_order,
+  jsonb_agg(jsonb_build_object('id', id, 'total', total_cents) ORDER BY created_at) AS order_list
+FROM orders
+GROUP BY customer_id;</code></pre>
+</section>
+<section id="windows" class="card"><h2>10. Window functions: calculate without collapsing rows</h2>
+<pre><button class="copy">copy</button><code>SELECT
+  customer_id,
+  id AS order_id,
+  created_at,
+  total_cents,
+  sum(total_cents) OVER (PARTITION BY customer_id ORDER BY created_at) AS running_total,
+  row_number() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS recency_rank,
+  lag(total_cents) OVER (PARTITION BY customer_id ORDER BY created_at) AS previous_total
+FROM orders;</code></pre>
+<p>Use window functions for ranks, running totals, deduplication, period-over-period comparisons, and “latest row per group” problems.</p>
+</section>
+<section id="ctes" class="card"><h2>11. CTEs and recursion</h2>
+<p>Recursive CTEs let SQL walk trees and graph-like structures. The shape is: seed query, recursive query, termination by exhaustion.</p>
+<pre><button class="copy">copy</button><code>CREATE TABLE category (
+  id bigint PRIMARY KEY,
+  parent_id bigint REFERENCES category(id),
+  name text NOT NULL
+);
+
+WITH RECURSIVE tree AS (
+  SELECT id, parent_id, name, 0 AS depth, ARRAY[id] AS path
+  FROM category
+  WHERE parent_id IS NULL
+
+  UNION ALL
+
+  SELECT c.id, c.parent_id, c.name, t.depth + 1, t.path || c.id
+  FROM category c
+  JOIN tree t ON c.parent_id = t.id
+  WHERE NOT c.id = ANY(t.path) -- cycle guard
+)
+SELECT * FROM tree ORDER BY path;</code></pre>
+<div class="callout danger"><b>Do not skip cycle guards</b> when the data can be corrupted or user-generated. Recursive queries can loop until resource limits stop them.</div>
+<h3>Recursive graph traversal</h3>
+<pre><button class="copy">copy</button><code>WITH RECURSIVE walk AS (
+  SELECT source_id, target_id, relation, ARRAY[source_id, target_id] AS visited, 1 AS depth
+  FROM edge
+  WHERE source_id = $1
+
+  UNION ALL
+
+  SELECT e.source_id, e.target_id, e.relation, w.visited || e.target_id, w.depth + 1
+  FROM edge e
+  JOIN walk w ON e.source_id = w.target_id
+  WHERE w.depth < 5
+    AND NOT e.target_id = ANY(w.visited)
+)
+SELECT * FROM walk;</code></pre>
+</section>
+<section id="jsonb" class="card"><h2>12. JSONB: document power without schema collapse</h2>
+<p>Use <code>jsonb</code> for sparse, variable, externally shaped, or nested data. Keep strongly queried, integrity-critical fields as typed columns. PostgreSQL validates JSON values and provides JSON operators, SQL/JSON path, and JSON query functions.</p>
+<pre><button class="copy">copy</button><code>CREATE TABLE event_log (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  event_type text NOT NULL,
+  subject_id uuid,
+  payload jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (jsonb_typeof(payload) = 'object')
+);
+
+-- Query containment
+SELECT * FROM event_log
+WHERE payload @> '{"source":"mobile"}';
+
+-- Query path/value
+SELECT payload->'user'->>'email' AS email
+FROM event_log
+WHERE payload ? 'user';</code></pre>
+<h3>JSONB indexing choices</h3>
+<pre><button class="copy">copy</button><code>-- Whole-document containment/search operators
+CREATE INDEX event_payload_gin ON event_log USING gin (payload);
+
+-- Specific key equality lookup
+CREATE INDEX event_email_idx ON event_log ((payload->'user'->>'email'));
+
+-- Specific partial index
+CREATE INDEX paid_event_idx ON event_log (created_at)
+WHERE event_type = 'payment.succeeded';</code></pre>
+<div class="callout"><b>Rule:</b> GIN helps containment/key-existence style JSONB lookups. Expression indexes help specific path equality/range queries.</div>
+</section>
+<section id="arrays" class="card"><h2>13. Arrays, ranges, and specialized structures</h2>
+<pre><button class="copy">copy</button><code>-- Arrays: acceptable for small bounded lists, not replacement child tables.
+CREATE TABLE article (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title text NOT NULL,
+  tags text[] NOT NULL DEFAULT '{}'
+);
+CREATE INDEX article_tags_gin ON article USING gin(tags);
+SELECT * FROM article WHERE tags @> ARRAY['postgresql'];
+
+-- Ranges: excellent for time/resource intervals.
+CREATE TABLE price_period (
+  product_id bigint NOT NULL,
+  valid_during tstzrange NOT NULL,
+  price_cents integer NOT NULL CHECK (price_cents >= 0)
+);</code></pre>
+</section>
+<section id="indexes" class="card"><h2>14. Indexes: access paths, not magic</h2>
+<table><tr><th>Index</th><th>Best for</th><th>Example</th></tr><tr><td>B-tree</td><td>Equality, ranges, sort order</td><td><code>CREATE INDEX ON orders(customer_id, created_at DESC)</code></td></tr><tr><td>GIN</td><td>JSONB, arrays, full-text search</td><td><code>USING gin(payload)</code></td></tr><tr><td>GiST</td><td>Ranges, geometry, exclusion constraints</td><td><code>USING gist(tstzrange(...))</code></td></tr><tr><td>BRIN</td><td>Huge naturally ordered tables</td><td>Append-only event logs by time</td></tr><tr><td>Hash</td><td>Equality only</td><td>Less common than B-tree</td></tr></table>
+<pre><button class="copy">copy</button><code>-- Covering index: satisfy query from index when possible
+CREATE INDEX orders_customer_recent_idx
+ON orders (customer_id, created_at DESC)
+INCLUDE (status, total_cents);
+
+-- Partial index: smaller and sharper
+CREATE INDEX unpaid_orders_idx
+ON orders (created_at)
+WHERE status = 'draft';
+
+-- Expression index
+CREATE INDEX lower_customer_email_idx
+ON customers (lower(email));</code></pre>
+<div class="callout danger"><b>Index cost:</b> every index makes writes slower and increases vacuum/storage load. Index predicates that do not match real query predicates are dead weight.</div>
+</section>
+<section id="fts" class="card"><h2>15. Full-text search</h2>
+<pre><button class="copy">copy</button><code>CREATE TABLE document (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title text NOT NULL,
+  body text NOT NULL,
+  search_vector tsvector GENERATED ALWAYS AS (
+    setweight(to_tsvector('english', coalesce(title,'')), 'A') ||
+    setweight(to_tsvector('english', coalesce(body,'')), 'B')
+  ) STORED
+);
+
+CREATE INDEX document_search_idx ON document USING gin(search_vector);
+
+SELECT id, title, ts_rank(search_vector, query) AS rank
+FROM document, plainto_tsquery('english', 'recursive sql') query
+WHERE search_vector @@ query
+ORDER BY rank DESC;</code></pre>
+<p>PostgreSQL full-text search is often sufficient before introducing a dedicated search service. Use a dedicated engine when you need heavy relevance tuning, typo tolerance, cross-index distributed search, or very large search workloads.</p>
+</section>
+<section id="transactions" class="card"><h2>16. Transactions, MVCC, locks, and isolation</h2>
+<pre><button class="copy">copy</button><code>BEGIN;
+
+SELECT balance_cents
+FROM account
+WHERE id = $1
+FOR UPDATE;
+
+UPDATE account SET balance_cents = balance_cents - 5000 WHERE id = $1;
+UPDATE account SET balance_cents = balance_cents + 5000 WHERE id = $2;
+
+COMMIT;</code></pre>
+<table><tr><th>Level</th><th>Use</th><th>Note</th></tr><tr><td>READ COMMITTED</td><td>Default, most app work</td><td>Each statement sees a fresh committed snapshot.</td></tr><tr><td>REPEATABLE READ</td><td>Consistent multi-query view</td><td>Useful for reports and calculations.</td></tr><tr><td>SERIALIZABLE</td><td>Strongest correctness</td><td>Requires retry logic for serialization failures.</td></tr></table>
+</section>
+<section id="functions" class="card"><h2>17. Functions and PL/pgSQL</h2>
+<pre><button class="copy">copy</button><code>CREATE OR REPLACE FUNCTION transfer_funds(
+  from_account bigint,
+  to_account bigint,
+  amount_cents integer
+) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF amount_cents <= 0 THEN
+    RAISE EXCEPTION 'amount must be positive';
+  END IF;
+
+  UPDATE account
+  SET balance_cents = balance_cents - amount_cents
+  WHERE id = from_account;
+
+  UPDATE account
+  SET balance_cents = balance_cents + amount_cents
+  WHERE id = to_account;
+END;
+$$;</code></pre>
+<div class="callout"><b>Use functions for:</b> atomic domain operations, reusable validation, audit helpers, and operations that must live near the data. Avoid hiding all business logic in the database unless the team can maintain it.</div>
+</section>
+<section id="triggers" class="card"><h2>18. Triggers: powerful, dangerous, useful</h2>
+<pre><button class="copy">copy</button><code>CREATE TABLE audit_log (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  table_name text NOT NULL,
+  row_id text NOT NULL,
+  action text NOT NULL,
+  changed_at timestamptz NOT NULL DEFAULT now(),
+  old_row jsonb,
+  new_row jsonb
+);
+
+CREATE OR REPLACE FUNCTION audit_row() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO audit_log(table_name, row_id, action, old_row, new_row)
+  VALUES (TG_TABLE_NAME, coalesce(NEW.id::text, OLD.id::text), TG_OP, to_jsonb(OLD), to_jsonb(NEW));
+  RETURN coalesce(NEW, OLD);
+END;
+$$;
+
+CREATE TRIGGER customer_audit
+AFTER INSERT OR UPDATE OR DELETE ON customers
+FOR EACH ROW EXECUTE FUNCTION audit_row();</code></pre>
+<p>Triggers are best for invariant enforcement, audit, denormalized search vectors, and cross-cutting database concerns. They are poor for invisible business workflows that application developers cannot trace.</p>
+</section>
+<section id="views" class="card"><h2>19. Views and materialized views</h2>
+<pre><button class="copy">copy</button><code>CREATE VIEW active_customers AS
+SELECT * FROM customers WHERE deleted_at IS NULL;
+
+CREATE MATERIALIZED VIEW customer_revenue AS
+SELECT c.id, c.email, sum(o.total_cents) AS revenue_cents
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'paid'
+GROUP BY c.id, c.email;
+
+CREATE UNIQUE INDEX customer_revenue_id_idx ON customer_revenue(id);
+REFRESH MATERIALIZED VIEW CONCURRENTLY customer_revenue;</code></pre>
+</section>
+<section id="partitioning" class="card"><h2>20. Partitioning</h2>
+<pre><button class="copy">copy</button><code>CREATE TABLE telemetry_event (
+  id bigint GENERATED ALWAYS AS IDENTITY,
+  occurred_at timestamptz NOT NULL,
+  device_id uuid NOT NULL,
+  payload jsonb NOT NULL,
+  PRIMARY KEY (id, occurred_at)
+) PARTITION BY RANGE (occurred_at);
+
+CREATE TABLE telemetry_event_2026_06
+PARTITION OF telemetry_event
+FOR VALUES FROM ('2026-06-01') TO ('2026-07-01');
+
+CREATE INDEX ON telemetry_event_2026_06 (device_id, occurred_at DESC);</code></pre>
+<p>Partition when lifecycle management, pruning, or maintenance boundaries justify it. Do not partition just because a table is “big.”</p>
+</section>
+<section id="security" class="card"><h2>21. Security: roles, grants, row-level security</h2>
+<pre><button class="copy">copy</button><code>CREATE ROLE app_readonly;
+GRANT CONNECT ON DATABASE appdb TO app_readonly;
+GRANT USAGE ON SCHEMA public TO app_readonly;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO app_readonly;
+
+ALTER TABLE tenant_document ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON tenant_document
+USING (tenant_id = current_setting('app.tenant_id')::uuid);</code></pre>
+<div class="callout ok"><b>Pattern:</b> set <code>app.tenant_id</code> at transaction start, then let RLS enforce tenant boundaries in the database.</div>
+</section>
+<section id="performance" class="card"><h2>22. Performance workflow</h2>
+<pre><button class="copy">copy</button><code>EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
+SELECT * FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 10;</code></pre>
+<ol><li>Confirm the query is semantically necessary.</li><li>Check cardinality estimates vs actual rows.</li><li>Look for sequential scans, nested loops over large sets, sort spills, and missing filter selectivity.</li><li>Add or adjust indexes only after seeing the plan.</li><li>Run <code>ANALYZE</code> after large data changes.</li><li>Validate with realistic data volume, not toy data.</li></ol>
+<div class="diagram">slow query
+  ├─ bad SQL shape? rewrite
+  ├─ missing predicate? add filter
+  ├─ missing/incorrect index? add targeted index
+  ├─ stale stats? ANALYZE / extended stats
+  ├─ too much data? partition / materialize / cache
+  └─ lock or IO issue? inspect pg_stat_activity + wait events</div>
+</section>
+<section id="ops" class="card"><h2>23. Operations: backups, vacuum, replication, maintenance</h2>
+<table><tr><th>Concern</th><th>Command/view</th><th>Meaning</th></tr><tr><td>Backups</td><td><code>pg_dump</code>, physical backups, WAL archiving</td><td>Test restores, not just backup creation.</td></tr><tr><td>Vacuum</td><td><code>VACUUM</code>, autovacuum</td><td>Controls bloat and transaction ID wraparound risk.</td></tr><tr><td>Activity</td><td><code>pg_stat_activity</code></td><td>See sessions, waits, blockers.</td></tr><tr><td>Indexes</td><td><code>pg_stat_user_indexes</code></td><td>Find unused or heavily scanned indexes.</td></tr><tr><td>Replication</td><td>streaming replication, logical replication</td><td>Read scaling, HA, migrations, CDC.</td></tr></table>
+<pre><button class="copy">copy</button><code>SELECT pid, state, wait_event_type, wait_event, query
+FROM pg_stat_activity
+WHERE state <> 'idle'
+ORDER BY query_start;
+
+SELECT schemaname, relname, indexrelname, idx_scan
+FROM pg_stat_user_indexes
+ORDER BY idx_scan ASC;</code></pre>
+</section>
+<section id="patterns" class="card"><h2>24. Things PostgreSQL can do but people underuse</h2>
+<div class="grid">
+<div class="node"><b>Constraint-first modeling</b><br/>Push invariant enforcement into CHECK, FK, UNIQUE, EXCLUDE, domains, and generated columns.</div>
+<div class="node"><b>Advisory locks</b><br/>Coordinate app-level resources without creating fake lock tables.</div>
+<div class="node"><b>LISTEN/NOTIFY</b><br/>Lightweight event signaling. Not a durable queue, but useful for cache invalidation and nudges.</div>
+<div class="node"><b>Generated columns</b><br/>Store deterministic projections for indexing and simpler reads.</div>
+<div class="node"><b>Partial indexes</b><br/>Index only the hot subset instead of the entire table.</div>
+<div class="node"><b>Range types</b><br/>Model time/resource intervals cleanly.</div>
+<div class="node"><b>Recursive CTEs</b><br/>Walk trees, dependency chains, and bounded graphs.</div>
+<div class="node"><b>RLS</b><br/>Make tenant isolation structural, not merely app discipline.</div>
+</div>
+<pre><button class="copy">copy</button><code>-- Advisory lock pattern
+SELECT pg_try_advisory_xact_lock(hashtext('tenant:' || $1));
+-- lock is released automatically at transaction end
+
+-- LISTEN/NOTIFY
+LISTEN document_changed;
+SELECT pg_notify('document_changed', json_build_object('id', 123)::text);</code></pre>
+</section>
+<section id="anti-patterns" class="card"><h2>25. Common anti-patterns</h2>
+<table><tr><th>Anti-pattern</th><th>Why it fails</th><th>Better pattern</th></tr><tr><td>Everything as JSONB</td><td>No FKs, weak constraints, unpredictable indexes</td><td>Typed columns + JSONB adjunct</td></tr><tr><td>ORM-only thinking</td><td>Misses constraints, indexes, transactions, CTEs</td><td>Use ORM plus deliberate SQL</td></tr><tr><td>Indexes everywhere</td><td>Write amplification and bloat</td><td>Index from measured query plans</td></tr><tr><td>Soft deletes everywhere</td><td>All queries become conditionally wrong</td><td>Use archival tables, partial indexes, or strict views</td></tr><tr><td>Long open transactions</td><td>Vacuum blockage and bloat</td><td>Short transaction boundaries</td></tr><tr><td>Unbounded recursion</td><td>Runaway execution</td><td>Depth limit + visited path</td></tr></table>
+</section>
+<section id="project" class="card"><h2>26. Capstone: governed knowledge graph schema</h2>
+<p>This compact project uses typed relational structure, graph edges, JSONB metadata, recursive traversal, full-text search, audit, and RLS-ready tenancy.</p>
+<pre><button class="copy">copy</button><code>CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE TABLE tenant (
+  id uuid PRIMARY KEY DEFAULT uuidv7(),
+  name text NOT NULL UNIQUE
+);
+
+CREATE TABLE artifact (
+  id uuid PRIMARY KEY DEFAULT uuidv7(),
+  tenant_id uuid NOT NULL REFERENCES tenant(id),
+  title text NOT NULL,
+  body text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('note','spec','decision','source','test')),
+  metadata jsonb NOT NULL DEFAULT '{}',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  valid_during tstzrange,
+  search_vector tsvector GENERATED ALWAYS AS (
+    setweight(to_tsvector('english', coalesce(title,'')), 'A') ||
+    setweight(to_tsvector('english', coalesce(body,'')), 'B')
+  ) STORED,
+  CHECK (jsonb_typeof(metadata) = 'object')
+);
+
+CREATE TABLE artifact_edge (
+  tenant_id uuid NOT NULL REFERENCES tenant(id),
+  source_id uuid NOT NULL REFERENCES artifact(id) ON DELETE CASCADE,
+  target_id uuid NOT NULL REFERENCES artifact(id) ON DELETE CASCADE,
+  relation text NOT NULL CHECK (relation IN ('supports','contradicts','supersedes','depends_on','refines')),
+  confidence numeric NOT NULL CHECK (confidence >= 0 AND confidence <= 1),
+  PRIMARY KEY (source_id, target_id, relation)
+);
+
+CREATE INDEX artifact_tenant_kind_idx ON artifact(tenant_id, kind, created_at DESC);
+CREATE INDEX artifact_search_idx ON artifact USING gin(search_vector);
+CREATE INDEX artifact_metadata_gin ON artifact USING gin(metadata);
+CREATE INDEX artifact_title_trgm ON artifact USING gin(title gin_trgm_ops);
+
+-- Bounded dependency traversal
+WITH RECURSIVE deps AS (
+  SELECT source_id, target_id, relation, ARRAY[source_id,target_id] AS path, 1 AS depth
+  FROM artifact_edge
+  WHERE source_id = $1 AND relation = 'depends_on'
+  UNION ALL
+  SELECT e.source_id, e.target_id, e.relation, d.path || e.target_id, d.depth + 1
+  FROM artifact_edge e
+  JOIN deps d ON e.source_id = d.target_id
+  WHERE d.depth < 8 AND NOT e.target_id = ANY(d.path)
+)
+SELECT * FROM deps;</code></pre>
+</section>
+<section id="references" class="card"><h2>27. References and current-version notes</h2>
+<p class="small">Version-sensitive note: the official PostgreSQL site currently lists PostgreSQL 18.4 as released May 14, 2026. PostgreSQL 18 release notes include async I/O, retained optimizer statistics after major upgrade, skip-scan improvements for multicolumn B-tree indexes, and <code>uuidv7()</code>.</p>
+<ul class="refs">
+<li><a href="https://www.postgresql.org/docs/current/index.html" target="_blank">PostgreSQL 18.4 Documentation</a></li>
+<li><a href="https://www.postgresql.org/docs/current/sql-createtable.html" target="_blank">CREATE TABLE</a></li>
+<li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html" target="_blank">Constraints</a></li>
+<li><a href="https://www.postgresql.org/docs/current/datatype-json.html" target="_blank">JSON Types</a></li>
+<li><a href="https://www.postgresql.org/docs/current/functions-json.html" target="_blank">JSON Functions and Operators</a></li>
+<li><a href="https://www.postgresql.org/docs/release/18.0/" target="_blank">PostgreSQL 18 Release Notes</a></li>
+<li><a href="https://www.postgresql.org/about/featurematrix/" target="_blank">PostgreSQL Feature Matrix</a></li>
+<li><a href="https://www.crunchydata.com/blog/indexing-jsonb-in-postgres" target="_blank">Crunchy Data: Indexing JSONB in Postgres</a></li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+const buttons=document.querySelectorAll('.tabs button');
+buttons.forEach(b=>b.addEventListener('click',()=>{const tabs=b.closest('section').querySelectorAll('.tab');b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');tabs.forEach(t=>t.classList.remove('active'));document.getElementById(b.dataset.tab).classList.add('active')}));
+document.querySelectorAll('pre').forEach(pre=>{const btn=pre.querySelector('.copy'); if(btn){btn.addEventListener('click',async()=>{await navigator.clipboard.writeText(pre.querySelector('code').innerText);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)})}});
+const filter=document.getElementById('filter');
+filter.addEventListener('input',()=>{const q=filter.value.toLowerCase();document.querySelectorAll('nav a').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none'})});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

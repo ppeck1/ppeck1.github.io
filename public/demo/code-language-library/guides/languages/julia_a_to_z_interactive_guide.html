@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Julia A-to-Z Interactive Guide</title>
+<style>
+:root{
+  --bg:#101018;--panel:#171723;--panel2:#202032;--ink:#f4f1ff;--muted:#b9b4cf;--accent:#9558ff;--accent2:#2fbf71;--accent3:#d65f5f;--line:#33324a;--code:#0b0b10;--warn:#e2b93b;
+}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#28213e 0,#101018 35%,#0d0d14 100%);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}a{color:#bda1ff}.shell{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.nav{position:sticky;top:0;height:100vh;overflow:auto;background:#0b0b12;border-right:1px solid var(--line);padding:18px}.brand{font-weight:800;font-size:1.25rem;margin-bottom:6px}.sub{color:var(--muted);font-size:.88rem;margin-bottom:18px}.nav input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#151520;color:var(--ink);margin-bottom:12px}.nav a{display:block;text-decoration:none;padding:8px 10px;border-radius:9px;color:var(--muted);font-size:.93rem}.nav a:hover{background:#1e1e2d;color:var(--ink)}main{padding:28px 34px 80px;max-width:1280px}.hero{border:1px solid var(--line);background:linear-gradient(135deg,rgba(149,88,255,.22),rgba(47,191,113,.12));border-radius:24px;padding:30px;margin-bottom:24px}.hero h1{font-size:clamp(2rem,5vw,4.4rem);line-height:.95;margin:0 0 14px}.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:rgba(23,23,35,.92);border:1px solid var(--line);border-radius:18px;padding:18px}.card h3,.card h4{margin-top:0}.pill{display:inline-block;border:1px solid var(--line);background:#202032;border-radius:999px;padding:4px 10px;margin:3px;color:#ddd;font-size:.82rem}.section{margin:34px 0}.section h2{font-size:2rem;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}.section h3{color:#e2d7ff;margin-top:22px}.code{background:var(--code);border:1px solid #2b2b3c;border-radius:14px;overflow:hidden;margin:12px 0}.code .bar{display:flex;justify-content:space-between;background:#161621;color:#aaa;padding:7px 10px;font-size:.8rem}.code pre{margin:0;padding:14px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;font-size:.9rem}.copy{cursor:pointer;border:1px solid #3a3855;background:#211d33;color:#f2eaff;border-radius:8px;padding:3px 8px}.diagram{background:#11111a;border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.node{padding:10px 14px;background:#222236;border:1px solid #454265;border-radius:12px}.arrow{color:var(--accent);font-weight:bold}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tab{border:1px solid var(--line);background:#1b1b2a;color:var(--ink);padding:8px 12px;border-radius:12px;cursor:pointer}.tab.active{background:var(--accent);border-color:var(--accent);color:white}.tabpane{display:none}.tabpane.active{display:block}.callout{border-left:4px solid var(--accent);background:#1b1828;padding:12px 14px;border-radius:10px;margin:12px 0}.warn{border-left-color:var(--warn);background:#292313}.danger{border-left-color:var(--accent3);background:#2a171b}.ok{border-left-color:var(--accent2);background:#14251d}.quiz button{display:block;margin:7px 0;padding:9px 12px;background:#1b1b2a;border:1px solid var(--line);color:var(--ink);border-radius:10px;cursor:pointer;text-align:left}.quiz button.good{border-color:var(--accent2);background:#163421}.quiz button.bad{border-color:var(--accent3);background:#34161b}.matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mini{font-size:.86rem;color:var(--muted)}table{width:100%;border-collapse:collapse;margin:12px 0;background:#151520;border-radius:12px;overflow:hidden}td,th{border:1px solid var(--line);padding:8px;vertical-align:top}th{background:#222236}.kbd{font-family:monospace;background:#222236;border:1px solid #454265;border-radius:6px;padding:1px 5px}.progress{height:10px;background:#1b1b29;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}.footer{margin-top:50px;color:var(--muted);font-size:.9rem}.printOnly{display:none}@media(max-width:920px){.shell{grid-template-columns:1fr}.nav{position:relative;height:auto}.g2,.g3,.matrix{grid-template-columns:1fr}main{padding:18px}.hero h1{font-size:2.5rem}}@media print{.nav,.copy,.tabs,.quiz button{display:none}.shell{display:block}body{background:white;color:#111}.card,.hero,.code,.diagram{break-inside:avoid;color:#111;background:white;border-color:#bbb}.code pre{color:#111}.printOnly{display:block}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="julia">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="julia" data-library-root="../../">
+<div class="shell">
+<nav class="nav">
+  <div class="brand">Julia A-to-Z</div>
+  <div class="sub">Dense interactive HTML guide. Simple → advanced. Scientific computing, systems thinking, performance, packages, concurrency, deployment.</div>
+  <input id="search" placeholder="Filter sections…" />
+  <div id="toc"></div>
+</nav>
+<main>
+<section class="hero" data-title="overview">
+  <h1>Julia, from first expression to high-performance systems</h1>
+  <p>Julia is a dynamic, high-performance language built around multiple dispatch, type inference, generic programming, metaprogramming, and a package-first scientific ecosystem. Treat it less like “Python but faster” and more like a language where mathematical structure, compiler visibility, and dispatch architecture become the design substrate.</p>
+  <div><span class="pill">multiple dispatch</span><span class="pill">JIT compilation</span><span class="pill">type inference</span><span class="pill">arrays</span><span class="pill">Pkg environments</span><span class="pill">macros</span><span class="pill">tasks</span><span class="pill">threads</span><span class="pill">distributed computing</span><span class="pill">GPU/HPC</span></div>
+  <div class="progress"><div id="progress"></div></div>
+</section>
+
+<section class="section" id="mental-model" data-title="mental model philosophy">
+<h2>1. Mental model: what Julia is optimized for</h2>
+<div class="grid g3">
+ <div class="card"><h3>Dynamic surface</h3><p>You write interactively in a REPL, notebook, script, or package. Types can be omitted. Code can be exploratory.</p></div>
+ <div class="card"><h3>Compiled core</h3><p>Julia specializes methods for concrete input types and emits optimized machine code through LLVM.</p></div>
+ <div class="card"><h3>Dispatch substrate</h3><p>Behavior is organized by function + argument types, not by object ownership alone. This is the central architectural move.</p></div>
+</div>
+<div class="diagram"><div class="flow"><span class="node">generic function</span><span class="arrow">→</span><span class="node">methods</span><span class="arrow">→</span><span class="node">argument types</span><span class="arrow">→</span><span class="node">specialized compiled code</span><span class="arrow">→</span><span class="node">fast execution</span></div></div>
+<div class="callout ok"><b>Core rule:</b> write clear generic code, keep hot paths type-stable, place values in concrete containers, and let dispatch encode domain structure.</div>
+</section>
+
+<section class="section" id="install" data-title="install setup repl tooling vscode notebooks">
+<h2>2. Installation, tools, and project setup</h2>
+<p>Use the current stable Julia release for most work. Use the long-term-support branch only when organizational certification or conservative dependency policy matters.</p>
+<div class="grid g2">
+ <div class="card"><h3>Recommended local stack</h3><ul><li>Julia installer from julialang.org</li><li>VS Code + Julia extension</li><li>Terminal REPL for package/project management</li><li>Pluto.jl or IJulia for notebooks</li><li>Revise.jl for iterative package development</li></ul></div>
+ <div class="card"><h3>Project hygiene</h3><ul><li>Every serious project gets a <span class="kbd">Project.toml</span></li><li>Every reproducible project commits <span class="kbd">Manifest.toml</span></li><li>Use named environments, not global package soup</li><li>Pin versions only when reproducibility matters</li></ul></div>
+</div>
+<div class="code"><div class="bar">REPL / shell setup <button class="copy">copy</button></div><pre><code># Start Julia
+julia
+
+# Enter package mode by pressing ]
+(@v1.12) pkg&gt; activate MyProject
+(MyProject) pkg&gt; add DataFrames CSV Plots Revise BenchmarkTools
+(MyProject) pkg&gt; status
+
+# Backspace exits package mode
+julia&gt; using Revise
+julia&gt; include("src/MyProject.jl")</code></pre></div>
+</section>
+
+<section class="section" id="syntax" data-title="syntax basics variables functions control flow">
+<h2>3. Syntax basics</h2>
+<div class="tabs"><button class="tab active">Values</button><button class="tab">Control</button><button class="tab">Functions</button><button class="tab">Scope</button></div>
+<div class="tabpane active"><div class="code"><div class="bar">values.jl <button class="copy">copy</button></div><pre><code>x = 42                 # Int64 on most 64-bit systems
+pi_est = 3.14159       # Float64
+name = "Ada"           # String
+flag = true            # Bool
+nothing_value = nothing
+missing_value = missing # statistical missingness, not same as nothing
+
+typeof(x)              # Int64
+isa(x, Integer)        # true</code></pre></div></div>
+<div class="tabpane"><div class="code"><div class="bar">control.jl <button class="copy">copy</button></div><pre><code>if x &gt; 10
+    "large"
+elseif x == 10
+    "exact"
+else
+    "small"
+end
+
+for i in 1:5
+    println(i)
+end
+
+while x &gt; 0
+    x -= 1
+end</code></pre></div></div>
+<div class="tabpane"><div class="code"><div class="bar">functions.jl <button class="copy">copy</button></div><pre><code>square(x) = x^2
+
+function hypotenuse(a, b)
+    sqrt(a^2 + b^2)
+end
+
+map(square, [1,2,3])       # [1,4,9]
+filter(isodd, 1:10)        # odds
+reduce(+, 1:100)           # 5050</code></pre></div></div>
+<div class="tabpane"><div class="code"><div class="bar">scope.jl <button class="copy">copy</button></div><pre><code>let local_counter = 0
+    global_result = local_counter + 1
+end
+
+function safe_counter(n)
+    total = 0
+    for i in 1:n
+        total += i
+    end
+    return total
+end
+
+# Prefer functions for performance and scope clarity.</code></pre></div></div>
+</section>
+
+<section class="section" id="types" data-title="types type system concrete abstract parametric structs">
+<h2>4. Type system: concrete data, abstract interfaces</h2>
+<p>Julia has dynamic values, but the compiler works hardest when it can infer concrete types. Types are not just annotations; they are dispatch coordinates.</p>
+<div class="diagram"><svg viewBox="0 0 880 220" width="100%" height="220" role="img" aria-label="Julia type hierarchy simplified"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#9558ff"/></marker></defs><g fill="#222236" stroke="#555078"><rect x="365" y="10" width="150" height="42" rx="10"/><text x="440" y="36" fill="#fff" text-anchor="middle">Any</text><rect x="70" y="90" width="150" height="42" rx="10"/><text x="145" y="116" fill="#fff" text-anchor="middle">Number</text><rect x="280" y="90" width="150" height="42" rx="10"/><text x="355" y="116" fill="#fff" text-anchor="middle">AbstractArray</text><rect x="490" y="90" width="150" height="42" rx="10"/><text x="565" y="116" fill="#fff" text-anchor="middle">AbstractString</text><rect x="700" y="90" width="150" height="42" rx="10"/><text x="775" y="116" fill="#fff" text-anchor="middle">Your Abstract Type</text><rect x="10" y="165" width="120" height="42" rx="10"/><text x="70" y="191" fill="#fff" text-anchor="middle">Int64</text><rect x="145" y="165" width="120" height="42" rx="10"/><text x="205" y="191" fill="#fff" text-anchor="middle">Float64</text><rect x="290" y="165" width="120" height="42" rx="10"/><text x="350" y="191" fill="#fff" text-anchor="middle">Vector{T}</text><rect x="505" y="165" width="120" height="42" rx="10"/><text x="565" y="191" fill="#fff" text-anchor="middle">String</text><rect x="715" y="165" width="120" height="42" rx="10"/><text x="775" y="191" fill="#fff" text-anchor="middle">Your Struct</text></g><g stroke="#9558ff" stroke-width="2" marker-end="url(#arrow)"><line x1="440" y1="52" x2="145" y2="90"/><line x1="440" y1="52" x2="355" y2="90"/><line x1="440" y1="52" x2="565" y2="90"/><line x1="440" y1="52" x2="775" y2="90"/><line x1="145" y1="132" x2="70" y2="165"/><line x1="145" y1="132" x2="205" y2="165"/><line x1="355" y1="132" x2="350" y2="165"/><line x1="565" y1="132" x2="565" y2="165"/><line x1="775" y1="132" x2="775" y2="165"/></g></svg></div>
+<div class="code"><div class="bar">types.jl <button class="copy">copy</button></div><pre><code>abstract type Animal end
+
+struct Dog &lt;: Animal
+    name::String
+    weight_kg::Float64
+end
+
+mutable struct Tank
+    liters::Float64
+end
+
+struct Measurement{T&lt;:Real}
+    value::T
+    unit::Symbol
+end
+
+m1 = Measurement(3.2, :meter)     # Measurement{Float64}
+m2 = Measurement(7, :count)       # Measurement{Int64}</code></pre></div>
+<div class="callout warn"><b>Important:</b> abstract fields like <span class="kbd">x::Number</span> often slow hot code. Prefer concrete fields or parametric structs such as <span class="kbd">struct Box{T&lt;:Number}; x::T; end</span>.</div>
+</section>
+
+<section class="section" id="dispatch" data-title="multiple dispatch methods interfaces traits">
+<h2>5. Multiple dispatch: Julia’s organizing principle</h2>
+<p>A function is a generic operation. Each method handles a combination of argument types. This lets independent packages extend shared behavior without forcing every concept into a class tree.</p>
+<div class="code"><div class="bar">dispatch.jl <button class="copy">copy</button></div><pre><code>area(r::Real) = π * r^2
+area(width::Real, height::Real) = width * height
+
+abstract type Shape end
+struct Circle &lt;: Shape
+    radius::Float64
+end
+struct Rectangle &lt;: Shape
+    width::Float64
+    height::Float64
+end
+
+area(c::Circle) = π * c.radius^2
+area(r::Rectangle) = r.width * r.height
+
+describe(x) = "unknown"
+describe(x::Number) = "number"
+describe(x::Integer) = "integer"
+
+methods(area)
+@which area(Circle(2.0))</code></pre></div>
+<table><tr><th>Object-oriented habit</th><th>Julia habit</th></tr><tr><td>Put behavior inside class.</td><td>Define generic functions over types.</td></tr><tr><td>Subclass to override.</td><td>Add methods for new type combinations.</td></tr><tr><td>Use interfaces by inheritance.</td><td>Use informal interfaces: implement required functions.</td></tr><tr><td>Visitor pattern for cross-type behavior.</td><td>Multiple dispatch directly expresses cross-type behavior.</td></tr></table>
+</section>
+
+<section class="section" id="collections" data-title="arrays tuples dictionaries comprehensions broadcasting">
+<h2>6. Collections, arrays, and broadcasting</h2>
+<div class="grid g2"><div class="card"><h3>Core containers</h3><ul><li><span class="kbd">Tuple</span>: fixed immutable sequence</li><li><span class="kbd">NamedTuple</span>: lightweight named record</li><li><span class="kbd">Vector{T}</span>: 1D dynamic array</li><li><span class="kbd">Matrix{T}</span>: 2D dense array</li><li><span class="kbd">Dict{K,V}</span>: hash map</li><li><span class="kbd">Set{T}</span>: unique values</li></ul></div><div class="card"><h3>Array model</h3><p>Julia arrays are column-major. Loop order matters for cache locality. The first index changes fastest in memory.</p><div class="matrix"><div class="node">A[1,1]</div><div class="node">A[2,1]</div><div class="node">A[3,1]</div><div class="node">...</div><div class="node">A[1,2]</div><div class="node">A[2,2]</div><div class="node">A[3,2]</div><div class="node">...</div></div></div></div>
+<div class="code"><div class="bar">collections.jl <button class="copy">copy</button></div><pre><code>v = [1, 2, 3]
+M = [1 2 3; 4 5 6]
+d = Dict("a" =&gt; 1, "b" =&gt; 2)
+nt = (name="Ada", score=99)
+
+squares = [x^2 for x in 1:10 if isodd(x)]
+
+sin.(v)             # broadcast sin over each element
+v .+ 10             # elementwise addition
+v .* v              # elementwise multiply
+M * [1,2,3]         # linear algebra multiplication
+
+@views M[:, 2]      # avoid copying a slice when appropriate</code></pre></div>
+</section>
+
+<section class="section" id="packages" data-title="pkg environments package manager project manifest modules">
+<h2>7. Packages, environments, and modules</h2>
+<p>Julia’s package manager is built in. Environments make experiments reproducible and prevent dependency leakage.</p>
+<div class="code"><div class="bar">Pkg workflow <button class="copy">copy</button></div><pre><code>] activate .
+] add DataFrames CSV Statistics
+] test
+] instantiate       # install versions from Manifest.toml
+] update
+] status --manifest
+
+# In code:
+using DataFrames
+import Statistics: mean</code></pre></div>
+<div class="code"><div class="bar">module structure <button class="copy">copy</button></div><pre><code>module MyAnalysis
+
+export load_clean, summarize
+
+using CSV, DataFrames, Statistics
+
+function load_clean(path::AbstractString)
+    df = CSV.read(path, DataFrame)
+    dropmissing!(df)
+    return df
+end
+
+summarize(xs) = (n=length(xs), mean=mean(xs), min=minimum(xs), max=maximum(xs))
+
+end</code></pre></div>
+</section>
+
+<section class="section" id="data" data-title="dataframes csv statistics plotting tables missing data">
+<h2>8. Data analysis workflow</h2>
+<div class="diagram"><div class="flow"><span class="node">CSV / Arrow / SQL</span><span class="arrow">→</span><span class="node">DataFrame</span><span class="arrow">→</span><span class="node">clean missingness</span><span class="arrow">→</span><span class="node">transform/group</span><span class="arrow">→</span><span class="node">model/plot/report</span></div></div>
+<div class="code"><div class="bar">dataframes.jl <button class="copy">copy</button></div><pre><code>using CSV, DataFrames, Statistics
+
+df = CSV.read("patients.csv", DataFrame)
+
+clean = dropmissing(df, [:age, :los_days])
+
+summary = combine(groupby(clean, :unit),
+    :los_days =&gt; mean =&gt; :mean_los,
+    :los_days =&gt; median =&gt; :median_los,
+    nrow =&gt; :n
+)
+
+sort!(summary, :mean_los, rev=true)</code></pre></div>
+<div class="callout"><b>Missingness:</b> <span class="kbd">missing</span> represents unknown data and propagates through many operations. Use <span class="kbd">skipmissing</span>, <span class="kbd">coalesce</span>, or explicit cleaning depending on whether absence is meaningful.</div>
+</section>
+
+<section class="section" id="performance" data-title="performance type stability benchmarking allocation profiling">
+<h2>9. Performance: the practical discipline</h2>
+<p>The best Julia performance comes from helping inference see stable concrete types and minimizing unnecessary allocation in hot paths.</p>
+<div class="grid g3"><div class="card"><h3>Do</h3><ul><li>Put performance code in functions</li><li>Write type-stable returns</li><li>Preallocate in loops</li><li>Use <span class="kbd">@views</span> for slices</li><li>Benchmark with <span class="kbd">@btime</span></li></ul></div><div class="card"><h3>Avoid</h3><ul><li>Global mutable variables</li><li>Containers of <span class="kbd">Any</span></li><li>Changing variable type in a loop</li><li>Abstract struct fields in hot paths</li><li>Blind vectorization when loops are clearer</li></ul></div><div class="card"><h3>Inspect</h3><ul><li><span class="kbd">@code_warntype</span></li><li><span class="kbd">@allocated</span></li><li><span class="kbd">Profile</span></li><li><span class="kbd">BenchmarkTools</span></li><li><span class="kbd">JET.jl</span></li></ul></div></div>
+<div class="code"><div class="bar">performance.jl <button class="copy">copy</button></div><pre><code>using BenchmarkTools
+
+function sum_bad(xs)
+    total = 0       # Int initially
+    for x in xs
+        total += x  # may become Float64; usually okay but illustrate stability
+    end
+    total
+end
+
+function sum_good(xs::AbstractVector{T}) where {T&lt;:Real}
+    total = zero(T)
+    @inbounds for i in eachindex(xs)
+        total += xs[i]
+    end
+    return total
+end
+
+xs = rand(10_000)
+@btime sum_good($xs)
+@code_warntype sum_good(xs)</code></pre></div>
+<div class="callout danger"><b>Do not optimize by superstition.</b> Measure first. Julia loops can be fast; the bottleneck is often type instability, allocation, or algorithmic complexity, not the existence of a loop.</div>
+</section>
+
+<section class="section" id="metaprogramming" data-title="metaprogramming expressions macros generated functions eval">
+<h2>10. Metaprogramming and macros</h2>
+<p>Julia code is represented as expressions. Macros transform syntax before runtime. Use them to remove boilerplate, build DSLs, or control evaluation. Do not use them when an ordinary function is sufficient.</p>
+<div class="code"><div class="bar">expressions.jl <button class="copy">copy</button></div><pre><code>ex = :(x + y)
+typeof(ex)      # Expr
+ex.head         # :call
+ex.args         # [:+, :x, :y]
+
+macro twice(ex)
+    quote
+        local value = $(esc(ex))
+        (value, value)
+    end
+end
+
+@twice rand()</code></pre></div>
+<table><tr><th>Tool</th><th>When to use</th><th>Risk</th></tr><tr><td>Function</td><td>Runtime behavior over values</td><td>Lowest</td></tr><tr><td>Macro</td><td>Syntax transformation before runtime</td><td>Hygiene, confusing errors</td></tr><tr><td>Generated function</td><td>Generate specialized code from types</td><td>Complexity, invalidations</td></tr><tr><td>eval</td><td>Top-level dynamic code evaluation</td><td>World-age, security, unclear ownership</td></tr></table>
+</section>
+
+<section class="section" id="concurrency" data-title="tasks channels async threads distributed computing parallel">
+<h2>11. Concurrency and parallelism</h2>
+<div class="grid g3"><div class="card"><h3>Tasks</h3><p>Lightweight coroutines for asynchronous work and coordination.</p></div><div class="card"><h3>Threads</h3><p>Shared-memory parallelism inside one Julia process. Requires race awareness.</p></div><div class="card"><h3>Distributed</h3><p>Multiple processes with separate memory domains and message passing.</p></div></div>
+<div class="code"><div class="bar">tasks_threads_distributed.jl <button class="copy">copy</button></div><pre><code># Tasks and Channels
+ch = Channel{Int}(32)
+
+producer = @async begin
+    for i in 1:10
+        put!(ch, i)
+    end
+    close(ch)
+end
+
+consumer = @async begin
+    for item in ch
+        println(item^2)
+    end
+end
+
+# Threads
+using Base.Threads
+function threaded_sum(xs)
+    partials = zeros(Float64, nthreads())
+    @threads for i in eachindex(xs)
+        partials[threadid()] += xs[i]
+    end
+    sum(partials)
+end
+
+# Distributed
+using Distributed
+addprocs(4)
+@everywhere f(x) = x^2
+pmap(f, 1:10)</code></pre></div>
+<div class="callout warn"><b>Concurrency rule:</b> tasks coordinate time; threads share memory; processes isolate memory. Choose the model that matches the failure mode you can tolerate.</div>
+</section>
+
+<section class="section" id="numerics" data-title="linear algebra math scientific computing differential equations optimization gpu">
+<h2>12. Scientific and numerical computing</h2>
+<p>Julia’s ecosystem is unusually strong where mathematics, simulation, symbolic modeling, and performance intersect.</p>
+<div class="grid g2"><div class="card"><h3>Core domains</h3><ul><li>LinearAlgebra, SparseArrays, Statistics</li><li>DifferentialEquations.jl / SciML</li><li>JuMP for mathematical optimization</li><li>Flux.jl / Lux.jl for machine learning</li><li>CUDA.jl, AMDGPU.jl, KernelAbstractions.jl</li><li>Symbolics.jl and ModelingToolkit.jl</li></ul></div><div class="card"><h3>Numerical habits</h3><ul><li>Use stable algorithms before micro-optimization</li><li>Check conditioning and units</li><li>Prefer generic numeric types when possible</li><li>Test with <span class="kbd">Float32</span>, <span class="kbd">Float64</span>, <span class="kbd">BigFloat</span> when precision matters</li><li>Separate model definition from solver choice</li></ul></div></div>
+<div class="code"><div class="bar">linear_algebra.jl <button class="copy">copy</button></div><pre><code>using LinearAlgebra
+
+A = rand(4,4)
+b = rand(4)
+
+x = A \ b             # solve Ax=b; do not usually use inv(A)*b
+λ = eigvals(A)
+F = lu(A)
+y = F \ b
+
+norm(A*x - b)</code></pre></div>
+</section>
+
+<section class="section" id="io" data-title="files io serialization json csv http databases">
+<h2>13. I/O, serialization, HTTP, and databases</h2>
+<div class="code"><div class="bar">io.jl <button class="copy">copy</button></div><pre><code># Text files
+open("notes.txt", "w") do io
+    println(io, "hello")
+end
+
+text = read("notes.txt", String)
+
+# JSON3.jl example
+using JSON3
+obj = JSON3.read("{\"name\":\"Ada\",\"score\":99}")
+JSON3.write((ok=true, values=[1,2,3]))
+
+# Downloads / HTTP
+using HTTP
+resp = HTTP.get("https://example.com")
+String(resp.body)</code></pre></div>
+<table><tr><th>Format</th><th>Common package</th><th>Notes</th></tr><tr><td>CSV</td><td>CSV.jl</td><td>Fast table ingest, pairs with DataFrames.jl.</td></tr><tr><td>JSON</td><td>JSON3.jl</td><td>Good for structured APIs and typed reads.</td></tr><tr><td>Arrow</td><td>Arrow.jl</td><td>Columnar data interchange.</td></tr><tr><td>SQL</td><td>SQLite.jl, LibPQ.jl, ODBC.jl</td><td>Tables.jl compatibility is the common bridge.</td></tr><tr><td>Binary</td><td>Serialization, JLD2.jl, HDF5.jl</td><td>Pick based on portability and schema needs.</td></tr></table>
+</section>
+
+<section class="section" id="testing" data-title="testing debugging logging documentation ci package development">
+<h2>14. Testing, debugging, logging, docs, and CI</h2>
+<div class="code"><div class="bar">test/runtests.jl <button class="copy">copy</button></div><pre><code>using Test
+using MyPackage
+
+@testset "geometry" begin
+    @test area(Circle(1.0)) ≈ π
+    @test_throws DomainError sqrt_checked(-1)
+end</code></pre></div>
+<div class="code"><div class="bar">debugging.jl <button class="copy">copy</button></div><pre><code>using Logging
+@info "starting analysis" rows=nrow(df)
+@warn "dropping missing rows" count=sum(ismissing, df.age)
+
+# Helpful tools:
+# Debugger.jl, Infiltrator.jl, Profile, ProfileView/PProf,
+# JET.jl for static analysis-like checks.</code></pre></div>
+<div class="callout ok"><b>Package development loop:</b> create package → write small public API → test behavior → document examples → benchmark hot paths → pin reproducible environment → automate CI.</div>
+</section>
+
+<section class="section" id="architecture" data-title="architecture design patterns api public modules style">
+<h2>15. Julia architecture patterns</h2>
+<div class="grid g2"><div class="card"><h3>Good package shape</h3><ul><li>Small exported public surface</li><li>Internal helpers not relied on externally</li><li>Types encode domain nouns</li><li>Generic functions encode domain verbs</li><li>Methods live near the owning concept when possible</li><li>Extension files for optional dependencies</li></ul></div><div class="card"><h3>Design pitfalls</h3><ul><li>Over-encoding everything in parametric types</li><li>Macro-first API design</li><li>Mutable global state</li><li>Too many concrete-only method signatures</li><li>Assuming dispatch replaces documentation</li><li>Inventing an inheritance hierarchy where functions suffice</li></ul></div></div>
+<div class="code"><div class="bar">interface pattern <button class="copy">copy</button></div><pre><code>abstract type AbstractStore end
+
+# Informal interface:
+# keys(store)       -> iterator
+# getvalue(store,k) -> value
+# putvalue!(store,k,v)
+
+struct DictStore{K,V} &lt;: AbstractStore
+    data::Dict{K,V}
+end
+
+Base.keys(s::DictStore) = keys(s.data)
+getvalue(s::DictStore, k) = s.data[k]
+putvalue!(s::DictStore, k, v) = (s.data[k] = v; s)
+
+function copy_store!(dest::AbstractStore, src::AbstractStore)
+    for k in keys(src)
+        putvalue!(dest, k, getvalue(src, k))
+    end
+    return dest
+end</code></pre></div>
+</section>
+
+<section class="section" id="advanced" data-title="advanced type parameters traits generated functions world age invalidation precompilation">
+<h2>16. Advanced Julia: power tools and sharp edges</h2>
+<table><tr><th>Concept</th><th>Meaning</th><th>Practical handling</th></tr><tr><td>Type stability</td><td>Return type inferable from input types.</td><td>Use <span class="kbd">@code_warntype</span>; avoid runtime-type-dependent returns.</td></tr><tr><td>Function barrier</td><td>Separate dynamic setup from type-stable kernel.</td><td>Parse/configure outside; call concrete kernel inside loop.</td></tr><tr><td>World age</td><td>New methods are not always visible to currently running compiled code.</td><td>Avoid runtime <span class="kbd">eval</span> for normal dispatch.</td></tr><tr><td>Invalidation</td><td>New method definitions can force recompilation of dependent code.</td><td>Avoid broad type piracy and excessive method ambiguity.</td></tr><tr><td>Type piracy</td><td>Defining methods for functions and types you do not own.</td><td>Avoid except controlled glue packages.</td></tr><tr><td>Generated function</td><td>Function body generated from argument types.</td><td>Reserve for cases ordinary dispatch cannot handle cleanly.</td></tr></table>
+<div class="code"><div class="bar">function barrier <button class="copy">copy</button></div><pre><code>function outer(raw)
+    xs = collect(Float64, raw)   # dynamic boundary / conversion
+    return inner(xs)             # concrete hot path
+end
+
+function inner(xs::Vector{Float64})
+    total = 0.0
+    @inbounds @simd for x in xs
+        total += sqrt(x)
+    end
+    total
+end</code></pre></div>
+</section>
+
+<section class="section" id="interop" data-title="interop python r c fortran shell embedding pycall pythoncall ccall">
+<h2>17. Interoperability</h2>
+<p>Julia can call C and Fortran directly, interoperate with Python and R, and be embedded in larger systems. Use interop as a boundary, not as a substitute for clear ownership.</p>
+<div class="code"><div class="bar">ccall example <button class="copy">copy</button></div><pre><code># Call C's cos from libm-like runtime where available
+ccall(:cos, Cdouble, (Cdouble,), 1.2)</code></pre></div>
+<div class="code"><div class="bar">PythonCall.jl sketch <button class="copy">copy</button></div><pre><code>using PythonCall
+np = pyimport("numpy")
+a = np.array([1,2,3])
+np.mean(a)</code></pre></div>
+</section>
+
+<section class="section" id="deployment" data-title="deployment sysimages precompile packagecompiler juliac containers cli apps">
+<h2>18. Deployment, startup, and binaries</h2>
+<div class="grid g2"><div class="card"><h3>Deployment options</h3><ul><li>Script with committed environment</li><li>Package with CLI entry point</li><li>Custom sysimage with PackageCompiler.jl</li><li>Containerized Julia runtime</li><li>Compiled/trimmed executable workflows where suitable</li></ul></div><div class="card"><h3>Startup reality</h3><p>Julia’s compilation model can create latency on first call. For long-running analysis, simulation, and services, this is often negligible. For tiny CLIs, plan around sysimages or compilation tooling.</p></div></div>
+<div class="code"><div class="bar">CLI shape <button class="copy">copy</button></div><pre><code>module MyCLI
+
+function julia_main()::Cint
+    try
+        println("Hello from Julia CLI")
+        return 0
+    catch err
+        @error "failed" exception=(err, catch_backtrace())
+        return 1
+    end
+end
+
+end</code></pre></div>
+</section>
+
+<section class="section" id="visual-cheatsheets" data-title="cheatsheets visual summary tables">
+<h2>19. Visual cheat sheets</h2>
+<div class="grid g2"><div class="card"><h3>Dispatch decision</h3><div class="flow"><span class="node">Need behavior?</span><span class="arrow">→</span><span class="node">Function</span><span class="arrow">→</span><span class="node">Specific types?</span><span class="arrow">→</span><span class="node">Add method</span></div></div><div class="card"><h3>Performance decision</h3><div class="flow"><span class="node">Slow?</span><span class="arrow">→</span><span class="node">Benchmark</span><span class="arrow">→</span><span class="node">Inspect type</span><span class="arrow">→</span><span class="node">Reduce allocation</span></div></div></div>
+<table><tr><th>Need</th><th>Julia construct</th></tr><tr><td>Named immutable record</td><td><span class="kbd">struct</span></td></tr><tr><td>Mutable stateful object</td><td><span class="kbd">mutable struct</span></td></tr><tr><td>Shared behavior category</td><td><span class="kbd">abstract type</span> + functions</td></tr><tr><td>Runtime polymorphism</td><td>multiple dispatch</td></tr><tr><td>Compile-time syntax rewrite</td><td>macro</td></tr><tr><td>Reproducible dependencies</td><td><span class="kbd">Project.toml</span> + <span class="kbd">Manifest.toml</span></td></tr><tr><td>Parallel map over processes</td><td><span class="kbd">pmap</span></td></tr><tr><td>Shared-memory loop</td><td><span class="kbd">Threads.@threads</span></td></tr></table>
+</section>
+
+<section class="section" id="exercises" data-title="exercises projects practice mastery path">
+<h2>20. Exercises and mastery path</h2>
+<div class="grid g3"><div class="card"><h3>Beginner projects</h3><ol><li>Unit converter with tests</li><li>CSV cleaner CLI</li><li>Expense summary with DataFrames</li><li>Plotting notebook</li></ol></div><div class="card"><h3>Intermediate projects</h3><ol><li>Package with abstract interface</li><li>Simulation with typed structs</li><li>Parallel file processor</li><li>HTTP API client</li></ol></div><div class="card"><h3>Advanced projects</h3><ol><li>Differential equation model</li><li>Optimization with JuMP</li><li>Custom macro DSL</li><li>GPU kernel experiment</li></ol></div></div>
+<div class="quiz card"><h3>Interactive check</h3><p>Which Julia design best expresses “same operation, different behavior for different argument type combinations”?</p><button data-answer="bad">Subclass override only</button><button data-answer="good">Multiple dispatch</button><button data-answer="bad">Global if/else registry</button><button data-answer="bad">Stringly typed command map</button><p class="mini" id="quizResult"></p></div>
+</section>
+
+<section class="section" id="reference" data-title="references official docs ecosystem sources">
+<h2>21. References and source anchors</h2>
+<ul>
+<li>Official Julia site and downloads for current release guidance.</li>
+<li>Official Julia manual: performance tips, distributed computing, metaprogramming, modules, arrays, and package manager.</li>
+<li>Julia GitHub repository for source-level build and contribution details.</li>
+<li>Modern Julia Workflows for practical optimization and workflow framing.</li>
+</ul>
+<p class="mini">This guide was generated as a standalone study artifact on 2026-06-02. Use official docs as source of truth for release-specific behavior.</p>
+</section>
+
+<div class="footer">End of guide. Recommended path: syntax → types → dispatch → packages → data → performance → concurrency → package architecture.</div>
+</main>
+</div>
+<script>
+const sections=[...document.querySelectorAll('.section,.hero')];
+const toc=document.getElementById('toc');
+sections.forEach(s=>{if(!s.id && s.classList.contains('hero')) s.id='top'; const a=document.createElement('a'); a.href='#'+s.id; a.textContent=(s.querySelector('h1,h2')||{}).textContent||s.dataset.title; a.dataset.title=(s.dataset.title||a.textContent).toLowerCase(); toc.appendChild(a);});
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase(); [...toc.children].forEach(a=>a.style.display=a.dataset.title.includes(q)?'block':'none');});
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',()=>{const code=btn.closest('.code').querySelector('code').innerText;navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900);}));
+document.querySelectorAll('.tabs').forEach(tabset=>{const tabs=[...tabset.querySelectorAll('.tab')];let panes=[];let n=tabset.nextElementSibling;while(n&&n.classList.contains('tabpane')){panes.push(n);n=n.nextElementSibling}tabs.forEach((t,i)=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));panes.forEach(p=>p.classList.remove('active'));t.classList.add('active');panes[i].classList.add('active');}));});
+document.querySelectorAll('.quiz button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.quiz button').forEach(x=>x.classList.remove('good','bad'));b.classList.add(b.dataset.answer);document.getElementById('quizResult').textContent=b.dataset.answer==='good'?'Correct: Julia organizes this through generic functions and methods selected by argument types.':'Not this one. The central mechanism is multiple dispatch.';}));
+const prog=document.getElementById('progress');window.addEventListener('scroll',()=>{const h=document.documentElement;const pct=100*h.scrollTop/(h.scrollHeight-h.clientHeight);prog.style.width=pct+'%';});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

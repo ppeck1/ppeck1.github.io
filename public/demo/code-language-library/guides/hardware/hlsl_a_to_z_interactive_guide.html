@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HLSL A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#182444;--ink:#e8edf7;--muted:#aab7d4;--accent:#75d7ff;--accent2:#b18cff;--good:#7ef2b0;--warn:#ffd166;--bad:#ff6b8a;--code:#050814;--line:#29385f;--shadow:0 20px 60px rgba(0,0,0,.35)}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top left,#1d2b58 0,#0b1020 38%,#070a13 100%);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55} a{color:var(--accent)}
+header{padding:56px 24px 34px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(117,215,255,.12),rgba(177,140,255,.08))} h1{font-size:clamp(2.1rem,5vw,4.4rem);line-height:1.05;margin:0 0 14px} .subtitle{max-width:980px;color:var(--muted);font-size:1.08rem}.wrap{display:grid;grid-template-columns:310px 1fr;gap:22px;max-width:1500px;margin:0 auto;padding:22px}.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:rgba(18,26,51,.92);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}.toc h2{font-size:1rem;margin:0 0 10px}.toc a{display:block;text-decoration:none;color:var(--muted);padding:7px 9px;border-radius:10px;font-size:.92rem}.toc a:hover{background:var(--panel2);color:var(--ink)}main{min-width:0}.section{background:rgba(18,26,51,.88);border:1px solid var(--line);border-radius:22px;margin-bottom:22px;padding:26px;box-shadow:var(--shadow)} h2{font-size:1.9rem;margin:0 0 14px} h3{font-size:1.25rem;margin:24px 0 10px;color:#dfe8ff} h4{margin:18px 0 8px;color:#d6ddff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;padding:16px}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--muted);font-size:.78rem;margin:2px}.callout{border-left:4px solid var(--accent);background:rgba(117,215,255,.08);padding:13px 15px;border-radius:12px;margin:14px 0}.warn{border-left-color:var(--warn);background:rgba(255,209,102,.08)}.bad{border-left-color:var(--bad);background:rgba(255,107,138,.08)}
+pre{background:var(--code);border:1px solid #1d2a4f;border-radius:16px;padding:16px;overflow:auto;position:relative} code{font-family:Consolas,Monaco,ui-monospace,monospace;color:#dbe7ff;font-size:.91rem}.copy{position:absolute;right:8px;top:8px;background:#23345f;color:#fff;border:0;border-radius:9px;padding:5px 8px;cursor:pointer}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{background:#1d2a4f;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}.tab.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#05101d}.tabpane{display:none}.tabpane.active{display:block}.pipeline{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.node{background:#111a35;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:120px;text-align:center}.arrow{color:var(--accent);font-size:1.5rem}.matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:260px}.cell{background:#0c1329;border:1px solid var(--line);padding:8px;text-align:center;border-radius:6px;color:var(--muted)}.demo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.canvasbox{background:#050814;border:1px solid var(--line);border-radius:16px;padding:12px}.canvasbox canvas{width:100%;height:280px;background:#050814;border-radius:10px}.slider label{display:block;color:var(--muted);font-size:.9rem}.slider input{width:100%} table{width:100%;border-collapse:collapse;margin:12px 0} th,td{border:1px solid var(--line);padding:9px;vertical-align:top} th{background:#172342}.quiz button{margin:4px;background:#1d2a4f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}.quiz .answer{display:none;margin-top:8px;color:var(--good)}.mini{font-size:.9rem;color:var(--muted)}.kbd{background:#060914;border:1px solid #32436e;border-radius:6px;padding:1px 5px}.two{columns:2;column-gap:24px}.footer{color:var(--muted);font-size:.88rem}.search{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#081024;color:var(--ink);margin:10px 0 12px}@media(max-width:980px){.wrap{grid-template-columns:1fr}.toc{position:relative;max-height:none}.demo{grid-template-columns:1fr}.two{columns:1}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="hlsl">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="hlsl" data-library-root="../../">
+<header>
+<h1>HLSL A-to-Z Interactive Guide</h1>
+<p class="subtitle">A dense, practical, self-contained guide to High-Level Shader Language: shader thinking, syntax, data flow, resources, semantics, lighting, compute, optimization, debugging, Direct3D integration, modern Shader Model 6.x features, and production patterns.</p>
+<div><span class="tag">Direct3D</span><span class="tag">Shader Model 5/6</span><span class="tag">DXC</span><span class="tag">Vertex / Pixel / Compute</span><span class="tag">Raytracing / Mesh era context</span></div>
+</header>
+<div class="wrap">
+<nav class="toc">
+<h2>Guide Map</h2>
+<input class="search" id="filter" placeholder="Filter sections..." />
+<a href="#mental">0. Mental Model</a><a href="#pipeline">1. GPU Pipeline</a><a href="#syntax">2. HLSL Syntax</a><a href="#types">3. Types, Vectors, Matrices</a><a href="#semantics">4. Semantics</a><a href="#resources">5. Buffers, Textures, Samplers</a><a href="#starter">6. First Shader</a><a href="#transforms">7. Transforms</a><a href="#lighting">8. Lighting</a><a href="#texturing">9. Texturing</a><a href="#space">10. Coordinate Spaces</a><a href="#flow">11. Flow, Derivatives, Precision</a><a href="#compute">12. Compute Shaders</a><a href="#advanced">13. Advanced Rendering</a><a href="#sm6">14. Shader Model 6.x</a><a href="#integration">15. D3D Integration</a><a href="#debug">16. Debugging</a><a href="#perf">17. Performance</a><a href="#patterns">18. Production Patterns</a><a href="#cookbook">19. Cookbook</a><a href="#quiz">20. Checks</a><a href="#refs">References</a>
+</nav>
+<main>
+<section class="section" id="mental"><h2>0. Mental Model: What HLSL Is</h2>
+<p>HLSL is Microsoft’s C-like shader language for programmable GPU stages in Direct3D. You write small programs that execute massively in parallel over vertices, pixels, threads, rays, meshlets, or other GPU work items. The language looks familiar, but the execution model is not CPU-like: latency is hidden by parallelism, memory access patterns dominate, and each stage has strict input/output contracts.</p>
+<div class="grid"><div class="card"><h3>Shader code is a contract</h3><p>Each entry point declares what it consumes, what it returns, and which stage profile compiles it. Example profiles: <code>vs_5_0</code>, <code>ps_5_0</code>, <code>cs_5_0</code>, <code>vs_6_6</code>, <code>lib_6_9</code>.</p></div><div class="card"><h3>GPU work is data-parallel</h3><p>A vertex shader runs once per vertex. A pixel shader runs once per covered pixel/sample. A compute shader runs over a grid of thread groups.</p></div><div class="card"><h3>Host code owns binding</h3><p>HLSL declares resources; Direct3D binds real buffers, textures, samplers, root signatures, descriptor heaps, and pipeline state.</p></div></div>
+<div class="callout"><b>Core rule:</b> HLSL does not draw by itself. The CPU/API schedules GPU work; HLSL defines the per-item program executed inside the scheduled work.</div>
+</section>
+<section class="section" id="pipeline"><h2>1. Graphics Pipeline Visual Map</h2>
+<div class="pipeline"><div class="node">Input Assembler<br><span class="mini">vertex buffers</span></div><div class="arrow">→</div><div class="node">Vertex Shader<br><span class="mini">VS</span></div><div class="arrow">→</div><div class="node">Hull / Domain<br><span class="mini">tessellation</span></div><div class="arrow">→</div><div class="node">Geometry Shader<br><span class="mini">optional</span></div><div class="arrow">→</div><div class="node">Rasterizer</div><div class="arrow">→</div><div class="node">Pixel Shader<br><span class="mini">PS</span></div><div class="arrow">→</div><div class="node">Output Merger<br><span class="mini">RTV/DSV/blend</span></div></div>
+<p>The most common path is Input Assembler → Vertex Shader → Rasterizer → Pixel Shader → Output Merger. Tessellation and geometry stages are specialized. Compute shaders bypass the fixed graphics pipeline and dispatch thread groups directly.</p>
+<div class="demo"><div><h3>Stage responsibility</h3><table><tr><th>Stage</th><th>Job</th><th>Typical HLSL output</th></tr><tr><td>VS</td><td>Transform object vertices to clip space</td><td><code>SV_Position</code>, UV, normal, tangent</td></tr><tr><td>PS</td><td>Compute color/depth per pixel</td><td><code>SV_Target</code></td></tr><tr><td>CS</td><td>General parallel GPU work</td><td>UAV writes, structured buffer writes</td></tr><tr><td>MS/AS</td><td>Modern mesh amplification and mesh shading</td><td>Mesh primitives and attributes</td></tr><tr><td>Raytracing</td><td>Trace rays and shade intersections</td><td>Payload writes, hit/miss behavior</td></tr></table></div><div class="canvasbox"><canvas id="pipeCanvas" width="600" height="320"></canvas><p class="mini">Animated schematic: vertices become triangles, triangles rasterize into fragments, fragments shade to pixels.</p></div></div>
+</section>
+<section class="section" id="syntax"><h2>2. HLSL Syntax: The Language Core</h2>
+<p>HLSL borrows from C/C++ but adds GPU-native vector/matrix types, resource objects, semantics, attributes, interpolation modifiers, and shader-stage system values.</p>
+<div class="tabs"><button class="tab active" data-tab="vars">Variables</button><button class="tab" data-tab="funcs">Functions</button><button class="tab" data-tab="attrs">Attributes</button></div>
+<div class="tabpane active" id="vars"><pre><button class="copy">copy</button><code>// Scalar, vector, matrix
+float roughness = 0.45;
+float3 normalWS = float3(0, 1, 0);
+float4 albedo = float4(1, 0.8, 0.6, 1);
+float4x4 WorldViewProj;
+
+// Swizzling
+float2 uv = albedo.xy;
+float3 bgr = albedo.bgr;
+
+// Constant buffer
+cbuffer CameraCB : register(b0)
+{
+    float4x4 ViewProj;
+    float3 CameraPosWS;
+    float Time;
+};</code></pre></div>
+<div class="tabpane" id="funcs"><pre><button class="copy">copy</button><code>float saturateNdotL(float3 n, float3 l)
+{
+    return saturate(dot(normalize(n), normalize(l)));
+}
+
+float3 lambert(float3 baseColor, float3 normal, float3 lightDir, float3 lightColor)
+{
+    return baseColor * lightColor * saturateNdotL(normal, lightDir);
+}</code></pre></div>
+<div class="tabpane" id="attrs"><pre><button class="copy">copy</button><code>// Attributes guide compiler behavior or define stage layout.
+[branch] if (useExpensivePath) { /* prefer real branch */ }
+[flatten] if (smallCondition) { /* prefer predication */ }
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 tid : SV_DispatchThreadID)
+{
+    // compute shader entry point
+}</code></pre></div>
+<div class="grid"><div class="card"><h3>Common keywords</h3><p><code>struct</code>, <code>cbuffer</code>, <code>Texture2D</code>, <code>SamplerState</code>, <code>RWTexture2D</code>, <code>groupshared</code>, <code>static</code>, <code>const</code>, <code>precise</code>.</p></div><div class="card"><h3>Common intrinsics</h3><p><code>dot</code>, <code>cross</code>, <code>mul</code>, <code>normalize</code>, <code>lerp</code>, <code>saturate</code>, <code>clip</code>, <code>ddx</code>, <code>ddy</code>, <code>Sample</code>, <code>Load</code>.</p></div><div class="card"><h3>Entry points</h3><p>A function becomes a shader when compiled as an entry point with a stage profile, not merely because it exists in a file.</p></div></div>
+</section>
+<section class="section" id="types"><h2>3. Types, Vectors, Matrices, Packing</h2>
+<p>HLSL’s numeric types include <code>bool</code>, <code>int</code>, <code>uint</code>, <code>float</code>, <code>double</code> where supported, and min/native precision types depending on target model and hardware. Vector and matrix syntax is first-class: <code>float3</code>, <code>uint4</code>, <code>float4x4</code>.</p>
+<div class="demo"><div><h3>Matrix intuition</h3><p>The usual transform chain is object → world → view → projection → clip. In HLSL, <code>mul(a,b)</code> order matters and must match your matrix convention.</p><pre><button class="copy">copy</button><code>float4 posWS = mul(float4(input.positionOS, 1), World);
+float4 posCS = mul(posWS, ViewProj);</code></pre><p class="mini">This example assumes row-vector convention. Many engines use column-vector convention instead. Be consistent.</p></div><div><h3>4×4 transform matrix</h3><div class="matrix"><div class="cell">x.x</div><div class="cell">x.y</div><div class="cell">x.z</div><div class="cell">x.w</div><div class="cell">y.x</div><div class="cell">y.y</div><div class="cell">y.z</div><div class="cell">y.w</div><div class="cell">z.x</div><div class="cell">z.y</div><div class="cell">z.z</div><div class="cell">z.w</div><div class="cell">t.x</div><div class="cell">t.y</div><div class="cell">t.z</div><div class="cell">1</div></div></div></div>
+<h3>Constant-buffer packing</h3><p>Constant buffers are packed into 16-byte registers. Scalars and small vectors may share a register, but arrays and matrices have specific alignment behavior. Bad packing causes subtle CPU/GPU mismatch bugs.</p><pre><button class="copy">copy</button><code>// HLSL cbuffer side
+cbuffer MaterialCB : register(b1)
+{
+    float4 BaseColor;     // 16 bytes
+    float Roughness;      // 4
+    float Metallic;       // 4
+    float2 PaddingOrUV;   // 8, fills one 16-byte register
+};</code></pre>
+</section>
+<section class="section" id="semantics"><h2>4. Semantics: Naming the Data Contract</h2>
+<p>Semantics attach meaning to inputs and outputs passed between shader stages or from the fixed-function pipeline. Microsoft’s HLSL docs describe semantics as strings attached to shader parameters that convey intended use; they are required for variables passed between shader stages.</p>
+<table><tr><th>Semantic</th><th>Meaning</th><th>Used where</th></tr><tr><td><code>POSITION</code></td><td>App-defined input position</td><td>Vertex input</td></tr><tr><td><code>NORMAL</code></td><td>App-defined normal</td><td>Vertex input/output</td></tr><tr><td><code>TEXCOORD0</code></td><td>Generic interpolator, commonly UV</td><td>VS→PS</td></tr><tr><td><code>SV_Position</code></td><td>System clip/screen position</td><td>VS output, PS input</td></tr><tr><td><code>SV_Target</code></td><td>Render target output</td><td>PS output</td></tr><tr><td><code>SV_DispatchThreadID</code></td><td>Global compute thread id</td><td>CS input</td></tr><tr><td><code>SV_GroupThreadID</code></td><td>Local thread id inside group</td><td>CS input</td></tr><tr><td><code>SV_VertexID</code></td><td>Index of current vertex</td><td>VS input</td></tr></table>
+<pre><button class="copy">copy</button><code>struct VSIn
+{
+    float3 positionOS : POSITION;
+    float3 normalOS   : NORMAL;
+    float2 uv         : TEXCOORD0;
+};
+
+struct VSOut
+{
+    float4 positionCS : SV_Position;
+    float3 normalWS   : TEXCOORD0;
+    float2 uv         : TEXCOORD1;
+};</code></pre>
+</section>
+<section class="section" id="resources"><h2>5. Resources: Buffers, Textures, Samplers, Registers</h2>
+<p>Resources are GPU-visible data objects. In D3D11 you think in slots; in D3D12 you think in descriptor tables/root signatures, but HLSL still exposes registers and spaces.</p>
+<div class="grid"><div class="card"><h3>CBV</h3><p><code>cbuffer</code>: small frequently accessed uniform data. Camera, object, material constants.</p></div><div class="card"><h3>SRV</h3><p><code>Texture2D</code>, <code>StructuredBuffer</code>: read-only shader resource views.</p></div><div class="card"><h3>UAV</h3><p><code>RWTexture2D</code>, <code>RWStructuredBuffer</code>: unordered read/write access. Common in compute.</p></div><div class="card"><h3>Sampler</h3><p><code>SamplerState</code>: filtering and addressing rules for sampled textures.</p></div></div>
+<pre><button class="copy">copy</button><code>Texture2D<float4> BaseColorTex : register(t0, space0);
+SamplerState LinearWrap        : register(s0, space0);
+RWTexture2D<float4> OutputTex  : register(u0, space0);
+StructuredBuffer<float4> Data  : register(t1, space0);</code></pre>
+<h3>Sample vs Load</h3><table><tr><th>Method</th><th>Coordinates</th><th>Filtering</th><th>Mips</th><th>Typical use</th></tr><tr><td><code>Sample</code></td><td>Normalized UV</td><td>Yes</td><td>Sampler-chosen</td><td>Material textures</td></tr><tr><td><code>SampleLevel</code></td><td>Normalized UV</td><td>Yes</td><td>Explicit</td><td>Custom LOD</td></tr><tr><td><code>Load</code></td><td>Integer texel</td><td>No</td><td>Explicit</td><td>G-buffer, compute, exact fetch</td></tr></table>
+</section>
+<section class="section" id="starter"><h2>6. First Complete Shader</h2>
+<p>This minimal pair transforms vertices and samples a texture in the pixel shader.</p>
+<pre><button class="copy">copy</button><code>cbuffer CameraCB : register(b0)
+{
+    float4x4 WorldViewProj;
+};
+
+Texture2D<float4> AlbedoTex : register(t0);
+SamplerState LinearWrap : register(s0);
+
+struct VSIn
+{
+    float3 pos : POSITION;
+    float2 uv  : TEXCOORD0;
+};
+
+struct VSOut
+{
+    float4 pos : SV_Position;
+    float2 uv  : TEXCOORD0;
+};
+
+VSOut VSMain(VSIn input)
+{
+    VSOut output;
+    output.pos = mul(float4(input.pos, 1.0), WorldViewProj);
+    output.uv = input.uv;
+    return output;
+}
+
+float4 PSMain(VSOut input) : SV_Target
+{
+    return AlbedoTex.Sample(LinearWrap, input.uv);
+}</code></pre>
+<div class="callout"><b>Compile shape:</b> <code>dxc -T vs_6_0 -E VSMain shader.hlsl</code> and <code>dxc -T ps_6_0 -E PSMain shader.hlsl</code>. For older FXC-era projects, profiles such as <code>vs_5_0</code> and <code>ps_5_0</code> are common.</div>
+</section>
+<section class="section" id="transforms"><h2>7. Transforms: Object to Clip</h2>
+<p>Rendering is mostly disciplined coordinate transformation. Object-space positions become world-space positions, then view-space, then clip-space. Normals require special care when non-uniform scaling exists.</p>
+<pre><button class="copy">copy</button><code>cbuffer ObjectCB : register(b0)
+{
+    float4x4 World;
+    float4x4 WorldInvTranspose;
+    float4x4 ViewProj;
+};
+
+VSOut VSMain(VSIn i)
+{
+    VSOut o;
+    float4 posWS = mul(float4(i.posOS, 1), World);
+    o.posCS = mul(posWS, ViewProj);
+    o.normalWS = normalize(mul(float4(i.normalOS, 0), WorldInvTranspose).xyz);
+    return o;
+}</code></pre>
+<div class="bad"><b>Common bug:</b> multiplying normals by the same matrix as positions under non-uniform scale. Use inverse-transpose of the linear part, or avoid non-uniform scale in the normal path.</div>
+</section>
+<section class="section" id="lighting"><h2>8. Lighting: From Lambert to PBR</h2>
+<div class="demo"><div><h3>Interactive Lambert lobe</h3><p>Diffuse lighting is proportional to <code>saturate(dot(N,L))</code>. Change the light angle to see the cosine response.</p><div class="slider"><label>Light angle: <span id="angv">35</span>°</label><input id="angle" type="range" min="0" max="180" value="35"></div><pre><button class="copy">copy</button><code>float NdotL = saturate(dot(normalize(N), normalize(L)));
+float3 diffuse = baseColor * lightColor * NdotL;</code></pre></div><div class="canvasbox"><canvas id="lightCanvas" width="600" height="320"></canvas></div></div>
+<h3>Blinn-Phong</h3><pre><button class="copy">copy</button><code>float3 N = normalize(normalWS);
+float3 L = normalize(lightPosWS - positionWS);
+float3 V = normalize(cameraPosWS - positionWS);
+float3 H = normalize(L + V);
+
+float diffuse = saturate(dot(N, L));
+float spec = pow(saturate(dot(N, H)), shininess);
+float3 color = baseColor * lightColor * diffuse + specColor * spec;</code></pre>
+<h3>Microfacet PBR minimum</h3><p>Modern physically based shading commonly combines a normal distribution function, geometry term, and Fresnel term. A practical GGX/Schlick implementation needs roughness, metallic, base color, normal, view, light, and energy management.</p>
+<pre><button class="copy">copy</button><code>float DistributionGGX(float3 N, float3 H, float roughness)
+{
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float NdotH = saturate(dot(N, H));
+    float d = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
+    return a2 / max(3.14159265 * d * d, 1e-5);
+}
+
+float3 FresnelSchlick(float cosTheta, float3 F0)
+{
+    return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
+}</code></pre>
+</section>
+<section class="section" id="texturing"><h2>9. Texturing: UVs, Normal Maps, Mips, Color Space</h2>
+<p>Texture correctness depends on coordinate convention, sampler state, filtering, mip selection, compression, and color space. Albedo/base-color textures are usually sampled as sRGB and converted to linear before lighting. Normal, roughness, metallic, AO, height, and masks are data textures and should not be treated as sRGB.</p>
+<pre><button class="copy">copy</button><code>// Tangent-space normal map decode
+float3 nTS = NormalTex.Sample(LinearWrap, uv).xyz * 2.0 - 1.0;
+float3x3 TBN = float3x3(normalize(T), normalize(B), normalize(N));
+float3 nWS = normalize(mul(nTS, TBN));</code></pre>
+<div class="grid"><div class="card"><h3>Mipmaps</h3><p>Pre-filtered texture levels reduce aliasing and improve cache behavior.</p></div><div class="card"><h3>Anisotropy</h3><p>Improves angled texture surfaces where simple trilinear filtering blurs or aliases.</p></div><div class="card"><h3>Derivative dependence</h3><p>Pixel shader implicit LOD uses screen-space derivatives; divergent control flow can make derivative use invalid or expensive.</p></div></div>
+</section>
+<section class="section" id="space"><h2>10. Coordinate Spaces and Interpolation</h2>
+<table><tr><th>Space</th><th>Meaning</th><th>Typical variable suffix</th></tr><tr><td>Object/local</td><td>Mesh-authored coordinates</td><td><code>OS</code></td></tr><tr><td>World</td><td>Scene coordinates</td><td><code>WS</code></td></tr><tr><td>View/eye</td><td>Camera-relative coordinates</td><td><code>VS</code></td></tr><tr><td>Clip</td><td>Post-projection homogeneous coordinates</td><td><code>CS</code></td></tr><tr><td>NDC</td><td>Perspective-divided clip coordinates</td><td><code>NDC</code></td></tr><tr><td>Screen</td><td>Pixel coordinates</td><td><code>SS</code></td></tr></table>
+<p>Inter-stage values are interpolated across rasterized primitives. Use modifiers such as <code>nointerpolation</code>, <code>linear</code>, <code>centroid</code>, and <code>sample</code> when the default is not what you want.</p>
+<pre><button class="copy">copy</button><code>struct PSIn
+{
+    float4 posCS : SV_Position;
+    linear float2 uv : TEXCOORD0;
+    nointerpolation uint materialId : TEXCOORD1;
+};</code></pre>
+</section>
+<section class="section" id="flow"><h2>11. Control Flow, Derivatives, Precision</h2>
+<p>Branches can be cheap or expensive depending on coherence. A branch where neighboring lanes take different paths causes divergence. Pixel derivatives such as <code>ddx</code> and <code>ddy</code> operate over small pixel quads and are central to mip selection, normal reconstruction, and screen-space effects.</p>
+<div class="grid"><div class="card"><h3><code>[branch]</code></h3><p>Hints that preserving a branch may be useful for expensive paths.</p></div><div class="card"><h3><code>[flatten]</code></h3><p>Hints that predicating both sides may be better for short paths.</p></div><div class="card"><h3><code>clip(x)</code></h3><p>Discards a pixel if any component of <code>x</code> is negative. Useful for cutout alpha, but can affect early-Z behavior.</p></div></div>
+<pre><button class="copy">copy</button><code>float alpha = Mask.Sample(LinearWrap, uv).r;
+clip(alpha - 0.5); // discard below threshold
+
+float2 dx = ddx(uv);
+float2 dy = ddy(uv);</code></pre>
+</section>
+<section class="section" id="compute"><h2>12. Compute Shaders: General GPU Work</h2>
+<p>Compute shaders execute in thread groups. Each group has local IDs, global dispatch IDs, optional group-shared memory, and synchronization barriers. Use compute for post-processing, particles, culling, reductions, prefix sums, tiled lighting, simulation, image processing, and data transforms.</p>
+<pre><button class="copy">copy</button><code>Texture2D<float4> InputTex : register(t0);
+RWTexture2D<float4> OutputTex : register(u0);
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 tid : SV_DispatchThreadID)
+{
+    float4 c = InputTex.Load(int3(tid.xy, 0));
+    float gray = dot(c.rgb, float3(0.2126, 0.7152, 0.0722));
+    OutputTex[tid.xy] = float4(gray.xxx, c.a);
+}</code></pre>
+<h3>Thread ID map</h3><table><tr><th>System value</th><th>Meaning</th></tr><tr><td><code>SV_GroupID</code></td><td>Which thread group this thread belongs to</td></tr><tr><td><code>SV_GroupThreadID</code></td><td>Thread coordinate inside its group</td></tr><tr><td><code>SV_DispatchThreadID</code></td><td>Global thread coordinate across entire dispatch</td></tr><tr><td><code>SV_GroupIndex</code></td><td>Flattened local index inside group</td></tr></table>
+<pre><button class="copy">copy</button><code>groupshared float tile[64];
+
+[numthreads(64, 1, 1)]
+void Reduce(uint3 tid : SV_DispatchThreadID, uint gi : SV_GroupIndex)
+{
+    tile[gi] = SomeInput[tid.x];
+    GroupMemoryBarrierWithGroupSync();
+    // parallel reduction pattern follows
+}</code></pre>
+</section>
+<section class="section" id="advanced"><h2>13. Advanced Rendering Topics</h2>
+<div class="grid"><div class="card"><h3>Deferred rendering</h3><p>First pass writes G-buffer attributes; later pass lights using screen-space data. Good for many lights, expensive bandwidth.</p></div><div class="card"><h3>Forward+</h3><p>Compute shader bins lights into screen tiles; forward shader only evaluates relevant lights.</p></div><div class="card"><h3>Shadow mapping</h3><p>Render from light view into depth map, then compare receiver depth against light-space depth.</p></div><div class="card"><h3>Screen-space effects</h3><p>SSAO, SSR, bloom, TAA, motion blur, depth of field; often compute or fullscreen pixel shaders.</p></div><div class="card"><h3>Temporal accumulation</h3><p>Reproject history using motion vectors, reject invalid history, blend with current frame.</p></div><div class="card"><h3>Raytracing</h3><p>DXR uses ray-generation, miss, closest-hit, any-hit, intersection, and callable shaders compiled into libraries.</p></div></div>
+<pre><button class="copy">copy</button><code>// Fullscreen triangle vertex shader using SV_VertexID
+struct VSOut { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
+VSOut FullscreenVS(uint id : SV_VertexID)
+{
+    VSOut o;
+    float2 p = float2((id << 1) & 2, id & 2);
+    o.pos = float4(p * float2(2, -2) + float2(-1, 1), 0, 1);
+    o.uv = p;
+    return o;
+}</code></pre>
+</section>
+<section class="section" id="sm6"><h2>14. Shader Model 6.x and Modern HLSL</h2>
+<p>Shader Model 6 moved HLSL compilation to the DXC/DXIL toolchain and enabled modern DirectX 12 features. Microsoft documentation and DirectX specs describe Shader Model 6.0 wave intrinsics, Shader Model 6.8 features such as Work Graphs, and Shader Model 6.9 changes including required native 16-bit shader ops, wave operations, and 64-bit integer shader ops for conforming implementations.</p>
+<table><tr><th>Feature area</th><th>Why it matters</th></tr><tr><td>Wave operations</td><td>Cross-lane operations inside hardware execution waves. Useful for reductions, ballots, prefix operations, and avoiding heavier group barriers.</td></tr><tr><td>Native 16-bit operations</td><td>Lower bandwidth/register pressure where precision allows. SM 6.9 makes native 16-bit ops a required feature for conforming implementations.</td></tr><tr><td>64-bit integer ops</td><td>Useful for GPU addressing, counters, hash/key work, and advanced data structures.</td></tr><tr><td>Mesh/amplification shaders</td><td>Modern alternative path for geometry processing and culling.</td></tr><tr><td>DXR</td><td>Raytracing shader libraries and acceleration structure traversal.</td></tr><tr><td>Work Graphs</td><td>GPU-driven work production and scheduling model in modern D3D12.</td></tr></table>
+<pre><button class="copy">copy</button><code>// Wave-level reduction example shape
+uint active = WaveActiveCountBits(condition);
+float sum = WaveActiveSum(value);
+bool first = WaveIsFirstLane();</code></pre>
+<div class="warn"><b>Portability note:</b> “Shader Model support” is not the same as “fast hardware path.” Feature acceptance, driver support, hardware utilization, and fallback strategy must be tested on the target fleet.</div>
+</section>
+<section class="section" id="integration"><h2>15. Direct3D Integration: How HLSL Meets the Host</h2>
+<p>The host application compiles shaders, reflects or declares resource layout, creates pipeline state, binds descriptors, updates constants, sets render targets, and issues draw/dispatch commands.</p>
+<div class="pipeline"><div class="node">HLSL file</div><div class="arrow">→</div><div class="node">DXC/FXC</div><div class="arrow">→</div><div class="node">Bytecode / DXIL</div><div class="arrow">→</div><div class="node">PSO</div><div class="arrow">→</div><div class="node">Bind resources</div><div class="arrow">→</div><div class="node">Draw / Dispatch</div></div>
+<pre><button class="copy">copy</button><code>// Conceptual D3D12-side obligations, not complete API code:
+// 1. Compile VSMain and PSMain with dxc.
+// 2. Create root signature matching b0/t0/s0 registers.
+// 3. Create graphics pipeline state with input layout and shader bytecode.
+// 4. Upload constant buffer data aligned as required.
+// 5. Create SRV for texture and sampler descriptor.
+// 6. Set descriptor heaps, root signature, PSO.
+// 7. Set vertex/index buffers, render targets, viewport/scissor.
+// 8. DrawIndexedInstanced(...).</code></pre>
+<h3>Binding naming discipline</h3><p>Use explicit registers in serious codebases. Avoid hidden binding conventions spread across host and shader code. Generate shared binding headers or metadata where possible.</p>
+</section>
+<section class="section" id="debug"><h2>16. Debugging HLSL</h2>
+<div class="grid"><div class="card"><h3>Compile-time</h3><p>Use warnings as design feedback. Check profile, entry point, include path, register collisions, type conversions, and matrix conventions.</p></div><div class="card"><h3>Frame capture</h3><p>Use PIX, RenderDoc where applicable, Visual Studio Graphics Diagnostics, or vendor GPU tools to inspect pipeline state, resources, draws, and shader values.</p></div><div class="card"><h3>Visual debugging</h3><p>Output normals, UVs, roughness, metallic, depth, IDs, motion vectors, mip level, or branch masks as colors.</p></div></div>
+<pre><button class="copy">copy</button><code>// Debug normal output
+return float4(normalize(input.normalWS) * 0.5 + 0.5, 1);
+
+// Debug UV tiling
+return float4(frac(input.uv), 0, 1);
+
+// Debug scalar heat map
+return float4(value.xxx, 1);</code></pre>
+<div class="bad"><b>Typical black-screen causes:</b> wrong cbuffer packing, missing resource binding, wrong root signature, wrong input layout semantic, bad matrix order, depth test rejecting everything, clip-space W sign wrong, render target format mismatch, shader compiled for wrong profile.</div>
+</section>
+<section class="section" id="perf"><h2>17. Performance: GPU Thinking</h2>
+<table><tr><th>Constraint</th><th>Symptom</th><th>Shader response</th></tr><tr><td>ALU bound</td><td>Too much math</td><td>Simplify BRDF, precompute, approximate, move work to lower frequency</td></tr><tr><td>Texture bound</td><td>Sampling latency/cache misses</td><td>Reduce samples, improve locality, use mips, pack maps, avoid dependent reads</td></tr><tr><td>Bandwidth bound</td><td>Large render targets/G-buffers</td><td>Compress formats, reduce MRTs, use half precision, tile work</td></tr><tr><td>Divergence</td><td>Waves execute multiple paths</td><td>Group similar materials, avoid chaotic branches, use branch hints carefully</td></tr><tr><td>Occupancy/register pressure</td><td>Too few waves resident</td><td>Reduce temporaries, use 16-bit where valid, split kernels, inspect compiler output</td></tr></table>
+<h3>Frequency ladder</h3><p>Move work as low-frequency as correctness allows: offline bake → CPU once → per frame → per object → per vertex → per pixel → per sample → per ray bounce. Per-pixel/per-ray work is expensive because it multiplies quickly.</p>
+</section>
+<section class="section" id="patterns"><h2>18. Production Patterns</h2>
+<div class="grid"><div class="card"><h3>Shared includes</h3><p>Put common math, binding declarations, BRDF functions, and debug utilities in include files. Keep entry points thin.</p></div><div class="card"><h3>Permutation control</h3><p>Shader variants explode. Use feature tiers, material classes, static branches, and pipeline libraries carefully.</p></div><div class="card"><h3>Stable naming</h3><p>Suffix spaces: <code>OS</code>, <code>WS</code>, <code>VS</code>, <code>CS</code>, <code>SS</code>. Prefix resources by type or domain.</p></div><div class="card"><h3>Explicit resource layout</h3><p>Use <code>register(t#, space#)</code>. Avoid accidental overlap. Mirror layout in host constants.</p></div></div>
+<pre><button class="copy">copy</button><code>// Example file structure
+Shaders/
+  Common/Math.hlsli
+  Common/Bindings.hlsli
+  Common/BRDF.hlsli
+  Passes/DepthOnly.hlsl
+  Passes/ForwardLit.hlsl
+  Passes/GBuffer.hlsl
+  Compute/BloomDownsample.hlsl
+  Debug/VisualizeGBuffer.hlsl</code></pre>
+</section>
+<section class="section" id="cookbook"><h2>19. Cookbook: Practical Snippets</h2>
+<div class="tabs"><button class="tab active" data-tab="fog">Fog</button><button class="tab" data-tab="depth">Linear Depth</button><button class="tab" data-tab="edge">Sobel Edge</button><button class="tab" data-tab="tone">Tone Map</button></div>
+<div class="tabpane active" id="fog"><pre><button class="copy">copy</button><code>float fogFactor = saturate((distanceWS - FogStart) / (FogEnd - FogStart));
+float3 color = lerp(litColor, FogColor, fogFactor);</code></pre></div>
+<div class="tabpane" id="depth"><pre><button class="copy">copy</button><code>float LinearizeDepth(float depth, float nearZ, float farZ)
+{
+    return nearZ * farZ / (farZ - depth * (farZ - nearZ));
+}</code></pre></div>
+<div class="tabpane" id="edge"><pre><button class="copy">copy</button><code>float SampleLum(int2 p) { return dot(Source.Load(int3(p,0)).rgb, float3(.299,.587,.114)); }
+float gx = -SampleLum(px+int2(-1,-1)) -2*SampleLum(px+int2(-1,0)) -SampleLum(px+int2(-1,1))
+           +SampleLum(px+int2( 1,-1)) +2*SampleLum(px+int2( 1,0)) +SampleLum(px+int2( 1,1));
+float gy = -SampleLum(px+int2(-1,-1)) -2*SampleLum(px+int2(0,-1)) -SampleLum(px+int2(1,-1))
+           +SampleLum(px+int2(-1, 1)) +2*SampleLum(px+int2(0, 1)) +SampleLum(px+int2(1, 1));
+float edge = sqrt(gx*gx + gy*gy);</code></pre></div>
+<div class="tabpane" id="tone"><pre><button class="copy">copy</button><code>float3 ACESApprox(float3 x)
+{
+    float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
+}</code></pre></div>
+</section>
+<section class="section quiz" id="quiz"><h2>20. Knowledge Checks</h2>
+<div class="card"><h3>1. Which semantic must a vertex shader output for rasterization?</h3><button onclick="showAns(this)">POSITION</button><button onclick="showAns(this)">SV_Position</button><button onclick="showAns(this)">SV_Target</button><p class="answer">Correct answer: <code>SV_Position</code>. It provides clip-space position to the rasterizer.</p></div>
+<div class="card"><h3>2. When should you use <code>Load</code> instead of <code>Sample</code>?</h3><button onclick="showAns(this)">When exact integer texel access is needed</button><button onclick="showAns(this)">When you want sampler filtering</button><button onclick="showAns(this)">Only in vertex shaders</button><p class="answer">Correct answer: use <code>Load</code> for exact integer texel reads without sampler filtering.</p></div>
+<div class="card"><h3>3. Why can normal maps not be sampled as sRGB color?</h3><button onclick="showAns(this)">They encode data vectors, not perceptual color</button><button onclick="showAns(this)">They are always grayscale</button><button onclick="showAns(this)">They are only for compute shaders</button><p class="answer">Correct answer: normal maps encode vector data. sRGB conversion would distort the vector.</p></div>
+</section>
+<section class="section" id="refs"><h2>References and Currency Notes</h2>
+<p class="footer">This guide was prepared against Microsoft HLSL and DirectX documentation plus current DirectX Shader Model 6.x specs and announcements. Key source anchors: Microsoft HLSL overview and reference; HLSL semantics reference; Shader Model 5 and 6 documentation; DirectX-Specs Shader Model 6.8 and 6.9; Microsoft DirectX Developer Blog announcement for Shader Model 6.9 retail. Current note: Shader Model 6.9 retail was announced by Microsoft on February 26, 2026, and the DirectX-Specs page states SM 6.9 makes native 16-bit shader operations, wave operations, and 64-bit integer shader operations required for conforming implementations.</p>
+<ul class="footer"><li>Microsoft Learn: High-level shader language overview</li><li>Microsoft Learn: HLSL reference</li><li>Microsoft Learn: HLSL semantics</li><li>Microsoft Learn: Shader Model 5 and 6 features</li><li>Microsoft DirectX-Specs: HLSL Shader Model 6.8 and 6.9</li><li>Microsoft DirectX Developer Blog: Shader Model 6.9 retail announcement</li></ul>
+</section>
+</main></div>
+<script>
+function showAns(btn){btn.parentElement.querySelector('.answer').style.display='block'}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='copied';setTimeout(()=>b.textContent='copy',900)}));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{let parent=btn.closest('.section');parent.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));parent.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('active'));btn.classList.add('active');parent.querySelector('#'+btn.dataset.tab).classList.add('active')}));
+document.getElementById('filter').addEventListener('input',e=>{let q=e.target.value.toLowerCase();document.querySelectorAll('.toc a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none')});
+function drawPipeline(){let c=document.getElementById('pipeCanvas'),ctx=c.getContext('2d'),t=Date.now()/800;ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#75d7ff';ctx.lineWidth=2;let verts=[[80,80],[190,230],[300,100],[390,240]];ctx.fillStyle='#b18cff';verts.forEach((v,i)=>{ctx.beginPath();ctx.arc(v[0],v[1],6+Math.sin(t+i)*2,0,7);ctx.fill()});ctx.strokeStyle='#4f6fb0';ctx.beginPath();ctx.moveTo(80,80);ctx.lineTo(190,230);ctx.lineTo(300,100);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(190,230);ctx.lineTo(300,100);ctx.lineTo(390,240);ctx.closePath();ctx.stroke();for(let y=70;y<250;y+=18){let x1=105+(y-80)*.5,x2=290-(y-80)*.35;ctx.strokeStyle='rgba(117,215,255,.18)';ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}let g=ctx.createLinearGradient(430,70,560,250);g.addColorStop(0,'#75d7ff');g.addColorStop(1,'#b18cff');ctx.fillStyle=g;for(let y=80;y<240;y+=22){for(let x=430;x<560;x+=22){ctx.globalAlpha=.35+.35*Math.sin(t+x*y*.001);ctx.fillRect(x,y,16,16)}}ctx.globalAlpha=1;ctx.fillStyle='#e8edf7';ctx.font='16px Segoe UI';ctx.fillText('vertices → primitives → fragments → pixels',90,290);requestAnimationFrame(drawPipeline)}drawPipeline();
+function drawLight(){let c=document.getElementById('lightCanvas'),ctx=c.getContext('2d'),angle=document.getElementById('angle').value*Math.PI/180;document.getElementById('angv').textContent=document.getElementById('angle').value;ctx.clearRect(0,0,c.width,c.height);let cx=300,cy=175,r=95;let lx=Math.cos(angle-Math.PI/2),ly=Math.sin(angle-Math.PI/2);for(let y=-r;y<=r;y++){for(let x=-r;x<=r;x++){let d=x*x+y*y;if(d<=r*r){let z=Math.sqrt(r*r-d);let ndotl=Math.max(0,(x/r)*lx+(y/r)*ly+(z/r)*.85);let val=Math.floor(25+210*ndotl);ctx.fillStyle=`rgb(${val},${Math.floor(val*.86)},${Math.floor(val*.62)})`;ctx.fillRect(cx+x,cy+y,1,1)}}}ctx.strokeStyle='#75d7ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+lx*150,cy+ly*150);ctx.lineTo(cx,cy);ctx.stroke();ctx.fillStyle='#e8edf7';ctx.font='15px Segoe UI';ctx.fillText('N·L cosine response',215,295)}document.getElementById('angle').addEventListener('input',drawLight);drawLight();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

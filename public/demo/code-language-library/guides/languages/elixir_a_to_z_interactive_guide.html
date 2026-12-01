@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Elixir A-to-Z Interactive Guide</title>
+<style>
+:root{
+  --bg:#0f1020; --panel:#181a31; --panel2:#202342; --ink:#f4f7ff; --muted:#aeb7d4;
+  --accent:#9b5cff; --accent2:#39d0ff; --ok:#5ee0a0; --warn:#ffd166; --bad:#ff6b6b;
+  --code:#0b0d18; --line:#34395e; --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top left,#27204f 0,#111326 36%,#090a14 100%);color:var(--ink);line-height:1.55}
+a{color:#8adfff} code,kbd{background:#0b0d18;color:#dce6ff;border:1px solid #303654;border-radius:6px;padding:.12rem .35rem} pre{background:#090b16;border:1px solid #31375d;border-radius:14px;padding:1rem;overflow:auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)} pre code{border:0;padding:0;background:transparent;color:#e9edff}.wrap{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.side{position:sticky;top:0;height:100vh;overflow:auto;padding:1.25rem;background:rgba(11,13,27,.85);backdrop-filter:blur(14px);border-right:1px solid var(--line)}.brand{font-size:1.35rem;font-weight:800;letter-spacing:.02em;margin-bottom:.3rem}.sub{color:var(--muted);font-size:.9rem}.search{width:100%;margin:1rem 0;padding:.75rem;border-radius:10px;border:1px solid var(--line);background:#0b0d18;color:var(--ink)}.nav a{display:block;padding:.45rem .55rem;margin:.15rem 0;border-radius:8px;text-decoration:none;color:#cdd5ef;font-size:.92rem}.nav a:hover,.nav a.active{background:#25284a;color:#fff}.main{padding:2rem;max-width:1280px}.hero{padding:2rem;border:1px solid #434a78;border-radius:24px;background:linear-gradient(135deg,rgba(155,92,255,.18),rgba(57,208,255,.08)),rgba(20,22,44,.84);box-shadow:var(--shadow)}h1{font-size:clamp(2rem,4vw,4rem);line-height:1.05;margin:.2rem 0 1rem}h2{font-size:2rem;margin-top:3rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}h3{font-size:1.35rem;margin-top:2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}.card{background:rgba(24,26,49,.9);border:1px solid var(--line);border-radius:18px;padding:1rem;box-shadow:0 10px 30px rgba(0,0,0,.18)}.pill{display:inline-block;border:1px solid #4a5282;border-radius:999px;padding:.25rem .6rem;margin:.15rem;color:#dce4ff;background:#171a31}.callout{border-left:4px solid var(--accent2);background:rgba(57,208,255,.08);padding:1rem;border-radius:12px;margin:1rem 0}.warn{border-left-color:var(--warn);background:rgba(255,209,102,.08)}.bad{border-left-color:var(--bad);background:rgba(255,107,107,.08)}.ok{border-left-color:var(--ok);background:rgba(94,224,160,.08)}.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}.tab{cursor:pointer;border:1px solid var(--line);background:#14172d;color:#dbe4ff;border-radius:999px;padding:.45rem .8rem}.tab.on{background:linear-gradient(90deg,var(--accent),#5c9cff);color:#fff}.tabpane{display:none}.tabpane.on{display:block}.diagram{background:#111429;border:1px solid #333a60;border-radius:18px;padding:1rem;overflow:auto}.node{display:inline-block;min-width:110px;text-align:center;background:#222747;border:1px solid #566099;border-radius:14px;padding:.7rem;margin:.35rem;position:relative}.arrow{color:#8adfff;font-weight:800}.timeline{position:relative;margin-left:1rem}.timeline:before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:#394166}.titem{position:relative;padding-left:2rem;margin:1rem 0}.titem:before{content:"";position:absolute;left:0;top:.25rem;width:20px;height:20px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px rgba(57,208,255,.15)}table{width:100%;border-collapse:collapse;margin:1rem 0;overflow:hidden;border-radius:12px}th,td{border:1px solid #343a61;padding:.7rem;text-align:left;vertical-align:top}th{background:#202443}tr:nth-child(even) td{background:rgba(255,255,255,.025)}.quiz button,.run button,.copy{cursor:pointer;border:1px solid #59639b;background:#1c2141;color:#fff;border-radius:10px;padding:.55rem .8rem;margin:.25rem}.out{background:#0b0d18;border:1px dashed #4b5488;border-radius:12px;padding:.8rem;margin-top:.5rem;color:#bfefff;min-height:2rem}.split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.kbd{font-family:ui-monospace,Consolas,monospace}.progress{height:10px;border-radius:999px;background:#171a31;border:1px solid #303654;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}.small{font-size:.9rem;color:var(--muted)}.checklist label{display:block;margin:.4rem 0}.footer{margin-top:4rem;padding:2rem;color:var(--muted);border-top:1px solid var(--line)}@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:relative;height:auto}.main{padding:1rem}.split{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="elixir">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="elixir" data-library-root="../../">
+<div class="wrap">
+<aside class="side">
+  <div class="brand">Elixir A-to-Z</div>
+  <div class="sub">Functional concurrency, OTP, Phoenix, LiveView, production.</div>
+  <input id="search" class="search" placeholder="Filter sections…" />
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <p class="small"><span id="pct">0%</span> checklist complete</p>
+  <nav id="nav" class="nav"></nav>
+</aside>
+<main class="main">
+<section class="hero searchable" id="top" data-title="Orientation">
+  <p class="pill">BEAM VM</p><p class="pill">OTP</p><p class="pill">Phoenix</p><p class="pill">LiveView</p><p class="pill">Fault tolerance</p>
+  <h1>Elixir from first principles to production systems</h1>
+  <p>Elixir is a functional, concurrent language built on the Erlang VM. Its main value is not syntax novelty. Its value is the runtime substrate: lightweight processes, message passing, supervisors, hot-ish operational patterns, distribution, and a culture of explicit fault boundaries.</p>
+  <div class="callout ok"><strong>Core mental model:</strong> Elixir programs are not primarily piles of functions. They are supervised systems of isolated processes that communicate by messages and recover through structured failure.</div>
+</section>
+
+<section class="searchable" id="map" data-title="1. Language Map">
+<h2>1. The map: what Elixir is for</h2>
+<div class="grid">
+<div class="card"><h3>Best at</h3><p>Long-running services, soft real-time systems, web apps, APIs, collaboration tools, queues, event pipelines, IoT control planes, dashboards, chat, presence, and systems needing high concurrency with low operational complexity.</p></div>
+<div class="card"><h3>Less ideal for</h3><p>CPU-bound numerical computing, low-level systems programming, GPU kernels, browser-only apps, tiny CLI binaries, and domains where library gravity strongly favors Python, Rust, C++, or JVM ecosystems.</p></div>
+<div class="card"><h3>Substrate</h3><p>Elixir compiles to BEAM bytecode and runs on the Erlang runtime. OTP is the production design library: supervisors, applications, GenServers, releases, telemetry, and fault semantics.</p></div>
+</div>
+<div class="diagram">
+<span class="node">Elixir syntax</span><span class="arrow">→</span><span class="node">BEAM bytecode</span><span class="arrow">→</span><span class="node">Erlang VM</span><span class="arrow">→</span><span class="node">OTP runtime patterns</span><span class="arrow">→</span><span class="node">Resilient service</span>
+</div>
+</section>
+
+<section class="searchable" id="setup" data-title="2. Installation and Tooling">
+<h2>2. Installation and tooling</h2>
+<p>Current official guidance: Elixir 1.19 requires Erlang/OTP 26 or later. The official Mix/OTP guide currently lists Elixir 1.18+ and Erlang/OTP 27+ for its tutorial path. Phoenix 1.8 is the current Phoenix line referenced in the official docs.</p>
+<div class="tabs" data-tabs="install"><button class="tab on">Windows</button><button class="tab">macOS</button><button class="tab">Linux</button><button class="tab">Version managers</button></div>
+<div class="tabpane on" data-tabs="install"><pre><code># Windows practical path
+# 1. Install Erlang/OTP + Elixir from official installer or package route
+# 2. Verify:
+elixir -v
+iex
+mix --version
+
+# Optional Phoenix installer
+mix archive.install hex phx_new</code></pre></div>
+<div class="tabpane" data-tabs="install"><pre><code># macOS with Homebrew
+brew install elixir
+elixir -v
+
+# Phoenix
+mix archive.install hex phx_new</code></pre></div>
+<div class="tabpane" data-tabs="install"><pre><code># Debian/Ubuntu example; check official package freshness
+sudo apt update
+sudo apt install elixir erlang
+elixir -v
+
+# For production parity, prefer asdf/mise or official packages.</code></pre></div>
+<div class="tabpane" data-tabs="install"><pre><code># asdf style
+asdf plugin add erlang
+asdf plugin add elixir
+asdf install erlang 28.0
+asdf install elixir 1.19.0-otp-28
+asdf set erlang 28.0
+asdf set elixir 1.19.0-otp-28</code></pre></div>
+<div class="callout warn"><strong>Version rule:</strong> choose compatible Elixir and Erlang/OTP versions. Do not casually upgrade OTP under a production app without testing dependencies, NIFs, release packaging, database drivers, and Phoenix assets.</div>
+</section>
+
+<section class="searchable" id="iex" data-title="3. IEx and First Contact">
+<h2>3. IEx and first contact</h2>
+<p>IEx is the interactive shell. Use it as a microscope: evaluate expressions, inspect data, read docs, test modules, and attach to running systems.</p>
+<pre><code>iex
+iex&gt; 1 + 2
+3
+iex&gt; h Enum.map
+iex&gt; i %{a: 1}
+iex&gt; recompile()</code></pre>
+<div class="run"><button data-demo="iex">Simulate IEx inspection</button><div class="out" id="out-iex"></div></div>
+</section>
+
+<section class="searchable" id="syntax" data-title="4. Syntax Fundamentals">
+<h2>4. Syntax fundamentals</h2>
+<div class="split"><div><h3>Values</h3><pre><code>42              # integer
+3.14            # float
+:ok             # atom
+"text"          # binary string
+'chars'         # charlist
+true false nil  # atoms
+[1, 2, 3]       # list
+{1, 2}          # tuple
+%{a: 1}         # map</code></pre></div><div><h3>Binding, not assignment</h3><pre><code>x = 1
+x = 2       # rebinding allowed
+^x = 2      # pin operator: match existing x
+
+{:ok, value} = {:ok, 10}
+# value is now 10</code></pre></div></div>
+<div class="callout"><strong>Important:</strong> <code>=</code> is the match operator. It tries to make the left and right sides fit. This is why pattern matching is central rather than decorative.</div>
+</section>
+
+<section class="searchable" id="patterns" data-title="5. Pattern Matching">
+<h2>5. Pattern matching</h2>
+<p>Pattern matching is Elixir’s control surface. You destructure data, validate shape, branch behavior, and reject impossible states.</p>
+<pre><code>{:ok, user} = {:ok, %{id: 1, name: "Ada"}}
+%{id: id} = user
+
+case File.read("config.json") do
+  {:ok, body} -&gt; {:loaded, body}
+  {:error, reason} -&gt; {:failed, reason}
+end</code></pre>
+<table><tr><th>Pattern</th><th>Meaning</th></tr><tr><td><code>{:ok, value}</code></td><td>Success tuple with payload.</td></tr><tr><td><code>[head | tail]</code></td><td>Non-empty list split.</td></tr><tr><td><code>%User{id: id}</code></td><td>Struct of expected type with field extraction.</td></tr><tr><td><code>^existing</code></td><td>Match against prior value.</td></tr></table>
+</section>
+
+<section class="searchable" id="functions" data-title="6. Functions and Modules">
+<h2>6. Functions and modules</h2>
+<pre><code>defmodule Geometry do
+  @moduledoc "Small geometry helpers."
+
+  @doc "Area of a rectangle."
+  def area({:rect, w, h}) when w &gt;= 0 and h &gt;= 0, do: w * h
+  def area({:circle, r}) when r &gt;= 0, do: :math.pi() * r * r
+end</code></pre>
+<p>Functions are selected by name, arity, pattern, and guards. This makes illegal input visible at the function boundary.</p>
+</section>
+
+<section class="searchable" id="data" data-title="7. Data Structures">
+<h2>7. Data structures</h2>
+<table><tr><th>Structure</th><th>Use</th><th>Cost intuition</th></tr><tr><td>List</td><td>Recursive sequences, stacks, pipelines.</td><td>Fast prepend, linear lookup/append.</td></tr><tr><td>Tuple</td><td>Fixed-size grouped values.</td><td>Fast indexed access; copying on update.</td></tr><tr><td>Map</td><td>Key/value data.</td><td>General associative structure.</td></tr><tr><td>Keyword list</td><td>Options, ordered duplicate keys.</td><td>List of two-tuples.</td></tr><tr><td>Struct</td><td>Named map with fixed fields and type identity.</td><td>Map semantics with compile-time field checks.</td></tr><tr><td>Binary</td><td>Bytes, strings, protocols.</td><td>Efficient binary handling on BEAM.</td></tr></table>
+<pre><code>defmodule User do
+  defstruct [:id, :name, roles: []]
+end
+
+user = %User{id: 1, name: "Ada"}
+updated = %{user | roles: [:admin]}</code></pre>
+</section>
+
+<section class="searchable" id="enum-stream" data-title="8. Enum, Stream, and Pipelines">
+<h2>8. Enum, Stream, and pipelines</h2>
+<p><code>Enum</code> is eager. <code>Stream</code> is lazy. The pipe operator makes transformations read as a left-to-right data flow.</p>
+<pre><code>orders
+|&gt; Enum.filter(&amp;(&amp;1.status == :paid))
+|&gt; Enum.map(&amp; &amp;1.total)
+|&gt; Enum.sum()</code></pre>
+<pre><code>File.stream!("events.log")
+|&gt; Stream.map(&amp;String.trim/1)
+|&gt; Stream.filter(&amp;String.contains?(&amp;1, "ERROR"))
+|&gt; Enum.take(20)</code></pre>
+<div class="diagram"><span class="node">raw data</span><span class="arrow">|&gt;</span><span class="node">filter</span><span class="arrow">|&gt;</span><span class="node">map</span><span class="arrow">|&gt;</span><span class="node">reduce</span><span class="arrow">→</span><span class="node">result</span></div>
+</section>
+
+<section class="searchable" id="recursion" data-title="9. Recursion and Reductions">
+<h2>9. Recursion and reductions</h2>
+<p>Elixir uses recursion instead of imperative loops. In everyday code, prefer <code>Enum</code>; write recursion when building traversal, protocols, parsers, or custom control.</p>
+<pre><code>defmodule Sum do
+  def total(list), do: do_total(list, 0)
+  defp do_total([], acc), do: acc
+  defp do_total([head | tail], acc), do: do_total(tail, acc + head)
+end</code></pre>
+<div class="callout"><strong>Tail recursion:</strong> the recursive call is the last operation, allowing BEAM to reuse stack frames.</div>
+</section>
+
+<section class="searchable" id="error" data-title="10. Error Semantics">
+<h2>10. Error semantics</h2>
+<p>Elixir distinguishes expected failure from exceptional failure. Return tuples for normal domain outcomes. Raise for bugs, impossible states, or unrecoverable local failure.</p>
+<pre><code>case Accounts.create_user(params) do
+  {:ok, user} -&gt; {:reply, {:created, user}, state}
+  {:error, changeset} -&gt; {:reply, {:invalid, changeset}, state}
+end</code></pre>
+<div class="callout bad"><strong>Do not use exceptions as business logic.</strong> Elixir gives you pattern matching so expected failures can remain ordinary data.</div>
+</section>
+
+<section class="searchable" id="processes" data-title="11. Processes and Message Passing">
+<h2>11. Processes and message passing</h2>
+<p>BEAM processes are lightweight isolated actors. They do not share memory. They communicate by messages.</p>
+<pre><code>pid = spawn(fn -&gt;
+  receive do
+    {:hello, from} -&gt; send(from, {:reply, "world"})
+  end
+end)
+
+send(pid, {:hello, self()})
+receive do
+  {:reply, msg} -&gt; msg
+end</code></pre>
+<div class="diagram"><span class="node">Process A</span><span class="arrow">send {:job}</span><span class="node">Mailbox B</span><span class="arrow">receive</span><span class="node">Process B</span></div>
+</section>
+
+<section class="searchable" id="otp" data-title="12. OTP Core">
+<h2>12. OTP core</h2>
+<p>OTP is the production grammar of Elixir systems.</p>
+<div class="grid"><div class="card"><h3>Application</h3><p>Boot unit. Starts supervision tree and config.</p></div><div class="card"><h3>Supervisor</h3><p>Restarts children according to strategy.</p></div><div class="card"><h3>GenServer</h3><p>Stateful process abstraction with calls, casts, and messages.</p></div><div class="card"><h3>Registry</h3><p>Name lookup for dynamic processes.</p></div><div class="card"><h3>Task</h3><p>Async computation with lifecycle semantics.</p></div><div class="card"><h3>Agent</h3><p>Small state wrapper. Useful but often overused.</p></div></div>
+<pre><code>defmodule Counter do
+  use GenServer
+
+  def start_link(_), do: GenServer.start_link(__MODULE__, 0, name: __MODULE__)
+  def inc, do: GenServer.cast(__MODULE__, :inc)
+  def get, do: GenServer.call(__MODULE__, :get)
+
+  def init(count), do: {:ok, count}
+  def handle_cast(:inc, count), do: {:noreply, count + 1}
+  def handle_call(:get, _from, count), do: {:reply, count, count}
+end</code></pre>
+</section>
+
+<section class="searchable" id="supervision" data-title="13. Supervision Trees">
+<h2>13. Supervision trees</h2>
+<p>Supervision encodes recovery policy. A crash is not automatically catastrophic; it is a signal passed to a parent process that knows what to restart.</p>
+<div class="diagram"><span class="node">App Supervisor</span><br><span class="arrow">↓</span><br><span class="node">Repo</span><span class="node">Endpoint</span><span class="node">DynamicSupervisor</span><br><span class="arrow">↓</span><br><span class="node">Worker 1</span><span class="node">Worker 2</span><span class="node">Worker N</span></div>
+<pre><code>children = [
+  MyApp.Repo,
+  {Phoenix.PubSub, name: MyApp.PubSub},
+  MyAppWeb.Endpoint,
+  {DynamicSupervisor, strategy: :one_for_one, name: MyApp.Workers}
+]
+
+Supervisor.start_link(children, strategy: :one_for_one)</code></pre>
+<table><tr><th>Strategy</th><th>Meaning</th></tr><tr><td><code>:one_for_one</code></td><td>Restart only the failed child.</td></tr><tr><td><code>:one_for_all</code></td><td>Restart all children when one fails.</td></tr><tr><td><code>:rest_for_one</code></td><td>Restart failed child and children started after it.</td></tr></table>
+</section>
+
+<section class="searchable" id="mix" data-title="14. Mix Projects">
+<h2>14. Mix projects</h2>
+<pre><code>mix new ledger --sup
+cd ledger
+mix test
+mix format
+mix deps.get
+iex -S mix</code></pre>
+<p><code>mix.exs</code> defines project metadata, dependencies, aliases, compiler paths, releases, and app configuration.</p>
+<pre><code>defp deps do
+  [
+    {:jason, "~&gt; 1.4"},
+    {:telemetry, "~&gt; 1.2"}
+  ]
+end</code></pre>
+</section>
+
+<section class="searchable" id="testing" data-title="15. Testing">
+<h2>15. Testing</h2>
+<p>ExUnit is built in. Test public behavior, not private implementation details. For concurrent systems, test messages, state transitions, supervision behavior, and telemetry when relevant.</p>
+<pre><code>defmodule CounterTest do
+  use ExUnit.Case, async: true
+
+  test "increments" do
+    {:ok, pid} = Counter.start_link([])
+    GenServer.cast(pid, :inc)
+    assert GenServer.call(pid, :get) == 1
+  end
+end</code></pre>
+<div class="checklist card"><h3>Testing checklist</h3><label><input type="checkbox"/> Happy path</label><label><input type="checkbox"/> Invalid input</label><label><input type="checkbox"/> Crash/restart behavior</label><label><input type="checkbox"/> Boundary dependencies mocked or isolated</label><label><input type="checkbox"/> Integration path tested through public API</label></div>
+</section>
+
+<section class="searchable" id="types" data-title="16. Typespecs and Dialyzer">
+<h2>16. Typespecs and Dialyzer</h2>
+<p>Elixir is dynamically typed, but typespecs document intent and enable static analysis through Dialyzer. Treat them as contracts for readers and tools.</p>
+<pre><code>@type user_id :: pos_integer()
+@type user :: %{id: user_id(), name: String.t()}
+
+@spec fetch_user(user_id()) :: {:ok, user()} | {:error, :not_found}
+def fetch_user(id), do: ...</code></pre>
+</section>
+
+<section class="searchable" id="protocols" data-title="17. Protocols and Behaviours">
+<h2>17. Protocols and behaviours</h2>
+<p>Protocols dispatch by data type. Behaviours define callback contracts for modules.</p>
+<pre><code>defprotocol Renderable do
+  def render(value)
+end
+
+defimpl Renderable, for: Map do
+  def render(map), do: inspect(map)
+end</code></pre>
+<pre><code>defmodule Storage do
+  @callback put(String.t(), binary()) :: :ok | {:error, term()}
+  @callback get(String.t()) :: {:ok, binary()} | {:error, term()}
+end</code></pre>
+</section>
+
+<section class="searchable" id="macros" data-title="18. Macros and Metaprogramming">
+<h2>18. Macros and metaprogramming</h2>
+<p>Macros transform quoted AST at compile time. Use them sparingly: DSLs, repetitive declarations, compile-time routing, test helpers, and code generation where ordinary functions cannot work.</p>
+<pre><code>defmodule Say do
+  defmacro log(expr) do
+    quote do
+      result = unquote(expr)
+      IO.inspect(result, label: unquote(Macro.to_string(expr)))
+      result
+    end
+  end
+end</code></pre>
+<div class="callout warn"><strong>Rule:</strong> reach for functions first. Macros are a language-extension tool, not a shortcut for ordinary abstraction.</div>
+</section>
+
+<section class="searchable" id="phoenix" data-title="19. Phoenix Web Development">
+<h2>19. Phoenix web development</h2>
+<p>Phoenix is the main Elixir web framework. It covers routing, controllers, components, channels, PubSub, LiveView, JSON APIs, and production releases.</p>
+<pre><code>mix archive.install hex phx_new
+mix phx.new my_app
+cd my_app
+mix ecto.setup
+mix phx.server</code></pre>
+<div class="diagram"><span class="node">Router</span><span class="arrow">→</span><span class="node">Controller / LiveView</span><span class="arrow">→</span><span class="node">Context</span><span class="arrow">→</span><span class="node">Repo</span><span class="arrow">→</span><span class="node">Database</span></div>
+</section>
+
+<section class="searchable" id="ecto" data-title="20. Ecto and Data Modeling">
+<h2>20. Ecto and data modeling</h2>
+<p>Ecto is the database toolkit: schemas, changesets, queries, migrations, transactions, and repository boundary.</p>
+<pre><code>defmodule Blog.Post do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  schema "posts" do
+    field :title, :string
+    field :body, :string
+    timestamps()
+  end
+
+  def changeset(post, attrs) do
+    post
+    |&gt; cast(attrs, [:title, :body])
+    |&gt; validate_required([:title, :body])
+  end
+end</code></pre>
+<pre><code>from p in Post,
+  where: ilike(p.title, ^"%elixir%"),
+  order_by: [desc: p.inserted_at],
+  select: p</code></pre>
+</section>
+
+<section class="searchable" id="liveview" data-title="21. LiveView">
+<h2>21. LiveView</h2>
+<p>LiveView keeps UI state on the server and sends diffs over a persistent connection. It is powerful for dashboards, admin tools, forms, collaborative interfaces, and real-time screens without a large JavaScript app.</p>
+<pre><code>defmodule CounterLive do
+  use MyAppWeb, :live_view
+
+  def mount(_params, _session, socket), do: {:ok, assign(socket, count: 0)}
+  def handle_event("inc", _, socket), do: {:noreply, update(socket, :count, &amp;(&amp;1 + 1))}
+end</code></pre>
+<div class="diagram"><span class="node">Browser event</span><span class="arrow">→</span><span class="node">LiveView process</span><span class="arrow">→</span><span class="node">state update</span><span class="arrow">→</span><span class="node">HTML diff</span></div>
+</section>
+
+<section class="searchable" id="concurrency" data-title="22. Advanced Concurrency">
+<h2>22. Advanced concurrency patterns</h2>
+<table><tr><th>Pattern</th><th>Use</th><th>Watch for</th></tr><tr><td><code>Task.async_stream</code></td><td>Bounded parallel map.</td><td>Timeouts, max concurrency, ordered results.</td></tr><tr><td><code>GenStage / Broadway</code></td><td>Back-pressure pipelines.</td><td>External broker semantics.</td></tr><tr><td><code>DynamicSupervisor</code></td><td>Runtime worker trees.</td><td>Process naming and shutdown.</td></tr><tr><td><code>Registry</code></td><td>Local process discovery.</td><td>Cluster scope versus local scope.</td></tr><tr><td><code>PartitionSupervisor</code></td><td>Shard workload by scheduler/partition.</td><td>Consistent routing.</td></tr></table>
+<pre><code>urls
+|&gt; Task.async_stream(&amp;fetch/1, max_concurrency: 20, timeout: 5_000)
+|&gt; Enum.map(fn
+  {:ok, result} -&gt; result
+  {:exit, reason} -&gt; {:failed, reason}
+end)</code></pre>
+</section>
+
+<section class="searchable" id="distributed" data-title="23. Distributed Elixir">
+<h2>23. Distributed Elixir</h2>
+<p>BEAM distribution allows named nodes to communicate, but distribution is not magic. Treat it as a tool for controlled topologies, not a substitute for system design.</p>
+<pre><code># Terminal A
+iex --sname a -S mix
+
+# Terminal B
+iex --sname b -S mix
+Node.connect(:a@hostname)
+Node.list()</code></pre>
+<div class="callout warn"><strong>Production caution:</strong> distributed Erlang requires careful networking, cookies, TLS choices, node naming, deployment topology, and failure partition handling.</div>
+</section>
+
+<section class="searchable" id="observability" data-title="24. Observability">
+<h2>24. Observability</h2>
+<p>Elixir systems should expose telemetry, logs, metrics, and traces. Phoenix and Ecto emit telemetry events. Production systems should measure queue length, process crashes, scheduler load, DB pool pressure, request latency, and memory.</p>
+<pre><code>:telemetry.attach(
+  "log-query-time",
+  [:my_app, :repo, :query],
+  fn _event, measurements, metadata, _config -&gt;
+    IO.inspect({measurements.total_time, metadata.query})
+  end,
+  nil
+)</code></pre>
+</section>
+
+<section class="searchable" id="release" data-title="25. Releases and Deployment">
+<h2>25. Releases and deployment</h2>
+<p>Mix releases package the VM, app code, and runtime config into a deployable artifact.</p>
+<pre><code>MIX_ENV=prod mix compile
+MIX_ENV=prod mix assets.deploy
+MIX_ENV=prod mix release
+_build/prod/rel/my_app/bin/my_app start</code></pre>
+<div class="grid"><div class="card"><h3>Runtime config</h3><p>Use <code>config/runtime.exs</code> for secrets and environment-specific values.</p></div><div class="card"><h3>Database</h3><p>Run migrations deliberately. Do not hide destructive schema changes inside app boot.</p></div><div class="card"><h3>Containers</h3><p>Use multi-stage builds, pinned versions, non-root runtime users, and health checks.</p></div></div>
+</section>
+
+<section class="searchable" id="security" data-title="26. Security">
+<h2>26. Security</h2>
+<table><tr><th>Area</th><th>Practice</th></tr><tr><td>Secrets</td><td>Runtime env/config provider. Never commit secrets.</td></tr><tr><td>Phoenix</td><td>CSRF, secure session signing, safe redirects, content security policy where appropriate.</td></tr><tr><td>Ecto</td><td>Parameterized queries. Avoid string-built SQL.</td></tr><tr><td>Dependencies</td><td>Audit deps, pin carefully, monitor advisories.</td></tr><tr><td>Distributed nodes</td><td>Protect cookies, restrict network, consider TLS, avoid public EPMD exposure.</td></tr></table>
+</section>
+
+<section class="searchable" id="architecture" data-title="27. Architecture Patterns">
+<h2>27. Architecture patterns</h2>
+<div class="grid"><div class="card"><h3>Context boundary</h3><p>Phoenix contexts create domain-facing modules. Controllers and LiveViews call contexts, not raw schemas everywhere.</p></div><div class="card"><h3>Functional core, process shell</h3><p>Keep business transformation pure. Use processes for lifecycle, concurrency, I/O, and coordination.</p></div><div class="card"><h3>Let it crash, but define blast radius</h3><p>Failure tolerance is not negligence. Supervision requires intentional restart boundaries and state recovery.</p></div><div class="card"><h3>Explicit back-pressure</h3><p>Bound concurrency, queue lengths, retries, and external calls. Unlimited async is a denial-of-service against yourself.</p></div></div>
+</section>
+
+<section class="searchable" id="anti" data-title="28. Anti-patterns">
+<h2>28. Anti-patterns</h2>
+<ul>
+<li>Using a GenServer as a global variable when pure functions or ETS would be better.</li>
+<li>Serializing all work through one process and accidentally creating a bottleneck.</li>
+<li>Putting business logic in controllers or LiveViews instead of contexts.</li>
+<li>Ignoring process mailbox growth.</li>
+<li>Relying on atom creation from external input; atoms are not garbage collected in the ordinary way.</li>
+<li>Using macros when functions would suffice.</li>
+<li>Assuming Phoenix LiveView eliminates all need for JavaScript.</li>
+<li>Shipping distributed Erlang without understanding network partitions.</li>
+</ul>
+</section>
+
+<section class="searchable" id="projects" data-title="29. Project Ladder">
+<h2>29. Project ladder: simple to advanced</h2>
+<div class="timeline"><div class="titem"><strong>Level 1:</strong> CLI calculator, file parser, Enum/Stream exercises.</div><div class="titem"><strong>Level 2:</strong> Mix app with tests, config, docs, and release.</div><div class="titem"><strong>Level 3:</strong> Supervised worker pool with DynamicSupervisor and Registry.</div><div class="titem"><strong>Level 4:</strong> Phoenix JSON API with Ecto and Postgres.</div><div class="titem"><strong>Level 5:</strong> LiveView dashboard with PubSub updates.</div><div class="titem"><strong>Level 6:</strong> Background job pipeline with Broadway/Oban-style semantics.</div><div class="titem"><strong>Level 7:</strong> Distributed nodes with controlled topology and observability.</div></div>
+</section>
+
+<section class="searchable" id="playground" data-title="30. Interactive Mini Playground">
+<h2>30. Interactive mini playground</h2>
+<p>This is a teaching simulator, not a real Elixir VM. It demonstrates pattern matching and pipeline intuition.</p>
+<div class="grid"><div class="card"><h3>Pattern match simulator</h3><select id="pattern"><option>{:ok, value} = {:ok, 42}</option><option>{:ok, value} = {:error, :bad}</option><option>[h | t] = [1,2,3]</option><option>%{id: id} = %{id: 7, name: "Ada"}</option></select><button onclick="simPattern()">Evaluate</button><div id="patternOut" class="out"></div></div><div class="card"><h3>Pipeline simulator</h3><p class="small">Data: [1,2,3,4,5,6]</p><button onclick="simPipe()">filter even → square → sum</button><div id="pipeOut" class="out"></div></div></div>
+</section>
+
+<section class="searchable" id="cheatsheet" data-title="31. Cheat Sheet">
+<h2>31. Cheat sheet</h2>
+<div class="grid"><div class="card"><h3>Commands</h3><pre><code>iex
+iex -S mix
+mix new app --sup
+mix test
+mix format
+mix deps.get
+mix phx.new app
+mix ecto.setup
+mix release</code></pre></div><div class="card"><h3>Operators</h3><pre><code>=    match
+^    pin
+|&gt;   pipe
+&amp;    capture
+.()  anonymous call
+&lt;&gt;   binary concat
+++   list concat
+in   membership
+::   bitstring spec</code></pre></div><div class="card"><h3>Tuple conventions</h3><pre><code>{:ok, value}
+{:error, reason}
+{:reply, reply, state}
+{:noreply, state}
+{:stop, reason, state}</code></pre></div></div>
+</section>
+
+<section class="searchable" id="refs" data-title="32. References">
+<h2>32. References and source trail</h2>
+<ul>
+<li>Official Elixir install docs: https://elixir-lang.org/install.html</li>
+<li>Official Elixir introduction: https://hexdocs.pm/elixir/introduction.html</li>
+<li>Official Mix guide: https://hexdocs.pm/elixir/introduction-to-mix.html</li>
+<li>Compatibility and deprecations: https://hexdocs.pm/elixir/compatibility-and-deprecations.html</li>
+<li>Phoenix installation: https://hexdocs.pm/phoenix/installation.html</li>
+<li>Phoenix framework: https://www.phoenixframework.org/</li>
+<li>Erlang/OTP docs: https://www.erlang.org/doc/</li>
+<li>Elixir School: https://elixirschool.com/</li>
+</ul>
+</section>
+
+<div class="footer">Built as a standalone dense interactive HTML guide. Open locally in any modern browser.</div>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('.searchable')];
+const nav=document.getElementById('nav');
+sections.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title||s.id;nav.appendChild(a)});
+const links=[...nav.querySelectorAll('a')];
+window.addEventListener('scroll',()=>{let current=sections[0].id;sections.forEach(s=>{if(s.getBoundingClientRect().top<130)current=s.id});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));});
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();sections.forEach(s=>{s.style.display=s.innerText.toLowerCase().includes(q)?'block':'none'});links.forEach(a=>{const target=document.querySelector(a.getAttribute('href'));a.style.display=target&&target.style.display!=='none'?'block':'none'});});
+document.querySelectorAll('.tabs').forEach(tabset=>{const key=tabset.dataset.tabs;const tabs=[...tabset.querySelectorAll('.tab')];const panes=[...document.querySelectorAll('.tabpane[data-tabs="'+key+'"]')];tabs.forEach((t,i)=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('on'));panes.forEach(x=>x.classList.remove('on'));t.classList.add('on');panes[i].classList.add('on')}));});
+document.querySelectorAll('.run button').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.demo==='iex'){document.getElementById('out-iex').textContent='iex> i %{a: 1}\nTerm: %{a: 1}\nData type: Map\nReference modules: Map';}}));
+function simPattern(){const v=document.getElementById('pattern').value;const o=document.getElementById('patternOut');if(v.includes('{:error'))o.textContent='MatchError: left side expects {:ok, value}; right side is {:error, :bad}.';else if(v.includes('[h'))o.textContent='Match succeeds: h = 1, t = [2, 3].';else if(v.includes('%{id'))o.textContent='Match succeeds: id = 7. Extra map keys are allowed.';else o.textContent='Match succeeds: value = 42.';}
+function simPipe(){const arr=[1,2,3,4,5,6];const evens=arr.filter(x=>x%2===0);const sq=evens.map(x=>x*x);const sum=sq.reduce((a,b)=>a+b,0);document.getElementById('pipeOut').textContent=`[${arr}] |> even = [${evens}] |> square = [${sq}] |> sum = ${sum}`;}
+function updateProgress(){const checks=[...document.querySelectorAll('input[type="checkbox"]')];const done=checks.filter(c=>c.checked).length;const pct=checks.length?Math.round(done/checks.length*100):0;document.getElementById('bar').style.width=pct+'%';document.getElementById('pct').textContent=pct+'%';localStorage.setItem('elixirGuideChecks',JSON.stringify(checks.map(c=>c.checked)));}
+const saved=JSON.parse(localStorage.getItem('elixirGuideChecks')||'[]');document.querySelectorAll('input[type="checkbox"]').forEach((c,i)=>{c.checked=!!saved[i];c.addEventListener('change',updateProgress)});updateProgress();
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';b.addEventListener('click',()=>navigator.clipboard.writeText(pre.innerText));pre.parentNode.insertBefore(b,pre);});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

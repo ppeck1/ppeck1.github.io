@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATLAB A–Z Interactive Field Guide</title>
+<meta name="description" content="A dense, self-contained MATLAB guide from first commands to advanced engineering workflows.">
+<style>
+:root{
+  --bg:#08131b; --panel:#0d1d28; --panel2:#102633; --ink:#e9f5f7; --muted:#9eb8c2;
+  --line:#24424d; --accent:#f6a019; --accent2:#4cc9c0; --good:#71d59b; --warn:#ffd166;
+  --danger:#ff7b72; --code:#071016; --shadow:0 12px 28px rgba(0,0,0,.22);
+  --radius:16px; --sidebar:290px;
+}
+[data-theme="light"]{
+  --bg:#f4f7f8; --panel:#ffffff; --panel2:#edf4f5; --ink:#17272c; --muted:#536a72;
+  --line:#c8d9dd; --accent:#c96d00; --accent2:#007f7a; --good:#147347; --warn:#8b6200;
+  --danger:#b42318; --code:#12212a; --shadow:0 10px 24px rgba(14,45,54,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.58}
+a{color:var(--accent2)}
+button,input,select{font:inherit}
+.layout{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);overflow:auto;padding:16px;background:linear-gradient(180deg,var(--panel),var(--bg));border-right:1px solid var(--line);z-index:5}
+.brand{padding:10px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand b{display:block;font-size:1.05rem;letter-spacing:.08em;color:var(--accent)}
+.brand small{color:var(--muted)}
+.search{width:100%;padding:10px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);margin:8px 0 10px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:7px 9px;border-radius:9px;font-size:.82rem}
+.btn:hover{border-color:var(--accent2)}
+.nav-group{margin:11px 0}
+.nav-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin:10px 8px 4px}
+.nav a{display:block;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.84rem}
+.nav a:hover,.nav a.active{background:var(--panel2);color:var(--ink)}
+.progress-wrap{margin:12px 0;border-top:1px solid var(--line);padding-top:12px}
+.progress{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.progress-text{font-size:.72rem;color:var(--muted);margin-top:5px}
+main{grid-column:2;padding:28px 34px 70px;max-width:1500px;width:100%;margin:auto}
+.hero{padding:28px;background:radial-gradient(circle at top right,rgba(76,201,192,.14),transparent 34%),linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.kicker{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem}
+h1{font-size:clamp(2.1rem,4vw,4.2rem);line-height:1.02;margin:8px 0 12px;letter-spacing:-.045em}
+h2{margin-top:0;font-size:1.68rem;letter-spacing:-.025em}
+h3{font-size:1.15rem;margin:18px 0 7px;color:var(--accent2)}
+h4{margin:14px 0 5px}
+.lede{font-size:1.08rem;max-width:900px;color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill{font-size:.78rem;border:1px solid var(--line);padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.025);color:var(--muted)}
+.section{scroll-margin-top:12px;margin:26px 0;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.section[data-level="advanced"]{border-left:4px solid var(--accent)}
+.section[data-level="working"]{border-left:4px solid var(--accent2)}
+.section[data-level="foundation"]{border-left:4px solid var(--good)}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.level{white-space:nowrap;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.grid{display:grid;gap:15px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3,.card h4{margin-top:0}
+.note{border-left:4px solid var(--accent2);padding:10px 13px;background:var(--panel2);margin:12px 0;border-radius:0 10px 10px 0}
+.warn{border-left-color:var(--warn)}
+.danger{border-left-color:var(--danger)}
+.good{border-left-color:var(--good)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+pre{position:relative;background:var(--code);color:#e6f2f5;padding:14px 15px;border-radius:11px;overflow:auto;border:1px solid rgba(159,211,224,.18);line-height:1.48}
+.copy{position:absolute;right:8px;top:8px;border:1px solid #355462;background:#122732;color:#cce5e9;padding:4px 7px;border-radius:7px;cursor:pointer;font-size:.7rem}
+.kw{color:#f5b562}.fn{color:#6ed9cd}.str{color:#b8df8e}.com{color:#7f9ba5}.num{color:#fd9a9a}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--accent2);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td code{white-space:nowrap}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:9px 0}
+summary{cursor:pointer;font-weight:700;color:var(--accent2)}
+.checklist label{display:block;padding:6px 0;color:var(--muted)}
+.checklist input{accent-color:var(--accent2);margin-right:8px}
+.az{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:16px}
+.az a{display:block;text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px}
+.az b{color:var(--accent);margin-right:4px}
+.svgbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}
+svg{max-width:100%;height:auto}
+svg text{font-family:Inter,system-ui,sans-serif}
+.lab{background:linear-gradient(160deg,var(--panel2),rgba(76,201,192,.06));border:1px solid var(--line);padding:14px;border-radius:12px}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.lab input,.lab select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+.matrix{display:grid;grid-template-columns:repeat(4,54px);gap:6px;margin:10px 0}
+.cell{cursor:pointer;height:43px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px}
+.cell:hover,.cell.on{border-color:var(--accent);background:rgba(246,160,25,.16)}
+.output{padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--good);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.tab-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:7px 9px;border-radius:8px;cursor:pointer}
+.tab.on{color:var(--ink);border-color:var(--accent2)}
+.tab-content{display:none}.tab-content.on{display:block}
+.quiz-q{padding:11px 0;border-bottom:1px solid var(--line)}
+.quiz-q button{display:block;margin:5px 0;width:100%;text-align:left}
+.answer{display:none;padding:8px 10px;border-radius:8px;background:var(--bg);color:var(--good);margin-top:6px}
+.glossary{columns:2 320px;column-gap:18px}
+.term{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}
+.term b{color:var(--accent2)}
+.hide{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.tag{font-size:.7rem;padding:3px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+canvas{width:100%;height:230px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.callout{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin:9px 0}
+.callout strong{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--accent);color:#1c1303}
+footer{color:var(--muted);font-size:.82rem;padding:12px 4px 32px}
+@media(max-width:980px){
+ .layout{display:block}.sidebar{position:sticky;width:auto;height:auto;max-height:45vh;border-right:0;border-bottom:1px solid var(--line)}
+ main{padding:20px}.g2,.g3,.g4{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ .sidebar,.copy,.toolbar,.lab-controls,.quiz-q button{display:none!important}
+ main{grid-column:auto;padding:0;max-width:none}.section,.hero{box-shadow:none;break-inside:avoid}
+ body{background:white;color:#111}.section,.card,.hero,.svgbox,.lab,details{background:white;border-color:#bbb}
+ pre{white-space:pre-wrap}.output{color:#154}.muted,.lede{color:#444}
+}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="matlab">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="matlab" data-library-root="../../">
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><b>MATLAB FIELD GUIDE</b><small>From first prompt to engineered system</small></div>
+  <input id="search" class="search" placeholder="Filter sections and concepts…" aria-label="Filter sections">
+  <div class="toolbar">
+    <button class="btn" id="themeBtn">Light / dark</button>
+    <button class="btn" onclick="window.print()">Print</button>
+    <select id="levelFilter" class="btn" aria-label="Level filter">
+      <option value="all">All levels</option><option value="foundation">Foundation</option>
+      <option value="working">Working</option><option value="advanced">Advanced</option>
+    </select>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Orientation</div>
+    <a href="#start">Start here</a><a href="#mental">Mental model</a><a href="#route">Learning route</a>
+    <div class="nav-label">Language core</div>
+    <a href="#arrays">Arrays</a><a href="#indexing">Indexing</a><a href="#operators">Operators</a>
+    <a href="#types">Types</a><a href="#flow">Control flow</a><a href="#functions">Functions</a>
+    <div class="nav-label">Applied MATLAB</div>
+    <a href="#data">Data workflows</a><a href="#plots">Visualization</a><a href="#numerics">Numerics</a>
+    <a href="#engineering">Engineering practice</a><a href="#advanced">Advanced MATLAB</a><a href="#scale">Scale & integration</a>
+    <div class="nav-label">Reference</div>
+    <a href="#az">A–Z map</a><a href="#recipes">Recipes</a><a href="#pitfalls">Pitfalls</a>
+    <a href="#quiz">Quiz</a><a href="#glossary">Glossary</a><a href="#sources">Official sources</a>
+  </nav>
+  <div class="progress-wrap">
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="progress-text" id="progressText">0 of 12 study checkpoints complete</div>
+  </div>
+</aside>
+
+<main>
+<section class="hero" id="start">
+  <div class="kicker">Interactive A–Z technical guide</div>
+  <h1>MATLAB,<br>from matrix laboratory to engineered workflow.</h1>
+  <p class="lede">MATLAB is easiest to learn when its organizing principle stays visible: values live in arrays; operations act on arrays; analysis becomes a pipeline of import, transform, validate, visualize, and communicate. This guide starts at the command prompt and ends with tested packages, apps, parallel execution, Python bridges, and code generation boundaries.</p>
+  <div class="pills"><span class="pill">Self-contained HTML</span><span class="pill">Searchable sections</span><span class="pill">Clickable matrix lab</span><span class="pill">Interactive plot lab</span><span class="pill">Copyable examples</span><span class="pill">Toolbox boundaries marked</span></div>
+</section>
+
+<section class="section" id="mental" data-level="foundation" data-search="mental model matlab desktop array matrix table timetable script function plot pipeline">
+<div class="section-head"><div><div class="kicker">01 · Orientation</div><h2>The MATLAB mental model</h2></div><span class="level">Foundation</span></div>
+<p>MATLAB is an array-oriented technical computing environment. Even a scalar is a 1×1 array. A matrix is simply a two-dimensional array; vectors are one-dimensional arrangements represented as 1×n or n×1 arrays. That changes how you write programs: prefer operations over entire arrays, use indexing deliberately, and treat dimensions as part of the meaning of the data.</p>
+<div class="svgbox">
+<svg viewBox="0 0 1000 305" role="img" aria-label="MATLAB workflow map">
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><polygon points="0 0,9 4.5,0 9" fill="#4cc9c0"/></marker></defs>
+<rect x="25" y="92" width="145" height="90" rx="16" fill="#102633" stroke="#f6a019"/><text x="97" y="124" fill="#f6a019" text-anchor="middle" font-size="17" font-weight="700">Acquire</text><text x="97" y="151" fill="#d6ebef" text-anchor="middle" font-size="13">files · sensors</text><text x="97" y="170" fill="#d6ebef" text-anchor="middle" font-size="13">APIs · workspace</text>
+<rect x="225" y="92" width="145" height="90" rx="16" fill="#102633" stroke="#4cc9c0"/><text x="297" y="124" fill="#4cc9c0" text-anchor="middle" font-size="17" font-weight="700">Represent</text><text x="297" y="151" fill="#d6ebef" text-anchor="middle" font-size="13">arrays · tables</text><text x="297" y="170" fill="#d6ebef" text-anchor="middle" font-size="13">timetables · structs</text>
+<rect x="425" y="92" width="145" height="90" rx="16" fill="#102633" stroke="#4cc9c0"/><text x="497" y="124" fill="#4cc9c0" text-anchor="middle" font-size="17" font-weight="700">Transform</text><text x="497" y="151" fill="#d6ebef" text-anchor="middle" font-size="13">index · vectorize</text><text x="497" y="170" fill="#d6ebef" text-anchor="middle" font-size="13">aggregate · solve</text>
+<rect x="625" y="92" width="145" height="90" rx="16" fill="#102633" stroke="#4cc9c0"/><text x="697" y="124" fill="#4cc9c0" text-anchor="middle" font-size="17" font-weight="700">Interrogate</text><text x="697" y="151" fill="#d6ebef" text-anchor="middle" font-size="13">plots · diagnostics</text><text x="697" y="170" fill="#d6ebef" text-anchor="middle" font-size="13">tests · profiler</text>
+<rect x="825" y="92" width="145" height="90" rx="16" fill="#102633" stroke="#f6a019"/><text x="897" y="124" fill="#f6a019" text-anchor="middle" font-size="17" font-weight="700">Deliver</text><text x="897" y="151" fill="#d6ebef" text-anchor="middle" font-size="13">scripts · apps</text><text x="897" y="170" fill="#d6ebef" text-anchor="middle" font-size="13">packages · generated code</text>
+<line x1="170" y1="137" x2="215" y2="137" stroke="#4cc9c0" stroke-width="3" marker-end="url(#arrow)"/><line x1="370" y1="137" x2="415" y2="137" stroke="#4cc9c0" stroke-width="3" marker-end="url(#arrow)"/><line x1="570" y1="137" x2="615" y2="137" stroke="#4cc9c0" stroke-width="3" marker-end="url(#arrow)"/><line x1="770" y1="137" x2="815" y2="137" stroke="#4cc9c0" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="500" y="244" fill="#9eb8c2" text-anchor="middle" font-size="15">The durable loop: represent dimensions correctly, then keep transformations reproducible.</text>
+</svg>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Desktop</h3><p>The Command Window is an immediate feedback loop. The Workspace exposes live variables. The Editor stores repeatable code. The Files panel and MATLAB path determine what MATLAB can find.</p></div>
+<div class="card"><h3>Scripts and functions</h3><p>A script is a saved command sequence operating in a workspace. A function has explicit inputs and outputs and its own workspace. Move stable logic into functions.</p></div>
+<div class="card"><h3>Live scripts</h3><p>Live scripts combine code, formatted explanation, output, equations, images, tasks, and controls. Use them for exploratory analysis and teaching; preserve core logic in functions.</p></div>
+</div>
+<div class="note good"><b>Rule of thumb:</b> explore interactively, narrate in a live script, encapsulate in functions, test the stable parts, and package only after the boundaries are clear.</div>
+</section>
+
+<section class="section" id="route" data-level="foundation" data-search="learning route beginner intermediate advanced study checkpoints path">
+<div class="section-head"><div><div class="kicker">02 · Route</div><h2>Use the guide in four passes</h2></div><span class="level">Foundation</span></div>
+<div class="grid g4">
+<div class="card"><h3>Pass 1 · Read data shape</h3><p>Learn creation, size, indexing, orientation, concatenation, and element-wise operations. This is the load-bearing layer.</p></div>
+<div class="card"><h3>Pass 2 · Build pipelines</h3><p>Import tables, clean missing values, transform variables, plot results, and write functions with validated inputs.</p></div>
+<div class="card"><h3>Pass 3 · Engineer the code</h3><p>Use projects, source control, Code Analyzer, debugging, tests, profiling, and documented interfaces.</p></div>
+<div class="card"><h3>Pass 4 · Extend selectively</h3><p>Adopt apps, OOP, parallel tools, GPU arrays, external language interfaces, or C/C++ code generation only when the problem warrants them.</p></div>
+</div>
+<div class="checklist card">
+<h3>Study checkpoints</h3>
+<label><input type="checkbox" class="checkpoint">I can explain why a scalar is still an array.</label>
+<label><input type="checkbox" class="checkpoint">I can predict the shape produced by row, column, and logical indexing.</label>
+<label><input type="checkbox" class="checkpoint">I can distinguish <code>*</code> from <code>.*</code>, and <code>/</code> from <code>./</code>.</label>
+<label><input type="checkbox" class="checkpoint">I can choose between matrix, table, timetable, cell, struct, and string array.</label>
+<label><input type="checkbox" class="checkpoint">I can convert an exploratory script into a function with validated inputs.</label>
+<label><input type="checkbox" class="checkpoint">I can use <code>readtable</code>, clean data, aggregate it, and write a result.</label>
+<label><input type="checkbox" class="checkpoint">I can produce an annotated multi-panel visualization with <code>tiledlayout</code>.</label>
+<label><input type="checkbox" class="checkpoint">I can diagnose an error with breakpoints and inspect the workspace.</label>
+<label><input type="checkbox" class="checkpoint">I can profile code before attempting optimization.</label>
+<label><input type="checkbox" class="checkpoint">I can write and run a basic unit test.</label>
+<label><input type="checkbox" class="checkpoint">I can explain when <code>parfor</code>, <code>gpuArray</code>, or neither is appropriate.</label>
+<label><input type="checkbox" class="checkpoint">I can identify which parts of a solution require an additional toolbox.</label>
+</div>
+</section>
+
+<section class="section" id="arrays" data-level="foundation" data-search="arrays matrices vectors colon zeros ones rand linspace reshape transpose concatenation dimensions size length numel">
+<div class="section-head"><div><div class="kicker">03 · Language core</div><h2>Arrays: MATLAB’s substrate</h2></div><span class="level">Foundation</span></div>
+<div class="grid g2">
+<div>
+<h3>Create and inspect</h3>
+<pre><button class="copy">Copy</button><code><span class="com">% Scalars, vectors, matrices</span>
+a = <span class="num">42</span>;
+row = [<span class="num">1 2 3 4</span>];
+col = [<span class="num">1</span>; <span class="num">2</span>; <span class="num">3</span>; <span class="num">4</span>];
+A = [<span class="num">1 2 3</span>; <span class="num">4 5 6</span>; <span class="num">7 8 9</span>];
+
+<span class="com">% Common constructors</span>
+Z = <span class="fn">zeros</span>(<span class="num">3</span>,<span class="num">4</span>);
+I = <span class="fn">eye</span>(<span class="num">4</span>);
+x = <span class="fn">linspace</span>(<span class="num">0</span>, <span class="num">2</span>*pi, <span class="num">101</span>);
+R = <span class="fn">rand</span>(<span class="num">5</span>,<span class="num">2</span>);
+
+<span class="com">% Shape inspection</span>
+<span class="fn">size</span>(A)     <span class="com">% [3 3]</span>
+<span class="fn">numel</span>(A)    <span class="com">% 9</span>
+<span class="fn">ndims</span>(A)    <span class="com">% number of dimensions</span></code></pre>
+</div>
+<div>
+<h3>Shape is meaning</h3>
+<table>
+<tr><th>Expression</th><th>Meaning</th></tr>
+<tr><td><code>[1 2 3]</code></td><td>1×3 row vector</td></tr>
+<tr><td><code>[1; 2; 3]</code></td><td>3×1 column vector</td></tr>
+<tr><td><code>A'</code></td><td>Complex-conjugate transpose</td></tr>
+<tr><td><code>A.'</code></td><td>Nonconjugate transpose</td></tr>
+<tr><td><code>A(:)</code></td><td>Flatten into one column, using column-major order</td></tr>
+<tr><td><code>reshape(A,1,[])</code></td><td>Reshape while letting MATLAB infer one dimension</td></tr>
+</table>
+</div>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Concatenate</h3><pre><button class="copy">Copy</button><code>B = [A A];   <span class="com">% horizontal</span>
+C = [A; A];  <span class="com">% vertical</span>
+D = <span class="fn">cat</span>(<span class="num">3</span>,A,A); <span class="com">% stack pages</span></code></pre></div>
+<div class="card"><h3>Generate ranges</h3><pre><button class="copy">Copy</button><code><span class="num">1</span>:<span class="num">5</span>       <span class="com">% 1 2 3 4 5</span>
+<span class="num">0</span>:<span class="num">0.25</span>:<span class="num">1</span>  <span class="com">% step size</span>
+<span class="fn">linspace</span>(<span class="num">0</span>,<span class="num">1</span>,<span class="num">5</span>)</code></pre></div>
+<div class="card"><h3>Rearrange</h3><pre><button class="copy">Copy</button><code>v = A(:);
+B = <span class="fn">reshape</span>(v,<span class="num">3</span>,<span class="num">3</span>);
+C = <span class="fn">permute</span>(D,[<span class="num">2 1 3</span>]);</code></pre></div>
+</div>
+<div class="note warn"><b>Do not use <code>length</code> as a general shape inspector.</b> It returns the largest array dimension. Prefer <code>size</code> for shape and <code>numel</code> for element count.</div>
+</section>
+
+<section class="section" id="indexing" data-level="foundation" data-search="indexing row column colon end logical linear column major A(i,j) matrix explorer">
+<div class="section-head"><div><div class="kicker">04 · Language core</div><h2>Indexing: the practical superpower</h2></div><span class="level">Foundation</span></div>
+<p>MATLAB supports subscript indexing, linear indexing, colon selection, the <code>end</code> keyword, and logical masks. Linear indices traverse down columns first because MATLAB stores arrays in column-major order.</p>
+<div class="grid g2">
+<div class="lab">
+<h3>Clickable index explorer</h3>
+<p class="small muted">Select a value in this 4×4 matrix. The lab reports both its row-column subscript and its one-number linear index.</p>
+<div class="matrix" id="matrixLab"></div>
+<div class="output" id="matrixOut">Select a cell.</div>
+</div>
+<div>
+<h3>Indexing vocabulary</h3>
+<pre><button class="copy">Copy</button><code>A = <span class="fn">reshape</span>(<span class="num">1</span>:<span class="num">16</span>,<span class="num">4</span>,<span class="num">4</span>);
+
+A(<span class="num">2</span>,<span class="num">3</span>)       <span class="com">% row 2, column 3</span>
+A(:,<span class="num">2</span>)       <span class="com">% every row, column 2</span>
+A(<span class="num">1</span>:<span class="num">2</span>,:)     <span class="com">% first two rows</span>
+A(<span class="kw">end</span>,:)     <span class="com">% last row</span>
+A([<span class="num">1 4</span>],[<span class="num">2 3</span>]) <span class="com">% selected rows and cols</span>
+
+mask = A &gt; <span class="num">10</span>;
+A(mask)       <span class="com">% values satisfying condition</span>
+A(A &lt; <span class="num">5</span>) = <span class="num">0</span>; <span class="com">% masked assignment</span></code></pre>
+</div>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Subscripts</h3><p><code>A(row,column)</code> preserves the conceptual axes. Prefer it when row and column meanings matter.</p></div>
+<div class="card"><h3>Linear indexing</h3><p><code>A(k)</code> is useful for flat traversal, masks, and conversions with <code>sub2ind</code> or <code>ind2sub</code>.</p></div>
+<div class="card"><h3>Logical indexing</h3><p><code>A(A &lt; 0) = 0</code> expresses data selection without manual loops. It is one of MATLAB’s most productive idioms.</p></div>
+</div>
+</section>
+
+<section class="section" id="operators" data-level="foundation" data-search="operators matrix multiplication elementwise dot product slash backslash solve implicit expansion broadcasting algebra">
+<div class="section-head"><div><div class="kicker">05 · Language core</div><h2>Operators: algebraic versus element-wise intent</h2></div><span class="level">Foundation</span></div>
+<p>The dot matters. Matrix operators express linear algebra. Dot operators act element by element. Addition and subtraction are naturally element-wise already.</p>
+<div class="lab">
+<div class="tab-buttons">
+<button class="tab on" data-tab="op1">Operator table</button><button class="tab" data-tab="op2">Solve systems</button><button class="tab" data-tab="op3">Implicit expansion</button>
+</div>
+<div class="tab-content on" id="op1">
+<table>
+<tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>*</code></td><td>Matrix multiplication</td><td><code>C = A * B</code></td></tr>
+<tr><td><code>.*</code></td><td>Element-wise multiplication</td><td><code>y = x .* x</code></td></tr>
+<tr><td><code>/</code></td><td>Right matrix division</td><td><code>X = A / B</code></td></tr>
+<tr><td><code>./</code></td><td>Element-wise division</td><td><code>rate = distance ./ time</code></td></tr>
+<tr><td><code>^</code></td><td>Matrix power</td><td><code>A2 = A^2</code></td></tr>
+<tr><td><code>.^</code></td><td>Element-wise power</td><td><code>sq = x.^2</code></td></tr>
+<tr><td><code>\</code></td><td>Left division; solve a linear system</td><td><code>x = A \ b</code></td></tr>
+</table>
+</div>
+<div class="tab-content" id="op2">
+<pre><button class="copy">Copy</button><code>A = [<span class="num">3 1</span>; <span class="num">1 2</span>];
+b = [<span class="num">9</span>; <span class="num">8</span>];
+
+x = A \ b;     <span class="com">% solve A*x = b</span>
+residual = A*x - b;</code></pre>
+<p>Prefer <code>A\b</code> over explicitly computing <code>inv(A)*b</code>. It communicates the problem and lets MATLAB choose an appropriate solver strategy.</p>
+</div>
+<div class="tab-content" id="op3">
+<pre><button class="copy">Copy</button><code>A = [<span class="num">1 2 3</span>; <span class="num">4 5 6</span>];
+offset = [<span class="num">10 20 30</span>];
+
+B = A + offset;
+<span class="com">% row vector expands across compatible rows</span></code></pre>
+<p>Compatible dimensions can expand automatically. Confirm the intended axes before relying on expansion; silent shape mistakes can still produce valid-looking numbers.</p>
+</div>
+</div>
+</section>
+
+<section class="section" id="types" data-level="working" data-search="data types double logical string categorical datetime duration cell struct table timetable sparse complex containers map dictionary">
+<div class="section-head"><div><div class="kicker">06 · Language core</div><h2>Choose the container that preserves meaning</h2></div><span class="level">Working</span></div>
+<table>
+<tr><th>Container</th><th>Use it for</th><th>Typical creation</th><th>Access idiom</th></tr>
+<tr><td>Numeric array</td><td>Homogeneous numeric computation</td><td><code>A = rand(100,3)</code></td><td><code>A(:,2)</code></td></tr>
+<tr><td>Logical array</td><td>Masks and flags</td><td><code>mask = A &gt; 0</code></td><td><code>A(mask)</code></td></tr>
+<tr><td>String array</td><td>Text processing</td><td><code>s = ["alpha","beta"]</code></td><td><code>s(1)</code></td></tr>
+<tr><td>Categorical array</td><td>Repeated labels with a controlled set of categories</td><td><code>g = categorical(["A","B","A"])</code></td><td><code>categories(g)</code></td></tr>
+<tr><td><code>datetime</code> / <code>duration</code></td><td>Dates, timestamps, elapsed time</td><td><code>t = datetime("today")</code></td><td><code>t + days(7)</code></td></tr>
+<tr><td>Cell array</td><td>Heterogeneous values or variably sized content</td><td><code>C = {42,"x",rand(2)}</code></td><td><code>C{1}</code> content; <code>C(1)</code> cell</td></tr>
+<tr><td>Structure</td><td>Named fields for one record or nested configuration</td><td><code>s.name = "trial-01"</code></td><td><code>s.name</code></td></tr>
+<tr><td>Table</td><td>Column-oriented heterogeneous records</td><td><code>T = table(id,value)</code></td><td><code>T.value</code>, <code>T{:,"value"}</code></td></tr>
+<tr><td>Timetable</td><td>Table rows keyed by time</td><td><code>TT = timetable(time,value)</code></td><td><code>retime(TT,"daily","mean")</code></td></tr>
+<tr><td>Sparse array</td><td>Mostly-zero matrices</td><td><code>S = sparse(i,j,v)</code></td><td>Use standard array syntax</td></tr>
+</table>
+<div class="note"><b>Design test:</b> choose the smallest container that does not erase meaning. Use an array for a matrix; a table for named heterogeneous columns; a timetable when alignment and resampling depend on timestamps; a struct for configuration; a cell array when values genuinely differ in type or size.</div>
+<details><summary>Cell array braces versus parentheses</summary>
+<pre><button class="copy">Copy</button><code>C = {<span class="num">42</span>, <span class="str">"alpha"</span>, [<span class="num">1 2 3</span>]};
+
+C(<span class="num">1</span>)   <span class="com">% returns a 1x1 cell array containing 42</span>
+C{<span class="num">1</span>}  <span class="com">% returns the numeric value 42</span></code></pre>
+</details>
+</section>
+
+<section class="section" id="flow" data-level="foundation" data-search="control flow if elseif else switch for while break continue try catch warning error loops vectorization">
+<div class="section-head"><div><div class="kicker">07 · Language core</div><h2>Control flow without losing array thinking</h2></div><span class="level">Foundation</span></div>
+<div class="grid g3">
+<div class="card"><h3>Conditionals</h3><pre><button class="copy">Copy</button><code><span class="kw">if</span> score &gt;= <span class="num">90</span>
+    label = <span class="str">"high"</span>;
+<span class="kw">elseif</span> score &gt;= <span class="num">70</span>
+    label = <span class="str">"medium"</span>;
+<span class="kw">else</span>
+    label = <span class="str">"low"</span>;
+<span class="kw">end</span></code></pre></div>
+<div class="card"><h3>Loops</h3><pre><button class="copy">Copy</button><code>out = <span class="fn">zeros</span>(<span class="fn">size</span>(x));
+<span class="kw">for</span> k = <span class="num">1</span>:<span class="fn">numel</span>(x)
+    out(k) = x(k)^<span class="num">2</span>;
+<span class="kw">end</span>
+
+<span class="com">% Often clearer:</span>
+out = x.^<span class="num">2</span>;</code></pre></div>
+<div class="card"><h3>Error boundaries</h3><pre><button class="copy">Copy</button><code><span class="kw">try</span>
+    T = <span class="fn">readtable</span>(file);
+<span class="kw">catch</span> ME
+    <span class="fn">warning</span>(<span class="str">"Import failed: %s"</span>,ME.message)
+    T = <span class="fn">table</span>();
+<span class="kw">end</span></code></pre></div>
+</div>
+<div class="note warn"><b>Vectorization is a tool, not a ritual.</b> Prefer clear whole-array operations when they map cleanly to the problem. A readable loop is acceptable, especially after preallocation. Profile before rewriting complex code.</div>
+</section>
+
+<section class="section" id="functions" data-level="working" data-search="functions arguments validation local nested anonymous varargin name value function handle script scope workspace">
+<div class="section-head"><div><div class="kicker">08 · Language core</div><h2>Functions: make assumptions explicit</h2></div><span class="level">Working</span></div>
+<div class="grid g2">
+<div>
+<h3>A validated function</h3>
+<pre><button class="copy">Copy</button><code><span class="kw">function</span> stats = summarizeSignal(x, opts)
+<span class="kw">arguments</span>
+    x (<span class="num">1</span>,:) <span class="fn">double</span> {mustBeFinite}
+    opts.Center (<span class="num">1</span>,<span class="num">1</span>) <span class="fn">logical</span> = <span class="kw">true</span>
+<span class="kw">end</span>
+
+<span class="kw">if</span> opts.Center
+    x = x - <span class="fn">mean</span>(x);
+<span class="kw">end</span>
+
+stats.mean = <span class="fn">mean</span>(x);
+stats.std  = <span class="fn">std</span>(x);
+stats.max  = <span class="fn">max</span>(x);
+<span class="kw">end</span></code></pre>
+</div>
+<div>
+<h3>Function taxonomy</h3>
+<table>
+<tr><td><b>Function file</b></td><td>Reusable public entry point; file name matches primary function.</td></tr>
+<tr><td><b>Local function</b></td><td>Helper stored in the same script or function file.</td></tr>
+<tr><td><b>Nested function</b></td><td>Helper inside another function; can access parent workspace.</td></tr>
+<tr><td><b>Anonymous function</b></td><td>Compact function handle, such as <code>f = @(x) x.^2</code>.</td></tr>
+<tr><td><b>Function handle</b></td><td>A callable reference, such as <code>@mean</code> or <code>@(x) ...</code>.</td></tr>
+</table>
+</div>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Scripts</h3><p>Good for ordered exploratory steps and narrative analysis. They share workspace state, which is convenient but can hide dependencies.</p></div>
+<div class="card"><h3>Functions</h3><p>Good for stable logic. Inputs, outputs, and validation create an inspectable contract and make testing easier.</p></div>
+<div class="card"><h3>Packages</h3><p>Place functions in a <code>+packageName</code> folder to create namespaces: <code>signal.clean(x)</code>.</p></div>
+</div>
+<details><summary>Local functions inside a script</summary>
+<pre><button class="copy">Copy</button><code><span class="com">%% analysis.m</span>
+raw = [<span class="num">1 2 100 3 4</span>];
+clean = clipHigh(raw,<span class="num">10</span>);
+
+<span class="kw">function</span> y = clipHigh(x,limit)
+    y = x;
+    y(y &gt; limit) = limit;
+<span class="kw">end</span></code></pre>
+<p class="small muted">Current MATLAB documentation states that local functions can appear anywhere in scripts and live scripts except within conditional contexts; earlier releases required them after the script code.</p>
+</details>
+</section>
+
+<section class="section" id="data" data-level="working" data-search="data workflow readtable writetable readmatrix import data tables timetables missing fillmissing groupsummary retime synchronize clean transform">
+<div class="section-head"><div><div class="kicker">09 · Applied MATLAB</div><h2>Data workflows: import → validate → clean → derive → aggregate → export</h2></div><span class="level">Working</span></div>
+<div class="svgbox">
+<svg viewBox="0 0 1000 170" role="img" aria-label="Data workflow">
+<defs><marker id="arrow2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><polygon points="0 0,9 4.5,0 9" fill="#f6a019"/></marker></defs>
+<g fill="#102633" stroke="#4cc9c0">
+<rect x="25" y="43" width="125" height="70" rx="14"/><rect x="190" y="43" width="125" height="70" rx="14"/><rect x="355" y="43" width="125" height="70" rx="14"/><rect x="520" y="43" width="125" height="70" rx="14"/><rect x="685" y="43" width="125" height="70" rx="14"/><rect x="850" y="43" width="125" height="70" rx="14"/>
+</g>
+<g fill="#d6ebef" font-size="15" text-anchor="middle"><text x="87" y="84">Import</text><text x="252" y="84">Validate</text><text x="417" y="84">Clean</text><text x="582" y="84">Derive</text><text x="747" y="84">Aggregate</text><text x="912" y="84">Export</text></g>
+<g stroke="#f6a019" stroke-width="3" marker-end="url(#arrow2)"><line x1="150" y1="78" x2="180" y2="78"/><line x1="315" y1="78" x2="345" y2="78"/><line x1="480" y1="78" x2="510" y2="78"/><line x1="645" y1="78" x2="675" y2="78"/><line x1="810" y1="78" x2="840" y2="78"/></g>
+</svg>
+</div>
+<div class="grid g2">
+<div>
+<h3>Table-centered pipeline</h3>
+<pre><button class="copy">Copy</button><code>T = <span class="fn">readtable</span>(<span class="str">"observations.csv"</span>);
+
+<span class="com">% Inspect and validate</span>
+<span class="fn">head</span>(T)
+<span class="fn">summary</span>(T)
+<span class="fn">ismissing</span>(T)
+
+<span class="com">% Clean and derive</span>
+T.Value = <span class="fn">fillmissing</span>(T.Value,<span class="str">"linear"</span>);
+T.Rate = T.Value ./ T.ElapsedSeconds;
+
+<span class="com">% Aggregate and export</span>
+G = <span class="fn">groupsummary</span>(T,<span class="str">"Group"</span>,<span class="str">"mean"</span>,<span class="str">"Rate"</span>);
+<span class="fn">writetable</span>(G,<span class="str">"summary.csv"</span>);</code></pre>
+</div>
+<div>
+<h3>Pick the import function deliberately</h3>
+<table>
+<tr><td><code>readtable</code></td><td>Mixed column-oriented records with variable names.</td></tr>
+<tr><td><code>readmatrix</code></td><td>Mostly numeric rectangular data.</td></tr>
+<tr><td><code>readcell</code></td><td>Mixed content where you want cell-level preservation.</td></tr>
+<tr><td><code>load</code></td><td>MAT-files and saved MATLAB variables.</td></tr>
+<tr><td><code>importdata</code></td><td>Convenience import when format varies.</td></tr>
+<tr><td>Import Tool</td><td>Interactive preview and selection across several file classes.</td></tr>
+</table>
+</div>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Tables</h3><p>Use named variables for heterogeneous record columns. Access a variable with <code>T.Name</code>; subset the table with <code>T(rows,vars)</code>; extract contents with braces.</p></div>
+<div class="card"><h3>Timetables</h3><p>Use time-stamped rows for time-series data. Functions such as <code>retime</code> and <code>synchronize</code> align, resample, and combine temporal records.</p></div>
+<div class="card"><h3>Missingness</h3><p>Inspect with <code>ismissing</code>, remove with <code>rmmissing</code>, fill with <code>fillmissing</code>. The method should reflect a defensible data assumption.</p></div>
+</div>
+</section>
+
+<section class="section" id="plots" data-level="working" data-search="plots graphics visualization plot scatter histogram tiledlayout nexttile title xlabel ylabel legend colorbar surface imagesc animation canvas lab">
+<div class="section-head"><div><div class="kicker">10 · Applied MATLAB</div><h2>Visualization: plots as instruments, not decoration</h2></div><span class="level">Working</span></div>
+<div class="grid g2">
+<div>
+<h3>Modern multi-panel workflow</h3>
+<pre><button class="copy">Copy</button><code>x = <span class="fn">linspace</span>(<span class="num">0</span>,<span class="num">2</span>*pi,<span class="num">400</span>);
+y1 = <span class="fn">sin</span>(x);
+y2 = <span class="fn">cos</span>(<span class="num">2</span>*x);
+
+t = <span class="fn">tiledlayout</span>(<span class="num">2</span>,<span class="num">1</span>);
+<span class="fn">title</span>(t,<span class="str">"Signal comparison"</span>)
+
+<span class="fn">nexttile</span>
+<span class="fn">plot</span>(x,y1,<span class="str">"LineWidth"</span>,<span class="num">1.5</span>)
+<span class="fn">ylabel</span>(<span class="str">"sin(x)"</span>); <span class="fn">grid</span> on
+
+<span class="fn">nexttile</span>
+<span class="fn">plot</span>(x,y2,<span class="str">"LineWidth"</span>,<span class="num">1.5</span>)
+<span class="fn">xlabel</span>(<span class="str">"x"</span>); <span class="fn">ylabel</span>(<span class="str">"cos(2x)"</span>)
+<span class="fn">grid</span> on</code></pre>
+</div>
+<div class="lab">
+<h3>Interactive waveform lab</h3>
+<div class="lab-controls">
+<label>Wave <select id="wave"><option value="sin">sin</option><option value="cos">cos</option><option value="mix">mixed</option><option value="damped">damped</option></select></label>
+<label>Amplitude <input type="range" min="1" max="40" value="20" id="amp"></label>
+<label>Frequency <input type="range" min="1" max="8" value="2" id="freq"></label>
+</div>
+<canvas id="plotCanvas" width="760" height="230"></canvas>
+<div class="output" id="plotCode"></div>
+</div>
+</div>
+<div class="grid g4">
+<div class="card"><h3>Relationships</h3><p><code>plot</code>, <code>scatter</code>, <code>loglog</code>, <code>semilogy</code></p></div>
+<div class="card"><h3>Distributions</h3><p><code>histogram</code>, <code>boxchart</code>, <code>heatmap</code></p></div>
+<div class="card"><h3>Grids and fields</h3><p><code>imagesc</code>, <code>contour</code>, <code>surf</code>, <code>mesh</code></p></div>
+<div class="card"><h3>Layouts</h3><p><code>tiledlayout</code>, <code>nexttile</code>, shared labels, legends, colorbars</p></div>
+</div>
+<div class="note"><b>Current documentation preference:</b> use <code>tiledlayout</code> rather than <code>subplot</code> for new multi-panel layouts. It supports adjustable spacing, reflow, and better placement for shared visual elements.</div>
+</section>
+
+<section class="section" id="numerics" data-level="working" data-search="numerical methods linear algebra statistics optimization fft ode solve interpolation integration differentiation toolbox sparse">
+<div class="section-head"><div><div class="kicker">11 · Applied MATLAB</div><h2>Numerical workflows: identify the mathematical class first</h2></div><span class="level">Working</span></div>
+<div class="grid g3">
+<div class="card"><h3>Linear algebra</h3><p><code>A\b</code>, <code>eig</code>, <code>svd</code>, <code>qr</code>, <code>rank</code>, <code>cond</code>, sparse matrices. Ask whether the problem is dense, sparse, square, overdetermined, or ill-conditioned.</p></div>
+<div class="card"><h3>Signal-shaped analysis</h3><p><code>fft</code>, <code>ifft</code>, <code>interp1</code>, <code>gradient</code>, <code>diff</code>, moving statistics. Confirm sampling interval and axis units.</p></div>
+<div class="card"><h3>Calculus and equations</h3><p><code>integral</code>, <code>fzero</code>, ODE solvers such as <code>ode45</code>. Choose methods based on smoothness, stiffness, and error requirements.</p></div>
+</div>
+<pre><button class="copy">Copy</button><code><span class="com">% Fit a line with least squares</span>
+x = (<span class="num">0</span>:<span class="num">0.5</span>:<span class="num">5</span>)';
+y = <span class="num">3</span>*x + <span class="num">2</span> + <span class="num">0.4</span>*<span class="fn">randn</span>(<span class="fn">size</span>(x));
+
+X = [<span class="fn">ones</span>(<span class="fn">size</span>(x)) x];
+beta = X \ y;  <span class="com">% intercept and slope</span>
+
+yhat = X*beta;
+<span class="fn">plot</span>(x,y,<span class="str">"o"</span>,x,yhat,<span class="str">"-"</span>)</code></pre>
+<div class="note warn"><b>Toolbox boundary:</b> base MATLAB covers substantial numerical computing, but specialized statistics, optimization, signal processing, image processing, machine learning, control systems, and symbolic workflows may require additional products. Check the function documentation before assuming availability.</div>
+</section>
+
+<section class="section" id="engineering" data-level="advanced" data-search="software engineering debug breakpoint code analyzer profiler testing matlab.unittest project git source control preallocation performance packaging">
+<div class="section-head"><div><div class="kicker">12 · Engineering practice</div><h2>Move from analysis script to maintainable system</h2></div><span class="level">Advanced</span></div>
+<div class="svgbox">
+<svg viewBox="0 0 1000 255" role="img" aria-label="MATLAB engineering loop">
+<circle cx="500" cy="126" r="82" fill="#102633" stroke="#f6a019" stroke-width="3"/>
+<text x="500" y="115" fill="#f6a019" font-size="22" font-weight="700" text-anchor="middle">Reliable</text>
+<text x="500" y="143" fill="#f6a019" font-size="22" font-weight="700" text-anchor="middle">MATLAB code</text>
+<g fill="#102633" stroke="#4cc9c0" stroke-width="2">
+<rect x="60" y="30" width="185" height="65" rx="14"/><rect x="60" y="160" width="185" height="65" rx="14"/>
+<rect x="755" y="30" width="185" height="65" rx="14"/><rect x="755" y="160" width="185" height="65" rx="14"/>
+</g>
+<g fill="#d6ebef" text-anchor="middle"><text x="152" y="69" font-size="17">Static feedback</text><text x="152" y="199" font-size="17">Runtime diagnosis</text><text x="847" y="69" font-size="17">Regression safety</text><text x="847" y="199" font-size="17">Reproducible context</text></g>
+<g fill="#9eb8c2" text-anchor="middle" font-size="13"><text x="152" y="86">Code Analyzer</text><text x="152" y="216">breakpoints · profiler</text><text x="847" y="86">unit · performance tests</text><text x="847" y="216">projects · Git · packaging</text></g>
+</svg>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Performance discipline</h3>
+<div class="callout"><strong>1</strong><div><b>Measure first.</b> Use the Profiler and inspect the expensive lines.</div></div>
+<div class="callout"><strong>2</strong><div><b>Fix shape and allocation.</b> Preallocate outputs when loops grow arrays repeatedly.</div></div>
+<div class="callout"><strong>3</strong><div><b>Use appropriate algorithms.</b> A better formulation usually matters more than syntax.</div></div>
+<div class="callout"><strong>4</strong><div><b>Vectorize where it clarifies.</b> Avoid contorted expressions that obscure correctness.</div></div>
+<div class="callout"><strong>5</strong><div><b>Scale out last.</b> Parallelism does not repair a poor serial design.</div></div>
+</div>
+<div>
+<h3>Preallocation example</h3>
+<pre><button class="copy">Copy</button><code>n = <span class="num">100000</span>;
+out = <span class="fn">zeros</span>(<span class="num">1</span>,n); <span class="com">% allocate once</span>
+
+<span class="kw">for</span> k = <span class="num">1</span>:n
+    out(k) = <span class="fn">sqrt</span>(k);
+<span class="kw">end</span></code></pre>
+<h3>Profiler</h3>
+<pre><button class="copy">Copy</button><code><span class="fn">profile</span> on
+myWorkflow
+<span class="fn">profile</span> viewer</code></pre>
+</div>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Code Analyzer</h3><p>MATLAB continuously identifies coding problems and offers warnings, information, and in some cases automatic corrections. Treat it as an early feedback layer.</p></div>
+<div class="card"><h3>Debugging</h3><p>Set breakpoints, pause on errors, step through code, inspect local values, and use the call stack. Reduce the failing input until the assumption violation is visible.</p></div>
+<div class="card"><h3>Projects and source control</h3><p>Use projects to identify required files, manage settings, and collaborate. Source-control workflows can be operated from MATLAB panels.</p></div>
+</div>
+<h3>Basic function-based unit test</h3>
+<pre><button class="copy">Copy</button><code><span class="kw">function</span> tests = testNormalize
+tests = <span class="fn">functiontests</span>(<span class="fn">localfunctions</span>);
+<span class="kw">end</span>
+
+<span class="kw">function</span> testCentersMean(testCase)
+actual = normalizeVector([<span class="num">1 2 3</span>]);
+<span class="fn">verifyEqual</span>(testCase,<span class="fn">mean</span>(actual),<span class="num">0</span>,<span class="str">"AbsTol"</span>,<span class="num">1e-12</span>);
+<span class="kw">end</span></code></pre>
+</section>
+
+<section class="section" id="advanced" data-level="advanced" data-search="advanced oop classdef handle value classes app designer live scripts package namespace class properties methods events enum metaprogramming app">
+<div class="section-head"><div><div class="kicker">13 · Advanced MATLAB</div><h2>Use abstraction when it removes repeated cognitive load</h2></div><span class="level">Advanced</span></div>
+<div class="grid g3">
+<div class="card"><h3>Object-oriented MATLAB</h3><p>Classes can define properties, methods, events, enumerations, inheritance, and custom display behavior. Use a class when state and behavior belong together across multiple operations.</p></div>
+<div class="card"><h3>App Designer</h3><p>App Designer provides an integrated environment for layout and behavior. It includes UI components, grid layout management, and automatic reflow options for responsive interfaces.</p></div>
+<div class="card"><h3>Custom toolboxes</h3><p>Package code, data, apps, examples, and documentation into an installable <code>.mltbx</code> file when a reusable body of work has stabilized.</p></div>
+</div>
+<div class="grid g2">
+<div>
+<h3>Minimal value class</h3>
+<pre><button class="copy">Copy</button><code><span class="kw">classdef</span> SignalWindow
+    <span class="kw">properties</span>
+        Time (<span class="num">1</span>,:) <span class="fn">double</span>
+        Value (<span class="num">1</span>,:) <span class="fn">double</span>
+    <span class="kw">end</span>
+
+    <span class="kw">methods</span>
+        <span class="kw">function</span> obj = SignalWindow(t,v)
+            obj.Time = t;
+            obj.Value = v;
+        <span class="kw">end</span>
+
+        <span class="kw">function</span> m = rms(obj)
+            m = <span class="fn">sqrt</span>(<span class="fn">mean</span>(obj.Value.^<span class="num">2</span>));
+        <span class="kw">end</span>
+    <span class="kw">end</span>
+<span class="kw">end</span></code></pre>
+</div>
+<div>
+<h3>Choose abstraction by failure mode</h3>
+<table>
+<tr><th>Problem</th><th>Tool</th></tr>
+<tr><td>Repeated calculation with explicit inputs</td><td>Function</td></tr>
+<tr><td>Related public functions need a namespace</td><td>Package folder</td></tr>
+<tr><td>State and behavior travel together</td><td>Class</td></tr>
+<tr><td>Human operator needs guided interaction</td><td>App Designer</td></tr>
+<tr><td>Analysis needs narrative, controls, and visible output</td><td>Live script</td></tr>
+<tr><td>Reusable codebase needs distribution</td><td>Custom toolbox</td></tr>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="scale" data-level="advanced" data-search="parallel computing parfor gpuArray parfeval spmd gpu scale codegen matlab coder c++ python integration py pyrun external interfaces toolbox">
+<div class="section-head"><div><div class="kicker">14 · Scale & integration</div><h2>Scale outward only after profiling and boundary definition</h2></div><span class="level">Advanced</span></div>
+<div class="grid g3">
+<div class="card"><h3><code>parfor</code></h3><p>Use for independent loop iterations that can execute on parallel workers. The algorithm must tolerate nondeterministic scheduling and constrained variable patterns.</p><span class="tag">Parallel Computing Toolbox</span></div>
+<div class="card"><h3><code>gpuArray</code></h3><p>Move supported array computations to a GPU when the work is sufficiently large and parallel-friendly to outweigh transfer overhead.</p><span class="tag">Parallel Computing Toolbox</span></div>
+<div class="card"><h3><code>parfeval</code> and <code>spmd</code></h3><p>Use asynchronous function execution or explicit single-program-multiple-data patterns for more specialized parallel workflows.</p><span class="tag">Parallel Computing Toolbox</span></div>
+</div>
+<div class="grid g2">
+<div>
+<h3>Parallel loop</h3>
+<pre><button class="copy">Copy</button><code>n = <span class="num">100</span>;
+score = <span class="fn">zeros</span>(<span class="num">1</span>,n);
+
+<span class="kw">parfor</span> k = <span class="num">1</span>:n
+    score(k) = expensiveIndependentTrial(k);
+<span class="kw">end</span></code></pre>
+</div>
+<div>
+<h3>GPU-shaped workflow</h3>
+<pre><button class="copy">Copy</button><code>A = <span class="fn">gpuArray</span>(<span class="fn">rand</span>(<span class="num">5000</span>,<span class="num">5000</span>));
+B = A * A';
+result = <span class="fn">gather</span>(B);</code></pre>
+</div>
+</div>
+<h3>External language interfaces</h3>
+<div class="grid g2">
+<div class="card">
+<p>MATLAB can call external language functionality and can itself be called from other environments. Supported integration families include C, C++, Java, Python, .NET, COM, web services, and Fortran.</p>
+<pre><button class="copy">Copy</button><code><span class="com">% Call Python from MATLAB</span>
+wrapped = py.textwrap.wrap(<span class="str">"A long string to wrap"</span>);
+values = <span class="fn">pyrun</span>(<span class="str">"out = [x*x for x in data]"</span>, ...
+               <span class="str">"out"</span>, data={<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>});</code></pre>
+</div>
+<div class="card">
+<h3>MATLAB Coder boundary</h3>
+<p>MATLAB Coder can generate C or C++ code, libraries, executables, and MEX acceleration targets from supported MATLAB code. Treat code generation as a constrained target: supported language features, fixed assumptions, and input types matter.</p>
+<pre><button class="copy">Copy</button><code><span class="com">% Toolbox-dependent command-line entry point</span>
+<span class="fn">codegen</span> myAlgorithm -args {<span class="fn">zeros</span>(<span class="num">1</span>,<span class="num">10</span>)}</code></pre>
+<span class="tag">MATLAB Coder</span>
+</div>
+</div>
+</section>
+
+<section class="section" id="az" data-level="working" data-search="alphabet A Z map reference">
+<div class="section-head"><div><div class="kicker">15 · Reference</div><h2>A–Z map of MATLAB concepts</h2></div><span class="level">Working</span></div>
+<div class="az">
+<a href="#arrays"><b>A</b> Arrays</a><a href="#engineering"><b>B</b> Breakpoints</a><a href="#types"><b>C</b> Cells & categoricals</a>
+<a href="#data"><b>D</b> Data import</a><a href="#operators"><b>E</b> Element-wise ops</a><a href="#functions"><b>F</b> Functions</a>
+<a href="#plots"><b>G</b> Graphics</a><a href="#functions"><b>H</b> Handles</a><a href="#indexing"><b>I</b> Indexing</a>
+<a href="#scale"><b>J</b> Java bridge</a><a href="#advanced"><b>K</b> Keywords</a><a href="#flow"><b>L</b> Loops</a>
+<a href="#arrays"><b>M</b> Matrices</a><a href="#numerics"><b>N</b> Numerics</a><a href="#advanced"><b>O</b> OOP</a>
+<a href="#scale"><b>P</b> Parallelism</a><a href="#quiz"><b>Q</b> Quality checks</a><a href="#data"><b>R</b> Read/write</a>
+<a href="#functions"><b>S</b> Scripts</a><a href="#types"><b>T</b> Tables</a><a href="#engineering"><b>U</b> Unit tests</a>
+<a href="#engineering"><b>V</b> Vectorization</a><a href="#mental"><b>W</b> Workspace</a><a href="#types"><b>X</b> eXpressive containers</a>
+<a href="#data"><b>Y</b> Your pipeline</a><a href="#arrays"><b>Z</b> zeros & allocation</a>
+</div>
+</section>
+
+<section class="section" id="recipes" data-level="working" data-search="recipes cheatsheet workflow snippets common patterns filter group plot export function test table">
+<div class="section-head"><div><div class="kicker">16 · Reference</div><h2>Compact recipes</h2></div><span class="level">Working</span></div>
+<div class="grid g2">
+<div class="card"><h3>Filter rows in a table</h3><pre><button class="copy">Copy</button><code>keep = T.Status == <span class="str">"active"</span> &amp; T.Score &gt;= <span class="num">0.8</span>;
+active = T(keep,:);</code></pre></div>
+<div class="card"><h3>Group and summarize</h3><pre><button class="copy">Copy</button><code>G = <span class="fn">groupsummary</span>(T,<span class="str">"Category"</span>, ...
+                 [<span class="str">"mean"</span>,<span class="str">"std"</span>],<span class="str">"Value"</span>);</code></pre></div>
+<div class="card"><h3>Plot with a confidence band</h3><pre><button class="copy">Copy</button><code><span class="fn">fill</span>([x <span class="fn">fliplr</span>(x)], ...
+     [lo <span class="fn">fliplr</span>(hi)], ...
+     [<span class="num">0.8 0.8 0.8</span>],<span class="str">"EdgeColor"</span>,<span class="str">"none"</span>);
+<span class="fn">hold</span> on; <span class="fn">plot</span>(x,mu,<span class="str">"LineWidth"</span>,<span class="num">1.5</span>)</code></pre></div>
+<div class="card"><h3>Use a timetable</h3><pre><button class="copy">Copy</button><code>TT = <span class="fn">timetable</span>(time,value);
+daily = <span class="fn">retime</span>(TT,<span class="str">"daily"</span>,<span class="str">"mean"</span>);</code></pre></div>
+<div class="card"><h3>Inspect a failure</h3><pre><button class="copy">Copy</button><code><span class="fn">dbstop</span> <span class="kw">if</span> error
+myWorkflow
+<span class="fn">dbstack</span></code></pre></div>
+<div class="card"><h3>Run tests</h3><pre><button class="copy">Copy</button><code>results = <span class="fn">runtests</span>(<span class="str">"tests"</span>);
+<span class="fn">table</span>(results)</code></pre></div>
+</div>
+</section>
+
+<section class="section" id="pitfalls" data-level="working" data-search="pitfalls mistakes debugging confusion shadowing path dimensions orientation equality floating point growing arrays clear all eval">
+<div class="section-head"><div><div class="kicker">17 · Reference</div><h2>Common failure modes</h2></div><span class="level">Working</span></div>
+<table>
+<tr><th>Symptom</th><th>Likely issue</th><th>Repair</th></tr>
+<tr><td>“Incorrect dimensions for matrix multiplication”</td><td>Used <code>*</code> when you meant <code>.*</code>, or shapes are wrong.</td><td>Inspect <code>size(A)</code>, <code>size(B)</code>, and mathematical intent.</td></tr>
+<tr><td>A row vector silently changes an answer</td><td>Orientation mismatch or unintended expansion.</td><td>Assert shapes; transpose deliberately; avoid “fixing” dimensions blindly.</td></tr>
+<tr><td>Function not found or wrong function called</td><td>Path issue or name shadowing.</td><td>Use <code>which name -all</code>; avoid naming files after built-ins.</td></tr>
+<tr><td>Loop becomes slower as it runs</td><td>Array grows on each iteration.</td><td>Preallocate with <code>zeros</code>, <code>nan</code>, <code>cell</code>, or a suitable constructor.</td></tr>
+<tr><td>Floating-point equality surprises</td><td>Direct equality ignores numerical tolerance.</td><td>Compare <code>abs(a-b) &lt; tol</code> or use test tolerances.</td></tr>
+<tr><td>Table indexing returns the wrong kind of thing</td><td>Parentheses preserve a table; braces extract contents; dot selects variable.</td><td>Choose <code>T(rows,vars)</code>, <code>T{rows,vars}</code>, or <code>T.Var</code> intentionally.</td></tr>
+<tr><td>Code works only after manually running earlier lines</td><td>Hidden workspace dependency.</td><td>Convert assumptions into function inputs or initialize them explicitly.</td></tr>
+<tr><td>Unreadable one-liner is “vectorized”</td><td>Premature optimization.</td><td>Restore clarity, test behavior, then profile.</td></tr>
+</table>
+<div class="note danger"><b>Avoid defaulting to <code>clear all</code> and <code>eval</code>.</b> They often conceal architectural problems. Prefer explicit state, explicit names, functions, and focused cleanup.</div>
+</section>
+
+<section class="section" id="quiz" data-level="foundation" data-search="quiz check knowledge questions answers">
+<div class="section-head"><div><div class="kicker">18 · Practice</div><h2>Knowledge check</h2></div><span class="level">Foundation</span></div>
+<div class="quiz-q"><b>1. What is the difference between <code>A*B</code> and <code>A.*B</code>?</b><button class="btn reveal">Reveal answer</button><div class="answer"><code>A*B</code> is matrix multiplication; <code>A.*B</code> multiplies compatible elements pairwise.</div></div>
+<div class="quiz-q"><b>2. What does <code>A(:,3)</code> select?</b><button class="btn reveal">Reveal answer</button><div class="answer">Every row in the third column.</div></div>
+<div class="quiz-q"><b>3. Why prefer <code>A\b</code> over <code>inv(A)*b</code>?</b><button class="btn reveal">Reveal answer</button><div class="answer">It directly expresses solving <code>A*x=b</code> and lets MATLAB use an appropriate solver without explicitly forming the inverse.</div></div>
+<div class="quiz-q"><b>4. When is a timetable more suitable than a table?</b><button class="btn reveal">Reveal answer</button><div class="answer">When each row is associated with a time and temporal alignment, resampling, or synchronization is part of the analysis.</div></div>
+<div class="quiz-q"><b>5. What should happen before parallelization?</b><button class="btn reveal">Reveal answer</button><div class="answer">Make the serial workflow correct, profile it, identify the actual bottleneck, and confirm that the algorithm can benefit from the proposed form of parallelism.</div></div>
+</section>
+
+<section class="section" id="glossary" data-level="working" data-search="glossary definitions terms reference">
+<div class="section-head"><div><div class="kicker">19 · Reference</div><h2>Glossary</h2></div><span class="level">Working</span></div>
+<div class="glossary">
+<div class="term"><b>Array</b> — MATLAB’s universal data representation; variables are multidimensional arrays.</div>
+<div class="term"><b>Colon operator</b> — Creates ranges or selects entire dimensions.</div>
+<div class="term"><b>Element-wise operation</b> — Applies independently to compatible elements; often marked with a dot.</div>
+<div class="term"><b>Function handle</b> — Callable reference to a named or anonymous function.</div>
+<div class="term"><b>Implicit expansion</b> — Automatic expansion of compatible dimensions during operations.</div>
+<div class="term"><b>Linear index</b> — One-number position into an array, traversing columns first.</div>
+<div class="term"><b>Live script</b> — Interactive document combining code, narrative, output, controls, and tasks.</div>
+<div class="term"><b>MEX</b> — Compiled extension callable from MATLAB; often used for integration or acceleration.</div>
+<div class="term"><b>Path</b> — Ordered set of folders MATLAB searches for files and functions.</div>
+<div class="term"><b>Preallocation</b> — Reserving output storage before a loop to avoid repeated growth.</div>
+<div class="term"><b>Project</b> — MATLAB mechanism for organizing files, settings, dependencies, and collaboration.</div>
+<div class="term"><b>Script</b> — Saved command sequence sharing workspace state.</div>
+<div class="term"><b>Sparse array</b> — Memory-efficient representation of mostly-zero numeric arrays.</div>
+<div class="term"><b>Table</b> — Named, column-oriented heterogeneous container.</div>
+<div class="term"><b>Timetable</b> — Table with row times and time-specific alignment operations.</div>
+<div class="term"><b>Vectorization</b> — Expressing operations over entire arrays rather than scalar iteration.</div>
+<div class="term"><b>Workspace</b> — Current collection of variables visible to the executing context.</div>
+</div>
+</section>
+
+<section class="section" id="sources" data-level="working" data-search="official sources documentation links mathworks">
+<div class="section-head"><div><div class="kicker">20 · Sources</div><h2>Official documentation anchors</h2></div><span class="level">Working</span></div>
+<p class="muted">This guide is an original synthesis. Version-sensitive details should be checked against the documentation for the MATLAB release and licensed products available in your environment.</p>
+<div class="grid g2 small">
+<div class="card"><h3>Core MATLAB</h3>
+<ul>
+<li><a href="https://www.mathworks.com/help/matlab/index.html">MATLAB documentation</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/language-fundamentals.html">Language fundamentals</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/learn_matlab/matrices-and-arrays.html">Matrices and arrays</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/matlab_prog/scripts-and-functions.html">Scripts versus functions</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/ref/arguments.html">Argument validation</a></li>
+</ul></div>
+<div class="card"><h3>Data and graphics</h3>
+<ul>
+<li><a href="https://www.mathworks.com/help/matlab/tables.html">Tables</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/timetables.html">Timetables</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html">readtable</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/ref/tiledlayout.html">tiledlayout</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/ref/subplot.html">subplot note and tiledlayout recommendation</a></li>
+</ul></div>
+<div class="card"><h3>Software engineering</h3>
+<ul>
+<li><a href="https://www.mathworks.com/help/matlab/matlab_prog/check-code-for-errors-and-warnings.html">Code Analyzer</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/matlab_prog/profiling-for-improving-performance.html">Profiler</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/matlab-unit-test-framework.html">Testing frameworks</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/projects.html">Projects</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/source-control.html">Source control</a></li>
+</ul></div>
+<div class="card"><h3>Extension points</h3>
+<ul>
+<li><a href="https://www.mathworks.com/help/matlab/app-designer.html">App Designer</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/external-language-interfaces.html">External language interfaces</a></li>
+<li><a href="https://www.mathworks.com/help/matlab/call-python-libraries.html">Call Python from MATLAB</a></li>
+<li><a href="https://www.mathworks.com/help/parallel-computing/index.html">Parallel Computing Toolbox</a></li>
+<li><a href="https://www.mathworks.com/help/coder/index.html">MATLAB Coder</a></li>
+</ul></div>
+</div>
+</section>
+
+<footer>
+MATLAB A–Z Interactive Field Guide · self-contained HTML · designed as a durable learning and reference artifact.
+</footer>
+</main>
+</div>
+
+<script>
+const $$=(q,root=document)=>[...root.querySelectorAll(q)];
+const $=(q,root=document)=>root.querySelector(q);
+
+// Theme
+const themeBtn=$("#themeBtn");
+const savedTheme=localStorage.getItem("matlab-guide-theme")||"dark";
+document.documentElement.dataset.theme=savedTheme;
+themeBtn.onclick=()=>{
+ const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ document.documentElement.dataset.theme=next; localStorage.setItem("matlab-guide-theme",next);
+ drawPlot();
+};
+
+// Copy buttons
+$$(".copy").forEach(btn=>btn.onclick=async()=>{
+ const code=btn.parentElement.querySelector("code").innerText;
+ try{await navigator.clipboard.writeText(code); btn.textContent="Copied"; setTimeout(()=>btn.textContent="Copy",900)}
+ catch{btn.textContent="Select text"; setTimeout(()=>btn.textContent="Copy",1200)}
+});
+
+// Filter
+function applyFilter(){
+ const q=$("#search").value.toLowerCase().trim();
+ const level=$("#levelFilter").value;
+ $$(".section").forEach(s=>{
+   const text=(s.dataset.search+" "+s.innerText).toLowerCase();
+   s.classList.toggle("hide", (q && !text.includes(q)) || (level!=="all" && s.dataset.level!==level));
+ });
+}
+$("#search").addEventListener("input",applyFilter);
+$("#levelFilter").addEventListener("change",applyFilter);
+
+// Study checkpoints
+const checkpoints=$$(".checkpoint");
+const saved=JSON.parse(localStorage.getItem("matlab-checkpoints")||"[]");
+checkpoints.forEach((box,i)=>{box.checked=!!saved[i];box.addEventListener("change",updateProgress)});
+function updateProgress(){
+ const state=checkpoints.map(x=>x.checked); localStorage.setItem("matlab-checkpoints",JSON.stringify(state));
+ const done=state.filter(Boolean).length, pct=100*done/state.length;
+ $("#progressBar").style.width=pct+"%";
+ $("#progressText").textContent=`${done} of ${state.length} study checkpoints complete`;
+}
+updateProgress();
+
+// Matrix lab
+const matrixLab=$("#matrixLab"), matrixOut=$("#matrixOut");
+for(let displayRow=1;displayRow<=4;displayRow++){
+ for(let col=1;col<=4;col++){
+   const row=displayRow, value=row+(col-1)*4, linear=value;
+   const b=document.createElement("button"); b.className="cell"; b.textContent=value;
+   b.onclick=()=>{
+     $$(".cell",matrixLab).forEach(x=>x.classList.remove("on"));b.classList.add("on");
+     matrixOut.textContent=`Value ${value}: A(${row},${col}) = ${value}; linear index A(${linear}) = ${value}`;
+   };
+   matrixLab.appendChild(b);
+ }
+}
+
+// Operator tabs
+$$(".tab").forEach(btn=>btn.onclick=()=>{
+ $$(".tab").forEach(x=>x.classList.remove("on")); $$(".tab-content").forEach(x=>x.classList.remove("on"));
+ btn.classList.add("on"); $("#"+btn.dataset.tab).classList.add("on");
+});
+
+// Plot lab
+const canvas=$("#plotCanvas"),ctx=canvas.getContext("2d");
+function css(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()}
+function drawPlot(){
+ const type=$("#wave").value, amp=Number($("#amp").value)/20, freq=Number($("#freq").value);
+ const W=canvas.width,H=canvas.height; ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle=css("--line");ctx.lineWidth=1;
+ for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(i*W/8,0);ctx.lineTo(i*W/8,H);ctx.stroke()}
+ for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,i*H/6);ctx.lineTo(W,i*H/6);ctx.stroke()}
+ ctx.strokeStyle=css("--muted");ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+ ctx.strokeStyle=css("--accent");ctx.lineWidth=3;ctx.beginPath();
+ let matlabExpr="";
+ for(let px=0;px<W;px++){
+   const x=px/W*2*Math.PI, base=freq*x; let y;
+   if(type==="sin"){y=amp*Math.sin(base);matlabExpr=`y = ${amp.toFixed(2)} * sin(${freq} * x);`}
+   if(type==="cos"){y=amp*Math.cos(base);matlabExpr=`y = ${amp.toFixed(2)} * cos(${freq} * x);`}
+   if(type==="mix"){y=amp*(Math.sin(base)+.38*Math.sin(3*base));matlabExpr=`y = ${amp.toFixed(2)} * (sin(${freq} * x) + 0.38*sin(${3*freq} * x));`}
+   if(type==="damped"){y=amp*Math.exp(-.35*x)*Math.sin(base);matlabExpr=`y = ${amp.toFixed(2)} * exp(-0.35*x) .* sin(${freq} * x);`}
+   const py=H/2-y*H*.32; if(px===0)ctx.moveTo(px,py); else ctx.lineTo(px,py);
+ }
+ ctx.stroke(); $("#plotCode").textContent="x = linspace(0,2*pi,400); "+matlabExpr+" plot(x,y)";
+}
+["wave","amp","freq"].forEach(id=>$("#"+id).addEventListener("input",drawPlot)); drawPlot();
+
+// Quiz
+$$(".reveal").forEach(b=>b.onclick=()=>{const a=b.nextElementSibling;a.style.display=a.style.display==="block"?"none":"block";b.textContent=a.style.display==="block"?"Hide answer":"Reveal answer"});
+
+// Nav highlight
+const sections=$$("section[id]");
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(e=>{
+  if(e.isIntersecting){
+   $$(".nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+e.target.id));
+  }
+ });
+},{rootMargin:"-20% 0px -70% 0px"});
+sections.forEach(s=>observer.observe(s));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

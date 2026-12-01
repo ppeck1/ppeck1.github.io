@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vale A-to-Z Interactive Guide</title>
+<style>
+  :root{
+    --bg:#0d1117;--panel:#151b23;--panel2:#1f2937;--ink:#e6edf3;--muted:#9fb1c1;--accent:#7dd3fc;--accent2:#c084fc;--good:#86efac;--warn:#fde68a;--bad:#fca5a5;--line:#30363d;--code:#0b1020;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at top left,#172033 0,#0d1117 42%,#090c10 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  header{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 22px}.brand{font-weight:800;letter-spacing:.02em}.brand span{color:var(--accent)}
+  .wrap{display:grid;grid-template-columns:310px minmax(0,1fr);gap:22px;max-width:1500px;margin:auto;padding:22px}
+  nav{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;background:rgba(21,27,35,.86);border:1px solid var(--line);border-radius:18px;padding:16px}
+  nav input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1020;color:var(--ink);margin-bottom:12px}
+  nav a{display:block;padding:8px 10px;border-radius:10px;color:var(--muted);font-size:14px} nav a:hover{background:#1f2937;color:var(--ink);text-decoration:none}
+  main{min-width:0}.hero{padding:42px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(125,211,252,.14),rgba(192,132,252,.09)),rgba(21,27,35,.72);box-shadow:0 20px 60px rgba(0,0,0,.32)}
+  h1{font-size:clamp(34px,5vw,64px);line-height:1;margin:0 0 12px} h2{margin:46px 0 14px;font-size:30px;border-bottom:1px solid var(--line);padding-bottom:8px} h3{margin:28px 0 10px;color:#dbeafe} h4{margin:18px 0 8px;color:#e9d5ff}
+  .lede{font-size:19px;color:#c7d2fe;max-width:980px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.card{background:rgba(21,27,35,.88);border:1px solid var(--line);border-radius:18px;padding:18px}.card strong{color:white}.mini{font-size:13px;color:var(--muted)}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;margin:3px;color:#dbeafe;background:#111827;font-size:12px}.ok{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+  pre{background:var(--code);border:1px solid #263040;border-radius:16px;padding:16px;overflow:auto;position:relative} code{font-family:"Cascadia Code",Consolas,Menlo,monospace;font-size:13.5px} .copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:#111827;color:var(--ink);border-radius:9px;padding:5px 8px;cursor:pointer}
+  .note{border-left:4px solid var(--accent);background:rgba(125,211,252,.08);padding:13px 16px;border-radius:12px;margin:14px 0}.warning{border-left-color:var(--warn);background:rgba(253,230,138,.08)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:rgba(21,27,35,.65);border-radius:16px;overflow:hidden} th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top} th{background:#172033;color:#fff}
+  details{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:12px 0;background:rgba(21,27,35,.72)} summary{cursor:pointer;font-weight:700;color:#dbeafe}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tab{border:1px solid var(--line);border-radius:999px;background:#111827;color:var(--muted);padding:8px 12px;cursor:pointer}.tab.active{color:#07111d;background:var(--accent);border-color:var(--accent)}.tabpane{display:none}.tabpane.active{display:block}
+  .diagram{display:grid;place-items:center;background:#0b1020;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}.diagram svg{max-width:100%;height:auto}.quiz button,.btn{border:1px solid var(--line);background:#111827;color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px;cursor:pointer}.quiz button.correct{background:#064e3b}.quiz button.wrong{background:#7f1d1d}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.footer{color:var(--muted);font-size:13px;margin:60px 0 20px}
+  .kbd{font-family:monospace;background:#111827;border:1px solid var(--line);border-radius:6px;padding:2px 6px}.progress{height:8px;background:#111827;border-radius:99px;overflow:hidden}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:relative;top:auto;max-height:none}.two{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="vale">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="vale" data-library-root="../../">
+<header><div class="bar"><div class="brand">Vale <span>A-to-Z</span> Interactive Guide</div><div class="mini">Native safety • generational references • single ownership • regions</div></div><div class="progress"><div id="prog"></div></div></header>
+<div class="wrap">
+<nav>
+<input id="filter" placeholder="Filter sections…" />
+<a href="#orientation">0. Orientation</a><a href="#install">1. Install & Run</a><a href="#mental-model">2. Mental Model</a><a href="#syntax">3. Syntax Fundamentals</a><a href="#types">4. Types</a><a href="#functions">5. Functions</a><a href="#ownership">6. Ownership & References</a><a href="#structs">7. Structs</a><a href="#interfaces">8. Interfaces</a><a href="#collections">9. Collections</a><a href="#patterns">10. Patterns</a><a href="#generics">11. Generics</a><a href="#regions">12. Regions</a><a href="#ffi">13. FFI</a><a href="#unsafe">14. Unsafe</a><a href="#architecture">15. Architecture</a><a href="#practice">16. Practice Labs</a><a href="#comparisons">17. Comparisons</a><a href="#pitfalls">18. Pitfalls</a><a href="#references">19. References</a>
+</nav>
+<main>
+<section class="hero" id="top">
+<h1>Vale from simple to advanced</h1>
+<p class="lede">A dense, visual, single-file guide to Vale as a systems language: how to compile programs, how the syntax reads, how single ownership differs from Rust borrowing and C++ RAII, why generational references matter, how interfaces and generics compose, where regions fit, and how to think about Vale’s alpha-stage risk.</p>
+<div class="grid">
+<div class="card"><strong>Status:</strong> <span class="warn">alpha</span><p class="mini">Useful for learning and experimentation. Do not treat the language, tooling, or APIs as stable.</p></div>
+<div class="card"><strong>Core thesis:</strong><p class="mini">Native performance with memory safety using single ownership, generational references, and planned/experimental region mechanisms.</p></div>
+<div class="card"><strong>Best fit:</strong><p class="mini">Systems experiments, games/simulations, compiler/runtime research, FFI boundary design, memory-safety architecture.</p></div>
+<div class="card"><strong>Not this:</strong><p class="mini">Not Vala. Not the Vale prose-linter. This guide is for the Vale programming language at vale.dev.</p></div>
+</div>
+</section>
+
+<section id="orientation"><h2>0. Orientation: what Vale is</h2>
+<p>Vale is a native, ahead-of-time compiled programming language aiming for speed, safety, and ease. Its official site describes it as AOT compiled to LLVM, statically typed, and based around generational references and single ownership rather than garbage collection or a Rust-style borrow checker. It is explicitly described as alpha software, so this guide marks planned features separately from features you should expect to verify in the current compiler.</p>
+<div class="diagram"><svg viewBox="0 0 900 260" role="img" aria-label="Vale positioning map"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill="#7dd3fc"/></marker></defs><rect x="20" y="35" width="180" height="70" rx="16" fill="#172033" stroke="#7dd3fc"/><text x="110" y="65" text-anchor="middle" fill="#e6edf3">C / C++</text><text x="110" y="88" text-anchor="middle" fill="#9fb1c1">manual / RAII</text><rect x="360" y="35" width="180" height="70" rx="16" fill="#172033" stroke="#c084fc"/><text x="450" y="65" text-anchor="middle" fill="#e6edf3">Rust</text><text x="450" y="88" text-anchor="middle" fill="#9fb1c1">borrow checker</text><rect x="690" y="35" width="180" height="70" rx="16" fill="#172033" stroke="#86efac"/><text x="780" y="65" text-anchor="middle" fill="#e6edf3">GC languages</text><text x="780" y="88" text-anchor="middle" fill="#9fb1c1">runtime tracing</text><rect x="250" y="160" width="400" height="78" rx="18" fill="#0b1020" stroke="#fde68a"/><text x="450" y="193" text-anchor="middle" fill="#fff" font-size="20">Vale</text><text x="450" y="218" text-anchor="middle" fill="#9fb1c1">single ownership + generational refs + regions</text><path d="M200 105 C240 140 260 150 300 170" stroke="#7dd3fc" fill="none" marker-end="url(#a)"/><path d="M450 105 L450 160" stroke="#c084fc" fill="none" marker-end="url(#a)"/><path d="M690 105 C640 138 610 150 580 170" stroke="#86efac" fill="none" marker-end="url(#a)"/></svg></div>
+<table><tr><th>Question</th><th>Practical answer</th></tr><tr><td>Should I learn it now?</td><td>Yes if you are studying native memory-safety design. No if you need a stable production ecosystem today.</td></tr><tr><td>What does it teach?</td><td>Ownership without a borrow checker, runtime-checked reference validity, FFI isolation, and region-oriented allocation thinking.</td></tr><tr><td>Main caution?</td><td>Alpha language. Documentation, examples, and compiler behavior can drift. Verify every example against the current release.</td></tr></table>
+</section>
+
+<section id="install"><h2>1. Install, compile, and run</h2>
+<p>The official quickstart flow is: download the compiler, unzip it, place a <code>.vale</code> file in a module, build it with <code>valec build module=file.vale --output_dir build</code>, then run the produced executable.</p>
+<div class="two"><div><h3>Minimal program</h3><pre><button class="copy">copy</button><code>import stdlib.*;
+
+exported func main() {
+  println("Hello world!");
+}</code></pre></div><div><h3>Build command</h3><pre><button class="copy">copy</button><code># Linux/macOS-style shell
+~/Vale/valec build mymodule=hello.vale --output_dir build
+./build/main
+
+# Windows produces main.exe
+build\main.exe</code></pre></div></div>
+<div class="note warning"><strong>Setup note:</strong> older/current compiler builds may require Java/JDK pieces depending on distribution. Put the compiler directory on <span class="kbd">PATH</span> only after verifying the downloaded executable works directly.</div>
+<details><summary>Recommended project skeleton</summary><pre><button class="copy">copy</button><code>vale-playground/
+  Vale/                 # unzipped compiler, or external install
+  src/
+    main.vale
+    domain.vale
+  build/                # generated output
+  notes/
+    ownership.md
+    compiler-errors.md
+
+# Build one file
+valec build app=src/main.vale --output_dir build
+
+# Build a directory as a module
+valec build app=src --output_dir build</code></pre></details>
+</section>
+
+<section id="mental-model"><h2>2. Mental model</h2>
+<div class="grid"><div class="card"><strong>Single ownership</strong><p>Every owning object has one owner. Moving transfers responsibility. This gives deterministic destruction pressure without needing GC.</p></div><div class="card"><strong>Generational references</strong><p>References carry object-generation identity so stale references can be detected instead of silently becoming use-after-free bugs.</p></div><div class="card"><strong>Higher RAII</strong><p>Vale explores stronger “remember to eventually call this” resource discipline, generalizing cleanup beyond destructors.</p></div><div class="card"><strong>Regions</strong><p>Regions are intended to support allocation and borrow strategies that reduce overhead while preserving safety. Treat many region details as evolving.</p></div></div>
+<div class="diagram"><svg viewBox="0 0 930 300"><rect x="40" y="40" width="230" height="90" rx="18" fill="#172033" stroke="#7dd3fc"/><text x="155" y="78" text-anchor="middle" fill="#fff">Owner</text><text x="155" y="104" text-anchor="middle" fill="#9fb1c1">has object</text><rect x="350" y="40" width="230" height="90" rx="18" fill="#172033" stroke="#86efac"/><text x="465" y="78" text-anchor="middle" fill="#fff">Move</text><text x="465" y="104" text-anchor="middle" fill="#9fb1c1">old owner invalid</text><rect x="660" y="40" width="230" height="90" rx="18" fill="#172033" stroke="#c084fc"/><text x="775" y="78" text-anchor="middle" fill="#fff">New owner</text><text x="775" y="104" text-anchor="middle" fill="#9fb1c1">responsible</text><path d="M270 85 L350 85" stroke="#7dd3fc" stroke-width="3" marker-end="url(#a)"/><path d="M580 85 L660 85" stroke="#7dd3fc" stroke-width="3" marker-end="url(#a)"/><rect x="210" y="190" width="510" height="65" rx="16" fill="#0b1020" stroke="#fde68a"/><text x="465" y="218" text-anchor="middle" fill="#fff">Reference validity check</text><text x="465" y="240" text-anchor="middle" fill="#9fb1c1">ref points to object id + generation, not just raw address</text></svg></div>
+</section>
+
+<section id="syntax"><h2>3. Syntax fundamentals</h2>
+<p>Vale syntax is imperative and readable. Use semicolons, braces, function declarations, variables with inference, and <code>set</code> for reassignment.</p>
+<div class="tabs"><button class="tab active" data-tab="vars">Variables</button><button class="tab" data-tab="control">Control</button><button class="tab" data-tab="style">Style</button></div>
+<div id="vars" class="tabpane active"><pre><button class="copy">copy</button><code>import stdlib.*;
+
+exported func main() {
+  name = "Vale";          // inferred string
+  count = 3;              // inferred integer-like value
+  set count = count + 1;  // reassignment uses set
+  println("Hello " + name);
+}</code></pre></div>
+<div id="control" class="tabpane"><pre><button class="copy">copy</button><code>exported func main() {
+  n = 5;
+  if (n &gt; 3) {
+    println("larger");
+  } else {
+    println("smaller");
+  }
+
+  i = 0;
+  while (i &lt; 3) {
+    println(str(i));
+    set i = i + 1;
+  }
+}</code></pre></div>
+<div id="style" class="tabpane"><pre><button class="copy">copy</button><code>// Practical house style while learning Vale:
+// 1. Keep modules small.
+// 2. Name ownership transitions directly.
+// 3. Put one concept per file until compiler errors feel familiar.
+// 4. Keep a file of known-good examples for your compiler version.</code></pre></div>
+</section>
+
+<section id="types"><h2>4. Types</h2>
+<p>Vale is statically typed with type inference. The working habit is to let local expressions infer when obvious, then annotate public APIs and concept-heavy boundaries.</p>
+<table><tr><th>Type area</th><th>Use</th><th>Learning move</th></tr><tr><td>Primitive values</td><td>Numbers, booleans, strings.</td><td>Start with literals and printed examples.</td></tr><tr><td>Structs</td><td>Named product data.</td><td>Model owned domain objects.</td></tr><tr><td>Interfaces</td><td>Behavior contracts.</td><td>Model capabilities, not inheritance trees.</td></tr><tr><td>Arrays/collections</td><td>Sequences and aggregate operations.</td><td>Track mutability and ownership carefully.</td></tr><tr><td>Generic types</td><td>Reusable containers and algorithms.</td><td>Keep constraints explicit.</td></tr></table>
+<pre><button class="copy">copy</button><code>// Sketch-level pattern: annotate boundaries, infer local flow.
+func describeUser(name str, age int) str {
+  label = name + " age " + str(age);
+  return label;
+}</code></pre>
+</section>
+
+<section id="functions"><h2>5. Functions</h2>
+<p>Functions are the basic unit of behavior. <code>exported</code> marks a function callable from outside Vale, including the OS entrypoint and FFI-facing uses.</p>
+<pre><button class="copy">copy</button><code>func add(a int, b int) int {
+  return a + b;
+}
+
+exported func main() {
+  println(str(add(2, 3)));
+}</code></pre>
+<h3>Universal Function Call Syntax mental model</h3>
+<p>Vale advertises universal function call syntax, meaning a function can be read in a method-like style when it improves fluency. The design pressure is: keep data plain, keep behavior composable.</p>
+<pre><button class="copy">copy</button><code>// Conceptual readability pattern:
+// distance(player, target)
+// player.distance(target)
+// Both express: call a function with player as the first receiver-like argument.</code></pre>
+</section>
+
+<section id="ownership"><h2>6. Ownership and references</h2>
+<p>This is the center of Vale. Do not try to read it as Rust with different syntax. Read it as a language trying to get native safety through single ownership plus reference validation rather than compile-time lifetime proof everywhere.</p>
+<div class="grid"><div class="card"><strong>Own</strong><p>Responsible for object lifetime.</p></div><div class="card"><strong>Move</strong><p>Transfer ownership to another variable, object, or function.</p></div><div class="card"><strong>Borrow/reference</strong><p>Observe or access without owning. In Vale’s model, generational identity helps detect invalid references.</p></div><div class="card"><strong>Destroy</strong><p>End of owned lifetime, explicit or structured by scope/resource discipline.</p></div></div>
+<details open><summary>Ownership checklist before writing a function</summary><ol><li>Does this function consume the object?</li><li>Does it merely observe?</li><li>Does it mutate?</li><li>Does it return ownership?</li><li>Could any reference outlive the object?</li><li>Is this boundary FFI, unsafe, or region-sensitive?</li></ol></details>
+<div class="note"><strong>High-value habit:</strong> name functions by ownership effect: <code>makeThing</code>, <code>borrowThing</code>, <code>consumeThing</code>, <code>cloneThing</code>, <code>withThing</code>, <code>releaseThing</code>.</div>
+</section>
+
+<section id="structs"><h2>7. Structs</h2>
+<p>Structs model data with named fields. Use them as stable domain carriers, then attach behavior with functions rather than deep class hierarchies.</p>
+<pre><button class="copy">copy</button><code>struct Vec2 {
+  x float;
+  y float;
+}
+
+func length(v Vec2) float {
+  return sqrt(v.x * v.x + v.y * v.y);
+}</code></pre>
+<h3>Design pattern: state capsule</h3>
+<pre><button class="copy">copy</button><code>struct SimulationState {
+  tick int;
+  entities []Entity;
+}
+
+// Boundary idea:
+// update(state) consumes or mutates simulation state in one deliberate lane.
+// render(state) observes state without becoming authority over it.</code></pre>
+</section>
+
+<section id="interfaces"><h2>8. Interfaces</h2>
+<p>Interfaces describe behavior. Prefer small interfaces that name one capability. In systems code, this keeps authority narrow and makes ownership flow easier to audit.</p>
+<pre><button class="copy">copy</button><code>interface Drawable { }
+
+struct Sprite { path str; }
+
+impl Drawable for Sprite;
+
+func draw(d &Drawable) {
+  // polymorphic behavior boundary
+}</code></pre>
+<table><tr><th>Good interface</th><th>Bad interface</th></tr><tr><td><code>Readable</code>, <code>Drawable</code>, <code>Serializable</code>, <code>Tickable</code></td><td><code>Manager</code>, <code>Helper</code>, <code>ThingService</code>, <code>EverythingController</code></td></tr></table>
+</section>
+
+<section id="collections"><h2>9. Collections</h2>
+<p>Collections are where ownership mistakes become visible. When a collection owns elements, removing an element should make you ask: who owns it now?</p>
+<pre><button class="copy">copy</button><code>exported func main() {
+  planets = [#]("Venus", "Earth", "Mars");
+  foreach planet in planets {
+    println("Hello " + planet + "!");
+  }
+}</code></pre>
+<div class="diagram"><svg viewBox="0 0 900 180"><rect x="60" y="45" width="780" height="80" rx="18" fill="#0b1020" stroke="#30363d"/><g fill="#172033" stroke="#7dd3fc"><rect x="100" y="65" width="150" height="40" rx="10"/><rect x="280" y="65" width="150" height="40" rx="10"/><rect x="460" y="65" width="150" height="40" rx="10"/><rect x="640" y="65" width="150" height="40" rx="10"/></g><g fill="#e6edf3" font-size="15" text-anchor="middle"><text x="175" y="91">element 0</text><text x="355" y="91">element 1</text><text x="535" y="91">element 2</text><text x="715" y="91">element N</text></g><text x="450" y="150" fill="#9fb1c1" text-anchor="middle">Collection design question: does the collection own, borrow, copy, or view?</text></svg></div>
+</section>
+
+<section id="patterns"><h2>10. Patterns and destructuring</h2>
+<p>Patterns let you bind and decompose data directly. Use them to reduce noisy getter code and to make state-shape explicit.</p>
+<pre><button class="copy">copy</button><code>// Pattern-style thinking:
+// match value shape → bind names → handle exact case
+// This is especially useful for variants, destructuring, and domain states.</code></pre>
+<details><summary>Pattern design rule</summary><p>If a branch means “this state cannot happen,” encode that state out of the model if possible. Pattern matching is strongest when the type structure already narrowed the universe.</p></details>
+</section>
+
+<section id="generics"><h2>11. Generics and const generics</h2>
+<p>Generics let you write reusable types and functions. Vale’s official feature list includes generics and const generics. Use generics when the algorithm is truly shape-independent, not just to avoid naming concrete types.</p>
+<pre><button class="copy">copy</button><code>// Generic design sketch:
+// struct Box&lt;T&gt; { value T; }
+// func unwrap&lt;T&gt;(box Box&lt;T&gt;) T { return box.value; }
+
+// Keep generic APIs small:
+// - What does T need to do?
+// - Who owns T?
+// - Is T copied, moved, borrowed, or stored?</code></pre>
+<table><tr><th>Generic use</th><th>Good</th><th>Risk</th></tr><tr><td>Container</td><td><code>List&lt;T&gt;</code>, <code>Optional&lt;T&gt;</code></td><td>Hidden ownership transfer.</td></tr><tr><td>Algorithm</td><td>Sort comparable items.</td><td>Over-abstracting before the type contract is stable.</td></tr><tr><td>Const generic</td><td>Size or dimension known at compile time.</td><td>Compiler support and syntax may drift.</td></tr></table>
+</section>
+
+<section id="regions"><h2>12. Regions</h2>
+<p>Regions are Vale’s major advanced memory-system idea. The official site presents regions for different allocation strategies as planned, and project updates discuss region work. Treat regions as a design trajectory: allocation/lifetime zones that can reduce safety overhead by constraining where objects live and how they are referenced.</p>
+<div class="diagram"><svg viewBox="0 0 930 280"><rect x="60" y="45" width="230" height="170" rx="22" fill="#172033" stroke="#7dd3fc"/><text x="175" y="80" text-anchor="middle" fill="#fff">Region A</text><text x="175" y="112" text-anchor="middle" fill="#9fb1c1">arena-like / local</text><circle cx="135" cy="155" r="22" fill="#0b1020" stroke="#86efac"/><circle cx="215" cy="155" r="22" fill="#0b1020" stroke="#86efac"/><rect x="350" y="45" width="230" height="170" rx="22" fill="#172033" stroke="#c084fc"/><text x="465" y="80" text-anchor="middle" fill="#fff">Region B</text><text x="465" y="112" text-anchor="middle" fill="#9fb1c1">longer-lived</text><circle cx="425" cy="155" r="22" fill="#0b1020" stroke="#fde68a"/><circle cx="505" cy="155" r="22" fill="#0b1020" stroke="#fde68a"/><rect x="640" y="45" width="230" height="170" rx="22" fill="#172033" stroke="#86efac"/><text x="755" y="80" text-anchor="middle" fill="#fff">FFI / External</text><text x="755" y="112" text-anchor="middle" fill="#9fb1c1">isolated boundary</text><circle cx="755" cy="155" r="24" fill="#0b1020" stroke="#fca5a5"/><path d="M290 130 L350 130" stroke="#7dd3fc" stroke-dasharray="6 6"/><path d="M580 130 L640 130" stroke="#fca5a5" stroke-dasharray="6 6"/><text x="465" y="250" text-anchor="middle" fill="#9fb1c1">Advanced rule: crossing regions should be explicit, narrow, and auditable.</text></svg></div>
+<details><summary>Region-oriented design questions</summary><ol><li>Can this data die all at once?</li><li>Does this subsystem need stable references?</li><li>Is this allocation hot enough to justify region discipline?</li><li>Can external code corrupt this memory?</li><li>Would copying at the boundary be safer than sharing?</li></ol></details>
+</section>
+
+<section id="ffi"><h2>13. FFI: externs and exports</h2>
+<p>Vale’s FFI story is central to its safety claim. The design pressure is to avoid letting unsafe external memory behavior silently poison safe Vale memory. The official material describes exported functions as callable by the OS or other languages and highlights “Fearless FFI” as part of the safety strategy.</p>
+<pre><button class="copy">copy</button><code>// Vale → outside world
+exported func main() {
+  println("entrypoint or exported boundary");
+}
+
+// Outside world → Vale / Vale → C boundaries are where you document:
+// - ownership of each pointer/reference
+// - lifetime expectation
+// - allocation domain
+// - error convention
+// - who frees what
+// - whether copying is required</code></pre>
+<table><tr><th>FFI boundary checklist</th><th>Why it matters</th></tr><tr><td>Who allocates?</td><td>Allocator mismatch causes leaks or corruption.</td></tr><tr><td>Who frees?</td><td>Double-free and forgotten-free live here.</td></tr><tr><td>Can external code retain pointer?</td><td>Retained references can outlive Vale’s object.</td></tr><tr><td>Can callbacks re-enter Vale?</td><td>Reentrancy can violate simple state assumptions.</td></tr><tr><td>Can you copy instead?</td><td>Copies are slower but often safer at trust boundaries.</td></tr></table>
+</section>
+
+<section id="unsafe"><h2>14. Unsafe and check overrides</h2>
+<p>Unsafe features are not a failure. They are pressure valves. The important part is to make unsafe code small, named, reviewed, and surrounded by checked invariants.</p>
+<div class="note warning"><strong>Rule:</strong> never hide unsafe behavior behind a friendly name. Use names such as <code>unsafeBorrowRaw</code>, <code>ffiUncheckedCast</code>, or <code>trustedRegionBridge</code> so reviewers know where the proof obligation lives.</div>
+<pre><button class="copy">copy</button><code>// Unsafe boundary comment template:
+// SAFETY CLAIM:
+// PRECONDITIONS:
+// OWNERSHIP:
+// LIFETIME:
+// FAILURE MODE:
+// TEST COVERAGE:
+// REVIEWED BY / DATE:</code></pre>
+</section>
+
+<section id="architecture"><h2>15. Architecture patterns in Vale</h2>
+<div class="grid"><div class="card"><strong>1. Ownership lanes</strong><p>Group functions by whether they create, observe, mutate, transfer, or destroy.</p></div><div class="card"><strong>2. Region capsules</strong><p>Keep short-lived, high-churn data in explicit subsystems.</p></div><div class="card"><strong>3. FFI membranes</strong><p>Do not scatter C calls across business logic. Put them behind one audited module.</p></div><div class="card"><strong>4. Interface seams</strong><p>Use small behavior contracts to keep subsystems replaceable.</p></div></div>
+<pre><button class="copy">copy</button><code>src/
+  main.vale              # composition root
+  domain/
+    entity.vale          # structs + pure-ish behavior
+    simulation.vale      # state transition authority
+  memory/
+    regions.vale         # region/ownership helpers
+  ffi/
+    c_api.vale           # unsafe/external membrane
+  adapters/
+    renderer.vale        # interface implementations
+  tests/
+    ownership_cases.vale # version-pinned examples</code></pre>
+</section>
+
+<section id="practice"><h2>16. Practice labs</h2>
+<details open><summary>Lab 1: Hello, variables, reassignment</summary><p>Create <code>hello.vale</code>, print a name, reassign the name with <code>set</code>, rebuild, and confirm output changes.</p></details>
+<details><summary>Lab 2: Model a vector</summary><p>Create a <code>Vec2</code> struct, write <code>length</code>, then add a <code>normalize</code> function. Write down which functions consume, observe, or return new values.</p></details>
+<details><summary>Lab 3: Collection ownership trace</summary><p>Create a collection of small structs. Add, iterate, remove, and document where ownership appears to move. Compiler errors are part of the lesson.</p></details>
+<details><summary>Lab 4: Interface seam</summary><p>Define a tiny interface such as <code>Drawable</code> or <code>Tickable</code>. Implement it for two structs. Keep the interface smaller than feels comfortable.</p></details>
+<details><summary>Lab 5: FFI safety memo</summary><p>Before writing any extern call, write the boundary checklist. The memo matters more than the call itself.</p></details>
+<div class="quiz card"><strong>Quick check</strong><p>What should you do when a Vale feature appears in docs but fails in your compiler?</p><button data-answer="wrong">Assume your code is logically wrong.</button><button data-answer="correct">Check version, release notes, current examples, and whether the feature is planned/experimental.</button><button data-answer="wrong">Switch to unsafe immediately.</button><p id="quizout" class="mini"></p></div>
+</section>
+
+<section id="comparisons"><h2>17. Comparisons</h2>
+<table><tr><th>Language</th><th>Safety strategy</th><th>Strength</th><th>Tradeoff</th></tr><tr><td>C</td><td>Manual discipline.</td><td>Maximum control and portability.</td><td>Memory bugs are easy.</td></tr><tr><td>C++</td><td>RAII, types, conventions, sanitizers.</td><td>Huge ecosystem, high performance.</td><td>Complex, partial safety.</td></tr><tr><td>Rust</td><td>Ownership + borrow checker + lifetimes.</td><td>Strong compile-time guarantees.</td><td>Learning curve and lifetime friction.</td></tr><tr><td>Go</td><td>Garbage collection + simple concurrency.</td><td>Fast development, services.</td><td>GC/runtime overhead and less low-level control.</td></tr><tr><td>Zig</td><td>Explicit allocation + safety checks.</td><td>Clear systems programming model.</td><td>Less automatic memory safety than Rust-like systems.</td></tr><tr><td>Vale</td><td>Single ownership + generational refs + planned regions.</td><td>Research-rich native safety design.</td><td>Alpha maturity and smaller ecosystem.</td></tr></table>
+</section>
+
+<section id="pitfalls"><h2>18. Pitfalls and survival rules</h2>
+<div class="grid"><div class="card"><strong>Pitfall: treating docs as timeless</strong><p>Vale changes. Pin compiler version and save working examples.</p></div><div class="card"><strong>Pitfall: Rust translation</strong><p>Vale’s model is adjacent, not identical. Do not force lifetime thinking onto every concept.</p></div><div class="card"><strong>Pitfall: ignoring ownership in names</strong><p>Bad names hide transfer. Names should expose authority and lifetime.</p></div><div class="card"><strong>Pitfall: unsafe sprawl</strong><p>Unsafe code belongs in tiny membranes with written proof obligations.</p></div></div>
+<details><summary>One-page Vale learning sequence</summary><ol><li>Compile hello world.</li><li>Use variables, <code>set</code>, loops, and functions.</li><li>Write structs and simple functions.</li><li>Trace ownership moves in examples.</li><li>Use collections and document element ownership.</li><li>Add interfaces for behavior seams.</li><li>Write generic sketches, then verify syntax.</li><li>Study generational references conceptually.</li><li>Study regions as evolving design, not fixed production substrate.</li><li>Write an FFI boundary checklist before any external call.</li></ol></details>
+</section>
+
+<section id="references"><h2>19. References and version notes</h2>
+<p>This guide is based on the public Vale site, the official guide, and the ValeLang compiler repository. The source material describes Vale as alpha, with features including AOT compilation to LLVM, static typing with inference, single ownership, generational references, Higher RAII, interfaces, generics, patterns, FFI, unsafe mechanisms, and planned/ongoing region work.</p>
+<ul><li><a href="https://vale.dev/">Vale official site</a></li><li><a href="https://vale.dev/guide/introduction">Vale Guide: Introduction</a></li><li><a href="https://github.com/ValeLang/Vale">ValeLang/Vale GitHub repository</a></li><li><a href="https://verdagon.dev/blog/generational-references">Generational references article</a></li><li><a href="https://vale.dev/memory-safe">Vale memory-safety strategy</a></li></ul>
+<div class="footer">Generated as a single offline HTML artifact. No external JavaScript required. Last checked against public sources on 2026-06-02.</div>
+</section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+$$('pre').forEach(pre=>{ if(!pre.querySelector('.copy')){const b=document.createElement('button');b.className='copy';b.textContent='copy';pre.prepend(b);} });
+$$('.copy').forEach(btn=>btn.addEventListener('click',()=>{const code=btn.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900);}));
+$$('.tab').forEach(t=>t.addEventListener('click',()=>{const id=t.dataset.tab;$$('.tab').forEach(x=>x.classList.remove('active'));$$('.tabpane').forEach(x=>x.classList.remove('active'));t.classList.add('active');$('#'+id).classList.add('active');}));
+$('#filter').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$$('nav a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none');});
+window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;$('#prog').style.width=p+'%';});
+$$('.quiz button').forEach(b=>b.addEventListener('click',()=>{const ok=b.dataset.answer==='correct';b.classList.add(ok?'correct':'wrong');$('#quizout').textContent=ok?'Correct. With alpha tools, version-check before assuming semantic error.':'Not quite. Alpha feature drift is a normal failure mode.';}));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWK, sed & jq — A-to-Z Interactive Field Guide</title>
+<meta name="description" content="A dense, interactive, single-file field guide to sed, AWK, and jq: foundations, mental models, portability, recipes, labs, visuals, and advanced techniques.">
+<style>
+:root{
+  --bg:#071018; --panel:#0d1822; --panel2:#101f2b; --ink:#d8e5e8; --muted:#91a6ad;
+  --line:#243845; --accent:#7dd3c7; --accent2:#e4b363; --accent3:#b8a1ff; --danger:#ff8c8c;
+  --good:#8bd69b; --shadow:0 10px 34px rgba(0,0,0,.25); --code:#061018;
+  --sidebar:292px; --radius:16px;
+}
+[data-theme="light"]{
+  --bg:#f4f7f6; --panel:#ffffff; --panel2:#eef5f3; --ink:#17252b; --muted:#536970;
+  --line:#cfdfdf; --accent:#087f78; --accent2:#a25c00; --accent3:#6750b4; --danger:#b42318;
+  --good:#147d37; --shadow:0 10px 34px rgba(40,70,76,.12); --code:#102027;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,kbd,pre,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+code{font-size:.91em;background:rgba(125,211,199,.1);padding:.11rem .33rem;border-radius:5px;color:var(--accent)}
+pre{white-space:pre;overflow:auto;background:var(--code);color:#d7e9eb;border:1px solid var(--line);border-radius:12px;padding:1rem 1.05rem;font-size:.83rem;line-height:1.52;margin:.75rem 0 1rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+pre code{background:transparent;color:inherit;padding:0}.shell::before{content:"$ ";color:var(--accent2)}
+button,select,input,textarea{font:inherit} button{cursor:pointer}
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));width:0;z-index:100}
+.shell-layout{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);overflow:auto;background:#08141d;border-right:1px solid var(--line);padding:1rem .9rem 2rem;z-index:30}
+[data-theme="light"] .sidebar{background:#edf5f4}
+.brand{display:flex;gap:.68rem;align-items:center;margin:.2rem .25rem .85rem}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--accent),var(--accent3));display:grid;place-items:center;color:#071018;font-weight:900;box-shadow:var(--shadow)}
+.brand h1{font-size:.98rem;margin:0;line-height:1.15}.brand small{display:block;color:var(--muted);font-size:.71rem;margin-top:.22rem}
+.sidebar input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:.65rem .7rem;border-radius:10px;margin:.28rem 0 .75rem}
+.nav-group-title{color:var(--accent2);font-size:.7rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;margin:.95rem .36rem .3rem}.nav a{display:block;padding:.29rem .42rem;border-radius:7px;color:var(--muted);font-size:.79rem}.nav a:hover,.nav a.active{color:var(--ink);background:rgba(125,211,199,.11);text-decoration:none}.side-actions{display:flex;gap:.4rem;margin:.7rem .2rem}.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:.42rem .55rem;font-size:.77rem}
+main{grid-column:2;padding:2.25rem clamp(1.1rem,3.5vw,4rem) 4rem;max-width:1580px;width:100%}
+.hero{background:radial-gradient(circle at 78% 12%,rgba(184,161,255,.15),transparent 27%),radial-gradient(circle at 85% 82%,rgba(125,211,199,.11),transparent 26%),var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(1.3rem,3vw,2.5rem);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.eyebrow{font-size:.73rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent2);font-weight:850}.hero h2{font-size:clamp(2rem,5vw,4.6rem);line-height:1.02;margin:.42rem 0 .72rem;letter-spacing:-.055em}.hero p{max-width:880px;color:var(--muted);font-size:1rem}.tool-strip{display:flex;flex-wrap:wrap;gap:.52rem;margin-top:1.15rem}.chip{padding:.38rem .62rem;border-radius:999px;background:rgba(125,211,199,.1);border:1px solid rgba(125,211,199,.25);font-size:.75rem}.chip b{color:var(--accent)}
+.section{padding-top:3rem;scroll-margin-top:1rem}.section h2{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.12;margin:0 0 .62rem;letter-spacing:-.035em}.section h3{font-size:1.22rem;margin:2rem 0 .5rem;color:var(--accent)}.section h4{font-size:1rem;margin:1.35rem 0 .38rem;color:var(--accent2)}.lead{color:var(--muted);max-width:1050px}
+.grid{display:grid;gap:1rem}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1rem .95rem;box-shadow:var(--shadow)}.card h3,.card h4{margin-top:0}.card p:last-child{margin-bottom:0}.soft{background:var(--panel2);box-shadow:none}.kicker{font-size:.72rem;text-transform:uppercase;letter-spacing:.11em;color:var(--accent2);font-weight:800}.big{font-size:1.45rem;font-weight:850;letter-spacing:-.03em}.muted{color:var(--muted)}
+.callout{border-left:4px solid var(--accent);background:rgba(125,211,199,.08);padding:.75rem .9rem;border-radius:0 11px 11px 0;margin:.8rem 0}.warn{border-left-color:var(--accent2);background:rgba(228,179,99,.09)}.danger{border-left-color:var(--danger);background:rgba(255,140,140,.08)}
+table{width:100%;border-collapse:collapse;font-size:.87rem;margin:.75rem 0 1rem;background:var(--panel)} th,td{padding:.57rem .62rem;border:1px solid var(--line);vertical-align:top;text-align:left}th{color:var(--accent2);background:var(--panel2);font-size:.76rem;letter-spacing:.04em;text-transform:uppercase}td code{white-space:nowrap}
+.code-wrap{position:relative}.copy{position:absolute;right:.55rem;top:.5rem;border:1px solid var(--line);background:rgba(13,24,34,.88);color:#cbdde0;border-radius:7px;padding:.22rem .44rem;font-size:.7rem;z-index:2}.copy:hover{border-color:var(--accent)}
+details{border:1px solid var(--line);border-radius:12px;padding:.66rem .78rem;background:var(--panel);margin:.58rem 0}summary{cursor:pointer;font-weight:740;color:var(--accent);list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"＋ ";color:var(--accent2)}details[open] summary::before{content:"− "}
+svg{max-width:100%;height:auto}.diagram{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:.75rem;overflow:auto}.diagram text{font-family:Inter,Arial,sans-serif}.diagram .box{fill:rgba(125,211,199,.08);stroke:#4a7476;stroke-width:1.5}.diagram .box2{fill:rgba(184,161,255,.08);stroke:#7867a8;stroke-width:1.5}.diagram .box3{fill:rgba(228,179,99,.08);stroke:#95753e;stroke-width:1.5}.diagram .line{stroke:#7dd3c7;stroke-width:2;fill:none;marker-end:url(#arrow)}.diagram .label{fill:#d8e5e8;font-size:14px;font-weight:700}.diagram .small{fill:#91a6ad;font-size:12px}
+.lab{background:linear-gradient(145deg,rgba(125,211,199,.05),rgba(184,161,255,.04)),var(--panel);border:1px solid var(--line);border-radius:18px;padding:1rem}.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.lab label{display:block;color:var(--accent2);font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;margin:.4rem 0 .28rem}.lab textarea,.lab input,.lab select{width:100%;background:var(--code);color:#d8e5e8;border:1px solid var(--line);border-radius:9px;padding:.63rem;font-family:"SFMono-Regular",Consolas,monospace;font-size:.82rem}.lab textarea{min-height:190px;resize:vertical}.lab .run{border:0;border-radius:9px;padding:.58rem .8rem;background:var(--accent);color:#052027;font-weight:850;margin-top:.62rem}.lab .secondary{border:1px solid var(--line);border-radius:9px;padding:.55rem .72rem;background:var(--panel2);color:var(--ink);font-weight:730;margin:.62rem .35rem 0 0}.output{min-height:190px;background:#061018;border:1px solid var(--line);border-radius:9px;padding:.63rem;white-space:pre-wrap;overflow:auto;font-family:"SFMono-Regular",Consolas,monospace;font-size:.82rem;color:#d8e5e8}.tiny{font-size:.76rem;color:var(--muted)}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}.tab-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:.42rem .7rem;font-size:.79rem}.tab-btn.active{background:rgba(125,211,199,.14);color:var(--accent);border-color:rgba(125,211,199,.4)}.tab-panel{display:none}.tab-panel.active{display:block}
+.recipe-toolbar{display:flex;gap:.55rem;flex-wrap:wrap;margin:.7rem 0}.recipe-toolbar input,.recipe-toolbar select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:.55rem .65rem}.recipe{display:block}.recipe.hide{display:none}.tag{display:inline-block;font-size:.68rem;line-height:1;padding:.25rem .4rem;margin:.12rem .15rem .12rem 0;border-radius:999px;color:var(--muted);border:1px solid var(--line);background:var(--panel2)}
+.quiz-question{padding:.75rem 0;border-bottom:1px solid var(--line)}.quiz-question:last-child{border:0}.quiz-question button{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:.52rem .62rem;border-radius:8px;margin:.35rem 0}.quiz-question button.correct{border-color:var(--good);color:var(--good)}.quiz-question button.wrong{border-color:var(--danger);color:var(--danger)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;background:var(--panel2);padding:.08rem .32rem;border-radius:5px;font-size:.75rem}.footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.2rem 0;color:var(--muted);font-size:.78rem}
+.mobile-top{display:none}.scroll-top{position:fixed;right:1rem;bottom:1rem;border:1px solid var(--line);background:var(--panel);color:var(--accent);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;box-shadow:var(--shadow);z-index:25}
+ul.tight,ol.tight{padding-left:1.2rem;margin:.4rem 0}.tight li{margin:.18rem 0}.cols{columns:2;column-gap:2rem}.no-break{break-inside:avoid}
+@media(max-width:1060px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:1fr}.lab-grid{grid-template-columns:1fr}.cols{columns:1}}
+@media(max-width:840px){.shell-layout{display:block}.sidebar{transform:translateX(-102%);transition:.2s;width:min(90vw,320px)}.sidebar.open{transform:translateX(0)}main{padding:4.5rem 1rem 3rem}.mobile-top{display:flex;position:fixed;top:0;left:0;right:0;z-index:20;align-items:center;justify-content:space-between;background:rgba(7,16,24,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.62rem .78rem}.mobile-top button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.35rem .52rem}.grid-2,.grid-4{grid-template-columns:1fr}}
+@media print{.sidebar,.mobile-top,.scroll-top,#progress,.copy,.lab button,.recipe-toolbar,.tabs{display:none!important}.shell-layout{display:block}main{padding:0;max-width:none}.section{padding-top:1.2rem}.card,.diagram,.lab,details{box-shadow:none;break-inside:avoid}body{background:white;color:#111}pre{white-space:pre-wrap}.tab-panel{display:block!important}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="awk-sed-jq">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="awk-sed-jq" data-library-root="../../">
+<div id="progress"></div>
+<div class="mobile-top"><strong>AWK · sed · jq</strong><button id="menuBtn">☰ Contents</button></div>
+<div class="shell-layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">|&gt;</div><div><h1>AWK · sed · jq</h1><small>A-to-Z interactive field guide</small></div></div>
+  <input id="navSearch" placeholder="Filter contents…" aria-label="Filter navigation">
+  <div class="side-actions"><button class="icon-btn" id="themeBtn">◐ Theme</button><button class="icon-btn" onclick="window.print()">⎙ Print</button></div>
+  <nav class="nav" id="nav">
+    <div class="nav-group-title">Orientation</div>
+    <a href="#start">Start here</a><a href="#mental-model">Mental model</a><a href="#environment">Environment</a><a href="#shell-foundations">Shell foundations</a><a href="#regex">Regex field notes</a>
+    <div class="nav-group-title">sed</div>
+    <a href="#sed">sed: stream editing</a><a href="#sed-cycle">Execution cycle</a><a href="#sed-addresses">Addresses & commands</a><a href="#sed-advanced">Advanced sed</a>
+    <div class="nav-group-title">AWK</div>
+    <a href="#awk">AWK: record processing</a><a href="#awk-model">Execution model</a><a href="#awk-language">Language core</a><a href="#awk-advanced">Advanced AWK</a>
+    <div class="nav-group-title">jq</div>
+    <a href="#jq">jq: JSON filters</a><a href="#jq-model">Filter model</a><a href="#jq-language">Language core</a><a href="#jq-advanced">Advanced jq</a>
+    <div class="nav-group-title">Synthesis</div>
+    <a href="#compose">Compose pipelines</a><a href="#builder">Pipeline builder</a><a href="#lab">Transformation lab</a><a href="#recipes">Recipe atlas</a><a href="#decision">Decision map</a><a href="#debug">Debugging</a><a href="#exercises">Exercises</a><a href="#quiz">Knowledge check</a><a href="#cheatsheet">Cheat sheets</a><a href="#glossary">Glossary</a><a href="#sources">Sources</a>
+  </nav>
+</aside>
+<main>
+<section class="hero" id="start">
+  <div class="eyebrow">Command-line data transformation · self-contained reference</div>
+  <h2>AWK, <span style="color:var(--accent)">sed</span>, and <span style="color:var(--accent3)">jq</span></h2>
+  <p>Three small languages for reshaping streams. This guide builds from pipes and quoting to sed state machines, AWK programs, jq filter algebra, production-safe composition, and reusable recipes. It is designed as a tutorial, field manual, and refresher.</p>
+  <div class="tool-strip">
+    <span class="chip"><b>sed</b> edits line-oriented text</span>
+    <span class="chip"><b>AWK</b> computes over records and fields</span>
+    <span class="chip"><b>jq</b> transforms JSON values and streams</span>
+    <span class="chip"><b>Portable core</b> marked separately from extensions</span>
+    <span class="chip"><b>Labs</b> run locally in this page</span>
+  </div>
+</section>
+
+<section class="section" id="mental-model">
+<h2>1. One pipeline, three different abstractions</h2>
+<p class="lead">These tools overlap, but their native mental models differ. Select the tool whose input structure matches the problem. Escalate from one tool to another when the structure changes.</p>
+<div class="diagram">
+<svg viewBox="0 0 1120 260" role="img" aria-label="Diagram showing bytes becoming lines, records, fields and JSON values">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#7dd3c7"/></marker></defs>
+<rect class="box3" x="25" y="70" width="170" height="110" rx="15"/><text class="label" x="110" y="105" text-anchor="middle">Input stream</text><text class="small" x="110" y="132" text-anchor="middle">bytes · lines · JSON texts</text><text class="small" x="110" y="153" text-anchor="middle">stdin or files</text>
+<path class="line" d="M198 125 L292 125"/>
+<rect class="box" x="300" y="28" width="220" height="78" rx="15"/><text class="label" x="410" y="59" text-anchor="middle">sed</text><text class="small" x="410" y="82" text-anchor="middle">pattern space + edit commands</text>
+<rect class="box" x="300" y="132" width="220" height="78" rx="15"/><text class="label" x="410" y="163" text-anchor="middle">AWK</text><text class="small" x="410" y="186" text-anchor="middle">records → fields → actions</text>
+<path class="line" d="M525 125 L617 125"/>
+<rect class="box2" x="625" y="70" width="220" height="110" rx="15"/><text class="label" x="735" y="105" text-anchor="middle">jq</text><text class="small" x="735" y="132" text-anchor="middle">JSON values → filters</text><text class="small" x="735" y="153" text-anchor="middle">0 · 1 · many outputs</text>
+<path class="line" d="M850 125 L944 125"/>
+<rect class="box3" x="952" y="70" width="145" height="110" rx="15"/><text class="label" x="1024" y="105" text-anchor="middle">Output</text><text class="small" x="1024" y="132" text-anchor="middle">stdout</text><text class="small" x="1024" y="153" text-anchor="middle">next program</text>
+</svg>
+</div>
+<div class="grid grid-3" style="margin-top:1rem">
+<div class="card"><div class="kicker">sed</div><div class="big">Surgical rewriting</div><p>Use when a stream is fundamentally text and the operation is local: substitute, delete, select, append, or perform a compact stateful rewrite.</p><pre><code>sed -E 's/[[:space:]]+$//' app.log</code></pre></div>
+<div class="card"><div class="kicker">AWK</div><div class="big">Record-aware computation</div><p>Use when each input record has fields or when you need conditions, counters, associative arrays, reports, or multi-pass logic.</p><pre><code>awk -F, 'NR&gt;1 { total[$2]+=$4 }
+END { for (k in total) print k,total[k] }' sales.csv</code></pre></div>
+<div class="card"><div class="kicker">jq</div><div class="big">Structured JSON transformation</div><p>Use when the structure is already JSON. Preserve types instead of flattening data into fragile text parsing.</p><pre><code>jq '.users | map(select(.active)) | sort_by(.name)' users.json</code></pre></div>
+</div>
+<div class="callout"><b>Practical rule:</b> do not parse JSON with sed or AWK unless you deliberately accept a narrow, brittle approximation. Use jq while the data is JSON; convert to rows only at a clear boundary.</div>
+</section>
+
+<section class="section" id="environment">
+<h2>2. Environment, versions, and portability</h2>
+<p class="lead">The commands below assume a POSIX-like shell. Linux, BSD, and macOS implementations overlap substantially but not perfectly. GNU extensions are useful when the runtime is controlled; portable patterns are better for scripts that travel.</p>
+<div class="grid grid-3">
+<div class="card"><h3>Inspect locally</h3><pre><code>awk --version 2&gt;/dev/null || awk -W version
+sed --version 2&gt;/dev/null || sed -n '1p' /dev/null
+jq --version
+command -v awk sed jq</code></pre><p class="tiny">BSD/macOS utilities may not support GNU-style <code>--version</code>.</p></div>
+<div class="card"><h3>Install jq</h3><pre><code># Debian / Ubuntu
+sudo apt-get install jq
+
+# Fedora
+sudo dnf install jq
+
+# macOS with Homebrew
+brew install jq</code></pre><p class="tiny">AWK and sed are normally already present on Unix-like systems.</p></div>
+<div class="card"><h3>Pin behavior</h3><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+# Prefer an explicit implementation when needed:
+gawk -f report.awk input.tsv</code></pre><p class="tiny"><code>LC_ALL=C</code> can make byte-oriented matching and sorting more predictable. It is not appropriate when locale-aware behavior is required.</p></div>
+</div>
+<table>
+<thead><tr><th>Concern</th><th>Portable baseline</th><th>GNU / implementation-specific convenience</th><th>Recommendation</th></tr></thead>
+<tbody>
+<tr><td>Extended regex in sed</td><td>Use basic regex or check runtime</td><td><code>sed -E</code> is widely supported; historical GNU alias <code>-r</code></td><td>Prefer <code>-E</code> when runtime supports it.</td></tr>
+<tr><td>In-place editing</td><td>Write a temporary file, validate, then move</td><td>GNU and BSD both expose <code>-i</code>, but argument handling differs</td><td>Use a backup suffix or an explicit temporary-file workflow.</td></tr>
+<tr><td>AWK extensions</td><td>POSIX pattern-action language</td><td>gawk adds <code>FPAT</code>, <code>BEGINFILE</code>, <code>ENDFILE</code>, <code>gensub()</code>, <code>asort()</code>, <code>PROCINFO</code>, and more</td><td>Label scripts that require gawk.</td></tr>
+<tr><td>JSON processing</td><td>No POSIX jq utility</td><td>jq is a separate command-line processor</td><td>Declare jq as a dependency and test the expected version range.</td></tr>
+</tbody></table>
+<div class="callout warn"><b>Production edit rule:</b> print transformed output first. Redirect to a new file. Validate the result. Replace the original only after validation. Compact in-place flags are convenient, but explicit writes are safer.</div>
+</section>
+
+<section class="section" id="shell-foundations">
+<h2>3. Shell foundations: streams, pipes, quoting, and exit behavior</h2>
+<div class="grid grid-2">
+<div class="card"><h3>Standard streams</h3><table><tr><th>Stream</th><th>Descriptor</th><th>Meaning</th></tr><tr><td><code>stdin</code></td><td><code>0</code></td><td>Input consumed by a process</td></tr><tr><td><code>stdout</code></td><td><code>1</code></td><td>Normal process output</td></tr><tr><td><code>stderr</code></td><td><code>2</code></td><td>Diagnostics and errors</td></tr></table><pre><code>producer | transformer | consumer
+command &gt; output.txt
+command 2&gt; errors.log
+command &gt; output.txt 2&gt;&amp;1</code></pre></div>
+<div class="card"><h3>Quoting layers</h3><p>The shell sees your command before sed, AWK, or jq does. Single quotes usually protect the program from shell expansion. Pass dynamic values as data, not interpolated source code.</p><pre><code># Good: jq receives the value separately
+jq --arg user "$name" '.users[] | select(.name == $user)' data.json
+
+# Good: AWK receives a variable separately
+awk -v threshold="$limit" '$3 &gt;= threshold' data.tsv
+
+# Risky: shell text becomes program source
+jq ".users[] | select(.name == \"$name\")" data.json</code></pre></div>
+</div>
+<h3>Pipeline correctness</h3>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+# -e: exit on many command failures
+# -u: error on unset variables
+# pipefail: fail a pipeline if any component fails
+
+jq -e '.items | type == "array"' payload.json &gt;/dev/null
+jq -r '.items[] | [.id, .status] | @tsv' payload.json \
+  | awk -F '\t' '$2 == "open" { print $1 }' \
+  | sed '/^[[:space:]]*$/d'</code></pre>
+<div class="callout danger"><b>Boundary warning:</b> newline-delimited text is not a universal data model. A field containing tabs, newlines, delimiters, or quoting can break naive pipelines. Preserve structured data until the final boundary, or use an encoding designed for the boundary.</div>
+</section>
+
+<section class="section" id="regex">
+<h2>4. Regex field notes</h2>
+<p class="lead">sed and AWK both use regular expressions, but shell quoting and regex dialect matter. Start with the smallest expression that proves the shape of the data.</p>
+<table>
+<thead><tr><th>Intent</th><th>Regex</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Start / end of line</td><td><code>^</code> · <code>$</code></td><td>Anchors reduce accidental matches.</td></tr>
+<tr><td>Any character</td><td><code>.</code></td><td>Escape as <code>\.</code> for a literal dot.</td></tr>
+<tr><td>Character class</td><td><code>[abc]</code> · <code>[^abc]</code></td><td>Negation applies inside the brackets.</td></tr>
+<tr><td>Portable whitespace</td><td><code>[[:space:]]</code></td><td>Prefer POSIX classes over implementation-specific shortcuts.</td></tr>
+<tr><td>Portable digits</td><td><code>[[:digit:]]</code></td><td>Locale-aware class.</td></tr>
+<tr><td>One or more</td><td><code>+</code></td><td>Extended regex; use sed <code>-E</code>. AWK regex supports ERE-style operators.</td></tr>
+<tr><td>Alternation</td><td><code>error|warn</code></td><td>Extended regex; use sed <code>-E</code>.</td></tr>
+<tr><td>Capture and reuse</td><td><code>(...)</code> · <code>\1</code></td><td>With sed <code>-E</code>, capture groups use parentheses; replacement uses backreferences.</td></tr>
+</tbody></table>
+<pre><code># Remove trailing horizontal or vertical whitespace
+sed -E 's/[[:space:]]+$//' file.txt
+
+# AWK: print records whose first field is a whole number
+awk '$1 ~ /^[[:digit:]]+$/' file.txt
+
+# sed: swap "last, first" to "first last"
+printf '%s\n' 'Lovelace, Ada' | sed -E 's/^([^,]+),[[:space:]]*(.+)$/\2 \1/'</code></pre>
+</section>
+
+<section class="section" id="sed">
+<h2>5. sed: a one-pass stream editor</h2>
+<p class="lead">sed reads input, applies editing commands, and writes the resulting stream. Its compact notation is strongest for local rewrites and selections. Its advanced buffer model can solve harder problems, but readability becomes the limiting constraint.</p>
+<div class="grid grid-4">
+<div class="card soft"><div class="kicker">Select</div><pre><code>sed -n '5,12p' file</code></pre><p class="tiny">Suppress default printing, then print only addressed lines.</p></div>
+<div class="card soft"><div class="kicker">Replace</div><pre><code>sed 's/foo/bar/g' file</code></pre><p class="tiny">Replace every match in each line.</p></div>
+<div class="card soft"><div class="kicker">Delete</div><pre><code>sed '/^[[:space:]]*#/d' file</code></pre><p class="tiny">Remove comment lines.</p></div>
+<div class="card soft"><div class="kicker">Transform</div><pre><code>sed -E 's/^([^=]+)=(.*)$/\1: \2/'</code></pre><p class="tiny">Capture and rearrange text.</p></div>
+</div>
+
+<h3 id="sed-cycle">5.1 The execution cycle</h3>
+<div class="diagram">
+<svg viewBox="0 0 1120 330" role="img" aria-label="sed execution cycle diagram">
+<defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#7dd3c7"/></marker></defs>
+<rect class="box3" x="35" y="105" width="180" height="90" rx="15"/><text class="label" x="125" y="140" text-anchor="middle">Read next line</text><text class="small" x="125" y="166" text-anchor="middle">into pattern space</text>
+<path d="M220 150 L325 150" stroke="#7dd3c7" stroke-width="2" fill="none" marker-end="url(#arrow2)"/>
+<rect class="box" x="335" y="85" width="205" height="130" rx="15"/><text class="label" x="438" y="125" text-anchor="middle">Apply script</text><text class="small" x="438" y="150" text-anchor="middle">commands whose addresses match</text><text class="small" x="438" y="173" text-anchor="middle">modify · print · delete · branch</text>
+<path d="M545 150 L650 150" stroke="#7dd3c7" stroke-width="2" fill="none" marker-end="url(#arrow2)"/>
+<rect class="box2" x="660" y="105" width="180" height="90" rx="15"/><text class="label" x="750" y="140" text-anchor="middle">Auto-print?</text><text class="small" x="750" y="166" text-anchor="middle">unless -n or command ends cycle</text>
+<path d="M845 150 L950 150" stroke="#7dd3c7" stroke-width="2" fill="none" marker-end="url(#arrow2)"/>
+<rect class="box3" x="960" y="105" width="125" height="90" rx="15"/><text class="label" x="1022" y="140" text-anchor="middle">Repeat</text><text class="small" x="1022" y="166" text-anchor="middle">until EOF</text>
+<path d="M1022 202 C1022 290 125 290 125 202" stroke="#7dd3c7" stroke-width="2" fill="none" marker-end="url(#arrow2)"/>
+<rect class="box" x="410" y="255" width="290" height="55" rx="14"/><text class="label" x="555" y="279" text-anchor="middle">Hold space: secondary scratch buffer</text><text class="small" x="555" y="299" text-anchor="middle">used explicitly with h · H · g · G · x</text>
+</svg>
+</div>
+<p>Most sed scripts operate only on the current pattern space. Advanced scripts use the hold space as memory. The default output behavior is important: without <code>-n</code>, sed prints the pattern space at the end of a normal cycle.</p>
+
+<h3 id="sed-addresses">5.2 Addresses, commands, and substitution</h3>
+<table>
+<thead><tr><th>Form</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>number</code></td><td>One numbered line</td><td><code>sed -n '3p'</code></td></tr>
+<tr><td><code>first,last</code></td><td>Inclusive line range</td><td><code>sed -n '10,20p'</code></td></tr>
+<tr><td><code>/regex/</code></td><td>Lines matching a regex</td><td><code>sed '/ERROR/p'</code></td></tr>
+<tr><td><code>/start/,/end/</code></td><td>Range delimited by matches</td><td><code>sed -n '/BEGIN/,/END/p'</code></td></tr>
+<tr><td><code>address!</code></td><td>Invert an address</td><td><code>sed '/keep/!d'</code></td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Command</th><th>Meaning</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><code>p</code></td><td>Print pattern space</td><td>Usually paired with <code>-n</code></td></tr>
+<tr><td><code>d</code></td><td>Delete pattern space and begin next cycle</td><td>Filtering</td></tr>
+<tr><td><code>s/old/new/flags</code></td><td>Substitute</td><td>Local rewriting</td></tr>
+<tr><td><code>q</code></td><td>Quit</td><td>Stop after first desired output</td></tr>
+<tr><td><code>a\</code>, <code>i\</code>, <code>c\</code></td><td>Append, insert, change text</td><td>Generate or alter lines</td></tr>
+<tr><td><code>y/source/dest/</code></td><td>Transliterate characters</td><td>Character-by-character mapping</td></tr>
+<tr><td><code>n</code>, <code>N</code></td><td>Read next line; append next line</td><td>Multiline logic</td></tr>
+<tr><td><code>h</code>, <code>H</code>, <code>g</code>, <code>G</code>, <code>x</code></td><td>Move between pattern and hold spaces</td><td>Stateful scripts</td></tr>
+<tr><td><code>b</code>, <code>t</code>, <code>:label</code></td><td>Branch; branch after successful substitution; label</td><td>Loops and control flow</td></tr>
+</tbody></table>
+<div class="grid grid-2">
+<div class="card"><h4>Substitution anatomy</h4><pre><code>s / regexp / replacement / flags
+│   │          │             └─ g, p, number, I (GNU), ...
+│   │          └────────────── text, &, \1 ...
+│   └───────────────────────── regex
+└───────────────────────────── substitute command</code></pre><ul class="tight"><li><code>&amp;</code> in the replacement means the full matched text.</li><li><code>\1</code>, <code>\2</code> reuse captured groups.</li><li>The delimiter need not be <code>/</code>: <code>s|old/path|new/path|g</code> reduces escaping.</li></ul></div>
+<div class="card"><h4>Common sed sequence</h4><pre><code>sed -E '
+  /^[[:space:]]*#/d
+  /^[[:space:]]*$/d
+  s/[[:space:]]+$//
+  s/[[:space:]]+/ /g
+' config.txt</code></pre><p>Delete comments and empty lines, trim trailing whitespace, then collapse internal whitespace.</p></div>
+</div>
+
+<h3 id="sed-advanced">5.3 Advanced sed: memory, multiline scripts, and flow control</h3>
+<div class="grid grid-2">
+<div class="card"><h4>Pattern and hold spaces</h4><p>Think of sed as a tiny virtual machine with a current buffer and a scratch buffer.</p><table><tr><th>Command</th><th>Effect</th></tr><tr><td><code>h</code></td><td>Copy pattern space to hold space</td></tr><tr><td><code>H</code></td><td>Append pattern space to hold space</td></tr><tr><td><code>g</code></td><td>Copy hold space to pattern space</td></tr><tr><td><code>G</code></td><td>Append hold space to pattern space</td></tr><tr><td><code>x</code></td><td>Exchange the two buffers</td></tr></table></div>
+<div class="card"><h4>Join continuation lines</h4><pre><code># Join lines ending in a backslash with the next line
+sed -E ':again
+/\\$/ {
+  N
+  s/\\\n//
+  b again
+}' file.txt</code></pre><p>The label and branch create a loop. <code>N</code> adds another line to pattern space.</p></div>
+</div>
+<details><summary>Advanced example: print a paragraph containing a match</summary><pre><code># Paragraph mode in GNU sed: records separated by blank lines
+sed -n '/critical/{p;}' RS='' file.txt   # Not valid sed syntax
+
+# Portable-oriented sed approach: accumulate until blank line
+sed -n '
+  H
+  /^[[:space:]]*$/ {
+    x
+    /critical/p
+    s/.*//
+    x
+  }
+  $ {
+    x
+    /critical/p
+  }
+' file.txt</code></pre><p class="tiny">The first line is intentionally marked invalid: <code>RS</code> belongs to AWK, not sed. The contrast is useful. For paragraph processing, AWK is usually clearer.</p></details>
+<details><summary>Safe file rewrite workflow</summary><pre><code>tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+sed -E 's/[[:space:]]+$//' input.txt &gt; "$tmp"
+# Validate here, then replace atomically on the same filesystem:
+mv -- "$tmp" input.txt
+trap - EXIT</code></pre><p class="tiny">Use a validation step before replacement for important data. The <code>--</code> end-of-options marker is supported by many utilities but is not universal across every historical implementation.</p></details>
+</section>
+
+<section class="section" id="awk">
+<h2>6. AWK: a language for records, fields, and reports</h2>
+<p class="lead">AWK reads records, splits each record into fields, tests patterns, and executes actions. It is not merely a command trick. It is a compact programming language with variables, arrays, loops, functions, formatting, regular expressions, and input-aware control flow.</p>
+<pre><code># Print users whose score is at least 90
+awk -F '\t' 'BEGIN { OFS="\t" }
+  NR &gt; 1 &amp;&amp; $3 &gt;= 90 { print $1, $2, $3 }
+' scores.tsv</code></pre>
+<h3 id="awk-model">6.1 AWK execution model</h3>
+<div class="diagram">
+<svg viewBox="0 0 1120 330" role="img" aria-label="AWK BEGIN record action END execution model">
+<defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#7dd3c7"/></marker></defs>
+<rect class="box3" x="35" y="105" width="170" height="90" rx="15"/><text class="label" x="120" y="140" text-anchor="middle">BEGIN</text><text class="small" x="120" y="166" text-anchor="middle">initialize before input</text>
+<path d="M210 150 L295 150" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow3)"/>
+<rect class="box" x="305" y="75" width="220" height="150" rx="15"/><text class="label" x="415" y="111" text-anchor="middle">Read record</text><text class="small" x="415" y="137" text-anchor="middle">$0 = complete record</text><text class="small" x="415" y="160" text-anchor="middle">$1 … $NF = fields</text><text class="small" x="415" y="183" text-anchor="middle">NR · FNR · NF updated</text>
+<path d="M530 150 L615 150" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow3)"/>
+<rect class="box2" x="625" y="75" width="220" height="150" rx="15"/><text class="label" x="735" y="111" text-anchor="middle">pattern { action }</text><text class="small" x="735" y="137" text-anchor="middle">test conditions</text><text class="small" x="735" y="160" text-anchor="middle">compute · aggregate · print</text><text class="small" x="735" y="183" text-anchor="middle">next record until EOF</text>
+<path d="M850 150 L935 150" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow3)"/>
+<rect class="box3" x="945" y="105" width="140" height="90" rx="15"/><text class="label" x="1015" y="140" text-anchor="middle">END</text><text class="small" x="1015" y="166" text-anchor="middle">final report</text>
+<path d="M735 230 C735 295 415 295 415 232" stroke="#7dd3c7" stroke-width="2" fill="none" marker-end="url(#arrow3)"/>
+</svg>
+</div>
+<p>An AWK program is a sequence of rules. A rule has an optional pattern and an optional action. A missing pattern matches every record. A missing action prints the record. <code>BEGIN</code> and <code>END</code> are special patterns.</p>
+
+<h3 id="awk-language">6.2 Language core</h3>
+<div class="grid grid-2">
+<div class="card"><h4>Records and fields</h4><table><tr><th>Variable</th><th>Meaning</th></tr><tr><td><code>$0</code></td><td>Current complete input record</td></tr><tr><td><code>$1 ... $NF</code></td><td>Fields in the current record</td></tr><tr><td><code>NF</code></td><td>Number of fields</td></tr><tr><td><code>NR</code></td><td>Total records read so far</td></tr><tr><td><code>FNR</code></td><td>Records read in the current file</td></tr><tr><td><code>FS</code> / <code>OFS</code></td><td>Input and output field separators</td></tr><tr><td><code>RS</code> / <code>ORS</code></td><td>Input and output record separators</td></tr></table></div>
+<div class="card"><h4>Pattern-action forms</h4><pre><code># Every record
+{ print $1 }
+
+# Regex match against $0
+/error|warning/ { count++ }
+
+# Boolean expression
+$3 &gt; 100 &amp;&amp; $4 == "open" { print }
+
+# Range pattern
+/start/,/stop/ { print }
+
+BEGIN { FS=","; OFS="\t" }
+END   { print "count", count }</code></pre></div>
+</div>
+<div class="grid grid-2">
+<div class="card"><h4>Operators and control flow</h4><pre><code>awk '
+  $3 &gt;= 90 { grade="A" }
+  $3 &gt;= 80 &amp;&amp; $3 &lt; 90 { grade="B" }
+  $3 &lt; 80 { grade="review" }
+  { print $1, grade }
+' scores.tsv</code></pre><p>AWK supports arithmetic, string concatenation by adjacency, comparison, regex match operators <code>~</code> and <code>!~</code>, conditionals, loops, <code>next</code>, and <code>exit</code>.</p></div>
+<div class="card"><h4>Formatting</h4><pre><code>awk -F, '
+  NR &gt; 1 { total += $4; n++ }
+  END { printf "rows=%d total=%.2f avg=%.2f\n", n, total, total/n }
+' sales.csv</code></pre><p>Use <code>printf</code> when stable formatting matters. Plain <code>print</code> uses separators and implementation-defined numeric string conversion behavior.</p></div>
+</div>
+<h4>Associative arrays: AWK’s central superpower</h4>
+<pre><code>awk -F, '
+  BEGIN { OFS="," }
+  NR == 1 { next }
+  { total[$2] += $4; count[$2]++ }
+  END {
+    print "region", "orders", "revenue"
+    for (region in total)
+      printf "%s,%d,%.2f\n", region, count[region], total[region]
+  }
+' sales.csv</code></pre>
+<div class="callout warn"><b>CSV caveat:</b> <code>-F,</code> is not a complete CSV parser. It fails when fields may contain quoted commas, embedded newlines, or escaped quotes. Use a real CSV parser or a constrained format such as TSV when correctness depends on full CSV semantics.</div>
+
+<h3 id="awk-advanced">6.3 Advanced AWK</h3>
+<div class="grid grid-2">
+<div class="card"><h4>Multi-file join pattern</h4><pre><code># users.tsv: id  name
+# events.tsv: user_id  action
+awk -F '\t' '
+  BEGIN { OFS="\t" }
+  NR == FNR { name[$1]=$2; next }
+  { print $1, name[$1], $2 }
+' users.tsv events.tsv</code></pre><p>During the first file, <code>NR == FNR</code>. Build a lookup table, then process subsequent records.</p></div>
+<div class="card"><h4>Paragraph records</h4><pre><code># Blank lines separate records
+awk 'BEGIN { RS=""; ORS="\n\n" }
+  /critical/ { print }
+' notes.txt</code></pre><p>Changing <code>RS</code> changes the unit of computation. This is clearer than forcing a complex multiline sed script for many paragraph tasks.</p></div>
+<div class="card"><h4>Reusable AWK script</h4><pre><code>#!/usr/bin/awk -f
+BEGIN { FS=OFS="\t" }
+FNR == 1 { next }
+{ sum[$2] += $4 }
+END {
+  for (k in sum)
+    printf "%s\t%.2f\n", k, sum[k]
+}</code></pre><pre><code>chmod +x revenue.awk
+./revenue.awk sales.tsv</code></pre></div>
+<div class="card"><h4>Functions</h4><pre><code>awk '
+function clamp(x, low, high) {
+  return x &lt; low ? low : (x &gt; high ? high : x)
+}
+{ print $1, clamp($2, 0, 100) }
+' scores.txt</code></pre><p>Functions help turn dense one-liners into readable programs.</p></div>
+</div>
+<details><summary>gawk extensions worth knowing</summary><table><tr><th>Extension</th><th>Use</th></tr><tr><td><code>FPAT</code></td><td>Define what fields look like rather than what separates them.</td></tr><tr><td><code>BEGINFILE</code> / <code>ENDFILE</code></td><td>Per-file initialization and cleanup.</td></tr><tr><td><code>gensub()</code></td><td>More flexible substitution with captured groups and returned result.</td></tr><tr><td><code>asort()</code> / <code>asorti()</code></td><td>Sort array values or indices.</td></tr><tr><td><code>PROCINFO</code></td><td>Implementation and runtime information.</td></tr><tr><td><code>@include</code></td><td>Compose larger AWK programs from source files.</td></tr></table><p class="tiny">Treat these as explicit gawk dependencies. Do not assume they exist in every <code>awk</code>.</p></details>
+<details><summary>Performance and clarity heuristics</summary><ul class="tight"><li>Filter early when it reduces work.</li><li>Use <code>next</code> to skip the remainder of the current rule set when appropriate.</li><li>Move long programs into <code>.awk</code> files.</li><li>Document field contracts: separator, encoding, header handling, missing values, and numeric assumptions.</li><li>For large joins, recognize that the first input file is stored in memory.</li></ul></details>
+</section>
+
+<section class="section" id="jq">
+<h2>7. jq: composable filters over JSON values</h2>
+<p class="lead">jq reads JSON values and runs filters. A filter may emit zero, one, or many outputs. This cardinality-aware model is the key to understanding jq: it is not merely “dot notation for JSON.”</p>
+<pre><code># Extract active users as tab-separated text
+jq -r '.users[] | select(.active) | [.id, .name] | @tsv' users.json</code></pre>
+<h3 id="jq-model">7.1 The filter and stream model</h3>
+<div class="diagram">
+<svg viewBox="0 0 1120 300" role="img" aria-label="jq stream and filter composition diagram">
+<defs><marker id="arrow4" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#7dd3c7"/></marker></defs>
+<rect class="box3" x="30" y="105" width="160" height="85" rx="15"/><text class="label" x="110" y="138" text-anchor="middle">JSON input</text><text class="small" x="110" y="164" text-anchor="middle">one or many values</text>
+<path d="M195 147 L280 147" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow4)"/>
+<rect class="box" x="290" y="84" width="185" height="126" rx="15"/><text class="label" x="382" y="120" text-anchor="middle">.users[]</text><text class="small" x="382" y="148" text-anchor="middle">explode array</text><text class="small" x="382" y="174" text-anchor="middle">1 input → N outputs</text>
+<path d="M480 147 L565 147" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow4)"/>
+<rect class="box2" x="575" y="84" width="185" height="126" rx="15"/><text class="label" x="667" y="120" text-anchor="middle">select(.active)</text><text class="small" x="667" y="148" text-anchor="middle">retain matching values</text><text class="small" x="667" y="174" text-anchor="middle">N inputs → 0..N outputs</text>
+<path d="M765 147 L850 147" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow4)"/>
+<rect class="box3" x="860" y="84" width="225" height="126" rx="15"/><text class="label" x="972" y="120" text-anchor="middle">{id, name}</text><text class="small" x="972" y="148" text-anchor="middle">construct new object</text><text class="small" x="972" y="174" text-anchor="middle">each input → one output</text>
+</svg>
+</div>
+<p>The pipe operator feeds each output from the left filter into the filter on the right. Square brackets collect outputs into an array. Object construction reshapes values. Literals are filters too.</p>
+
+<h3 id="jq-language">7.2 Language core</h3>
+<div class="grid grid-2">
+<div class="card"><h4>Navigation and iteration</h4><pre><code>.                  # identity
+.user              # object field
+.["user-name"]     # field with punctuation
+.items[0]          # first array element
+.items[-1]         # last array element
+.items[2:5]        # slice
+.items[]           # emit each element
+.user?.name?       # suppress some lookup errors</code></pre></div>
+<div class="card"><h4>Constructors</h4><pre><code>{name: .user.name, active: .user.enabled}
+[.items[] | .price]
+{(.key): .value}
+[.items[] | {id, label: .name}]</code></pre><p>Arrays collect outputs. Objects name outputs. Shorthand <code>{id}</code> means <code>{id: .id}</code>.</p></div>
+<div class="card"><h4>Map, filter, sort</h4><pre><code>.items | map(.price)
+.items | map(select(.stock &gt; 0))
+.items | sort_by(.price)
+.items | group_by(.category)
+.items | unique_by(.sku)
+.items | min_by(.price)
+.items | max_by(.price)</code></pre></div>
+<div class="card"><h4>Defaults and type checks</h4><pre><code>.nickname // "anonymous"
+.type_field | type
+has("items")
+.items? // []
+(.items // []) | length
+numbers, strings, arrays, objects</code></pre><p><code>//</code> supplies a fallback for <code>false</code> or <code>null</code>. Use deliberate defaults; do not hide malformed input accidentally.</p></div>
+</div>
+<h4>Updates are transformations, not mutation in place</h4>
+<pre><code># Update a field
+jq '.user.name |= ascii_downcase' payload.json
+
+# Add 1 to a numeric field
+jq '.meta.retries += 1' payload.json
+
+# Update selected elements
+jq '(.items[] | select(.stock == 0) | .status) = "backorder"' inventory.json
+
+# Delete fields
+jq 'del(.internal, .items[].debug)' payload.json</code></pre>
+<h4>Variables, arguments, and shell-safe parameter passing</h4>
+<pre><code>name='Ada Lovelace'
+min_score=90
+
+jq --arg name "$name" --argjson min "$min_score" '
+  .users[]
+  | select(.name == $name and .score &gt;= $min)
+' users.json</code></pre>
+<table><tr><th>Option</th><th>Purpose</th></tr><tr><td><code>--arg name value</code></td><td>Bind a shell string as <code>$name</code>.</td></tr><tr><td><code>--argjson name value</code></td><td>Bind parsed JSON as <code>$name</code>.</td></tr><tr><td><code>-r</code> / <code>--raw-output</code></td><td>Write strings without JSON quotes.</td></tr><tr><td><code>-c</code> / <code>--compact-output</code></td><td>Write compact JSON values.</td></tr><tr><td><code>-s</code> / <code>--slurp</code></td><td>Collect all input JSON values into one array.</td></tr><tr><td><code>-R</code> / <code>--raw-input</code></td><td>Read lines as strings instead of parsing JSON.</td></tr><tr><td><code>-n</code> / <code>--null-input</code></td><td>Run the filter without consuming input.</td></tr><tr><td><code>-e</code> / <code>--exit-status</code></td><td>Use jq result truthiness to influence process exit status.</td></tr><tr><td><code>--stream</code></td><td>Parse large JSON incrementally as path-value events.</td></tr></table>
+
+<h3 id="jq-advanced">7.3 Advanced jq</h3>
+<div class="grid grid-2">
+<div class="card"><h4>reduce: fold many values into one</h4><pre><code>jq '
+  reduce .items[] as $item
+    ({count: 0, revenue: 0};
+     .count += 1
+     | .revenue += ($item.qty * $item.price))
+' order.json</code></pre><p>The accumulator begins as an object, then each item transforms it.</p></div>
+<div class="card"><h4>Entries: reshape object keys</h4><pre><code>jq '
+  .labels
+  | to_entries
+  | map({key: (.key | ascii_downcase), value})
+  | from_entries
+' payload.json</code></pre><p><code>to_entries</code> turns an object into key-value objects. Transform them, then rebuild.</p></div>
+<div class="card"><h4>Recursive traversal</h4><pre><code># Every scalar leaf with its path
+jq '
+  paths(scalars) as $p
+  | {path: $p, value: getpath($p)}
+' payload.json</code></pre><p>Path operations are useful for audits, normalization, and selective redaction.</p></div>
+<div class="card"><h4>Streaming large JSON</h4><pre><code># Inspect streaming path/value events
+jq --stream '.' huge.json
+
+# Example shape:
+# [["items",0,"id"],123]
+# [["items",0,"name"],"Ada"]</code></pre><p><code>--stream</code> changes the programming model. Use it when whole-document materialization is too expensive.</p></div>
+</div>
+<details><summary>Error handling and optionality</summary><pre><code># Suppress selected errors with ?
+jq '.items[]? | .name?' payload.json
+
+# Catch failures explicitly
+jq 'try (.items | length) catch "items missing or invalid"' payload.json
+
+# Validate shape for scripts
+jq -e '
+  (.items | type == "array") and
+  ([.items[] | has("id")] | all)
+' payload.json &gt;/dev/null</code></pre><p>Optional operators are useful at uncertain edges. Explicit validation is better when malformed input should fail the pipeline.</p></details>
+<details><summary>Generate data with null input</summary><pre><code>jq -n --arg env "prod" --argjson replicas 3 '
+  {
+    environment: $env,
+    service: "api",
+    replicas: $replicas,
+    labels: {managed_by: "jq"}
+  }
+'</code></pre></details>
+<details><summary>Reusable definitions and modules</summary><pre><code># Inline definition
+def money: ((. * 100 | round) / 100);
+.items | map(.price |= money)
+
+# Module file example: util.jq
+def active: select(.active == true);
+
+# Consumer
+jq -L . 'include "util"; .users[] | active' users.json</code></pre><p class="tiny">Module search path and deployment details should be tested in the target environment.</p></details>
+</section>
+
+<section class="section" id="compose">
+<h2>8. Compose tools deliberately</h2>
+<p class="lead">A pipeline is a sequence of boundary decisions. Each handoff should state what structure is being emitted, what separators are used, and whether downstream steps can safely parse them.</p>
+<div class="grid grid-3">
+<div class="card"><h3>JSON → rows → report</h3><pre><code>jq -r '.orders[] | [.region, .total] | @tsv' orders.json \
+| awk -F '\t' '{ sum[$1] += $2 }
+  END { for (k in sum) printf "%s\t%.2f\n", k, sum[k] }' \
+| sort</code></pre><p>jq handles structure. AWK handles aggregation. <code>sort</code> establishes deterministic order.</p></div>
+<div class="card"><h3>Logs → normalize → summarize</h3><pre><code>sed -E 's/[[:space:]]+/ /g; /^[[:space:]]*$/d' app.log \
+| awk '$2 == "ERROR" { count[$3]++ }
+  END { for (k in count) print k, count[k] }' \
+| sort -k2,2nr</code></pre><p>sed normalizes local text. AWK counts categories.</p></div>
+<div class="card"><h3>JSON Lines → filtered JSON Lines</h3><pre><code>jq -c 'select(.level == "error") | {ts, service, message}' events.jsonl</code></pre><p>Do not flatten structured events when the next consumer also understands JSON.</p></div>
+</div>
+<h3>Boundary contract checklist</h3>
+<table><tr><th>Question</th><th>Why it matters</th></tr><tr><td>What is one record?</td><td>A line, paragraph, JSON value, JSON array element, or byte stream require different tools and options.</td></tr><tr><td>Can a value contain the separator?</td><td>Tabs, commas, newlines, and quotes can invalidate naive row formats.</td></tr><tr><td>Are types preserved?</td><td>JSON distinguishes strings, numbers, booleans, arrays, objects, and null. Text output often does not.</td></tr><tr><td>Is order meaningful?</td><td>AWK associative-array iteration order is not a sorting contract. Add <code>sort</code> or use an explicit sorting facility.</td></tr><tr><td>Should malformed input fail?</td><td>Use validation and exit-aware options rather than silently defaulting every missing field.</td></tr></table>
+</section>
+
+<section class="section" id="builder">
+<h2>9. Interactive pipeline builder</h2>
+<p class="lead">Choose a scenario. The builder emits a readable shell pipeline and an explanation of the structure at each boundary.</p>
+<div class="lab">
+<div class="grid grid-3">
+<div><label for="buildScenario">Scenario</label><select id="buildScenario">
+<option value="json-report">JSON orders → regional revenue report</option>
+<option value="log-summary">Application log → normalized error summary</option>
+<option value="json-redact">JSON Lines → redact secrets while preserving JSON</option>
+<option value="tsv-join">Two TSV files → lookup join</option>
+<option value="config-clean">Config text → remove comments and normalize whitespace</option>
+</select></div>
+<div><label for="buildPortability">Preference</label><select id="buildPortability"><option value="portable">Portable-oriented core</option><option value="gnu">GNU conveniences allowed</option></select></div>
+<div><label>Action</label><button class="run" onclick="buildPipeline()">Generate pipeline</button></div>
+</div>
+<div class="grid grid-2" style="margin-top:.65rem"><div><label>Shell pipeline</label><div class="output" id="buildCode"></div></div><div><label>Boundary explanation</label><div class="output" id="buildExplain"></div></div></div>
+</div>
+</section>
+
+<section class="section" id="lab">
+<h2>10. Interactive transformation lab</h2>
+<p class="lead">This lab simulates representative recipes in the browser. It is intentionally not a full sed, AWK, or jq interpreter. Copy the generated commands into a shell for real execution.</p>
+<div class="lab">
+<div class="grid grid-3"><div><label for="labTool">Tool</label><select id="labTool" onchange="populateLabRecipes()"><option value="sed">sed</option><option value="awk">AWK</option><option value="jq">jq</option></select></div><div><label for="labRecipe">Recipe</label><select id="labRecipe" onchange="loadLabSample()"></select></div><div><label>Action</label><button class="run" onclick="runLab()">Run simulated transformation</button><button class="secondary" onclick="loadLabSample()">Reset sample</button></div></div>
+<div class="lab-grid" style="margin-top:.65rem"><div><label for="labInput">Input</label><textarea id="labInput"></textarea></div><div><label>Output</label><div class="output" id="labOutput"></div></div></div>
+<label>Equivalent shell command</label><div class="output" id="labCommand" style="min-height:74px"></div>
+</div>
+</section>
+
+<section class="section" id="recipes">
+<h2>11. Recipe atlas</h2>
+<p class="lead">Search by tool, intent, or keyword. Each recipe is compact enough to adapt, but explicit enough to reveal assumptions.</p>
+<div class="recipe-toolbar"><input id="recipeSearch" placeholder="Search recipes…"><select id="recipeTool"><option value="all">All tools</option><option value="sed">sed</option><option value="awk">AWK</option><option value="jq">jq</option><option value="mix">composed pipeline</option></select></div>
+<div id="recipeList" class="grid grid-2">
+<article class="card recipe" data-tool="sed" data-search="sed trim whitespace normalize lines"><h4>Trim trailing whitespace</h4><span class="tag">sed</span><span class="tag">cleanup</span><pre><code>sed -E 's/[[:space:]]+$//' file.txt</code></pre></article>
+<article class="card recipe" data-tool="sed" data-search="sed remove blank comment lines config"><h4>Remove blank and comment lines</h4><span class="tag">sed</span><span class="tag">config</span><pre><code>sed -E '/^[[:space:]]*($|#)/d' config.txt</code></pre></article>
+<article class="card recipe" data-tool="sed" data-search="sed redact secrets logs password token"><h4>Redact key-value secrets</h4><span class="tag">sed</span><span class="tag">redaction</span><pre><code>sed -E 's/((token|password|secret)=)[^[:space:]]+/\1[REDACTED]/gI' app.log</code></pre><p class="tiny"><code>I</code> is a GNU sed case-insensitive flag. For portability, enumerate expected key casing or normalize upstream.</p></article>
+<article class="card recipe" data-tool="sed" data-search="sed range between markers print section"><h4>Print a section between markers</h4><span class="tag">sed</span><span class="tag">selection</span><pre><code>sed -n '/^BEGIN$/,/^END$/p' file.txt</code></pre></article>
+<article class="card recipe" data-tool="awk" data-search="awk sum group aggregate report tsv"><h4>Group and sum TSV values</h4><span class="tag">AWK</span><span class="tag">aggregation</span><pre><code>awk -F '\t' 'BEGIN{OFS="\t"} {sum[$1]+=$2}
+END{for(k in sum) print k,sum[k]}' data.tsv | sort</code></pre></article>
+<article class="card recipe" data-tool="awk" data-search="awk deduplicate unique first seen"><h4>Keep first occurrence of each line</h4><span class="tag">AWK</span><span class="tag">dedupe</span><pre><code>awk '!seen[$0]++' file.txt</code></pre></article>
+<article class="card recipe" data-tool="awk" data-search="awk count frequency histogram words"><h4>Frequency table</h4><span class="tag">AWK</span><span class="tag">count</span><pre><code>awk '{count[$1]++} END{for(k in count) print count[k],k}' data.txt \
+| sort -nr</code></pre></article>
+<article class="card recipe" data-tool="awk" data-search="awk join two files lookup tsv"><h4>Lookup join two TSV files</h4><span class="tag">AWK</span><span class="tag">join</span><pre><code>awk -F '\t' 'BEGIN{OFS="\t"}
+NR==FNR{name[$1]=$2; next}
+{print $1,name[$1],$2}' users.tsv events.tsv</code></pre></article>
+<article class="card recipe" data-tool="awk" data-search="awk min max average statistics"><h4>Min, max, average</h4><span class="tag">AWK</span><span class="tag">statistics</span><pre><code>awk 'NR==1{min=max=$1} {sum+=$1; n++; if($1&lt;min)min=$1; if($1&gt;max)max=$1}
+END{printf "n=%d min=%g max=%g avg=%g\n",n,min,max,sum/n}' values.txt</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq pretty validate json identity"><h4>Validate and pretty-print JSON</h4><span class="tag">jq</span><span class="tag">validation</span><pre><code>jq '.' payload.json</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq select filter active users"><h4>Filter array elements</h4><span class="tag">jq</span><span class="tag">selection</span><pre><code>jq '.users | map(select(.active))' users.json</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq tsv csv output rows export"><h4>Emit TSV rows</h4><span class="tag">jq</span><span class="tag">boundary</span><pre><code>jq -r '.users[] | [.id,.name,.email] | @tsv' users.json</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq json lines compact filter logs jsonl"><h4>Filter JSON Lines and preserve JSON Lines</h4><span class="tag">jq</span><span class="tag">JSONL</span><pre><code>jq -c 'select(.level == "error") | {ts,service,message}' events.jsonl</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq redact secret delete recursive path walk"><h4>Delete known sensitive fields</h4><span class="tag">jq</span><span class="tag">redaction</span><pre><code>jq 'del(.token, .password, .credentials.secret)' payload.json</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq group aggregate sum revenue"><h4>Group and summarize objects</h4><span class="tag">jq</span><span class="tag">aggregation</span><pre><code>jq '.orders
+| group_by(.region)
+| map({region: .[0].region, revenue: (map(.total) | add)})' orders.json</code></pre></article>
+<article class="card recipe" data-tool="jq" data-search="jq update values map assignment status"><h4>Update matching elements</h4><span class="tag">jq</span><span class="tag">update</span><pre><code>jq '(.items[] | select(.stock == 0) | .status) = "backorder"' inventory.json</code></pre></article>
+<article class="card recipe" data-tool="mix" data-search="pipeline jq awk sort report json tsv"><h4>JSON to stable sorted report</h4><span class="tag">jq</span><span class="tag">AWK</span><span class="tag">sort</span><pre><code>jq -r '.orders[] | [.region,.total] | @tsv' orders.json \
+| awk -F '\t' '{sum[$1]+=$2} END{for(k in sum) printf "%s\t%.2f\n",k,sum[k]}' \
+| sort</code></pre></article>
+<article class="card recipe" data-tool="mix" data-search="pipeline sed awk logs errors frequency"><h4>Normalize log whitespace and rank errors</h4><span class="tag">sed</span><span class="tag">AWK</span><pre><code>sed -E 's/[[:space:]]+/ /g' app.log \
+| awk '$2=="ERROR"{count[$3]++} END{for(k in count) print count[k],k}' \
+| sort -nr</code></pre></article>
+</div>
+</section>
+
+<section class="section" id="decision">
+<h2>12. Decision map</h2>
+<div class="diagram">
+<svg viewBox="0 0 1120 590" role="img" aria-label="Decision tree selecting jq AWK or sed">
+<defs><marker id="arrow5" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#7dd3c7"/></marker></defs>
+<rect class="box3" x="440" y="25" width="240" height="72" rx="15"/><text class="label" x="560" y="58" text-anchor="middle">What structure is the input?</text><text class="small" x="560" y="80" text-anchor="middle">choose native representation first</text>
+<path d="M500 100 L230 175" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow5)"/><text class="small" x="350" y="133">JSON values</text>
+<path d="M560 100 L560 175" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow5)"/><text class="small" x="574" y="145">records / fields</text>
+<path d="M620 100 L890 175" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow5)"/><text class="small" x="755" y="133">plain lines</text>
+<rect class="box2" x="115" y="185" width="230" height="80" rx="15"/><text class="label" x="230" y="220" text-anchor="middle">Use jq</text><text class="small" x="230" y="244" text-anchor="middle">preserve arrays, objects, and types</text>
+<rect class="box" x="445" y="185" width="230" height="80" rx="15"/><text class="label" x="560" y="220" text-anchor="middle">Use AWK</text><text class="small" x="560" y="244" text-anchor="middle">compute over records and fields</text>
+<rect class="box" x="775" y="185" width="230" height="80" rx="15"/><text class="label" x="890" y="220" text-anchor="middle">Is the edit local?</text><text class="small" x="890" y="244" text-anchor="middle">substitute · delete · select</text>
+<path d="M890 270 L890 355" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow5)"/><text class="small" x="902" y="315">yes</text>
+<path d="M775 225 L670 350" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow5)"/><text class="small" x="700" y="290">needs counters or state</text>
+<rect class="box3" x="775" y="365" width="230" height="80" rx="15"/><text class="label" x="890" y="400" text-anchor="middle">Use sed</text><text class="small" x="890" y="424" text-anchor="middle">compact one-pass rewrite</text>
+<rect class="box" x="445" y="365" width="230" height="80" rx="15"/><text class="label" x="560" y="400" text-anchor="middle">Use AWK</text><text class="small" x="560" y="424" text-anchor="middle">conditions · arrays · reporting</text>
+<path d="M230 270 L230 355" stroke="#7dd3c7" stroke-width="2" marker-end="url(#arrow5)"/><text class="small" x="242" y="315">emit rows only if needed</text>
+<rect class="box2" x="115" y="365" width="230" height="80" rx="15"/><text class="label" x="230" y="400" text-anchor="middle">Stay in jq</text><text class="small" x="230" y="424" text-anchor="middle">or hand off via @tsv / @csv</text>
+<rect class="box3" x="300" y="500" width="520" height="60" rx="15"/><text class="label" x="560" y="527" text-anchor="middle">When a one-liner becomes opaque, promote it to a script.</text><text class="small" x="560" y="548" text-anchor="middle">Readability is an operational feature.</text>
+</svg>
+</div>
+</section>
+
+<section class="section" id="debug">
+<h2>13. Debugging and failure containment</h2>
+<div class="grid grid-3">
+<div class="card"><h3>sed</h3><pre><code># Reveal line numbers
+sed = file.txt | sed 'N;s/\n/\t/'
+
+# GNU sed execution trace
+sed --debug 's/foo/bar/g' file.txt
+
+# Suppress default printing while isolating
+sed -n '/pattern/p' file.txt</code></pre><p class="tiny"><code>--debug</code> is a GNU sed feature.</p></div>
+<div class="card"><h3>AWK</h3><pre><code>awk -F '\t' '
+  { printf "NR=%d NF=%d $1=[%s] $2=[%s]\n", NR, NF, $1, $2 &gt; "/dev/stderr" }
+  { print }
+' data.tsv</code></pre><p>Print diagnostics to stderr so stdout remains composable.</p></div>
+<div class="card"><h3>jq</h3><pre><code># Inspect shape
+jq 'type' payload.json
+jq 'paths | map(tostring) | join(".")' payload.json
+
+# Require a condition
+jq -e '.items | type == "array"' payload.json &gt;/dev/null</code></pre></div>
+</div>
+<h3>Debugging method</h3>
+<ol class="tight"><li>Freeze a minimal failing input fixture.</li><li>Run one transformation stage at a time.</li><li>Print invisible delimiters or encode boundary output when necessary.</li><li>Separate diagnostics on stderr from transformed data on stdout.</li><li>Assert the expected shape before destructive writes.</li><li>Add regression fixtures for empty input, missing fields, delimiter collisions, null values, and malformed input.</li></ol>
+</section>
+
+<section class="section" id="exercises">
+<h2>14. Exercises with collapsible solutions</h2>
+<div class="grid grid-2">
+<div class="card"><h3>Exercise 1 · sed</h3><p>Given lines of <code>key = value</code>, remove comments and empty lines, trim external whitespace around the key and value, and emit <code>key=value</code>.</p><details><summary>Solution</summary><pre><code>sed -E '
+  /^[[:space:]]*($|#)/d
+  s/^[[:space:]]*([^=[:space:]]+)[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\1=\2/
+' config.txt</code></pre><p class="tiny">Adapt the regex if empty values are valid.</p></details></div>
+<div class="card"><h3>Exercise 2 · AWK</h3><p>Given TSV records <code>team<TAB>minutes</code>, print each team’s total minutes and record count, sorted alphabetically.</p><details><summary>Solution</summary><pre><code>awk -F '\t' 'BEGIN{OFS="\t"}
+{minutes[$1]+=$2; count[$1]++}
+END{for(team in minutes) print team,count[team],minutes[team]}' data.tsv \
+| sort</code></pre></details></div>
+<div class="card"><h3>Exercise 3 · jq</h3><p>Given <code>{"users":[...]}</code>, emit a compact array of active users containing only <code>id</code> and lowercased <code>email</code>, sorted by <code>id</code>.</p><details><summary>Solution</summary><pre><code>jq -c '
+  .users
+  | map(select(.active) | {id, email: (.email | ascii_downcase)})
+  | sort_by(.id)
+' users.json</code></pre></details></div>
+<div class="card"><h3>Exercise 4 · composition</h3><p>Given JSON orders with <code>region</code> and <code>total</code>, emit a sorted TSV regional revenue report with two decimal places.</p><details><summary>Solution</summary><pre><code>jq -r '.orders[] | [.region,.total] | @tsv' orders.json \
+| awk -F '\t' '{sum[$1]+=$2} END{for(k in sum) printf "%s\t%.2f\n",k,sum[k]}' \
+| sort</code></pre></details></div>
+</div>
+</section>
+
+<section class="section" id="quiz">
+<h2>15. Knowledge check</h2>
+<div class="card" id="quizBox">
+<div class="quiz-question" data-answer="1"><b>1. Which tool should normally remain responsible for JSON object and array structure?</b><button>sed</button><button>jq</button><button>AWK with <code>-F,</code></button></div>
+<div class="quiz-question" data-answer="2"><b>2. In AWK, which variable is the complete current record?</b><button><code>NF</code></button><button><code>NR</code></button><button><code>$0</code></button></div>
+<div class="quiz-question" data-answer="0"><b>3. What does sed do by default at the end of a normal cycle?</b><button>Print pattern space</button><button>Print hold space</button><button>Delete pattern space without output</button></div>
+<div class="quiz-question" data-answer="1"><b>4. In jq, what is the role of square brackets around a filter?</b><button>Make every output a string</button><button>Collect emitted outputs into an array</button><button>Suppress errors</button></div>
+<div class="quiz-question" data-answer="2"><b>5. Why add <code>sort</code> after an AWK associative-array report?</b><button>AWK cannot print strings</button><button>AWK arrays cannot store numbers</button><button>Iteration order is not a stable sorting contract</button></div>
+<p id="quizScore" class="muted"></p>
+</div>
+</section>
+
+<section class="section" id="cheatsheet">
+<h2>16. Compact cheat sheets</h2>
+<div class="tabs"><button class="tab-btn active" data-tab="sed-sheet">sed</button><button class="tab-btn" data-tab="awk-sheet">AWK</button><button class="tab-btn" data-tab="jq-sheet">jq</button><button class="tab-btn" data-tab="pipeline-sheet">Pipelines</button></div>
+<div id="sed-sheet" class="tab-panel active"><div class="card"><table><tr><th>Task</th><th>Pattern</th></tr><tr><td>Print lines 1–10</td><td><code>sed -n '1,10p' file</code></td></tr><tr><td>Delete blank lines</td><td><code>sed '/^[[:space:]]*$/d' file</code></td></tr><tr><td>Replace all matches</td><td><code>sed 's/old/new/g' file</code></td></tr><tr><td>Use extended regex</td><td><code>sed -E 's/(foo|bar)/x/g' file</code></td></tr><tr><td>Print marker range</td><td><code>sed -n '/BEGIN/,/END/p' file</code></td></tr><tr><td>Quit after first match</td><td><code>sed -n '/pattern/{p;q;}' file</code></td></tr></table></div></div>
+<div id="awk-sheet" class="tab-panel"><div class="card"><table><tr><th>Task</th><th>Pattern</th></tr><tr><td>Choose delimiter</td><td><code>awk -F '\t' '...'</code></td></tr><tr><td>Print columns</td><td><code>awk '{print $1,$3}'</code></td></tr><tr><td>Filter numeric condition</td><td><code>awk '$3 &gt; 100'</code></td></tr><tr><td>Count by key</td><td><code>awk '{n[$1]++} END{for(k in n) print k,n[k]}'</code></td></tr><tr><td>Pass shell variable</td><td><code>awk -v x="$value" '$1 == x'</code></td></tr><tr><td>Two-file lookup</td><td><code>NR==FNR { map[$1]=$2; next } { ... }</code></td></tr></table></div></div>
+<div id="jq-sheet" class="tab-panel"><div class="card"><table><tr><th>Task</th><th>Pattern</th></tr><tr><td>Pretty-print / validate</td><td><code>jq '.' file.json</code></td></tr><tr><td>Iterate array</td><td><code>.items[]</code></td></tr><tr><td>Filter values</td><td><code>select(.active)</code></td></tr><tr><td>Map array</td><td><code>.items | map(.price)</code></td></tr><tr><td>Construct object</td><td><code>{id, name: .label}</code></td></tr><tr><td>Raw text output</td><td><code>jq -r '.name'</code></td></tr><tr><td>Compact JSONL output</td><td><code>jq -c '...'</code></td></tr><tr><td>Pass string argument</td><td><code>jq --arg x "$value" '...$x...'</code></td></tr></table></div></div>
+<div id="pipeline-sheet" class="tab-panel"><div class="card"><table><tr><th>Rule</th><th>Reason</th></tr><tr><td>Use <code>set -euo pipefail</code> in Bash scripts</td><td>Surface more failures early.</td></tr><tr><td>Keep diagnostics on stderr</td><td>Preserve stdout as a data stream.</td></tr><tr><td>Preserve JSON until a defined boundary</td><td>Avoid lossy parsing.</td></tr><tr><td>Use <code>@tsv</code> only when field constraints are understood</td><td>Text boundaries have delimiter risks.</td></tr><tr><td>Add explicit sorting</td><td>Make reports deterministic.</td></tr><tr><td>Write to a new file before replacing originals</td><td>Contain destructive mistakes.</td></tr></table></div></div>
+</section>
+
+<section class="section" id="glossary">
+<h2>17. Glossary</h2>
+<div class="cols">
+<div class="no-break"><h4>Address</h4><p class="muted">A sed selector determining which lines receive a command.</p></div>
+<div class="no-break"><h4>Associative array</h4><p class="muted">An AWK mapping from keys to values, central to counting, grouping, and joins.</p></div>
+<div class="no-break"><h4>Cardinality</h4><p class="muted">How many outputs a transformation emits for an input. jq filters may emit zero, one, or many values.</p></div>
+<div class="no-break"><h4>Field separator</h4><p class="muted">The rule AWK uses to split a record into fields, exposed as <code>FS</code>.</p></div>
+<div class="no-break"><h4>Filter</h4><p class="muted">A jq program component that consumes inputs and emits outputs.</p></div>
+<div class="no-break"><h4>Hold space</h4><p class="muted">sed’s explicit scratch buffer, separate from the current pattern space.</p></div>
+<div class="no-break"><h4>JSON Lines / JSONL</h4><p class="muted">A stream convention with one JSON value per line, useful for composable event processing.</p></div>
+<div class="no-break"><h4>Pattern space</h4><p class="muted">sed’s current editable buffer for the active cycle.</p></div>
+<div class="no-break"><h4>Record</h4><p class="muted">AWK’s current unit of input, exposed as <code>$0</code>; normally a line unless <code>RS</code> changes.</p></div>
+<div class="no-break"><h4>Slurp</h4><p class="muted">jq’s <code>-s</code> mode: read all input JSON values into a single array before filtering.</p></div>
+<div class="no-break"><h4>Stream</h4><p class="muted">A sequence of data passed between processes, usually via stdin and stdout.</p></div>
+<div class="no-break"><h4>Transliteration</h4><p class="muted">Character-by-character mapping, exposed by sed’s <code>y</code> command.</p></div>
+</div>
+</section>
+
+<section class="section" id="sources">
+<h2>18. Primary references and further study</h2>
+<p class="lead">The guide uses the portable POSIX model as the baseline, with GNU and jq-specific extensions identified where relevant. These are the authoritative references for deeper edge cases.</p>
+<div class="grid grid-2">
+<div class="card"><h3>AWK and sed</h3><ul class="tight"><li><a href="https://www.gnu.org/software/gawk/manual/html_node/" target="_blank" rel="noopener">GNU Awk User’s Guide · edition 5.4</a></li><li><a href="https://www.gnu.org/software/sed/manual/html_node/index.html" target="_blank" rel="noopener">GNU sed manual · version 4.10</a></li><li><a href="https://pubs.opengroup.org/onlinepubs/9699919799/utilities/awk.html" target="_blank" rel="noopener">POSIX awk utility specification</a></li><li><a href="https://pubs.opengroup.org/onlinepubs/9699919799/utilities/sed.html" target="_blank" rel="noopener">POSIX sed utility specification</a></li></ul></div>
+<div class="card"><h3>jq</h3><ul class="tight"><li><a href="https://jqlang.org/manual/" target="_blank" rel="noopener">jq 1.8 manual</a></li><li><a href="https://jqlang.org/tutorial/" target="_blank" rel="noopener">jq official tutorial</a></li><li><a href="https://jqlang.org/download/" target="_blank" rel="noopener">jq downloads and installation notes</a></li><li><a href="https://play.jqlang.org/" target="_blank" rel="noopener">jq playground</a></li></ul></div>
+</div>
+<div class="callout"><b>Study path:</b> learn the portable core first; add GNU features only when they clearly reduce complexity and the deployment environment is controlled. Treat every text boundary as an explicit contract.</div>
+</section>
+<footer class="footer">AWK · sed · jq A-to-Z Interactive Field Guide · Single-file HTML · Built for local reading, print export, and iterative study.</footer>
+</main>
+</div>
+<button class="scroll-top" title="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>
+const $=(s,root=document)=>root.querySelector(s); const $$=(s,root=document)=>[...root.querySelectorAll(s)];
+// navigation and reading progress
+const sidebar=$('#sidebar'); $('#menuBtn')?.addEventListener('click',()=>sidebar.classList.toggle('open'));
+$$('.nav a').forEach(a=>a.addEventListener('click',()=>sidebar.classList.remove('open')));
+$('#themeBtn').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=next; localStorage.setItem('awk-sed-jq-theme',next)});
+const saved=localStorage.getItem('awk-sed-jq-theme'); if(saved)document.documentElement.dataset.theme=saved;
+addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight; $('#progress').style.width=(h?scrollY/h*100:0)+'%'; const sections=$$('section[id]'); let current='start'; for(const s of sections){if(s.getBoundingClientRect().top<140) current=s.id;} $$('.nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));});
+$('#navSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase(); $$('.nav a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none');});
+// copy buttons
+$$('pre').forEach(pre=>{const wrap=document.createElement('div'); wrap.className='code-wrap'; pre.parentNode.insertBefore(wrap,pre); wrap.appendChild(pre); const b=document.createElement('button'); b.className='copy'; b.textContent='Copy'; b.addEventListener('click',async()=>{await navigator.clipboard.writeText(pre.innerText); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',900)}); wrap.appendChild(b);});
+// tabs
+$$('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{ $$('.tab-btn').forEach(b=>b.classList.remove('active')); $$('.tab-panel').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); $('#'+btn.dataset.tab).classList.add('active'); }));
+// recipe filter
+function filterRecipes(){const q=$('#recipeSearch').value.toLowerCase();const tool=$('#recipeTool').value;$$('.recipe').forEach(r=>{const okTool=tool==='all'||r.dataset.tool===tool;const okQ=(r.dataset.search+' '+r.textContent).toLowerCase().includes(q);r.classList.toggle('hide',!(okTool&&okQ));});}
+$('#recipeSearch').addEventListener('input',filterRecipes); $('#recipeTool').addEventListener('change',filterRecipes);
+// pipeline builder
+const pipelines={
+'json-report':{portable:`jq -r '.orders[] | [.region, .total] | @tsv' orders.json \\\n| awk -F '\\t' '{ sum[$1] += $2 } END { for (k in sum) printf "%s\\t%.2f\\n", k, sum[k] }' \\\n| sort`,gnu:`jq -r '.orders[] | [.region, .total] | @tsv' orders.json \\\n| gawk -F '\\t' '{ sum[$1] += $2 } END { PROCINFO["sorted_in"]="@ind_str_asc"; for (k in sum) printf "%s\\t%.2f\\n", k, sum[k] }'`,why:`1. jq reads structured JSON and emits two-column TSV rows.\n2. AWK aggregates numeric totals by regional key.\n3. Portable variant adds sort because associative-array order is not a report-order contract.\n4. GNU variant uses gawk PROCINFO["sorted_in"] to request sorted traversal.`},
+'log-summary':{portable:`sed -E 's/[[:space:]]+/ /g; /^[[:space:]]*$/d' app.log \\\n| awk '$2 == "ERROR" { count[$3]++ } END { for (k in count) print count[k], k }' \\\n| sort -nr`,gnu:`sed -E 's/[[:space:]]+/ /g; /^[[:space:]]*$/d' app.log \\\n| gawk '$2 == "ERROR" { count[$3]++ } END { PROCINFO["sorted_in"]="@val_num_desc"; for (k in count) print count[k], k }'`,why:`1. sed performs local line normalization.\n2. AWK recognizes fields and counts error categories.\n3. sort ranks the portable report.\n4. The GNU variant requests value-descending gawk array traversal.`},
+'json-redact':{portable:`jq -c 'del(.token, .password, .credentials.secret)' events.jsonl`,gnu:`jq -c 'del(.token, .password, .credentials.secret)' events.jsonl`,why:`1. Input and output remain JSON Lines.\n2. jq deletes known structured paths without flattening values.\n3. No sed or AWK stage is needed because JSON structure remains the native representation.`},
+'tsv-join':{portable:`awk -F '\\t' 'BEGIN { OFS="\\t" } NR == FNR { name[$1]=$2; next } { print $1, name[$1], $2 }' users.tsv events.tsv`,gnu:`gawk -F '\\t' 'BEGIN { OFS="\\t" } ARGIND == 1 { name[$1]=$2; next } { print $1, name[$1], $2 }' users.tsv events.tsv`,why:`1. The first TSV file becomes an in-memory lookup map.\n2. Subsequent records are enriched with the lookup value.\n3. The portable idiom uses NR == FNR; gawk exposes ARGIND for explicit input-file position.`},
+'config-clean':{portable:`sed -E '/^[[:space:]]*($|#)/d; s/[[:space:]]+$//; s/[[:space:]]+/ /g' config.txt`,gnu:`sed -E '/^[[:space:]]*($|#)/d; s/[[:space:]]+$//; s/[[:space:]]+/ /g' config.txt`,why:`1. The data is plain line-oriented text.\n2. sed deletes comments and blanks.\n3. sed trims trailing whitespace and collapses runs of whitespace.\n4. No field-aware or JSON-aware processor is required.`}
+};
+function buildPipeline(){const p=pipelines[$('#buildScenario').value];const mode=$('#buildPortability').value;$('#buildCode').textContent=p[mode];$('#buildExplain').textContent=p.why;} buildPipeline();
+// lab recipes
+const labRecipes={
+sed:{
+ trim:{label:'Trim trailing whitespace',command:`sed -E 's/[[:space:]]+$//' file.txt`,sample:'alpha   \nbeta\t\n gamma  \n',run:s=>s.split(/\n/).map(x=>x.replace(/\s+$/,'')).join('\n')},
+ clean:{label:'Remove blank and comment lines',command:`sed -E '/^[[:space:]]*($|#)/d' config.txt`,sample:'# service config\nport=8080\n\n  # temporary\nmode=prod\n',run:s=>s.split(/\n/).filter(x=>!/^\s*(?:#|$)/.test(x)).join('\n')},
+ redact:{label:'Redact key-value secrets',command:`sed -E 's/((token|password|secret)=)[^[:space:]]+/\\1[REDACTED]/gI' app.log`,sample:'user=ada token=abc123 action=login\nuser=lin password=hunter2 action=reset\n',run:s=>s.replace(/((?:token|password|secret)=)[^\s]+/gi,'$1[REDACTED]')},
+ markers:{label:'Print range between markers',command:`sed -n '/^BEGIN$/,/^END$/p' file.txt`,sample:'ignore\nBEGIN\nkeep one\nkeep two\nEND\nignore again\n',run:s=>{let on=false,out=[];for(const line of s.split(/\n/)){if(line==='BEGIN')on=true;if(on)out.push(line);if(line==='END')on=false;}return out.join('\n')}}
+},
+awk:{
+ project:{label:'Project selected TSV fields',command:`awk -F '\\t' 'BEGIN{OFS="\\t"} {print $1,$3}' data.tsv`,sample:'ada\tengineer\t98\nlin\toperator\t87\ngrace\tarchitect\t93\n',run:s=>s.trimEnd().split(/\n/).map(l=>{const f=l.split('\t');return [f[0],f[2]].join('\t')}).join('\n')},
+ filter:{label:'Filter numeric threshold',command:`awk -F '\\t' '$3 >= 90' scores.tsv`,sample:'ada\tengineer\t98\nlin\toperator\t87\ngrace\tarchitect\t93\n',run:s=>s.trimEnd().split(/\n/).filter(l=>Number(l.split('\t')[2])>=90).join('\n')},
+ group:{label:'Group and sum TSV values',command:`awk -F '\\t' '{sum[$1]+=$2} END{for(k in sum) print k,sum[k]}' data.tsv | sort`,sample:'east\t12.50\nwest\t3.25\neast\t7.50\nwest\t10.00\n',run:s=>{const m={};s.trim().split(/\n/).forEach(l=>{const [k,v]=l.split('\t');m[k]=(m[k]||0)+Number(v)});return Object.keys(m).sort().map(k=>k+'\t'+m[k].toFixed(2)).join('\n')}},
+ dedupe:{label:'Keep first occurrence',command:`awk '!seen[$0]++' file.txt`,sample:'alpha\nbeta\nalpha\ngamma\nbeta\n',run:s=>{const seen=new Set();return s.trimEnd().split(/\n/).filter(x=>seen.has(x)?false:(seen.add(x),true)).join('\n')}}
+},
+jq:{
+ pretty:{label:'Validate and pretty-print JSON',command:`jq '.' payload.json`,sample:'{"users":[{"id":2,"name":"Lin"},{"id":1,"name":"Ada"}]}',run:s=>JSON.stringify(JSON.parse(s),null,2)},
+ active:{label:'Select active users',command:`jq '.users | map(select(.active))' users.json`,sample:'{"users":[{"id":1,"name":"Ada","active":true},{"id":2,"name":"Lin","active":false},{"id":3,"name":"Grace","active":true}]}',run:s=>JSON.stringify(JSON.parse(s).users.filter(x=>x.active),null,2)},
+ tsv:{label:'Emit TSV rows',command:`jq -r '.users[] | [.id,.name,.email] | @tsv' users.json`,sample:'{"users":[{"id":1,"name":"Ada","email":"ada@example.test"},{"id":2,"name":"Lin","email":"lin@example.test"}]}',run:s=>JSON.parse(s).users.map(x=>[x.id,x.name,x.email].join('\t')).join('\n')},
+ summarize:{label:'Group regional revenue',command:`jq '.orders | group_by(.region) | map({region: .[0].region, revenue: (map(.total) | add)})' orders.json`,sample:'{"orders":[{"region":"east","total":12.5},{"region":"west","total":3.25},{"region":"east","total":7.5}]}',run:s=>{const m={};JSON.parse(s).orders.forEach(x=>m[x.region]=(m[x.region]||0)+x.total);return JSON.stringify(Object.keys(m).sort().map(region=>({region,revenue:m[region]})),null,2)}}
+}};
+function populateLabRecipes(){const tool=$('#labTool').value;const select=$('#labRecipe');select.innerHTML='';Object.entries(labRecipes[tool]).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.label;select.appendChild(o)});loadLabSample()}
+function loadLabSample(){const r=labRecipes[$('#labTool').value][$('#labRecipe').value];$('#labInput').value=r.sample;$('#labOutput').textContent='';$('#labCommand').textContent=r.command}
+function runLab(){const r=labRecipes[$('#labTool').value][$('#labRecipe').value];try{$('#labOutput').textContent=r.run($('#labInput').value)}catch(e){$('#labOutput').textContent='Error: '+e.message}}
+populateLabRecipes();
+// quiz
+$$('.quiz-question').forEach(q=>{const buttons=$$('button',q);buttons.forEach((b,i)=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.remove('correct','wrong'));b.classList.add(i===Number(q.dataset.answer)?'correct':'wrong');updateScore()}))});
+function updateScore(){let done=0,score=0;$$('.quiz-question').forEach(q=>{const chosen=$('button.correct,button.wrong',q);if(chosen){done++;if(chosen.classList.contains('correct'))score++;}});$('#quizScore').textContent=`Answered ${done}/5 · Correct ${score}/5`;}
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

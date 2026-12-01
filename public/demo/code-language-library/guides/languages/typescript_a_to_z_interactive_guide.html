@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TypeScript A–Z: Interactive Deep Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#182447;--ink:#e9eefc;--muted:#a8b3d1;--accent:#7dd3fc;--accent2:#c084fc;--ok:#86efac;--warn:#fde68a;--bad:#fca5a5;--line:#2a365f;--code:#07101f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#1c2752 0,#0b1020 42%);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}header{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.wrap{max-width:1320px;margin:auto;padding:18px}.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;align-items:stretch}.card{background:linear-gradient(180deg,rgba(24,36,71,.95),rgba(18,26,51,.95));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}h1{font-size:clamp(30px,5vw,58px);line-height:1;margin:.1em 0}.kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase}.grid{display:grid;grid-template-columns:280px 1fr;gap:18px}.toc{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow:auto}.toc a{display:block;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:10px}.toc a:hover,.toc a.active{background:rgba(125,211,252,.13);color:var(--ink)}section{scroll-margin-top:100px;margin:0 0 18px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}.badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted);font-size:12px;background:rgba(255,255,255,.03)}pre{background:var(--code);border:1px solid #1f2a4e;border-radius:14px;padding:14px;overflow:auto;color:#d8e7ff}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}.copy{float:right;margin:-4px 0 8px 8px;background:#24345f;color:var(--ink);border:1px solid #3c4e83;border-radius:8px;padding:5px 8px;cursor:pointer}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#111a32;color:var(--muted);padding:7px 10px;border-radius:999px;cursor:pointer}.chip.on{color:#07101f;background:var(--accent)}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.mini{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:14px}details{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}summary{cursor:pointer;font-weight:700}.search{width:100%;border:1px solid var(--line);background:#081124;color:var(--ink);border-radius:12px;padding:12px}.callout{border-left:4px solid var(--accent);padding:12px 14px;background:rgba(125,211,252,.08);border-radius:12px}.warn{border-left-color:var(--warn);background:rgba(253,230,138,.08)}.bad{border-left-color:var(--bad);background:rgba(252,165,165,.08)}.ok{border-left-color:var(--ok);background:rgba(134,239,172,.08)}.table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:12px}.table th,.table td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}.table th{background:#172346}.timeline{display:grid;gap:8px}.tl{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}.tl b{color:var(--accent)}.quiz button{margin:5px 5px 5px 0}.answer{display:none;margin-top:8px}.meter{height:10px;background:#0b1328;border:1px solid var(--line);border-radius:999px;overflow:hidden}.meter>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tab{padding:8px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:#111a32}.tab.on{background:#26386b}.tabpane{display:none}.tabpane.on{display:block}.refs a{color:var(--accent)}mark{background:#fef08a;color:#111827;border-radius:3px;padding:0 2px}@media(max-width:900px){.grid,.hero,.cols,.cols3{grid-template-columns:1fr}.toc{position:relative;top:auto;max-height:none}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="typescript">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="typescript" data-library-root="../../">
+<header><div class="wrap"><input id="search" class="search" placeholder="Search guide: generics, recursion, discriminated unions, tsconfig, never, Zod, async..." /></div></header>
+<main class="wrap">
+<div class="hero">
+  <div class="card">
+    <div class="kicker">TypeScript A–Z</div>
+    <h1>From JavaScript substrate to type-level architecture</h1>
+    <p>This guide treats TypeScript as two interlocked languages: runtime JavaScript and compile-time type calculus. It starts from setup and primitives, then climbs through data structures, recursion, async systems, generics, conditional types, mapped types, APIs, libraries, testing, performance, and underused patterns.</p>
+    <div class="chips"><span class="badge">Beginner → Advanced</span><span class="badge">Code-heavy</span><span class="badge">Interactive</span><span class="badge">Self-contained</span></div>
+  </div>
+  <div class="card">
+    <h2>How to use this</h2>
+    <ol><li>Use the search bar to isolate concepts.</li><li>Open the drills and copy code blocks.</li><li>Follow the project path: strict config → domain model → data structures → recursive parser → API layer.</li><li>Treat runtime validation as separate from static types.</li></ol>
+    <div class="meter"><span id="progress"></span></div><p class="muted">Scroll progress</p>
+  </div>
+</div>
+<div class="grid">
+<nav class="toc card" id="toc"></nav>
+<div id="content">
+
+<section class="card searchable" id="mental-model" data-tags="intro substrate javascript type system">
+<div class="section-title"><h2>1. Mental model: TypeScript is not a runtime</h2><span class="badge">substrate</span></div>
+<p>TypeScript is JavaScript plus a static analysis layer. The emitted code is JavaScript. Types are erased unless a tool emits metadata. That means every design must answer two questions: <b>what exists at runtime?</b> and <b>what does the checker know at compile time?</b></p>
+<div class="cols"><div class="mini"><h3>Runtime world</h3><p>Objects, arrays, maps, sets, promises, closures, prototypes, modules, exceptions, event loops, DOM, Node APIs.</p></div><div class="mini"><h3>Type world</h3><p>Unions, intersections, generics, constraints, conditional types, mapped types, template literal types, variance, inference.</p></div></div>
+<div class="callout bad"><b>Core warning:</b> <code>type User = { id: string }</code> does not validate external JSON. It only constrains code the compiler can see. Use parsers/validators at boundaries.</div>
+<pre><button class="copy">Copy</button><code>// Runtime value
+const user = JSON.parse('{"id":123}');
+
+// Compile-time claim; unsafe if unvalidated
+const claimed = user as { id: string };
+
+// Safer pattern: prove shape at boundary
+function isUser(x: unknown): x is { id: string } {
+  return typeof x === "object" &amp;&amp; x !== null &amp;&amp; typeof (x as any).id === "string";
+}
+</code></pre>
+</section>
+
+<section class="card searchable" id="setup" data-tags="setup npm tsconfig strict compiler vite node">
+<div class="section-title"><h2>2. Setup: strict by default</h2><span class="badge">tooling</span></div>
+<p>A good TypeScript project starts with compiler pressure. Do not learn TypeScript through permissive settings; permissive TypeScript becomes annotated JavaScript with false confidence.</p>
+<div class="tabs"><button class="tab on" data-tab="node">Node app</button><button class="tab" data-tab="browser">Browser/Vite</button><button class="tab" data-tab="library">Library</button></div>
+<div class="tabpane on" id="node"><pre><button class="copy">Copy</button><code>mkdir ts-node-app &amp;&amp; cd ts-node-app
+npm init -y
+npm i -D typescript tsx @types/node
+npx tsc --init
+
+# run one file
+npx tsx src/index.ts
+
+# typecheck only
+npx tsc --noEmit</code></pre></div>
+<div class="tabpane" id="browser"><pre><button class="copy">Copy</button><code>npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install
+npm run dev
+npm run build</code></pre></div>
+<div class="tabpane" id="library"><pre><button class="copy">Copy</button><code>npm init -y
+npm i -D typescript tsup vitest @types/node
+# emit JS + .d.ts declarations
+npx tsc --emitDeclarationOnly
+npx tsup src/index.ts --format esm,cjs --dts</code></pre></div>
+<h3>Strict tsconfig baseline</h3>
+<pre><button class="copy">Copy</button><code>{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "sourceMap": true
+  }
+}</code></pre>
+<table class="table"><tr><th>Option</th><th>Why it matters</th></tr><tr><td><code>strict</code></td><td>Turns on the main safety cluster: no implicit any, strict null checks, strict function types, strict property initialization.</td></tr><tr><td><code>noUncheckedIndexedAccess</code></td><td>Makes array/object indexing return possibly <code>undefined</code>, matching runtime.</td></tr><tr><td><code>exactOptionalPropertyTypes</code></td><td>Distinguishes “missing property” from “present with undefined.”</td></tr><tr><td><code>verbatimModuleSyntax</code></td><td>Prevents import/export rewriting surprises; what you write is closer to what is emitted.</td></tr></table>
+</section>
+
+<section class="card searchable" id="syntax" data-tags="syntax variables functions objects arrays primitive types">
+<div class="section-title"><h2>3. Syntax spine: values first, types second</h2><span class="badge">foundation</span></div>
+<pre><button class="copy">Copy</button><code>const name: string = "Metis";
+let count: number = 0;
+let active: boolean = true;
+let missing: null = null;
+let notYet: undefined = undefined;
+
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+const multiply = (a: number, b: number): number =&gt; a * b;
+
+type Point = { x: number; y: number };
+const p: Point = { x: 3, y: 4 };
+
+type Id = string | number;
+type Named = { name: string };
+type Timestamped = { createdAt: Date };
+type Entity = Named &amp; Timestamped &amp; { id: Id };</code></pre>
+<div class="callout"><b>Rule:</b> annotate public boundaries, not every local variable. Let inference do local work; use annotations to state contracts.</div>
+</section>
+
+<section class="card searchable" id="narrowing" data-tags="narrowing guards unknown any never discriminated unions">
+<div class="section-title"><h2>4. Narrowing: how TypeScript learns</h2><span class="badge">control flow</span></div>
+<p>Narrowing is the checker’s ability to refine broad types based on runtime checks. This is the bridge between runtime evidence and compile-time safety.</p>
+<pre><button class="copy">Copy</button><code>type LoadState =
+  | { tag: "idle" }
+  | { tag: "loading"; startedAt: Date }
+  | { tag: "success"; data: string[] }
+  | { tag: "error"; error: Error };
+
+function render(state: LoadState): string {
+  switch (state.tag) {
+    case "idle": return "Nothing yet";
+    case "loading": return `Loading since ${state.startedAt.toISOString()}`;
+    case "success": return state.data.join(", ");
+    case "error": return state.error.message;
+    default: return assertNever(state);
+  }
+}
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
+}</code></pre>
+<div class="callout ok"><b>Underused pattern:</b> discriminated unions are often better than boolean flags. Replace <code>{loading:boolean,error?:Error,data?:T}</code> with state variants that cannot represent impossible combinations.</div>
+</section>
+
+<section class="card searchable" id="data-structures" data-tags="data structures array map set record tuple stack queue graph tree linked list trie heap">
+<div class="section-title"><h2>5. Data structures in TypeScript</h2><span class="badge">structures</span></div>
+<p>TypeScript does not add new runtime data structures. It lets you encode constraints around JavaScript structures.</p>
+<div class="cols3"><div class="mini"><h3>Array / Tuple</h3><p>Ordered sequence. Tuples encode fixed positions.</p></div><div class="mini"><h3>Record / Object</h3><p>String/symbol-keyed shape. Best for JSON-like data.</p></div><div class="mini"><h3>Map / Set</h3><p>Better for dynamic keys, object keys, membership, and iteration semantics.</p></div></div>
+<details open><summary>Stack and Queue</summary><pre><button class="copy">Copy</button><code>class Stack&lt;T&gt; {
+  #items: T[] = [];
+  push(item: T): void { this.#items.push(item); }
+  pop(): T | undefined { return this.#items.pop(); }
+  peek(): T | undefined { return this.#items.at(-1); }
+  get size(): number { return this.#items.length; }
+}
+
+class Queue&lt;T&gt; {
+  #items: T[] = [];
+  #head = 0;
+  enqueue(item: T): void { this.#items.push(item); }
+  dequeue(): T | undefined {
+    const value = this.#items[this.#head];
+    if (value !== undefined) this.#head++;
+    if (this.#head &gt; 50 &amp;&amp; this.#head * 2 &gt; this.#items.length) {
+      this.#items = this.#items.slice(this.#head);
+      this.#head = 0;
+    }
+    return value;
+  }
+}</code></pre></details>
+<details><summary>Tree and recursive traversal</summary><pre><button class="copy">Copy</button><code>type Tree&lt;T&gt; = { value: T; children: Tree&lt;T&gt;[] };
+
+function mapTree&lt;A, B&gt;(node: Tree&lt;A&gt;, f: (value: A) =&gt; B): Tree&lt;B&gt; {
+  return {
+    value: f(node.value),
+    children: node.children.map(child =&gt; mapTree(child, f))
+  };
+}
+
+function* walkTree&lt;T&gt;(node: Tree&lt;T&gt;): Generator&lt;T&gt; {
+  yield node.value;
+  for (const child of node.children) yield* walkTree(child);
+}</code></pre></details>
+<details><summary>Graph with typed node IDs</summary><pre><button class="copy">Copy</button><code>type Brand&lt;T, Name extends string&gt; = T &amp; { readonly __brand: Name };
+type NodeId = Brand&lt;string, "NodeId"&gt;;
+const nodeId = (s: string): NodeId =&gt; s as NodeId;
+
+type Graph&lt;N&gt; = {
+  nodes: Map&lt;NodeId, N&gt;;
+  edges: Map&lt;NodeId, Set&lt;NodeId&gt;&gt;;
+};
+
+function neighbors&lt;N&gt;(g: Graph&lt;N&gt;, id: NodeId): NodeId[] {
+  return [...(g.edges.get(id) ?? [])];
+}</code></pre></details>
+<details><summary>Trie for prefix search</summary><pre><button class="copy">Copy</button><code>type TrieNode = { end: boolean; next: Map&lt;string, TrieNode&gt; };
+const makeNode = (): TrieNode =&gt; ({ end: false, next: new Map() });
+
+class Trie {
+  root = makeNode();
+  insert(word: string): void {
+    let node = this.root;
+    for (const ch of word) {
+      let child = node.next.get(ch);
+      if (!child) node.next.set(ch, child = makeNode());
+      node = child;
+    }
+    node.end = true;
+  }
+  has(word: string): boolean {
+    let node = this.root;
+    for (const ch of word) {
+      const child = node.next.get(ch);
+      if (!child) return false;
+      node = child;
+    }
+    return node.end;
+  }
+}</code></pre></details>
+</section>
+
+<section class="card searchable" id="recursion" data-tags="recursion recursive types parser dfs bfs fractal mutual recursion tail recursion">
+<div class="section-title"><h2>6. Recursion: value recursion and type recursion</h2><span class="badge">advanced foundation</span></div>
+<p>TypeScript supports recursive runtime functions and recursive type aliases. The danger is different in each world: runtime recursion can blow the stack; type recursion can exceed compiler instantiation depth.</p>
+<div class="cols"><div><h3>Runtime recursion</h3><pre><button class="copy">Copy</button><code>function factorial(n: number): number {
+  if (n &lt; 0) throw new Error("negative");
+  return n &lt;= 1 ? 1 : n * factorial(n - 1);
+}
+
+function factorialLoop(n: number): number {
+  let acc = 1;
+  for (let i = 2; i &lt;= n; i++) acc *= i;
+  return acc;
+}</code></pre></div><div><h3>Recursive types</h3><pre><button class="copy">Copy</button><code>type Json =
+  | null
+  | boolean
+  | number
+  | string
+  | Json[]
+  | { [key: string]: Json };
+
+const payload: Json = {
+  user: { id: "u1", roles: ["admin"] }
+};</code></pre></div></div>
+<h3>Recursive descent parser skeleton</h3>
+<pre><button class="copy">Copy</button><code>type Token = { kind: "num"; value: number } | { kind: "plus" } | { kind: "eof" };
+type Expr = { kind: "num"; value: number } | { kind: "add"; left: Expr; right: Expr };
+
+class Parser {
+  constructor(private tokens: Token[], private pos = 0) {}
+  peek(): Token { return this.tokens[this.pos] ?? { kind: "eof" }; }
+  eat(): Token { return this.tokens[this.pos++] ?? { kind: "eof" }; }
+
+  parseExpr(): Expr {
+    let left = this.parsePrimary();
+    while (this.peek().kind === "plus") {
+      this.eat();
+      left = { kind: "add", left, right: this.parsePrimary() };
+    }
+    return left;
+  }
+  parsePrimary(): Expr {
+    const tok = this.eat();
+    if (tok.kind === "num") return { kind: "num", value: tok.value };
+    throw new Error("Expected number");
+  }
+}</code></pre>
+<div class="callout warn"><b>Practical rule:</b> use recursion for trees, ASTs, nested JSON, and DFS. Use loops/queues for unbounded lists, user-generated depth, and high-volume graph traversal.</div>
+</section>
+
+<section class="card searchable" id="generics" data-tags="generics constraints inference type parameters reusable components">
+<div class="section-title"><h2>7. Generics: variables for types</h2><span class="badge">type system</span></div>
+<p>Generics let APIs preserve information instead of collapsing it. A weak generic says “anything.” A strong generic says “this input shape determines this output shape.”</p>
+<pre><button class="copy">Copy</button><code>function identity&lt;T&gt;(value: T): T { return value; }
+
+function pluck&lt;T, K extends keyof T&gt;(items: T[], key: K): T[K][] {
+  return items.map(item =&gt; item[key]);
+}
+
+const users = [{ id: "u1", age: 39 }, { id: "u2", age: 42 }];
+const ages = pluck(users, "age"); // number[]</code></pre>
+<div class="callout"><b>Common mistake:</b> <code>function f&lt;T&gt;(x: T): string</code> may not need a generic. Use a generic only when the type parameter appears in more than one meaningful place.</div>
+</section>
+
+<section class="card searchable" id="advanced-types" data-tags="conditional mapped template literal keyof infer utility types indexed access type-level programming">
+<div class="section-title"><h2>8. Advanced types: derive, transform, constrain</h2><span class="badge">type calculus</span></div>
+<details open><summary>Mapped types</summary><pre><button class="copy">Copy</button><code>type Flags&lt;T&gt; = { [K in keyof T]: boolean };
+type ReadonlyDeep&lt;T&gt; = {
+  readonly [K in keyof T]: T[K] extends object ? ReadonlyDeep&lt;T[K]&gt; : T[K]
+};</code></pre></details>
+<details><summary>Conditional types and infer</summary><pre><button class="copy">Copy</button><code>type AwaitedValue&lt;T&gt; = T extends Promise&lt;infer U&gt; ? AwaitedValue&lt;U&gt; : T;
+type ElementOf&lt;T&gt; = T extends readonly (infer U)[] ? U : never;
+
+type A = AwaitedValue&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;; // number
+type B = ElementOf&lt;string[]&gt;; // string</code></pre></details>
+<details><summary>Template literal types</summary><pre><button class="copy">Copy</button><code>type EventName&lt;T extends string&gt; = `${T}:created` | `${T}:updated` | `${T}:deleted`;
+type UserEvents = EventName&lt;"user"&gt;;
+
+function emit&lt;E extends string&gt;(event: EventName&lt;E&gt;, payload: unknown) {
+  console.log(event, payload);
+}
+
+emit("user:created", { id: "u1" });</code></pre></details>
+<details><summary>Type-safe API routes</summary><pre><button class="copy">Copy</button><code>type Api = {
+  "/users": { GET: { response: { id: string }[] }; POST: { body: { name: string }; response: { id: string } } };
+  "/users/:id": { GET: { response: { id: string; name: string } } };
+};
+
+type Method&lt;Path extends keyof Api&gt; = keyof Api[Path];
+type Response&lt;Path extends keyof Api, M extends Method&lt;Path&gt;&gt; = Api[Path][M] extends { response: infer R } ? R : never;
+
+async function request&lt;P extends keyof Api, M extends Method&lt;P&gt;&gt;(path: P, method: M): Promise&lt;Response&lt;P, M&gt;&gt; {
+  throw new Error("implement HTTP here");
+}</code></pre></details>
+</section>
+
+<section class="card searchable" id="functions" data-tags="functions overloads callbacks this closures currying higher order functions">
+<div class="section-title"><h2>9. Functions, closures, overloads, and higher-order APIs</h2><span class="badge">runtime + types</span></div>
+<pre><button class="copy">Copy</button><code>type Predicate&lt;T&gt; = (value: T) =&gt; boolean;
+type Mapper&lt;A, B&gt; = (value: A) =&gt; B;
+
+function pipe&lt;A, B, C&gt;(ab: Mapper&lt;A, B&gt;, bc: Mapper&lt;B, C&gt;): Mapper&lt;A, C&gt; {
+  return (a) =&gt; bc(ab(a));
+}
+
+function once&lt;TArgs extends unknown[], TResult&gt;(fn: (...args: TArgs) =&gt; TResult) {
+  let called = false;
+  let result: TResult;
+  return (...args: TArgs): TResult =&gt; {
+    if (!called) { result = fn(...args); called = true; }
+    return result;
+  };
+}</code></pre>
+<details><summary>Overloads: use sparingly</summary><pre><button class="copy">Copy</button><code>function parse(input: string): unknown;
+function parse(input: Buffer): unknown;
+function parse(input: string | Buffer): unknown {
+  return JSON.parse(input.toString());
+}</code></pre><p>Prefer unions when return type does not vary. Use overloads when input shape changes output type in ways generics cannot express cleanly.</p></details>
+</section>
+
+<section class="card searchable" id="async" data-tags="async promises concurrency abortcontroller result error handling fetch">
+<div class="section-title"><h2>10. Async TypeScript: promises are values, cancellation is explicit</h2><span class="badge">systems</span></div>
+<pre><button class="copy">Copy</button><code>type Result&lt;T, E = Error&gt; =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+async function safeFetchJson&lt;T&gt;(url: string, signal?: AbortSignal): Promise&lt;Result&lt;T&gt;&gt; {
+  try {
+    const res = await fetch(url, { signal });
+    if (!res.ok) return { ok: false, error: new Error(`HTTP ${res.status}`) };
+    return { ok: true, value: await res.json() as T };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error : new Error(String(error)) };
+  }
+}</code></pre>
+<div class="cols"><div class="mini"><h3>Sequential</h3><code>for await</code>, ordered dependencies, rate-limited flows.</div><div class="mini"><h3>Parallel</h3><code>Promise.all</code>, <code>Promise.allSettled</code>, bounded concurrency pools.</div></div>
+</section>
+
+<section class="card searchable" id="classes" data-tags="classes private fields interfaces abstract implements extends composition decorators">
+<div class="section-title"><h2>11. Classes, interfaces, and composition</h2><span class="badge">OOP</span></div>
+<p>Use classes when identity, lifecycle, encapsulated state, or polymorphic behavior matters. Use plain objects for passive data.</p>
+<pre><button class="copy">Copy</button><code>interface Repository&lt;T, Id&gt; {
+  get(id: Id): Promise&lt;T | undefined&gt;;
+  save(entity: T): Promise&lt;void&gt;;
+}
+
+abstract class EntityService&lt;T extends { id: string }&gt; {
+  constructor(protected repo: Repository&lt;T, string&gt;) {}
+  async require(id: string): Promise&lt;T&gt; {
+    const value = await this.repo.get(id);
+    if (!value) throw new Error(`Missing entity ${id}`);
+    return value;
+  }
+}</code></pre>
+<div class="callout warn"><b>Structural typing trap:</b> TypeScript compatibility is based on shape, not declared ancestry. Two interfaces with the same fields are compatible unless you add branding or private/protected members.</div>
+</section>
+
+<section class="card searchable" id="modules" data-tags="modules esm commonjs nodenext bundler package json imports exports">
+<div class="section-title"><h2>12. Modules: the recurring source of pain</h2><span class="badge">deployment</span></div>
+<p>Module settings must match the host: browser bundler, Node, library package, test runner, or runtime transpiler. Do not cargo-cult <code>moduleResolution</code>.</p>
+<table class="table"><tr><th>Context</th><th>Usually sensible</th><th>Risk</th></tr><tr><td>Modern app with Vite/Webpack/Rspack</td><td><code>module: "ESNext"</code>, <code>moduleResolution: "Bundler"</code></td><td>May emit code not directly runnable in Node without bundling.</td></tr><tr><td>Node 20 app</td><td><code>module: "Node20"</code> or <code>NodeNext</code></td><td>Extension rules and package <code>type</code> field matter.</td></tr><tr><td>Published library shipping tsc output</td><td>Favor Node-compatible resolution unless bundling output</td><td>Bundler-only specifiers can break consumers.</td></tr></table>
+<pre><button class="copy">Copy</button><code>// ESM-friendly explicit extension in emitted JS contexts
+import { thing } from "./thing.js";
+
+// Type-only imports prevent accidental runtime imports
+import type { User } from "./types.js";</code></pre>
+</section>
+
+<section class="card searchable" id="runtime-validation" data-tags="runtime validation zod schemas io-ts unknown json boundaries">
+<div class="section-title"><h2>13. Runtime validation: where TypeScript stops</h2><span class="badge">boundary safety</span></div>
+<p>Every external boundary should receive <code>unknown</code>, then become typed only after validation: HTTP, database rows, localStorage, files, env vars, message queues, AI output, user input.</p>
+<pre><button class="copy">Copy</button><code>// Manual validator
+function parseUser(x: unknown): { id: string; email: string } {
+  if (typeof x !== "object" || x === null) throw new Error("Expected object");
+  const r = x as Record&lt;string, unknown&gt;;
+  if (typeof r.id !== "string") throw new Error("Expected id string");
+  if (typeof r.email !== "string") throw new Error("Expected email string");
+  return { id: r.id, email: r.email };
+}</code></pre>
+<div class="callout ok"><b>Underused pattern:</b> make invalid states unrepresentable internally, but assume invalid data at every boundary.</div>
+</section>
+
+<section class="card searchable" id="patterns" data-tags="patterns builder phantom types branded types exhaustive matching event sourcing command query cqrs">
+<div class="section-title"><h2>14. Patterns TypeScript should be used for more often</h2><span class="badge">architecture</span></div>
+<div class="cols">
+<div class="mini"><h3>Branded primitives</h3><pre><button class="copy">Copy</button><code>type Brand&lt;T, B extends string&gt; = T &amp; { readonly __brand: B };
+type UserId = Brand&lt;string, "UserId"&gt;;
+type OrgId = Brand&lt;string, "OrgId"&gt;;
+
+function getUser(id: UserId) {}
+// getUser("abc") // error until parsed/branded</code></pre></div>
+<div class="mini"><h3>Phantom state machines</h3><pre><button class="copy">Copy</button><code>type Draft = { state: "draft" };
+type Published = { state: "published" };
+type Doc&lt;S&gt; = { id: string; body: string } &amp; S;
+
+function publish(doc: Doc&lt;Draft&gt;): Doc&lt;Published&gt; {
+  return { ...doc, state: "published" };
+}</code></pre></div>
+<div class="mini"><h3>Command/event envelopes</h3><pre><button class="copy">Copy</button><code>type Command&lt;T extends string, P&gt; = { type: T; payload: P; requestId: string };
+type CreateUser = Command&lt;"user.create", { email: string }&gt;;</code></pre></div>
+<div class="mini"><h3>Exhaustive reducers</h3><pre><button class="copy">Copy</button><code>type Action = { type: "inc" } | { type: "dec" } | { type: "reset"; to: number };
+function reducer(n: number, a: Action): number {
+  switch (a.type) { case "inc": return n+1; case "dec": return n-1; case "reset": return a.to; default: return assertNever(a); }
+}</code></pre></div>
+</div>
+</section>
+
+<section class="card searchable" id="not-known" data-tags="unknown lesser known satisfies const assertions variance enums never type predicates assertion functions">
+<div class="section-title"><h2>15. Things many people miss</h2><span class="badge">sharp tools</span></div>
+<details open><summary><code>satisfies</code> preserves literal precision while checking shape</summary><pre><button class="copy">Copy</button><code>const routes = {
+  home: "/",
+  user: "/users/:id"
+} as const satisfies Record&lt;string, `/${string}`&gt;;
+
+type RouteName = keyof typeof routes; // "home" | "user"</code></pre></details>
+<details><summary><code>as const</code> turns values into precise readonly literals</summary><pre><button class="copy">Copy</button><code>const states = ["idle", "loading", "success", "error"] as const;
+type State = typeof states[number];</code></pre></details>
+<details><summary>Assertion functions teach the compiler after throwing</summary><pre><button class="copy">Copy</button><code>function assertString(x: unknown): asserts x is string {
+  if (typeof x !== "string") throw new Error("Expected string");
+}
+
+let value: unknown = "ok";
+assertString(value);
+value.toUpperCase();</code></pre></details>
+<details><summary>Prefer <code>unknown</code> over <code>any</code></summary><p><code>any</code> disables checking. <code>unknown</code> forces proof before use.</p></details>
+<details><summary>Avoid most enums in published code</summary><p>String literal unions are often simpler, more portable, and emit no runtime object. Use enums only when runtime enum identity is genuinely useful.</p></details>
+</section>
+
+<section class="card searchable" id="anti-patterns" data-tags="antipatterns any assertions enums optional flags inheritance implicit runtime lies">
+<div class="section-title"><h2>16. Anti-patterns and better replacements</h2><span class="badge">review checklist</span></div>
+<table class="table"><tr><th>Anti-pattern</th><th>Problem</th><th>Replacement</th></tr><tr><td><code>as SomeType</code> after parsing JSON</td><td>Silences the checker without proof.</td><td>Validate unknown with parser/type guard.</td></tr><tr><td>Boolean state flags</td><td>Impossible combinations.</td><td>Discriminated unions.</td></tr><tr><td>Large inheritance trees</td><td>Fragile coupling.</td><td>Composition + interfaces.</td></tr><tr><td><code>Record&lt;string, T&gt;</code> for sparse lookup without undefined handling</td><td>Claims every key exists.</td><td><code>Map</code>, or <code>Record&lt;string, T | undefined&gt;</code>, plus strict indexing.</td></tr><tr><td><code>any</code> in helper utilities</td><td>Contaminates callers.</td><td><code>unknown</code>, generic constraints, overloads.</td></tr><tr><td>Deep magical conditional types</td><td>Compiler slowdown, unreadable errors.</td><td>Export simpler aliases and test types.</td></tr></table>
+</section>
+
+<section class="card searchable" id="testing" data-tags="testing vitest type tests tsd expectType eslint prettier">
+<div class="section-title"><h2>17. Testing TypeScript: runtime and type tests</h2><span class="badge">quality</span></div>
+<pre><button class="copy">Copy</button><code>// vitest runtime test
+import { describe, expect, it } from "vitest";
+
+describe("parseUser", () =&gt; {
+  it("rejects bad input", () =&gt; {
+    expect(() =&gt; parseUser({ id: 123 })).toThrow();
+  });
+});</code></pre>
+<pre><button class="copy">Copy</button><code>// type-level test patterns
+import { expectTypeOf } from "expect-type";
+
+expectTypeOf(pluck([{ id: "a" }], "id")).toEqualTypeOf&lt;string[]&gt;();
+
+// @ts-expect-error: age is not present
+pluck([{ id: "a" }], "age");</code></pre>
+<div class="callout"><b>Rule:</b> runtime tests prove behavior; type tests prove contracts and inference.</div>
+</section>
+
+<section class="card searchable" id="performance" data-tags="performance compiler build type instantiation large unions project references incremental">
+<div class="section-title"><h2>18. Performance: both runtime and checker cost</h2><span class="badge">scale</span></div>
+<div class="cols"><div class="mini"><h3>Runtime performance</h3><p>Same as JavaScript: allocations, hidden classes, hot loops, async contention, serialization, DOM work, network.</p></div><div class="mini"><h3>Type-checker performance</h3><p>Large unions, recursive conditional types, distributive types, huge inferred object literals, and generated schemas can slow builds.</p></div></div>
+<pre><button class="copy">Copy</button><code>// Avoid accidental distributive explosion when not needed
+type ToArray&lt;T&gt; = T extends unknown ? T[] : never;        // distributive over unions
+type ToArrayNonDist&lt;T&gt; = [T] extends [unknown] ? T[] : never; // not distributive</code></pre>
+</section>
+
+<section class="card searchable" id="project" data-tags="project path exercises build api recursive parser domain model">
+<div class="section-title"><h2>19. A-to-Z project path</h2><span class="badge">guided build</span></div>
+<ol>
+<li><b>Foundation:</b> strict tsconfig, <code>src/index.ts</code>, typecheck script.</li>
+<li><b>Domain:</b> create branded IDs, discriminated states, command/event envelopes.</li>
+<li><b>Data structures:</b> implement stack, queue, graph, tree traversal.</li>
+<li><b>Recursion:</b> parse a small expression language into an AST.</li>
+<li><b>Async:</b> write safe fetch with timeout and <code>AbortController</code>.</li>
+<li><b>Boundary:</b> validate unknown JSON into domain types.</li>
+<li><b>API:</b> create typed route table and typed client.</li>
+<li><b>Testing:</b> add runtime tests and type-level tests.</li>
+<li><b>Packaging:</b> emit declarations, choose module settings, document public API.</li>
+</ol>
+<details open><summary>Starter package.json</summary><pre><button class="copy">Copy</button><code>{
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "typescript": "latest",
+    "tsx": "latest",
+    "vitest": "latest",
+    "expect-type": "latest"
+  }
+}</code></pre></details>
+</section>
+
+<section class="card searchable quiz" id="quiz" data-tags="quiz drills practice exercises">
+<div class="section-title"><h2>20. Drills and checks</h2><span class="badge">practice</span></div>
+<div class="mini"><b>Q1:</b> Why is <code>JSON.parse(x) as User</code> unsafe?<br><button onclick="showAnswer('a1')">Show answer</button><div id="a1" class="answer">Because the assertion does not validate runtime shape. It tells TypeScript to trust you. Use unknown plus validation.</div></div>
+<div class="mini"><b>Q2:</b> When should <code>never</code> appear intentionally?<br><button onclick="showAnswer('a2')">Show answer</button><div id="a2" class="answer">In unreachable paths and exhaustive checks. If a supposedly complete switch reaches default, the value should be never.</div></div>
+<div class="mini"><b>Q3:</b> Why prefer a discriminated union over optional state fields?<br><button onclick="showAnswer('a3')">Show answer</button><div id="a3" class="answer">It encodes valid states directly and prevents impossible combinations like loading=true with both data and error.</div></div>
+</section>
+
+<section class="card searchable refs" id="references" data-tags="references official docs sources">
+<div class="section-title"><h2>21. References and source anchors</h2><span class="badge">current as of 2026-06-02</span></div>
+<ul>
+<li><a href="https://www.typescriptlang.org/docs/" target="_blank">TypeScript Documentation</a></li>
+<li><a href="https://www.typescriptlang.org/docs/handbook/2/generics.html" target="_blank">TypeScript Handbook: Generics</a></li>
+<li><a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html" target="_blank">TypeScript Handbook: Conditional Types</a></li>
+<li><a href="https://www.typescriptlang.org/docs/handbook/2/mapped-types.html" target="_blank">TypeScript Handbook: Mapped Types</a></li>
+<li><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html" target="_blank">TypeScript Handbook: Utility Types</a></li>
+<li><a href="https://www.typescriptlang.org/docs/handbook/modules/theory.html" target="_blank">TypeScript Handbook: Modules Theory</a></li>
+<li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html" target="_blank">TypeScript 6.0 Release Notes</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures" target="_blank">MDN: JavaScript Data Types and Data Structures</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures" target="_blank">MDN: Closures</a></li>
+</ul>
+</section>
+
+</div></div>
+</main>
+<script>
+const sections=[...document.querySelectorAll('section')];
+const toc=document.getElementById('toc');
+toc.innerHTML='<h3>Contents</h3>'+sections.map(s=>`<a href="#${s.id}">${s.querySelector('h2').textContent}</a>`).join('');
+const links=[...toc.querySelectorAll('a')];
+const search=document.getElementById('search');
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();sections.forEach(s=>{const text=(s.textContent+' '+s.dataset.tags).toLowerCase();s.style.display=!q||text.includes(q)?'block':'none';});});
+document.addEventListener('click',e=>{if(e.target.classList.contains('copy')){const code=e.target.nextElementSibling?.innerText||e.target.parentElement.querySelector('code')?.innerText;navigator.clipboard.writeText(code);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',900);} if(e.target.classList.contains('tab')){const root=e.target.closest('section');root.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));root.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('on'));e.target.classList.add('on');root.querySelector('#'+e.target.dataset.tab).classList.add('on');}});
+function showAnswer(id){document.getElementById(id).style.display='block'}
+window.showAnswer=showAnswer;
+const progress=document.getElementById('progress');
+window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;progress.style.width=(scrollY/h*100)+'%';let current='';sections.forEach(s=>{if(s.getBoundingClientRect().top<140)current=s.id});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

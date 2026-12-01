@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Wolfram Language: A-to-Z Interactive Field Guide</title>
+<style>
+:root{
+  --bg:#071018;--panel:#0c1722;--panel2:#111f2c;--text:#e5edf4;--muted:#9fb1bf;
+  --line:#24384a;--accent:#f2993a;--accent2:#f4c46c;--good:#72c49b;--warn:#efb267;
+  --danger:#ee8b8b;--code:#07131e;--shadow:0 10px 36px rgba(0,0,0,.2);
+}
+body.light{
+  --bg:#eef3f6;--panel:#fff;--panel2:#f5f8fa;--text:#1c2731;--muted:#60717f;
+  --line:#d5e0e7;--accent:#b96200;--accent2:#8b5500;--good:#22794e;--warn:#a25a00;
+  --danger:#b83c3c;--code:#f4f7f9;--shadow:0 10px 32px rgba(35,57,72,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.62 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--accent2)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+code,pre{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+code{color:var(--accent2)}
+.topbar{
+ position:sticky;top:0;z-index:50;display:flex;gap:10px;align-items:center;padding:10px 16px;
+ background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);
+ border-bottom:1px solid var(--line)
+}
+.brand{font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.brand em{color:var(--accent);font-style:normal}
+.search{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 12px}
+.toolbar-btn,.filter-btn,.mark-btn,.copy-btn,.lab-row button,#rewriteBtn{
+ border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:8px 10px
+}
+.toolbar-btn:hover,.filter-btn:hover,.mark-btn:hover,.copy-btn:hover,.lab-row button:hover,#rewriteBtn:hover{border-color:var(--accent);color:var(--accent2)}
+.progress-shell{height:3px;background:var(--line);position:sticky;top:58px;z-index:49}
+#progressBar{height:100%;background:var(--accent);width:0;transition:width .25s}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1680px;margin:auto}
+.sidebar{
+ position:sticky;top:61px;height:calc(100vh - 61px);overflow:auto;padding:16px 12px;border-right:1px solid var(--line);background:var(--panel)
+}
+.side-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:4px 4px 8px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filter-btn{font-size:.76rem;padding:5px 7px}.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#1a1207}
+.nav-item{
+ display:flex;justify-content:space-between;width:100%;gap:8px;text-align:left;padding:8px 8px;margin:2px 0;
+ border:0;border-radius:7px;background:transparent;color:var(--text)
+}
+.nav-item:hover,.nav-item.active{background:var(--panel2);color:var(--accent2)}
+.nav-item small{color:var(--muted);font-size:.68rem}
+.nav-item.done span::after{content:" ✓";color:var(--good)}
+main{min-width:0;padding:0 26px 80px}
+.hero{padding:46px 0 26px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:24px}
+.kicker,.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.15em;font-size:.72rem;font-weight:800}
+h1{font-size:clamp(2.2rem,5vw,4.8rem);line-height:.98;margin:.4rem 0 1rem;letter-spacing:-.055em}
+h2{font-size:clamp(1.7rem,3vw,2.55rem);letter-spacing:-.035em;margin:.2rem 0}
+h3{margin:1.55rem 0 .6rem;font-size:1.12rem}h4{margin:.2rem 0 .35rem}
+.hero p{font-size:1.05rem;max-width:850px;color:var(--muted)}
+.hero-panel,.visual-card,.cards article,.source-grid a,.roadmap article{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.hero-panel{padding:18px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{background:var(--panel2);padding:10px;border-radius:8px}.metric b{display:block;font-size:1.45rem;color:var(--accent2)}.metric span{color:var(--muted);font-size:.76rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.guide-section{padding:34px 0 8px;border-bottom:1px solid var(--line)}
+.section-header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.section-header p{color:var(--muted);max-width:900px;margin:.45rem 0}
+.section-body p{max-width:1020px}
+.mark-btn.done{background:var(--good);border-color:var(--good);color:#05130d}
+.grid.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cards article{padding:14px}.cards p{color:var(--muted)}
+.visual-card{padding:16px;margin:14px 0}
+.diagram{width:100%;height:auto}.svg-node rect{fill:var(--panel2);stroke:var(--line);stroke-width:2}.svg-accent{fill:var(--accent);stroke:var(--accent);stroke-width:2}.svg-label,.svg-node text,.svg-accent text{fill:var(--text);font-size:17px;font-weight:700}.svg-accent text{fill:#1a1207}.svg-small{font-size:13px!important;fill:var(--muted)!important;font-weight:500!important}.svg-line path{stroke:var(--accent2);stroke-width:2;fill:none}
+.callout{padding:13px 15px;margin:14px 0;border-left:4px solid var(--accent);background:var(--panel2);border-radius:0 8px 8px 0}
+.callout strong{display:block;color:var(--accent2);margin-bottom:3px}.callout.warning{border-color:var(--warn)}.callout.concept{border-color:var(--good)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{width:100%;border-collapse:collapse;min-width:660px;background:var(--panel)}
+th,td{padding:10px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--accent2);background:var(--panel2);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.codebox{margin:12px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--code)}
+.codehead{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:7px 9px;color:var(--muted);font-size:.76rem}
+.copy-btn{padding:4px 8px;font-size:.72rem}
+pre{overflow:auto;margin:0;padding:13px;line-height:1.55;color:var(--text);tab-size:2}
+.code-note{padding:8px 13px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+.pipeline{padding-left:22px}.pipeline li{margin:8px 0;padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:7px}
+.lab-row,.lab-grid{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.lab-row input,.lab-grid input{
+ min-width:0;flex:1;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px
+}
+.lab-grid label{flex:1;min-width:180px;color:var(--muted);font-size:.78rem}.lab-grid label input{display:block;width:100%;margin-top:4px}
+.lab-error{color:var(--danger);padding-top:8px}.tree-canvas{overflow:auto;padding-top:8px}.tree-canvas svg{min-width:620px}
+.tree-edge{stroke:var(--accent2);stroke-width:1.6}.tree-box{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}.tree-label{fill:var(--text);font:600 13px system-ui}
+.mini-output,.filetree{border:1px solid var(--line);background:var(--code);border-radius:8px;margin-top:9px}
+.roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.roadmap article{padding:13px}.roadmap span{display:block;color:var(--accent);font-weight:900;font-size:1.3rem}.roadmap p{font-size:.87rem;color:var(--muted)}
+.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.source-grid a{display:flex;flex-direction:column;padding:13px;text-decoration:none}.source-grid span{color:var(--muted);font-size:.83rem}.source-grid a:hover{border-color:var(--accent)}
+.quiz-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}.quiz-options{display:grid;gap:7px;margin-top:10px}.quiz-options button{text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:9px}.quiz-options button.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--panel2))}.quiz-options button.wrong{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,var(--panel2))}
+.quiz-feedback{color:var(--muted);margin-top:9px}.quiz-score{color:var(--accent2);font-weight:800;margin-bottom:12px}
+.hidden{display:none!important}.search-hit{outline:2px solid var(--accent);outline-offset:5px}
+#emptyState{display:none;padding:30px;margin-top:20px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+@media(max-width:980px){
+ .layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);max-height:300px}
+ .hero-grid,.grid.two{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}.source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .progress-shell{top:58px}
+}
+@media(max-width:620px){
+ .topbar{flex-wrap:wrap}.brand{width:100%}.progress-shell{top:101px}.sidebar{padding:10px}.nav-item{font-size:.8rem}
+ main{padding:0 14px 60px}.cards,.roadmap,.source-grid{grid-template-columns:1fr}.section-header{display:block}.mark-btn{margin-top:8px}
+}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="wolfram-language">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="wolfram-language" data-library-root="../../">
+<header class="topbar">
+  <div class="brand"><em>WOLFRAM</em> LANGUAGE ATLAS</div>
+  <input id="searchBox" class="search" placeholder="Search sections, concepts, and code…" aria-label="Search guide"/>
+  <button id="clearSearch" class="toolbar-btn" type="button">Clear</button>
+  <button id="themeBtn" class="toolbar-btn" type="button">Light mode</button>
+</header>
+<div class="progress-shell"><div id="progressBar"></div></div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">Perspective filter</div>
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all" type="button">All</button>
+    <button class="filter-btn" data-filter="beginner" type="button">Beginner</button>
+    <button class="filter-btn" data-filter="intermediate" type="button">Intermediate</button>
+    <button class="filter-btn" data-filter="advanced" type="button">Advanced</button>
+  </div>
+  <div class="side-title">Guided navigation</div>
+  <nav id="sideNav"><button class="nav-item" data-target="orientation" data-level="beginner" type="button"><span>0. Orientation: What Wolfram Language Is</span><small>beginner</small></button>
+<button class="nav-item" data-target="setup" data-level="beginner" type="button"><span>1. Setup, Interfaces, and First Evaluation</span><small>beginner</small></button>
+<button class="nav-item" data-target="syntax" data-level="beginner" type="button"><span>2. Syntax Atlas</span><small>beginner</small></button>
+<button class="nav-item" data-target="expressions" data-level="beginner" type="button"><span>3. Expressions, Heads, Parts, Levels, and Trees</span><small>beginner</small></button>
+<button class="nav-item" data-target="evaluation" data-level="intermediate" type="button"><span>4. Evaluation: The Kernel’s Rewrite Loop</span><small>intermediate</small></button>
+<button class="nav-item" data-target="definitions" data-level="beginner" type="button"><span>5. Definitions, Functions, Options, and Messages</span><small>beginner</small></button>
+<button class="nav-item" data-target="lists" data-level="beginner" type="button"><span>6. Lists, Arrays, Parts, and Structural Data</span><small>beginner</small></button>
+<button class="nav-item" data-target="functional" data-level="intermediate" type="button"><span>7. Functional Programming and Pipelines</span><small>intermediate</small></button>
+<button class="nav-item" data-target="patterns" data-level="intermediate" type="button"><span>8. Patterns and Rules: The Language Within the Language</span><small>intermediate</small></button>
+<button class="nav-item" data-target="scoping" data-level="intermediate" type="button"><span>9. Scoping, Procedural Constructs, and State</span><small>intermediate</small></button>
+<button class="nav-item" data-target="associations" data-level="intermediate" type="button"><span>10. Associations, Dataset, Query, and Tabular Data</span><small>intermediate</small></button>
+<button class="nav-item" data-target="symbolic" data-level="beginner" type="button"><span>11. Symbolic Mathematics and Exact Computation</span><small>beginner</small></button>
+<button class="nav-item" data-target="numerics" data-level="intermediate" type="button"><span>12. Numerical Computation, Precision, and Optimization</span><small>intermediate</small></button>
+<button class="nav-item" data-target="visualization" data-level="beginner" type="button"><span>13. Visualization, Graphics, and Image Computation</span><small>beginner</small></button>
+<button class="nav-item" data-target="dynamic" data-level="intermediate" type="button"><span>14. Dynamic Interactivity and Notebook Programming</span><small>intermediate</small></button>
+<button class="nav-item" data-target="io" data-level="beginner" type="button"><span>15. Import, Export, Files, and External Data</span><small>beginner</small></button>
+<button class="nav-item" data-target="knowledge" data-level="intermediate" type="button"><span>16. Entities, Units, Dates, and Knowledge Representation</span><small>intermediate</small></button>
+<button class="nav-item" data-target="graphs" data-level="intermediate" type="button"><span>17. Graphs, Networks, and Combinatorics</span><small>intermediate</small></button>
+<button class="nav-item" data-target="external" data-level="advanced" type="button"><span>18. External Runtimes, Services, and Interoperability</span><small>advanced</small></button>
+<button class="nav-item" data-target="performance" data-level="advanced" type="button"><span>19. Performance: Measure, Vectorize, Compile, Parallelize</span><small>advanced</small></button>
+<button class="nav-item" data-target="packages" data-level="advanced" type="button"><span>20. Packages, Contexts, and Paclets</span><small>advanced</small></button>
+<button class="nav-item" data-target="testing" data-level="advanced" type="button"><span>21. Testing, Debugging, and Failure Handling</span><small>advanced</small></button>
+<button class="nav-item" data-target="cloud" data-level="advanced" type="button"><span>22. Cloud Deployment, Forms, and APIs</span><small>advanced</small></button>
+<button class="nav-item" data-target="architecture" data-level="advanced" type="button"><span>23. Architectural Recipes</span><small>advanced</small></button>
+<button class="nav-item" data-target="advanced" data-level="advanced" type="button"><span>24. Advanced Evaluation and Metaprogramming Map</span><small>advanced</small></button>
+<button class="nav-item" data-target="mistakes" data-level="beginner" type="button"><span>25. Common Mistakes and Their Repairs</span><small>beginner</small></button>
+<button class="nav-item" data-target="roadmap" data-level="beginner" type="button"><span>26. A-to-Z Learning Roadmap</span><small>beginner</small></button>
+<button class="nav-item" data-target="glossary" data-level="beginner" type="button"><span>27. Glossary and Compact Reference</span><small>beginner</small></button>
+<button class="nav-item" data-target="quiz" data-level="beginner" type="button"><span>28. Interactive Knowledge Check</span><small>beginner</small></button>
+<button class="nav-item" data-target="sources" data-level="beginner" type="button"><span>29. Official Source Map</span><small>beginner</small></button></nav>
+</aside>
+<main>
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker">Standalone interactive field guide · Version-aware through Wolfram 14.3</div>
+      <h1>Wolfram Language<br/>from expressions to systems.</h1>
+      <p>A dense, A-to-Z guide to symbolic programming: syntax, expression trees, evaluation, functions, rules, structured data, mathematics, visualization, interfaces, interoperability, performance, testing, packaging, and deployment.</p>
+      <div class="hero-actions">
+        <button class="toolbar-btn jump" data-target="orientation" type="button">Start at the mental model</button>
+        <button class="toolbar-btn jump" data-target="roadmap" type="button">Open staged roadmap</button>
+        <button class="toolbar-btn jump" data-target="quiz" type="button">Run knowledge check</button>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="side-title">Guide profile</div>
+      <div class="metrics">
+        <div class="metric"><b>30</b><span>dense modules</span></div>
+        <div class="metric"><b>3</b><span>perspective filters</span></div>
+        <div class="metric"><b>2</b><span>browser-side teaching labs</span></div>
+        <div class="metric"><b>1</b><span>portable offline file</span></div>
+      </div>
+      <p><strong>Design posture:</strong> full context remains available. Filters highlight the relevant path without replacing the complete atlas.</p>
+      <p><strong>Important:</strong> browser labs visualize concepts only. Wolfram Language code blocks require an actual Wolfram kernel.</p>
+    </div>
+  </div>
+</section>
+<div id="emptyState">No sections match the current search and perspective filter.</div>
+<section id="orientation" class="guide-section searchable" data-level="beginner" data-tags="expressions symbolic kernel mental-model">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>0. Orientation: What Wolfram Language Is</h2>
+          <p>Start with the right mental model: symbolic expressions, transformations, and a kernel-driven evaluation loop.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="orientation">Mark complete</button>
+      </header>
+      <div class="section-body">
+<div class="grid two">
+  <div>
+    <h3>The governing idea</h3>
+    <p>Wolfram Language is a symbolic programming language. Numbers, data, formulas, graphics, programs, notebook structures, and many interface objects are represented as <em>expressions</em>. An expression has a <strong>head</strong> and zero or more elements.</p>
+    <p>This changes how you should learn the language. Do not begin by memorizing loops. Begin with expression structure, evaluation, rules, and functions that transform whole structures.</p>
+    <aside class="callout concept"><strong>Key shift</strong><div>Many tasks that look like iteration in other languages are better expressed as structural transformation: map a function, select by a pattern, query an association, rewrite a tree, or apply a built-in symbolic operation.</div></aside>
+  </div>
+  <div class="visual-card">
+    <h3>Everything becomes an expression</h3>
+    <svg viewBox="0 0 600 380" class="diagram" role="img" aria-label="Symbolic expression model">
+      <defs><marker id="arr0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+      <rect x="210" y="20" width="180" height="56" rx="12" class="svg-accent"/>
+      <text x="300" y="54" text-anchor="middle" class="svg-label">Expression</text>
+      <g class="svg-node"><rect x="28" y="145" width="145" height="52" rx="10"/><text x="100" y="176" text-anchor="middle">data</text></g>
+      <g class="svg-node"><rect x="227" y="145" width="145" height="52" rx="10"/><text x="300" y="176" text-anchor="middle">programs</text></g>
+      <g class="svg-node"><rect x="426" y="145" width="145" height="52" rx="10"/><text x="498" y="176" text-anchor="middle">graphics</text></g>
+      <g class="svg-node"><rect x="125" y="285" width="145" height="52" rx="10"/><text x="197" y="316" text-anchor="middle">documents</text></g>
+      <g class="svg-node"><rect x="330" y="285" width="145" height="52" rx="10"/><text x="402" y="316" text-anchor="middle">interfaces</text></g>
+      <g class="svg-line">
+        <path d="M255 76 L120 145" marker-end="url(#arr0)"/><path d="M300 76 L300 145" marker-end="url(#arr0)"/>
+        <path d="M345 76 L480 145" marker-end="url(#arr0)"/><path d="M275 76 L205 285" marker-end="url(#arr0)"/>
+        <path d="M325 76 L395 285" marker-end="url(#arr0)"/>
+      </g>
+    </svg>
+  </div>
+</div>
+<h3>Expression examples</h3>
+<div class="table-wrap"><table><thead><tr><th>Surface form</th><th>Internal structural reading</th><th>Purpose</th></tr></thead><tbody><tr><td><code>f[x, y]</code></td><td><code>f[x, y]</code> with head <code>f</code></td><td>General function application</td></tr><tr><td><code>{{1, 2}, {3, 4}}</code></td><td><code>List[List[1,2], List[3,4]]</code></td><td>Nested list / matrix</td></tr><tr><td><code>x + y</code></td><td><code>Plus[x, y]</code></td><td>Arithmetic is also symbolic structure</td></tr><tr><td><code>x -> 3</code></td><td><code>Rule[x, 3]</code></td><td>A rewrite rule is an expression</td></tr><tr><td><code>Plot[Sin[x], {{x, 0, 10}}]</code></td><td>A structured expression describing a visualization</td><td>Graphics generation</td></tr></tbody></table></div>
+<h3>Three useful learning lanes</h3>
+<div class="cards">
+  <article><h4>Use the system</h4><p>Call built-in functions for mathematics, data, visualization, graphics, entities, notebooks, and deployment.</p></article>
+  <article><h4>Program the system</h4><p>Compose functions, define patterns, use rules, scope names, organize packages, test behavior, and profile bottlenecks.</p></article>
+  <article><h4>Extend the system</h4><p>Create reusable packages and paclets, integrate external runtimes, deploy cloud objects, and construct dynamic interfaces.</p></article>
+</div>
+</div>
+    </section>
+<section id="setup" class="guide-section searchable" data-level="beginner" data-tags="setup notebook kernel wolframscript help inspection">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>1. Setup, Interfaces, and First Evaluation</h2>
+          <p>Choose a front end, run expressions, inspect help, and understand notebook versus kernel responsibilities.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="setup">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Where code runs</h3>
+<p>The <strong>kernel</strong> evaluates expressions. A notebook front end provides an interactive document interface. You can also run Wolfram Language from command-line workflows using <code>wolframscript</code>, cloud notebooks, or deployed cloud objects.</p>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Notebook-oriented path</th><th>Script-oriented path</th></tr></thead><tbody><tr><td>Evaluate an expression</td><td>Type in an input cell and evaluate</td><td><code>wolframscript -code '2 + 2'</code></td></tr><tr><td>Run a file</td><td>Open a notebook or evaluate package code</td><td><code>wolframscript -file task.wls</code></td></tr><tr><td>Inspect a symbol</td><td>Use <code>?Plot</code> or documentation search</td><td>Evaluate <code>?Plot</code> in a kernel session</td></tr><tr><td>Load a package</td><td><code>Needs[&quot;MyPackage`&quot;]</code></td><td>Same language expression</td></tr></tbody></table></div>
+
+    <div class="codebox">
+      <div class="codehead"><span>First session</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>2 + 2
+Range[10]
+Total[Range[100]]
+Plot[Sin[x], {x, 0, 2 Pi}]</code></pre>
+    </div>
+<h3>Input syntax habits</h3>
+<div class="table-wrap"><table><thead><tr><th>Form</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>Square brackets</td><td>Function arguments</td><td><code>Map[f, list]</code></td></tr><tr><td>Curly braces</td><td>Lists and iterator specifications</td><td><code>Table[i^2, {i, 10}]</code></td></tr><tr><td>Double brackets</td><td>Part extraction</td><td><code>matrix[[All, 2]]</code></td></tr><tr><td>Parentheses</td><td>Grouping only</td><td><code>(a + b)^2</code></td></tr><tr><td>Semicolon</td><td>Evaluate but suppress displayed output</td><td><code>x = 10;</code></td></tr><tr><td>Percent</td><td>Previous output shorthand</td><td><code>%</code>, <code>%%</code></td></tr></tbody></table></div>
+<aside class="callout warning"><strong>Capitalization matters</strong><div>Built-in symbols conventionally begin with capitals, such as <code>Plot</code>, <code>Map</code>, and <code>Solve</code>. Use lower-case names for your own symbols unless you intentionally adopt a package naming convention.</div></aside>
+<h3>Fast introspection</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Inspection tools</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>?Plot
+??Plot
+Options[Plot]
+Attributes[SetDelayed]
+FullForm[(a + b)^2]
+Information[Plot]</code></pre>
+    </div>
+</div>
+    </section>
+<section id="syntax" class="guide-section searchable" data-level="beginner" data-tags="syntax operators shorthand fullform precedence">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>2. Syntax Atlas</h2>
+          <p>Read the compact surface language without losing sight of the underlying expression tree.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="syntax">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Core operators</h3>
+<div class="table-wrap"><table><thead><tr><th>Syntax</th><th>Full form</th><th>Use</th></tr></thead><tbody><tr><td><code>a + b</code></td><td><code>Plus[a,b]</code></td><td>Addition</td></tr><tr><td><code>a b</code></td><td><code>Times[a,b]</code></td><td>Multiplication</td></tr><tr><td><code>a^b</code></td><td><code>Power[a,b]</code></td><td>Exponentiation</td></tr><tr><td><code>a = b</code></td><td><code>Set[a,b]</code></td><td>Immediate assignment</td></tr><tr><td><code>a := b</code></td><td><code>SetDelayed[a,b]</code></td><td>Delayed definition</td></tr><tr><td><code>lhs -> rhs</code></td><td><code>Rule[lhs,rhs]</code></td><td>Immediate rule</td></tr><tr><td><code>lhs :> rhs</code></td><td><code>RuleDelayed[lhs,rhs]</code></td><td>Delayed rule</td></tr><tr><td><code>expr /. rules</code></td><td><code>ReplaceAll[expr,rules]</code></td><td>Replace matching subexpressions</td></tr><tr><td><code>expr //. rules</code></td><td><code>ReplaceRepeated[expr,rules]</code></td><td>Repeat replacement until stable</td></tr><tr><td><code>f /@ xs</code></td><td><code>Map[f,xs]</code></td><td>Map a function</td></tr><tr><td><code>f @@ expr</code></td><td><code>Apply[f,expr]</code></td><td>Replace a head</td></tr><tr><td><code>a ~f~ b</code></td><td><code>f[a,b]</code></td><td>Infix application</td></tr><tr><td><code>expr // f</code></td><td><code>f[expr]</code></td><td>Postfix application</td></tr><tr><td><code>x_</code></td><td><code>Pattern[x,Blank[]]</code></td><td>Named pattern blank</td></tr><tr><td><code>#</code> and <code>&amp;</code></td><td><code>Slot[1]</code> and <code>Function</code></td><td>Pure function syntax</td></tr><tr><td><code>@*</code></td><td><code>Composition</code></td><td>Right-to-left function composition</td></tr><tr><td><code>/*</code></td><td><code>RightComposition</code></td><td>Left-to-right function pipeline</td></tr></tbody></table></div>
+<div class="grid two">
+  <div>
+    <h3>Readable versus dense style</h3>
+    
+    <div class="codebox">
+      <div class="codehead"><span>Equivalent styles</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Map[f, Select[Range[20], EvenQ]]
+f /@ Select[Range[20], EvenQ]
+
+Range[20] // Select[EvenQ] // Map[f]
+Range[20] // Select[EvenQ] // (f /@ # &amp;)</code></pre>
+    </div>
+  </div>
+  <div>
+    <h3>Guideline</h3>
+    <p>Use compact operators when they expose structure cleanly. Use named forms when debugging, teaching, or combining several operators with different precedences. <code>FullForm</code> is the escape hatch when syntax becomes ambiguous.</p>
+  </div>
+</div>
+<h3>Comments, strings, symbols, and contexts</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(* a comment *)
+&quot;ordinary string&quot;
+Global`mySymbol
+System`Plot
+Context[Plot]
+ContextPath[]</code></pre>
+    </div>
+</div>
+    </section>
+<section id="expressions" class="guide-section searchable" data-level="beginner" data-tags="expressions heads parts levels trees treeform fullform">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>3. Expressions, Heads, Parts, Levels, and Trees</h2>
+          <p>Manipulate Wolfram Language programs and data using the same structural vocabulary.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="expressions">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Every non-atomic expression has a head</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Structural inspection</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>expr = f[a, g[b, c], {d, e}];
+
+Head[expr]
+Length[expr]
+expr[[2]]
+Part[expr, 2, 1]
+Level[expr, {0, Infinity}]
+TreeForm[expr]
+FullForm[expr]</code></pre>
+    </div>
+<div class="visual-card">
+  <h3>Interactive expression explorer</h3>
+  <p>Enter a bracketed Wolfram-style expression. This educational parser visualizes structure; it is not a Wolfram kernel and does not evaluate code.</p>
+  <div class="lab-row">
+    <input id="treeInput" value="f[a, g[b, c], List[d, e]]" aria-label="Expression to visualize"/>
+    <button id="renderTree" type="button">Render tree</button>
+  </div>
+  <div id="treeError" class="lab-error" aria-live="polite"></div>
+  <div id="treeCanvas" class="tree-canvas"></div>
+</div>
+<h3>Structural operators</h3>
+<div class="table-wrap"><table><thead><tr><th>Function</th><th>Mental model</th><th>Example</th></tr></thead><tbody><tr><td><code>Head[expr]</code></td><td>What kind of expression is this?</td><td><code>Head[1 + x]</code> gives <code>Plus</code></td></tr><tr><td><code>Part[expr, spec]</code> or <code>expr[[spec]]</code></td><td>Navigate by position</td><td><code>m[[All, 2]]</code></td></tr><tr><td><code>Level[expr, spec]</code></td><td>Collect subexpressions by depth</td><td><code>Level[expr, {{2}}]</code></td></tr><tr><td><code>Cases[expr, patt, spec]</code></td><td>Collect matching subexpressions</td><td><code>Cases[expr, _Integer, Infinity]</code></td></tr><tr><td><code>Position[expr, patt]</code></td><td>Find addresses of matches</td><td><code>Position[expr, _Symbol]</code></td></tr><tr><td><code>Map[f, expr, spec]</code></td><td>Apply at selected levels</td><td><code>Map[f, expr, {{2}}]</code></td></tr><tr><td><code>Apply[f, expr, spec]</code></td><td>Replace heads at selected levels</td><td><code>Apply[List, expr, {{0}}]</code></td></tr></tbody></table></div>
+<aside class="callout concept"><strong>Tree thinking</strong><div>Lists are expressions whose head is <code>List</code>. Arithmetic is expression structure. Function calls are expression structure. Rules can transform any of these uniformly.</div></aside>
+</div>
+    </section>
+<section id="evaluation" class="guide-section searchable" data-level="intermediate" data-tags="evaluation set setdelayed hold attributes trace upvalues">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>4. Evaluation: The Kernel’s Rewrite Loop</h2>
+          <p>Understand how definitions, attributes, held arguments, and repeated reevaluation determine behavior.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="evaluation">Mark complete</button>
+      </header>
+      <div class="section-body">
+<div class="grid two">
+  <div>
+    <h3>Standard evaluation sequence</h3>
+    <ol class="pipeline">
+      <li>Evaluate the head.</li>
+      <li>Evaluate elements unless holding attributes prevent it.</li>
+      <li>Apply relevant attribute-driven transformations.</li>
+      <li>Apply user definitions.</li>
+      <li>Apply built-in definitions.</li>
+      <li>Reevaluate the changed result until stable.</li>
+    </ol>
+  </div>
+  <div class="visual-card">
+    <svg viewBox="0 0 680 410" class="diagram" role="img" aria-label="Evaluation loop">
+      <defs><marker id="arr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+      <g class="svg-node"><rect x="235" y="18" width="210" height="48" rx="10"/><text x="340" y="47" text-anchor="middle">input expression</text></g>
+      <g class="svg-node"><rect x="35" y="124" width="170" height="48" rx="10"/><text x="120" y="153" text-anchor="middle">evaluate head</text></g>
+      <g class="svg-node"><rect x="255" y="124" width="170" height="48" rx="10"/><text x="340" y="153" text-anchor="middle">evaluate parts</text></g>
+      <g class="svg-node"><rect x="475" y="124" width="170" height="48" rx="10"/><text x="560" y="153" text-anchor="middle">apply attributes</text></g>
+      <g class="svg-node"><rect x="145" y="245" width="170" height="48" rx="10"/><text x="230" y="274" text-anchor="middle">user definitions</text></g>
+      <g class="svg-node"><rect x="365" y="245" width="170" height="48" rx="10"/><text x="450" y="274" text-anchor="middle">built-ins</text></g>
+      <g class="svg-node"><rect x="235" y="350" width="210" height="48" rx="10"/><text x="340" y="379" text-anchor="middle">stable result?</text></g>
+      <g class="svg-line">
+      <path d="M340 66 L120 124" marker-end="url(#arr1)"/><path d="M205 148 L255 148" marker-end="url(#arr1)"/>
+      <path d="M425 148 L475 148" marker-end="url(#arr1)"/><path d="M560 172 L450 245" marker-end="url(#arr1)"/>
+      <path d="M365 269 L315 269" marker-end="url(#arr1)"/><path d="M270 293 L315 350" marker-end="url(#arr1)"/>
+      <path d="M410 350 C660 340 660 30 445 42" marker-end="url(#arr1)"/>
+      </g>
+    </svg>
+  </div>
+</div>
+<h3>Immediate versus delayed assignment</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[x, a, b, f];
+
+a = RandomInteger[100]
+b := RandomInteger[100]
+
+{a, a, a}
+{b, b, b}
+
+f[x_] := x^2
+f[7]</code></pre>
+    </div>
+<div class="table-wrap"><table><thead><tr><th>Construct</th><th>When the right-hand side is evaluated</th><th>Typical use</th></tr></thead><tbody><tr><td><code>lhs = rhs</code></td><td>At definition time</td><td>Store a value or precomputed result</td></tr><tr><td><code>lhs := rhs</code></td><td>Each time the definition is used</td><td>Define functions, dynamic values, context-sensitive behavior</td></tr><tr><td><code>lhs ^= rhs</code></td><td>Attach an upvalue to symbols occurring in <code>lhs</code></td><td>Object-like behavior and extensibility</td></tr><tr><td><code>Unset[lhs]</code> or <code>lhs =.</code></td><td>Remove a definition</td><td>Clean session state</td></tr></tbody></table></div>
+<h3>Holding and controlled evaluation</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Attributes[If]
+Attributes[SetDelayed]
+Attributes[Hold]
+
+Hold[1 + 2]
+HoldForm[1 + 2]
+ReleaseHold[Hold[1 + 2]]
+Unevaluated[1 + 2]
+Evaluate[1 + 2]</code></pre>
+    </div>
+<aside class="callout warning"><strong>Why this matters</strong><div>Unexpected Wolfram Language behavior is often evaluation behavior. Inspect <code>FullForm</code>, <code>Attributes</code>, definitions, and <code>Trace</code> before adding procedural workarounds.</div></aside>
+<h3>Trace evaluation</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[a]
+a = 7;
+Trace[(a + 1)^2 // Expand]
+TracePrint[(a + 1)^2 // Expand]</code></pre>
+    </div>
+</div>
+    </section>
+<section id="definitions" class="guide-section searchable" data-level="beginner" data-tags="definitions functions options messages condition defaults">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>5. Definitions, Functions, Options, and Messages</h2>
+          <p>Define behavior idiomatically using patterns, conditions, defaults, options, and diagnostics.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="definitions">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Function definitions</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[square, clamp, greet, safeDivide];
+
+square[x_] := x^2
+
+clamp[x_, lo_: 0, hi_: 1] := Min[Max[x, lo], hi]
+
+greet[name_String] := &quot;Hello, &quot; &lt;&gt; name
+
+safeDivide[x_, 0] := Missing[&quot;DivisionByZero&quot;]
+safeDivide[x_, y_] := x/y</code></pre>
+    </div>
+<h3>Conditioned definitions</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[factorialLike, normalized];
+
+factorialLike[n_Integer?NonNegative] := Times @@ Range[n]
+factorialLike[0] := 1
+
+normalized[v_List] /; Norm[v] != 0 := v/Norm[v]
+normalized[v_List] /; Norm[v] == 0 := v</code></pre>
+    </div>
+<h3>Options pattern</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[scaledPlot];
+Options[scaledPlot] = {PlotStyle -&gt; Automatic, &quot;Scale&quot; -&gt; 1};
+
+scaledPlot[expr_, {x_, xmin_, xmax_}, OptionsPattern[]] :=
+  Plot[OptionValue[&quot;Scale&quot;] expr, {x, xmin, xmax},
+    PlotStyle -&gt; OptionValue[PlotStyle]
+  ];
+
+scaledPlot[Sin[x], {x, 0, 2 Pi}, &quot;Scale&quot; -&gt; 3]</code></pre>
+    </div>
+<h3>Custom messages</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[reciprocal];
+reciprocal::zero = &quot;Cannot take the reciprocal of zero.&quot;;
+
+reciprocal[0] := (Message[reciprocal::zero]; $Failed)
+reciprocal[x_] := 1/x</code></pre>
+    </div>
+<aside class="callout note"><strong>Definition ordering</strong><div>Specific definitions should coexist with general ones intentionally. Inspect definitions with <code>?symbol</code>, <code>DownValues[symbol]</code>, <code>UpValues[symbol]</code>, and <code>OwnValues[symbol]</code>.</div></aside>
+</div>
+    </section>
+<section id="lists" class="guide-section searchable" data-level="beginner" data-tags="lists arrays parts tables reshape select aggregate">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>6. Lists, Arrays, Parts, and Structural Data</h2>
+          <p>Use lists as the workhorse structure for sequences, matrices, tensors, nested records, and transformations.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="lists">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Construct and inspect</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>xs = Range[10]
+squares = Table[i^2, {i, 1, 10}]
+matrix = Table[i + j, {i, 3}, {j, 4}]
+
+Dimensions[matrix]
+matrix[[2]]
+matrix[[All, 3]]
+Flatten[matrix]
+Partition[Range[12], 4]</code></pre>
+    </div>
+<h3>Transform and summarize</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Map[#^2 &amp;, Range[8]]
+Select[Range[30], Divisible[#, 3] &amp;]
+Cases[{1, &quot;a&quot;, 3.5, 7, x}, _Integer]
+Total[Range[100]]
+Accumulate[Range[10]]
+Counts[Characters[&quot;mississippi&quot;]]
+SortBy[{&quot;pear&quot;, &quot;fig&quot;, &quot;banana&quot;}, StringLength]</code></pre>
+    </div>
+<h3>Shape-sensitive operations</h3>
+<div class="table-wrap"><table><thead><tr><th>Goal</th><th>Functions to reach for</th></tr></thead><tbody><tr><td>Create sequences</td><td><code>Range</code>, <code>Table</code>, <code>Array</code>, <code>ConstantArray</code>, <code>Subdivide</code></td></tr><tr><td>Reshape</td><td><code>Partition</code>, <code>ArrayReshape</code>, <code>Transpose</code>, <code>Flatten</code>, <code>Join</code></td></tr><tr><td>Select / filter</td><td><code>Select</code>, <code>Cases</code>, <code>DeleteCases</code>, <code>Pick</code></td></tr><tr><td>Aggregate</td><td><code>Total</code>, <code>Mean</code>, <code>Counts</code>, <code>Tally</code>, <code>GroupBy</code></td></tr><tr><td>Address elements</td><td><code>Part</code>, <code>Take</code>, <code>Drop</code>, <code>Extract</code>, <code>ReplacePart</code></td></tr><tr><td>Window and segment</td><td><code>Partition</code>, <code>MovingAverage</code>, <code>Split</code>, <code>GatherBy</code></td></tr></tbody></table></div>
+<aside class="callout note"><strong>Performance default</strong><div>Prefer operating on whole lists over repeatedly appending elements. Construct results with <code>Table</code>, mapping, grouping, or accumulation functions whenever the shape is known.</div></aside>
+</div>
+    </section>
+<section id="functional" class="guide-section searchable" data-level="intermediate" data-tags="functional pure-functions map apply fold nest composition pipeline">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>7. Functional Programming and Pipelines</h2>
+          <p>Compose transformations, use pure functions, and replace explicit mutation with dataflow.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="functional">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Pure functions</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(#^2 + 1) &amp;[5]
+Map[#^3 &amp;, Range[6]]
+Select[Range[20], PrimeQ]
+SortBy[{&quot;delta&quot;, &quot;a&quot;, &quot;gamma&quot;}, StringLength]
+GroupBy[Range[20], Mod[#, 3] &amp;]</code></pre>
+    </div>
+<h3>Composition and operator forms</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>clean = DeleteMissing /* Select[NumericQ] /* N;
+clean[{1, Missing[&quot;NA&quot;], &quot;bad&quot;, 2/3, 8}]
+
+Range[50] //
+  Select[PrimeQ] //
+  Map[#^2 &amp;] //
+  Total
+
+Map[#^2 &amp;] @* Select[EvenQ] @ Range[10]</code></pre>
+    </div>
+<h3>Fold, nest, fixed points</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Fold[Plus, 0, Range[10]]
+FoldList[Plus, 0, Range[10]]
+
+Nest[#/2 + 1/# &amp;, 1., 8]
+NestList[Sort@*DeleteDuplicates@*Flatten, {{3, 1, 3}, {2, 1}}, 2]
+
+FixedPoint[N[Cos[#]] &amp;, 1.0]</code></pre>
+    </div>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Use</th></tr></thead><tbody><tr><td><code>Map[f, xs]</code> / <code>f /@ xs</code></td><td>Independent element-wise transformation</td></tr><tr><td><code>Apply[f, expr]</code> / <code>f @@ expr</code></td><td>Change the head; reinterpret structure</td></tr><tr><td><code>Fold[f, init, xs]</code></td><td>Left reduction with explicit accumulator</td></tr><tr><td><code>Nest[f, x, n]</code></td><td>Repeated application</td></tr><tr><td><code>Composition[f,g]</code> / <code>f @* g</code></td><td>Build reusable transformation pipelines</td></tr><tr><td>Operator forms, e.g. <code>Select[p]</code></td><td>Partially apply functions for pipelines</td></tr></tbody></table></div>
+</div>
+    </section>
+<section id="patterns" class="guide-section searchable" data-level="intermediate" data-tags="patterns rules replacement structural-match rewrite replaceall cases matchq">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>8. Patterns and Rules: The Language Within the Language</h2>
+          <p>Match classes of symbolic structures and transform them declaratively.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="patterns">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Pattern vocabulary</h3>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>_</code></td><td>Any single expression</td><td><code>Cases[x, _]</code></td></tr><tr><td><code>x_</code></td><td>Any expression, named <code>x</code></td><td><code>f[x_] := x^2</code></td></tr><tr><td><code>_Integer</code></td><td>Any integer</td><td><code>Cases[xs, _Integer]</code></td></tr><tr><td><code>x__</code></td><td>One or more expressions</td><td><code>f[x__] := {{x}}</code></td></tr><tr><td><code>x___</code></td><td>Zero or more expressions</td><td><code>f[x___] := Length[{{x}}]</code></td></tr><tr><td><code>x_. </code></td><td>Optional argument with default</td><td><code>a_. x_</code></td></tr><tr><td><code>x : patt</code></td><td>Name a more complex pattern</td><td><code>x : {{_Integer ..}}</code></td></tr><tr><td><code>patt?</code><code>test</code></td><td>Pattern test</td><td><code>x_?Positive</code></td></tr><tr><td><code>patt /; cond</code></td><td>Condition</td><td><code>x_ /; x &gt; 0</code></td></tr><tr><td><code>Alternatives[p1,p2]</code></td><td>Either structural alternative</td><td><code>_Integer | _Real</code></td></tr><tr><td><code>Except[p]</code></td><td>Anything except a pattern</td><td><code>Except[_String]</code></td></tr></tbody></table></div>
+<h3>Replacement rules</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>expr = a + 2 b + c^2;
+
+expr /. a -&gt; 10
+expr /. x_Symbol :&gt; SymbolName[x]
+expr /. Power[x_, 2] :&gt; square[x]
+
+{1, 2, 3, 4} /. x_Integer?EvenQ :&gt; x^2
+
+ReplaceRepeated[(x + 0) * 1, {
+  a_ + 0 -&gt; a,
+  a_ * 1 -&gt; a
+}]</code></pre>
+    </div>
+<h3>Structural matching, not algebraic intuition</h3>
+<p>A pattern matches the represented structure. Use <code>FullForm</code> when a match surprises you. For example, <code>1/x</code> is represented using <code>Power[x,-1]</code>; it is not a literal division node.</p>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>FullForm[1/x]
+MatchQ[1/x, Power[_, -1]]
+MatchQ[1/x, _/_]</code></pre>
+    </div>
+<div class="visual-card">
+  <h3>Rule rewrite simulator</h3>
+  <p>This browser-side teaching widget performs literal token replacement only. It illustrates rewrite flow; it is not Wolfram pattern matching.</p>
+  <div class="lab-grid">
+    <label>Expression<input id="rewriteExpr" value="f[a, a, g[a]]"/></label>
+    <label>Find token<input id="rewriteFrom" value="a"/></label>
+    <label>Replace with<input id="rewriteTo" value="x^2"/></label>
+  </div>
+  <button id="rewriteBtn" type="button">Apply illustrative rewrite</button>
+  <pre id="rewriteOut" class="mini-output"></pre>
+</div>
+<h3>Rules as architecture</h3>
+<ul><li>Use rules for normalizing syntax trees, rewriting domain expressions, transforming data, and defining small symbolic interpreters.</li><li>Use <code>Replace</code> for controlled levels, <code>ReplaceAll</code> for subexpressions, and <code>ReplaceRepeated</code> only when termination is clear.</li><li>Prefer explicit normal forms. Rewrite systems become difficult to reason about when multiple rules compete without a convergence strategy.</li></ul>
+</div>
+    </section>
+<section id="scoping" class="guide-section searchable" data-level="intermediate" data-tags="scoping module block with dynamicmodule contexts namespace state">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>9. Scoping, Procedural Constructs, and State</h2>
+          <p>Choose lexical renaming, dynamic value localization, substitution, or persistent dynamic state deliberately.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="scoping">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Four forms of locality</h3>
+<div class="table-wrap"><table><thead><tr><th>Construct</th><th>Mechanism</th><th>Use</th></tr></thead><tbody><tr><td><code>Module[{{x}}, body]</code></td><td>Creates fresh local symbols</td><td>General lexical-style local variables and local helper functions</td></tr><tr><td><code>Block[{{x}}, body]</code></td><td>Temporarily localizes values</td><td>Dynamic scoping of values such as configuration variables</td></tr><tr><td><code>With[{{x = value}}, body]</code></td><td>Substitutes values into body</td><td>Inject constants and simplify evaluation overhead</td></tr><tr><td><code>DynamicModule[{{x}}, ui]</code></td><td>Maintains localized dynamic state</td><td>Notebook interface state that persists with a dynamic object</td></tr></tbody></table></div>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[x];
+x = &quot;global&quot;;
+
+Module[{x = &quot;module&quot;}, x]
+Block[{x = &quot;block&quot;}, x]
+With[{x = 10}, x^2 + 1]
+
+x</code></pre>
+    </div>
+<h3>Procedural tools still exist</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Do[Print[i], {i, 3}]
+
+sum = 0;
+Do[sum += i, {i, 100}];
+sum
+
+Which[
+  x &lt; 0, &quot;negative&quot;,
+  x == 0, &quot;zero&quot;,
+  True, &quot;positive&quot;
+]</code></pre>
+    </div>
+<aside class="callout note"><strong>Use procedures selectively</strong><div>Procedural state is appropriate for inherently sequential workflows, interfaces, I/O, or tightly controlled algorithms. For bulk data transformation, first attempt list, rule, query, and functional forms.</div></aside>
+<h3>Contexts and namespaces</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Context[Plot]
+$Context
+$ContextPath
+
+Begin[&quot;MyProject`Private`&quot;]
+helper[x_] := x^2
+End[]</code></pre>
+    </div>
+</div>
+    </section>
+<section id="associations" class="guide-section searchable" data-level="intermediate" data-tags="association dataset query tabular groupby structured-data records">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>10. Associations, Dataset, Query, and Tabular Data</h2>
+          <p>Model record-shaped data, query nested structures, and distinguish general hierarchical data from modern table workflows.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="associations">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Associations: key-value symbolic records</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>person = &lt;|
+  &quot;Name&quot; -&gt; &quot;Ada&quot;,
+  &quot;Role&quot; -&gt; &quot;Mathematician&quot;,
+  &quot;Scores&quot; -&gt; {91, 98, 95}
+|&gt;;
+
+person[&quot;Name&quot;]
+person[[&quot;Scores&quot;]]
+Keys[person]
+Values[person]
+AssociateTo[person, &quot;Active&quot; -&gt; True]</code></pre>
+    </div>
+<h3>Datasets: structured hierarchies of lists and associations</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>people = Dataset[{
+  &lt;|&quot;Name&quot; -&gt; &quot;Ada&quot;, &quot;Team&quot; -&gt; &quot;A&quot;, &quot;Score&quot; -&gt; 98|&gt;,
+  &lt;|&quot;Name&quot; -&gt; &quot;Grace&quot;, &quot;Team&quot; -&gt; &quot;B&quot;, &quot;Score&quot; -&gt; 94|&gt;,
+  &lt;|&quot;Name&quot; -&gt; &quot;Alan&quot;, &quot;Team&quot; -&gt; &quot;A&quot;, &quot;Score&quot; -&gt; 91|&gt;
+}];
+
+people[All, {&quot;Name&quot;, &quot;Score&quot;}]
+people[Select[#Score &gt;= 94 &amp;]]
+people[GroupBy[&quot;Team&quot;], Mean, &quot;Score&quot;]</code></pre>
+    </div>
+<h3>Query pipelines</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Query[
+  Select[#Score &gt;= 90 &amp;],
+  GroupBy[&quot;Team&quot;],
+  Map[SortBy[-#Score &amp;]],
+  All,
+  {&quot;Name&quot;, &quot;Score&quot;}
+][Normal[people]]</code></pre>
+    </div>
+<h3>Tabular: a newer 2D table subsystem</h3>
+<p>For rectangular data workflows, current Wolfram Language versions also provide <code>Tabular</code> and related operations. Treat <code>Dataset</code> as the flexible hierarchical structure and <code>Tabular</code> as a table-oriented subsystem designed for large, column-shaped work.</p>
+
+    <div class="codebox">
+      <div class="codehead"><span>Tabular sketch</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(* Version-dependent: Tabular subsystem *)
+tab = Tabular[{
+  &lt;|&quot;name&quot; -&gt; &quot;Ada&quot;, &quot;score&quot; -&gt; 98|&gt;,
+  &lt;|&quot;name&quot; -&gt; &quot;Grace&quot;, &quot;score&quot; -&gt; 94|&gt;
+}];
+
+Columns[tab]</code></pre><div class="code-note">Availability and exact operations depend on the installed Wolfram version.</div>
+    </div>
+<h3>Grouping patterns</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>GroupBy[Range[20], Mod[#, 4] &amp;]
+GroupBy[people // Normal, #Team &amp;, Mean[Lookup[#, &quot;Score&quot;]] &amp;]
+CountsBy[Range[30], PrimeQ]
+GatherBy[Range[20], Mod[#, 3] &amp;]</code></pre>
+    </div>
+<aside class="callout concept"><strong>Data-model decision</strong><div>Use lists for ordered homogeneous sequences, associations for named records, datasets for nested queryable structures, and <code>Tabular</code> for explicitly tabular data workflows when your installed version supports it.</div></aside>
+</div>
+    </section>
+<section id="symbolic" class="guide-section searchable" data-level="beginner" data-tags="symbolic math exact solve reduce calculus algebra linear-algebra optimization">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>11. Symbolic Mathematics and Exact Computation</h2>
+          <p>Use algebraic and analytic functions while preserving exactness until approximation is required.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="symbolic">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Exact by default</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>1/3 + 1/6
+N[1/3 + 1/6, 30]
+
+Expand[(x + y)^5]
+Factor[x^4 - 1]
+Simplify[Sin[x]^2 + Cos[x]^2]
+FullSimplify[(x^2 - 1)/(x - 1), Assumptions -&gt; x != 1]</code></pre>
+    </div>
+<h3>Equations and calculus</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Solve[x^2 - 5 x + 6 == 0, x]
+Reduce[x^2 &lt; 4 &amp;&amp; x &gt; 0, x, Reals]
+
+D[Sin[x^2], x]
+Integrate[Exp[-x^2], {x, -Infinity, Infinity}]
+Limit[Sin[x]/x, x -&gt; 0]
+Series[Exp[x], {x, 0, 6}]
+DSolveValue[y&#x27;[x] == y[x], y[x], x]</code></pre>
+    </div>
+<h3>Linear algebra</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>m = {{2, 1}, {1, 3}};
+Inverse[m]
+Eigenvalues[m]
+LinearSolve[m, {5, 7}]
+MatrixForm[m]</code></pre>
+    </div>
+<div class="table-wrap"><table><thead><tr><th>Domain</th><th>Core functions</th></tr></thead><tbody><tr><td>Algebra</td><td><code>Expand</code>, <code>Factor</code>, <code>Collect</code>, <code>Together</code>, <code>Apart</code>, <code>Simplify</code></td></tr><tr><td>Equations</td><td><code>Solve</code>, <code>Reduce</code>, <code>Eliminate</code>, <code>FindRoot</code>, <code>NSolve</code></td></tr><tr><td>Calculus</td><td><code>D</code>, <code>Integrate</code>, <code>Limit</code>, <code>Series</code>, <code>DSolve</code>, <code>NDSolve</code></td></tr><tr><td>Linear algebra</td><td><code>Dot</code>, <code>LinearSolve</code>, <code>Eigenvalues</code>, <code>SingularValueDecomposition</code></td></tr><tr><td>Optimization</td><td><code>Minimize</code>, <code>Maximize</code>, <code>NMinimize</code>, <code>NMaximize</code></td></tr></tbody></table></div>
+<aside class="callout note"><strong>Exactness discipline</strong><div>Keep integers, rationals, symbolic constants, and assumptions exact as long as possible. Introduce machine precision intentionally with <code>N</code> or numerical functions when approximation is appropriate.</div></aside>
+</div>
+    </section>
+<section id="numerics" class="guide-section searchable" data-level="intermediate" data-tags="numerics precision accuracy findroot nintegrate ndsolve optimization">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>12. Numerical Computation, Precision, and Optimization</h2>
+          <p>Control approximation, precision, numerical solvers, and optimization deliberately.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="numerics">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Precision vocabulary</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>N[Pi, 50]
+Precision[N[Pi, 50]]
+Accuracy[N[Pi, 50]]
+
+SetPrecision[1.2, 50]
+Rationalize[1.2]
+Rationalize[1.2, 0]</code></pre>
+    </div>
+<h3>Numerical solvers</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>FindRoot[Cos[x] == x, {x, 1.}]
+NIntegrate[Exp[-x^2], {x, -Infinity, Infinity}]
+NDSolveValue[
+  {y&#x27;[t] == -2 y[t], y[0] == 1},
+  y,
+  {t, 0, 5}
+]
+NMinimize[{(x - 3)^2 + (y + 1)^2, x + y &gt;= 0}, {x, y}]</code></pre>
+    </div>
+<h3>Numerical hygiene</h3>
+<ul><li>Do not confuse decimal display with trustworthy precision.</li><li>Be cautious when mixing machine-precision values with arbitrary-precision calculations.</li><li>Use symbolic preprocessing where it reduces numerical instability.</li><li>Inspect solver messages rather than suppressing them reflexively.</li><li>Use constraints and assumptions explicitly.</li></ul>
+</div>
+    </section>
+<section id="visualization" class="guide-section searchable" data-level="beginner" data-tags="visualization plot graphics image primitives styling">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>13. Visualization, Graphics, and Image Computation</h2>
+          <p>Generate plots, compose graphics primitives, style output, and process images as first-class expressions.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="visualization">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Plots</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Plot[{Sin[x], Cos[x]}, {x, 0, 2 Pi},
+  PlotLegends -&gt; {&quot;sin&quot;, &quot;cos&quot;},
+  Frame -&gt; True
+]
+
+ListPlot[Accumulate[RandomReal[{-1, 1}, 200]],
+  Joined -&gt; True
+]
+
+ContourPlot[x^2 - y^2, {x, -3, 3}, {y, -3, 3}]
+Plot3D[Sin[x y], {x, -3, 3}, {y, -3, 3}]</code></pre>
+    </div>
+<h3>Graphics primitives</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Graphics[{
+  Thick,
+  Circle[{0, 0}, 1],
+  Disk[{0, 0}, .08],
+  Arrow[{{0, 0}, {1.4, .7}}],
+  Text[&quot;vector&quot;, {1.45, .8}]
+}]</code></pre>
+    </div>
+<h3>Image computation</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>img = ExampleData[{&quot;TestImage&quot;, &quot;Lena&quot;}];
+
+ImageDimensions[img]
+ColorConvert[img, &quot;Grayscale&quot;]
+EdgeDetect[img]
+ImageAdjust[img]
+ImageResize[img, 300]</code></pre>
+    </div>
+<div class="visual-card">
+  <h3>Visual grammar</h3>
+  <svg viewBox="0 0 760 220" class="diagram" role="img" aria-label="Graphics composition diagram">
+    <g class="svg-node"><rect x="20" y="70" width="160" height="70" rx="10"/><text x="100" y="99" text-anchor="middle">primitives</text><text x="100" y="123" text-anchor="middle" class="svg-small">Circle · Line · Text</text></g>
+    <g class="svg-node"><rect x="220" y="70" width="145" height="70" rx="10"/><text x="292" y="99" text-anchor="middle">directives</text><text x="292" y="123" text-anchor="middle" class="svg-small">style · thickness</text></g>
+    <g class="svg-node"><rect x="410" y="70" width="145" height="70" rx="10"/><text x="482" y="99" text-anchor="middle">options</text><text x="482" y="123" text-anchor="middle" class="svg-small">frame · range</text></g>
+    <g class="svg-accent"><rect x="600" y="70" width="140" height="70" rx="10"/><text x="670" y="111" text-anchor="middle">Graphics</text></g>
+    <g class="svg-line"><path d="M180 105 L220 105"/><path d="M365 105 L410 105"/><path d="M555 105 L600 105"/></g>
+  </svg>
+</div>
+</div>
+    </section>
+<section id="dynamic" class="guide-section searchable" data-level="intermediate" data-tags="dynamic manipulate dynamicmodule notebooks interface ui">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>14. Dynamic Interactivity and Notebook Programming</h2>
+          <p>Build live notebook interfaces using declarative dependencies and localized state.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="dynamic">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Fast interactive interfaces</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Manipulate[
+  Plot[Sin[a x], {x, 0, 2 Pi}, PlotRange -&gt; {-1, 1}],
+  {a, 1, 10}
+]</code></pre>
+    </div>
+<h3>Dynamic state</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>DynamicModule[{count = 0},
+  Column[{
+    Button[&quot;Increment&quot;, count++],
+    Dynamic[count]
+  }]
+]</code></pre>
+    </div>
+<h3>Interface building blocks</h3>
+<div class="table-wrap"><table><thead><tr><th>Construct</th><th>Role</th></tr></thead><tbody><tr><td><code>Dynamic[expr]</code></td><td>Display and update an expression as tracked dependencies change</td></tr><tr><td><code>Manipulate[expr, controls]</code></td><td>Generate an interface around parameters quickly</td></tr><tr><td><code>DynamicModule[vars, ui]</code></td><td>Maintain localized interface state</td></tr><tr><td><code>Button</code>, <code>Slider</code>, <code>InputField</code></td><td>Input controls</td></tr><tr><td><code>Column</code>, <code>Row</code>, <code>Grid</code>, <code>Pane</code></td><td>Layout</td></tr><tr><td><code>Notebook</code>, <code>Cell</code>, <code>NotebookWrite</code></td><td>Program notebook documents directly</td></tr></tbody></table></div>
+<aside class="callout note"><strong>Dependency discipline</strong><div>Dynamic interfaces become easier to reason about when state is explicit, localized, and small. Avoid hidden global dependencies where a <code>DynamicModule</code> can contain them.</div></aside>
+</div>
+    </section>
+<section id="io" class="guide-section searchable" data-level="beginner" data-tags="import export files csv json xml external-data">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>15. Import, Export, Files, and External Data</h2>
+          <p>Move data between Wolfram Language and common external formats without hand-parsing.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="io">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Import and export</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>data = Import[&quot;data.csv&quot;]
+Export[&quot;clean.json&quot;, &lt;|&quot;values&quot; -&gt; Range[5]|&gt;, &quot;JSON&quot;]
+
+Import[&quot;page.html&quot;, &quot;Hyperlinks&quot;]
+Import[&quot;image.png&quot;]
+Export[&quot;plot.svg&quot;, Plot[Sin[x], {x, 0, 10}]]</code></pre>
+    </div>
+<h3>Inspect available elements</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Import[&quot;data.xlsx&quot;, &quot;Elements&quot;]
+Import[&quot;data.xlsx&quot;, {&quot;Sheets&quot;, 1}]
+FileNames[&quot;*.csv&quot;, NotebookDirectory[]]
+FileExistsQ[&quot;data.csv&quot;]</code></pre>
+    </div>
+<h3>Common data boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Boundary</th><th>Tools</th></tr></thead><tbody><tr><td>Structured files</td><td><code>Import</code>, <code>Export</code>, <code>SemanticImport</code></td></tr><tr><td>Delimited and spreadsheet data</td><td>CSV, TSV, XLSX formats; inspect import elements</td></tr><tr><td>JSON / XML / HTML</td><td>Import into associations, rules, XML objects, or extracted elements</td></tr><tr><td>Images / audio / video</td><td>Import media as computable expressions</td></tr><tr><td>Files and directories</td><td><code>FileNames</code>, <code>FileExistsQ</code>, <code>CreateDirectory</code>, <code>CopyFile</code></td></tr><tr><td>URLs and cloud objects</td><td><code>URLRead</code>, <code>URLExecute</code>, <code>CloudObject</code></td></tr></tbody></table></div>
+<aside class="callout warning"><strong>Boundary hygiene</strong><div>At external boundaries, validate shape, types, missingness, encoding, and expected units before downstream computation.</div></aside>
+</div>
+    </section>
+<section id="knowledge" class="guide-section searchable" data-level="intermediate" data-tags="entities units quantity date semantic-data knowledge">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>16. Entities, Units, Dates, and Knowledge Representation</h2>
+          <p>Use semantic objects when calculations involve real-world quantities or curated domains.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="knowledge">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Quantities and units</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Quantity[60, &quot;Miles&quot;/&quot;Hours&quot;]
+UnitConvert[Quantity[60, &quot;Miles&quot;/&quot;Hours&quot;], &quot;Kilometers&quot;/&quot;Hours&quot;]
+QuantityMagnitude[%]</code></pre>
+    </div>
+<h3>Dates</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Today
+Now
+DatePlus[Today, 30]
+DateDifference[{2026, 1, 1}, Today]
+DateString[Now, {&quot;Year&quot;, &quot;-&quot;, &quot;Month&quot;, &quot;-&quot;, &quot;Day&quot;}]</code></pre>
+    </div>
+<h3>Entities</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Entity[&quot;Country&quot;, &quot;Japan&quot;]
+EntityValue[Entity[&quot;Country&quot;, &quot;Japan&quot;], &quot;Population&quot;]
+EntityProperties[&quot;Country&quot;]</code></pre>
+    </div>
+<p>Entity-backed computation can be useful, but externally sourced knowledge should be treated as data with provenance and update timing, not as timeless language semantics.</p>
+</div>
+    </section>
+<section id="graphs" class="guide-section searchable" data-level="intermediate" data-tags="graphs networks combinatorics shortestpath adjacency">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">intermediate</div>
+          <h2>17. Graphs, Networks, and Combinatorics</h2>
+          <p>Model relationships directly and use graph algorithms rather than manual adjacency bookkeeping.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="graphs">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Graph construction</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>g = Graph[
+  {&quot;A&quot; -&gt; &quot;B&quot;, &quot;A&quot; -&gt; &quot;C&quot;, &quot;B&quot; -&gt; &quot;D&quot;, &quot;C&quot; -&gt; &quot;D&quot;, &quot;D&quot; -&gt; &quot;E&quot;},
+  VertexLabels -&gt; &quot;Name&quot;
+];
+
+VertexList[g]
+EdgeList[g]
+ShortestPath[g, &quot;A&quot;, &quot;E&quot;]
+VertexDegree[g]
+CommunityGraphPlot[g]</code></pre>
+    </div>
+<h3>Common graph operations</h3>
+<div class="table-wrap"><table><thead><tr><th>Goal</th><th>Functions</th></tr></thead><tbody><tr><td>Construct</td><td><code>Graph</code>, <code>GraphData</code>, <code>RandomGraph</code>, <code>GridGraph</code></td></tr><tr><td>Inspect</td><td><code>VertexList</code>, <code>EdgeList</code>, <code>VertexDegree</code>, <code>AdjacencyMatrix</code></td></tr><tr><td>Traverse</td><td><code>ShortestPath</code>, <code>GraphDistance</code>, <code>BreadthFirstScan</code></td></tr><tr><td>Analyze</td><td><code>ConnectedComponents</code>, <code>FindClique</code>, <code>FindCycle</code>, <code>CommunityGraphPlot</code></td></tr><tr><td>Visualize</td><td><code>Graph</code> options, <code>GraphPlot</code>, <code>HighlightGraph</code></td></tr></tbody></table></div>
+</div>
+    </section>
+<section id="external" class="guide-section searchable" data-level="advanced" data-tags="external evaluate python interoperability wstp librarylink services api">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>18. External Runtimes, Services, and Interoperability</h2>
+          <p>Use Wolfram Language as an orchestration layer while retaining external tools where they are strongest.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="external">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>ExternalEvaluate</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>ExternalEvaluate[&quot;Python&quot;, &quot;sum([1, 2, 3, 4])&quot;]
+
+session = StartExternalSession[&quot;Python&quot;];
+ExternalEvaluate[session, &quot;import math; math.sqrt(81)&quot;]
+DeleteObject[session]</code></pre>
+    </div>
+<h3>Interoperability surfaces</h3>
+<div class="table-wrap"><table><thead><tr><th>Surface</th><th>Purpose</th></tr></thead><tbody><tr><td><code>ExternalEvaluate</code> / <code>StartExternalSession</code></td><td>Invoke external evaluators such as Python and preserve a session when needed</td></tr><tr><td><code>URLRead</code> / <code>URLExecute</code></td><td>Call HTTP endpoints</td></tr><tr><td><code>SocketListen</code> and related networking functions</td><td>Implement lower-level communication where necessary</td></tr><tr><td>WSTP</td><td>Connect Wolfram kernels with external programs through Wolfram Symbolic Transfer Protocol</td></tr><tr><td>LibraryLink and compiled-library tooling</td><td>Integrate native code for performance-sensitive extensions</td></tr><tr><td>Database connectivity</td><td>Work with external databases and query-backed structures</td></tr></tbody></table></div>
+<aside class="callout warning"><strong>Boundary rule</strong><div>Convert data deliberately at runtime boundaries. Treat type conversion, resource lifetime, error translation, and reproducibility as part of the interface contract.</div></aside>
+</div>
+    </section>
+<section id="performance" class="guide-section searchable" data-level="advanced" data-tags="performance compile parallel packed-array timing vectorize optimize">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>19. Performance: Measure, Vectorize, Compile, Parallelize</h2>
+          <p>Optimize the right layer: algorithm, expression structure, packed arrays, compilation, parallelism, and external boundaries.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="performance">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Measure before changing code</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>AbsoluteTiming[Total[Range[10^6]]]
+RepeatedTiming[Total[Range[10^6]]]
+ByteCount[Range[10^5]]
+Developer`PackedArrayQ[N[Range[1000]]]</code></pre>
+    </div>
+<h3>Prefer bulk transformations</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>(* Usually avoid repeated AppendTo in loops *)
+slow = {};
+Do[AppendTo[slow, i^2], {i, 10^4}];
+
+fast = Table[i^2, {i, 10^4}];
+alsoFast = Range[10^4]^2;</code></pre>
+    </div>
+<h3>Compile appropriate numeric kernels</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>cf = Compile[{{x, _Real}},
+  x^2 + Sin[x]
+];
+
+cf[1.25]</code></pre>
+    </div>
+<h3>Parallel tools</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>LaunchKernels[]
+ParallelTable[FactorInteger[n], {n, 10^5, 10^5 + 100}]
+ParallelMap[PrimeQ, Range[10^5, 10^5 + 100]]
+CloseKernels[]</code></pre>
+    </div>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>First diagnostic</th><th>Possible action</th></tr></thead><tbody><tr><td>Algorithm</td><td>Complexity and redundant work</td><td>Choose a better algorithm or built-in function</td></tr><tr><td>Expression construction</td><td>Repeated growth or excessive symbolic expansion</td><td>Preallocate structurally; avoid repeated <code>AppendTo</code>; control expansion</td></tr><tr><td>Numeric representation</td><td>Machine versus arbitrary precision, packed arrays</td><td>Preserve packed numeric arrays; avoid mixed types</td></tr><tr><td>Compiled kernels</td><td>Tight numeric inner loops</td><td>Use <code>Compile</code> where supported</td></tr><tr><td>Parallel work</td><td>Independent expensive evaluations</td><td>Use <code>ParallelTable</code>, <code>ParallelMap</code>, or <code>Parallelize</code></td></tr><tr><td>External boundary</td><td>Serialization and startup overhead</td><td>Reuse external sessions and batch calls</td></tr></tbody></table></div>
+<aside class="callout warning"><strong>Parallelism is not free</strong><div>Parallel execution helps when tasks are sufficiently expensive and independent. Kernel startup, definition distribution, serialization, and side effects can erase gains.</div></aside>
+</div>
+    </section>
+<section id="packages" class="guide-section searchable" data-level="advanced" data-tags="packages contexts paclets beginpackage namespace api distribution">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>20. Packages, Contexts, and Paclets</h2>
+          <p>Move from notebook experiments to namespaced, testable, distributable extensions.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="packages">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>A minimal package file</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>AcmeTools.wl</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>BeginPackage[&quot;AcmeTools`&quot;]
+
+normalizeScore::usage =
+  &quot;normalizeScore[x, max] returns x/max for nonzero max.&quot;;
+
+Begin[&quot;`Private`&quot;]
+
+normalizeScore[x_, 0] := Missing[&quot;ZeroMaximum&quot;]
+normalizeScore[x_, max_] := x/max
+
+End[]
+EndPackage[]</code></pre>
+    </div>
+<h3>Load and call it</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Needs[&quot;AcmeTools`&quot;]
+normalizeScore[72, 90]</code></pre>
+    </div>
+<h3>Paclets</h3>
+<p>Paclets are the standard extension packaging mechanism. They can include Wolfram Language code, documentation, assets, data files, palettes, stylesheets, and native modules.</p>
+
+    <div class="codebox">
+      <div class="codehead"><span>Paclet scaffold</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Needs[&quot;PacletTools`&quot;]
+CreatePaclet[&quot;/path/to/MyPaclet&quot;]</code></pre>
+    </div>
+<h3>Project layout</h3>
+<pre class="filetree"><code>MyPaclet/
+├── PacletInfo.wl
+├── Kernel/
+│   ├── init.m
+│   └── MyPaclet.wl
+├── Documentation/
+│   └── English/
+├── Tests/
+│   └── Core.wlt
+└── Resources/</code></pre>
+<aside class="callout concept"><strong>Namespace discipline</strong><div>Export only the public symbols that form the supported interface. Keep implementation helpers under a private context. Use usage messages and tests as part of the API boundary.</div></aside>
+</div>
+    </section>
+<section id="testing" class="guide-section searchable" data-level="advanced" data-tags="testing verificationtest testreport debugging failure missing trace messages">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>21. Testing, Debugging, and Failure Handling</h2>
+          <p>Make assumptions executable with verification tests, messages, traces, and explicit failure objects.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="testing">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Verification tests</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>VerificationTest[
+  Sort[{3, 1, 2}],
+  {1, 2, 3},
+  TestID -&gt; &quot;sorting-basic&quot;
+]
+
+TestReport[{
+  VerificationTest[1 + 1, 2],
+  VerificationTest[Reverse[{1, 2, 3}], {3, 2, 1}]
+}]</code></pre>
+    </div>
+<h3>Debugging vocabulary</h3>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Tools</th></tr></thead><tbody><tr><td>What structure do I actually have?</td><td><code>FullForm</code>, <code>Head</code>, <code>TreeForm</code>, <code>InputForm</code></td></tr><tr><td>Why did this evaluate?</td><td><code>Trace</code>, <code>TracePrint</code>, <code>Attributes</code>, <code>HoldForm</code></td></tr><tr><td>Which definitions exist?</td><td><code>?symbol</code>, <code>Information</code>, <code>OwnValues</code>, <code>DownValues</code>, <code>UpValues</code></td></tr><tr><td>What emitted the warning?</td><td>Read messages; use <code>Quiet</code> narrowly; inspect <code>Messages</code></td></tr><tr><td>How should failure travel?</td><td><code>Failure</code>, <code>Missing</code>, <code>$Failed</code>, messages, validation predicates</td></tr><tr><td>Is it slow?</td><td><code>AbsoluteTiming</code>, <code>RepeatedTiming</code>, <code>ByteCount</code>, focused benchmarks</td></tr></tbody></table></div>
+<h3>Explicit failure object</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[parsePositive];
+parsePositive[x_] := If[
+  IntegerQ[x] &amp;&amp; Positive[x],
+  x,
+  Failure[&quot;InvalidPositiveInteger&quot;, &lt;|
+    &quot;Input&quot; -&gt; x,
+    &quot;MessageTemplate&quot; -&gt; &quot;Expected a positive integer.&quot;
+  |&gt;]
+]</code></pre>
+    </div>
+<aside class="callout warning"><strong>Do not silence first</strong><div>A message is diagnostic evidence. Use <code>Quiet</code> only after you understand the condition and intentionally decide how the boundary should behave.</div></aside>
+</div>
+    </section>
+<section id="cloud" class="guide-section searchable" data-level="advanced" data-tags="clouddeploy apifunction formfunction cloud objects deployment api web forms">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>22. Cloud Deployment, Forms, and APIs</h2>
+          <p>Turn expressions into callable services, forms, and web-accessible cloud objects.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="cloud">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Cloud deployment sketches</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Deploy an API</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>CloudDeploy[
+  APIFunction[
+    {&quot;x&quot; -&gt; &quot;Number&quot;},
+    #x^2 &amp;,
+    &quot;JSON&quot;
+  ],
+  Permissions -&gt; &quot;Public&quot;
+]</code></pre>
+    </div>
+
+    <div class="codebox">
+      <div class="codehead"><span>Deploy a form</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>CloudDeploy[
+  FormFunction[
+    {&quot;name&quot; -&gt; &quot;String&quot;},
+    &quot;Hello, &quot; &lt;&gt; #name &amp; 
+  ],
+  Permissions -&gt; &quot;Public&quot;
+]</code></pre>
+    </div>
+<h3>Deployment boundaries</h3>
+<ul><li>Validate inputs with interpreter types and explicit checks.</li><li>Choose permissions deliberately; public deployment is an authorization decision.</li><li>Return stable formats such as JSON for programmatic clients.</li><li>Separate pure computation from deployment wrappers so the core can be tested locally.</li><li>Treat cloud objects, scheduled tasks, credentials, and external calls as operational resources.</li></ul>
+</div>
+    </section>
+<section id="architecture" class="guide-section searchable" data-level="advanced" data-tags="architecture recipes pipeline rewrite api external lifecycle contracts">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>23. Architectural Recipes</h2>
+          <p>Combine language primitives into maintainable patterns for real work.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="architecture">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Recipe A: normalize → validate → transform → summarize</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[validRecordQ, summarize];
+
+validRecordQ[r_Association] :=
+  KeyExistsQ[r, &quot;score&quot;] &amp;&amp; NumericQ[r[&quot;score&quot;]];
+
+summarize[records_List] :=
+  records //
+    Select[validRecordQ] //
+    Map[Append[#, &quot;normalized&quot; -&gt; N[#score/100]] &amp;] //
+    GroupBy[#team &amp;] //
+    Map[Mean[Lookup[#, &quot;normalized&quot;]] &amp;]</code></pre>
+    </div>
+<h3>Recipe B: symbolic domain rewrite system</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[normalizeExpr];
+
+rules = {
+  HoldPattern[a_ + 0] :&gt; a,
+  HoldPattern[a_ * 1] :&gt; a,
+  HoldPattern[a_ * 0] :&gt; 0
+};
+
+normalizeExpr[expr_] := FixedPoint[ReplaceAll[rules], expr]</code></pre>
+    </div>
+<h3>Recipe C: testable computation plus API wrapper</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Clear[scoreBand];
+
+scoreBand[x_?NumericQ] := Which[
+  x &gt;= 90, &quot;high&quot;,
+  x &gt;= 70, &quot;medium&quot;,
+  True, &quot;low&quot;
+];
+
+VerificationTest[scoreBand[92], &quot;high&quot;]
+
+api = APIFunction[{&quot;score&quot; -&gt; &quot;Number&quot;}, scoreBand[#score] &amp;, &quot;JSON&quot;];</code></pre>
+    </div>
+<h3>Recipe D: external runtime with explicit lifecycle</h3>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>session = StartExternalSession[&quot;Python&quot;];
+result = ExternalEvaluate[session, &quot;sum(range(100))&quot;];
+DeleteObject[session];
+result</code></pre>
+    </div>
+<h3>Design rules</h3>
+<ul><li>Keep computation pure where feasible; isolate state, I/O, deployment, and external sessions.</li><li>Use associations as named contracts rather than positional lists at system boundaries.</li><li>Use patterns for structural invariants and validation predicates for semantic invariants.</li><li>Prefer small public APIs, explicit failure objects, and tests that pin behavior.</li><li>Profile before compiling or parallelizing.</li></ul>
+</div>
+    </section>
+<section id="advanced" class="guide-section searchable" data-level="advanced" data-tags="advanced metaprogramming attributes hold upvalues boxes inactive dsl">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">advanced</div>
+          <h2>24. Advanced Evaluation and Metaprogramming Map</h2>
+          <p>Recognize the deeper mechanisms without treating every mechanism as a default tool.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="advanced">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>Advanced concepts map</h3>
+<div class="table-wrap"><table><thead><tr><th>Concept</th><th>Why it matters</th><th>Inspect or learn with</th></tr></thead><tbody><tr><td>Attributes</td><td>Change evaluation behavior, threading, order, and algebraic handling</td><td><code>Attributes[symbol]</code>, <code>SetAttributes</code></td></tr><tr><td>Hold semantics</td><td>Allow code-as-data manipulation and custom evaluation strategies</td><td><code>Hold</code>, <code>HoldComplete</code>, <code>Unevaluated</code>, <code>Evaluate</code></td></tr><tr><td>Upvalues</td><td>Attach behavior to argument symbols rather than only the function head</td><td><code>UpValues</code>, <code>TagSet</code></td></tr><tr><td>Sequence handling</td><td>Control argument splicing and sequence patterns</td><td><code>Sequence</code>, <code>SequenceHold</code>, <code>__</code>, <code>___</code></td></tr><tr><td>Inactive expressions</td><td>Represent operations without executing them</td><td><code>Inactive</code>, <code>Activate</code></td></tr><tr><td>Boxes and formatting</td><td>Distinguish front-end representation from kernel expressions</td><td><code>MakeBoxes</code>, <code>ToBoxes</code>, <code>InputForm</code></td></tr><tr><td>Unevaluated syntax transforms</td><td>Build DSL-like layers carefully</td><td><code>HoldPattern</code>, <code>Verbatim</code>, custom parsing / notation tooling</td></tr><tr><td>Native integration</td><td>Push supported hot paths into compiled or external code</td><td><code>Compile</code>, LibraryLink, external runtimes</td></tr></tbody></table></div>
+
+    <div class="codebox">
+      <div class="codehead"><span>Wolfram Language</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>held = HoldComplete[1 + 2 x];
+held /. HoldPattern[x] -&gt; y
+
+Inactive[Integrate][Sin[x], x]
+Activate[%]
+
+Attributes[Plus]
+UpValues[symbol]</code></pre>
+    </div>
+<aside class="callout warning"><strong>Metaprogramming rule</strong><div>Use deeper evaluation control to make semantics clearer, not merely shorter. When code relies on holding, upvalues, or formatting behavior, document the invariant and test representative edge cases.</div></aside>
+</div>
+    </section>
+<section id="mistakes" class="guide-section searchable" data-level="beginner" data-tags="mistakes debugging repair pitfalls">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>25. Common Mistakes and Their Repairs</h2>
+          <p>Identify the failure patterns that most often make Wolfram Language feel unpredictable.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="mistakes">Mark complete</button>
+      </header>
+      <div class="section-body">
+<div class="table-wrap"><table><thead><tr><th>Mistake</th><th>Why it fails</th><th>Repair</th></tr></thead><tbody><tr><td>Using parentheses for function calls</td><td>Parentheses only group expressions</td><td>Write <code>f[x]</code></td></tr><tr><td>Forgetting the underscore in a definition</td><td><code>f[x]</code> defines behavior only for literal symbol <code>x</code></td><td>Write <code>f[x_]</code></td></tr><tr><td>Using <code>=</code> where delayed evaluation is required</td><td>Right-hand side freezes too early</td><td>Use <code>:=</code> when behavior should recompute</td></tr><tr><td>Using <code>:=</code> where caching is desired</td><td>Expensive right-hand side recomputes repeatedly</td><td>Use <code>=</code> intentionally or memoize</td></tr><tr><td>Expecting mathematical rather than structural pattern matching</td><td>Patterns inspect represented tree structure</td><td>Use <code>FullForm</code>; normalize first</td></tr><tr><td>Growing a list repeatedly with <code>AppendTo</code></td><td>Repeated structural copying can be expensive</td><td>Use <code>Table</code>, mapping, <code>Reap</code>/<code>Sow</code>, or accumulate structurally</td></tr><tr><td>Relying on global symbols in notebooks</td><td>Old definitions contaminate later runs</td><td>Use <code>ClearAll</code>, scopes, packages, and fresh kernels</td></tr><tr><td>Parallelizing tiny work</td><td>Overhead exceeds computation</td><td>Measure serial cost first</td></tr><tr><td>Silencing messages globally</td><td>Diagnostic evidence disappears</td><td>Use narrow <code>Quiet</code> only after understanding failures</td></tr><tr><td>Treating notebook UI and kernel state as identical</td><td>Front-end boxes and kernel expressions differ</td><td>Inspect forms and isolate interface logic</td></tr></tbody></table></div>
+</div>
+    </section>
+<section id="roadmap" class="guide-section searchable" data-level="beginner" data-tags="roadmap learning capstone staged-path">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>26. A-to-Z Learning Roadmap</h2>
+          <p>Follow a staged path from first expressions to production-quality extensions.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="roadmap">Mark complete</button>
+      </header>
+      <div class="section-body">
+<div class="roadmap">
+  <article><span>01</span><h4>Expressions</h4><p>Learn brackets, lists, heads, parts, <code>FullForm</code>, and notebook evaluation.</p></article>
+  <article><span>02</span><h4>Transformations</h4><p>Use list functions, pure functions, mapping, selection, grouping, and pipelines.</p></article>
+  <article><span>03</span><h4>Rules</h4><p>Learn blanks, structural patterns, replacement, conditions, and normal forms.</p></article>
+  <article><span>04</span><h4>Evaluation</h4><p>Distinguish <code>=</code> from <code>:=</code>, inspect attributes, trace behavior, and control holding.</p></article>
+  <article><span>05</span><h4>Domains</h4><p>Practice symbolic math, numerics, visualization, data queries, graphs, and import/export.</p></article>
+  <article><span>06</span><h4>Interfaces</h4><p>Build dynamic notebook tools and isolate state with <code>DynamicModule</code>.</p></article>
+  <article><span>07</span><h4>Engineering</h4><p>Add packages, contexts, usage messages, tests, explicit failures, and profiling.</p></article>
+  <article><span>08</span><h4>Extension</h4><p>Use paclets, cloud deployment, parallel tools, compilation, and external runtimes deliberately.</p></article>
+</div>
+<h3>Suggested capstone</h3>
+<p>Build a small data-analysis paclet: import a CSV, validate rows into associations, summarize with a query pipeline, visualize results, expose one tested public function, create a notebook interface, and optionally deploy an API wrapper. This forces expression structure, data modeling, scoping, testing, and boundary design to work together.</p>
+</div>
+    </section>
+<section id="glossary" class="guide-section searchable" data-level="beginner" data-tags="glossary reference cheatsheet functions">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>27. Glossary and Compact Reference</h2>
+          <p>Keep a compact vocabulary close at hand while moving through the deeper sections.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="glossary">Mark complete</button>
+      </header>
+      <div class="section-body">
+<h3>A-to-Z glossary</h3>
+<div class="table-wrap glossary"><table><thead><tr><th>Letter</th><th>Term</th><th>Definition</th></tr></thead><tbody><tr><td><strong>A</strong></td><td><code>Association</code></td><td>Key-value symbolic record written &lt;|&quot;key&quot; -&gt; value|&gt;.</td></tr><tr><td><strong>A</strong></td><td><code>Attribute</code></td><td>Metadata on a symbol that changes evaluation or structural handling.</td></tr><tr><td><strong>B</strong></td><td><code>Blank</code></td><td>Pattern object written _; matches one expression.</td></tr><tr><td><strong>B</strong></td><td><code>Block</code></td><td>Dynamically localizes values during evaluation.</td></tr><tr><td><strong>C</strong></td><td><code>Compile</code></td><td>Transforms supported numeric Wolfram Language code into a compiled function.</td></tr><tr><td><strong>C</strong></td><td><code>Context</code></td><td>Namespace prefix such as System` or MyPackage`Private`.</td></tr><tr><td><strong>D</strong></td><td><code>Dataset</code></td><td>Queryable structured hierarchy built from lists and associations.</td></tr><tr><td><strong>D</strong></td><td><code>Dynamic</code></td><td>Displays an expression that updates when tracked dependencies change.</td></tr><tr><td><strong>E</strong></td><td><code>Evaluation</code></td><td>Repeated transformation of an expression until no applicable definition changes it.</td></tr><tr><td><strong>E</strong></td><td><code>ExternalEvaluate</code></td><td>Runs a command through an external evaluator and converts the result.</td></tr><tr><td><strong>F</strong></td><td><code>Failure</code></td><td>Structured failure object carrying a tag and an association of details.</td></tr><tr><td><strong>F</strong></td><td><code>FullForm</code></td><td>Explicit structural representation of an expression.</td></tr><tr><td><strong>G</strong></td><td><code>Graph</code></td><td>Symbolic representation of vertices, edges, and related graph properties.</td></tr><tr><td><strong>H</strong></td><td><code>Head</code></td><td>The first structural component that identifies the form of an expression.</td></tr><tr><td><strong>H</strong></td><td><code>Hold</code></td><td>Wrapper or attribute family used to prevent ordinary evaluation.</td></tr><tr><td><strong>I</strong></td><td><code>Import</code></td><td>Converts external files, URLs, or data formats into Wolfram expressions.</td></tr><tr><td><strong>K</strong></td><td><code>Kernel</code></td><td>The evaluator that applies definitions and computes results.</td></tr><tr><td><strong>L</strong></td><td><code>Level</code></td><td>A depth specification used to target subexpressions.</td></tr><tr><td><strong>L</strong></td><td><code>List</code></td><td>Expression with head List; central general-purpose container.</td></tr><tr><td><strong>M</strong></td><td><code>Map</code></td><td>Applies a function to selected parts of an expression.</td></tr><tr><td><strong>M</strong></td><td><code>Module</code></td><td>Creates fresh symbols for localized variables.</td></tr><tr><td><strong>N</strong></td><td><code>N</code></td><td>Requests numerical approximation.</td></tr><tr><td><strong>O</strong></td><td><code>Option</code></td><td>Named configuration rule passed to a function.</td></tr><tr><td><strong>P</strong></td><td><code>Paclet</code></td><td>Standard extension bundle for code, documentation, assets, and related resources.</td></tr><tr><td><strong>P</strong></td><td><code>Part</code></td><td>Positional extraction or modification of expression elements.</td></tr><tr><td><strong>P</strong></td><td><code>Pattern</code></td><td>Structural template that represents a class of expressions.</td></tr><tr><td><strong>Q</strong></td><td><code>Query</code></td><td>Composable data-query operator for structured data.</td></tr><tr><td><strong>R</strong></td><td><code>Rule</code></td><td>Expression specifying a transformation from a left-hand pattern to a right-hand result.</td></tr><tr><td><strong>S</strong></td><td><code>Set</code></td><td>Immediate assignment operator =.</td></tr><tr><td><strong>S</strong></td><td><code>SetDelayed</code></td><td>Delayed definition operator :=.</td></tr><tr><td><strong>S</strong></td><td><code>Symbol</code></td><td>Named atomic expression that can carry definitions.</td></tr><tr><td><strong>T</strong></td><td><code>Tabular</code></td><td>Table-oriented subsystem for rectangular data workflows in current versions.</td></tr><tr><td><strong>T</strong></td><td><code>Trace</code></td><td>Inspection tool for generated subexpressions during evaluation.</td></tr><tr><td><strong>U</strong></td><td><code>Upvalue</code></td><td>Definition attached to a symbol appearing within an expression rather than only its head.</td></tr><tr><td><strong>V</strong></td><td><code>VerificationTest</code></td><td>Integrated test construct comparing evaluated input with expected behavior.</td></tr><tr><td><strong>W</strong></td><td><code>With</code></td><td>Lexically substitutes values into an expression body.</td></tr><tr><td><strong>W</strong></td><td><code>WSTP</code></td><td>Protocol for symbolic communication between Wolfram kernels and external programs.</td></tr></tbody></table></div>
+<h3>Core function shelf</h3>
+<div class="table-wrap"><table><thead><tr><th>Shelf</th><th>Functions</th></tr></thead><tbody><tr><td>Structure</td><td><code>Head</code>, <code>Part</code>, <code>Level</code>, <code>Cases</code>, <code>Position</code>, <code>FullForm</code>, <code>TreeForm</code></td></tr><tr><td>Lists</td><td><code>Range</code>, <code>Table</code>, <code>Map</code>, <code>Select</code>, <code>SortBy</code>, <code>GroupBy</code>, <code>Partition</code>, <code>Flatten</code></td></tr><tr><td>Rules</td><td><code>Rule</code>, <code>RuleDelayed</code>, <code>Replace</code>, <code>ReplaceAll</code>, <code>ReplaceRepeated</code>, <code>MatchQ</code></td></tr><tr><td>Scope</td><td><code>Module</code>, <code>Block</code>, <code>With</code>, <code>DynamicModule</code>, <code>BeginPackage</code></td></tr><tr><td>Math</td><td><code>Simplify</code>, <code>Solve</code>, <code>Reduce</code>, <code>D</code>, <code>Integrate</code>, <code>NDSolve</code>, <code>NMinimize</code></td></tr><tr><td>Data</td><td><code>Association</code>, <code>Dataset</code>, <code>Query</code>, <code>Tabular</code>, <code>Import</code>, <code>Export</code></td></tr><tr><td>Engineering</td><td><code>VerificationTest</code>, <code>TestReport</code>, <code>Failure</code>, <code>Trace</code>, <code>AbsoluteTiming</code>, <code>Compile</code>, <code>ParallelTable</code></td></tr></tbody></table></div>
+</div>
+    </section>
+<section id="quiz" class="guide-section searchable" data-level="beginner" data-tags="quiz assessment review">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>28. Interactive Knowledge Check</h2>
+          <p>Test the mental model rather than isolated memorization.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="quiz">Mark complete</button>
+      </header>
+      <div class="section-body">
+<div id="quizMount" class="quiz"></div>
+</div>
+    </section>
+<section id="sources" class="guide-section searchable" data-level="beginner" data-tags="official sources documentation links">
+      <header class="section-header">
+        <div>
+          <div class="eyebrow">beginner</div>
+          <h2>29. Official Source Map</h2>
+          <p>Use primary documentation for deeper function-level details and version-sensitive features.</p>
+        </div>
+        <button class="mark-btn" type="button" data-complete="sources">Mark complete</button>
+      </header>
+      <div class="section-body">
+<p>This guide is an orientation and field reference. Function signatures, supported options, version history, and deployment details should be checked against the installed documentation and the official online documentation.</p>
+<div class="source-grid">
+  <a href="https://reference.wolfram.com/language/guide/Expressions.html" target="_blank" rel="noopener"><strong>Expressions</strong><span>Symbolic foundation</span></a>
+  <a href="https://reference.wolfram.com/language/tutorial/EvaluationOfExpressions.html" target="_blank" rel="noopener"><strong>Evaluation of Expressions</strong><span>Kernel rewrite sequence</span></a>
+  <a href="https://reference.wolfram.com/language/tutorial/Patterns.html" target="_blank" rel="noopener"><strong>Patterns</strong><span>Structural matching</span></a>
+  <a href="https://reference.wolfram.com/language/guide/Rules.html" target="_blank" rel="noopener"><strong>Rules</strong><span>Transformation engine</span></a>
+  <a href="https://reference.wolfram.com/language/ref/Dataset.html" target="_blank" rel="noopener"><strong>Dataset</strong><span>Structured datasets</span></a>
+  <a href="https://reference.wolfram.com/language/guide/ComputationWithStructuredDatasets.html" target="_blank" rel="noopener"><strong>Structured Datasets</strong><span>Dataset and Tabular map</span></a>
+  <a href="https://reference.wolfram.com/language/ref/ExternalEvaluate.html" target="_blank" rel="noopener"><strong>ExternalEvaluate</strong><span>External evaluators</span></a>
+  <a href="https://reference.wolfram.com/language/guide/ParallelComputing.html" target="_blank" rel="noopener"><strong>Parallel Computing</strong><span>Integrated parallel tools</span></a>
+  <a href="https://reference.wolfram.com/language/guide/SystematicTestingAndVerification.html" target="_blank" rel="noopener"><strong>Testing and Verification</strong><span>Integrated test support</span></a>
+  <a href="https://reference.wolfram.com/language/PacletTools/tutorial/CreatingPaclets.html" target="_blank" rel="noopener"><strong>Creating Paclets</strong><span>Extension packaging</span></a>
+  <a href="https://reference.wolfram.com/history/" target="_blank" rel="noopener"><strong>Documentation History</strong><span>Current version and archives</span></a>
+</div>
+</div>
+    </section>
+</main>
+</div>
+<script>
+const sections=[...document.querySelectorAll('.guide-section')];
+const navItems=[...document.querySelectorAll('.nav-item')];
+const searchBox=document.getElementById('searchBox');
+const emptyState=document.getElementById('emptyState');
+let levelFilter='all';
+
+function updateProgress(){
+  const done=JSON.parse(localStorage.getItem('wlGuideDone')||'[]');
+  document.getElementById('progressBar').style.width=((done.length/sections.length)*100)+'%';
+  document.querySelectorAll('[data-complete]').forEach(btn=>{
+    const yes=done.includes(btn.dataset.complete);
+    btn.classList.toggle('done',yes); btn.textContent=yes?'Completed':'Mark complete';
+  });
+  navItems.forEach(btn=>btn.classList.toggle('done',done.includes(btn.dataset.target)));
+}
+document.querySelectorAll('[data-complete]').forEach(btn=>btn.addEventListener('click',()=>{
+  const done=new Set(JSON.parse(localStorage.getItem('wlGuideDone')||'[]'));
+  done.has(btn.dataset.complete)?done.delete(btn.dataset.complete):done.add(btn.dataset.complete);
+  localStorage.setItem('wlGuideDone',JSON.stringify([...done])); updateProgress();
+}));
+
+function applyFilters(){
+  const q=searchBox.value.trim().toLowerCase();
+  let shown=0;
+  sections.forEach(sec=>{
+    const levelOK=levelFilter==='all'||sec.dataset.level===levelFilter;
+    const hay=(sec.textContent+' '+sec.dataset.tags).toLowerCase();
+    const textOK=!q||hay.includes(q);
+    const show=levelOK&&textOK; sec.classList.toggle('hidden',!show); if(show)shown++;
+  });
+  navItems.forEach(btn=>{
+    const sec=document.getElementById(btn.dataset.target);
+    btn.classList.toggle('hidden',sec.classList.contains('hidden'));
+  });
+  emptyState.style.display=shown?'none':'block';
+}
+searchBox.addEventListener('input',applyFilters);
+document.getElementById('clearSearch').addEventListener('click',()=>{searchBox.value='';applyFilters();searchBox.focus()});
+document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); levelFilter=btn.dataset.filter; applyFilters();
+}));
+function go(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+navItems.forEach(btn=>btn.addEventListener('click',()=>go(btn.dataset.target)));
+document.querySelectorAll('.jump').forEach(btn=>btn.addEventListener('click',()=>go(btn.dataset.target)));
+
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      navItems.forEach(n=>n.classList.toggle('active',n.dataset.target===e.target.id));
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(s=>observer.observe(s));
+
+document.querySelectorAll('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{
+  const text=btn.closest('.codebox').querySelector('code').innerText;
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200)}
+  catch{btn.textContent='Select manually';setTimeout(()=>btn.textContent='Copy',1600)}
+}));
+
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('light');
+  const light=document.body.classList.contains('light');
+  document.getElementById('themeBtn').textContent=light?'Dark mode':'Light mode';
+  localStorage.setItem('wlGuideTheme',light?'light':'dark');
+});
+if(localStorage.getItem('wlGuideTheme')==='light'){document.body.classList.add('light');document.getElementById('themeBtn').textContent='Dark mode'}
+updateProgress();
+
+function tokenize(s){
+  return s.match(/[A-Za-z$][A-Za-z0-9$`]*|-?\d+(?:\.\d+)?|"(?:\\.|[^"])*"|[\[\],]/g)||[];
+}
+function parseExpression(src){
+  const ts=tokenize(src);let i=0;
+  function atom(){
+    if(i>=ts.length) throw new Error('Unexpected end of input');
+    const t=ts[i++];
+    if(t==='['||t===']'||t===',') throw new Error('Expected a symbol or atomic value');
+    const node={label:t,children:[]};
+    if(ts[i]==='['){
+      i++;
+      if(ts[i]===']'){i++;return node}
+      while(true){
+        node.children.push(atom());
+        if(ts[i]===','){i++;continue}
+        if(ts[i]===']'){i++;break}
+        throw new Error('Expected , or ]');
+      }
+    }
+    return node;
+  }
+  const root=atom();if(i!==ts.length)throw new Error('Unexpected token '+ts[i]);return root;
+}
+function layoutTree(root){
+  let leaf=0,maxDepth=0;
+  function walk(n,d){
+    maxDepth=Math.max(maxDepth,d);
+    if(!n.children.length){n.x=leaf++*125+65;n.y=d*92+38;return n.x}
+    const xs=n.children.map(c=>walk(c,d+1));n.x=(xs[0]+xs[xs.length-1])/2;n.y=d*92+38;return n.x;
+  }
+  walk(root,0); return {width:Math.max(620,leaf*125+20),height:(maxDepth+1)*92+30};
+}
+function renderTree(){
+  const mount=document.getElementById('treeCanvas'), err=document.getElementById('treeError');mount.innerHTML='';err.textContent='';
+  try{
+    const root=parseExpression(document.getElementById('treeInput').value),size=layoutTree(root);
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${size.width} ${size.height}`);svg.style.width='100%';
+    function draw(n){
+      n.children.forEach(c=>{const line=document.createElementNS(ns,'line');line.setAttribute('x1',n.x);line.setAttribute('y1',n.y+17);line.setAttribute('x2',c.x);line.setAttribute('y2',c.y-17);line.setAttribute('class','tree-edge');svg.appendChild(line);draw(c)});
+      const w=Math.max(54,n.label.length*8+18),rect=document.createElementNS(ns,'rect');rect.setAttribute('x',n.x-w/2);rect.setAttribute('y',n.y-17);rect.setAttribute('width',w);rect.setAttribute('height',34);rect.setAttribute('rx',8);rect.setAttribute('class','tree-box');svg.appendChild(rect);
+      const text=document.createElementNS(ns,'text');text.setAttribute('x',n.x);text.setAttribute('y',n.y+5);text.setAttribute('text-anchor','middle');text.setAttribute('class','tree-label');text.textContent=n.label;svg.appendChild(text);
+    }
+    draw(root);mount.appendChild(svg);
+  }catch(e){err.textContent=e.message}
+}
+document.getElementById('renderTree').addEventListener('click',renderTree);renderTree();
+
+document.getElementById('rewriteBtn').addEventListener('click',()=>{
+  const expr=document.getElementById('rewriteExpr').value,from=document.getElementById('rewriteFrom').value,to=document.getElementById('rewriteTo').value;
+  if(!from){document.getElementById('rewriteOut').textContent='Enter a token to replace.';return}
+  const escaped=from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  document.getElementById('rewriteOut').textContent=expr.replace(new RegExp('\\b'+escaped+'\\b','g'),to);
+});
+document.getElementById('rewriteBtn').click();
+
+const quiz=[
+ {q:'What is the FullForm-style structural interpretation of x + y?',opts:['Add[x,y]','Plus[x,y]','Sum[x,y]','List[x,y]'],a:1,why:'Arithmetic surface syntax is represented symbolically; addition has head Plus.'},
+ {q:'Which definition recomputes its right-hand side whenever it is used?',opts:['x = rhs','x := rhs','x -> rhs','x /. rhs'],a:1,why:'SetDelayed (:=) stores an unevaluated right-hand side and evaluates it when used.'},
+ {q:'Which construct creates fresh localized symbols on each call?',opts:['Block','With','Module','Rule'],a:2,why:'Module renames local variables to fresh temporary symbols.'},
+ {q:'Why can a pattern match surprise a programmer?',opts:['Patterns use only strings','Patterns are structural, not general mathematical equivalence tests','Patterns cannot match integers','Rules run only once'],a:1,why:'Pattern matching uses represented expression structure. Inspect FullForm when needed.'},
+ {q:'Which default should you try before repeatedly appending into a growing list?',opts:['Table or a bulk structural transformation','Global variables','Quiet','ParallelTable for every loop'],a:0,why:'Constructing the result structurally avoids repeated list growth and is usually clearer.'},
+ {q:'What should be separated from a testable core function?',opts:['All pattern definitions','Every association','Deployment wrappers and external-resource lifecycle','FullForm inspection'],a:2,why:'Pure computation is easier to test; isolate operational boundaries.'}
+];
+const quizMount=document.getElementById('quizMount');let score=0,answered=0;
+quizMount.innerHTML='<div class="quiz-score" id="quizScore">Score: 0 / '+quiz.length+'</div>'+quiz.map((item,idx)=>`
+<div class="quiz-card"><strong>${idx+1}. ${item.q}</strong><div class="quiz-options">${item.opts.map((o,j)=>`<button type="button" data-qi="${idx}" data-oi="${j}">${o}</button>`).join('')}</div><div class="quiz-feedback" id="qf${idx}"></div></div>`).join('');
+quizMount.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-qi]');if(!btn)return;const qi=+btn.dataset.qi,oi=+btn.dataset.oi,card=btn.closest('.quiz-card');if(card.dataset.done)return;
+ card.dataset.done='1';answered++;if(oi===quiz[qi].a)score++;
+ [...card.querySelectorAll('button')].forEach((b,j)=>{if(j===quiz[qi].a)b.classList.add('correct');else if(j===oi)b.classList.add('wrong')});
+ document.getElementById('qf'+qi).textContent=quiz[qi].why;
+ document.getElementById('quizScore').textContent=`Score: ${score} / ${quiz.length} · Answered ${answered}`;
+});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

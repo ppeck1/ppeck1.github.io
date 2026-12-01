@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Schema + OpenAPI — Contract Systems Field Guide</title>
+<meta name="description" content="A dense interactive A-to-Z guide to JSON Schema Draft 2020-12 and OpenAPI 3.2, with labs, diagrams, migration notes, and reference maps.">
+<style>
+:root{
+  --bg:#081018; --panel:#0e1a26; --panel2:#122231; --ink:#e7f1f5; --muted:#9bb0bc;
+  --line:#29404d; --accent:#70d7c7; --accent2:#f1b86a; --accent3:#a894f6; --bad:#ff8d8d;
+  --good:#8ce0ad; --code:#07121c; --shadow:0 16px 40px rgba(0,0,0,.23);
+  --radius:16px; --max:1500px; --sidebar:294px;
+}
+body.light{
+  --bg:#edf3f5; --panel:#ffffff; --panel2:#f5f9fa; --ink:#18242a; --muted:#546b77;
+  --line:#ccdce2; --accent:#0d8177; --accent2:#ae6100; --accent3:#654ebc; --bad:#ba3434;
+  --good:#127545; --code:#f0f5f6; --shadow:0 12px 30px rgba(29,55,66,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.58}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+#progress{position:fixed;z-index:100;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));width:0}
+.layout{display:grid;grid-template-columns:var(--sidebar) 1fr;max-width:var(--max);margin:auto;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 16px;border-right:1px solid var(--line);background:rgba(8,16,24,.96);z-index:5}
+body.light .sidebar{background:rgba(255,255,255,.96)}
+.brand{display:flex;gap:11px;align-items:center;padding:8px 4px 14px}
+.logo{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--accent);font-weight:900}
+.brand h1{font-size:14px;line-height:1.1;margin:0;letter-spacing:.08em;text-transform:uppercase}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:5px;letter-spacing:.03em}
+.side-tools{display:grid;gap:8px;margin:5px 0 12px}
+.side-tools input{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:12px}
+.tool-row{display:flex;gap:7px}
+.mini-btn{flex:1;border:1px solid var(--line);color:var(--ink);background:var(--panel);padding:7px 8px;border-radius:9px;font-size:11px}
+.nav{display:grid;gap:2px}
+.nav a{display:block;padding:7px 8px;border-radius:8px;color:var(--muted);font-size:12px;line-height:1.25}
+.nav a:hover,.nav a.active{background:var(--panel2);color:var(--ink);text-decoration:none}
+.sidebar-foot{padding:14px 6px;color:var(--muted);font-size:10px}
+.main{min-width:0}
+.hero{padding:72px clamp(22px,5vw,74px) 42px;border-bottom:1px solid var(--line);background:
+ radial-gradient(circle at 83% 20%, rgba(112,215,199,.14), transparent 25%),
+ radial-gradient(circle at 64% 62%, rgba(168,148,246,.10), transparent 23%)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:800}
+.hero h2{font-size:clamp(38px,6vw,78px);line-height:.98;margin:15px 0 18px;max-width:1100px;letter-spacing:-.065em}
+.hero p{font-size:clamp(15px,2vw,19px);max-width:900px;color:var(--muted);margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.badge,.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:11px}
+.badge strong{color:var(--ink)}
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px;max-width:1050px}
+.metric{padding:13px;border:1px solid var(--line);background:rgba(14,26,38,.75);border-radius:12px}
+body.light .metric{background:rgba(255,255,255,.85)}
+.metric b{display:block;font-size:19px;color:var(--accent)}
+.metric span{color:var(--muted);font-size:11px}
+.content{padding:30px clamp(18px,4vw,62px) 80px}
+section{scroll-margin-top:18px;margin:0 auto 36px;max-width:1220px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.section-head{padding:23px 25px 14px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,rgba(112,215,199,.06),transparent 60%)}
+.kicker{font-size:11px;color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.14em}
+h3{font-size:clamp(23px,3vw,34px);line-height:1.12;margin:7px 0 7px;letter-spacing:-.03em}
+h4{font-size:18px;margin:21px 0 8px;line-height:1.25}
+h5{font-size:14px;margin:16px 0 6px;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em}
+.section-head p,.lead{color:var(--muted);max-width:970px;margin:0}
+.section-body{padding:20px 25px 27px}
+.grid2,.grid3,.grid4{display:grid;gap:13px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px}
+.card h4,.card h5{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.small{font-size:12px;color:var(--muted)}
+.callout{border-left:4px solid var(--accent);background:var(--panel2);padding:12px 15px;border-radius:0 10px 10px 0;margin:14px 0;color:var(--muted)}
+.callout strong{color:var(--ink)}
+.warning{border-left-color:var(--accent2)}
+.danger{border-left-color:var(--bad)}
+.good{border-left-color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:13px 0}
+th,td{border:1px solid var(--line);padding:9px;vertical-align:top;text-align:left}
+th{background:var(--panel2);color:var(--accent)}
+code,kbd,pre,textarea{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+code{background:var(--code);border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:var(--accent2);font-size:.92em}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:11px;padding:14px;overflow:auto;font-size:12px;line-height:1.52;margin:12px 0;color:#dceaf0}
+body.light pre{color:#1e3038}
+pre code{background:none;border:0;padding:0;color:inherit}
+.copy{position:absolute;right:7px;top:7px;border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--panel);color:var(--muted);font-size:10px}
+.copy:hover{color:var(--ink)}
+ul,ol{padding-left:19px}
+li{margin:4px 0}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(105px,1fr));gap:8px;overflow:auto;padding:4px 0 9px}
+.flow .node{min-width:118px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:11px 9px;position:relative;font-size:12px}
+.flow .node:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:35%;color:var(--accent);z-index:2;font-size:18px}
+.node b{display:block;color:var(--accent);margin-bottom:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.tab-btn{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12px}
+.tab-btn.active{background:var(--accent);color:#06231e;border-color:var(--accent);font-weight:800}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin:8px 0}
+summary{padding:10px 12px;cursor:pointer;font-weight:700}
+details>div{padding:0 12px 12px;color:var(--muted)}
+.keyword-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+.keyword-toolbar input,.keyword-toolbar select{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 10px;font-size:12px}
+.keyword-toolbar input{min-width:240px;flex:1}
+.keyword-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.keyword{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px;min-height:112px}
+.keyword b{display:block;color:var(--accent2);font-family:monospace;margin-bottom:3px}
+.keyword span{display:block;color:var(--muted);font-size:11px}
+.keyword em{font-style:normal;display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 6px;margin-top:7px;color:var(--accent)}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor{display:grid;gap:6px}
+.editor label{font-size:12px;color:var(--accent);font-weight:800}
+textarea{width:100%;min-height:325px;border:1px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);padding:11px;font-size:12px;line-height:1.48;resize:vertical}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.action{border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--ink);padding:8px 11px;font-size:12px}
+.action.primary{background:var(--accent);border-color:var(--accent);color:#06231e;font-weight:900}
+.output{border:1px solid var(--line);border-radius:10px;background:var(--code);padding:11px;min-height:64px;font-size:12px}
+.pass{color:var(--good)} .fail{color:var(--bad)}
+.map-wrap{overflow:auto}
+svg{max-width:100%;height:auto}
+.svgbox{fill:var(--panel2);stroke:var(--line);stroke-width:2}
+.svgline{stroke:var(--accent);stroke-width:2;marker-end:url(#arrow)}
+.svgtext{fill:var(--ink);font-size:13px;font-family:Inter,Arial,sans-serif}
+.svgsmall{fill:var(--muted);font-size:11px;font-family:Inter,Arial,sans-serif}
+.graph-controls{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 14px}
+.graph-btn{border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--muted);padding:6px 10px;font-size:11px}
+.graph-btn.active{color:#06231e;background:var(--accent);border-color:var(--accent);font-weight:900}
+.graph-detail{min-height:70px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px;color:var(--muted);font-size:13px}
+.graph-node{cursor:pointer}
+.endpoint-list{display:grid;gap:8px}
+.endpoint{display:grid;grid-template-columns:66px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px}
+.method{display:inline-grid;place-items:center;border-radius:999px;padding:4px 8px;font-weight:900;font-size:11px;background:var(--code);color:var(--accent)}
+.endpoint button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:6px 8px;font-size:11px}
+.op-detail{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--code);padding:12px;min-height:100px}
+.quiz{display:grid;gap:8px}
+.quiz button{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:11px}
+.quiz-answer{display:none;color:var(--muted);font-size:12px;padding:7px 4px 2px}
+.quiz-answer.show{display:block}
+.checklist label{display:block;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px}
+.checklist input{accent-color:var(--accent);margin-right:8px}
+.footnotes{font-size:12px;color:var(--muted)}
+.density-compact .section-body{padding-top:14px;padding-bottom:18px}
+.density-compact section{margin-bottom:22px}
+.density-compact p,.density-compact li{font-size:13px}
+@media(max-width:1050px){
+ .layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+ .nav{grid-template-columns:repeat(3,1fr)}.sidebar-foot{display:none}
+ .grid4,.keyword-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+ .hero{padding-top:42px}.hero-grid,.grid3,.grid2,.lab{grid-template-columns:1fr}
+ .grid4,.keyword-grid{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,1fr)}
+ .endpoint{grid-template-columns:62px 1fr}.endpoint button{grid-column:1/-1}
+ .section-head,.section-body{padding-left:16px;padding-right:16px}
+}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="jsonschema-openapi">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="jsonschema-openapi" data-library-root="../../">
+<div id="progress"></div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">{ }</div>
+    <div><h1>Contract Systems<br>Field Guide</h1><small>JSON Schema + OpenAPI</small></div>
+  </div>
+  <div class="side-tools">
+    <input id="sectionSearch" placeholder="Filter navigation…" aria-label="Filter navigation">
+    <div class="tool-row">
+      <button class="mini-btn" id="themeBtn">Light mode</button>
+      <button class="mini-btn" id="densityBtn">Compact</button>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <a href="#orientation">01 · Orientation</a>
+    <a href="#system-map">02 · System map</a>
+    <a href="#json-foundation">03 · JSON substrate</a>
+    <a href="#schema-core">04 · Schema core</a>
+    <a href="#keyword-atlas">05 · Keyword atlas</a>
+    <a href="#schema-build">06 · Build a schema</a>
+    <a href="#schema-lab">07 · Validation lab</a>
+    <a href="#schema-advanced">08 · Advanced schema</a>
+    <a href="#openapi-core">09 · OpenAPI core</a>
+    <a href="#openapi-build">10 · Build an API</a>
+    <a href="#openapi-explorer">11 · Operation explorer</a>
+    <a href="#openapi-schema">12 · Schema inside OAS</a>
+    <a href="#openapi-advanced">13 · Advanced OAS</a>
+    <a href="#versions">14 · Versions + migration</a>
+    <a href="#workflow">15 · Production workflow</a>
+    <a href="#patterns">16 · Design patterns</a>
+    <a href="#failure-modes">17 · Failure modes</a>
+    <a href="#capstone">18 · Capstone</a>
+    <a href="#quiz">19 · Self-check</a>
+    <a href="#reference">20 · Reference</a>
+  </nav>
+  <div class="sidebar-foot">Self-contained offline HTML · specification baseline: June 2026</div>
+</aside>
+
+<main class="main">
+<header class="hero">
+  <div class="eyebrow">Declarative languages · API contract layer</div>
+  <h2>JSON Schema<br><span style="color:var(--accent)">+</span> OpenAPI</h2>
+  <p>A dense, interactive A-to-Z guide to describing data, constraining JSON instances, formalizing HTTP interfaces, and turning API intent into a machine-readable contract.</p>
+  <div class="badges">
+    <span class="badge"><strong>JSON Schema:</strong> Draft 2020-12</span>
+    <span class="badge"><strong>OpenAPI:</strong> 3.2.0</span>
+    <span class="badge"><strong>Format:</strong> YAML or JSON</span>
+    <span class="badge"><strong>Mode:</strong> contract-first systems thinking</span>
+  </div>
+  <div class="hero-grid">
+    <div class="metric"><b>20</b><span>reference sections</span></div>
+    <div class="metric"><b>2</b><span>interactive working labs</span></div>
+    <div class="metric"><b>60+</b><span>keywords mapped</span></div>
+    <div class="metric"><b>3.0 → 3.2</b><span>OpenAPI migration bridge</span></div>
+  </div>
+</header>
+
+<div class="content">
+
+<section id="orientation">
+ <div class="section-head"><div class="kicker">01 · Orientation</div><h3>What these languages are actually for</h3>
+ <p>JSON Schema and OpenAPI are not interchangeable. One defines the shape and meaning of data. The other describes the surface of an HTTP API and embeds schemas where data crosses the boundary.</p></div>
+ <div class="section-body">
+  <div class="grid3">
+   <div class="card"><h4>JSON</h4><p>A serialization format: objects, arrays, strings, numbers, booleans, and <code>null</code>. JSON carries values but does not explain the contract.</p></div>
+   <div class="card"><h4>JSON Schema</h4><p>A declarative vocabulary for assertions, annotations, and composition. It can validate an instance and describe what the data means.</p></div>
+   <div class="card"><h4>OpenAPI</h4><p>A language-agnostic description of an HTTP API: servers, paths, operations, inputs, outputs, authentication, reusable components, callbacks, and webhooks.</p></div>
+  </div>
+  <div class="callout"><strong>Core mental model:</strong> JSON is a message. JSON Schema is a data contract. OpenAPI is an interface contract. An OpenAPI description often contains many JSON Schemas.</div>
+  <table>
+   <tr><th>Question</th><th>JSON Schema answers</th><th>OpenAPI answers</th></tr>
+   <tr><td>What values are legal?</td><td>Yes: <code>type</code>, <code>enum</code>, numeric and string constraints, composition.</td><td>Indirectly: embeds Schema Objects for message bodies and parameters.</td></tr>
+   <tr><td>Which URL do I call?</td><td>No.</td><td>Yes: <code>servers</code> + <code>paths</code>.</td></tr>
+   <tr><td>Which HTTP method?</td><td>No.</td><td>Yes: <code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code>, <code>query</code>, and others.</td></tr>
+   <tr><td>How is authentication expressed?</td><td>Not as an API behavior.</td><td>Yes: <code>components.securitySchemes</code> and <code>security</code>.</td></tr>
+   <tr><td>Can tools generate forms, tests, docs, or SDKs?</td><td>Often, for data-oriented tooling.</td><td>Often, for API-oriented tooling.</td></tr>
+  </table>
+ </div>
+</section>
+
+<section id="system-map">
+ <div class="section-head"><div class="kicker">02 · System map</div><h3>Where the contract layer sits</h3>
+ <p>These languages occupy the seam between conceptual domain design and executable systems. They reduce ambiguity before runtime and make parts of the interface machine-actionable.</p></div>
+ <div class="section-body">
+  <div class="flow">
+   <div class="node"><b>Domain model</b>Entities, invariants, lifecycle</div>
+   <div class="node"><b>JSON instance</b>Serialized values crossing a boundary</div>
+   <div class="node"><b>JSON Schema</b>Data shape, constraints, annotations</div>
+   <div class="node"><b>OpenAPI</b>HTTP operations and message contracts</div>
+   <div class="node"><b>Toolchain</b>Lint, mock, docs, test, codegen</div>
+   <div class="node"><b>Runtime</b>Server, gateway, client</div>
+   <div class="node"><b>Telemetry</b>Drift, failures, compatibility</div>
+  </div>
+
+  <div class="graph-controls">
+   <button class="graph-btn active" data-graph="all">All nodes</button>
+   <button class="graph-btn" data-graph="schema">Schema focus</button>
+   <button class="graph-btn" data-graph="oas">OpenAPI focus</button>
+   <button class="graph-btn" data-graph="ops">Operations focus</button>
+  </div>
+  <div class="map-wrap">
+  <svg id="archMap" viewBox="0 0 1080 405" role="img" aria-label="Contract architecture map">
+   <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="var(--accent)"/></marker></defs>
+   <line class="svgline edge schema" x1="182" y1="90" x2="325" y2="90"/>
+   <line class="svgline edge schema" x1="500" y1="90" x2="640" y2="90"/>
+   <line class="svgline edge oas" x1="814" y1="90" x2="950" y2="90"/>
+   <line class="svgline edge ops" x1="730" y1="137" x2="730" y2="226"/>
+   <line class="svgline edge ops" x1="730" y1="302" x2="730" y2="360"/>
+   <line class="svgline edge oas" x1="450" y1="137" x2="540" y2="226"/>
+   <line class="svgline edge oas" x1="975" y1="137" x2="870" y2="226"/>
+   <line class="svgline edge schema" x1="90" y1="137" x2="260" y2="226"/>
+   <g class="graph-node" data-group="schema" data-title="JSON instances" data-desc="Concrete serialized values: the payloads being validated or transported.">
+    <rect class="svgbox" x="25" y="45" width="157" height="92" rx="14"/><text class="svgtext" x="45" y="76">JSON instances</text><text class="svgsmall" x="45" y="100">actual values</text><text class="svgsmall" x="45" y="117">{ objects · arrays }</text>
+   </g>
+   <g class="graph-node" data-group="schema" data-title="JSON Schema" data-desc="A declarative data-contract language. It asserts constraints, emits annotations, and composes subschemas.">
+    <rect class="svgbox" x="325" y="45" width="175" height="92" rx="14"/><text class="svgtext" x="347" y="76">JSON Schema</text><text class="svgsmall" x="347" y="100">validate · annotate</text><text class="svgsmall" x="347" y="117">compose · reference</text>
+   </g>
+   <g class="graph-node" data-group="oas" data-title="OpenAPI description" data-desc="A machine-readable description of HTTP API behavior that embeds schemas at boundary points.">
+    <rect class="svgbox" x="640" y="45" width="174" height="92" rx="14"/><text class="svgtext" x="662" y="76">OpenAPI</text><text class="svgsmall" x="662" y="100">servers · paths</text><text class="svgsmall" x="662" y="117">operations · schemas</text>
+   </g>
+   <g class="graph-node" data-group="ops" data-title="HTTP runtime" data-desc="The described interface becomes requests and responses at runtime. Documentation is not enforcement unless validators or framework hooks are connected.">
+    <rect class="svgbox" x="950" y="45" width="105" height="92" rx="14"/><text class="svgtext" x="970" y="76">HTTP</text><text class="svgsmall" x="970" y="100">request</text><text class="svgsmall" x="970" y="117">response</text>
+   </g>
+   <g class="graph-node" data-group="schema" data-title="Validators" data-desc="Validators evaluate JSON instances against schemas. Dialect support and format behavior must be confirmed per implementation.">
+    <rect class="svgbox" x="190" y="226" width="155" height="76" rx="14"/><text class="svgtext" x="212" y="257">Validator</text><text class="svgsmall" x="212" y="280">pass · fail · output</text>
+   </g>
+   <g class="graph-node" data-group="oas" data-title="Contract toolchain" data-desc="Linters, mock servers, documentation renderers, SDK generators, test generators, and gateway tooling consume OpenAPI descriptions.">
+    <rect class="svgbox" x="500" y="226" width="160" height="76" rx="14"/><text class="svgtext" x="521" y="257">Toolchain</text><text class="svgsmall" x="521" y="280">lint · docs · mock</text>
+   </g>
+   <g class="graph-node" data-group="ops" data-title="API lifecycle" data-desc="Design, implementation, verification, publication, client consumption, monitoring, and iterative compatibility management.">
+    <rect class="svgbox" x="690" y="226" width="160" height="76" rx="14"/><text class="svgtext" x="710" y="257">API lifecycle</text><text class="svgsmall" x="710" y="280">design → observe</text>
+   </g>
+   <g class="graph-node" data-group="oas" data-title="Companion specifications" data-desc="Overlay augments descriptions without rewriting the source. Arazzo describes sequences of API calls and dependencies that deliver outcomes.">
+    <rect class="svgbox" x="870" y="226" width="175" height="76" rx="14"/><text class="svgtext" x="890" y="257">Companions</text><text class="svgsmall" x="890" y="280">Overlay · Arazzo</text>
+   </g>
+   <g class="graph-node" data-group="ops" data-title="Governance loop" data-desc="Contracts are living boundary artifacts. Compare runtime telemetry and implementation behavior against the declared contract to detect drift.">
+    <rect class="svgbox" x="665" y="350" width="185" height="47" rx="14"/><text class="svgtext" x="689" y="380">Governance loop</text>
+   </g>
+  </svg>
+  </div>
+  <div class="graph-detail" id="graphDetail"><strong>Click a node.</strong> The map is a conceptual system model, not merely a file-format diagram.</div>
+ </div>
+</section>
+
+<section id="json-foundation">
+ <div class="section-head"><div class="kicker">03 · JSON substrate</div><h3>Start with the data model</h3>
+ <p>JSON Schema evaluates a JSON-compatible instance model. The substrate is intentionally small, which is why higher-order meaning must be expressed through keywords and domain conventions.</p></div>
+ <div class="section-body">
+  <div class="grid3">
+   <div class="card"><h4>Scalar values</h4><p><code>string</code>, <code>number</code>, <code>boolean</code>, and <code>null</code>. JSON Schema validation also exposes <code>integer</code> as a useful numeric type.</p></div>
+   <div class="card"><h4>Collections</h4><p><code>object</code> is an unordered mapping from keys to values. <code>array</code> is an ordered sequence.</p></div>
+   <div class="card"><h4>No hidden semantics</h4><p>A string may contain a date, UUID, URI, or email, but JSON alone treats it as a string. Schema annotations and constraints layer meaning on top.</p></div>
+  </div>
+<pre><code>{
+  "id": "evt_102",
+  "occurredAt": "2026-06-02T17:15:00Z",
+  "kind": "ORDER_CREATED",
+  "payload": {
+    "orderId": "ord_88",
+    "total": 41.50,
+    "currency": "USD"
+  }
+}</code></pre>
+  <div class="callout warning"><strong>Boundary discipline:</strong> a JSON document that is parseable is not necessarily valid for your domain. Parsing answers “is this syntactically JSON?” Schema validation answers “does this instance satisfy the declared contract?” Domain logic may still need to answer “is this operation allowed now?”</div>
+ </div>
+</section>
+
+<section id="schema-core">
+ <div class="section-head"><div class="kicker">04 · JSON Schema core</div><h3>Schema as a declarative evaluation language</h3>
+ <p>A JSON Schema can be an object or the boolean values <code>true</code> and <code>false</code>. Schema objects are made of keywords whose semantics come from vocabularies collected into a dialect.</p></div>
+ <div class="section-body">
+  <div class="grid4">
+   <div class="card"><h4>Assertions</h4><p>Produce pass or fail results. Examples: <code>type</code>, <code>required</code>, <code>minimum</code>, <code>pattern</code>.</p></div>
+   <div class="card"><h4>Annotations</h4><p>Attach useful information. Examples: <code>title</code>, <code>description</code>, <code>default</code>, <code>examples</code>.</p></div>
+   <div class="card"><h4>Applicators</h4><p>Apply subschemas to locations or combine results. Examples: <code>properties</code>, <code>items</code>, <code>allOf</code>, <code>if</code>.</p></div>
+   <div class="card"><h4>Identifiers</h4><p>Control schema identity and reference resolution. Examples: <code>$id</code>, <code>$anchor</code>, <code>$dynamicAnchor</code>.</p></div>
+  </div>
+  <h4>Minimal useful schema</h4>
+<pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/user.json",
+  "title": "User",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "pattern": "^usr_[a-z0-9]+$" },
+    "email": { "type": "string", "format": "email" },
+    "displayName": { "type": "string", "minLength": 1 }
+  },
+  "required": ["id", "email"],
+  "additionalProperties": false
+}</code></pre>
+  <table>
+   <tr><th>Keyword</th><th>Role</th><th>Practical reading</th></tr>
+   <tr><td><code>$schema</code></td><td>Dialect declaration</td><td>“Interpret this schema under Draft 2020-12 semantics.”</td></tr>
+   <tr><td><code>$id</code></td><td>Canonical schema resource identifier and base URI</td><td>“This schema resource can be referenced by this URI.”</td></tr>
+   <tr><td><code>properties</code></td><td>Object applicator</td><td>“When a named property exists, evaluate it against this subschema.”</td></tr>
+   <tr><td><code>required</code></td><td>Object assertion</td><td>“These property names must exist.”</td></tr>
+   <tr><td><code>additionalProperties</code></td><td>Object applicator</td><td>“Apply this subschema to otherwise unmatched properties.”</td></tr>
+  </table>
+  <div class="callout"><strong>Important distinction:</strong> placing a key under <code>properties</code> does not make it mandatory. Use <code>required</code> explicitly.</div>
+ </div>
+</section>
+
+<section id="keyword-atlas">
+ <div class="section-head"><div class="kicker">05 · Keyword atlas</div><h3>Search the schema vocabulary</h3>
+ <p>Use the filter to move from the common core into composition, evaluation, and reference mechanics. The atlas is a memory map rather than a substitute for the normative specification.</p></div>
+ <div class="section-body">
+  <div class="keyword-toolbar">
+   <input id="kwSearch" placeholder="Search keywords or descriptions…">
+   <select id="kwGroup">
+    <option value="all">All categories</option>
+    <option value="core">Core + identity</option>
+    <option value="annotation">Annotations</option>
+    <option value="scalar">Scalar constraints</option>
+    <option value="object">Objects</option>
+    <option value="array">Arrays</option>
+    <option value="compose">Composition</option>
+    <option value="conditional">Conditionals</option>
+    <option value="evaluation">Evaluation</option>
+   </select>
+  </div>
+  <div class="keyword-grid" id="keywordGrid"></div>
+ </div>
+</section>
+
+<section id="schema-build">
+ <div class="section-head"><div class="kicker">06 · Guided build</div><h3>Construct a schema from intent</h3>
+ <p>The reliable sequence is: identify the boundary, model the instance, state the required invariants, then close only the portions of the shape you intend to close.</p></div>
+ <div class="section-body">
+  <div class="tabs" data-tabs="schemaSteps">
+   <button class="tab-btn active" data-target="ss1">1 · Skeleton</button>
+   <button class="tab-btn" data-target="ss2">2 · Shape</button>
+   <button class="tab-btn" data-target="ss3">3 · Nested values</button>
+   <button class="tab-btn" data-target="ss4">4 · Conditional rule</button>
+   <button class="tab-btn" data-target="ss5">5 · Reuse</button>
+  </div>
+  <div id="ss1" class="tab-panel active">
+   <h4>Step 1: declare the dialect and resource identity</h4>
+<pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/order.json",
+  "title": "Order",
+  "description": "An accepted order at the API boundary",
+  "type": "object"
+}</code></pre>
+  </div>
+  <div id="ss2" class="tab-panel">
+   <h4>Step 2: specify properties, required keys, and closure policy</h4>
+<pre><code>{
+  "type": "object",
+  "properties": {
+    "orderId": { "type": "string", "pattern": "^ord_[a-z0-9]+$" },
+    "status": { "enum": ["pending", "paid", "shipped", "cancelled"] },
+    "items": { "type": "array" },
+    "shipping": { "$ref": "#/$defs/address" }
+  },
+  "required": ["orderId", "status", "items"],
+  "additionalProperties": false
+}</code></pre>
+  </div>
+  <div id="ss3" class="tab-panel">
+   <h4>Step 3: constrain arrays and nested objects</h4>
+<pre><code>{
+  "items": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string" },
+        "quantity": { "type": "integer", "minimum": 1 },
+        "unitPrice": { "type": "number", "minimum": 0 }
+      },
+      "required": ["sku", "quantity", "unitPrice"],
+      "additionalProperties": false
+    }
+  }
+}</code></pre>
+  </div>
+  <div id="ss4" class="tab-panel">
+   <h4>Step 4: express a conditional branch</h4>
+<pre><code>{
+  "if": {
+    "properties": { "status": { "const": "shipped" } },
+    "required": ["status"]
+  },
+  "then": {
+    "required": ["shipping", "trackingNumber"]
+  }
+}</code></pre>
+   <div class="callout warning"><strong>Guard your condition:</strong> include <code>required</code> inside the <code>if</code> branch when the condition depends on a property being present. Otherwise, absent values may produce surprising matches.</div>
+  </div>
+  <div id="ss5" class="tab-panel">
+   <h4>Step 5: isolate reusable schemas under <code>$defs</code></h4>
+<pre><code>{
+  "$defs": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "line1": { "type": "string", "minLength": 1 },
+        "city": { "type": "string", "minLength": 1 },
+        "region": { "type": "string", "minLength": 1 },
+        "postalCode": { "type": "string", "minLength": 3 }
+      },
+      "required": ["line1", "city", "region", "postalCode"],
+      "additionalProperties": false
+    }
+  }
+}</code></pre>
+  </div>
+  <h4>Authoring checklist</h4>
+  <div class="checklist" data-checklist="schema">
+   <label><input type="checkbox"> Declare the intended dialect with <code>$schema</code>.</label>
+   <label><input type="checkbox"> Assign a stable absolute <code>$id</code> when the schema is a reusable resource.</label>
+   <label><input type="checkbox"> Separate presence constraints (<code>required</code>) from value constraints.</label>
+   <label><input type="checkbox"> Decide explicitly whether unknown properties are allowed.</label>
+   <label><input type="checkbox"> Test valid, invalid, boundary, and unexpected instances.</label>
+  </div>
+ </div>
+</section>
+
+<section id="schema-lab">
+ <div class="section-head"><div class="kicker">07 · Interactive lab</div><h3>Validate JSON instances in the browser</h3>
+ <p>This educational validator implements a useful subset of Draft 2020-12 for exploration. It is deliberately not a production conformance validator.</p></div>
+ <div class="section-body">
+  <div class="controls">
+   <select class="action" id="schemaSample">
+    <option value="user">Sample: user profile</option>
+    <option value="order">Sample: order with conditional</option>
+    <option value="tuple">Sample: tuple and array</option>
+    <option value="compose">Sample: composition</option>
+   </select>
+   <button class="action" id="loadSchemaSample">Load sample</button>
+   <button class="action primary" id="validateBtn">Validate instance</button>
+  </div>
+  <div class="lab">
+   <div class="editor"><label for="schemaInput">JSON Schema</label><textarea id="schemaInput" spellcheck="false"></textarea></div>
+   <div class="editor"><label for="instanceInput">JSON instance</label><textarea id="instanceInput" spellcheck="false"></textarea></div>
+  </div>
+  <h4>Evaluation output</h4>
+  <div class="output" id="schemaOutput">Choose a sample or edit the instance, then validate.</div>
+  <div class="callout warning"><strong>Scope:</strong> the lab handles local <code>$ref</code>, types, properties, required keys, additional properties, arrays, scalar bounds, enums, constants, basic patterns, composition, and common conditional rules. A real implementation must be selected and tested for dialect support, output behavior, format behavior, and reference loading.</div>
+ </div>
+</section>
+
+<section id="schema-advanced">
+ <div class="section-head"><div class="kicker">08 · Advanced JSON Schema</div><h3>References, evaluation, and composition traps</h3>
+ <p>The advanced layer is where schemas stop looking like static type definitions and start behaving like a compositional evaluation system.</p></div>
+ <div class="section-body">
+  <div class="grid2">
+   <div class="card"><h4><code>$ref</code> and <code>$defs</code></h4><p>Use <code>$defs</code> as a reserved location for reusable subschemas and <code>$ref</code> to apply a referenced schema. References can target local JSON Pointers, anchors, or external resources.</p>
+<pre><code>{
+  "$defs": {
+    "money": {
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      },
+      "required": ["amount", "currency"]
+    }
+  },
+  "properties": {
+    "total": { "$ref": "#/$defs/money" }
+  }
+}</code></pre></div>
+   <div class="card"><h4>Boolean schemas</h4><p><code>true</code> accepts every instance. <code>false</code> rejects every instance. These are useful for explicit closure and optimization.</p>
+<pre><code>{
+  "type": "object",
+  "properties": { "id": { "type": "string" } },
+  "additionalProperties": false
+}</code></pre>
+<p class="small"><code>false</code> here means no unmatched keys are permitted.</p></div>
+  </div>
+  <div class="grid3">
+   <div class="card"><h4><code>allOf</code></h4><p>Every branch must validate. Useful for cumulative constraints. It does not behave like object-oriented inheritance.</p></div>
+   <div class="card"><h4><code>anyOf</code></h4><p>At least one branch must validate. Good for permissive alternative representations.</p></div>
+   <div class="card"><h4><code>oneOf</code></h4><p>Exactly one branch must validate. Use only when mutual exclusivity is intentional and testable.</p></div>
+  </div>
+  <details open><summary>Why <code>additionalProperties</code> and composition surprise people</summary><div>
+   <p><code>additionalProperties</code> is scoped to the schema object where it appears. It does not automatically “see through” arbitrary composition branches. Draft 2019-09 introduced <code>unevaluatedProperties</code>, which can account for properties successfully evaluated by adjacent subschemas and references. Use it with an accurate understanding of evaluation semantics.</p>
+<pre><code>{
+  "allOf": [
+    { "$ref": "#/$defs/base" }
+  ],
+  "properties": {
+    "specialization": { "type": "string" }
+  },
+  "unevaluatedProperties": false
+}</code></pre>
+  </div></details>
+  <details><summary>When <code>$dynamicRef</code> matters</summary><div>
+   <p><code>$dynamicRef</code> and <code>$dynamicAnchor</code> support dynamic scope during reference resolution. They are advanced tools for extensible recursive schemas and meta-schema design. Prefer ordinary <code>$ref</code> until a real extension problem requires dynamic behavior.</p>
+  </div></details>
+  <details><summary>Annotations are not harmless decoration</summary><div>
+   <p>Annotations can drive generated documentation, UI scaffolding, examples, defaults, deprecation display, and application-specific behavior. Treat annotation design as interface design. A <code>default</code> annotation does not automatically mutate an instance.</p>
+  </div></details>
+  <details><summary>Format validation is implementation-sensitive</summary><div>
+   <p>The <code>format</code> keyword communicates semantic expectations such as <code>email</code>, <code>date-time</code>, or <code>uri</code>. Confirm whether your chosen validator treats formats as assertions, annotations, optional checks, or configurable behavior.</p>
+  </div></details>
+ </div>
+</section>
+
+<section id="openapi-core">
+ <div class="section-head"><div class="kicker">09 · OpenAPI core</div><h3>Describe the HTTP interface, not the implementation</h3>
+ <p>OpenAPI describes capabilities at the service boundary. It can support design-first or code-first workflows, but it does not require a specific server framework or client language.</p></div>
+ <div class="section-body">
+  <div class="grid3">
+   <div class="card"><h4>Interface surface</h4><p><code>servers</code>, <code>paths</code>, HTTP operations, parameters, request bodies, responses, headers, links, and security requirements.</p></div>
+   <div class="card"><h4>Reusable components</h4><p><code>components</code> centralizes schemas, parameters, responses, request bodies, headers, examples, links, callbacks, path items, and security schemes.</p></div>
+   <div class="card"><h4>Machine leverage</h4><p>Descriptions can power documentation, mocks, tests, linting, SDK generation, server scaffolding, and governance checks.</p></div>
+  </div>
+  <h4>Minimal OpenAPI 3.2 description</h4>
+<pre><code>openapi: 3.2.0
+info:
+  title: Inventory API
+  version: 1.0.0
+servers:
+  - name: Production
+    url: https://api.example.com
+paths:
+  /items:
+    get:
+      operationId: listItems
+      summary: List inventory items
+      responses:
+        '200':
+          description: Inventory items returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+      required: [id, name]</code></pre>
+  <div class="callout"><strong>Two versions live in one file:</strong> <code>openapi: 3.2.0</code> declares the OpenAPI feature set. <code>info.version: 1.0.0</code> declares your API’s own version. They solve different problems.</div>
+ </div>
+</section>
+
+<section id="openapi-build">
+ <div class="section-head"><div class="kicker">10 · Guided build</div><h3>Build an OpenAPI description from the outside in</h3>
+ <p>Start with the contract boundary: who calls what, using which method, with which inputs, under which security context, and what outcomes can return.</p></div>
+ <div class="section-body">
+  <div class="tabs" data-tabs="oasSteps">
+   <button class="tab-btn active" data-target="os1">1 · Root</button>
+   <button class="tab-btn" data-target="os2">2 · Path + operation</button>
+   <button class="tab-btn" data-target="os3">3 · Parameters</button>
+   <button class="tab-btn" data-target="os4">4 · Request body</button>
+   <button class="tab-btn" data-target="os5">5 · Responses</button>
+   <button class="tab-btn" data-target="os6">6 · Security</button>
+  </div>
+  <div id="os1" class="tab-panel active"><h4>Step 1: declare document metadata and servers</h4>
+<pre><code>openapi: 3.2.0
+$self: https://api.example.com/openapi.yaml
+info:
+  title: Orders API
+  version: 2.1.0
+servers:
+  - name: Production
+    url: https://api.example.com/v2
+  - name: Local
+    url: http://localhost:8080/v2
+paths: {}</code></pre></div>
+  <div id="os2" class="tab-panel"><h4>Step 2: add a path and an operation</h4>
+<pre><code>paths:
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Retrieve one order
+      tags: [orders]
+      responses:
+        '200':
+          description: Order returned
+        '404':
+          description: Order not found</code></pre></div>
+  <div id="os3" class="tab-panel"><h4>Step 3: bind the path parameter</h4>
+<pre><code>paths:
+  /orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^ord_[a-z0-9]+$'
+    get:
+      operationId: getOrder
+      responses: { ... }</code></pre>
+   <div class="callout"><strong>Rule:</strong> each template expression in a path must correspond to a path parameter. Path parameters must declare <code>required: true</code>.</div>
+  </div>
+  <div id="os4" class="tab-panel"><h4>Step 4: add a typed request body</h4>
+<pre><code>paths:
+  /orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrder'
+      responses: { ... }</code></pre></div>
+  <div id="os5" class="tab-panel"><h4>Step 5: describe outcomes, not merely the happy path</h4>
+<pre><code>responses:
+  '201':
+    description: Order accepted
+    headers:
+      Location:
+        description: URI of the created order
+        schema: { type: string, format: uri }
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/Order'
+  '400':
+    $ref: '#/components/responses/ValidationProblem'
+  '409':
+    description: Request conflicts with current state</code></pre></div>
+  <div id="os6" class="tab-panel"><h4>Step 6: define and apply a security scheme</h4>
+<pre><code>components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []</code></pre>
+  </div>
+  <div class="callout warning"><strong>Description is not enforcement:</strong> declaring validation and security expectations in OpenAPI does not automatically enforce them. Connect runtime validation, authorization, and observability deliberately.</div>
+ </div>
+</section>
+
+<section id="openapi-explorer">
+ <div class="section-head"><div class="kicker">11 · Interactive explorer</div><h3>Inspect an API as operations</h3>
+ <p>Filter a sample API description by method and open an operation to see its contract projection.</p></div>
+ <div class="section-body">
+  <div class="controls" id="methodFilters"></div>
+  <div class="endpoint-list" id="endpointList"></div>
+  <div class="op-detail" id="opDetail">Select an operation to inspect parameters, request bodies, responses, and security.</div>
+ </div>
+</section>
+
+<section id="openapi-schema">
+ <div class="section-head"><div class="kicker">12 · The hinge</div><h3>JSON Schema inside OpenAPI</h3>
+ <p>The conceptual hinge is the OpenAPI Schema Object. OpenAPI 3.1 aligned Schema Objects with modern JSON Schema Draft 2020-12 semantics, replacing the modified subset used by OpenAPI 3.0.</p></div>
+ <div class="section-body">
+  <div class="grid2">
+   <div class="card"><h4>Boundary locations</h4>
+    <ul>
+     <li>Parameter values</li><li>Request bodies</li><li>Response bodies</li><li>Header values</li><li>Streaming items in OpenAPI 3.2 sequential media types</li>
+    </ul>
+   </div>
+   <div class="card"><h4>Default OAS dialect</h4>
+    <p>OpenAPI 3.1 and later use an OpenAPI base dialect layered on JSON Schema Draft 2020-12. The top-level <code>jsonSchemaDialect</code> can change the default dialect for contained Schema Objects, while embedded or external schema resources can declare <code>$schema</code>.</p>
+   </div>
+  </div>
+  <h4>Reusable components</h4>
+<pre><code>components:
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        detail: { type: string }
+        traceId: { type: string }
+      required: [title, status]
+      additionalProperties: true
+
+  responses:
+    ValidationProblem:
+      description: Request validation failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'</code></pre>
+  <div class="callout"><strong>Model boundary artifacts once:</strong> stable reusable error shapes, pagination envelopes, money objects, identifiers, and resource representations reduce drift across operations.</div>
+ </div>
+</section>
+
+<section id="openapi-advanced">
+ <div class="section-head"><div class="kicker">13 · Advanced OpenAPI</div><h3>Asynchrony, links, streaming, and companion specifications</h3>
+ <p>OpenAPI 3.2 expands expressiveness while remaining backward compatible with 3.1 descriptions. The advanced layer matters when the API is more than synchronous CRUD.</p></div>
+ <div class="section-body">
+  <div class="grid3">
+   <div class="card"><h4>Callbacks</h4><p>Describe a request that the provider will send to a consumer-selected URL after some triggering operation.</p></div>
+   <div class="card"><h4>Webhooks</h4><p>Describe out-of-band inbound requests that the API provider may send, independent of one particular initiating operation.</p></div>
+   <div class="card"><h4>Links</h4><p>Describe navigable relationships between operations, enabling tools to connect a response from one call to parameters in another.</p></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h4>OpenAPI 3.2 streaming support</h4><p>The <code>itemSchema</code> field describes repeated items in sequential media types such as Server-Sent Events, JSON Lines, JSON sequences, and multipart streams.</p>
+<pre><code>responses:
+  '200':
+    description: Live order events
+    content:
+      text/event-stream:
+        itemSchema:
+          $ref: '#/components/schemas/OrderEvent'</code></pre></div>
+   <div class="card"><h4>OpenAPI 3.2 HTTP expansion</h4><p>OpenAPI 3.2 adds native <code>query</code> method support for complex safe query operations and <code>additionalOperations</code> for HTTP methods not represented by fixed operation fields.</p>
+<pre><code>paths:
+  /products:
+    query:
+      summary: Search products with a structured query
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductQuery'</code></pre></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h4>Overlay 1.1.0</h4><p>A companion format for repeatably applying targeted transformations to an OpenAPI description without rewriting its source. Typical uses: add metadata, remove internal elements, or produce partner-specific views.</p></div>
+   <div class="card"><h4>Arazzo 1.1.0</h4><p>A companion specification for describing sequences of API calls and dependencies that collectively deliver an outcome. OpenAPI describes the available operations; Arazzo describes multi-step workflow stories.</p></div>
+  </div>
+  <details><summary>Enhanced tag hierarchy in OpenAPI 3.2</summary><div>
+<pre><code>tags:
+  - name: commerce
+    summary: Commerce
+    kind: nav
+  - name: orders
+    summary: Orders
+    parent: commerce
+    kind: nav
+  - name: beta
+    summary: Beta
+    kind: lifecycle</code></pre>
+   <p>OpenAPI 3.2 adds tag <code>summary</code>, <code>parent</code>, and <code>kind</code> fields for richer native organization and classification.</p>
+  </div></details>
+  <details><summary>Query-string modeling in OpenAPI 3.2</summary><div>
+   <p><code>in: querystring</code> models the entire query string as one parameter with a schema. This is distinct from listing individual <code>in: query</code> parameters.</p>
+  </div></details>
+ </div>
+</section>
+
+<section id="versions">
+ <div class="section-head"><div class="kicker">14 · Versions and migration</div><h3>Know which semantic era you are in</h3>
+ <p>Version numbers are not decoration. They determine available keywords, reference behavior, null handling, and tooling expectations.</p></div>
+ <div class="section-body">
+  <div class="tabs" data-tabs="versionTabs">
+   <button class="tab-btn active" data-target="vjs">JSON Schema timeline</button>
+   <button class="tab-btn" data-target="vo30">OAS 3.0</button>
+   <button class="tab-btn" data-target="vo31">OAS 3.1</button>
+   <button class="tab-btn" data-target="vo32">OAS 3.2</button>
+  </div>
+  <div id="vjs" class="tab-panel active">
+   <h4>JSON Schema: teach Draft 2020-12 as the present baseline</h4>
+   <p>Draft 2020-12 is the current released JSON Schema dialect. It redesigned tuple keywords using <code>prefixItems</code> and <code>items</code>, introduced <code>$dynamicRef</code> and <code>$dynamicAnchor</code> in place of older recursive keywords, and clarified interactions involving <code>contains</code> and <code>unevaluatedItems</code>.</p>
+  </div>
+  <div id="vo30" class="tab-panel">
+   <h4>OpenAPI 3.0: modified schema subset</h4>
+   <p>OpenAPI 3.0 used a Schema Object related to an older JSON Schema lineage but not equivalent to modern JSON Schema. Expect OpenAPI-specific conventions such as <code>nullable: true</code> and boolean forms of exclusive bounds.</p>
+  </div>
+  <div id="vo31" class="tab-panel">
+   <h4>OpenAPI 3.1: the JSON Schema alignment release</h4>
+   <table>
+    <tr><th>OpenAPI 3.0</th><th>OpenAPI 3.1+</th></tr>
+    <tr><td><code>type: string<br>nullable: true</code></td><td><code>type: [string, "null"]</code></td></tr>
+    <tr><td><code>minimum: 7<br>exclusiveMinimum: true</code></td><td><code>exclusiveMinimum: 7</code></td></tr>
+    <tr><td>Schema <code>example</code></td><td>JSON Schema <code>examples</code> array</td></tr>
+    <tr><td>Modified subset</td><td>Draft 2020-12 alignment with OAS vocabulary</td></tr>
+   </table>
+  </div>
+  <div id="vo32" class="tab-panel">
+   <h4>OpenAPI 3.2: backward-compatible expansion over 3.1</h4>
+   <ul>
+    <li>Enhanced tags: <code>summary</code>, <code>parent</code>, and <code>kind</code>.</li>
+    <li>Named servers and optional document identity through <code>$self</code>.</li>
+    <li>Sequential media types and <code>itemSchema</code>.</li>
+    <li>Native <code>query</code> operation plus <code>additionalOperations</code>.</li>
+    <li>Structured and serialized examples, more precise parameter and multipart modeling.</li>
+   </ul>
+  </div>
+  <div class="callout warning"><strong>Practical compatibility rule:</strong> author against the feature set your consumers and toolchain actually support. A latest-spec description can still outrun validators, generators, gateways, and documentation renderers.</div>
+ </div>
+</section>
+
+<section id="workflow">
+ <div class="section-head"><div class="kicker">15 · Production workflow</div><h3>Treat the description as an governed boundary artifact</h3>
+ <p>The artifact becomes valuable when it sits inside a feedback loop. Documentation alone does not constrain runtime behavior.</p></div>
+ <div class="section-body">
+  <div class="flow">
+   <div class="node"><b>1 · Model</b>Domain terms and invariants</div>
+   <div class="node"><b>2 · Describe</b>Schema resources and OpenAPI surface</div>
+   <div class="node"><b>3 · Lint</b>Syntax, spec, style, policy</div>
+   <div class="node"><b>4 · Mock</b>Exercise consumer assumptions early</div>
+   <div class="node"><b>5 · Implement</b>Server and client behavior</div>
+   <div class="node"><b>6 · Verify</b>Contract tests and runtime validation</div>
+   <div class="node"><b>7 · Observe</b>Drift, errors, compatibility</div>
+  </div>
+  <div class="grid3">
+   <div class="card"><h4>Design-first</h4><p>Write the contract before implementation. Strong for collaborative review, mock-first consumer testing, governance, and explicit boundary design.</p></div>
+   <div class="card"><h4>Code-first</h4><p>Generate a description from framework metadata or implementation declarations. Useful when the executable route layer is the source of truth, but generated output still needs review.</p></div>
+   <div class="card"><h4>Hybrid</h4><p>Use contract review gates plus implementation-aware generation or checks. Compare declared and observed behavior continuously.</p></div>
+  </div>
+  <h4>Recommended gates</h4>
+  <table>
+   <tr><th>Gate</th><th>What it catches</th><th>Representative question</th></tr>
+   <tr><td>Parse</td><td>Malformed JSON or YAML</td><td>Can the document be read?</td></tr>
+   <tr><td>Schema validation</td><td>Instance-contract violations</td><td>Does the payload satisfy the intended dialect?</td></tr>
+   <tr><td>OpenAPI validation</td><td>Description structure violations</td><td>Does the document conform to the selected OAS feature set?</td></tr>
+   <tr><td>Linting</td><td>Policy and quality problems</td><td>Are operation IDs unique? Are errors modeled consistently?</td></tr>
+   <tr><td>Contract test</td><td>Implementation drift</td><td>Do runtime responses match the published boundary?</td></tr>
+   <tr><td>Compatibility check</td><td>Breaking changes</td><td>Will existing consumers remain viable?</td></tr>
+  </table>
+ </div>
+</section>
+
+<section id="patterns">
+ <div class="section-head"><div class="kicker">16 · Design patterns</div><h3>Reusable contract structures</h3>
+ <p>Use these patterns as starting points, then make the compatibility policy explicit.</p></div>
+ <div class="section-body">
+  <div class="grid2">
+   <div class="card"><h4>Discriminated union</h4>
+<pre><code>{
+  "oneOf": [
+    { "$ref": "#/$defs/emailMessage" },
+    { "$ref": "#/$defs/smsMessage" }
+  ]
+}</code></pre>
+<p>Pair alternative branches with a stable discriminator-like property such as <code>kind</code>. Test exclusivity when using <code>oneOf</code>.</p></div>
+   <div class="card"><h4>Extensible envelope</h4>
+<pre><code>{
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string" },
+    "version": { "type": "integer" },
+    "payload": { "type": "object" }
+  },
+  "required": ["kind", "version", "payload"],
+  "additionalProperties": true
+}</code></pre>
+<p>Useful at event boundaries where additive metadata is expected. Do not close shapes reflexively.</p></div>
+   <div class="card"><h4>Pagination envelope</h4>
+<pre><code>PageOfOrders:
+  type: object
+  properties:
+    items:
+      type: array
+      items: { $ref: '#/components/schemas/Order' }
+    nextCursor:
+      type: [string, 'null']
+  required: [items, nextCursor]</code></pre></div>
+   <div class="card"><h4>Problem response</h4>
+<pre><code>Problem:
+  type: object
+  properties:
+    title: { type: string }
+    status: { type: integer }
+    detail: { type: string }
+    traceId: { type: string }
+  required: [title, status]</code></pre></div>
+  </div>
+  <div class="callout"><strong>Compatibility principle:</strong> close shapes where unknown data is truly invalid. Leave deliberate extension seams where additive evolution is expected.</div>
+ </div>
+</section>
+
+<section id="failure-modes">
+ <div class="section-head"><div class="kicker">17 · Failure modes</div><h3>Common ways contracts lie</h3>
+ <p>A contract can be syntactically valid while still being operationally misleading. Most failures are mismatches between apparent precision and actual enforcement.</p></div>
+ <div class="section-body">
+  <table>
+   <tr><th>Failure mode</th><th>Why it happens</th><th>Correction</th></tr>
+   <tr><td><code>properties</code> mistaken for presence</td><td>Authors define property schemas but omit <code>required</code>.</td><td>State mandatory keys explicitly.</td></tr>
+   <tr><td>Schema closure applied everywhere</td><td><code>additionalProperties: false</code> is used as a reflex.</td><td>Decide extension policy boundary by boundary.</td></tr>
+   <tr><td><code>oneOf</code> used for documentation flavor</td><td>Branches overlap, so otherwise valid values fail exclusivity.</td><td>Use <code>anyOf</code> or engineer mutually exclusive branches.</td></tr>
+   <tr><td>OpenAPI treated as enforcement</td><td>The document exists, but runtime validation and auth checks are absent.</td><td>Connect validators, middleware, tests, and telemetry.</td></tr>
+   <tr><td>Dialect omitted or assumed</td><td>Validators infer different eras or embedded schemas cross boundaries.</td><td>Declare <code>$schema</code>, verify dialect support, and test references.</td></tr>
+   <tr><td>Latest spec outruns tools</td><td>The document uses newer features than consumers support.</td><td>Inventory tool support before adopting new fields.</td></tr>
+   <tr><td>Generated description left unreviewed</td><td>Code-first generation creates a formally plausible but semantically thin artifact.</td><td>Review descriptions as interface design artifacts.</td></tr>
+   <tr><td>Only success responses documented</td><td>Error outcomes emerge ad hoc in production.</td><td>Model validation, auth, conflict, rate-limit, and server-failure responses.</td></tr>
+  </table>
+ </div>
+</section>
+
+<section id="capstone">
+ <div class="section-head"><div class="kicker">18 · Capstone</div><h3>A compact but realistic Orders API</h3>
+ <p>This example combines reusable schemas, path and query parameters, typed request and response bodies, a problem response, named servers, and bearer authentication.</p></div>
+ <div class="section-body">
+<pre><code>openapi: 3.2.0
+$self: https://api.example.com/openapi/orders.yaml
+info:
+  title: Orders API
+  version: 2.1.0
+servers:
+  - name: Production
+    url: https://api.example.com/v2
+tags:
+  - name: commerce
+    summary: Commerce
+    kind: nav
+  - name: orders
+    summary: Orders
+    parent: commerce
+    kind: nav
+
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      parameters:
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Page of orders
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderPage' }
+    post:
+      operationId: createOrder
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrder' }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400':
+          $ref: '#/components/responses/ProblemResponse'
+
+  /orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: { type: string, pattern: '^ord_[a-z0-9]+$' }
+    get:
+      operationId: getOrder
+      tags: [orders]
+      responses:
+        '200':
+          description: Order returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '404':
+          $ref: '#/components/responses/ProblemResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    ProblemResponse:
+      description: Problem response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    LineItem:
+      type: object
+      properties:
+        sku: { type: string }
+        quantity: { type: integer, minimum: 1 }
+      required: [sku, quantity]
+      additionalProperties: false
+
+    CreateOrder:
+      type: object
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/LineItem' }
+      required: [items]
+      additionalProperties: false
+
+    Order:
+      allOf:
+        - { $ref: '#/components/schemas/CreateOrder' }
+        - type: object
+          properties:
+            orderId: { type: string }
+            status: { enum: [pending, paid, shipped, cancelled] }
+          required: [orderId, status]
+
+    OrderPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Order' }
+        nextCursor: { type: [string, 'null'] }
+      required: [items, nextCursor]
+
+    Problem:
+      type: object
+      properties:
+        title: { type: string }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        detail: { type: string }
+        traceId: { type: string }
+      required: [title, status]
+
+security:
+  - bearerAuth: []</code></pre>
+ </div>
+</section>
+
+<section id="quiz">
+ <div class="section-head"><div class="kicker">19 · Self-check</div><h3>Test the mental model</h3>
+ <p>Open each question after deciding your answer.</p></div>
+ <div class="section-body">
+  <div class="quiz">
+   <button>1. Does adding a property beneath <code>properties</code> make it mandatory?<div class="quiz-answer">No. Add the property name to <code>required</code>.</div></button>
+   <button>2. Is <code>default</code> guaranteed to fill a missing instance value?<div class="quiz-answer">No. It is an annotation. Some applications may use it, but mutation is not inherent JSON Schema validation behavior.</div></button>
+   <button>3. Which language describes an HTTP route and status-code responses?<div class="quiz-answer">OpenAPI. JSON Schema describes the data shapes placed at the boundary.</div></button>
+   <button>4. What changed conceptually in OpenAPI 3.1?<div class="quiz-answer">The Schema Object aligned with modern JSON Schema Draft 2020-12 semantics rather than the modified subset used by OpenAPI 3.0.</div></button>
+   <button>5. What does OpenAPI 3.2 add for sequential responses?<div class="quiz-answer"><code>itemSchema</code> for repeated items in streaming or sequential media types.</div></button>
+   <button>6. Does a valid OpenAPI file prove the live server complies?<div class="quiz-answer">No. Runtime enforcement, contract tests, and telemetry are separate layers.</div></button>
+  </div>
+ </div>
+</section>
+
+<section id="reference">
+ <div class="section-head"><div class="kicker">20 · Reference shelf</div><h3>Official specifications and learning resources</h3>
+ <p>The sources below are embedded for continued study and version checks. Normative specification text outranks informal summaries.</p></div>
+ <div class="section-body">
+  <div class="grid2 footnotes">
+   <div class="card"><h4>JSON Schema</h4>
+    <ul>
+     <li><a href="https://json-schema.org/specification" target="_blank" rel="noreferrer">Current JSON Schema specification index</a></li>
+     <li><a href="https://json-schema.org/draft/2020-12/json-schema-core" target="_blank" rel="noreferrer">Draft 2020-12 Core</a></li>
+     <li><a href="https://json-schema.org/draft/2020-12/json-schema-validation" target="_blank" rel="noreferrer">Draft 2020-12 Validation</a></li>
+     <li><a href="https://json-schema.org/draft/2020-12/release-notes" target="_blank" rel="noreferrer">Draft 2020-12 release notes</a></li>
+     <li><a href="https://json-schema.org/understanding-json-schema/reference" target="_blank" rel="noreferrer">Understanding JSON Schema reference</a></li>
+    </ul>
+   </div>
+   <div class="card"><h4>OpenAPI Initiative</h4>
+    <ul>
+     <li><a href="https://spec.openapis.org/oas/v3.2.0.html" target="_blank" rel="noreferrer">OpenAPI Specification 3.2.0</a></li>
+     <li><a href="https://learn.openapis.org/upgrading/v3.0-to-v3.1.html" target="_blank" rel="noreferrer">Official 3.0 → 3.1 upgrade guide</a></li>
+     <li><a href="https://learn.openapis.org/upgrading/v3.1-to-v3.2.html" target="_blank" rel="noreferrer">Official 3.1 → 3.2 upgrade guide</a></li>
+     <li><a href="https://learn.openapis.org/specification/media-types.html" target="_blank" rel="noreferrer">Sequential media types</a></li>
+     <li><a href="https://spec.openapis.org/overlay/v1.1.0.html" target="_blank" rel="noreferrer">Overlay Specification 1.1.0</a></li>
+     <li><a href="https://spec.openapis.org/arazzo/latest.html" target="_blank" rel="noreferrer">Arazzo Specification 1.1.0</a></li>
+    </ul>
+   </div>
+  </div>
+  <div class="callout good"><strong>Final model:</strong> define the domain boundary, encode data invariants with JSON Schema, embed those schemas into an OpenAPI interface description, connect the artifact to tooling and runtime checks, then observe drift as the system evolves.</div>
+ </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+const $=(q,root=document)=>root.querySelector(q);
+const $$=(q,root=document)=>[...root.querySelectorAll(q)];
+
+const keywords=[
+ ['$schema','Selects a schema dialect / meta-schema.','core'],['$id','Assigns a resource identifier and affects base URI resolution.','core'],['$ref','Applies a referenced schema.','core'],['$defs','Reserved location for reusable subschemas.','core'],['$anchor','Defines a plain-name fragment anchor.','core'],['$dynamicRef','Resolves through dynamic scope when needed.','core'],['$dynamicAnchor','Creates an anchor usable by dynamic references.','core'],['$vocabulary','Declares vocabularies for a meta-schema.','core'],['$comment','Carries schema-author notes for tooling.','annotation'],
+ ['title','Human-facing short name.','annotation'],['description','Human-facing explanation.','annotation'],['default','Suggested default annotation; does not inherently mutate instances.','annotation'],['examples','Example instance values.','annotation'],['deprecated','Signals discouraged future use.','annotation'],['readOnly','Signals read-oriented usage.','annotation'],['writeOnly','Signals write-oriented usage.','annotation'],
+ ['type','Constrains the allowed instance type or types.','scalar'],['enum','Allows only listed values.','scalar'],['const','Allows one exact value.','scalar'],['multipleOf','Constrains numbers to multiples of a value.','scalar'],['minimum','Inclusive numeric lower bound.','scalar'],['maximum','Inclusive numeric upper bound.','scalar'],['exclusiveMinimum','Exclusive numeric lower bound.','scalar'],['exclusiveMaximum','Exclusive numeric upper bound.','scalar'],['minLength','Minimum string length.','scalar'],['maxLength','Maximum string length.','scalar'],['pattern','Regular-expression string constraint.','scalar'],['format','Semantic format annotation / optional assertion behavior.','scalar'],['contentEncoding','Declares string content encoding.','scalar'],['contentMediaType','Declares media type of string content.','scalar'],
+ ['properties','Applies subschemas to named object properties.','object'],['patternProperties','Applies subschemas to keys matching regular expressions.','object'],['additionalProperties','Applies to otherwise unmatched object properties.','object'],['required','Requires listed property names to be present.','object'],['propertyNames','Applies a schema to property names.','object'],['minProperties','Minimum number of object properties.','object'],['maxProperties','Maximum number of object properties.','object'],['dependentRequired','Requires additional keys when a trigger key is present.','object'],['dependentSchemas','Applies a schema when a trigger key is present.','object'],
+ ['items','Applies a schema to array items not covered by prefixItems.','array'],['prefixItems','Applies position-specific schemas to leading items.','array'],['contains','Requires array items matching a schema.','array'],['minContains','Minimum successful contains matches.','array'],['maxContains','Maximum successful contains matches.','array'],['minItems','Minimum array length.','array'],['maxItems','Maximum array length.','array'],['uniqueItems','Requires item uniqueness.','array'],
+ ['allOf','Requires all branch schemas to validate.','compose'],['anyOf','Requires at least one branch schema to validate.','compose'],['oneOf','Requires exactly one branch schema to validate.','compose'],['not','Requires a subschema not to validate.','compose'],
+ ['if','Tests a branch to choose conditional application.','conditional'],['then','Applies when if validates.','conditional'],['else','Applies when if fails.','conditional'],
+ ['unevaluatedProperties','Applies to object keys not successfully evaluated elsewhere.','evaluation'],['unevaluatedItems','Applies to array items not successfully evaluated elsewhere.','evaluation']
+];
+function renderKeywords(){
+ const q=$('#kwSearch').value.toLowerCase(), group=$('#kwGroup').value;
+ $('#keywordGrid').innerHTML=keywords.filter(([k,d,g])=>(group==='all'||g===group)&&(k+' '+d).toLowerCase().includes(q))
+ .map(([k,d,g])=>`<div class="keyword"><b>${k}</b><span>${d}</span><em>${g}</em></div>`).join('');
+}
+$('#kwSearch').addEventListener('input',renderKeywords); $('#kwGroup').addEventListener('change',renderKeywords); renderKeywords();
+
+$$('[data-tabs]').forEach(tabset=>{
+ tabset.addEventListener('click',e=>{
+  const b=e.target.closest('.tab-btn'); if(!b)return;
+  $$('.tab-btn',tabset).forEach(x=>x.classList.remove('active')); b.classList.add('active');
+  const section=tabset.parentElement; $$('.tab-panel',section).forEach(p=>p.classList.remove('active'));
+  $('#'+b.dataset.target).classList.add('active');
+ });
+});
+
+$$('pre').forEach(pre=>{
+ const b=document.createElement('button'); b.className='copy'; b.textContent='copy';
+ b.addEventListener('click',async()=>{await navigator.clipboard.writeText(pre.innerText.replace(/^copy\s*/,'').trim());b.textContent='copied';setTimeout(()=>b.textContent='copy',1000)});
+ pre.appendChild(b);
+});
+
+$('#themeBtn').addEventListener('click',()=>{
+ document.body.classList.toggle('light');
+ $('#themeBtn').textContent=document.body.classList.contains('light')?'Dark mode':'Light mode';
+});
+$('#densityBtn').addEventListener('click',()=>{
+ document.body.classList.toggle('density-compact');
+ $('#densityBtn').textContent=document.body.classList.contains('density-compact')?'Comfortable':'Compact';
+});
+$('#sectionSearch').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase(); $$('#nav a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none');
+});
+window.addEventListener('scroll',()=>{
+ const max=document.documentElement.scrollHeight-innerHeight;
+ $('#progress').style.width=(max?scrollY/max*100:0)+'%';
+ let current=''; $$('section').forEach(s=>{if(s.getBoundingClientRect().top<150)current=s.id});
+ $$('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));
+});
+
+$$('.graph-node').forEach(n=>n.addEventListener('click',()=>{
+ $('#graphDetail').innerHTML=`<strong>${n.dataset.title}</strong><br>${n.dataset.desc}`;
+}));
+$$('.graph-btn').forEach(b=>b.addEventListener('click',()=>{
+ $$('.graph-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ const group=b.dataset.graph;
+ $$('.graph-node').forEach(n=>{n.style.opacity=(group==='all'||n.dataset.group===group)?'1':'.18'});
+ $$('.edge').forEach(e=>{e.style.opacity=(group==='all'||e.classList.contains(group))?'1':'.12'});
+}));
+
+const schemaSamples={
+ user:{
+  schema:{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"id":{"type":"string","pattern":"^usr_[a-z0-9]+$"},"email":{"type":"string","format":"email"},"roles":{"type":"array","items":{"enum":["reader","editor","admin"]},"uniqueItems":true}},"required":["id","email"],"additionalProperties":false},
+  instance:{"id":"usr_a19","email":"paul@example.com","roles":["reader","editor"]}
+ },
+ order:{
+  schema:{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"orderId":{"type":"string","pattern":"^ord_[a-z0-9]+$"},"status":{"enum":["pending","paid","shipped","cancelled"]},"trackingNumber":{"type":"string"}},"required":["orderId","status"],"if":{"properties":{"status":{"const":"shipped"}},"required":["status"]},"then":{"required":["trackingNumber"]},"additionalProperties":false},
+  instance:{"orderId":"ord_91z","status":"shipped","trackingNumber":"trk_880"}
+ },
+ tuple:{
+  schema:{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},
+  instance:[28.54,-81.38]
+ },
+ compose:{
+  schema:{"$schema":"https://json-schema.org/draft/2020-12/schema","oneOf":[{"type":"object","properties":{"kind":{"const":"email"},"address":{"type":"string","format":"email"}},"required":["kind","address"]},{"type":"object","properties":{"kind":{"const":"sms"},"phone":{"type":"string","pattern":"^\\+[0-9]{8,15}$"}},"required":["kind","phone"]}]},
+  instance:{"kind":"sms","phone":"+14075551212"}
+ }
+};
+function loadSchemaSample(){
+ const s=schemaSamples[$('#schemaSample').value];
+ $('#schemaInput').value=JSON.stringify(s.schema,null,2); $('#instanceInput').value=JSON.stringify(s.instance,null,2);
+ $('#schemaOutput').innerHTML='Sample loaded. Modify either side or validate as-is.';
+}
+$('#loadSchemaSample').addEventListener('click',loadSchemaSample); loadSchemaSample();
+
+function typeOk(v,t){
+ if(Array.isArray(t))return t.some(x=>typeOk(v,x));
+ if(t==='null')return v===null; if(t==='array')return Array.isArray(v); if(t==='object')return v!==null&&typeof v==='object'&&!Array.isArray(v);
+ if(t==='integer')return typeof v==='number'&&Number.isInteger(v); return typeof v===t;
+}
+function eq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function ptrResolve(root,ref){
+ if(!ref.startsWith('#/')) throw Error('Educational lab supports local JSON Pointer refs only.');
+ return ref.slice(2).split('/').map(x=>x.replace(/~1/g,'/').replace(/~0/g,'~')).reduce((a,k)=>a[k],root);
+}
+function validateSchema(schema,v,path='$',root=schema,errors=[]){
+ if(schema===true)return errors; if(schema===false){errors.push(`${path}: rejected by false schema`);return errors}
+ if(schema.$ref){return validateSchema(ptrResolve(root,schema.$ref),v,path,root,errors)}
+ if(schema.type!==undefined&&!typeOk(v,schema.type)) errors.push(`${path}: expected type ${JSON.stringify(schema.type)}`);
+ if(schema.enum&&!schema.enum.some(x=>eq(x,v)))errors.push(`${path}: value not in enum`);
+ if('const' in schema&&!eq(schema.const,v))errors.push(`${path}: value must equal ${JSON.stringify(schema.const)}`);
+ if(typeof v==='number'){
+  if(schema.minimum!==undefined&&v<schema.minimum)errors.push(`${path}: below minimum ${schema.minimum}`);
+  if(schema.maximum!==undefined&&v>schema.maximum)errors.push(`${path}: above maximum ${schema.maximum}`);
+  if(schema.exclusiveMinimum!==undefined&&v<=schema.exclusiveMinimum)errors.push(`${path}: must exceed ${schema.exclusiveMinimum}`);
+  if(schema.exclusiveMaximum!==undefined&&v>=schema.exclusiveMaximum)errors.push(`${path}: must be below ${schema.exclusiveMaximum}`);
+  if(schema.multipleOf!==undefined&&Math.abs(v/schema.multipleOf-Math.round(v/schema.multipleOf))>1e-10)errors.push(`${path}: not a multiple of ${schema.multipleOf}`);
+ }
+ if(typeof v==='string'){
+  if(schema.minLength!==undefined&&[...v].length<schema.minLength)errors.push(`${path}: shorter than minLength ${schema.minLength}`);
+  if(schema.maxLength!==undefined&&[...v].length>schema.maxLength)errors.push(`${path}: longer than maxLength ${schema.maxLength}`);
+  if(schema.pattern&&!(new RegExp(schema.pattern)).test(v))errors.push(`${path}: does not match ${schema.pattern}`);
+  if(schema.format==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))errors.push(`${path}: not email-like`);
+ }
+ if(Array.isArray(v)){
+  if(schema.minItems!==undefined&&v.length<schema.minItems)errors.push(`${path}: fewer than minItems ${schema.minItems}`);
+  if(schema.maxItems!==undefined&&v.length>schema.maxItems)errors.push(`${path}: more than maxItems ${schema.maxItems}`);
+  if(schema.uniqueItems&&new Set(v.map(JSON.stringify)).size!==v.length)errors.push(`${path}: items are not unique`);
+  (schema.prefixItems||[]).forEach((s,i)=>{if(i<v.length)validateSchema(s,v[i],`${path}[${i}]`,root,errors)});
+  if(schema.items!==undefined){
+   const start=(schema.prefixItems||[]).length;
+   for(let i=start;i<v.length;i++)validateSchema(schema.items,v[i],`${path}[${i}]`,root,errors);
+  }
+  if(schema.contains){
+   const matches=v.filter((x,i)=>validateSchema(schema.contains,x,`${path}[${i}]`,root,[]).length===0).length;
+   const min=schema.minContains===undefined?1:schema.minContains;
+   if(matches<min)errors.push(`${path}: contains matched ${matches}; expected at least ${min}`);
+   if(schema.maxContains!==undefined&&matches>schema.maxContains)errors.push(`${path}: contains matched ${matches}; expected at most ${schema.maxContains}`);
+  }
+ }
+ if(v!==null&&typeof v==='object'&&!Array.isArray(v)){
+  (schema.required||[]).forEach(k=>{if(!(k in v))errors.push(`${path}: missing required property "${k}"`)});
+  Object.entries(schema.properties||{}).forEach(([k,s])=>{if(k in v)validateSchema(s,v[k],`${path}.${k}`,root,errors)});
+  Object.entries(schema.dependentRequired||{}).forEach(([k,req])=>{if(k in v)req.forEach(x=>{if(!(x in v))errors.push(`${path}: property "${k}" requires "${x}"`)})});
+  const known=new Set(Object.keys(schema.properties||{}));
+  Object.keys(v).forEach(k=>{
+   if(!known.has(k)&&schema.additionalProperties!==undefined)validateSchema(schema.additionalProperties,v[k],`${path}.${k}`,root,errors);
+  });
+  if(schema.minProperties!==undefined&&Object.keys(v).length<schema.minProperties)errors.push(`${path}: fewer than minProperties ${schema.minProperties}`);
+  if(schema.maxProperties!==undefined&&Object.keys(v).length>schema.maxProperties)errors.push(`${path}: more than maxProperties ${schema.maxProperties}`);
+ }
+ if(schema.allOf)schema.allOf.forEach(s=>validateSchema(s,v,path,root,errors));
+ if(schema.anyOf){
+  const count=schema.anyOf.filter(s=>validateSchema(s,v,path,root,[]).length===0).length;
+  if(count<1)errors.push(`${path}: anyOf has no matching branch`);
+ }
+ if(schema.oneOf){
+  const count=schema.oneOf.filter(s=>validateSchema(s,v,path,root,[]).length===0).length;
+  if(count!==1)errors.push(`${path}: oneOf expected exactly one match; found ${count}`);
+ }
+ if(schema.not&&validateSchema(schema.not,v,path,root,[]).length===0)errors.push(`${path}: matched forbidden "not" schema`);
+ if(schema.if){
+  const cond=validateSchema(schema.if,v,path,root,[]).length===0;
+  if(cond&&schema.then)validateSchema(schema.then,v,path,root,errors);
+  if(!cond&&schema.else)validateSchema(schema.else,v,path,root,errors);
+ }
+ return errors;
+}
+$('#validateBtn').addEventListener('click',()=>{
+ try{
+  const schema=JSON.parse($('#schemaInput').value), instance=JSON.parse($('#instanceInput').value);
+  const errors=validateSchema(schema,instance);
+  $('#schemaOutput').innerHTML=errors.length?`<strong class="fail">INVALID · ${errors.length} issue(s)</strong><br>${errors.map(e=>'• '+e).join('<br>')}`:`<strong class="pass">VALID</strong><br>The instance satisfies the implemented educational subset.`;
+ }catch(e){$('#schemaOutput').innerHTML=`<strong class="fail">PARSE / EVALUATION ERROR</strong><br>${e.message}`}
+});
+
+const apiOps=[
+ {method:'GET',path:'/orders',id:'listOrders',summary:'List orders',params:['cursor?: string','limit?: integer 1..100'],request:'none',responses:['200 application/json → OrderPage','401 Problem'],security:'bearerAuth'},
+ {method:'POST',path:'/orders',id:'createOrder',summary:'Create an order',params:[],request:'application/json → CreateOrder',responses:['201 application/json → Order','400 Problem','401 Problem'],security:'bearerAuth'},
+ {method:'GET',path:'/orders/{orderId}',id:'getOrder',summary:'Get one order',params:['orderId: path string (required)'],request:'none',responses:['200 application/json → Order','404 Problem'],security:'bearerAuth'},
+ {method:'QUERY',path:'/orders/search',id:'searchOrders',summary:'Structured order search',params:[],request:'application/json → OrderQuery',responses:['200 application/json → OrderPage'],security:'bearerAuth'},
+ {method:'GET',path:'/events/orders',id:'streamOrderEvents',summary:'Stream order events',params:[],request:'none',responses:['200 text/event-stream itemSchema → OrderEvent'],security:'bearerAuth'}
+];
+let method='ALL';
+function renderFilters(){
+ const methods=['ALL',...new Set(apiOps.map(x=>x.method))];
+ $('#methodFilters').innerHTML=methods.map(m=>`<button class="graph-btn ${m===method?'active':''}" data-method="${m}">${m}</button>`).join('');
+ $$('#methodFilters button').forEach(b=>b.addEventListener('click',()=>{method=b.dataset.method;renderFilters();renderOps()}));
+}
+function renderOps(){
+ $('#endpointList').innerHTML=apiOps.filter(x=>method==='ALL'||x.method===method).map((x,i)=>`
+ <div class="endpoint"><span class="method">${x.method}</span><div><strong>${x.path}</strong><div class="small">${x.summary} · <code>${x.id}</code></div></div><button data-op="${x.id}">inspect</button></div>`).join('');
+ $$('#endpointList button').forEach(b=>b.addEventListener('click',()=>inspectOp(b.dataset.op)));
+}
+function inspectOp(id){
+ const x=apiOps.find(o=>o.id===id);
+ $('#opDetail').innerHTML=`<strong><span class="method">${x.method}</span> ${x.path}</strong><br><span class="small">${x.summary}</span>
+ <table><tr><th>operationId</th><td><code>${x.id}</code></td></tr><tr><th>parameters</th><td>${x.params.length?x.params.map(p=>`<code>${p}</code>`).join('<br>'):'none'}</td></tr><tr><th>request body</th><td>${x.request}</td></tr><tr><th>responses</th><td>${x.responses.join('<br>')}</td></tr><tr><th>security</th><td><code>${x.security}</code></td></tr></table>`;
+}
+renderFilters();renderOps();
+
+$$('.quiz button').forEach(b=>b.addEventListener('click',()=>$('.quiz-answer',b).classList.toggle('show')));
+
+$$('[data-checklist]').forEach(box=>{
+ const key='guide-check-'+box.dataset.checklist;
+ const inputs=$$('input',box); const saved=JSON.parse(localStorage.getItem(key)||'[]');
+ inputs.forEach((x,i)=>{x.checked=!!saved[i];x.addEventListener('change',()=>localStorage.setItem(key,JSON.stringify(inputs.map(y=>y.checked))))});
+});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

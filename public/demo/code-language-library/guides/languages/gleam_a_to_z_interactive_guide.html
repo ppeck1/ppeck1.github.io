@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gleam A-to-Z — Interactive Systems Guide</title>
+<meta name="description" content="A dense, interactive Gleam programming language guide from first project to typed actors, OTP supervision, JavaScript targets, interop, testing, and deployment.">
+<style>
+:root{
+  --bg:#10141d;--surface:#171d29;--surface2:#202839;--surface3:#283349;--ink:#f3f6fb;--muted:#b7c1d4;
+  --dim:#8390a7;--line:#354158;--accent:#ffaff3;--accent2:#a8e6cf;--accent3:#ffd37a;--danger:#ff8f8f;
+  --ok:#a8e6cf;--beam:#f6b26b;--js:#ffe599;--shadow:0 12px 35px rgba(0,0,0,.25);--radius:16px;
+  --code:#0c1018;--navw:290px;--max:1280px;
+}
+body.light{
+  --bg:#f5f2f8;--surface:#ffffff;--surface2:#f6f2fb;--surface3:#ebe6f3;--ink:#202231;--muted:#515c70;
+  --dim:#738096;--line:#d9d3e2;--accent:#b441a4;--accent2:#1a826c;--accent3:#a36900;--danger:#b33939;
+  --ok:#1a826c;--beam:#a95500;--js:#866000;--shadow:0 12px 30px rgba(61,44,75,.12);--code:#202231;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.62}
+a{color:var(--accent2);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:var(--accent)}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));z-index:90}
+.layout{display:grid;grid-template-columns:var(--navw) minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:18px 15px 24px;overflow:auto;z-index:20}.main{min-width:0}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}.spark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#18131e;font-weight:900;font-size:23px;box-shadow:var(--shadow)}
+.brand b{display:block;font-size:17px}.brand small{color:var(--dim)}
+.search{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 11px;margin:8px 0 12px;outline:none}.search:focus{border-color:var(--accent)}
+.navlabel{margin:12px 8px 4px;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.13em}.nav a{display:block;color:var(--muted);padding:5px 8px;border-radius:8px;text-decoration:none;font-size:13px}.nav a:hover,.nav a.active{background:var(--surface3);color:var(--ink)}
+.sidebuttons{display:flex;gap:7px;margin-top:14px}.iconbtn,.btn,.chip,.targetbtn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}.iconbtn:hover,.btn:hover,.chip:hover,.targetbtn:hover{border-color:var(--accent);background:var(--surface3)}.iconbtn{flex:1;font-size:12px}
+.content{max-width:var(--max);margin:0 auto;padding:34px 42px 100px}.hero{padding:52px 0 30px;display:grid;grid-template-columns:1.45fr .75fr;gap:24px;align-items:center}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.2em;color:var(--accent2);font-weight:800}.hero h1{font-size:clamp(48px,8vw,100px);line-height:.94;margin:8px 0 17px;letter-spacing:-.08em}.hero h1 span{color:var(--accent)}.lede{font-size:19px;max-width:800px;color:var(--muted)}
+.hero-card,.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.hero-card{padding:18px}.hero-card h3{margin:0 0 7px;font-size:14px;color:var(--accent2)}.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:var(--surface2);padding:10px;border-radius:11px}.metric b{display:block;font-size:17px}.metric small{color:var(--dim)}
+.hero-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.hero-links a,.badge{display:inline-flex;gap:5px;align-items:center;text-decoration:none;background:var(--surface2);border:1px solid var(--line);color:var(--muted);padding:5px 8px;border-radius:999px;font-size:12px}.badge.good{color:var(--ok)}.badge.beam{color:var(--beam)}.badge.js{color:var(--js)}
+section{padding-top:54px;scroll-margin-top:20px}section.hidden{display:none}.section-kicker{font-size:12px;color:var(--accent2);text-transform:uppercase;letter-spacing:.16em;font-weight:800}h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;line-height:1.04;margin:5px 0 14px}h3{font-size:22px;letter-spacing:-.02em;margin:26px 0 8px}h4{font-size:16px;margin:18px 0 5px;color:var(--accent2)}p{margin:8px 0 12px;color:var(--muted)}strong{color:var(--ink)}
+.grid2,.grid3,.grid4{display:grid;gap:14px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:17px}.card h3,.card h4{margin-top:0}.card p:last-child{margin-bottom:0}.mini{font-size:13px;color:var(--dim)}
+.callout{border-left:4px solid var(--accent);background:var(--surface2);border-radius:0 12px 12px 0;padding:13px 15px;margin:16px 0;color:var(--muted)}.callout.warn{border-left-color:var(--accent3)}.callout.danger{border-left-color:var(--danger)}.callout.ok{border-left-color:var(--ok)}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.91em;color:var(--accent3)}pre{margin:0;background:var(--code);border-radius:12px;padding:16px;overflow:auto;border:1px solid var(--line);font-size:13px;line-height:1.52;color:#eaf0f9}body.light pre{color:#f8f6ff}.codewrap{position:relative;margin:12px 0}.copy{position:absolute;right:8px;top:8px;border:1px solid #43516a;background:#182131;color:#cbd6e8;border-radius:7px;font-size:11px;padding:5px 7px;cursor:pointer}.copy:hover{border-color:#ffaff3}.code-label{display:inline-block;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.11em;margin-bottom:5px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}table{width:100%;border-collapse:collapse;background:var(--surface);font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--accent2);background:var(--surface2)}tr:last-child td{border-bottom:0}
+ul,ol{color:var(--muted);padding-left:22px}li{margin:4px 0}dt{font-weight:800;color:var(--ink)}dd{margin:3px 0 11px;color:var(--muted)}
+.svgbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:15px 0;overflow:auto}.svgbox svg{display:block;min-width:700px;width:100%;height:auto}.svgbox text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}.svgbox .muted{fill:var(--muted)}.svgbox .box{fill:var(--surface2);stroke:var(--line);stroke-width:2}.svgbox .beamfill{fill:rgba(246,178,107,.14);stroke:var(--beam);stroke-width:2}.svgbox .jsfill{fill:rgba(255,229,153,.13);stroke:var(--js);stroke-width:2}.svgbox .accentfill{fill:rgba(255,175,243,.12);stroke:var(--accent);stroke-width:2}.svgbox line,.svgbox path.arrow{stroke:var(--accent2);stroke-width:2.2;fill:none}.svgbox marker path{fill:var(--accent2)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.targetbtn.active,.chip.active{background:var(--accent);color:#1d1620;border-color:var(--accent)}.targetpanel{display:none}.targetpanel.active{display:block}.pillrow{display:flex;flex-wrap:wrap;gap:7px}.chip{font-size:12px;padding:6px 9px}.lane{display:none}.lane.active{display:block}
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:9px 0;padding:0 12px}summary{cursor:pointer;padding:11px 0;color:var(--ink);font-weight:700}details[open]{padding-bottom:10px}
+.flowdemo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.step{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:13px;color:var(--muted);position:relative}.step.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,175,243,.16)}.step b{display:block;color:var(--ink)}.demo-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.resultbox{padding:10px 12px;border:1px dashed var(--accent2);border-radius:10px;color:var(--accent2);margin-top:10px;font-family:monospace}
+.supervision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.process{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--surface2)}.process.crashed{border-color:var(--danger);opacity:.7}.process .status{font-size:12px;color:var(--ok)}.process.crashed .status{color:var(--danger)}
+.quizq{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:var(--surface)}.quizq b{display:block;margin-bottom:7px}.quizq button{display:block;margin:6px 0;width:100%;text-align:left}.quizq .feedback{font-size:13px;color:var(--muted);min-height:20px}.correct{border-color:var(--ok)!important}.incorrect{border-color:var(--danger)!important}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.term{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}.term b{color:var(--accent2)}
+.checklist label{display:block;padding:7px 0;color:var(--muted)}.checklist input{accent-color:var(--accent)}
+footer{margin-top:70px;border-top:1px solid var(--line);padding-top:20px;color:var(--dim);font-size:13px}.mobilebar{display:none}
+@media(max-width:980px){.layout{display:block}.sidebar{display:none}.content{padding:24px 19px 100px}.hero{grid-template-columns:1fr}.grid3,.grid4{grid-template-columns:1fr 1fr}.mobilebar{display:flex;position:fixed;bottom:10px;left:10px;right:10px;gap:7px;padding:8px;border:1px solid var(--line);background:rgba(23,29,41,.94);backdrop-filter:blur(10px);border-radius:13px;z-index:30}.mobilebar button{flex:1}.flowdemo{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid2,.grid3,.grid4,.glossary,.supervision{grid-template-columns:1fr}.hero h1{font-size:66px}.lede{font-size:17px}}
+@media print{.sidebar,.mobilebar,#progress,.copy,.demo-controls,.tabs{display:none!important}.layout{display:block}.content{max-width:none;padding:10px}section{page-break-inside:avoid}.hero{padding-top:0}.card,.hero-card,.svgbox{box-shadow:none}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="gleam">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="gleam" data-library-root="../../">
+<div id="progress"></div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="spark">✦</div><div><b>Gleam A-to-Z</b><small>interactive systems guide</small></div></div>
+  <input id="sectionSearch" class="search" placeholder="Filter sections…" aria-label="Filter sections">
+  <div class="navlabel">Map</div>
+  <nav class="nav" id="nav">
+    <a href="#orientation">01 · Orientation</a><a href="#runtime-map">02 · Runtime map</a><a href="#setup">03 · Setup and tooling</a><a href="#syntax">04 · Language core</a><a href="#types">05 · Type modeling</a><a href="#flow">06 · Flow and recursion</a><a href="#errors">07 · Results and decoding</a><a href="#modules">08 · Modules and packages</a><a href="#stdlib">09 · Standard library</a><a href="#beam">10 · BEAM concurrency</a><a href="#javascript">11 · JavaScript target</a><a href="#interop">12 · Interop and FFI</a><a href="#web">13 · Web ecosystem</a><a href="#testing">14 · Testing and docs</a><a href="#deploy">15 · Deployment</a><a href="#patterns">16 · Design patterns</a><a href="#advanced">17 · Advanced examples</a><a href="#path">18 · Learning path</a><a href="#quiz">19 · Knowledge check</a><a href="#glossary">20 · Glossary</a><a href="#sources">21 · Sources</a>
+  </nav>
+  <div class="sidebuttons"><button class="iconbtn" onclick="toggleTheme()">◐ Theme</button><button class="iconbtn" onclick="expandAll()">▾ Expand</button></div>
+</aside>
+<main class="main"><div class="content">
+<header class="hero">
+  <div>
+    <div class="eyebrow">A systems-level field manual · checked 2026-06-02</div>
+    <h1>Gleam<span>.</span></h1>
+    <p class="lede">A practical A-to-Z guide to Gleam: a statically typed functional language with a deliberately small surface area, modern syntax, BEAM reliability, JavaScript reach, and unusually clear boundaries around fallibility, interoperability, and concurrent state.</p>
+    <div class="hero-links">
+      <a href="https://gleam.run/" target="_blank" rel="noopener">Official site ↗</a><a href="https://tour.gleam.run/" target="_blank" rel="noopener">Interactive tour ↗</a><a href="https://packages.gleam.run/" target="_blank" rel="noopener">Package index ↗</a><a href="https://playground.gleam.run/" target="_blank" rel="noopener">Playground ↗</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <h3>Current language snapshot</h3>
+    <div class="meta-grid">
+      <div class="metric"><b>v1.17.0</b><small>official release · 2026-05-26</small></div>
+      <div class="metric"><b>2 targets</b><small>Erlang / JavaScript</small></div>
+      <div class="metric"><b>1 tool</b><small>compiler + build + deps + formatter + LSP</small></div>
+      <div class="metric"><b>No null</b><small>model absence explicitly</small></div>
+    </div>
+    <p class="mini">This file is self-contained. Interactions, diagrams, quiz state, code-copy controls, and the mini simulations run locally in the browser.</p>
+  </div>
+</header>
+
+<section id="orientation" data-title="orientation positioning should learn strengths weaknesses history substrate">
+  <div class="section-kicker">01 · Orientation</div><h2>What Gleam is, and why it exists</h2>
+  <p>Gleam is a functional, statically typed programming language designed for building type-safe systems that scale. Its default execution lane compiles to Erlang bytecode for the BEAM virtual machine. It can also compile to JavaScript for Node, Deno, Bun, and browsers. The compiler, build tool, formatter, package workflow, and language server are distributed as one coherent toolchain.</p>
+  <div class="grid3">
+    <div class="card"><h3>The substrate</h3><p><strong>Gleam code</strong> is the typed language layer. <strong>BEAM</strong> supplies lightweight processes, message passing, fault isolation, and OTP. <strong>JavaScript runtimes</strong> provide browser and general JS deployment. <strong>Hex</strong> supplies packages.</p></div>
+    <div class="card"><h3>The design posture</h3><p>Small syntax. Explicit data. Structural pattern matching. Immutable values. No null. No implicit conversions. No exceptions as the routine error-handling mechanism. No operator overloading. Domain modeling is expected to carry more load than defensive runtime checks.</p></div>
+    <div class="card"><h3>Where it fits</h3><p>Use Gleam when typed functional modeling, low cognitive overhead, BEAM operations, or shared Erlang/JavaScript logic matter. Avoid treating it as a universal replacement for ecosystems where library depth, native systems access, or a large hiring pool is the governing constraint.</p></div>
+  </div>
+  <h3>Brief history</h3>
+  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Milestone</th><th>Why it matters</th></tr></thead><tbody>
+    <tr><td>2019-04-15</td><td>Initial public introduction</td><td>The project begins as a friendly typed language for the Erlang ecosystem.</td></tr>
+    <tr><td>2021-06-17</td><td>JavaScript compilation added</td><td>Gleam becomes explicitly multi-runtime rather than BEAM-only.</td></tr>
+    <tr><td>2024-03-04</td><td>Gleam v1.0</td><td>The language enters a stable major-version phase.</td></tr>
+    <tr><td>2026-05-26</td><td>Gleam v1.17.0</td><td>Adds <code>gleam export escript</code>, plus compiler and language-server refinements.</td></tr>
+  </tbody></table></div>
+  <div class="callout ok"><strong>Opinionated conclusion:</strong> Gleam is worth learning as a compact bridge language. It lets you acquire functional modeling, typed error handling, actor-system concepts, and BEAM operations without absorbing the full syntactic and cultural surface area of Erlang or Elixir first.</div>
+</section>
+
+<section id="runtime-map" data-title="runtime map erlang beam javascript node deno bun browser target choice architecture visual">
+  <div class="section-kicker">02 · Runtime map</div><h2>One language, two operational lanes</h2>
+  <p>The target is not a cosmetic compiler option. It changes available libraries, runtime behavior, integer semantics, concurrency facilities, deployment shape, and foreign-function boundaries.</p>
+  <div class="svgbox"><svg viewBox="0 0 980 440" role="img" aria-label="Gleam target architecture">
+    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+    <rect class="accentfill" x="340" y="30" rx="18" ry="18" width="300" height="82"/><text x="490" y="64" text-anchor="middle" font-size="28" font-weight="800">Gleam source</text><text x="490" y="89" text-anchor="middle" class="muted" font-size="15">types · modules · pattern matching · pipelines</text>
+    <line x1="440" y1="112" x2="240" y2="185" marker-end="url(#arrow)"/><line x1="540" y1="112" x2="745" y2="185" marker-end="url(#arrow)"/>
+    <rect class="beamfill" x="70" y="190" rx="18" ry="18" width="350" height="92"/><text x="245" y="226" text-anchor="middle" font-size="25" font-weight="800">Erlang target</text><text x="245" y="254" text-anchor="middle" class="muted" font-size="15">.beam modules · BEAM VM · OTP ecosystem</text>
+    <rect class="jsfill" x="560" y="190" rx="18" ry="18" width="350" height="92"/><text x="735" y="226" text-anchor="middle" font-size="25" font-weight="800">JavaScript target</text><text x="735" y="254" text-anchor="middle" class="muted" font-size="15">.mjs modules · optional .d.ts · source maps</text>
+    <line x1="245" y1="282" x2="245" y2="330" marker-end="url(#arrow)"/><line x1="735" y1="282" x2="735" y2="330" marker-end="url(#arrow)"/>
+    <rect class="box" x="74" y="338" rx="14" width="342" height="68"/><text x="245" y="367" text-anchor="middle" font-size="18" font-weight="700">Processes · actors · supervisors</text><text x="245" y="391" text-anchor="middle" class="muted" font-size="14">Erlang / Elixir / other BEAM interop</text>
+    <rect class="box" x="564" y="338" rx="14" width="342" height="68"/><text x="735" y="367" text-anchor="middle" font-size="18" font-weight="700">Node · Deno · Bun · browsers</text><text x="735" y="391" text-anchor="middle" class="muted" font-size="14">JavaScript interop · front-end reach</text>
+  </svg></div>
+  <div class="tabs"><button class="targetbtn active" data-target="beam-lane">BEAM lane</button><button class="targetbtn" data-target="js-lane">JavaScript lane</button><button class="targetbtn" data-target="both-lane">Shared-core strategy</button></div>
+  <div id="beam-lane" class="targetpanel active card"><h3>Choose Erlang when…</h3><ul><li>You want OTP supervision, typed actors, isolation through BEAM processes, or long-running fault-tolerant services.</li><li>You need direct access to Erlang, Elixir, LFE, or existing BEAM packages.</li><li>You are comfortable shipping Erlang runtime dependencies, a container, or an exported Erlang shipment.</li></ul></div>
+  <div id="js-lane" class="targetpanel card"><h3>Choose JavaScript when…</h3><ul><li>You need browser execution, a Node/Deno/Bun runtime, JavaScript package interop, or generated TypeScript declarations.</li><li>You want typed domain logic shared with an existing JS system.</li><li>You accept JS runtime semantics, including the representation limits of JavaScript numbers.</li></ul></div>
+  <div id="both-lane" class="targetpanel card"><h3>Design a shared core when…</h3><ul><li>The business rules, codecs, validators, parsers, or transformations are portable.</li><li>Target-specific IO is kept at the edge, with pure Gleam functions in the center.</li><li>Foreign functions have both target implementations or a pure-Gleam fallback.</li></ul></div>
+</section>
+
+<section id="setup" data-title="setup install tooling cli gleam new run build check format deps test lsp escript config">
+  <div class="section-kicker">03 · Setup and tooling</div><h2>From zero to a working project</h2>
+  <p>Use the official installation page for platform-specific installation. The stable workflow is deliberately compact: install Gleam, install the runtime needed by your selected target, create a project, run it, type-check it, format it, and test it.</p>
+  <div class="grid2">
+    <div class="card"><h3>Runtime prerequisites</h3><ul><li><strong>Erlang target:</strong> install Gleam and Erlang/OTP.</li><li><strong>JavaScript target:</strong> install Gleam and a supported JavaScript runtime such as Node, Deno, or Bun.</li><li><strong>Browser exploration:</strong> use the official language tour or playground without a local toolchain.</li></ul><a href="https://gleam.run/getting-started/installing/" target="_blank" rel="noopener">Official installation selector ↗</a></div>
+    <div class="card"><h3>Verify the toolchain</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>gleam --version
+erl -version       # Erlang / BEAM lane
+node --version     # one JS lane option</code></pre></div><p class="mini">Only install the runtimes your project actually uses. Cross-target packages still need target-aware testing.</p></div>
+  </div>
+  <h3>First package</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>gleam new hello_gleam
+cd hello_gleam
+gleam run
+gleam check
+gleam format --check
+gleam test</code></pre></div>
+  <p><code>gleam new</code> creates the package configuration, source folder, test folder, Git metadata, and a GitHub Actions test workflow unless you opt out. A Gleam package can be a library or an executable program.</p>
+  <div class="tablewrap"><table><thead><tr><th>Command</th><th>Use</th><th>Operational note</th></tr></thead><tbody>
+    <tr><td><code>gleam new app</code></td><td>Create a project</td><td>Use <code>--template javascript</code> for a JS-oriented starter.</td></tr>
+    <tr><td><code>gleam run</code></td><td>Compile and run the project entrypoint</td><td>Use <code>-m module/name</code> to run a different module.</td></tr>
+    <tr><td><code>gleam dev</code></td><td>Run the development entrypoint</td><td>Useful for development-only helpers.</td></tr>
+    <tr><td><code>gleam check</code></td><td>Type-check the project</td><td>Useful as a fast CI gate.</td></tr>
+    <tr><td><code>gleam build</code></td><td>Build the project</td><td>Add <code>--warnings-as-errors</code> for stricter CI.</td></tr>
+    <tr><td><code>gleam add package</code></td><td>Add dependencies</td><td>Use <code>--dev</code> for development-only dependencies.</td></tr>
+    <tr><td><code>gleam deps outdated</code></td><td>Inspect outdated dependencies</td><td>Added summary behavior is documented in v1.17.0.</td></tr>
+    <tr><td><code>gleam format</code></td><td>Format code</td><td>Use <code>--check</code> in CI.</td></tr>
+    <tr><td><code>gleam fix</code></td><td>Rewrite deprecated code</td><td>Use during upgrades.</td></tr>
+    <tr><td><code>gleam docs build --open</code></td><td>Render documentation locally</td><td>Public API docs become part of package ergonomics.</td></tr>
+    <tr><td><code>gleam export escript</code></td><td>Create a single-file BEAM CLI program</td><td>Available in Gleam v1.17.0.</td></tr>
+    <tr><td><code>gleam export erlang-shipment</code></td><td>Prepare precompiled Erlang deployment output</td><td>Useful for server containers.</td></tr>
+  </tbody></table></div>
+  <details><summary>Generated project anatomy</summary><div class="codewrap"><button class="copy">Copy</button><pre><code>hello_gleam/
+├── .github/workflows/test.yml
+├── .gitignore
+├── README.md
+├── gleam.toml
+├── src/hello_gleam.gleam
+└── test/hello_gleam_test.gleam</code></pre></div></details>
+</section>
+
+<section id="syntax" data-title="syntax basics int float strings bool list tuple constants pipe label echo operator immutable function generics">
+  <div class="section-kicker">04 · Language core</div><h2>The compact syntax surface</h2>
+  <p>Gleam is expression-oriented. Functions return the value of their final expression. Values are immutable. Variable names can be rebound, but prior values are not mutated. The type checker infers aggressively while still supporting explicit annotations where design intent matters.</p>
+  <div class="grid3">
+    <div class="card"><h3>Bindings</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>let name = "Lucy"
+let age: Int = 4
+let name = name &lt;&gt; " ✦"
+echo name</code></pre></div><p class="mini">Rebinding is not mutation. <code>echo</code> prints values of any type and is useful while debugging.</p></div>
+    <div class="card"><h3>Functions</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>pub fn add(a: Int, b: Int) -&gt; Int {
+  a + b
+}
+
+fn twice(value: a, f: fn(a) -&gt; a) -&gt; a {
+  f(f(value))
+}</code></pre></div><p class="mini">Lowercase type variables represent generics, not an unchecked <code>any</code> escape hatch.</p></div>
+    <div class="card"><h3>Pipelines</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>"  gleam  "
+|&gt; string.trim
+|&gt; string.uppercase
+|&gt; io.println</code></pre></div><p class="mini">Place the subject in the first argument position when API design permits.</p></div>
+  </div>
+  <h3>Core literals and operators</h3>
+  <div class="tablewrap"><table><thead><tr><th>Concept</th><th>Examples</th><th>Important distinction</th></tr></thead><tbody>
+    <tr><td>Integer</td><td><code>42</code>, <code>1_000</code>, <code>0xFF</code></td><td>BEAM integers are arbitrary precision; JavaScript-target integers use JS number representation.</td></tr>
+    <tr><td>Float</td><td><code>3.14</code>, <code>7.0e7</code></td><td>Float operators are explicit: <code>+.</code>, <code>-.</code>, <code>*.</code>, <code>/.</code>.</td></tr>
+    <tr><td>String</td><td><code>"hello"</code>, <code>"a" &lt;&gt; "b"</code></td><td>Unicode strings; concatenation uses <code>&lt;&gt;</code>.</td></tr>
+    <tr><td>Bool</td><td><code>True</code>, <code>False</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td><td>Prefer a domain custom type when two states have business meaning.</td></tr>
+    <tr><td>List</td><td><code>[1, 2, 3]</code>, <code>[0, ..rest]</code></td><td>Immutable singly linked list. Prepend is efficient; indexing is not the default mental model.</td></tr>
+    <tr><td>Tuple</td><td><code>#("ok", 200)</code></td><td>Good for small local groupings; prefer records for durable domain data.</td></tr>
+    <tr><td>Bit array</td><td><code>&lt;&lt;1, 2, 3&gt;&gt;</code></td><td>Useful for compact binary protocols and BEAM interop.</td></tr>
+  </tbody></table></div>
+  <h3>Labelled arguments and shorthand</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>pub type User {
+  User(name: String, active: Bool)
+}
+
+pub fn user(name name: String, active active: Bool) -&gt; User {
+  User(name:, active:)
+}
+
+let lucy = user(name: "Lucy", active: True)</code></pre></div>
+  <div class="callout warn"><strong>Operator precision matters:</strong> Gleam does not overload numerical or string operators. That is a feature: the type checker can infer without resolving a hidden operator dispatch layer.</div>
+</section>
+
+<section id="types" data-title="custom types records opaque type aliases domain modeling invalid states impossible option result bool record update">
+  <div class="section-kicker">05 · Type modeling</div><h2>Make invalid states unrepresentable</h2>
+  <p>The most important Gleam skill is not syntax memorization. It is designing custom types so that invalid combinations cannot be constructed accidentally.</p>
+  <div class="svgbox"><svg viewBox="0 0 980 360" role="img" aria-label="Domain modeling comparison">
+    <defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+    <text x="245" y="38" text-anchor="middle" font-size="23" font-weight="800">Weak shape: independent Option fields</text><text x="735" y="38" text-anchor="middle" font-size="23" font-weight="800">Strong shape: explicit variants</text>
+    <rect class="box" x="78" y="72" rx="15" width="335" height="160"/><text x="245" y="108" text-anchor="middle" font-size="18">Visitor(id: Option(Int),</text><text x="245" y="135" text-anchor="middle" font-size="18">email: Option(String))</text><text x="245" y="174" text-anchor="middle" class="muted" font-size="14">Allows 4 combinations</text><text x="245" y="203" text-anchor="middle" fill="#ff8f8f" font-size="14">2 are invalid business states</text>
+    <rect class="accentfill" x="568" y="72" rx="15" width="335" height="160"/><text x="735" y="108" text-anchor="middle" font-size="18">LoggedIn(id: Int, email: String)</text><text x="735" y="144" text-anchor="middle" font-size="18">Guest</text><text x="735" y="184" text-anchor="middle" class="muted" font-size="14">Allows exactly 2 variants</text><text x="735" y="211" text-anchor="middle" font-size="14">Both are valid by construction</text>
+    <line x1="412" y1="152" x2="560" y2="152" marker-end="url(#arrow2)"/><text x="486" y="136" text-anchor="middle" class="muted" font-size="13">refactor toward meaning</text>
+    <rect class="beamfill" x="290" y="278" rx="12" width="400" height="53"/><text x="490" y="310" text-anchor="middle" font-size="16">Types become executable documentation</text>
+  </svg></div>
+  <div class="grid2">
+    <div class="card"><h3>Custom types and records</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>pub type Visitor {
+  LoggedIn(id: Int, email: String)
+  Guest
+}
+
+pub fn greeting(visitor: Visitor) -&gt; String {
+  case visitor {
+    LoggedIn(_, email) -&gt; "Welcome " &lt;&gt; email
+    Guest -&gt; "Welcome, guest"
+  }
+}</code></pre></div></div>
+    <div class="card"><h3>Record updates</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>pub type Person {
+  Person(name: String, age: Int)
+}
+
+let mom = Person(name: "Antonella", age: 60)
+let older_mom = Person(..mom, age: 61)</code></pre></div><p class="mini">A record update creates a new value. It does not mutate the original.</p></div>
+  </div>
+  <h3>Opaque types: enforce construction boundaries</h3>
+  <p>An opaque type can be referenced by callers, but its representation and constructors remain controlled by the defining module. Use this when invariants matter.</p>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>// src/billing/money.gleam
+pub opaque type Money {
+  Money(cents: Int)
+}
+
+pub fn from_cents(cents: Int) -&gt; Result(Money, Nil) {
+  case cents &gt;= 0 {
+    True -&gt; Ok(Money(cents))
+    False -&gt; Error(Nil)
+  }
+}
+
+pub fn add(left: Money, right: Money) -&gt; Money {
+  Money(left.cents + right.cents)
+}</code></pre></div>
+  <div class="callout"><strong>Type aliases are not new types.</strong> An alias can improve local readability, but it does not prevent accidental interchange. Use a custom type or opaque type when you need a real boundary.</div>
+</section>
+
+<section id="flow" data-title="case pattern match recursion tail call guards list recursion flow use expression pipeline tracer">
+  <div class="section-kicker">06 · Flow and recursion</div><h2>Pattern matching is the control plane</h2>
+  <p>Gleam’s flow control centers on <code>case</code>, patterns, recursion, guards, and compositional functions. Exhaustiveness checking is not merely a compiler courtesy. It is a refactoring tool.</p>
+  <div class="grid2">
+    <div class="card"><h3>Case and patterns</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>pub fn classify(values: List(Int)) -&gt; String {
+  case values {
+    [] -&gt; "empty"
+    [only] -&gt; "one: " &lt;&gt; int.to_string(only)
+    [first, ..rest] if first &gt; 10 -&gt; "large head"
+    [_, .._] -&gt; "several"
+  }
+}</code></pre></div></div>
+    <div class="card"><h3>Tail recursion</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>pub fn sum(values: List(Int)) -&gt; Int {
+  sum_loop(values, 0)
+}
+
+fn sum_loop(values: List(Int), total: Int) -&gt; Int {
+  case values {
+    [] -&gt; total
+    [first, ..rest] -&gt; sum_loop(rest, total + first)
+  }
+}</code></pre></div><p class="mini">The recursive call is the final operation, enabling tail-call optimization.</p></div>
+  </div>
+  <h3>Interactive pipeline tracer</h3>
+  <p>Click through the conceptual transformations. This is a visual model of the data flow, not a live Gleam compiler.</p>
+  <div class="flowdemo" id="pipelineDemo">
+    <div class="step active"><b>Input</b><span>"  gleam  "</span></div><div class="step"><b>string.trim</b><span>"gleam"</span></div><div class="step"><b>string.uppercase</b><span>"GLEAM"</span></div><div class="step"><b>string.append("!")</b><span>"GLEAM!"</span></div>
+  </div>
+  <div class="demo-controls"><button class="btn" onclick="advancePipeline()">Advance one step</button><button class="btn" onclick="resetPipeline()">Reset</button></div><div class="resultbox" id="pipelineResult">Current value: "  gleam  "</div>
+  <h3><code>use</code>: flatten callback-shaped control flow</h3>
+  <p>The <code>use</code> expression is syntactic sugar for callback-oriented APIs. It is often useful with <code>result.try</code>, decoders, and resource-style sequencing.</p>
+  <div class="grid2">
+    <div class="card"><h4>Nested callbacks</h4><div class="codewrap"><button class="copy">Copy</button><pre><code>result.try(load_user(id), fn(user) {
+  result.try(load_team(user.team_id), fn(team) {
+    Ok(#(user, team))
+  })
+})</code></pre></div></div>
+    <div class="card"><h4>Flattened with <code>use</code></h4><div class="codewrap"><button class="copy">Copy</button><pre><code>use user &lt;- result.try(load_user(id))
+use team &lt;- result.try(load_team(user.team_id))
+Ok(#(user, team))</code></pre></div></div>
+  </div>
+  <div class="callout warn"><strong>Avoid catch-all patterns casually.</strong> A final <code>_</code> branch may hide future variants from the exhaustiveness checker. Match meaningful variants explicitly when the model is expected to evolve.</div>
+</section>
+
+<section id="errors" data-title="result option error handling dynamic decode json decoder no null panic todo let assert fallible">
+  <div class="section-kicker">07 · Results and decoding</div><h2>Fallibility should be visible in the type</h2>
+  <p>Routine failure is represented with <code>Result(value, error)</code>. Optional presence is represented with <code>Option(value)</code>. Dynamic data should be decoded into typed structures at the boundary rather than carried deep into the system.</p>
+  <div class="grid3">
+    <div class="card"><h3><code>Result</code></h3><p><code>Ok(value)</code> means success. <code>Error(reason)</code> means failure. Use domain-shaped errors so callers can recover or report accurately.</p></div>
+    <div class="card"><h3><code>Option</code></h3><p><code>Some(value)</code> means present. <code>None</code> means absent. This is the explicit alternative to nullable values.</p></div>
+    <div class="card"><h3><code>Dynamic</code></h3><p>Use only at untyped boundaries: JSON, FFI, runtime data. Decode immediately. Do not treat <code>Dynamic</code> as a general-purpose escape hatch.</p></div>
+  </div>
+  <h3>Domain errors</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>pub type CheckoutError {
+  CartWasEmpty
+  ProductWasUnavailable(product_id: String)
+  PaymentWasRejected(reason: String)
+}
+
+pub fn checkout(cart: Cart) -&gt; Result(Order, CheckoutError) {
+  case cart.items {
+    [] -&gt; Error(CartWasEmpty)
+    _ -&gt; create_order(cart)
+  }
+}</code></pre></div>
+  <h3>JSON decode boundary</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>import gleam/dynamic/decode
+import gleam/json
+
+pub type Cat {
+  Cat(name: String, lives: Int, nicknames: List(String))
+}
+
+pub fn cat_from_json(input: String) -&gt; Result(Cat, json.DecodeError) {
+  let cat_decoder = {
+    use name &lt;- decode.field("name", decode.string)
+    use lives &lt;- decode.field("lives", decode.int)
+    use nicknames &lt;- decode.field("nicknames", decode.list(decode.string))
+    decode.success(Cat(name:, lives:, nicknames:))
+  }
+
+  json.parse(from: input, using: cat_decoder)
+}</code></pre></div>
+  <div class="tablewrap"><table><thead><tr><th>Construct</th><th>Appropriate use</th><th>Do not use as</th></tr></thead><tbody>
+    <tr><td><code>Result</code></td><td>Expected, recoverable success/failure</td><td>A vague wrapper around unclassified errors</td></tr>
+    <tr><td><code>Option</code></td><td>Presence/absence when no error explanation is needed</td><td>The default return for fallible library operations when an error type is meaningful</td></tr>
+    <tr><td><code>panic</code></td><td>Top-level application assumptions or carefully designed OTP crash boundaries</td><td>Routine library error handling</td></tr>
+    <tr><td><code>let assert</code></td><td>Tests or application-level invariant assertions</td><td>A substitute for returning <code>Result</code> in reusable libraries</td></tr>
+    <tr><td><code>todo</code></td><td>Temporary incomplete implementation marker</td><td>Production-ready behavior</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="modules" data-title="modules packages dependency hex gleam toml manifest internal modules dev test src config git dependency path dependency">
+  <div class="section-kicker">08 · Modules and packages</div><h2>Keep boundaries legible</h2>
+  <p>Each <code>.gleam</code> file is a module. Module names follow file paths. Packages use <code>gleam.toml</code>, dependencies resolve through Hex or explicit path/git entries, and <code>manifest.toml</code> locks exact dependency versions for reproducible local builds.</p>
+  <div class="grid2">
+    <div class="card"><h3>Source directories</h3><div class="tablewrap"><table><thead><tr><th>Directory</th><th>Purpose</th></tr></thead><tbody><tr><td><code>src/</code></td><td>Application or library code. Cannot import dev-only code.</td></tr><tr><td><code>test/</code></td><td>Automated test modules. Can import package code and dev dependencies.</td></tr><tr><td><code>dev/</code></td><td>Development scripts and helper modules.</td></tr></tbody></table></div></div>
+    <div class="card"><h3>Internal modules</h3><p>By default, <code>$PACKAGE_NAME/internal</code> and descendants are internal. Public values inside those modules can support your own package and tests without becoming a promised public API surface.</p><div class="codewrap"><button class="copy">Copy</button><pre><code>src/shop.gleam
+src/shop/cart.gleam
+src/shop/internal/price_rules.gleam</code></pre></div></div>
+  </div>
+  <h3>Representative <code>gleam.toml</code></h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>name = "my_app"
+version = "1.0.0"
+gleam = ">= 1.17.0"
+target = "erlang"
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and &lt; 2.0.0"
+gleam_json = ">= 3.0.0 and &lt; 4.0.0"
+
+[dev_dependencies]
+gleeunit = ">= 1.0.0 and &lt; 2.0.0"
+
+[javascript]
+source_maps = true
+typescript_declarations = true
+runtime = "node"</code></pre></div>
+  <div class="callout ok"><strong>Dependency discipline:</strong> commit <code>manifest.toml</code>. Prefer a commit SHA for git dependencies rather than a mutable branch or tag. Keep tool-specific configuration beneath <code>[tools.&lt;tool_name&gt;]</code> in <code>gleam.toml</code>.</div>
+  <h3>Namespace design</h3>
+  <p>The BEAM ecosystem has a global module namespace. A package should place modules beneath a package-specific top-level namespace. Do not scatter generic top-level modules such as <code>parser</code>, <code>client</code>, or <code>types</code> into the global namespace.</p>
+</section>
+
+<section id="stdlib" data-title="stdlib list dict result option string int float dynamic decode core libraries time json http erlang otp javascript">
+  <div class="section-kicker">09 · Standard library</div><h2>Know the core data modules first</h2>
+  <p>The standard library supports both Erlang and JavaScript targets. Begin with the small set of modules that shape most programs, then add core-team packages for time, JSON, HTTP, runtime facilities, and OTP.</p>
+  <div class="grid4">
+    <div class="card"><h4><code>gleam/list</code></h4><p>Immutable singly linked collections. Prefer prepend, folds, maps, filters, and pattern matching over positional indexing.</p></div>
+    <div class="card"><h4><code>gleam/dict</code></h4><p>Key-value maps. Use for lookups and aggregation. Older material may refer to deprecated <code>gleam/map</code>.</p></div>
+    <div class="card"><h4><code>gleam/result</code></h4><p>Compose recoverable success/failure with <code>map</code>, <code>try</code>, <code>all</code>, and related functions.</p></div>
+    <div class="card"><h4><code>gleam/option</code></h4><p>Explicit presence/absence without null.</p></div>
+    <div class="card"><h4><code>gleam/string</code></h4><p>Unicode string operations. Consider grapheme behavior and avoid repeated expensive concatenation patterns.</p></div>
+    <div class="card"><h4><code>gleam/dynamic/decode</code></h4><p>Composable decoders for untyped boundary data.</p></div>
+    <div class="card"><h4><code>gleam/int</code> / <code>float</code></h4><p>Numeric helpers. Keep target-specific numeric semantics in mind.</p></div>
+    <div class="card"><h4><code>gleam/io</code></h4><p>Basic stdout and stderr printing.</p></div>
+  </div>
+  <h3>Core-team package foundation</h3>
+  <div class="tablewrap"><table><thead><tr><th>Package</th><th>Responsibility</th><th>Target posture</th></tr></thead><tbody>
+    <tr><td><code>gleam_stdlib</code></td><td>Language-standard data and utility modules</td><td>Both</td></tr>
+    <tr><td><code>gleam_time</code></td><td>Shared time types and operations</td><td>Use as common substrate</td></tr>
+    <tr><td><code>gleam_json</code></td><td>JSON encoding, parsing, decoding boundary</td><td>Both</td></tr>
+    <tr><td><code>gleam_http</code></td><td>Shared HTTP types for clients and servers</td><td>Adapters supply runtime-specific IO</td></tr>
+    <tr><td><code>gleam_erlang</code></td><td>Erlang runtime types and functions</td><td>BEAM-specific</td></tr>
+    <tr><td><code>gleam_otp</code></td><td>Typed actors and supervision abstractions</td><td>BEAM-specific</td></tr>
+    <tr><td><code>gleam_javascript</code></td><td>JavaScript runtime integration</td><td>JS-specific</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="beam" data-title="beam otp actor process supervisor task concurrency green thread message passing fault tolerance supervision simulation erlang">
+  <div class="section-kicker">10 · BEAM concurrency</div><h2>Typed messages on a fault-tolerant runtime</h2>
+  <p>On the Erlang target, Gleam inherits the operational strengths of the BEAM: isolated lightweight processes, message passing, and OTP supervision. The <code>gleam_otp</code> actor abstraction is conceptually similar to Erlang <code>gen_server</code> or Elixir <code>GenServer</code>, but its client interface is typed.</p>
+  <div class="svgbox"><svg viewBox="0 0 980 420" role="img" aria-label="OTP supervision tree">
+    <defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+    <rect class="accentfill" x="355" y="30" rx="14" width="270" height="68"/><text x="490" y="59" text-anchor="middle" font-size="21" font-weight="800">Root supervisor</text><text x="490" y="82" text-anchor="middle" class="muted" font-size="14">restart strategy + tolerance</text>
+    <line x1="435" y1="98" x2="245" y2="168" marker-end="url(#arrow3)"/><line x1="545" y1="98" x2="735" y2="168" marker-end="url(#arrow3)"/>
+    <rect class="beamfill" x="110" y="176" rx="14" width="270" height="64"/><text x="245" y="204" text-anchor="middle" font-size="19" font-weight="700">Database actor</text><text x="245" y="225" text-anchor="middle" class="muted" font-size="13">typed message protocol</text>
+    <rect class="beamfill" x="600" y="176" rx="14" width="270" height="64"/><text x="735" y="204" text-anchor="middle" font-size="19" font-weight="700">HTTP supervisor</text><text x="735" y="225" text-anchor="middle" class="muted" font-size="13">dynamic request workers</text>
+    <line x1="680" y1="240" x2="610" y2="310" marker-end="url(#arrow3)"/><line x1="735" y1="240" x2="735" y2="310" marker-end="url(#arrow3)"/><line x1="790" y1="240" x2="860" y2="310" marker-end="url(#arrow3)"/>
+    <rect class="box" x="515" y="318" rx="12" width="150" height="55"/><text x="590" y="350" text-anchor="middle" font-size="15">worker A</text><rect class="box" x="670" y="318" rx="12" width="130" height="55"/><text x="735" y="350" text-anchor="middle" font-size="15">worker B</text><rect class="box" x="805" y="318" rx="12" width="150" height="55"/><text x="880" y="350" text-anchor="middle" font-size="15">worker C</text>
+  </svg></div>
+  <h3>Actor sketch: typed stack protocol</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>import gleam/erlang/process
+import gleam/otp/actor
+
+pub type Message(item) {
+  Push(item)
+  Pop(reply_to: process.Subject(Result(item, Nil)))
+}
+
+fn handle_message(message: Message(item), stack: List(item)) {
+  case message {
+    Push(item) -&gt; actor.continue([item, ..stack])
+    Pop(reply_to) -&gt; case stack {
+      [] -&gt; {
+        process.send(reply_to, Error(Nil))
+        actor.continue([])
+      }
+      [first, ..rest] -&gt; {
+        process.send(reply_to, Ok(first))
+        actor.continue(rest)
+      }
+    }
+  }
+}</code></pre></div>
+  <h3>Supervision simulation</h3>
+  <p>Click a child to simulate an abnormal exit. The counter demonstrates the restart boundary conceptually.</p>
+  <div class="supervision" id="supervisionSim">
+    <div class="process" data-name="database"><strong>database actor</strong><div class="status">running · restarts 0</div><button class="btn crash">Crash child</button></div>
+    <div class="process" data-name="cache"><strong>cache actor</strong><div class="status">running · restarts 0</div><button class="btn crash">Crash child</button></div>
+    <div class="process" data-name="http"><strong>HTTP supervisor</strong><div class="status">running · restarts 0</div><button class="btn crash">Crash child</button></div>
+  </div>
+  <div class="callout warn"><strong>Do not flatten OTP into “threads.”</strong> The useful model is isolated processes with explicit protocols, failure boundaries, and restart policy. Crashes can be part of the design, but only when a supervision tree makes the recovery behavior intelligible.</div>
+</section>
+
+<section id="javascript" data-title="javascript browser node deno bun typescript declarations source maps js target runtime config portable shared logic">
+  <div class="section-kicker">11 · JavaScript target</div><h2>Typed functional code outside the BEAM</h2>
+  <p>Gleam can generate JavaScript modules and optionally TypeScript declaration files. This makes it viable for browsers and general JavaScript runtimes while preserving the same Gleam type checker at authoring time.</p>
+  <div class="grid2">
+    <div class="card"><h3>Configure JavaScript output</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>target = "javascript"
+
+[javascript]
+runtime = "node" # or "deno" or "bun"
+source_maps = true
+typescript_declarations = true</code></pre></div></div>
+    <div class="card"><h3>Run explicitly</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>gleam run --target javascript
+gleam test --target javascript
+
+gleam run --target javascript --runtime deno</code></pre></div><p class="mini">Treat target parity as something you test. Shared source does not imply identical runtime semantics.</p></div>
+  </div>
+  <h3>Portable-core architecture</h3>
+  <div class="svgbox"><svg viewBox="0 0 980 340" role="img" aria-label="Portable core architecture">
+    <defs><marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+    <rect class="accentfill" x="280" y="30" rx="16" width="420" height="90"/><text x="490" y="63" text-anchor="middle" font-size="23" font-weight="800">Portable Gleam core</text><text x="490" y="91" text-anchor="middle" class="muted" font-size="15">domain types · validation · decoding · state transitions</text>
+    <line x1="380" y1="120" x2="230" y2="210" marker-end="url(#arrow4)"/><line x1="600" y1="120" x2="750" y2="210" marker-end="url(#arrow4)"/>
+    <rect class="beamfill" x="80" y="218" rx="14" width="300" height="78"/><text x="230" y="248" text-anchor="middle" font-size="20" font-weight="700">BEAM edge</text><text x="230" y="274" text-anchor="middle" class="muted" font-size="14">actors · files · sockets · OTP</text>
+    <rect class="jsfill" x="600" y="218" rx="14" width="300" height="78"/><text x="750" y="248" text-anchor="middle" font-size="20" font-weight="700">JavaScript edge</text><text x="750" y="274" text-anchor="middle" class="muted" font-size="14">DOM · fetch · JS APIs · browser</text>
+  </svg></div>
+  <div class="callout"><strong>Numerical caution:</strong> BEAM integers and JavaScript-target integers do not have identical range semantics. If your domain requires large integer fidelity across targets, define and test that requirement explicitly.</div>
+</section>
+
+<section id="interop" data-title="external ffi interop erlang elixir javascript external type mult-target fallback dynamic api boundary">
+  <div class="section-kicker">12 · Interop and FFI</div><h2>Use externals sparingly, then wrap them well</h2>
+  <p>Externals let Gleam call code written in languages supported by the selected target. BEAM-target Gleam can use Erlang, Elixir, LFE, and other BEAM languages. JavaScript-target Gleam can use JavaScript and other compile-to-JS languages. The compiler trusts your declared types at the boundary, so incorrect declarations can create runtime errors.</p>
+  <h3>Erlang external</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>@external(erlang, "lists", "reverse")
+pub fn reverse_list(items: List(item)) -&gt; List(item)</code></pre></div>
+  <h3>Multi-target external with a pure-Gleam fallback</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>@external(erlang, "lists", "reverse")
+pub fn reverse_list(items: List(item)) -&gt; List(item) {
+  reverse_and_prepend(items, [])
+}</code></pre></div>
+  <p>On Erlang, the external implementation is used. On another target, the Gleam implementation remains available.</p>
+  <h3>External types preserve meaning</h3>
+  <div class="grid2">
+    <div class="card"><h4>Too broad</h4><div class="codewrap"><button class="copy">Copy</button><pre><code>import gleam/erlang/process.{type Pid}
+
+pub fn open_archive(path: String) -&gt; Result(Pid, ZipError)</code></pre></div><p class="mini">A generic pid can be passed to unrelated pid-taking functions.</p></div>
+    <div class="card"><h4>Domain-shaped boundary</h4><div class="codewrap"><button class="copy">Copy</button><pre><code>pub type ZipHandle
+
+pub fn open_archive(path: String) -&gt; Result(ZipHandle, ZipError)</code></pre></div><p class="mini">The API exposes only the valid operations for this handle.</p></div>
+  </div>
+  <div class="callout danger"><strong>Boundary rule:</strong> do not expose <code>Dynamic</code> simply because external code is untyped. Define the narrowest external type or decoder that accurately represents valid inputs and outputs.</div>
+</section>
+
+<section id="web" data-title="web ecosystem backend frontend wisp mist lustre http adapter api server spa browser component server component">
+  <div class="section-kicker">13 · Web ecosystem</div><h2>Build the web layer deliberately</h2>
+  <p>Gleam’s web ecosystem is modular. Shared HTTP types are separated from runtime adapters, web frameworks, and frontend frameworks. That separation aligns with the language’s preference for portable cores and explicit IO boundaries.</p>
+  <div class="grid3">
+    <div class="card"><h3><code>gleam_http</code></h3><p>Core HTTP request, response, cookie, and service types. Adapters connect these shared types to specific servers or clients.</p><a href="https://hexdocs.pm/gleam_http/" target="_blank" rel="noopener">Docs ↗</a></div>
+    <div class="card"><h3>Mist + Wisp</h3><p><strong>Mist</strong> is a Gleam web server. <strong>Wisp</strong> is a practical web framework organized around handlers and middleware. The official deployment guides use Wisp with Mist as a representative backend stack.</p><a href="https://hexdocs.pm/mist/" target="_blank" rel="noopener">Mist ↗</a> · <a href="https://hexdocs.pm/wisp/" target="_blank" rel="noopener">Wisp ↗</a></div>
+    <div class="card"><h3>Lustre</h3><p>A Gleam web UI framework for HTML templates, browser SPAs, Web Components, and real-time server components. It is useful when the frontend itself should be expressed through Gleam.</p><a href="https://hexdocs.pm/lustre/" target="_blank" rel="noopener">Docs ↗</a></div>
+  </div>
+  <h3>Choose a lane</h3>
+  <div class="tabs"><button class="chip active" data-lane="web-api">Typed API</button><button class="chip" data-lane="web-fullstack">Full Gleam web</button><button class="chip" data-lane="web-interop">Existing frontend</button></div>
+  <div id="web-api" class="lane active card"><h4>Typed API backend</h4><p>Use Gleam on the Erlang target, shared <code>gleam_http</code> types, Mist as a server, and Wisp when middleware-oriented framework features help. Keep JSON decoding and domain transitions in pure functions.</p></div>
+  <div id="web-fullstack" class="lane card"><h4>Gleam through the UI layer</h4><p>Use a BEAM backend where appropriate and Lustre for HTML, browser applications, Web Components, or server components. This maximizes shared types while requiring you to understand Lustre’s architecture.</p></div>
+  <div id="web-interop" class="lane card"><h4>Existing React, Vue, Svelte, or vanilla JS frontend</h4><p>Use Gleam for the backend or for a portable package of domain logic. Generate TypeScript declarations for JS-target integration where useful. Do not force a rewrite where a stable frontend already serves the system.</p></div>
+</section>
+
+<section id="testing" data-title="testing gleeunit docs documentation comments ci format check warnings errors package publishing hexdocs sbom security">
+  <div class="section-kicker">14 · Testing and docs</div><h2>Turn the compiler into a routine gate</h2>
+  <p>Gleam’s compiler catches a broad category of inconsistencies, but types do not replace tests. Test domain behavior, boundary decoders, target parity, actor protocols, and external declarations.</p>
+  <div class="grid2">
+    <div class="card"><h3>Basic test file</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>import gleeunit
+
+pub fn main() {
+  gleeunit.main()
+}
+
+pub fn add_test() {
+  assert 2 + 2 == 4
+}</code></pre></div><p class="mini">With gleeunit, public functions ending in <code>_test</code> within <code>test/</code> are discovered and run.</p></div>
+    <div class="card"><h3>Useful CI spine</h3><div class="codewrap"><button class="copy">Copy</button><pre><code>gleam format --check
+gleam check
+gleam build --warnings-as-errors
+gleam test</code></pre></div><p class="mini">Add <code>--target javascript</code> runs when cross-target support is part of the contract.</p></div>
+  </div>
+  <h3>Documentation comments</h3>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>/// Return the display label for a visitor.
+///
+/// Guests receive a neutral fallback label.
+pub fn visitor_label(visitor: Visitor) -&gt; String {
+  case visitor {
+    LoggedIn(_, email) -&gt; email
+    Guest -&gt; "guest"
+  }
+}</code></pre></div>
+  <div class="callout ok"><strong>Package quality rule:</strong> public APIs should be small, domain-shaped, documented, and resistant to invalid construction. A package is not improved merely by exposing more functions.</div>
+</section>
+
+<section id="deploy" data-title="deployment server linux fly docker container erlang shipment escript javascript node browser caddy podman systemd">
+  <div class="section-kicker">15 · Deployment</div><h2>Ship according to the target</h2>
+  <p>Deployment is an architectural outcome. BEAM services, single-file BEAM CLIs, JavaScript services, and browser builds have different shapes.</p>
+  <div class="grid2">
+    <div class="card"><h3>BEAM service</h3><ul><li>Build a container with Erlang and your application shipment.</li><li>Use <code>gleam export erlang-shipment</code>.</li><li>Run the generated entrypoint under a service manager or container runtime.</li><li>Place HTTPS and reverse proxy concerns at an explicit edge such as Caddy.</li></ul></div>
+    <div class="card"><h3>Single-file BEAM CLI</h3><ul><li>Use <code>gleam export escript</code>.</li><li>Share the generated executable-like file.</li><li>The destination machine still needs Erlang installed.</li><li>This is appropriate for small command-line utilities, not a universal deployment bundle.</li></ul></div>
+    <div class="card"><h3>JavaScript service or tool</h3><ul><li>Compile for JavaScript.</li><li>Run under Node, Deno, or Bun as configured.</li><li>Keep runtime-specific permissions and environment assumptions explicit.</li><li>Use source maps for traceability where appropriate.</li></ul></div>
+    <div class="card"><h3>Browser application</h3><ul><li>Compile for JavaScript and integrate with the chosen browser build workflow.</li><li>Use TypeScript declarations when exposing Gleam modules to TS consumers.</li><li>Keep browser-only effects at the UI edge.</li><li>Use Lustre when a Gleam-native UI framework is a fit.</li></ul></div>
+  </div>
+  <div class="callout warn"><strong>Security note:</strong> deployment snippets age. Treat the official deployment guides as maintained starting points, but verify runtime image versions, exposed ports, secret handling, and platform-specific defaults before shipping.</div>
+</section>
+
+<section id="patterns" data-title="patterns anti-patterns sans io builder domain error module comments bool custom type library panic namespace category theory ai generated code">
+  <div class="section-kicker">16 · Design patterns</div><h2>Idiomatic Gleam is deliberately concrete</h2>
+  <p>The official conventions emphasize readability, domain language, qualified imports, explicit fallibility, small public APIs, descriptive errors, and restrained abstraction.</p>
+  <div class="grid2">
+    <div class="card"><h3>Prefer</h3><ul><li>Qualified function calls such as <code>list.reverse</code>.</li><li>Type annotations on module functions.</li><li><code>Result</code> for fallible functions.</li><li>Singular module names.</li><li>Domain errors carrying useful context.</li><li>Custom types instead of ambiguous booleans.</li><li>Sans-IO design for portable clients and SDKs.</li><li>Builder pipelines for optional configuration.</li></ul></div>
+    <div class="card"><h3>Avoid</h3><ul><li>Panicking in reusable libraries.</li><li>Generic top-level module names that pollute the BEAM namespace.</li><li>Splitting code into fragmented pattern-shaped folders such as <code>services/</code>, <code>controllers/</code>, or <code>utilities/</code> by reflex.</li><li>Check-then-assert control flow.</li><li>Using <code>Dynamic</code> as an FFI escape hatch.</li><li>Catch-all patterns that mute exhaustiveness help.</li><li>Category-theory abstractions that add runtime and cognitive overhead without solving a specific problem.</li></ul></div>
+  </div>
+  <h3>Sans-IO boundary</h3>
+  <p>For SDKs and API clients, separate construction of the request from parsing of the response. The caller chooses the runtime-specific HTTP client, retry strategy, rate limiting, and execution model.</p>
+  <div class="codewrap"><button class="copy">Copy</button><pre><code>pub fn create_user_request(name: String) -&gt; Request(String) {
+  request.new()
+  |&gt; request.set_method(Post)
+  |&gt; request.set_host("example.com")
+  |&gt; request.set_body(json.to_string(json.object([
+    #("name", json.string(name)),
+  ])))
+}
+
+pub fn create_user_response(response: Response(String)) -&gt; Result(User, ApiError) {
+  case response.status {
+    201 -&gt; Ok(User(name: response.body))
+    409 -&gt; Error(UserNameAlreadyInUse)
+    code -&gt; Error(GotUnexpectedResponse(code, response.body))
+  }
+}</code></pre></div>
+</section>
+
+<section id="advanced" data-title="advanced state machine tree recursion decoder actor worker multi target example architecture">
+  <div class="section-kicker">17 · Advanced examples</div><h2>Composite examples that exercise the language</h2>
+  <details open><summary>Example A · State machine encoded as variants</summary>
+    <p>Use variants to constrain valid transitions. This is suitable for workflows, parsers, job states, and protocol stages.</p>
+    <div class="codewrap"><button class="copy">Copy</button><pre><code>pub type JobState {
+  Queued
+  Running(started_at: Int)
+  Completed(result: String)
+  Failed(reason: String)
+}
+
+pub type Event {
+  Start(now: Int)
+  Succeed(result: String)
+  Fail(reason: String)
+}
+
+pub type TransitionError {
+  InvalidTransition(from: JobState, event: Event)
+}
+
+pub fn transition(state: JobState, event: Event) -&gt; Result(JobState, TransitionError) {
+  case state, event {
+    Queued, Start(now) -&gt; Ok(Running(started_at: now))
+    Running(_), Succeed(result) -&gt; Ok(Completed(result: result))
+    Running(_), Fail(reason) -&gt; Ok(Failed(reason: reason))
+    _, _ -&gt; Error(InvalidTransition(from: state, event: event))
+  }
+}</code></pre></div>
+  </details>
+  <details><summary>Example B · Recursive tree fold</summary>
+    <p>Custom recursive types are useful for syntax trees, file trees, organizational graphs, and declarative UI structures.</p>
+    <div class="codewrap"><button class="copy">Copy</button><pre><code>pub type Tree(value) {
+  Leaf(value)
+  Branch(left: Tree(value), right: Tree(value))
+}
+
+pub fn fold(tree: Tree(a), leaf: fn(a) -&gt; b, branch: fn(b, b) -&gt; b) -&gt; b {
+  case tree {
+    Leaf(value) -&gt; leaf(value)
+    Branch(left, right) -&gt; branch(
+      fold(left, leaf, branch),
+      fold(right, leaf, branch),
+    )
+  }
+}</code></pre></div>
+  </details>
+  <details><summary>Example C · Builder pattern for validated configuration</summary>
+    <div class="codewrap"><button class="copy">Copy</button><pre><code>pub opaque type ServerConfig {
+  ServerConfig(host: String, port: Int, logging: Bool)
+}
+
+pub fn new() -&gt; ServerConfig {
+  ServerConfig(host: "127.0.0.1", port: 8000, logging: True)
+}
+
+pub fn host(config: ServerConfig, value: String) -&gt; ServerConfig {
+  ServerConfig(..config, host: value)
+}
+
+pub fn port(config: ServerConfig, value: Int) -&gt; Result(ServerConfig, Nil) {
+  case value &gt; 0 &amp;&amp; value &lt;= 65_535 {
+    True -&gt; Ok(ServerConfig(..config, port: value))
+    False -&gt; Error(Nil)
+  }
+}</code></pre></div>
+  </details>
+  <details><summary>Example D · Cross-target external with explicit implementations</summary>
+    <div class="codewrap"><button class="copy">Copy</button><pre><code>@external(erlang, "crypto", "strong_rand_bytes")
+@external(javascript, "./runtime_ffi.mjs", "random_bytes")
+pub fn random_bytes(count: Int) -&gt; BitArray</code></pre></div>
+    <p class="mini">The declaration is only safe if both target implementations truly satisfy the declared contract. Tests should cross the boundary.</p>
+  </details>
+</section>
+
+<section id="path" data-title="learning path checklist beginner intermediate advanced curriculum practice exercises architecture">
+  <div class="section-kicker">18 · Learning path</div><h2>A deliberate progression</h2>
+  <div class="grid3 checklist">
+    <div class="card"><h3>Stage 1 · Read the language</h3><label><input type="checkbox"> Run the browser tour</label><label><input type="checkbox"> Create a CLI package</label><label><input type="checkbox"> Practice lists, records, variants, and <code>case</code></label><label><input type="checkbox"> Use pipelines and labelled arguments</label></div>
+    <div class="card"><h3>Stage 2 · Model the domain</h3><label><input type="checkbox"> Replace nullable thinking with <code>Option</code></label><label><input type="checkbox"> Return <code>Result</code> from fallible functions</label><label><input type="checkbox"> Decode JSON into a custom type</label><label><input type="checkbox"> Build one opaque-type module</label></div>
+    <div class="card"><h3>Stage 3 · Choose a runtime</h3><label><input type="checkbox"> Build and test the Erlang target</label><label><input type="checkbox"> Build and test the JavaScript target</label><label><input type="checkbox"> Write one multi-target external or pure fallback</label><label><input type="checkbox"> Document the target-specific edges</label></div>
+    <div class="card"><h3>Stage 4 · Learn BEAM thinking</h3><label><input type="checkbox"> Spawn a process and send a message</label><label><input type="checkbox"> Build a typed actor</label><label><input type="checkbox"> Add an actor beneath a supervisor</label><label><input type="checkbox"> Simulate abnormal exits</label></div>
+    <div class="card"><h3>Stage 5 · Build a service</h3><label><input type="checkbox"> Use <code>gleam_http</code> types</label><label><input type="checkbox"> Serve an endpoint with Mist</label><label><input type="checkbox"> Add Wisp if middleware helps</label><label><input type="checkbox"> Containerize an Erlang shipment</label></div>
+    <div class="card"><h3>Stage 6 · Publish carefully</h3><label><input type="checkbox"> Shrink the public API</label><label><input type="checkbox"> Add doc comments and tests</label><label><input type="checkbox"> Build local docs</label><label><input type="checkbox"> Review manifest and dependency boundaries</label></div>
+  </div>
+  <h3>Three capstone projects</h3>
+  <div class="tablewrap"><table><thead><tr><th>Project</th><th>What it teaches</th><th>Suggested target</th></tr></thead><tbody><tr><td>Single-file environment inspector CLI</td><td>CLI arguments, Result, package structure, <code>gleam export escript</code></td><td>Erlang</td></tr><tr><td>Typed JSON API</td><td>Decoders, Wisp/Mist, domain errors, tests, deployment shipment</td><td>Erlang</td></tr><tr><td>Shared validation library with browser demo</td><td>Portable core, JS build, generated TypeScript declarations, boundary design</td><td>JavaScript or both</td></tr></tbody></table></div>
+</section>
+
+<section id="quiz" data-title="quiz knowledge check interactive questions">
+  <div class="section-kicker">19 · Knowledge check</div><h2>Check the mental model</h2>
+  <div class="quizq" data-answer="b"><b>1. Which data shape best prevents a partially logged-in visitor?</b><button class="btn" data-choice="a">Visitor(id: Option(Int), email: Option(String))</button><button class="btn" data-choice="b">Guest | LoggedIn(id: Int, email: String)</button><button class="btn" data-choice="c">Visitor(id: Dynamic, email: Dynamic)</button><div class="feedback"></div></div>
+  <div class="quizq" data-answer="c"><b>2. Which statement about <code>gleam export escript</code> is correct?</b><button class="btn" data-choice="a">It bundles a browser application with no runtime.</button><button class="btn" data-choice="b">It converts Gleam source to native machine code.</button><button class="btn" data-choice="c">It creates a single-file BEAM program that can run where Erlang is installed.</button><div class="feedback"></div></div>
+  <div class="quizq" data-answer="a"><b>3. Where should <code>Dynamic</code> usually live?</b><button class="btn" data-choice="a">At untyped boundaries, followed by decoding</button><button class="btn" data-choice="b">Throughout the domain model to simplify refactoring</button><button class="btn" data-choice="c">Inside every FFI declaration</button><div class="feedback"></div></div>
+  <div class="quizq" data-answer="b"><b>4. What is the strongest reason to avoid a catch-all <code>_</code> case branch?</b><button class="btn" data-choice="a">It cannot compile on JavaScript.</button><button class="btn" data-choice="b">It can mute compiler help when new variants are added.</button><button class="btn" data-choice="c">It always causes a BEAM process crash.</button><div class="feedback"></div></div>
+  <div class="quizq" data-answer="c"><b>5. What belongs in a portable cross-target core?</b><button class="btn" data-choice="a">Browser DOM calls and OTP supervisor restarts mixed together</button><button class="btn" data-choice="b">Only foreign functions</button><button class="btn" data-choice="c">Domain types, validation, codecs, and pure state transitions</button><div class="feedback"></div></div>
+</section>
+
+<section id="glossary" data-title="glossary definitions beam otp actor subject process result option dynamic external hex opaque type escript">
+  <div class="section-kicker">20 · Glossary</div><h2>Compressed reference</h2>
+  <input id="glossarySearch" class="search" placeholder="Filter glossary…" aria-label="Filter glossary">
+  <div class="glossary" id="glossaryGrid">
+    <div class="term"><b>Actor</b><p>A typed Gleam OTP process abstraction for state, code execution, and message handling.</p></div>
+    <div class="term"><b>BEAM</b><p>The Erlang virtual machine runtime, known for lightweight isolated processes, message passing, and fault-tolerant operations.</p></div>
+    <div class="term"><b>Custom type</b><p>A type defined with explicit variants. Often the primary tool for encoding domain rules.</p></div>
+    <div class="term"><b>Dynamic</b><p>A representation for data whose static type is not yet known. Decode it at boundaries.</p></div>
+    <div class="term"><b>Escript</b><p>A single-file Erlang program format containing compiled bytecode modules. Gleam v1.17.0 added a direct export command.</p></div>
+    <div class="term"><b>External</b><p>A declared function or type whose implementation lives outside Gleam, such as Erlang or JavaScript code.</p></div>
+    <div class="term"><b>Hex</b><p>The package manager and package registry used throughout the Erlang ecosystem and by Gleam’s build workflow.</p></div>
+    <div class="term"><b>Opaque type</b><p>A public type whose internal representation is hidden outside its defining module.</p></div>
+    <div class="term"><b>Option</b><p><code>Some(value)</code> or <code>None</code>. Represents explicit presence or absence.</p></div>
+    <div class="term"><b>OTP</b><p>Erlang’s application and fault-tolerance framework: supervision, standard behaviors, tracing, and operational conventions.</p></div>
+    <div class="term"><b>Pipeline</b><p>The <code>|&gt;</code> operator passes the value on its left into the function call on its right.</p></div>
+    <div class="term"><b>Process</b><p>An isolated lightweight BEAM execution unit that communicates through messages.</p></div>
+    <div class="term"><b>Result</b><p><code>Ok(value)</code> or <code>Error(reason)</code>. Represents a recoverable success/failure outcome.</p></div>
+    <div class="term"><b>Subject</b><p>A typed message destination used by Gleam’s Erlang process facilities.</p></div>
+    <div class="term"><b>Supervisor</b><p>An OTP process responsible for starting, monitoring, and restarting child processes according to policy.</p></div>
+    <div class="term"><b>Tail call</b><p>A function call in final position, enabling recursion without growing the call stack in supported execution paths.</p></div>
+  </div>
+</section>
+
+<section id="sources" data-title="sources references official documentation links further reading">
+  <div class="section-kicker">21 · Sources</div><h2>Primary references and active reading</h2>
+  <p>This guide was checked against official Gleam documentation and selected package documentation on June 2, 2026. Package ecosystems evolve. Verify package versions and deployment images before adopting them.</p>
+  <div class="grid2">
+    <div class="card"><h3>Official language references</h3><ul><li><a href="https://gleam.run/" target="_blank" rel="noopener">Gleam official site</a></li><li><a href="https://tour.gleam.run/everything/" target="_blank" rel="noopener">Complete interactive language tour</a></li><li><a href="https://gleam.run/documentation/" target="_blank" rel="noopener">Documentation index</a></li><li><a href="https://gleam.run/command-line-reference/" target="_blank" rel="noopener">Command-line reference</a></li><li><a href="https://gleam.run/writing-gleam/gleam-toml/" target="_blank" rel="noopener"><code>gleam.toml</code> reference</a></li><li><a href="https://gleam.run/documentation/conventions-patterns-and-anti-patterns/" target="_blank" rel="noopener">Conventions, patterns, and anti-patterns</a></li><li><a href="https://gleam.run/documentation/externals/" target="_blank" rel="noopener">Externals guide</a></li></ul></div>
+    <div class="card"><h3>Core libraries and ecosystem</h3><ul><li><a href="https://hexdocs.pm/gleam_stdlib/" target="_blank" rel="noopener">Standard library</a></li><li><a href="https://hexdocs.pm/gleam_otp/" target="_blank" rel="noopener"><code>gleam_otp</code></a></li><li><a href="https://hexdocs.pm/gleam_json/" target="_blank" rel="noopener"><code>gleam_json</code></a></li><li><a href="https://hexdocs.pm/gleam_http/" target="_blank" rel="noopener"><code>gleam_http</code></a></li><li><a href="https://hexdocs.pm/gleeunit/" target="_blank" rel="noopener"><code>gleeunit</code></a></li><li><a href="https://hexdocs.pm/mist/" target="_blank" rel="noopener">Mist</a></li><li><a href="https://hexdocs.pm/wisp/" target="_blank" rel="noopener">Wisp</a></li><li><a href="https://hexdocs.pm/lustre/" target="_blank" rel="noopener">Lustre</a></li></ul></div>
+    <div class="card"><h3>Release and deployment</h3><ul><li><a href="https://gleam.run/news/single-file-gleam-beam-programs-with-escript/" target="_blank" rel="noopener">Gleam v1.17.0 release notes</a></li><li><a href="https://gleam.run/news/" target="_blank" rel="noopener">Gleam news archive</a></li><li><a href="https://gleam.run/deployment/linux-server/" target="_blank" rel="noopener">Linux server deployment guide</a></li><li><a href="https://gleam.run/deployment/fly/" target="_blank" rel="noopener">Fly.io deployment guide</a></li></ul></div>
+    <div class="card"><h3>Practice and discovery</h3><ul><li><a href="https://playground.gleam.run/" target="_blank" rel="noopener">Browser playground</a></li><li><a href="https://packages.gleam.run/" target="_blank" rel="noopener">Package index</a></li><li><a href="https://github.com/gleam-lang/awesome-gleam" target="_blank" rel="noopener">Awesome Gleam resource list</a></li><li><a href="https://exercism.org/tracks/gleam" target="_blank" rel="noopener">Exercism Gleam track</a></li></ul></div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Gleam A-to-Z Interactive Systems Guide</strong> · local single-file HTML · source-check date: 2026-06-02 · language snapshot: Gleam v1.17.0.</p>
+  <p>This is a learning reference, not a substitute for reviewing current runtime, package, and deployment documentation before production use.</p>
+</footer>
+</div></main>
+</div>
+<div class="mobilebar"><button class="iconbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</button><button class="iconbtn" onclick="toggleTheme()">◐ Theme</button><button class="iconbtn" onclick="expandAll()">▾ Expand</button></div>
+<script>
+const body=document.body;
+function toggleTheme(){body.classList.toggle('light');localStorage.setItem('gleam-theme',body.classList.contains('light')?'light':'dark')}
+if(localStorage.getItem('gleam-theme')==='light') body.classList.add('light');
+function expandAll(){const all=[...document.querySelectorAll('details')];const shouldOpen=all.some(x=>!x.open);all.forEach(x=>x.open=shouldOpen)}
+function updateProgress(){const doc=document.documentElement;const max=doc.scrollHeight-doc.clientHeight;document.getElementById('progress').style.width=(max?doc.scrollTop/max*100:0)+'%'}
+document.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
+const navLinks=[...document.querySelectorAll('#nav a')];const sections=[...document.querySelectorAll('section')];
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-25% 0px -65% 0px'});sections.forEach(s=>observer.observe(s));
+document.getElementById('sectionSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();sections.forEach(s=>s.classList.toggle('hidden',q && !(s.dataset.title+' '+s.textContent).toLowerCase().includes(q)));navLinks.forEach(a=>{const sec=document.querySelector(a.getAttribute('href'));a.style.display=sec && !sec.classList.contains('hidden')?'block':'none'})});
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const text=btn.parentElement.querySelector('code').innerText;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1100)}catch{btn.textContent='Select text';setTimeout(()=>btn.textContent='Copy',1300)}}));
+document.querySelectorAll('.targetbtn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.targetbtn').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.targetpanel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.target).classList.add('active')}));
+document.querySelectorAll('.chip[data-lane]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.chip[data-lane]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.lane').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.lane).classList.add('active')}));
+let pipelineIndex=0;const pipelineValues=['"  gleam  "','"gleam"','"GLEAM"','"GLEAM!"'];
+function renderPipeline(){document.querySelectorAll('#pipelineDemo .step').forEach((x,i)=>x.classList.toggle('active',i===pipelineIndex));document.getElementById('pipelineResult').textContent='Current value: '+pipelineValues[pipelineIndex]}
+function advancePipeline(){pipelineIndex=(pipelineIndex+1)%pipelineValues.length;renderPipeline()}function resetPipeline(){pipelineIndex=0;renderPipeline()}
+document.querySelectorAll('.crash').forEach(btn=>btn.addEventListener('click',()=>{const node=btn.parentElement;let count=Number(node.dataset.restarts||0);node.classList.add('crashed');node.querySelector('.status').textContent='crashed · supervisor evaluating';btn.disabled=true;setTimeout(()=>{count+=1;node.dataset.restarts=count;node.classList.remove('crashed');node.querySelector('.status').textContent='running · restarts '+count;btn.disabled=false},650)}));
+document.querySelectorAll('.quizq button').forEach(btn=>btn.addEventListener('click',()=>{const q=btn.parentElement;const answer=q.dataset.answer;q.querySelectorAll('button').forEach(x=>x.classList.remove('correct','incorrect'));const ok=btn.dataset.choice===answer;btn.classList.add(ok?'correct':'incorrect');q.querySelector('.feedback').textContent=ok?'Correct.':'Not quite. Revisit the relevant section above.'}));
+document.getElementById('glossarySearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#glossaryGrid .term').forEach(t=>t.style.display=!q||t.textContent.toLowerCase().includes(q)?'block':'none')});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

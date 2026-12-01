@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WASI, WIT & the WebAssembly Component Model — A-to-Z Interactive Field Guide</title>
+<style>
+  :root {
+    --bg:#081018; --panel:#0e1822; --panel-2:#122130; --line:#264052; --text:#e6edf3;
+    --muted:#9fb2c2; --accent:#6ed6ff; --accent-2:#b49cff; --good:#77e0a1; --warn:#ffd166;
+    --bad:#ff7b7b; --code:#071017; --shadow:0 12px 28px rgba(0,0,0,.24); --radius:16px;
+    --sidebar:292px; --max:1220px;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:15px/1.62 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  button, select, input, textarea { font:inherit; }
+  .shell { display:grid; grid-template-columns:var(--sidebar) minmax(0,1fr); min-height:100vh; }
+  aside { position:sticky; top:0; height:100vh; overflow:auto; border-right:1px solid var(--line); background:#09131d; padding:18px 16px 26px; }
+  .brand { font-weight:800; letter-spacing:.04em; font-size:15px; }
+  .brand span { color:var(--accent); }
+  .small { font-size:12px; color:var(--muted); }
+  .search { width:100%; margin:14px 0 8px; border:1px solid var(--line); border-radius:10px; padding:10px 11px; background:#071019; color:var(--text); }
+  .progress-wrap { height:6px; background:#142431; border-radius:99px; overflow:hidden; margin:12px 0 14px; }
+  #progress { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+  nav a { display:block; border-radius:8px; padding:6px 8px; color:#c8d7e2; font-size:13px; margin:1px 0; }
+  nav a:hover, nav a.active { background:#152838; color:#fff; text-decoration:none; }
+  main { min-width:0; }
+  .hero { padding:54px 34px 34px; border-bottom:1px solid var(--line); background:
+    radial-gradient(circle at 80% 10%, rgba(110,214,255,.14), transparent 34%),
+    radial-gradient(circle at 60% 75%, rgba(180,156,255,.12), transparent 36%), #09131d; }
+  .hero-inner, .content { max-width:var(--max); margin:0 auto; }
+  h1 { margin:0 0 10px; line-height:1.05; font-size:clamp(34px,5vw,68px); letter-spacing:-.055em; }
+  h2 { margin:0 0 10px; line-height:1.15; font-size:30px; letter-spacing:-.035em; }
+  h3 { margin:22px 0 8px; font-size:20px; letter-spacing:-.018em; }
+  h4 { margin:18px 0 7px; font-size:16px; }
+  p { margin:8px 0 12px; }
+  ul, ol { padding-left:22px; }
+  li { margin:5px 0; }
+  section { padding:36px 34px; border-bottom:1px solid rgba(38,64,82,.72); }
+  .lede { color:#c7d6df; max-width:900px; font-size:17px; }
+  .badge-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:99px; border:1px solid var(--line); background:#10202d; color:#cce1ec; font-size:12px; }
+  .badge.good { border-color:rgba(119,224,161,.48); color:var(--good); }
+  .badge.warn { border-color:rgba(255,209,102,.5); color:var(--warn); }
+  .badge.purple { border-color:rgba(180,156,255,.55); color:#d7caff; }
+  .grid { display:grid; gap:14px; }
+  .g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .card { background:linear-gradient(180deg,rgba(18,33,48,.96),rgba(12,24,34,.98)); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+  .card h3, .card h4 { margin-top:0; }
+  .callout { border-left:4px solid var(--accent); background:#10202c; padding:13px 15px; border-radius:0 12px 12px 0; margin:14px 0; color:#cbdbe5; }
+  .callout.warn { border-color:var(--warn); }
+  .callout.good { border-color:var(--good); }
+  .callout.bad { border-color:var(--bad); }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0; }
+  .btn { cursor:pointer; border:1px solid var(--line); color:#d9e7ee; background:#102330; padding:8px 10px; border-radius:9px; }
+  .btn:hover { background:#183244; }
+  .btn.active { background:#21465b; border-color:#508099; color:#fff; }
+  .btn.good { border-color:rgba(119,224,161,.5); }
+  .pill { cursor:pointer; border:1px solid var(--line); color:#c7d7e1; background:#0d1b26; padding:6px 9px; border-radius:99px; font-size:12px; }
+  .pill.active { border-color:var(--accent); color:#fff; background:#173244; }
+  .term { border-bottom:1px dotted #7ea5ba; cursor:help; }
+  pre { position:relative; overflow:auto; padding:14px 15px; margin:10px 0; border:1px solid #21394a; border-radius:12px; background:var(--code); color:#d9e6ef; font-size:13px; line-height:1.55; }
+  .copy { position:absolute; right:8px; top:8px; border:1px solid #315063; background:#0d202d; color:#bcd3df; border-radius:7px; padding:4px 7px; font-size:11px; cursor:pointer; }
+  .copy:hover { color:#fff; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; }
+  th, td { border:1px solid #274153; padding:8px 9px; vertical-align:top; text-align:left; }
+  th { background:#142634; color:#dceaf1; }
+  td { background:#0d1a24; color:#cbd9e2; }
+  .diagram { border:1px solid var(--line); background:#09151f; border-radius:16px; padding:12px; overflow:auto; }
+  svg { max-width:100%; height:auto; display:block; }
+  .node { cursor:pointer; }
+  .node rect, .node path, .node circle { transition:.2s; }
+  .node:hover rect, .node.active rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 8px rgba(110,214,255,.35)); }
+  .node text { pointer-events:none; }
+  .detail { min-height:130px; }
+  .layer-card { display:none; }
+  body[data-depth="simple"] .deep, body[data-depth="simple"] .spec { display:none !important; }
+  body[data-depth="deep"] .spec { display:none !important; }
+  body[data-depth="simple"] .layer-card.simple,
+  body[data-depth="deep"] .layer-card.deep,
+  body[data-depth="spec"] .layer-card.spec { display:block; }
+  .wit-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr); gap:14px; }
+  textarea { width:100%; min-height:370px; resize:vertical; padding:14px; border-radius:12px; border:1px solid #2b4759; background:#071017; color:#dbeaf2; font:13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .parse-list { margin:0; padding-left:18px; }
+  .parse-list code { color:#bfe6f8; }
+  .metric { font-size:27px; font-weight:800; letter-spacing:-.04em; }
+  .metric-label { color:var(--muted); font-size:12px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+  .flow-box { border:1px solid #2b4d60; background:#102432; border-radius:10px; padding:8px 10px; min-width:120px; text-align:center; }
+  .arrow { color:var(--accent); font-size:20px; }
+  .status { font-weight:700; }
+  .status.ok { color:var(--good); }
+  .status.no { color:var(--bad); }
+  .status.maybe { color:var(--warn); }
+  .switch-row { display:flex; gap:9px; flex-wrap:wrap; }
+  label.switch { display:flex; gap:8px; align-items:center; border:1px solid var(--line); background:#0e1d28; padding:8px 10px; border-radius:10px; cursor:pointer; }
+  label.switch input { accent-color:#6ed6ff; }
+  .timeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .timeline .era { border:1px solid var(--line); border-radius:12px; padding:12px; background:#0d1d28; }
+  .timeline .era.current { border-color:var(--good); }
+  .timeline .era.draft { border-color:var(--warn); }
+  .timeline .era.future { border-color:#7d71a3; }
+  .quiz-q { margin:16px 0; padding:14px; border:1px solid var(--line); border-radius:12px; background:#0f1e2a; }
+  .quiz-q button { margin:5px 5px 0 0; }
+  .quiz-feedback { color:#cbdce5; margin-top:8px; min-height:24px; }
+  .glossary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .gloss { border:1px solid var(--line); border-radius:10px; background:#0d1b26; padding:11px; }
+  .gloss strong { color:#daf3ff; }
+  .source-list li { margin:8px 0; }
+  .source-list a { overflow-wrap:anywhere; }
+  .hide { display:none !important; }
+  .mobile-menu { display:none; }
+  footer { padding:26px 34px 50px; color:#96abb8; }
+  @media (max-width:980px) {
+    .shell { display:block; }
+    aside { position:fixed; left:-305px; top:0; width:292px; z-index:30; transition:.22s; box-shadow:var(--shadow); }
+    aside.open { left:0; }
+    .mobile-menu { display:block; position:fixed; right:14px; bottom:14px; z-index:35; border-radius:999px; padding:12px 14px; box-shadow:var(--shadow); }
+    .g3,.g4,.timeline { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .wit-layout { grid-template-columns:1fr; }
+  }
+  @media (max-width:640px) {
+    section,.hero { padding-left:18px; padding-right:18px; }
+    .g2,.g3,.g4,.timeline,.glossary-grid { grid-template-columns:1fr; }
+    h2 { font-size:27px; }
+  }
+  @media print {
+    aside,.mobile-menu,.toolbar,.copy { display:none !important; }
+    .shell { display:block; }
+    body { background:white; color:#111; font-size:11px; }
+    .hero,section,footer { background:white; color:#111; border-color:#ccc; padding:18px; }
+    .card,.diagram,.callout,pre,td,th,.era,.quiz-q,.gloss { background:white; color:#111; box-shadow:none; border-color:#bbb; }
+    a { color:#111; text-decoration:underline; }
+    .tab-panel { display:block !important; }
+  }
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="wasi-wit-component-model">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-depth="deep" data-library-guide-id="wasi-wit-component-model" data-library-root="../../">
+<div class="shell">
+  <aside id="sidebar">
+    <div class="brand"><span>WASM</span> SYSTEMS FIELD GUIDE</div>
+    <div class="small">WASI · WIT · Component Model</div>
+    <input id="navSearch" class="search" placeholder="Filter sections…" aria-label="Filter sections" />
+    <div class="small">Reading progress</div>
+    <div class="progress-wrap"><div id="progress"></div></div>
+    <nav id="nav">
+      <a href="#orientation">00 · Orientation</a>
+      <a href="#map">01 · System map</a>
+      <a href="#core">02 · Core Wasm vs components</a>
+      <a href="#wit">03 · WIT language</a>
+      <a href="#lab-wit">04 · WIT contract lab</a>
+      <a href="#component">05 · Component anatomy</a>
+      <a href="#composition">06 · Composition lab</a>
+      <a href="#abi">07 · Canonical ABI</a>
+      <a href="#wasi">08 · WASI platform</a>
+      <a href="#versions">09 · Versions and maturity</a>
+      <a href="#capability">10 · Capability security</a>
+      <a href="#toolchains">11 · Toolchains</a>
+      <a href="#tutorial">12 · Build tutorial</a>
+      <a href="#embedding">13 · Host embedding</a>
+      <a href="#inspection">14 · Inspect and debug</a>
+      <a href="#patterns">15 · Patterns and anti-patterns</a>
+      <a href="#advanced">16 · Advanced model</a>
+      <a href="#quiz">17 · Knowledge check</a>
+      <a href="#glossary">18 · Glossary</a>
+      <a href="#sources">19 · Official sources</a>
+    </nav>
+    <div class="small" style="margin-top:18px">Standalone file · no external libraries</div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="badge-row">
+          <span class="badge good">Current baseline: WASI 0.2</span>
+          <span class="badge warn">WASI 0.3: forthcoming draft track</span>
+          <span class="badge purple">Component-first mental model</span>
+        </div>
+        <h1>WASI, WIT &amp; the WebAssembly Component Model</h1>
+        <p class="lede">A dense, interactive A-to-Z guide to typed WebAssembly composition, portable system interfaces, capability-oriented execution, generated bindings, component tooling, and the Canonical ABI. Read it linearly, or use the labs as a systems map.</p>
+        <div class="toolbar">
+          <span class="small">Explanation depth:</span>
+          <button class="btn depth" data-depth="simple">Simple</button>
+          <button class="btn depth active" data-depth="deep">Deep</button>
+          <button class="btn depth" data-depth="spec">Spec-facing</button>
+          <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div class="callout warn"><strong>Standards snapshot.</strong> The official WASI documentation currently identifies WASI 0.2 as the most recent released line, lists patch releases through 0.2.9, and describes WASI 0.3 as forthcoming. Wasmtime exposes WASIp3 support as experimental, unstable, incomplete, and not ready for production use. Treat 0.3 examples here as directional rather than deployment defaults.</div>
+      </div>
+    </header>
+
+    <section id="orientation" data-title="orientation mental model what is wasi wit component model">
+      <div class="content">
+        <h2>00 · Orientation: three different jobs</h2>
+        <p>WASI, WIT, and the Component Model are related, but they are not synonyms. The cleanest starting point is to ask which problem each layer solves.</p>
+        <div class="grid g3">
+          <article class="card">
+            <h3>WIT</h3>
+            <p><strong>Contract language.</strong> WIT is an interface description language. It defines typed functions, reusable interfaces, imports, exports, worlds, packages, and resources without committing the contract to Rust, Go, JavaScript, C, or another implementation language.</p>
+            <p class="small">Question answered: “What can this component provide or require?”</p>
+          </article>
+          <article class="card">
+            <h3>Component Model</h3>
+            <p><strong>Composition architecture.</strong> The Component Model extends core WebAssembly with higher-level types, typed imports and exports, nesting, composition, and a shared calling contract expressed through the Canonical ABI.</p>
+            <p class="small">Question answered: “How can separately built Wasm units interoperate safely?”</p>
+          </article>
+          <article class="card">
+            <h3>WASI</h3>
+            <p><strong>Portable platform interfaces.</strong> WASI defines WIT interfaces for host-facing capabilities such as clocks, randomness, filesystems, sockets, command-line behavior, and HTTP.</p>
+            <p class="small">Question answered: “Which environmental services may a component use?”</p>
+          </article>
+        </div>
+        <div class="callout good"><strong>One-sentence synthesis.</strong> A component declares typed needs and offers in WIT, communicates through Component Model rules, and may import standardized environmental capabilities from WASI.</div>
+        <div class="grid g2">
+          <div class="card layer-card simple">
+            <h3>Simple analogy</h3>
+            <p>WIT is a plug shape, the Component Model is the standardized socket system, and WASI is a catalog of useful wall outlets supplied by the building.</p>
+          </div>
+          <div class="card layer-card deep">
+            <h3>Deeper analogy</h3>
+            <p>WIT plays a role similar to an IDL or language-neutral header. The Component Model defines how typed boundaries survive compilation into low-level Wasm. WASI is a platform contract composed of separately versioned interfaces rather than an ambient assumption that the guest can reach every operating-system service.</p>
+          </div>
+          <div class="card layer-card spec">
+            <h3>Spec-facing view</h3>
+            <p>The Component Model builds atop core Wasm instances and functions, introduces component-level type structure, and uses canonical lifting and lowering to bridge component values to core Wasm values and linear memory. WIT is a source-level authoring format for component interface types.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" data-title="system map architecture host guest wasi wit canonical abi module component runtime">
+      <div class="content">
+        <h2>01 · System map: click the layers</h2>
+        <p>The diagram is a relationship map, not a strict compilation pipeline. Click a node to inspect its role.</p>
+        <div class="grid g2">
+          <div class="diagram">
+            <svg viewBox="0 0 720 570" role="img" aria-label="Interactive WebAssembly component model system map">
+              <defs>
+                <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6ed6ff"/></marker>
+              </defs>
+              <path d="M360 72 L360 123" stroke="#6ed6ff" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M360 185 L360 235" stroke="#6ed6ff" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M360 297 L360 347" stroke="#6ed6ff" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M360 409 L360 459" stroke="#6ed6ff" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M180 266 L285 266" stroke="#b49cff" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M535 266 L435 266" stroke="#b49cff" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M515 378 L435 378" stroke="#b49cff" stroke-width="2" marker-end="url(#arrow)"/>
+              <g class="node" data-node="source"><rect x="255" y="18" width="210" height="54" rx="13" fill="#142b39" stroke="#31566b"/><text x="360" y="50" text-anchor="middle" fill="#eaf8ff" font-size="18" font-weight="700">Source language</text></g>
+              <g class="node" data-node="core"><rect x="255" y="123" width="210" height="62" rx="13" fill="#142b39" stroke="#31566b"/><text x="360" y="151" text-anchor="middle" fill="#eaf8ff" font-size="18" font-weight="700">Core Wasm module</text><text x="360" y="172" text-anchor="middle" fill="#a9bdc9" font-size="12">numeric boundary + linear memory</text></g>
+              <g class="node" data-node="wit"><rect x="20" y="235" width="160" height="62" rx="13" fill="#241d3d" stroke="#5f508e"/><text x="100" y="263" text-anchor="middle" fill="#f0eaff" font-size="18" font-weight="700">WIT</text><text x="100" y="284" text-anchor="middle" fill="#c8bde7" font-size="12">typed contract</text></g>
+              <g class="node" data-node="component"><rect x="285" y="235" width="150" height="62" rx="13" fill="#14372f" stroke="#397b68"/><text x="360" y="263" text-anchor="middle" fill="#e7fff7" font-size="18" font-weight="700">Component</text><text x="360" y="284" text-anchor="middle" fill="#b4d8cf" font-size="12">composable binary</text></g>
+              <g class="node" data-node="abi"><rect x="535" y="235" width="165" height="62" rx="13" fill="#332816" stroke="#806337"/><text x="617" y="263" text-anchor="middle" fill="#fff3d0" font-size="18" font-weight="700">Canonical ABI</text><text x="617" y="284" text-anchor="middle" fill="#d7c89e" font-size="12">lift + lower rules</text></g>
+              <g class="node" data-node="runtime"><rect x="285" y="347" width="150" height="62" rx="13" fill="#142b39" stroke="#31566b"/><text x="360" y="375" text-anchor="middle" fill="#eaf8ff" font-size="18" font-weight="700">Runtime / host</text><text x="360" y="396" text-anchor="middle" fill="#a9bdc9" font-size="12">instantiate + link</text></g>
+              <g class="node" data-node="wasi"><rect x="515" y="347" width="185" height="62" rx="13" fill="#241d3d" stroke="#5f508e"/><text x="607" y="375" text-anchor="middle" fill="#f0eaff" font-size="18" font-weight="700">WASI interfaces</text><text x="607" y="396" text-anchor="middle" fill="#c8bde7" font-size="12">portable platform imports</text></g>
+              <g class="node" data-node="platform"><rect x="255" y="459" width="210" height="62" rx="13" fill="#142b39" stroke="#31566b"/><text x="360" y="487" text-anchor="middle" fill="#eaf8ff" font-size="18" font-weight="700">OS / platform services</text><text x="360" y="508" text-anchor="middle" fill="#a9bdc9" font-size="12">files, clocks, network, HTTP…</text></g>
+              <text x="374" y="104" fill="#88a9ba" font-size="12">compile</text>
+              <text x="374" y="217" fill="#88a9ba" font-size="12">componentize</text>
+              <text x="374" y="329" fill="#88a9ba" font-size="12">instantiate</text>
+              <text x="374" y="441" fill="#88a9ba" font-size="12">delegate capabilities</text>
+            </svg>
+          </div>
+          <div class="card detail" id="mapDetail">
+            <h3>Component</h3>
+            <p>A component is a typed, nestable WebAssembly binary unit. It can contain core modules and subcomponents, expose exports, consume imports, and be linked with host functionality or other components.</p>
+            <p class="small">Select a diagram node to change this explanation.</p>
+          </div>
+        </div>
+        <h3>Two directions to keep separate</h3>
+        <div class="grid g2">
+          <div class="card"><h4>Application composition</h4><p>Component A imports an interface that Component B exports. A composition tool or host linker connects them. This is language-neutral dependency wiring.</p></div>
+          <div class="card"><h4>Environmental capability provisioning</h4><p>A component imports a WASI interface. The host decides whether and how to implement it, including which directories, network paths, clocks, or streams become available.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="core" data-title="core wasm modules comparison limitations strings records variants interface types composition">
+      <div class="content">
+        <h2>02 · Core Wasm versus components</h2>
+        <p>Core WebAssembly is intentionally low-level. It gives runtimes a compact, portable execution model. That portability does not automatically provide a rich cross-language application boundary.</p>
+        <table>
+          <thead><tr><th>Concern</th><th>Core Wasm module</th><th>WebAssembly component</th></tr></thead>
+          <tbody>
+            <tr><td>Primary purpose</td><td>Portable low-level executable unit</td><td>Composable, typed software unit</td></tr>
+            <tr><td>Boundary types</td><td>Mostly low-level core values and memory conventions</td><td>Higher-level interface types such as strings, lists, records, variants, results, options, flags, and resources</td></tr>
+            <tr><td>Language interoperability</td><td>Possible, but convention-heavy</td><td>Designed as an explicit goal through WIT contracts and Canonical ABI rules</td></tr>
+            <tr><td>Dependency wiring</td><td>Raw imports and exports</td><td>Interfaces, worlds, composition, nesting, adapters</td></tr>
+            <tr><td>System services</td><td>Custom host imports or WASI 0.1-style module APIs</td><td>WASI 0.2 component interfaces and worlds</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><strong>Key shift.</strong> Core Wasm answers “can this machine execute the code?” The Component Model adds “can this separately compiled unit communicate predictably with other units?”</div>
+        <div class="grid g3 deep">
+          <div class="card"><h3>Linear memory is not a universal object model</h3><p>Rust, Go, C, and JavaScript do not represent strings, lists, errors, and lifetimes identically. A portable binary format alone does not settle how those values cross boundaries.</p></div>
+          <div class="card"><h3>Imports and exports need meaning</h3><p>A low-level function signature can reveal machine values while hiding domain intent. WIT restores explicit names and language-neutral structure.</p></div>
+          <div class="card"><h3>Composition needs a contract</h3><p>A runtime or tool must determine whether one unit's export satisfies another unit's import. Typed component interfaces make that validation tractable.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wit" data-title="wit syntax package interface world import export record variant enum flags resource borrow own option result tuple list types">
+      <div class="content">
+        <h2>03 · WIT language: contract-first design</h2>
+        <p>WIT files contain interfaces or worlds. An interface is a focused API surface. A world is a component-level boundary that declares the imports available to a component and the exports that the component provides.</p>
+        <div class="grid g3">
+          <article class="card"><h3>Package</h3><p>Namespace and version boundary for related WIT definitions.</p><pre>package acme:greeter@1.0.0;</pre></article>
+          <article class="card"><h3>Interface</h3><p>A reusable collection of types and function signatures.</p><pre>interface greetings {
+  greet: func(name: string) -> string;
+}</pre></article>
+          <article class="card"><h3>World</h3><p>A complete import/export shape for a component.</p><pre>world greeter-app {
+  import logger;
+  export greetings;
+}</pre></article>
+        </div>
+        <h3>WIT type palette</h3>
+        <table>
+          <thead><tr><th>Kind</th><th>Use</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Primitive</td><td>Scalar values</td><td><code>bool</code>, <code>u32</code>, <code>s64</code>, <code>float64</code>, <code>char</code>, <code>string</code></td></tr>
+            <tr><td>List</td><td>Variable-length sequence</td><td><code>list&lt;u8&gt;</code>, <code>list&lt;string&gt;</code></td></tr>
+            <tr><td>Tuple</td><td>Fixed positional group</td><td><code>tuple&lt;string, u32&gt;</code></td></tr>
+            <tr><td>Option</td><td>Presence or absence</td><td><code>option&lt;string&gt;</code></td></tr>
+            <tr><td>Result</td><td>Success or typed error</td><td><code>result&lt;profile, lookup-error&gt;</code></td></tr>
+            <tr><td>Record</td><td>Named fields</td><td><code>record profile { name: string, active: bool }</code></td></tr>
+            <tr><td>Variant</td><td>Tagged alternatives, optionally with payloads</td><td><code>variant event { connected, message(string), failed(error) }</code></td></tr>
+            <tr><td>Enum</td><td>Named alternatives without payloads</td><td><code>enum level { debug, info, warn, error }</code></td></tr>
+            <tr><td>Flags</td><td>Combinable booleans</td><td><code>flags permissions { read, write, execute }</code></td></tr>
+            <tr><td>Resource</td><td>Handle to an entity whose implementation lives elsewhere</td><td><code>resource connection</code></td></tr>
+          </tbody>
+        </table>
+        <div class="grid g2 deep">
+          <div class="card">
+            <h3>Resources: identity without leaking implementation</h3>
+            <p>A WIT resource lets an interface expose an opaque handle to state managed by a host or another component. Callers interact through declared methods rather than sharing a language-specific object layout.</p>
+            <pre>interface store {
+  resource bucket {
+    constructor(name: string);
+    put: func(key: string, value: list&lt;u8&gt;);
+    get: func(key: string) -> option&lt;list&lt;u8&gt;&gt;;
+  }
+}</pre>
+          </div>
+          <div class="card">
+            <h3>Owned and borrowed handles</h3>
+            <p>An owned handle transfers ownership. A borrowed handle is a temporary loan valid for the call. This allows API designers to encode lifetime intent at a language-neutral boundary.</p>
+            <pre>use-bucket: func(b: borrow&lt;bucket&gt;);
+consume-bucket: func(b: bucket);</pre>
+          </div>
+        </div>
+        <div class="callout warn"><strong>Design discipline.</strong> Keep interfaces cohesive. Avoid building a single oversized “platform” interface. Small interfaces compose better, can be granted independently, and make compatibility analysis clearer.</div>
+      </div>
+    </section>
+
+    <section id="lab-wit" data-title="interactive wit parser lab imports exports resources interfaces worlds presets">
+      <div class="content">
+        <h2>04 · WIT contract lab</h2>
+        <p>Edit the contract. The local analyzer extracts the major declarations to help make the boundary visible. It is intentionally a teaching parser, not a standards-complete WIT validator.</p>
+        <div class="toolbar">
+          <button class="btn preset" data-preset="greeter">Greeter</button>
+          <button class="btn preset" data-preset="plugin">Plugin</button>
+          <button class="btn preset" data-preset="resource">Resource</button>
+          <button class="btn preset" data-preset="http">HTTP-shaped app</button>
+        </div>
+        <div class="wit-layout">
+          <textarea id="witInput" spellcheck="false">package acme:greeter@1.0.0;
+
+interface logger {
+  enum level { debug, info, warn, error }
+  log: func(level: level, message: string);
+}
+
+interface greetings {
+  record profile { name: string, excited: bool }
+  greet: func(person: profile) -> result&lt;string, string&gt;;
+}
+
+world greeter-app {
+  import logger;
+  export greetings;
+}</textarea>
+          <div class="grid">
+            <div class="card">
+              <h3>Contract summary</h3>
+              <div class="grid g3">
+                <div><div id="metricInterfaces" class="metric">0</div><div class="metric-label">interfaces</div></div>
+                <div><div id="metricImports" class="metric">0</div><div class="metric-label">imports</div></div>
+                <div><div id="metricExports" class="metric">0</div><div class="metric-label">exports</div></div>
+              </div>
+              <p id="witPackage" class="small"></p>
+            </div>
+            <div class="card"><h3>Worlds</h3><ul id="worldList" class="parse-list"></ul></div>
+            <div class="card"><h3>Interfaces</h3><ul id="interfaceList" class="parse-list"></ul></div>
+            <div class="card"><h3>Resources</h3><ul id="resourceList" class="parse-list"></ul></div>
+            <div class="card"><h3>Interpretation</h3><p id="witInterpretation"></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="component" data-title="component anatomy imports exports worlds adapters nesting encoding componentize binary">
+      <div class="content">
+        <h2>05 · Component anatomy</h2>
+        <p>A component is more than a core module renamed. It is a typed unit that can encapsulate core modules, subcomponents, aliases, imports, exports, and adapter logic. The exact binary model is advanced; the operational model is approachable.</p>
+        <div class="flow">
+          <div class="flow-box">Source code</div><div class="arrow">→</div>
+          <div class="flow-box">Core Wasm module</div><div class="arrow">→</div>
+          <div class="flow-box">Componentize / adapt</div><div class="arrow">→</div>
+          <div class="flow-box">Typed component</div><div class="arrow">→</div>
+          <div class="flow-box">Compose or instantiate</div>
+        </div>
+        <div class="grid g3">
+          <article class="card"><h3>Imports</h3><p>Dependencies required from the host or other components. These can be functions, interfaces, types, instances, or other component-level entities.</p></article>
+          <article class="card"><h3>Exports</h3><p>Capabilities made available to callers. A component can export a focused interface rather than forcing consumers to understand internal module layout.</p></article>
+          <article class="card"><h3>Adapters</h3><p>Glue that reconciles one boundary convention with another. A common example is adapting WASI Preview 1 expectations into a WASI 0.2 component workflow.</p></article>
+          <article class="card"><h3>Nesting</h3><p>Components can contain modules and subcomponents. This enables hierarchical assembly rather than a flat bag of machine-level imports.</p></article>
+          <article class="card"><h3>Composition</h3><p>One component's exports can satisfy another component's imports, producing a new component with a smaller or different external boundary.</p></article>
+          <article class="card"><h3>Virtualization</h3><p>Interfaces can be implemented by hosts, components, adapters, or polyfills. The provider is replaceable as long as the contract is satisfied.</p></article>
+        </div>
+        <div class="callout"><strong>Architectural consequence.</strong> The model separates implementation from authority. A component may declare that it needs a filesystem interface; it does not decide which directories exist or whether write access is permitted.</div>
+      </div>
+    </section>
+
+    <section id="composition" data-title="interactive component composition plugin logger storage renderer compatible imports exports wiring">
+      <div class="content">
+        <h2>06 · Composition lab</h2>
+        <p>Select component units. The analyzer shows which imports remain unresolved after composition.</p>
+        <div class="switch-row">
+          <label class="switch"><input type="checkbox" class="comp" value="app" checked> app:dashboard</label>
+          <label class="switch"><input type="checkbox" class="comp" value="logger"> lib:logger</label>
+          <label class="switch"><input type="checkbox" class="comp" value="store"> lib:key-value-store</label>
+          <label class="switch"><input type="checkbox" class="comp" value="clock"> host:wasi-clocks</label>
+          <label class="switch"><input type="checkbox" class="comp" value="random"> host:wasi-random</label>
+        </div>
+        <div class="grid g2" style="margin-top:14px">
+          <div class="card"><h3>Selected graph</h3><div id="compGraph"></div></div>
+          <div class="card"><h3>Link result</h3><div id="compResult"></div></div>
+        </div>
+        <div class="deep">
+          <h3>Composition as boundary reduction</h3>
+          <p>Suppose <code>app:dashboard</code> imports logging, key-value storage, clocks, and randomness. If library components satisfy logging and storage, the composed artifact no longer needs those two imports from its external environment. The final deployment boundary can shrink to only the capabilities still provided by the host.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="abi" data-title="canonical abi lift lower realloc linear memory strings lists records variants resources handles cross language">
+      <div class="content">
+        <h2>07 · Canonical ABI: the typed boundary bridge</h2>
+        <p>WIT says what a function means. The Canonical ABI defines how component-level values and functions are translated to and from core Wasm values, memory, and calling conventions so independently built components can communicate.</p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Interactive lift / lower explorer</h3>
+            <label for="abiType" class="small">Choose a boundary value</label>
+            <select id="abiType" class="search" style="margin-top:6px">
+              <option value="string">string</option>
+              <option value="list">list&lt;u8&gt;</option>
+              <option value="record">record { id: u32, active: bool }</option>
+              <option value="variant">variant { ok(string), retry, failed(u32) }</option>
+              <option value="resource">resource handle</option>
+            </select>
+            <div class="toolbar"><button id="lowerBtn" class="btn active">Lower: component → core</button><button id="liftBtn" class="btn">Lift: core → component</button></div>
+            <div id="abiFlow" class="flow"></div>
+            <p id="abiExplain" class="small"></p>
+          </div>
+          <div class="card">
+            <h3>Why this exists</h3>
+            <p>A Rust <code>String</code>, a C buffer, and a JavaScript string are not represented identically. A portable interoperability layer needs a stable agreement about what crosses the boundary.</p>
+            <ul>
+              <li><strong>Lowering</strong> converts a component value into a form consumable by core Wasm.</li>
+              <li><strong>Lifting</strong> reconstructs a component-level value from the core representation.</li>
+              <li><strong>Memory operations</strong> matter for dynamic values such as strings and lists.</li>
+              <li><strong>Resource handles</strong> preserve opaque identity without copying implementation-specific state.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="spec">
+          <h3>Spec-facing vocabulary</h3>
+          <p>Canonical lifting and lowering wrap core functions with component-level function behavior. Dynamic values may involve linear memory, alignment, allocation, reallocation, encoding, and post-return cleanup. The canonical ABI is the shared mechanical layer beneath generated bindings.</p>
+          <div class="callout warn">Do not treat the Canonical ABI as application serialization. It is an execution boundary contract. Network protocols, durable storage formats, and application event schemas remain separate design decisions.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wasi" data-title="wasi system interface clocks random filesystem sockets cli http preview2 platform host imports portable">
+      <div class="content">
+        <h2>08 · WASI: a portable platform made of interfaces</h2>
+        <p>WASI is a family of interfaces under development for standardization by the WASI Subgroup. In the WASI 0.2 component-oriented model, host functionality is expressed through WIT APIs rather than assumed as ambient access to an operating system.</p>
+        <div class="grid g3">
+          <article class="card"><h3>Clocks</h3><p>Wall-clock and monotonic-time concepts for time-aware code.</p></article>
+          <article class="card"><h3>Random</h3><p>Randomness interfaces, separated from application logic.</p></article>
+          <article class="card"><h3>Filesystem</h3><p>Directory and file operations exposed according to host policy.</p></article>
+          <article class="card"><h3>Sockets</h3><p>Network-related functionality with explicit interfaces.</p></article>
+          <article class="card"><h3>CLI</h3><p>Command-line-shaped worlds and interfaces, including streams and environment-adjacent behavior.</p></article>
+          <article class="card"><h3>HTTP</h3><p>HTTP proxy-oriented request and response interfaces for server or service-shaped components.</p></article>
+        </div>
+        <div class="callout good"><strong>Important correction to a common mental model.</strong> WASI is not “POSIX inside Wasm.” WASI 0.1 was influenced by POSIX and CloudABI. WASI 0.2 is organized as composable interfaces and worlds, with stronger separation between capability contracts and platform implementation.</div>
+        <h3>CLI-shaped and HTTP-shaped components</h3>
+        <div class="grid g2">
+          <div class="card"><h4>Command world</h4><p>Useful when a component behaves like a command that runs with streams, arguments, and selected environmental services. Think utilities, batch jobs, and portable command-line applications.</p></div>
+          <div class="card"><h4>HTTP proxy world</h4><p>Useful when a component handles or initiates HTTP-oriented traffic. Think handlers, edge workloads, portable services, middleware, or host-managed server execution.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions" data-title="wasi versions preview1 preview2 preview3 0.1 0.2 0.3 future async streams futures maturity roadmap">
+      <div class="content">
+        <h2>09 · Versions, naming, and maturity</h2>
+        <p>WASI naming often appears in two forms: release numbers and preview labels. Use both when searching documentation.</p>
+        <div class="timeline">
+          <div class="era"><h3>WASI 0.1</h3><div class="badge">Preview 1 · P1 · WASIp1</div><p>Earlier, widely used module-oriented API line. Defined using WITX. Runtime support is broad and production usage is common.</p></div>
+          <div class="era current"><h3>WASI 0.2</h3><div class="badge good">Preview 2 · P2 · WASIp2</div><p>Most recent released line in the official WASI documentation. Component Model-based and defined using WIT. The official site lists patch releases through 0.2.9.</p></div>
+          <div class="era draft"><h3>WASI 0.3</h3><div class="badge warn">P3 · WASIp3 · draft track</div><p>Forthcoming line intended to add native async support, including <code>stream&lt;T&gt;</code> and <code>future&lt;T&gt;</code> at the component level. Wasmtime marks its current p3 implementation experimental and incomplete.</p></div>
+          <div class="era future"><h3>WASI 1.0</h3><div class="badge purple">Future stabilization goal</div><p>Longer-term compatibility milestone. Design for explicit interfaces and versioning now rather than assuming all post-0.2 APIs are already stable.</p></div>
+        </div>
+        <div class="callout warn"><strong>Practical default.</strong> Use WASI 0.2 for component-oriented learning and new experiments where your toolchain supports it. Use WASI 0.1 when your runtime, dependency, or deployment target requires the older ecosystem. Treat WASI 0.3 as an advanced preview path until the official release state changes.</div>
+        <h3>0.2 patch release pattern</h3>
+        <p>The official WASI site documents a regular release-train model for point releases and lists WASI 0.2.0 through 0.2.9. Interface evolution can include documentation changes, proposal additions, and feature-gate work. Pin versions for reproducible builds.</p>
+      </div>
+    </section>
+
+    <section id="capability" data-title="capability security sandbox least privilege preopen filesystem http random clocks environment access host policy">
+      <div class="content">
+        <h2>10 · Capability security: authority is provisioned, not assumed</h2>
+        <p>WebAssembly sandboxing and WASI capability design work together but are not identical. A sandbox constrains the guest's execution environment. WASI interfaces define selected doors the host may open. The host still controls which doors exist and what each door permits.</p>
+        <div class="switch-row">
+          <label class="switch"><input type="checkbox" class="cap" value="read"> Read <code>/data/input</code></label>
+          <label class="switch"><input type="checkbox" class="cap" value="write"> Write <code>/data/output</code></label>
+          <label class="switch"><input type="checkbox" class="cap" value="clock"> Monotonic clock</label>
+          <label class="switch"><input type="checkbox" class="cap" value="random"> Randomness</label>
+          <label class="switch"><input type="checkbox" class="cap" value="http"> Outbound HTTP</label>
+        </div>
+        <div class="grid g2" style="margin-top:14px">
+          <div class="card"><h3>Generated deployment policy</h3><pre id="capPolicy"></pre></div>
+          <div class="card"><h3>Authority analysis</h3><p id="capAnalysis"></p></div>
+        </div>
+        <div class="grid g3 deep">
+          <div class="card"><h3>Least privilege</h3><p>Expose only the interfaces and concrete resources the workload needs. A data transformer may need one readable directory and one writable directory, not the host filesystem.</p></div>
+          <div class="card"><h3>Replaceability</h3><p>A host can supply a real service, an in-memory fake, a monitored wrapper, or a policy-enforcing proxy, provided the interface contract is satisfied.</p></div>
+          <div class="card"><h3>Auditability</h3><p>Imports form an authority declaration. Review them as part of deployment policy, not merely as linker details.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="toolchains" data-title="toolchains cargo component wit-bindgen wasm32-wasip2 rust jco javascript typescript wac wkg wasm-tools wasmtime">
+      <div class="content">
+        <h2>11 · Toolchain map</h2>
+        <p>The ecosystem is evolving. Choose tooling by task: author a guest, generate bindings, inspect a binary, compose components, package interfaces, or embed a runtime.</p>
+        <table>
+          <thead><tr><th>Tool</th><th>Primary job</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>cargo component</code></td><td>Create and build Rust components</td><td>Bytecode Alliance Cargo subcommand. Its repository currently describes it as experimental. It can generate Rust bindings into the project and adapt a core module into a WASIp2 component workflow.</td></tr>
+            <tr><td><code>wasm32-wasip2</code> Rust target</td><td>Build WASIp2 components with upstream Rust support</td><td>The <code>cargo-component</code> README notes that Rust has an upstream target capable of producing components with plain Cargo, while also noting that it is not a complete replacement for everything <code>cargo component</code> does.</td></tr>
+            <tr><td><code>wit-bindgen</code></td><td>Generate guest-language bindings from WIT</td><td>Official repository emphasizes guest programs compiled to Wasm. It supports multiple guest-language generators and maps WIT-defined imports and exports into language-facing bindings.</td></tr>
+            <tr><td><code>jco</code></td><td>JavaScript / TypeScript component tooling</td><td>Can transpile components into ES modules for Node.js and browsers, run components, and support JavaScript/TypeScript component workflows.</td></tr>
+            <tr><td><code>wac</code></td><td>Compose components</td><td>Composition-oriented tooling for wiring imports to exports and producing assembled components.</td></tr>
+            <tr><td><code>wkg</code></td><td>Package and registry tooling</td><td>Part of <code>wasm-pkg-tools</code>; can fetch and publish components or WIT-bearing component packages through registry workflows.</td></tr>
+            <tr><td><code>wasm-tools</code></td><td>Inspect and transform Wasm artifacts</td><td>Useful for printing, parsing, validating, metadata inspection, and component-oriented transformations.</td></tr>
+            <tr><td>Wasmtime</td><td>Runtime and embedding host</td><td>Provides component embedding APIs, WASIp2 host implementations, and an experimental WASIp3 path.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn"><strong>Reproducibility rule.</strong> Pin tool versions in real projects. The Component Model ecosystem is usable, but parts of the developer workflow still move quickly.</div>
+      </div>
+    </section>
+
+    <section id="tutorial" data-title="tutorial build rust greeter cargo component new lib world wit implementation run compose from scratch">
+      <div class="content">
+        <h2>12 · From zero to a typed component</h2>
+        <p>This tutorial uses a small Rust library component because it exposes the important architecture with minimal application noise. The commands follow the shape documented by the <code>cargo-component</code> project.</p>
+        <div class="tabs" data-tabs="tutorial-tabs">
+          <button class="btn tab active" data-tab="t1">1 · Install</button>
+          <button class="btn tab" data-tab="t2">2 · Scaffold</button>
+          <button class="btn tab" data-tab="t3">3 · WIT world</button>
+          <button class="btn tab" data-tab="t4">4 · Rust implementation</button>
+          <button class="btn tab" data-tab="t5">5 · Build and inspect</button>
+          <button class="btn tab" data-tab="t6">6 · Add an import</button>
+        </div>
+        <div id="t1" class="tab-panel active">
+          <h3>Install the authoring tool</h3>
+          <pre>cargo install cargo-component --locked</pre>
+          <p class="small">The official repository also documents <code>cargo binstall cargo-component</code> as a prebuilt-artifact route when <code>cargo-binstall</code> is available.</p>
+        </div>
+        <div id="t2" class="tab-panel">
+          <h3>Create a library component</h3>
+          <pre>cargo component new --lib greeter
+cd greeter</pre>
+          <p>A library component exports callable behavior. Without <code>--lib</code>, <code>cargo component new</code> defaults to a command component.</p>
+        </div>
+        <div id="t3" class="tab-panel">
+          <h3>Describe the exported boundary in <code>wit/world.wit</code></h3>
+          <pre>package acme:greeter;
+
+world greeter {
+  export hello-world: func(name: string) -> string;
+}</pre>
+          <p>WIT is the authoritative contract. Generated Rust bindings follow this boundary.</p>
+        </div>
+        <div id="t4" class="tab-panel">
+          <h3>Implement the generated guest trait</h3>
+          <pre>#[allow(warnings)]
+mod bindings;
+
+use bindings::Guest;
+
+struct Component;
+
+impl Guest for Component {
+    fn hello_world(name: String) -> String {
+        format!("Hello, {name}!")
+    }
+}
+
+bindings::export!(Component with_types_in bindings);</pre>
+          <p>The binding layer translates between the WIT contract and idiomatic Rust types.</p>
+        </div>
+        <div id="t5" class="tab-panel">
+          <h3>Build the component</h3>
+          <pre>cargo component build --release
+
+# Inspect with an installed wasm-tools CLI
+wasm-tools component wit target/wasm32-wasip1/release/greeter.wasm</pre>
+          <p class="small">Exact output paths can vary with tooling and target configuration. The important checkpoint is that the final artifact is a component whose WIT-facing boundary can be inspected.</p>
+        </div>
+        <div id="t6" class="tab-panel">
+          <h3>Expand the world with a logger import</h3>
+          <pre>package acme:greeter;
+
+interface logger {
+  log: func(message: string);
+}
+
+world greeter {
+  import logger;
+  export hello-world: func(name: string) -> string;
+}</pre>
+          <p>Your component now requires a provider for <code>logger</code>. That provider may be the host or another component. This is the transition from a self-contained example to composition.</p>
+        </div>
+        <h3>Alternative path: upstream Rust target</h3>
+        <p>The <code>cargo-component</code> project documents an upstream Rust <code>wasm32-wasip2</code> target, available since Rust 1.82, that can emit components using plain Cargo in some situations. It is useful to know both paths: <code>cargo component</code> remains a productive teaching and authoring tool, while upstream target support reduces the amount of specialized tooling required for certain cases.</p>
+      </div>
+    </section>
+
+    <section id="embedding" data-title="host embed runtime wasmtime linker instantiate wasi p2 component rust host pseudocode resource table context">
+      <div class="content">
+        <h2>13 · Host embedding: where policy becomes real</h2>
+        <p>A host runtime instantiates components, satisfies imports, and controls capability provisioning. Wasmtime's component embedding API is designed to resemble its core Wasm embedding API while handling Component Model concepts.</p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Conceptual host sequence</h3>
+            <ol>
+              <li>Create an engine.</li>
+              <li>Compile or load a component.</li>
+              <li>Create store state containing WASI context and application state.</li>
+              <li>Create a component linker.</li>
+              <li>Add selected WASI interfaces and custom host implementations.</li>
+              <li>Instantiate the component.</li>
+              <li>Call typed exports through generated or dynamic bindings.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3>Policy boundary</h3>
+            <p>The component's WIT import list is a declaration of needs. The linker is where those needs are accepted, rejected, wrapped, limited, or substituted.</p>
+            <div class="callout good">Review linker configuration as authority configuration.</div>
+          </div>
+        </div>
+        <h3>Illustrative Wasmtime-shaped Rust skeleton</h3>
+        <pre>// Illustrative structure: consult the current Wasmtime docs for exact APIs.
+let engine = Engine::default();
+let component = Component::from_file(&engine, "plugin.wasm")?;
+
+let ctx = build_wasi_context_with_only_required_capabilities()?;
+let mut store = Store::new(&engine, HostState::new(ctx));
+let mut linker = Linker::new(&engine);
+
+wasmtime_wasi::p2::add_to_linker_sync(&mut linker)?;
+add_custom_logger_to_linker(&mut linker)?;
+
+let instance = linker.instantiate(&mut store, &component)?;
+call_typed_export(&mut store, &instance)?;</pre>
+        <div class="callout warn"><strong>Version-sensitive area.</strong> Embedding APIs evolve. Use the current Wasmtime API documentation for exact imports, sync/async choices, feature flags, and generated binding macros.</div>
+      </div>
+    </section>
+
+    <section id="inspection" data-title="inspect debug validate component wit print metadata wasm-tools unresolved imports adapter version troubleshooting">
+      <div class="content">
+        <h2>14 · Inspect, validate, and debug</h2>
+        <p>Typed composition gives better failure modes only when you inspect the correct layer. Start by distinguishing source contract problems, componentization problems, link problems, and runtime capability problems.</p>
+        <table>
+          <thead><tr><th>Symptom</th><th>Likely layer</th><th>What to inspect</th></tr></thead>
+          <tbody>
+            <tr><td>A generated binding is missing or mismatched</td><td>WIT authoring / dependency resolution</td><td>World selection, package version, imported interfaces, generated binding refresh</td></tr>
+            <tr><td>Core module builds but final component fails to build</td><td>Componentization / adapter</td><td>Target, adapter expectations, tool versions, import/export description</td></tr>
+            <tr><td>Instantiation fails with unresolved imports</td><td>Composition / host linker</td><td>Required import names, interface versions, linker registrations, composed providers</td></tr>
+            <tr><td>Filesystem call is denied</td><td>Deployment authority</td><td>Host-granted directories, rights, mapping, preopens or equivalent capability config</td></tr>
+            <tr><td>HTTP-shaped component works in one runtime but not another</td><td>Runtime support / world support</td><td>Supported WASI version, implemented interfaces, component world, feature flags</td></tr>
+            <tr><td>Async P3 example breaks after upgrade</td><td>Draft ecosystem movement</td><td>Wasmtime version, draft WIT versions, unstable APIs, release notes</td></tr>
+          </tbody>
+        </table>
+        <h3>Useful inspection habits</h3>
+        <div class="grid g3">
+          <div class="card"><h4>Print the WIT-facing boundary</h4><p>Confirm what the final artifact imports and exports. Do not infer it from source code alone.</p></div>
+          <div class="card"><h4>Pin versions</h4><p>Record Rust, runtime, binding generator, component tool, adapter, and WIT package versions.</p></div>
+          <div class="card"><h4>Minimize imports</h4><p>Small boundaries reduce both attack surface and debugging surface.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="patterns" data-title="design patterns plugins polyfills adapters sidecar microservices portability testing fakes anti patterns ambient authority oversized interfaces">
+      <div class="content">
+        <h2>15 · Design patterns and anti-patterns</h2>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Useful patterns</h3>
+            <ul>
+              <li><strong>Typed plugin boundary:</strong> load untrusted or replaceable extensions behind a narrow WIT world.</li>
+              <li><strong>Interface virtualization:</strong> replace a production provider with an in-memory test component or monitored host wrapper.</li>
+              <li><strong>Polyfill adapter:</strong> satisfy one interface version in terms of another where the model permits it.</li>
+              <li><strong>Boundary reduction:</strong> compose internal components before deployment so the host sees only unresolved external capabilities.</li>
+              <li><strong>Policy-oriented imports:</strong> treat each import as an authority request that must be justified.</li>
+              <li><strong>Language-neutral core:</strong> publish stable WIT and allow implementations to vary by language.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Common anti-patterns</h3>
+            <ul>
+              <li><strong>Ambient-authority thinking:</strong> assuming the guest should see the host filesystem or network by default.</li>
+              <li><strong>God interface:</strong> placing unrelated capabilities into one giant contract.</li>
+              <li><strong>ABI leakage:</strong> forcing consumers to understand a source language's internal object representation.</li>
+              <li><strong>Preview confusion:</strong> mixing WASI 0.1, 0.2, and draft 0.3 assumptions without explicitly naming the target.</li>
+              <li><strong>Durable-format confusion:</strong> treating Canonical ABI lowering as a storage or wire protocol.</li>
+              <li><strong>Toolchain drift:</strong> upgrading generators or adapters without a reproducible lock strategy.</li>
+            </ul>
+          </div>
+        </div>
+        <h3>Where the model is especially useful</h3>
+        <div class="grid g4">
+          <div class="card"><h4>Plugin systems</h4><p>Narrow, typed extension surfaces with constrained host access.</p></div>
+          <div class="card"><h4>Edge workloads</h4><p>Portable HTTP handlers where the host owns orchestration.</p></div>
+          <div class="card"><h4>Multi-language libraries</h4><p>Stable contracts across Rust, Go, C, JavaScript, and other ecosystems.</p></div>
+          <div class="card"><h4>Generated code execution</h4><p>Sandboxed units with explicit capability review, useful when code provenance is uncertain.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="advanced" data-title="advanced async wasi 0.3 stream future threads cooperative preemptive virtualizable interfaces versioning resources canonical abi composition">
+      <div class="content">
+        <h2>16 · Advanced model: virtualizable interfaces and async evolution</h2>
+        <p>The deeper value of the Component Model is not merely cross-language calls. It is that interfaces can be implemented, adapted, wrapped, composed, and versioned independently of a specific host implementation.</p>
+        <div class="grid g3">
+          <div class="card"><h3>Virtualizability</h3><p>A WASI interface can be supplied by the host, another component, or an adapter. This opens space for testing, policy enforcement, compatibility shims, observability wrappers, and environment-specific implementations.</p></div>
+          <div class="card"><h3>Async at the component level</h3><p>The official WASI roadmap describes WASI 0.3 as adding native async support to the Component Model and refactoring WASI 0.2 interfaces to use it. It names <code>stream&lt;T&gt;</code> and <code>future&lt;T&gt;</code> as component-level tools.</p></div>
+          <div class="card"><h3>Threads direction</h3><p>The official roadmap describes a post-0.3 incremental direction that includes cooperative and later preemptive threads. This is roadmap material, not a baseline deployment assumption.</p></div>
+        </div>
+        <div class="spec">
+          <h3>Why async belongs in the boundary model</h3>
+          <p>If async behavior is expressed only as host-specific glue, interoperability breaks at precisely the point where modern systems spend much of their time: I/O, streams, cancellation, backpressure, and concurrent waiting. Component-level async allows contracts to state these shapes without depending on a single language runtime's future or promise implementation.</p>
+          <h3>Resource handles as a systems primitive</h3>
+          <p>Resources let components exchange authority-bearing references without exposing internal memory layout. A resource may represent a file descriptor-like entity, HTTP body stream, connection, key-value bucket, model session, database transaction, or device handle. This makes the boundary both typed and intentionally opaque.</p>
+        </div>
+        <div class="callout"><strong>Architectural inference.</strong> The Component Model is best understood as a portable software-boundary substrate. WASI is one important platform built on that substrate, not the full extent of the model.</div>
+      </div>
+    </section>
+
+    <section id="quiz" data-title="quiz knowledge check questions wasi wit component model canonical abi world interface resource capability">
+      <div class="content">
+        <h2>17 · Knowledge check</h2>
+        <p>Each question checks a structural distinction rather than trivia.</p>
+        <div id="quizBox"></div>
+        <div class="card"><h3>Score</h3><div id="quizScore" class="metric">0 / 6</div><p class="small">You can retry any question.</p></div>
+      </div>
+    </section>
+
+    <section id="glossary" data-title="glossary definitions abi canonical abi capability component core wasm guest host interface lift lower module package resource wasi wit world">
+      <div class="content">
+        <h2>18 · Glossary</h2>
+        <input id="glossarySearch" class="search" placeholder="Filter glossary…" />
+        <div id="glossaryGrid" class="glossary-grid"></div>
+      </div>
+    </section>
+
+    <section id="sources" data-title="official sources references links wasi.dev component model bytecode alliance github wasmtime cargo component wit bindgen jco wkg">
+      <div class="content">
+        <h2>19 · Official sources and next reading</h2>
+        <p>This guide is a structured synthesis. Use the official references below for exact, current syntax, version status, and tool APIs.</p>
+        <ol class="source-list">
+          <li><a href="https://wasi.dev/" target="_blank" rel="noopener">WASI.dev introduction</a></li>
+          <li><a href="https://wasi.dev/interfaces" target="_blank" rel="noopener">WASI.dev interfaces and version overview</a></li>
+          <li><a href="https://wasi.dev/roadmap" target="_blank" rel="noopener">WASI.dev roadmap</a></li>
+          <li><a href="https://component-model.bytecodealliance.org/design/why-component-model.html" target="_blank" rel="noopener">Why the Component Model?</a></li>
+          <li><a href="https://component-model.bytecodealliance.org/design/component-model-concepts.html" target="_blank" rel="noopener">Component Model concepts</a></li>
+          <li><a href="https://component-model.bytecodealliance.org/design/wit.html" target="_blank" rel="noopener">WIT reference</a></li>
+          <li><a href="https://component-model.bytecodealliance.org/advanced/canonical-abi.html" target="_blank" rel="noopener">Canonical ABI overview</a></li>
+          <li><a href="https://github.com/WebAssembly/component-model" target="_blank" rel="noopener">WebAssembly Component Model design repository</a></li>
+          <li><a href="https://github.com/WebAssembly/WASI" target="_blank" rel="noopener">WebAssembly WASI repository</a></li>
+          <li><a href="https://github.com/bytecodealliance/cargo-component" target="_blank" rel="noopener">cargo-component repository</a></li>
+          <li><a href="https://github.com/bytecodealliance/wit-bindgen" target="_blank" rel="noopener">wit-bindgen repository</a></li>
+          <li><a href="https://github.com/bytecodealliance/jco" target="_blank" rel="noopener">jco repository</a></li>
+          <li><a href="https://github.com/bytecodealliance/wac" target="_blank" rel="noopener">wac composition tooling repository</a></li>
+          <li><a href="https://github.com/bytecodealliance/wasm-pkg-tools" target="_blank" rel="noopener">wasm-pkg-tools and wkg repository</a></li>
+          <li><a href="https://github.com/bytecodealliance/wasm-tools" target="_blank" rel="noopener">wasm-tools repository</a></li>
+          <li><a href="https://docs.wasmtime.dev/api/wasmtime/component/index.html" target="_blank" rel="noopener">Wasmtime component embedding API</a></li>
+          <li><a href="https://docs.wasmtime.dev/api/wasmtime_wasi/p2/index.html" target="_blank" rel="noopener">Wasmtime WASIp2 host implementation docs</a></li>
+          <li><a href="https://docs.wasmtime.dev/api/wasmtime_wasi/p3/index.html" target="_blank" rel="noopener">Wasmtime experimental WASIp3 docs</a></li>
+        </ol>
+        <div class="callout good"><strong>Recommended reading order.</strong> Start with the Component Model concepts page, then the WIT reference, then the Canonical ABI overview. Read the WASI interface page alongside them so the abstract model stays connected to real host-facing capabilities.</div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="content">
+        <strong>WASI · WIT · Component Model A-to-Z Field Guide</strong><br />
+        <span class="small">Generated as a standalone instructional artifact. Snapshot prepared June 2, 2026. Verify exact tool APIs and draft status against the linked official sources before production adoption.</span>
+      </div>
+    </footer>
+  </main>
+</div>
+<button class="btn mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button>
+
+<script>
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+// Copy buttons
+$$('pre').forEach(pre => {
+  const b=document.createElement('button'); b.className='copy'; b.textContent='copy';
+  b.onclick=async()=>{ try { await navigator.clipboard.writeText(pre.innerText.replace(/^copy\n?/,'')); b.textContent='copied'; setTimeout(()=>b.textContent='copy',900); } catch { b.textContent='select manually'; }};
+  pre.appendChild(b);
+});
+
+// Reading progress and active navigation
+const sections=$$('section');
+const navLinks=$$('#nav a');
+function updateProgress(){
+  const h=document.documentElement; const max=h.scrollHeight-innerHeight;
+  $('#progress').style.width=(max? (scrollY/max*100):0)+'%';
+  let current=sections[0]?.id;
+  sections.forEach(s=>{ if(s.getBoundingClientRect().top < 180) current=s.id; });
+  navLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+current));
+}
+addEventListener('scroll',updateProgress,{passive:true}); updateProgress();
+
+// Sidebar filter
+$('#navSearch').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  navLinks.forEach(a=>a.classList.toggle('hide', !a.textContent.toLowerCase().includes(q)));
+});
+$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+navLinks.forEach(a=>a.onclick=()=>$('#sidebar').classList.remove('open'));
+
+// Explanation depth
+$$('.depth').forEach(b=>b.onclick=()=>{
+  document.body.dataset.depth=b.dataset.depth;
+  $$('.depth').forEach(x=>x.classList.toggle('active',x===b));
+});
+
+// Diagram details
+const mapDetails={
+  source:['Source language','Rust, Go, C, JavaScript/TypeScript, C#, or another language provides author-facing ergonomics. Tooling translates the source-level implementation into core Wasm and component-facing bindings.'],
+  core:['Core Wasm module','The low-level executable substrate: compact instructions, core imports and exports, and linear memory. It is portable, but does not itself define rich cross-language object conventions.'],
+  wit:['WIT','The language-neutral contract. WIT defines packages, interfaces, worlds, imports, exports, structured types, and resources. It describes meaning before language-specific bindings.'],
+  component:['Component','A typed, nestable binary unit built on core Wasm. Components can be composed so that exports satisfy imports, leaving only unresolved external dependencies.'],
+  abi:['Canonical ABI','The shared lift and lower rules that connect component-level values to core Wasm values and linear-memory representations. It prevents each language pair from inventing its own boundary convention.'],
+  runtime:['Runtime / host','The execution authority. The host instantiates components, wires imports, grants or denies capabilities, and may provide WASI implementations or custom interfaces.'],
+  wasi:['WASI interfaces','Standardized WIT-defined platform capabilities such as clocks, random, filesystem, sockets, CLI, and HTTP. WASI is a platform contract, not the entire Component Model.'],
+  platform:['OS / platform services','The actual environment: operating-system resources, cloud services, in-memory fakes, policy proxies, or other components. WASI decouples the interface from the concrete provider.']
+};
+$$('.node').forEach(n=>n.onclick=()=>{
+  $$('.node').forEach(x=>x.classList.remove('active')); n.classList.add('active');
+  const [title,body]=mapDetails[n.dataset.node]; $('#mapDetail').innerHTML=`<h3>${title}</h3><p>${body}</p><p class="small">Selected layer: <code>${n.dataset.node}</code></p>`;
+});
+
+// WIT lab
+const presets={
+  greeter:`package acme:greeter@1.0.0;
+
+interface logger {
+  enum level { debug, info, warn, error }
+  log: func(level: level, message: string);
+}
+
+interface greetings {
+  record profile { name: string, excited: bool }
+  greet: func(person: profile) -> result<string, string>;
+}
+
+world greeter-app {
+  import logger;
+  export greetings;
+}`,
+  plugin:`package acme:plugins@0.4.0;
+
+interface telemetry {
+  emit: func(name: string, value: float64);
+}
+
+interface transform {
+  run: func(input: list<u8>) -> result<list<u8>, string>;
+}
+
+world plugin {
+  import telemetry;
+  export transform;
+}`,
+  resource:`package acme:storage@1.2.0;
+
+interface store {
+  resource bucket {
+    constructor(name: string);
+    put: func(key: string, value: list<u8>);
+    get: func(key: string) -> option<list<u8>>;
+  }
+  copy: func(from: borrow<bucket>, to: borrow<bucket>, key: string);
+}
+
+world storage-plugin {
+  export store;
+}`,
+  http:`package acme:web@0.1.0;
+
+interface logger { log: func(message: string); }
+interface handler {
+  record request { path: string, body: list<u8> }
+  record response { status: u16, body: list<u8> }
+  handle: func(req: request) -> response;
+}
+world web-handler {
+  import logger;
+  export handler;
+}`
+};
+function names(regex,text){ return [...text.matchAll(regex)].map(m=>m[1]); }
+function fillList(sel,items,empty='none detected'){
+  $(sel).innerHTML=items.length?items.map(x=>`<li><code>${x}</code></li>`).join(''):`<li class="small">${empty}</li>`;
+}
+function analyzeWit(){
+  const text=$('#witInput').value;
+  const pkg=(text.match(/\bpackage\s+([^;]+);/)||[])[1]||'no package declaration detected';
+  const interfaces=names(/\binterface\s+([\w-]+)/g,text);
+  const worlds=names(/\bworld\s+([\w-]+)/g,text);
+  const resources=names(/\bresource\s+([\w-]+)/g,text);
+  const imports=names(/\bimport\s+([\w:-]+)/g,text);
+  const exports=names(/\bexport\s+([\w:-]+)/g,text);
+  $('#metricInterfaces').textContent=interfaces.length;
+  $('#metricImports').textContent=imports.length;
+  $('#metricExports').textContent=exports.length;
+  $('#witPackage').innerHTML=`package: <code>${pkg}</code>`;
+  fillList('#worldList',worlds); fillList('#interfaceList',interfaces); fillList('#resourceList',resources);
+  let msg=[];
+  if(worlds.length) msg.push(`The component boundary is expressed by ${worlds.length} world${worlds.length===1?'':'s'}.`);
+  if(imports.length) msg.push(`The component requests ${imports.length} external provider${imports.length===1?'':'s'}: ${imports.map(x=>`<code>${x}</code>`).join(', ')}.`); else msg.push('No imports are visible, so this example is self-contained at the declared WIT boundary.');
+  if(exports.length) msg.push(`It offers ${exports.length} export${exports.length===1?'':'s'}: ${exports.map(x=>`<code>${x}</code>`).join(', ')}.`);
+  if(resources.length) msg.push(`Opaque identity is modeled through resource handle${resources.length===1?'':'s'}: ${resources.map(x=>`<code>${x}</code>`).join(', ')}.`);
+  $('#witInterpretation').innerHTML=msg.join(' ');
+}
+$('#witInput').addEventListener('input',analyzeWit); analyzeWit();
+$$('.preset').forEach(b=>b.onclick=()=>{ $('#witInput').value=presets[b.dataset.preset]; analyzeWit(); });
+
+// Composition lab
+const comps={
+ app:{label:'app:dashboard',imports:['acme:logger','acme:key-value','wasi:clocks','wasi:random'],exports:['acme:dashboard']},
+ logger:{label:'lib:logger',imports:[],exports:['acme:logger']},
+ store:{label:'lib:key-value-store',imports:['wasi:random'],exports:['acme:key-value']},
+ clock:{label:'host:wasi-clocks',imports:[],exports:['wasi:clocks']},
+ random:{label:'host:wasi-random',imports:[],exports:['wasi:random']}
+};
+function renderComposition(){
+  const chosen=$$('.comp:checked').map(x=>x.value);
+  const imports=chosen.flatMap(k=>comps[k].imports.map(i=>({from:comps[k].label,name:i})));
+  const exports=new Set(chosen.flatMap(k=>comps[k].exports));
+  const unresolved=imports.filter(i=>!exports.has(i.name));
+  $('#compGraph').innerHTML=chosen.map(k=>`<div class="flow-box" style="margin:6px 0;text-align:left"><strong>${comps[k].label}</strong><br><span class="small">imports: ${comps[k].imports.join(', ')||'none'}<br>exports: ${comps[k].exports.join(', ')||'none'}</span></div>`).join('')||'<p class="small">No components selected.</p>';
+  $('#compResult').innerHTML=unresolved.length
+    ? `<p class="status maybe">${unresolved.length} unresolved import${unresolved.length===1?'':'s'}</p><ul>${unresolved.map(i=>`<li><code>${i.name}</code> required by <code>${i.from}</code></li>`).join('')}</ul><p class="small">Add a provider component or configure the host linker.</p>`
+    : `<p class="status ok">Fully linked graph</p><p>Every selected import is satisfied by another selected provider. The assembled unit can be instantiated without additional imports for this teaching graph.</p>`;
+}
+$$('.comp').forEach(x=>x.addEventListener('change',renderComposition)); renderComposition();
+
+// ABI explorer
+const abi={
+ string:{lower:['component string','UTF-8 bytes','pointer + length','core Wasm call'],lift:['core pointer + length','read bytes','decode UTF-8','component string'],explain:'Dynamic text crosses the core boundary through an agreed encoding and memory representation rather than a language-specific string object.'},
+ list:{lower:['component list<u8>','contiguous bytes','pointer + length','core Wasm call'],lift:['core pointer + length','read byte range','construct list','component list<u8>'],explain:'Lists require a stable rule for where elements live and how the receiving side learns the sequence length.'},
+ record:{lower:['typed record','flatten fields','core scalar values','core Wasm call'],lift:['core scalars','associate positions','rebuild fields','typed record'],explain:'Records lower through their fields. The interface contract preserves names and meaning while the core boundary receives a mechanically flattened form.'},
+ variant:{lower:['typed variant','discriminant + payload','flattened core values','core Wasm call'],lift:['core discriminant','interpret payload','select case','typed variant'],explain:'Variants need a tag plus case-specific payload handling so both sides agree which alternative is active.'},
+ resource:{lower:['resource object','opaque handle','core integer-like handle','core Wasm call'],lift:['core handle','resource table lookup','managed identity','resource handle'],explain:'Resources cross as opaque handles. Their implementation-specific state remains behind the provider boundary.'}
+};
+let abiMode='lower';
+function renderAbi(){
+ const d=abi[$('#abiType').value]; const arr=d[abiMode];
+ $('#abiFlow').innerHTML=arr.map((x,i)=>`<div class="flow-box">${x}</div>${i<arr.length-1?'<div class="arrow">→</div>':''}`).join('');
+ $('#abiExplain').textContent=d.explain;
+ $('#lowerBtn').classList.toggle('active',abiMode==='lower'); $('#liftBtn').classList.toggle('active',abiMode==='lift');
+}
+$('#abiType').onchange=renderAbi; $('#lowerBtn').onclick=()=>{abiMode='lower';renderAbi()}; $('#liftBtn').onclick=()=>{abiMode='lift';renderAbi()}; renderAbi();
+
+// Capability lab
+function renderCaps(){
+ const caps=new Set($$('.cap:checked').map(x=>x.value));
+ const lines=['component_policy:','  filesystem:'];
+ lines.push(caps.has('read')?'    - map: /data/input\n      rights: [read]':'    [] # no readable directories');
+ if(caps.has('write')) lines.push('    - map: /data/output\n      rights: [write]');
+ lines.push(`  clocks: ${caps.has('clock')?'[monotonic]':'[]'}`);
+ lines.push(`  random: ${caps.has('random')?'enabled':'disabled'}`);
+ lines.push(`  outbound_http: ${caps.has('http')?'enabled # constrain destinations separately':'disabled'}`);
+ $('#capPolicy').textContent=lines.join('\n');
+ const n=caps.size;
+ let text=n===0?'This workload currently has no selected external authority. It can compute over values passed through its own exports, but it cannot reach the modeled environmental services.':`This workload receives ${n} selected capability grant${n===1?'':'s'}. Review each grant against an explicit workload need.`;
+ if(caps.has('http')) text+=' Outbound HTTP is broad unless destination, protocol, and policy constraints are layered on top.';
+ if(caps.has('write')) text+=' Write authority deserves separate scrutiny because it creates persistent side effects.';
+ $('#capAnalysis').textContent=text;
+}
+$$('.cap').forEach(x=>x.addEventListener('change',renderCaps)); renderCaps();
+
+// Generic tabs
+$$('[data-tabs]').forEach(group=>{
+  $$('.tab',group).forEach(tab=>tab.onclick=()=>{
+    $$('.tab',group).forEach(t=>t.classList.toggle('active',t===tab));
+    const scope=group.parentElement; $$('.tab-panel',scope).forEach(p=>p.classList.toggle('active',p.id===tab.dataset.tab));
+  });
+});
+
+// Quiz
+const questions=[
+ {q:'Which layer is the language-neutral contract language?',a:'WIT',opts:['WASI','WIT','Wasmtime'],why:'WIT defines typed contracts. WASI uses WIT; Wasmtime is a runtime.'},
+ {q:'Which concept declares the complete imports and exports of a component?',a:'world',opts:['record','world','adapter'],why:'A world is the component-level boundary shape.'},
+ {q:'What translates component-level values to core Wasm representations?',a:'Canonical ABI',opts:['Canonical ABI','HTTP proxy world','WITX only'],why:'Canonical lowering and lifting provide the mechanical bridge.'},
+ {q:'Which statement best describes WASI 0.2?',a:'A released WIT-defined, Component Model-oriented interface line',opts:['A browser DOM API','A released WIT-defined, Component Model-oriented interface line','A final stable 1.0 operating system'],why:'WASI 0.2 is the most recent released line shown by the official WASI docs and is Component Model-oriented.'},
+ {q:'What should a filesystem import be treated as during deployment review?',a:'An authority request',opts:['An authority request','A harmless implementation detail','A network serialization format'],why:'Imports declare environmental needs and therefore belong in policy review.'},
+ {q:'What is a WIT resource?',a:'An opaque handle to managed identity or state',opts:['A copied source-language object graph','An opaque handle to managed identity or state','A replacement for every database schema'],why:'Resources preserve identity without leaking an implementation-specific object layout.'}
+];
+const answered={};
+function renderQuiz(){
+ $('#quizBox').innerHTML=questions.map((q,i)=>`<div class="quiz-q"><strong>${i+1}. ${q.q}</strong><div>${q.opts.map(o=>`<button class="btn quiz-opt" data-i="${i}" data-o="${encodeURIComponent(o)}">${o}</button>`).join('')}</div><div class="quiz-feedback" id="feedback-${i}">${answered[i]?.text||''}</div></div>`).join('');
+ $$('.quiz-opt').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i,o=decodeURIComponent(b.dataset.o),q=questions[i],ok=o===q.a;
+   answered[i]={ok,text:`<span class="status ${ok?'ok':'no'}">${ok?'Correct.':'Not quite.'}</span> ${q.why}`};
+   renderQuiz();
+ });
+ const score=Object.values(answered).filter(x=>x.ok).length; $('#quizScore').textContent=`${score} / ${questions.length}`;
+}
+renderQuiz();
+
+// Glossary
+const glossary=[
+ ['Adapter','Glue that reconciles one interface or ABI expectation with another.'],
+ ['Canonical ABI','The Component Model calling convention that defines lifting and lowering between component values and core Wasm values and memory.'],
+ ['Capability','A specific authority-bearing permission or service reference granted to a guest, such as access to a selected directory or interface.'],
+ ['Component','A typed, nestable WebAssembly binary unit capable of composition.'],
+ ['Componentize','Transform or wrap a core Wasm artifact into a component-oriented artifact with a typed boundary.'],
+ ['Core Wasm module','The low-level executable WebAssembly unit beneath components.'],
+ ['Export','Functionality a module or component provides to consumers.'],
+ ['Guest','Code executed within a WebAssembly host runtime.'],
+ ['Host','Runtime environment that instantiates Wasm, provides imports, and controls authority.'],
+ ['Import','Dependency a module or component requires from another provider.'],
+ ['Interface','A cohesive WIT collection of types and function signatures.'],
+ ['Lift','Convert a core Wasm representation into a component-level value.'],
+ ['Lower','Convert a component-level value into a core Wasm representation.'],
+ ['Package','A versionable namespace of related WIT files, interfaces, and worlds.'],
+ ['Resource','A WIT-modeled opaque handle to managed identity or state.'],
+ ['WASI','WebAssembly System Interface: a family of portable host-facing interfaces developed for standardization.'],
+ ['WASI 0.1 / Preview 1','Earlier module-oriented WASI line, also called WASIp1 or P1.'],
+ ['WASI 0.2 / Preview 2','Component Model-oriented released WASI line, also called WASIp2 or P2.'],
+ ['WASI 0.3 / P3','Forthcoming async-oriented WASI line; current Wasmtime support is experimental.'],
+ ['WIT','WebAssembly Interface Types: the language-neutral interface description language used by components.'],
+ ['WITX','Earlier interface-description format used for WASI 0.1 APIs.'],
+ ['World','A WIT declaration describing a component boundary through its imports and exports.']
+];
+function renderGloss(){
+ const q=$('#glossarySearch').value.toLowerCase();
+ $('#glossaryGrid').innerHTML=glossary.filter(([t,d])=>(t+' '+d).toLowerCase().includes(q)).map(([t,d])=>`<div class="gloss"><strong>${t}</strong><br><span class="small">${d}</span></div>`).join('');
+}
+$('#glossarySearch').addEventListener('input',renderGloss); renderGloss();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dart A-to-Z: Interactive Field Guide</title>
+<style>
+:root{--bg:#071018;--panel:#0d1a24;--panel2:#112431;--text:#e8f4f7;--muted:#a9c0c8;--accent:#51d5ff;--accent2:#79f2c0;--warn:#ffcc66;--danger:#ff8198;--line:#23414e;--shadow:0 18px 40px rgba(0,0,0,.25);--code:#061016;--chip:#17303c;--max:1480px}
+:root.light{--bg:#edf7f9;--panel:#ffffff;--panel2:#e5f3f6;--text:#10232b;--muted:#4f6871;--accent:#0079a5;--accent2:#007c65;--warn:#8c5c00;--danger:#b22343;--line:#bdd7de;--shadow:0 14px 32px rgba(23,66,75,.12);--code:#0c1c25;--chip:#d8edf1}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.58 Inter,Segoe UI,Arial,sans-serif}
+a{color:var(--accent)} code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace} kbd{padding:.12rem .36rem;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+.top{position:sticky;top:0;z-index:10;background:rgba(7,16,24,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)} .light .top{background:rgba(237,247,249,.93)}
+.topin{max-width:var(--max);margin:auto;padding:10px 18px;display:flex;gap:10px;align-items:center} .brand{font-weight:800;letter-spacing:.03em;white-space:nowrap} .brand em{font-style:normal;color:var(--accent)}
+.search{flex:1;display:flex;gap:8px} input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)} button,.btn{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);padding:8px 10px;font-weight:700} button:hover,.btn:hover{border-color:var(--accent)}
+.layout{max-width:var(--max);margin:auto;display:grid;grid-template-columns:285px minmax(0,1fr);gap:22px;padding:20px 18px 60px} .side{position:sticky;top:66px;height:calc(100vh - 82px);overflow:auto;padding-right:8px} .side h3{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)} .side a{display:block;text-decoration:none;color:var(--muted);padding:5px 8px;border-left:2px solid transparent} .side a:hover,.side a.active{color:var(--text);border-left-color:var(--accent);background:var(--panel)}
+.progress{height:7px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:8px 0 4px} .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+main{min-width:0} section{scroll-margin-top:74px;margin:0 0 20px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)} h1{font-size:clamp(2.2rem,5vw,4.8rem);line-height:1;margin:.15em 0} h2{font-size:1.85rem;margin:.1em 0 .6em} h3{margin:1.2em 0 .45em;color:var(--accent2)} h4{margin:.85em 0 .3em} p{max-width:92ch} .lede{font-size:1.12rem;color:var(--muted);max-width:82ch} .eyebrow{text-transform:uppercase;letter-spacing:.17em;color:var(--accent2);font-size:.76rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px} .card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel2)} .card h3,.card h4{margin-top:0} .chip{display:inline-block;padding:2px 8px;margin:2px 3px 2px 0;border-radius:999px;background:var(--chip);font-size:.77rem;color:var(--muted)}
+.callout{border-left:4px solid var(--accent);background:var(--panel2);padding:11px 14px;margin:13px 0;border-radius:0 8px 8px 0} .callout strong{display:block;margin-bottom:4px} .callout.warn{border-color:var(--warn)} .callout.danger{border-color:var(--danger)} .callout.good{border-color:var(--accent2)}
+.codebox{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)} .codehead{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#102532;color:#b9d8df;font-size:.78rem} .copy{padding:4px 8px;font-size:.73rem;background:#183845;color:#dffaff} pre{margin:0;overflow:auto;padding:14px;color:#daf5ef;line-height:1.48;tab-size:2} .light pre{color:#daf5ef}
+table{border-collapse:collapse;width:100%;display:block;overflow:auto} th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} th{background:var(--panel2);color:var(--accent2)}
+.diagram{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));border-radius:12px;padding:15px;margin:13px 0;overflow:auto} .flow{display:flex;align-items:stretch;gap:8px;min-width:720px} .node{flex:1;min-width:125px;padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:9px} .arrow{display:grid;place-items:center;color:var(--accent);font-size:1.5rem} .node b{display:block;color:var(--accent2)} .small{font-size:.86rem;color:var(--muted)}
+details{margin:9px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel2)} summary{cursor:pointer;padding:10px 12px;font-weight:800;color:var(--accent2)} details>div{padding:0 12px 12px} ul.tight{padding-left:20px} ul.tight li{margin:3px 0} .check{display:flex;gap:8px;align-items:flex-start;margin:6px 0} .check input{margin-top:5px} .lab{border:1px dashed var(--accent);padding:13px;border-radius:10px;background:var(--panel2)} .answer{display:none;margin-top:8px;padding:8px;border-left:3px solid var(--accent2)} .answer.show{display:block} .refs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px} .ref{font-size:.8rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:var(--panel2)} .tag{font-size:.72rem;padding:2px 6px;border-radius:4px;background:var(--chip);color:var(--muted);vertical-align:middle} .stable{color:var(--accent2)} .preview{color:var(--warn)} .experimental{color:var(--danger)}
+.glossary{columns:3 250px;column-gap:16px} .term{break-inside:avoid;margin:0 0 9px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)} .term b{color:var(--accent2)} .hide{display:none!important} .footer{color:var(--muted);padding:12px;text-align:center} .hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0} .stat{border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--panel2)} .stat b{display:block;color:var(--accent2)}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.side{position:relative;top:0;height:auto;max-height:280px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel)}.topin{flex-wrap:wrap}.brand{width:100%}}
+@media print{.top,.side,.copy,.quizbtn{display:none!important}.layout{display:block;max-width:none}section{box-shadow:none;break-inside:avoid}body{background:white;color:black}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="dart">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="dart" data-library-root="../../">
+<header class="top"><div class="topin"><div class="brand"><em>Dart</em> A-to-Z Field Guide</div><div class="search"><input id="search" type="search" placeholder="Filter topics, concepts, commands, and glossary…"><button id="clear">Clear</button></div><button id="theme">Theme</button><button id="expand">Expand</button></div></header>
+<div class="layout">
+<aside class="side">
+  <div class="eyebrow">Progress</div><div class="progress"><i id="bar"></i></div><div class="small"><span id="done">0</span> / <span id="total">0</span> checkpoints complete</div>
+  <h3>Orientation</h3>
+  <a href="#start">0. Map of Dart</a><a href="#setup">1. Setup and first run</a><a href="#syntax">2. Syntax and types</a><a href="#nulls">3. Null safety</a><a href="#control">4. Control and collections</a>
+  <h3>Language core</h3>
+  <a href="#functions">5. Functions and generics</a><a href="#patterns">6. Records and patterns</a><a href="#objects">7. Objects and API design</a><a href="#libraries">8. Libraries and packages</a>
+  <h3>Runtime</h3>
+  <a href="#async">9. Async and concurrency</a><a href="#platforms">10. Platforms and compilation</a><a href="#interop">11. Interoperability</a><a href="#quality">12. Quality, testing, docs</a>
+  <h3>Applied work</h3>
+  <a href="#architectures">13. Architecture recipes</a><a href="#advanced">14. Advanced mechanics</a><a href="#release">15. Modern Dart release map</a><a href="#reference">16. Command reference</a><a href="#glossary">17. Glossary</a><a href="#curriculum">18. Mastery sequence</a>
+</aside>
+<main>
+<section id="start" data-search="orientation overview map language sdk flutter web server cli wasm jit aot">
+<div class="eyebrow">A self-contained, interactive reference</div>
+<h1>Dart<br><span style="color:var(--accent)">from first line to systems design</span></h1>
+<p class="lede">A dense field guide for learning Dart as a language rather than merely as Flutter syntax. It covers the core language, package discipline, asynchronous execution, isolates, command-line and server work, web compilation, native interop, API design, testing, and the modern Dart 3.x feature surface.</p>
+<div class="hero-stats"><div class="stat"><b>19 sections</b>progressive and searchable</div><div class="stat"><b>Offline-capable</b>embedded visuals and interactions</div><div class="stat"><b>Verified baseline</b>Dart 3.12 documentation, June 2026</div></div>
+<aside class="callout good"><strong>How to use this guide</strong><div>Read sections 0–9 in order for a complete working model. Use sections 10–18 as a field reference. Checkpoints persist in your browser. Code blocks can be copied into a local Dart package or <a href="https://dartpad.dev/" target="_blank" rel="noreferrer">DartPad</a>.</div></aside>
+<h3>The language in one visual</h3>
+<div class="diagram"><div class="flow"><div class="node"><b>Dart source</b><span class="small">Sound types, classes, functions, records, patterns, async APIs</span></div><div class="arrow">→</div><div class="node"><b>Analyzer + tools</b><span class="small">format, analyze, test, doc, pub, build</span></div><div class="arrow">→</div><div class="node"><b>Development</b><span class="small">VM with JIT for iteration and hot reload workflows</span></div><div class="arrow">→</div><div class="node"><b>Deployment targets</b><span class="small">native machine code, JavaScript, browser-oriented Wasm, snapshots</span></div></div></div>
+<div class="grid"><div class="card"><h3>What Dart is</h3><p>An object-oriented, soundly typed language with optional local annotations, first-class functions, mixin-based reuse, structured concurrency primitives, and multi-target compilation.</p></div><div class="card"><h3>What Dart is not</h3><p>It is not only Flutter. The Dart SDK supports command-line programs, backend services, web apps, package tooling, native interop, and reusable libraries.</p></div><div class="card"><h3>Design center</h3><p>Dart favors readable application code, fast iteration, explicit API contracts, and a runtime model suitable for event-driven user interfaces and services.</p></div></div>
+<div class="refs"><a class="ref" href="https://dart.dev/overview" target="_blank" rel="noreferrer">Dart overview ↗</a><a class="ref" href="https://dart.dev/language" target="_blank" rel="noreferrer">Introduction to Dart ↗</a><a class="ref" href="https://dart.dev/tools/sdk" target="_blank" rel="noreferrer">Dart SDK overview ↗</a></div>
+<label class="check"><input type="checkbox" data-check="map"><span>I can describe Dart source, tooling, development execution, and deployment as separate layers.</span></label>
+</section>
+
+<section id="setup" data-search="install setup dart sdk chocolatey brew apt flutter sdk dart create run format analyze test doc pub get package layout">
+<div class="eyebrow">1 · Setup</div><h2>Install, create, run, inspect</h2>
+<p>The standalone SDK is appropriate for CLI, server, web-only, and library work. Flutter includes the full Dart SDK, so Flutter developers normally install Flutter rather than a second Dart SDK.</p>
+<div class="grid"><div class="card"><h3>Windows</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>PowerShell</span><button class="copy" type="button">Copy</button></div><pre><code>choco install dart-sdk
+dart --version</code></pre></div></div><div class="card"><h3>macOS</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>brew tap dart-lang/dart
+brew install dart
+dart --version</code></pre></div></div><div class="card"><h3>Ubuntu or Debian</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>sudo apt-get update &amp;&amp; sudo apt-get install dart
+dart --version</code></pre></div></div></div>
+<aside class="callout warn"><strong>Use the official install page for OS-specific repository setup</strong><div>The Linux commands above assume the Dart package repository is already configured. The official installation guide contains the current GPG and repository setup steps.</div></aside>
+<h3>Create a package</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>dart create -t console signal_console
+cd signal_console
+dart run
+dart format .
+dart analyze
+dart test</code></pre></div>
+<div class="diagram"><div class="flow"><div class="node"><b>bin/</b><span class="small">Executable entry points</span></div><div class="node"><b>lib/</b><span class="small">Public package API and implementation</span></div><div class="node"><b>test/</b><span class="small">Automated tests</span></div><div class="node"><b>pubspec.yaml</b><span class="small">Package identity, SDK constraint, dependencies</span></div><div class="node"><b>analysis_options.yaml</b><span class="small">Analyzer and lint policy</span></div></div></div>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>bin/dart_guide.dart</span><button class="copy" type="button">Copy</button></div><pre><code>void main(List&lt;String&gt; args) {
+  final subject = args.isEmpty ? &#x27;world&#x27; : args.join(&#x27; &#x27;);
+  print(&#x27;Hello, $subject!&#x27;);
+}</code></pre></div>
+<h3>Command rhythm</h3><table><tr><th>During editing</th><th>Before commit</th><th>Before release</th></tr><tr><td><code>dart run</code><br><code>dart format .</code></td><td><code>dart analyze</code><br><code>dart test</code></td><td><code>dart pub outdated</code><br><code>dart doc</code><br><code>dart pub publish --dry-run</code></td></tr></table>
+<div class="refs"><a class="ref" href="https://dart.dev/get-dart" target="_blank" rel="noreferrer">Get Dart ↗</a><a class="ref" href="https://dart.dev/tools/dart-create" target="_blank" rel="noreferrer">dart create ↗</a><a class="ref" href="https://dart.dev/tools/dart-tool" target="_blank" rel="noreferrer">Dart CLI ↗</a><a class="ref" href="https://dart.dev/tools/pub/package-layout" target="_blank" rel="noreferrer">Package layout ↗</a></div>
+<label class="check"><input type="checkbox" data-check="setup"><span>I can create a console package and run format, analyze, and test.</span></label>
+</section>
+
+<section id="syntax" data-search="syntax variables final const var late dynamic object numbers string interpolation bool list set map rune symbol comments documentation annotations cascade null aware spread digit separators wildcard">
+<div class="eyebrow">2 · Syntax fundamentals</div><h2>Values, variables, literals, and expression fluency</h2>
+<p>Dart is statically and soundly typed, but local type annotations are often omitted because inference is strong. Use explicit types where they communicate an API boundary; use <code>var</code> when the initializer already makes the type obvious.</p>
+<div class="grid"><div class="card"><h3><code>var</code></h3><p>Infer a mutable variable’s static type from its initializer.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Inference</span><button class="copy" type="button">Copy</button></div><pre><code>var count = 1;      // inferred int
+count += 1;
+// count = &#x27;two&#x27;;       // static error</code></pre></div></div><div class="card"><h3><code>final</code></h3><p>Assign once at runtime.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Single assignment</span><button class="copy" type="button">Copy</button></div><pre><code>final startedAt = DateTime.now();
+// startedAt = DateTime.now(); // error</code></pre></div></div><div class="card"><h3><code>const</code></h3><p>Create a compile-time constant value.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Compile-time constant</span><button class="copy" type="button">Copy</button></div><pre><code>const retries = 3;
+const origin = Point(0, 0);</code></pre></div></div><div class="card"><h3><code>late</code></h3><p>Defer initialization. Useful when initialization order is known but not immediate. Misuse moves failure to runtime.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Deferred initialization</span><button class="copy" type="button">Copy</button></div><pre><code>late final String token;
+token = loadToken();
+print(token);</code></pre></div></div></div>
+<h3>Built-in literal families</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Literal survey</span><button class="copy" type="button">Copy</button></div><pre><code>final answer = 42;
+final readable = 1_000_000; // digit separators
+final ratio = 0.75;
+final enabled = true;
+final message = &#x27;answer: $answer&#x27;;
+final multiline = &#x27;&#x27;&#x27;
+line one
+line two
+&#x27;&#x27;&#x27;;
+final tags = &lt;String&gt;{&#x27;dart&#x27;, &#x27;typed&#x27;, &#x27;portable&#x27;};
+final ports = &lt;String, int&gt;{&#x27;http&#x27;: 80, &#x27;https&#x27;: 443};
+final values = &lt;int&gt;[1, 2, 3];</code></pre></div>
+<h3>Operators worth internalizing</h3><table><tr><th>Family</th><th>Operators</th><th>Use</th></tr><tr><td>Null-aware</td><td><code>?.</code> <code>?[]</code> <code>??</code> <code>??=</code> <code>!</code></td><td>Operate safely around nullable values; use <code>!</code> sparingly because it asserts rather than proves.</td></tr><tr><td>Cascade</td><td><code>..</code> <code>?..</code></td><td>Apply several operations to the same object while preserving the receiver expression.</td></tr><tr><td>Type</td><td><code>is</code> <code>is!</code> <code>as</code></td><td>Runtime tests and casts. Favor promotion after <code>is</code> checks over unnecessary casts.</td></tr><tr><td>Integer</td><td><code>~/</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code> <code>&gt;&gt;&gt;</code></td><td>Truncating division and bit operations.</td></tr></table>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>Cascades and null-aware access</span><button class="copy" type="button">Copy</button></div><pre><code>final buffer = StringBuffer()
+  ..write(&#x27;Dart&#x27;)
+  ..write(&#x27; &#x27;)
+  ..writeln(&#x27;guide&#x27;);
+
+String? maybeName;
+final display = maybeName?.trim().isNotEmpty == true
+    ? maybeName!.trim()
+    : &#x27;anonymous&#x27;;</code></pre></div>
+<h3>Comments and API documentation</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Documentation comments</span><button class="copy" type="button">Copy</button></div><pre><code>/// Returns a normalized identifier for [raw].
+///
+/// Throws [FormatException] when [raw] contains no usable characters.
+String normalizeId(String raw) {
+  final normalized = raw.trim().toLowerCase().replaceAll(&#x27; &#x27;, &#x27;-&#x27;);
+  if (normalized.isEmpty) throw FormatException(&#x27;empty identifier&#x27;);
+  return normalized;
+}</code></pre></div>
+<div class="refs"><a class="ref" href="https://dart.dev/language/variables" target="_blank" rel="noreferrer">Variables ↗</a><a class="ref" href="https://dart.dev/language/built-in-types" target="_blank" rel="noreferrer">Built-in types ↗</a><a class="ref" href="https://dart.dev/language/operators" target="_blank" rel="noreferrer">Operators ↗</a><a class="ref" href="https://dart.dev/language/comments" target="_blank" rel="noreferrer">Comments ↗</a></div>
+<label class="check"><input type="checkbox" data-check="syntax"><span>I can choose among var, final, const, and late, and I understand the risk of null assertions.</span></label>
+</section>
+
+<section id="nulls" data-search="null safety nullable non-nullable object object? never null bottom top promotion flow analysis late bang question mark required">
+<div class="eyebrow">3 · Type system</div><h2>Sound null safety and the type lattice</h2>
+<p>In modern Dart, a value whose static type is <code>String</code> is not allowed to be <code>null</code>. A nullable value must be declared as <code>String?</code>. The compiler uses flow analysis to promote values after guards.</p>
+<div class="diagram"><div class="flow"><div class="node"><b>Object?</b><span class="small">Top of the nullable world</span></div><div class="arrow">↙ ↘</div><div class="node"><b>Object</b><span class="small">Non-null object values</span></div><div class="node"><b>Null</b><span class="small">The null value’s type</span></div><div class="arrow">↓</div><div class="node"><b>Never</b><span class="small">Bottom type: code paths that do not return</span></div></div></div>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>Promotion and Never</span><button class="copy" type="button">Copy</button></div><pre><code>String describe(String? input) {
+  if (input == null) return &#x27;missing&#x27;;
+  // Promoted from String? to String after the guard.
+  return &#x27;${input.length} characters&#x27;;
+}
+
+Never fail(String message) =&gt; throw StateError(message);
+
+String requireToken(String? token) {
+  if (token == null) fail(&#x27;token required&#x27;);
+  return token; // promoted because fail() returns Never
+}</code></pre></div>
+<div class="grid"><div class="card"><h3>Prefer proof</h3><p>Use guards, pattern checks, and null-aware operations so the analyzer can prove safety.</p></div><div class="card"><h3>Use <code>!</code> narrowly</h3><p>The null assertion operator changes a static assumption into a runtime obligation. Treat it as a boundary tool, not a routine shortcut.</p></div><div class="card"><h3>Model absence deliberately</h3><p>A nullable value means absence is part of the domain. Otherwise use a non-null type, a sealed result, or an exception boundary.</p></div></div>
+<div class="lab"><b>Predict the analyzer</b><p>Which line is unsafe?</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Mini exercise</span><button class="copy" type="button">Copy</button></div><pre><code>String? value = readMaybe();
+print(value.length);
+if (value != null) print(value.length);</code></pre></div><button class="quizbtn">Reveal answer</button><div class="answer">The first <code>value.length</code> is unsafe because <code>value</code> is still <code>String?</code>. Inside the guard, flow analysis promotes it to <code>String</code>.</div></div>
+<div class="refs"><a class="ref" href="https://dart.dev/null-safety/understanding-null-safety" target="_blank" rel="noreferrer">Understanding null safety ↗</a><a class="ref" href="https://dart.dev/language/variables" target="_blank" rel="noreferrer">Variables and null safety ↗</a><a class="ref" href="https://dart.dev/blog/announcing-dart-3" target="_blank" rel="noreferrer">Dart 3 announcement ↗</a></div>
+<label class="check"><input type="checkbox" data-check="nulls"><span>I can model absence explicitly and use guards to obtain type promotion.</span></label>
+</section>
+
+<section id="control" data-search="control flow if switch switch expression for while loop collection elements spread null aware elements if case exception try catch finally throw rethrow labels">
+<div class="eyebrow">4 · Control flow</div><h2>Branches, loops, exceptions, and collection elements</h2>
+<h3>Statements and expressions</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Switch expressions and if-case</span><button class="copy" type="button">Copy</button></div><pre><code>String category(int status) =&gt; switch (status) {
+  &gt;= 200 &amp;&amp; &lt; 300 =&gt; &#x27;success&#x27;,
+  &gt;= 400 &amp;&amp; &lt; 500 =&gt; &#x27;client-error&#x27;,
+  &gt;= 500 =&gt; &#x27;server-error&#x27;,
+  _ =&gt; &#x27;other&#x27;,
+};
+
+void inspect(Object value) {
+  if (value case {&#x27;kind&#x27;: String kind, &#x27;count&#x27;: int count}) {
+    print(&#x27;$kind: $count&#x27;);
+  }
+}</code></pre></div>
+<h3>Collections are programmable literals</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Collection elements</span><button class="copy" type="button">Copy</button></div><pre><code>final includeDebug = true;
+final maybeTag = readTag();
+final base = [&#x27;format&#x27;, &#x27;analyze&#x27;];
+
+final tasks = &lt;String&gt;[
+  ...base,
+  if (includeDebug) &#x27;debug&#x27;,
+  for (final platform in [&#x27;native&#x27;, &#x27;web&#x27;]) &#x27;build:$platform&#x27;,
+  ?maybeTag, // null-aware element: omitted when null
+];</code></pre></div>
+<p>Modern Dart collections support spread elements, null-aware spread elements, conditional elements, loop elements, and null-aware individual elements. This keeps small data assembly logic local and readable.</p>
+<h3>Exceptions define failure boundaries</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Typed exception handling</span><button class="copy" type="button">Copy</button></div><pre><code>Future&lt;String&gt; loadConfig(File file) async {
+  try {
+    return await file.readAsString();
+  } on FileSystemException catch (error, stack) {
+    logWarning(error, stack);
+    rethrow;
+  } finally {
+    metrics.increment(&#x27;config.load.attempt&#x27;);
+  }
+}</code></pre></div>
+<aside class="callout warn"><strong>Do not use exceptions as routine branching</strong><div>Use exceptions for exceptional failure boundaries. Use records, nullable values, or sealed result types when failure is expected and callers should branch on it.</div></aside>
+<div class="refs"><a class="ref" href="https://dart.dev/language/branches" target="_blank" rel="noreferrer">Branches ↗</a><a class="ref" href="https://dart.dev/language/loops" target="_blank" rel="noreferrer">Loops ↗</a><a class="ref" href="https://dart.dev/language/error-handling" target="_blank" rel="noreferrer">Error handling ↗</a><a class="ref" href="https://dart.dev/language/collections" target="_blank" rel="noreferrer">Collections ↗</a><a class="ref" href="https://dart.dev/language/collections#collection-elements" target="_blank" rel="noreferrer">Collection elements ↗</a></div>
+<label class="check"><input type="checkbox" data-check="control"><span>I can use switch expressions, if-case, and programmable collection literals.</span></label>
+</section>
+
+<section id="functions" data-search="functions arrow syntax closure lexical scope first class function typedef callback named parameters optional positional required generics bounds inference f bounds function object callable">
+<div class="eyebrow">5 · Composition</div><h2>Functions, closures, parameters, and generics</h2>
+<p>Functions are objects. They can be stored, passed, returned, typed, and invoked through higher-order APIs. Dart APIs typically use named parameters when call-site clarity matters.</p>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>Higher-order generic function</span><button class="copy" type="button">Copy</button></div><pre><code>typedef Predicate&lt;T&gt; = bool Function(T value);
+
+List&lt;T&gt; retain&lt;T&gt;(Iterable&lt;T&gt; values, Predicate&lt;T&gt; keep) =&gt;
+    [for (final value in values) if (keep(value)) value];
+
+void main() {
+  final threshold = 10; // captured by the closure
+  final large = retain([3, 12, 18], (value) =&gt; value &gt;= threshold);
+  print(large); // [12, 18]
+}</code></pre></div>
+<h3>Parameter design</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Named parameters and defaults</span><button class="copy" type="button">Copy</button></div><pre><code>Uri buildUri(
+  String host, {
+  String scheme = &#x27;https&#x27;,
+  int? port,
+  required String path,
+  Map&lt;String, String&gt; query = const {},
+}) =&gt; Uri(
+  scheme: scheme,
+  host: host,
+  port: port,
+  path: path,
+  queryParameters: query.isEmpty ? null : query,
+);</code></pre></div>
+<table><tr><th>Technique</th><th>Prefer it when</th><th>Watch for</th></tr><tr><td>Named parameters</td><td>Arguments need call-site meaning or optional configuration.</td><td>Use <code>required</code> for semantically mandatory named values.</td></tr><tr><td>Positional parameters</td><td>The argument order is natural, compact, and stable.</td><td>Too many positionals make call sites opaque.</td></tr><tr><td>Generics</td><td>The algorithm is structurally reusable while preserving types.</td><td>Do not erase useful type information into <code>dynamic</code>.</td></tr><tr><td>Typedefs</td><td>A function signature or record shape deserves a domain name.</td><td>A typedef aliases a type; it does not create a new runtime type.</td></tr></table>
+<h3>Bounded type parameters</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Generic bound</span><button class="copy" type="button">Copy</button></div><pre><code>T maxByScore&lt;T extends Scored&gt;(T a, T b) =&gt; a.score &gt;= b.score ? a : b;
+
+abstract interface class Scored {
+  num get score;
+}</code></pre></div>
+<div class="refs"><a class="ref" href="https://dart.dev/language/functions" target="_blank" rel="noreferrer">Functions ↗</a><a class="ref" href="https://dart.dev/language/generics" target="_blank" rel="noreferrer">Generics ↗</a><a class="ref" href="https://dart.dev/language/typedefs" target="_blank" rel="noreferrer">Typedefs ↗</a></div>
+<label class="check"><input type="checkbox" data-check="functions"><span>I can design a typed callback API with named parameters and generic preservation.</span></label>
+</section>
+
+<section id="patterns" data-search="records patterns destructuring switch sealed exhaustive relational logical list map object record wildcard guard pattern matching">
+<div class="eyebrow">6 · Data-oriented Dart</div><h2>Records, patterns, destructuring, and exhaustive decisions</h2>
+<p>Records are anonymous, immutable, fixed-size, heterogeneous typed aggregates. Patterns inspect and destructure values. Together they make small data transformations concise without forcing a class for every intermediate shape.</p>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>Record return and destructuring</span><button class="copy" type="button">Copy</button></div><pre><code>(String, int) parseLabel(String raw) {
+  final parts = raw.split(&#x27;:&#x27;);
+  return (parts.first, int.parse(parts.last));
+}
+
+void main() {
+  final (name, count) = parseLabel(&#x27;workers:4&#x27;);
+  print(&#x27;$name =&gt; $count&#x27;);
+}</code></pre></div>
+<h3>Patterns turn shape into control flow</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Sealed result with exhaustive switch</span><button class="copy" type="button">Copy</button></div><pre><code>sealed class Result&lt;T&gt; {}
+final class Ok&lt;T&gt; extends Result&lt;T&gt; {
+  Ok(this.value);
+  final T value;
+}
+final class Err&lt;T&gt; extends Result&lt;T&gt; {
+  Err(this.message);
+  final String message;
+}
+
+String render(Result&lt;int&gt; result) =&gt; switch (result) {
+  Ok(value: final value) when value &gt; 0 =&gt; &#x27;positive: $value&#x27;,
+  Ok(value: final value) =&gt; &#x27;value: $value&#x27;,
+  Err(message: final message) =&gt; &#x27;error: $message&#x27;,
+};</code></pre></div>
+<div class="diagram"><div class="flow"><div class="node"><b>Value arrives</b><span class="small">Object, record, list, map, scalar</span></div><div class="arrow">→</div><div class="node"><b>Pattern matches shape</b><span class="small">Destructure and bind fields</span></div><div class="arrow">→</div><div class="node"><b>Guard refines branch</b><span class="small"><code>when</code> applies an additional condition</span></div><div class="arrow">→</div><div class="node"><b>Exhaustive result</b><span class="small">Compiler checks sealed-family coverage</span></div></div></div>
+<h3>Common pattern families</h3><table><tr><th>Pattern</th><th>Example</th><th>Purpose</th></tr><tr><td>Record</td><td><code>var (x, y) = point;</code></td><td>Bind positional or named record fields.</td></tr><tr><td>List</td><td><code>[first, ..., last]</code></td><td>Inspect sequences.</td></tr><tr><td>Map</td><td><code>{'id': int id}</code></td><td>Read known keys. Missing required keys can throw during destructuring.</td></tr><tr><td>Object</td><td><code>User(name: final name)</code></td><td>Bind getter results by shape.</td></tr><tr><td>Logical</td><td><code>&gt;= 200 &amp;&amp; &lt; 300</code></td><td>Combine constraints.</td></tr><tr><td>Wildcard</td><td><code>_</code></td><td>Match without binding.</td></tr></table>
+<div class="refs"><a class="ref" href="https://dart.dev/language/records" target="_blank" rel="noreferrer">Records ↗</a><a class="ref" href="https://dart.dev/language/patterns" target="_blank" rel="noreferrer">Patterns ↗</a><a class="ref" href="https://dart.dev/language/pattern-types" target="_blank" rel="noreferrer">Pattern types ↗</a></div>
+<label class="check"><input type="checkbox" data-check="patterns"><span>I can choose records for small structural data and sealed classes for domain variants.</span></label>
+</section>
+
+<section id="objects" data-search="classes constructors factory redirecting named const tear off inheritance abstract interface final base sealed mixin enum extension methods extension types dot shorthands primary constructors api design object oriented">
+<div class="eyebrow">7 · Object model</div><h2>Classes, constructors, reuse, and API boundaries</h2>
+<p>Every Dart object is an instance of a class. Each class has a single superclass, while mixins provide reusable member implementations across hierarchies. Modern Dart also provides class modifiers to state which forms of extension and implementation are allowed outside a library.</p>
+<h3>Constructor toolbox</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Generative, named, redirecting, const, and factory patterns</span><button class="copy" type="button">Copy</button></div><pre><code>class UserId {
+  const UserId(this.value);
+  final String value;
+}
+
+class User {
+  const User({required this.id, required this.name});
+  User.guest() : this(id: const UserId(&#x27;guest&#x27;), name: &#x27;Guest&#x27;);
+
+  final UserId id;
+  final String name;
+
+  factory User.fromJson(Map&lt;String, Object?&gt; json) =&gt; User(
+    id: UserId(json[&#x27;id&#x27;] as String),
+    name: json[&#x27;name&#x27;] as String,
+  );
+}</code></pre></div>
+<h3>Class modifiers communicate architecture</h3><table><tr><th>Modifier</th><th>Intent outside the defining library</th><th>Typical use</th></tr><tr><td><code>abstract</code></td><td>Cannot instantiate directly.</td><td>Partial implementation or contract base.</td></tr><tr><td><code>interface</code></td><td>Can implement, cannot extend.</td><td>Stable external contract.</td></tr><tr><td><code>base</code></td><td>Can extend, cannot implement.</td><td>Preserve inherited implementation assumptions.</td></tr><tr><td><code>final</code></td><td>Cannot extend or implement.</td><td>Closed concrete implementation.</td></tr><tr><td><code>sealed</code></td><td>Subtype family stays in the same library.</td><td>Closed variants and exhaustive switches.</td></tr><tr><td><code>mixin</code></td><td>Reusable member implementation with <code>with</code>.</td><td>Cross-hierarchy behavior reuse.</td></tr></table>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>Interface + mixin + final implementation</span><button class="copy" type="button">Copy</button></div><pre><code>abstract interface class Logger {
+  void write(String message);
+}
+
+mixin Timestamped {
+  String stamp() =&gt; DateTime.now().toIso8601String();
+}
+
+final class ConsoleLogger with Timestamped implements Logger {
+  @override
+  void write(String message) =&gt; print(&#x27;[${stamp()}] $message&#x27;);
+}</code></pre></div>
+<h3>Extensions versus extension types</h3><div class="grid"><div class="card"><h3>Extension method</h3><p>Adds statically resolved convenience members to an existing type without changing the type.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Extension method</span><button class="copy" type="button">Copy</button></div><pre><code>extension Clean on String {
+  String get compact =&gt; trim().replaceAll(RegExp(r&#x27;\s+&#x27;), &#x27; &#x27;);
+}</code></pre></div></div><div class="card"><h3>Extension type</h3><p>Creates a static-only interface around a representation type. It compiles away at runtime and can prevent nonsensical operations at compile time.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Extension type</span><button class="copy" type="button">Copy</button></div><pre><code>extension type UserId(String value) {
+  bool get isValid =&gt; value.isNotEmpty;
+}</code></pre></div></div></div>
+<h3>Dot shorthands <span class="tag stable">modern stable syntax</span></h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Contextual dot shorthand</span><button class="copy" type="button">Copy</button></div><pre><code>class Point {
+  const Point(this.x, this.y);
+  const Point.origin() : x = 0, y = 0;
+  final double x, y;
+}
+
+Point origin = .origin();
+List&lt;int&gt; zeros = .filled(3, 0);</code></pre></div>
+<h3>Primary constructors <span class="tag experimental">experimental</span></h3><p>Primary constructors compress field and constructor declarations into a class header. The official documentation marks them as requiring language version 3.13 and the Dart 3.12 announcement describes the feature as experimental. Do not assume they are appropriate for production baselines yet.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Primary constructor preview</span><button class="copy" type="button">Copy</button></div><pre><code>// Experimental syntax; not a production baseline.
+class Point(final int x, final int y);</code></pre></div>
+<div class="refs"><a class="ref" href="https://dart.dev/language/classes" target="_blank" rel="noreferrer">Classes ↗</a><a class="ref" href="https://dart.dev/language/constructors" target="_blank" rel="noreferrer">Constructors ↗</a><a class="ref" href="https://dart.dev/language/class-modifiers" target="_blank" rel="noreferrer">Class modifiers ↗</a><a class="ref" href="https://dart.dev/language/mixins" target="_blank" rel="noreferrer">Mixins ↗</a><a class="ref" href="https://dart.dev/language/extension-methods" target="_blank" rel="noreferrer">Extension methods ↗</a><a class="ref" href="https://dart.dev/language/extension-types" target="_blank" rel="noreferrer">Extension types ↗</a><a class="ref" href="https://dart.dev/language/dot-shorthands" target="_blank" rel="noreferrer">Dot shorthands ↗</a><a class="ref" href="https://dart.dev/language/primary-constructors" target="_blank" rel="noreferrer">Primary constructors ↗</a></div>
+<label class="check"><input type="checkbox" data-check="objects"><span>I can use modifiers to express whether an API is extensible, implementable, or closed.</span></label>
+</section>
+
+<section id="libraries" data-search="libraries imports exports privacy underscore parts packages pub pubspec yaml dependencies dev dependencies sdk constraint path git hosted dependency override pubspec_overrides workspace monorepo publish library unit privacy">
+<div class="eyebrow">8 · Modular code</div><h2>Libraries, imports, packages, and pub workspaces</h2>
+<p>Every Dart file, together with any <code>part</code> files, is a library. Libraries are privacy units: identifiers beginning with an underscore are private to the library. Packages distribute libraries and define dependency metadata through <code>pubspec.yaml</code>.</p>
+<h3>Imports are explicit architecture edges</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Imports, prefixes, combinators, and exports</span><button class="copy" type="button">Copy</button></div><pre><code>import &#x27;dart:convert&#x27;;
+import &#x27;package:http/http.dart&#x27; as http;
+import &#x27;src/internal_parser.dart&#x27; show parsePayload;
+export &#x27;src/public_types.dart&#x27;;</code></pre></div>
+<div class="grid"><div class="card"><h3><code>lib/</code></h3><p>Reusable library code. Public imports should normally use <code>package:</code> URIs rather than reaching into another package’s <code>lib/src</code>.</p></div><div class="card"><h3><code>lib/src/</code></h3><p>Conventional internal implementation area. Export deliberately through a public library file.</p></div><div class="card"><h3><code>bin/</code></h3><p>Executable entry points.</p></div><div class="card"><h3><code>tool/</code></h3><p>Package-specific scripts for maintenance or generation.</p></div></div>
+<h3>Minimal pubspec</h3><div class="codebox" data-lang="yaml"><div class="codehead"><span>pubspec.yaml</span><button class="copy" type="button">Copy</button></div><pre><code>name: signal_console
+description: A small Dart CLI package.
+version: 0.1.0
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  http: ^1.0.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0</code></pre></div>
+<h3>Dependency workflow</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Common pub commands</span><button class="copy" type="button">Copy</button></div><pre><code>dart pub add http
+dart pub add dev:test
+dart pub get
+dart pub outdated
+dart pub upgrade
+dart pub deps
+dart pub publish --dry-run</code></pre></div>
+<h3>Core library orientation</h3><table><tr><th>Library</th><th>Role</th><th>Platform note</th></tr><tr><td><code>dart:core</code></td><td>Built-in objects, strings, numbers, collections interfaces, dates, regex, and essential utilities. Imported automatically.</td><td>All Dart platforms.</td></tr><tr><td><code>dart:async</code></td><td><code>Future</code>, <code>Stream</code>, controllers, timers, and zones.</td><td>All Dart platforms.</td></tr><tr><td><code>dart:convert</code></td><td>JSON, UTF-8, and codec composition.</td><td>All Dart platforms.</td></tr><tr><td><code>dart:collection</code></td><td>Additional collection implementations and helpers.</td><td>All Dart platforms.</td></tr><tr><td><code>dart:math</code></td><td>Mathematical functions, constants, and random generation.</td><td>All Dart platforms.</td></tr><tr><td><code>dart:io</code></td><td>Files, sockets, processes, and native I/O.</td><td>Native apps; not browser code.</td></tr></table>
+<div class="codebox" data-lang="dart"><div class="codehead"><span>Native file + JSON boundary</span><button class="copy" type="button">Copy</button></div><pre><code>import &#x27;dart:convert&#x27;;
+import &#x27;dart:io&#x27;;
+
+Future&lt;Map&lt;String, Object?&gt;&gt; readConfig(File file) async {
+  final raw = await file.readAsString();
+  return jsonDecode(raw) as Map&lt;String, Object?&gt;;
+}</code></pre></div>
+<h3>Workspaces for monorepos</h3><div class="codebox" data-lang="yaml"><div class="codehead"><span>root pubspec.yaml</span><button class="copy" type="button">Copy</button></div><pre><code>name: atlas_workspace
+publish_to: none
+environment:
+  sdk: ^3.12.0
+workspace:
+  - packages/core
+  - packages/cli
+  - packages/server</code></pre></div>
+<p>Pub workspaces use a shared dependency resolution across packages. This reduces analyzer overhead and forces dependency conflicts to surface coherently when packages are intended to work together.</p>
+<aside class="callout warn"><strong>Overrides are temporary instruments</strong><div><code>dependency_overrides</code> and <code>pubspec_overrides.yaml</code> can help local development, but they can also bypass compatibility claims. Keep overrides deliberate and reviewable.</div></aside>
+<div class="refs"><a class="ref" href="https://dart.dev/language/libraries" target="_blank" rel="noreferrer">Libraries and imports ↗</a><a class="ref" href="https://dart.dev/tools/pub/pubspec" target="_blank" rel="noreferrer">Pubspec ↗</a><a class="ref" href="https://dart.dev/tools/pub/dependencies" target="_blank" rel="noreferrer">Dependencies ↗</a><a class="ref" href="https://dart.dev/tools/pub/create-packages" target="_blank" rel="noreferrer">Creating packages ↗</a><a class="ref" href="https://dart.dev/tools/pub/workspaces" target="_blank" rel="noreferrer">Pub workspaces ↗</a></div>
+<label class="check"><input type="checkbox" data-check="libraries"><span>I can structure a package with a narrow public API and use a workspace for related packages.</span></label>
+</section>
+
+<section id="async" data-search="async await future stream event loop microtask isolate Isolate.run sendport receiveport zones runZonedGuarded concurrency parallel blocking cpu io asynchronous">
+<div class="eyebrow">9 · Runtime model</div><h2>Futures, streams, event loops, isolates, and zones</h2>
+<p>Concurrency in Dart spans asynchronous APIs such as <code>Future</code> and <code>Stream</code>, plus isolates for work that should execute with isolated memory and its own event loop. Do not confuse non-blocking asynchronous work with parallel CPU execution.</p>
+<div class="diagram"><div class="flow"><div class="node"><b>Main isolate</b><span class="small">Own memory + event loop</span></div><div class="arrow">→</div><div class="node"><b>Future</b><span class="small">One eventual result</span></div><div class="node"><b>Stream</b><span class="small">Sequence of values, errors, completion</span></div><div class="arrow">→</div><div class="node"><b>Isolate.run</b><span class="small">Move CPU-heavy work away from the main isolate</span></div><div class="arrow">→</div><div class="node"><b>Message boundary</b><span class="small">No shared mutable heap between isolates</span></div></div></div>
+<h3>Future: one eventual value</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Future + async/await</span><button class="copy" type="button">Copy</button></div><pre><code>Future&lt;Map&lt;String, Object?&gt;&gt; loadJson(Uri uri) async {
+  final response = await http.get(uri);
+  if (response.statusCode != 200) {
+    throw HttpException(&#x27;status ${response.statusCode}&#x27;);
+  }
+  return jsonDecode(response.body) as Map&lt;String, Object?&gt;;
+}</code></pre></div>
+<h3>Stream: a sequence over time</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Async generator</span><button class="copy" type="button">Copy</button></div><pre><code>Stream&lt;int&gt; countdown(int from) async* {
+  for (var value = from; value &gt;= 0; value--) {
+    await Future&lt;void&gt;.delayed(const Duration(milliseconds: 250));
+    yield value;
+  }
+}
+
+await for (final value in countdown(3)) {
+  print(value);
+}</code></pre></div>
+<h3>Isolate: CPU-heavy separation</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Isolate.run</span><button class="copy" type="button">Copy</button></div><pre><code>import &#x27;dart:isolate&#x27;;
+
+Future&lt;int&gt; countBytes(List&lt;String&gt; chunks) =&gt;
+    Isolate.run(() =&gt; chunks.fold(0, (sum, value) =&gt; sum + value.length));</code></pre></div>
+<h3>Zones: intercept asynchronous context carefully</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>runZonedGuarded</span><button class="copy" type="button">Copy</button></div><pre><code>await runZonedGuarded(() async {
+  await serve();
+}, (error, stack) {
+  reportUnhandled(error, stack);
+});</code></pre></div>
+<table><tr><th>Problem</th><th>Use</th><th>Reason</th></tr><tr><td>Wait for one network request</td><td><code>Future</code></td><td>One eventual result.</td></tr><tr><td>Consume file chunks or events</td><td><code>Stream</code></td><td>Multiple results over time with cancellation and error semantics.</td></tr><tr><td>Parse a very large payload without freezing UI</td><td><code>Isolate.run</code></td><td>CPU-heavy work can block the main isolate.</td></tr><tr><td>Capture uncaught async errors at a boundary</td><td><code>runZonedGuarded</code></td><td>Zone-based interception; use with care.</td></tr></table>
+<div class="refs"><a class="ref" href="https://dart.dev/language/concurrency" target="_blank" rel="noreferrer">Concurrency in Dart ↗</a><a class="ref" href="https://dart.dev/libraries/async/async-await" target="_blank" rel="noreferrer">Async and await ↗</a><a class="ref" href="https://dart.dev/libraries/async/using-streams" target="_blank" rel="noreferrer">Streams ↗</a><a class="ref" href="https://dart.dev/libraries/async/creating-streams" target="_blank" rel="noreferrer">Creating streams ↗</a><a class="ref" href="https://dart.dev/language/isolates" target="_blank" rel="noreferrer">Isolates ↗</a><a class="ref" href="https://dart.dev/libraries/async/zones" target="_blank" rel="noreferrer">Zones ↗</a></div>
+<label class="check"><input type="checkbox" data-check="async"><span>I can distinguish a Future, a Stream, and an isolate by workload shape.</span></label>
+</section>
+
+<section id="platforms" data-search="platform compile native exe aot snapshot jit js javascript wasm web browser server cli dart compile dart build build hooks code assets package web flutter deployment">
+<div class="eyebrow">10 · Targets</div><h2>Platform and compilation decisions</h2>
+<p>Dart can compile to native machine code for mobile, desktop, and backend use, or to JavaScript and browser-oriented WebAssembly for web use. During development, <code>dart run</code> uses the VM’s JIT-oriented workflow. Deployment format should follow the target environment and dependency surface.</p>
+<div class="diagram"><div class="flow"><div class="node"><b>Dart source</b></div><div class="arrow">→</div><div class="node"><b>VM / JIT</b><span class="small">Fast local iteration with <code>dart run</code></span></div><div class="node"><b>Native exe</b><span class="small">Self-contained executable</span></div><div class="node"><b>AOT snapshot</b><span class="small">Run with <code>dartaotruntime</code></span></div><div class="node"><b>JavaScript</b><span class="small">Browser deployment</span></div><div class="node"><b>Wasm preview</b><span class="small">Browser JS environment; modern interop only</span></div></div></div>
+<h3>Native CLI compilation</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Native workflows</span><button class="copy" type="button">Copy</button></div><pre><code>dart run bin/app.dart
+dart compile exe bin/app.dart -o build/app
+dart compile aot-snapshot bin/app.dart -o build/app.aot
+dartaotruntime build/app.aot</code></pre></div>
+<h3>Use <code>dart build</code> when build hooks participate</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Build with hook-aware asset bundling</span><button class="copy" type="button">Copy</button></div><pre><code>dart build cli --output=build/</code></pre></div>
+<p><code>dart build</code>, introduced in Dart 3.10, runs build hooks from a project and dependencies so code assets can be compiled or downloaded and bundled. A package with hooks should not rely on <code>dart compile exe</code> alone.</p>
+<h3>Web compilation</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Web app workflow</span><button class="copy" type="button">Copy</button></div><pre><code>dart create -t web mywebapp
+cd mywebapp
+dart pub global activate webdev
+webdev serve
+# production JS build
+webdev build
+# Wasm preview workflow: follow current official instructions</code></pre></div>
+<aside class="callout warn"><strong>Wasm is stable-available but still preview-oriented</strong><div>The official Wasm page states that current output targets JavaScript environments such as browsers, does not run in standard Wasm runtimes such as wasmtime or wasmer, and supports only the next-generation JS interop mechanism. Use <code>package:web</code>, not legacy <code>dart:html</code>, for browser APIs.</div></aside>
+<div class="refs"><a class="ref" href="https://dart.dev/tools/dart-compile" target="_blank" rel="noreferrer">dart compile ↗</a><a class="ref" href="https://dart.dev/tools/dart-build" target="_blank" rel="noreferrer">dart build ↗</a><a class="ref" href="https://dart.dev/tools/hooks" target="_blank" rel="noreferrer">Hooks ↗</a><a class="ref" href="https://dart.dev/web" target="_blank" rel="noreferrer">Web platform ↗</a><a class="ref" href="https://dart.dev/web/wasm" target="_blank" rel="noreferrer">Wasm compilation ↗</a><a class="ref" href="https://dart.dev/web/get-started" target="_blank" rel="noreferrer">Build a web app ↗</a></div>
+<label class="check"><input type="checkbox" data-check="platforms"><span>I can choose dart run, dart compile, or dart build based on deployment and hook requirements.</span></label>
+</section>
+
+<section id="interop" data-search="interop javascript js interop package web ffi c rust objective c swift java kotlin jnigen jni ffigen code asset native asset wasm browser dom dart html deprecated">
+<div class="eyebrow">11 · Boundaries</div><h2>Interoperability: JavaScript, browser APIs, C, Apple, Java, and Kotlin</h2>
+<div class="grid"><div class="card"><h3>Browser APIs</h3><p>Use <code>package:web</code>. It is the long-term browser API solution replacing legacy <code>dart:html</code>.</p></div><div class="card"><h3>JavaScript</h3><p>Use the modern <code>dart:js_interop</code> family for explicit static interop. This path is aligned with Wasm compilation.</p></div><div class="card"><h3>C ABI</h3><p>Use <code>dart:ffi</code> on Dart Native for C APIs, memory access, and native bindings. Rust and C++ integrations normally expose C-compatible boundaries.</p></div><div class="card"><h3>Apple platforms</h3><p>Use <code>package:ffigen</code> with <code>dart:ffi</code> for Objective-C and Swift-facing APIs.</p></div><div class="card"><h3>Java and Kotlin</h3><p>Use <code>package:jni</code> and generated bindings via <code>package:jnigen</code>. Official documentation marks this interop surface experimental and actively developed.</p></div></div>
+<h3>Modern web DOM access</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>package:web example</span><button class="copy" type="button">Copy</button></div><pre><code>import &#x27;package:web/web.dart&#x27;;
+
+void main() {
+  final heading = document.querySelector(&#x27;h1&#x27;);
+  heading?.text = &#x27;Rendered by Dart&#x27;;
+}</code></pre></div>
+<h3>C interop boundary sketch</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>dart:ffi sketch</span><button class="copy" type="button">Copy</button></div><pre><code>import &#x27;dart:ffi&#x27;;
+import &#x27;dart:io&#x27;;
+
+typedef AddNative = Int32 Function(Int32, Int32);
+typedef AddDart = int Function(int, int);
+
+final library = DynamicLibrary.open(
+  Platform.isWindows ? &#x27;math.dll&#x27; : &#x27;libmath.so&#x27;,
+);
+final add = library.lookupFunction&lt;AddNative, AddDart&gt;(&#x27;add&#x27;);</code></pre></div>
+<div class="diagram"><div class="flow"><div class="node"><b>Dart API</b><span class="small">Keep application-facing types idiomatic</span></div><div class="arrow">→</div><div class="node"><b>Adapter layer</b><span class="small">Translate lifecycle, errors, memory, and types</span></div><div class="arrow">→</div><div class="node"><b>Foreign boundary</b><span class="small">JS, C ABI, Obj-C, Swift, JVM bytecode</span></div><div class="arrow">→</div><div class="node"><b>Tests at seam</b><span class="small">Validate ownership and edge cases</span></div></div></div>
+<aside class="callout warn"><strong>Interop increases obligation density</strong><div>At a foreign boundary, make ownership, lifetime, error translation, threading constraints, and platform support explicit. Wrap boundary code behind a narrow Dart API.</div></aside>
+<div class="refs"><a class="ref" href="https://dart.dev/interop/js-interop" target="_blank" rel="noreferrer">JS interop overview ↗</a><a class="ref" href="https://dart.dev/interop/js-interop/package-web" target="_blank" rel="noreferrer">Migrate to package:web ↗</a><a class="ref" href="https://dart.dev/interop/c-interop" target="_blank" rel="noreferrer">C interop ↗</a><a class="ref" href="https://dart.dev/interop/objective-c-interop" target="_blank" rel="noreferrer">Objective-C and Swift interop ↗</a><a class="ref" href="https://dart.dev/interop/java-interop" target="_blank" rel="noreferrer">Java and Kotlin interop ↗</a></div>
+<label class="check"><input type="checkbox" data-check="interop"><span>I can identify the correct interop layer and isolate foreign concerns behind a Dart adapter.</span></label>
+</section>
+
+<section id="quality" data-search="format analyze lint testing dart test test package expect group setup teardown doc dart doc devtools debugging performance profiling analysis_options analyzer plugin diagnostics documentation effective dart style design usage">
+<div class="eyebrow">12 · Engineering discipline</div><h2>Format, analyze, lint, test, document, debug</h2>
+<p>Dart’s SDK concentrates routine quality operations under the <code>dart</code> CLI. A disciplined project makes these operations predictable enough to run automatically.</p>
+<h3>Analyzer policy</h3><div class="codebox" data-lang="yaml"><div class="codehead"><span>analysis_options.yaml</span><button class="copy" type="button">Copy</button></div><pre><code>include: package:lints/recommended.yaml
+
+analyzer:
+  errors:
+    unused_import: warning
+
+linter:
+  rules:
+    avoid_dynamic_calls: true
+    unawaited_futures: true</code></pre></div>
+<h3>Unit test example</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>test/normalize_id_test.dart</span><button class="copy" type="button">Copy</button></div><pre><code>import &#x27;package:test/test.dart&#x27;;
+import &#x27;package:signal_console/signal_console.dart&#x27;;
+
+void main() {
+  group(&#x27;normalizeId&#x27;, () {
+    test(&#x27;normalizes whitespace and case&#x27;, () {
+      expect(normalizeId(&#x27;  Hello World  &#x27;), &#x27;hello-world&#x27;);
+    });
+
+    test(&#x27;rejects empty input&#x27;, () {
+      expect(() =&gt; normalizeId(&#x27;   &#x27;), throwsFormatException);
+    });
+  });
+}</code></pre></div>
+<h3>Documentation generation</h3><div class="codebox" data-lang="shell"><div class="codehead"><span>Generate API docs</span><button class="copy" type="button">Copy</button></div><pre><code>dart pub get
+dart analyze
+dart doc</code></pre></div>
+<p>The documentation generator expects dependencies to be resolved and the package to analyze without errors. Write <code>///</code> comments as API orientation: start with a concise user-centric sentence, then add behavior, parameters, errors, and examples where they provide real value.</p>
+<h3>Quality loop</h3><div class="diagram"><div class="flow"><div class="node"><b>Write</b></div><div class="arrow">→</div><div class="node"><b>dart format .</b></div><div class="arrow">→</div><div class="node"><b>dart analyze</b></div><div class="arrow">→</div><div class="node"><b>dart test</b></div><div class="arrow">→</div><div class="node"><b>dart doc</b></div><div class="arrow">→</div><div class="node"><b>publish dry-run</b></div></div></div>
+<p>Dart 3.10 added analyzer plugin support, enabling custom diagnostics, lints, warnings, quick fixes, and assists in IDEs and command-line analysis. Use plugins only when project-specific policy cannot be expressed adequately through existing lints and tests.</p>
+<div class="refs"><a class="ref" href="https://dart.dev/tools/dart-format" target="_blank" rel="noreferrer">dart format ↗</a><a class="ref" href="https://dart.dev/tools/analysis" target="_blank" rel="noreferrer">Static analysis ↗</a><a class="ref" href="https://dart.dev/tools/linter-rules" target="_blank" rel="noreferrer">Linter rules ↗</a><a class="ref" href="https://dart.dev/tools/analyzer-plugins" target="_blank" rel="noreferrer">Analyzer plugins ↗</a><a class="ref" href="https://dart.dev/tools/testing" target="_blank" rel="noreferrer">Dart testing ↗</a><a class="ref" href="https://dart.dev/tools/dart-test" target="_blank" rel="noreferrer">dart test ↗</a><a class="ref" href="https://dart.dev/tools/dart-doc" target="_blank" rel="noreferrer">dart doc ↗</a><a class="ref" href="https://dart.dev/effective-dart" target="_blank" rel="noreferrer">Effective Dart ↗</a></div>
+<label class="check"><input type="checkbox" data-check="quality"><span>I can define a repeatable format, analyze, test, and doc loop.</span></label>
+</section>
+
+<section id="architectures" data-search="architecture cli server web flutter package adapter repository service domain json file http uri shelf command line isolate stream api recipe">
+<div class="eyebrow">13 · Applied recipes</div><h2>Choose a shape before choosing a framework</h2>
+<div class="grid"><div class="card"><h3>Reusable package</h3><p><code>lib/</code> public facade, <code>lib/src/</code> internals, focused tests, tight dependency surface.</p><span class="chip">domain logic</span><span class="chip">utilities</span><span class="chip">SDKs</span></div><div class="card"><h3>CLI tool</h3><p><code>bin/</code> entry point, argument parsing, service layer, exit codes, structured stderr, native executable build.</p><span class="chip">automation</span><span class="chip">ops</span></div><div class="card"><h3>Backend service</h3><p>HTTP adapter, validation boundary, typed domain layer, async I/O, metrics and error translation, isolate use for CPU-heavy work only.</p><span class="chip">API</span><span class="chip">worker</span></div><div class="card"><h3>Web-only app</h3><p><code>package:web</code>, JS interop adapters, browser-oriented compilation, deployment as static assets.</p><span class="chip">DOM</span><span class="chip">Wasm preview</span></div><div class="card"><h3>Flutter application</h3><p>Flutter UI shell, Dart domain packages, async adapters, isolate use where frame responsiveness is threatened.</p><span class="chip">mobile</span><span class="chip">desktop</span><span class="chip">web</span></div></div>
+<h3>CLI architecture sketch</h3><div class="codebox" data-lang="dart"><div class="codehead"><span>Layered CLI sketch</span><button class="copy" type="button">Copy</button></div><pre><code>// bin/signal_console.dart
+Future&lt;void&gt; main(List&lt;String&gt; args) async {
+  final exit = await App(CommandParser(), FileRepository()).run(args);
+  exitCode = exit;
+}
+
+// lib/src/app.dart
+final class App {
+  App(this.parser, this.repository);
+  final CommandParser parser;
+  final Repository repository;
+
+  Future&lt;int&gt; run(List&lt;String&gt; args) async {
+    final command = parser.parse(args);
+    return switch (command) {
+      ListCommand() =&gt; _list(),
+      AddCommand(:final item) =&gt; _add(item),
+      HelpCommand() =&gt; _help(),
+    };
+  }
+}</code></pre></div>
+<h3>Architecture rule</h3><p>Keep foreign concerns near the edge: command arguments, HTTP payloads, files, environment variables, browser objects, and native pointers should be translated into typed domain values before they reach the core. That makes tests smaller and refactors safer.</p>
+<label class="check"><input type="checkbox" data-check="architecture"><span>I can sketch a Dart application with an adapter boundary and a typed core.</span></label>
+</section>
+
+<section id="advanced" data-search="advanced dynamic object? covariance promotion extension type reified generics zone microtask event queue code assets hooks analyzer plugins language versioning pragmas metadata annotations deprecation api design performance">
+<div class="eyebrow">14 · Advanced mechanics</div><h2>Things experienced developers should know</h2>
+<details open><summary><code>dynamic</code> is an escape hatch, not a general data model</summary><div><p><code>dynamic</code> suppresses much static checking. It is useful at deliberately untyped boundaries, but convert quickly into typed values. The official <code>avoid_dynamic_calls</code> lint notes that dynamic calls reduce static analysis and can carry runtime and code-size penalties depending on target.</p><div class="codebox" data-lang="dart"><div class="codehead"><span>Type the boundary early</span><button class="copy" type="button">Copy</button></div><pre><code>Object? decodeBoundary(String raw) =&gt; jsonDecode(raw);
+
+User decodeUser(String raw) {
+  final value = jsonDecode(raw);
+  if (value case {&#x27;id&#x27;: String id, &#x27;name&#x27;: String name}) {
+    return User(id: UserId(id), name: name);
+  }
+  throw FormatException(&#x27;invalid user payload&#x27;);
+}</code></pre></div></div></details>
+<details><summary>Extension types are zero-runtime-cost but not runtime encapsulation</summary><div><p>An extension type is a compile-time abstraction. At runtime, the representation remains. Use extension types to constrain static operations and clarify domain values, but do not mistake them for a security boundary.</p></div></details>
+<details><summary>Libraries are privacy boundaries</summary><div><p>Private identifiers use a leading underscore and are private to the library, not merely the file. This makes library composition and exports part of your encapsulation design.</p></div></details>
+<details><summary>Async does not automatically move work off the isolate</summary><div><p>An <code>async</code> function can still block if it performs long synchronous computation between awaits. Use isolates when computation is large enough to block other work.</p></div></details>
+<details><summary>Use modifiers as executable API documentation</summary><div><p>Choose <code>interface</code>, <code>base</code>, <code>final</code>, or <code>sealed</code> deliberately. Effective Dart advises using class modifiers to communicate whether extension and implementation are intended rather than relying on prose alone.</p></div></details>
+<details><summary>Language versions are package-level compatibility contracts</summary><div><p>A Dart SDK can support multiple language versions simultaneously. The lower SDK constraint in a package controls which language features the package opts into. Upgrading the installed SDK does not automatically mean every package should immediately adopt every new syntax feature.</p></div></details>
+<details><summary>Code assets and build hooks change the build command</summary><div><p>Build hooks can compile or download native assets. When hooks participate, use <code>dart build</code>, which understands hook execution and bundling, rather than treating compilation as a single-source operation.</p></div></details>
+<details><summary>Experiment flags are for exploration, not production assumptions</summary><div><p>The SDK can contain experimental features enabled through flags. Official guidance warns that experiments may change or disappear. Keep preview syntax out of baseline examples unless the preview itself is the topic.</p></div></details>
+<div class="refs"><a class="ref" href="https://dart.dev/tools/linter-rules/avoid_dynamic_calls" target="_blank" rel="noreferrer">avoid_dynamic_calls lint ↗</a><a class="ref" href="https://dart.dev/language/versioning" target="_blank" rel="noreferrer">Language versioning ↗</a><a class="ref" href="https://dart.dev/tools/experiment-flags" target="_blank" rel="noreferrer">Experiment flags ↗</a><a class="ref" href="https://dart.dev/effective-dart/design" target="_blank" rel="noreferrer">Effective Dart design ↗</a><a class="ref" href="https://dart.dev/tools/hooks" target="_blank" rel="noreferrer">Hooks ↗</a></div>
+<label class="check"><input type="checkbox" data-check="advanced"><span>I understand why async, dynamic, extension types, and build hooks each require explicit boundaries.</span></label>
+</section>
+
+<section id="release" data-search="dart 3 release map stable preview experimental 3.0 3.3 3.7 3.8 3.10 3.12 3.13 records patterns class modifiers js interop wasm macro paused dot shorthand private named primary constructors analyzer plugins build">
+<div class="eyebrow">15 · Modern Dart feature map</div><h2>Stable language surface versus preview surface</h2>
+<table><tr><th>Release era</th><th>Feature or shift</th><th>Status to internalize</th></tr><tr><td>Dart 3.0</td><td>100% sound null safety, records, patterns, class modifiers</td><td><span class="stable">Core stable baseline</span></td></tr><tr><td>Dart 3.3+</td><td>Modern JS interop path aligned with Wasm; migration away from legacy browser libraries</td><td><span class="stable">Use modern interop for new work</span></td></tr><tr><td>Dart 3.7</td><td>New formatter surface, wildcard variables; macros documentation removed after work was indefinitely paused</td><td><span class="stable">Do not design around macros</span></td></tr><tr><td>Dart 3.8</td><td>Null-aware collection elements, formatter improvements, cross-compilation documentation expansion</td><td><span class="stable">Modern collection ergonomics</span></td></tr><tr><td>Dart 3.10</td><td>Dot shorthands, analyzer plugins, <code>dart build</code>, <code>dart install</code></td><td><span class="stable">Modern tooling surface</span></td></tr><tr><td>Dart 3.12</td><td>Private named parameters; agentic hot reload ecosystem updates</td><td><span class="stable">Current stable documentation release</span></td></tr><tr><td>Language 3.13 preview</td><td>Primary constructors</td><td><span class="experimental">Experimental; do not assume production baseline</span></td></tr></table>
+<aside class="callout warn"><strong>Version discipline</strong><div>This guide treats Dart 3.12 documentation as the current stable reference as of June 2026. It labels primary constructors as experimental because the official Dart 3.12 announcement and language page do so. Confirm package SDK constraints before copying syntax into an older codebase.</div></aside>
+<div class="refs"><a class="ref" href="https://dart.dev/resources/whats-new" target="_blank" rel="noreferrer">What&#x27;s new ↗</a><a class="ref" href="https://dart.dev/blog/announcing-dart-3-12" target="_blank" rel="noreferrer">Announcing Dart 3.12 ↗</a><a class="ref" href="https://dart.dev/language/versioning" target="_blank" rel="noreferrer">Language versioning ↗</a><a class="ref" href="https://dart.dev/language/primary-constructors" target="_blank" rel="noreferrer">Primary constructors ↗</a></div>
+<label class="check"><input type="checkbox" data-check="release"><span>I can separate stable modern Dart from experimental syntax.</span></label>
+</section>
+
+<section id="reference" data-search="commands reference dart cli create run test format analyze doc compile build install pub add get outdated upgrade deps publish global activate webdev serve sdk archive devtools">
+<div class="eyebrow">16 · Reference</div><h2>Command surface cheat sheet</h2>
+<table><tr><th>Command</th><th>Purpose</th></tr><tr><td><code>dart --version</code></td><td>Verify installed SDK.</td></tr><tr><td><code>dart create -t console app</code></td><td>Create a console package from a template.</td></tr><tr><td><code>dart run [bin/app.dart]</code></td><td>Run a program in the development workflow.</td></tr><tr><td><code>dart format .</code></td><td>Apply the standard formatter.</td></tr><tr><td><code>dart analyze</code></td><td>Run static analysis.</td></tr><tr><td><code>dart test</code></td><td>Run tests under <code>test/</code> using the test package.</td></tr><tr><td><code>dart doc</code></td><td>Generate API documentation after dependencies resolve and analysis passes.</td></tr><tr><td><code>dart compile exe bin/app.dart</code></td><td>Generate a self-contained native executable.</td></tr><tr><td><code>dart compile aot-snapshot bin/app.dart</code></td><td>Generate an AOT snapshot to run with <code>dartaotruntime</code>.</td></tr><tr><td><code>dart build …</code></td><td>Build with hook-aware asset bundling.</td></tr><tr><td><code>dart pub add package</code></td><td>Add a dependency.</td></tr><tr><td><code>dart pub add dev:test</code></td><td>Add a development dependency.</td></tr><tr><td><code>dart pub get</code></td><td>Resolve and fetch dependencies.</td></tr><tr><td><code>dart pub deps</code></td><td>Inspect dependency graph.</td></tr><tr><td><code>dart pub outdated</code></td><td>Inspect stale dependencies and update paths.</td></tr><tr><td><code>dart pub upgrade</code></td><td>Update dependencies within allowed constraints.</td></tr><tr><td><code>dart pub publish --dry-run</code></td><td>Validate a package before publication.</td></tr><tr><td><code>dart pub global activate webdev</code></td><td>Install a globally runnable Dart package executable.</td></tr></table>
+<div class="refs"><a class="ref" href="https://dart.dev/tools" target="_blank" rel="noreferrer">Tools overview ↗</a><a class="ref" href="https://dart.dev/tools/dart-tool" target="_blank" rel="noreferrer">Dart CLI ↗</a><a class="ref" href="https://dart.dev/tools/pub/cmd/pub-outdated" target="_blank" rel="noreferrer">Pub outdated ↗</a><a class="ref" href="https://dart.dev/get-dart/archive" target="_blank" rel="noreferrer">SDK archive ↗</a></div>
+<label class="check"><input type="checkbox" data-check="reference"><span>I can identify the standard command for create, run, quality checks, packaging, and deployment.</span></label>
+</section>
+
+<section id="glossary" data-search="glossary terms isolate future stream zone jit aot snapshot package library analyzer lint pattern record mixin extension type sealed pub workspace hook code asset interop promotion nullable never dynamic">
+<div class="eyebrow">17 · Glossary</div><h2>Compact terminology map</h2>
+<div class="glossary">
+<div class="term"><b>Analyzer</b><br><span class="small">Static tool that reports diagnostics and lint findings.</span></div>
+<div class="term"><b>AOT</b><br><span class="small">Ahead-of-time compilation for deployment artifacts.</span></div>
+<div class="term"><b>Build hook</b><br><span class="small">A package script under <code>hook/</code> used by the SDK during build operations, including native asset work.</span></div>
+<div class="term"><b>Cascade</b><br><span class="small"><code>..</code> syntax for multiple operations on one receiver.</span></div>
+<div class="term"><b>Code asset</b><br><span class="small">Compiled native code bundled with a Dart app and callable through FFI.</span></div>
+<div class="term"><b>Extension method</b><br><span class="small">Statically resolved additional convenience API for an existing type.</span></div>
+<div class="term"><b>Extension type</b><br><span class="small">Compile-time wrapper interface around a representation type; erased at runtime.</span></div>
+<div class="term"><b>Future</b><br><span class="small">An eventual single result or failure.</span></div>
+<div class="term"><b>Isolate</b><br><span class="small">An isolated memory and event-loop context for Dart execution.</span></div>
+<div class="term"><b>JIT</b><br><span class="small">Just-in-time compilation used for fast development iteration.</span></div>
+<div class="term"><b>Library</b><br><span class="small">A Dart compilation and privacy unit: a file plus any parts.</span></div>
+<div class="term"><b>Mixin</b><br><span class="small">Reusable member implementation applied with <code>with</code>.</span></div>
+<div class="term"><b>Never</b><br><span class="small">Bottom type used for expressions that do not complete normally, such as throwing functions.</span></div>
+<div class="term"><b>Package</b><br><span class="small">A distributable Dart project with a <code>pubspec.yaml</code>.</span></div>
+<div class="term"><b>Pattern</b><br><span class="small">Syntax that matches value shape and can destructure values into bindings.</span></div>
+<div class="term"><b>Promotion</b><br><span class="small">Flow-analysis refinement of a value’s static type after a proof such as a null guard.</span></div>
+<div class="term"><b>Record</b><br><span class="small">Anonymous, immutable, fixed-size, heterogeneous typed aggregate.</span></div>
+<div class="term"><b>Sealed class</b><br><span class="small">A class whose subtype family is constrained to the same library, enabling exhaustive switching.</span></div>
+<div class="term"><b>Snapshot</b><br><span class="small">Compiled module format used with a Dart runtime.</span></div>
+<div class="term"><b>Stream</b><br><span class="small">A sequence of asynchronous values, errors, and completion.</span></div>
+<div class="term"><b>Workspace</b><br><span class="small">Monorepo organization with shared package resolution.</span></div>
+<div class="term"><b>Zone</b><br><span class="small">Asynchronous dynamic context for intercepting behavior such as uncaught errors.</span></div>
+</div>
+<label class="check"><input type="checkbox" data-check="glossary"><span>I can explain the difference between a library, a package, a Future, a Stream, and an isolate.</span></label>
+</section>
+
+<section id="curriculum" data-search="curriculum mastery sequence learning path project exercises practice checklist conclusion dart pad build cli json server web package isolate interop">
+<div class="eyebrow">18 · Mastery sequence</div><h2>A-to-Z practice plan</h2>
+<p>This sequence turns the reference into working fluency. Each stage should produce an artifact rather than passive reading.</p>
+<table><tr><th>Stage</th><th>Build</th><th>Concepts to prove</th></tr><tr><td>1. Syntax</td><td>A CLI that reads arguments and prints a formatted report.</td><td>Variables, strings, collections, functions, formatting.</td></tr><tr><td>2. Types</td><td>A JSON decoder that validates and converts into typed values.</td><td>Null safety, patterns, records, exceptions at boundaries.</td></tr><tr><td>3. Object model</td><td>A small domain package with interfaces, final implementations, and sealed results.</td><td>Constructors, modifiers, mixins, extension types, API design.</td></tr><tr><td>4. Async</td><td>A downloader with bounded task flow and stream progress events.</td><td>Futures, streams, error propagation, cancellation awareness.</td></tr><tr><td>5. Runtime</td><td>A parser that moves a heavy transformation into <code>Isolate.run</code>.</td><td>Event loop protection and message boundaries.</td></tr><tr><td>6. Packaging</td><td>A three-package workspace: core, CLI, and server adapter.</td><td>Public facade, internal implementation, shared dependency resolution.</td></tr><tr><td>7. Deployment</td><td>A native CLI executable and a web-only rendering example.</td><td><code>dart compile</code>, <code>package:web</code>, target constraints.</td></tr><tr><td>8. Boundary work</td><td>A narrowly wrapped JS or FFI adapter.</td><td>Interop seam design, ownership, type translation, seam tests.</td></tr></table>
+<h3>Final engineering checklist</h3>
+<div class="grid"><div class="card"><label class="check"><input type="checkbox" data-check="final1"><span>My public API is smaller than my implementation.</span></label><label class="check"><input type="checkbox" data-check="final2"><span>I convert untyped boundary values into typed domain values quickly.</span></label><label class="check"><input type="checkbox" data-check="final3"><span>I distinguish asynchronous waiting from CPU-heavy work.</span></label></div><div class="card"><label class="check"><input type="checkbox" data-check="final4"><span>I use class modifiers to state extension and implementation intent.</span></label><label class="check"><input type="checkbox" data-check="final5"><span>I run format, analyze, and test automatically.</span></label><label class="check"><input type="checkbox" data-check="final6"><span>I verify language-version constraints before adopting new syntax.</span></label></div></div>
+<aside class="callout good"><strong>Conclusion</strong><div>Dart is best learned as a coherent systems language: a sound type system, application-oriented syntax, explicit package boundaries, asynchronous primitives, isolate-based concurrency, and a tooling surface that keeps routine engineering work standardized. Flutter is one major consumer of that language, not the definition of it.</div></aside>
+<div class="refs"><a class="ref" href="https://dart.dev/" target="_blank" rel="noreferrer">Dart documentation ↗</a><a class="ref" href="https://api.dart.dev/" target="_blank" rel="noreferrer">Dart API reference ↗</a><a class="ref" href="https://dartpad.dev/" target="_blank" rel="noreferrer">DartPad ↗</a><a class="ref" href="https://pub.dev/" target="_blank" rel="noreferrer">pub.dev ↗</a></div>
+</section>
+<div class="footer">Dart A-to-Z Interactive Field Guide · Generated June 2026 · Offline-capable content with official reference links</div>
+</main></div>
+<script>
+const root=document.documentElement, checks=[...document.querySelectorAll('[data-check]')], bar=document.getElementById('bar'), done=document.getElementById('done'), total=document.getElementById('total');
+function paint(){let n=checks.filter(x=>x.checked).length;done.textContent=n;total.textContent=checks.length;bar.style.width=(100*n/checks.length)+'%'}
+checks.forEach(c=>{c.checked=localStorage.getItem('dart-guide:'+c.dataset.check)==='1';c.addEventListener('change',()=>{localStorage.setItem('dart-guide:'+c.dataset.check,c.checked?'1':'0');paint()})});paint();
+document.getElementById('theme').onclick=()=>{root.classList.toggle('light');localStorage.setItem('dart-guide-theme',root.classList.contains('light')?'light':'dark')};if(localStorage.getItem('dart-guide-theme')==='light')root.classList.add('light');
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const text=b.closest('.codebox').querySelector('code').innerText;try{await navigator.clipboard.writeText(text)}catch{const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove()}const old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,900)});
+document.querySelectorAll('.quizbtn').forEach(b=>b.onclick=()=>b.nextElementSibling.classList.toggle('show'));
+let expanded=false;document.getElementById('expand').onclick=()=>{expanded=!expanded;document.querySelectorAll('details').forEach(d=>d.open=expanded)};
+const search=document.getElementById('search'), sections=[...document.querySelectorAll('main section')];function filter(){const q=search.value.trim().toLowerCase();sections.forEach(s=>s.classList.toggle('hide',q && !s.innerText.toLowerCase().includes(q) && !(s.dataset.search||'').includes(q)))}search.addEventListener('input',filter);document.getElementById('clear').onclick=()=>{search.value='';filter();search.focus()};
+const links=[...document.querySelectorAll('.side a')];const observer=new IntersectionObserver(entries=>{entries.filter(e=>e.isIntersecting).forEach(e=>{links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-20% 0px -70% 0px'});sections.forEach(s=>observer.observe(s));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

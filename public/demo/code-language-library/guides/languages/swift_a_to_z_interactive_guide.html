@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swift A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#172142;--ink:#eef4ff;--muted:#aeb9d6;--line:#2a3764;--accent:#ff6b35;--accent2:#4cc9f0;--good:#6ee7b7;--warn:#fbbf24;--bad:#fb7185;--code:#08111f;--shadow:0 18px 60px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at top left,#1b2c5e 0,#0b1020 35%,#070a13 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}a{color:#87e3ff;text-decoration:none}a:hover{text-decoration:underline}.layout{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(8,13,28,.92);border-right:1px solid var(--line);padding:22px;backdrop-filter:blur(12px)}.brand{font-size:22px;font-weight:900;letter-spacing:.4px;margin-bottom:6px}.sub{color:var(--muted);font-size:13px}.search{width:100%;margin:18px 0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#071022;color:var(--ink)}.nav a{display:block;padding:8px 10px;border-radius:10px;color:var(--muted);font-size:14px}.nav a:hover,.nav a.active{background:var(--panel2);color:var(--ink);text-decoration:none}.content{padding:34px;max-width:1280px}.hero{border:1px solid var(--line);background:linear-gradient(135deg,rgba(255,107,53,.18),rgba(76,201,240,.10)),rgba(18,26,51,.85);box-shadow:var(--shadow);border-radius:26px;padding:34px;margin-bottom:24px}.hero h1{font-size:clamp(34px,5vw,62px);line-height:1.02;margin:0 0 14px}.hero p{font-size:18px;color:#d9e4ff;max-width:940px}.pillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{border:1px solid var(--line);background:#0b1530;border-radius:999px;padding:7px 11px;color:#d7e5ff;font-size:13px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{grid-column:span 6;background:rgba(18,26,51,.86);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}.card.full{grid-column:1/-1}.card.third{grid-column:span 4}.card h2,.card h3{margin-top:0}.muted{color:var(--muted)}.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0a1329;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;padding:2px 6px;color:#e6f2ff}.code{background:var(--code);border:1px solid #203056;border-radius:16px;overflow:hidden;margin:14px 0}.codebar{display:flex;justify-content:space-between;align-items:center;background:#111b36;color:#bcd0ff;padding:8px 12px;border-bottom:1px solid #203056;font-size:12px}.copy{cursor:pointer;border:1px solid #334575;background:#16224a;color:#dce8ff;border-radius:8px;padding:5px 8px}pre{margin:0;padding:16px;overflow:auto;color:#e9f2ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5}.kw{color:#ff9b73}.ty{color:#8be9fd}.st{color:#a7f3d0}.cm{color:#7c8dad}.num{color:#fdbA74}.diagram{background:#091329;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.node{padding:10px 13px;border-radius:14px;background:#13224a;border:1px solid #344778}.arrow{color:var(--accent2);font-weight:900}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{border:1px solid var(--line);background:#0c1630;color:var(--muted);padding:8px 10px;border-radius:10px;cursor:pointer}.tab.active{background:var(--accent);color:#111;font-weight:800}.tabpane{display:none}.tabpane.active{display:block}.quiz button,.btn{border:1px solid var(--line);background:#101c3b;color:var(--ink);padding:9px 12px;border-radius:12px;cursor:pointer;margin:4px}.quiz button:hover,.btn:hover{background:#1a2a58}.answer{display:none;margin-top:8px;padding:10px;border-radius:12px;background:#0a182f;border:1px solid var(--line)}.checklist label{display:block;margin:7px 0}.ok{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}table{width:100%;border-collapse:collapse;margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{background:#111b36;color:#e6f0ff}tr:last-child td{border-bottom:0}.callout{border-left:4px solid var(--accent);background:#101a35;border-radius:12px;padding:12px 14px;margin:14px 0}.mini{font-size:13px}.hidden{display:none}.ref li{margin:8px 0}.footer{color:var(--muted);font-size:13px;padding:30px 0 60px}@media(max-width:950px){.layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.content{padding:18px}.card,.card.third{grid-column:1/-1}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="swift">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="swift" data-library-root="../../">
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">Swift A→Z</div>
+  <div class="sub">Dense interactive guide: syntax, types, protocols, concurrency, packages, SwiftUI, testing, systems, server, interop.</div>
+  <input class="search" id="search" placeholder="Filter sections…" />
+  <nav class="nav" id="nav">
+    <a href="#map">Mental model</a><a href="#setup">Setup</a><a href="#basics">Basics</a><a href="#types">Types</a><a href="#control">Control flow</a><a href="#functions">Functions</a><a href="#collections">Collections</a><a href="#optionals">Optionals</a><a href="#errors">Errors</a><a href="#closures">Closures</a><a href="#structs">Structs/classes/enums</a><a href="#protocols">Protocols/generics</a><a href="#memory">Memory/value semantics</a><a href="#concurrency">Concurrency</a><a href="#swift6">Swift 6 mode</a><a href="#macros">Macros</a><a href="#spm">Packages</a><a href="#testing">Testing</a><a href="#swiftui">SwiftUI</a><a href="#server">Server/CLI</a><a href="#interop">Interop</a><a href="#patterns">Patterns</a><a href="#advanced">Advanced</a><a href="#pitfalls">Pitfalls</a><a href="#roadmap">Roadmap</a><a href="#references">References</a>
+  </nav>
+</aside>
+<main class="content">
+<section class="hero section" id="top">
+  <h1>Swift from first principles to production architecture</h1>
+  <p>Swift is a statically typed, compiled, memory-safe language built around value semantics, protocol-oriented design, first-class functions, structured concurrency, and tight integration with Apple platforms. It can also run server, CLI, embedded, scripting, and cross-platform workloads.</p>
+  <div class="pillrow"><span class="pill">Swift 6+ aware</span><span class="pill">Interactive tabs</span><span class="pill">Copyable code</span><span class="pill">Concurrency diagrams</span><span class="pill">A-to-Z roadmap</span></div>
+</section>
+
+<section class="grid section" id="map">
+  <div class="card full"><h2>1. Mental model: what Swift is optimizing for</h2>
+    <div class="diagram flow"><span class="node">Expressive syntax</span><span class="arrow">→</span><span class="node">Strong static types</span><span class="arrow">→</span><span class="node">Value semantics</span><span class="arrow">→</span><span class="node">Memory safety</span><span class="arrow">→</span><span class="node">Concurrency safety</span><span class="arrow">→</span><span class="node">Native performance</span></div>
+    <p>Swift’s core bargain: write high-level code while preserving low-level predictability. The compiler tracks types, lifetimes, initialization, exclusivity, actor isolation, ownership, sendability, and API contracts so fewer invariants are left to runtime discipline.</p>
+    <table><tr><th>Axis</th><th>Swift preference</th><th>Design consequence</th></tr><tr><td>Data modeling</td><td>Structs, enums, protocols</td><td>Represent state explicitly. Avoid “stringly typed” state machines.</td></tr><tr><td>Mutation</td><td>Local, isolated, intentional</td><td>Use <code>let</code>, value copies, actors, and small mutation scopes.</td></tr><tr><td>Abstraction</td><td>Protocols + generics first</td><td>Compose behavior without defaulting to inheritance.</td></tr><tr><td>Failure</td><td>Optionals, throws, Result</td><td>Differentiate absence, recoverable error, and domain result.</td></tr><tr><td>Concurrency</td><td>Structured tasks + actors</td><td>Make lifetime and isolation visible.</td></tr></table>
+  </div>
+</section>
+
+<section class="grid section" id="setup">
+  <div class="card"><h2>2. Setup paths</h2><p><b>Apple app path:</b> install Xcode, create SwiftUI project, use Swift Package Manager for dependencies, run tests in Xcode.</p><p><b>Cross-platform path:</b> install Swift toolchain from Swift.org, use <span class="kbd">swift package init</span>, build with <span class="kbd">swift build</span>, test with <span class="kbd">swift test</span>.</p>
+<div class="code"><div class="codebar">Terminal: package baseline <button class="copy">copy</button></div><pre><code>mkdir HelloSwift && cd HelloSwift
+swift package init --type executable
+swift run
+swift test
+swift build -c release</code></pre></div></div>
+  <div class="card"><h2>Toolchain map</h2><div class="diagram flow"><span class="node">.swift files</span><span class="arrow">→</span><span class="node">swiftc frontend</span><span class="arrow">→</span><span class="node">SIL</span><span class="arrow">→</span><span class="node">LLVM IR</span><span class="arrow">→</span><span class="node">binary</span></div><p class="muted">Xcode wraps this pipeline for Apple platforms. SPM wraps it for libraries, CLI tools, server packages, and multi-target workspaces.</p></div>
+</section>
+
+<section class="grid section" id="basics"><div class="card full"><h2>3. Basics: declarations, inference, literals</h2>
+<div class="code"><div class="codebar">Swift fundamentals <button class="copy">copy</button></div><pre><code><span class="kw">let</span> name = <span class="st">"Metis"</span>          <span class="cm">// immutable binding</span>
+<span class="kw">var</span> score: <span class="ty">Int</span> = <span class="num">42</span>        <span class="cm">// mutable variable with annotation</span>
+<span class="kw">let</span> ratio = <span class="num">3.14</span>            <span class="cm">// inferred Double</span>
+<span class="kw">let</span> ready = <span class="kw">true</span>            <span class="cm">// Bool</span>
+<span class="kw">let</span> message = <span class="st">"\(name): \(score)"</span>
+
+<span class="kw">if</span> score &gt; <span class="num">40</span> { print(<span class="st">"high"</span>) }</code></pre></div>
+<p>Prefer <code>let</code> until mutation is required. Swift type inference is local and strong: the compiler infers concrete types, not vague dynamic slots.</p>
+<table><tr><th>Use</th><th>Syntax</th><th>Note</th></tr><tr><td>Constant</td><td><code>let x = 1</code></td><td>Binding cannot change.</td></tr><tr><td>Variable</td><td><code>var x = 1</code></td><td>Binding can change if declared mutable.</td></tr><tr><td>Type annotation</td><td><code>let x: Int = 1</code></td><td>Use for API boundaries, ambiguity, readability.</td></tr><tr><td>String interpolation</td><td><code>"value: \(x)"</code></td><td>Expression inserted into string.</td></tr></table>
+</div></section>
+
+<section class="grid section" id="types"><div class="card"><h2>4. Primitive and domain types</h2><p>Swift gives you primitives, but production Swift quickly becomes domain modeling: replace loose dictionaries and strings with structs, enums, and constrained initializers.</p><div class="code"><div class="codebar">Domain type <button class="copy">copy</button></div><pre><code><span class="kw">struct</span> <span class="ty">EmailAddress</span>: <span class="ty">Hashable</span> {
+    <span class="kw">let</span> rawValue: <span class="ty">String</span>
+    <span class="kw">init</span>?(_ raw: <span class="ty">String</span>) {
+        <span class="kw">guard</span> raw.contains(<span class="st">"@"</span>) <span class="kw">else</span> { <span class="kw">return nil</span> }
+        self.rawValue = raw.lowercased()
+    }
+}</code></pre></div></div>
+<div class="card"><h2>Type taxonomy</h2><table><tr><th>Kind</th><th>Examples</th><th>Use</th></tr><tr><td>Scalar</td><td>Int, Double, Bool</td><td>Arithmetic, flags, counts.</td></tr><tr><td>Text</td><td>String, Character</td><td>Unicode-correct text.</td></tr><tr><td>Product type</td><td>struct, tuple</td><td>Many fields at once.</td></tr><tr><td>Sum type</td><td>enum</td><td>One of several cases.</td></tr><tr><td>Reference type</td><td>class, actor</td><td>Shared identity or isolation boundary.</td></tr></table></div></section>
+
+<section class="grid section" id="control"><div class="card full"><h2>5. Control flow</h2><div class="tabs"><button class="tab active" data-tab="if">if/guard</button><button class="tab" data-tab="switch">switch</button><button class="tab" data-tab="loops">loops</button></div>
+<div class="tabpane active" id="if"><div class="code"><div class="codebar">guard exits early <button class="copy">copy</button></div><pre><code><span class="kw">func</span> parsePositive(_ text: <span class="ty">String</span>) -&gt; <span class="ty">Int</span>? {
+    <span class="kw">guard</span> <span class="kw">let</span> n = <span class="ty">Int</span>(text), n &gt; <span class="num">0</span> <span class="kw">else</span> { <span class="kw">return nil</span> }
+    <span class="kw">return</span> n
+}</code></pre></div></div>
+<div class="tabpane" id="switch"><div class="code"><div class="codebar">exhaustive switch <button class="copy">copy</button></div><pre><code><span class="kw">enum</span> <span class="ty">LoadState</span> { <span class="kw">case</span> idle, loading, failed(<span class="ty">Error</span>), loaded([<span class="ty">String</span>]) }
+
+<span class="kw">switch</span> state {
+<span class="kw">case</span> .idle: showIdle()
+<span class="kw">case</span> .loading: showSpinner()
+<span class="kw">case</span> .failed(<span class="kw">let</span> error): show(error)
+<span class="kw">case</span> .loaded(<span class="kw">let</span> items): render(items)
+}</code></pre></div></div>
+<div class="tabpane" id="loops"><div class="code"><div class="codebar">loops <button class="copy">copy</button></div><pre><code><span class="kw">for</span> index <span class="kw">in</span> <span class="num">0</span>..&lt;<span class="num">5</span> { print(index) }
+<span class="kw">for</span> (i, value) <span class="kw">in</span> values.enumerated() { print(i, value) }
+<span class="kw">while</span> queue.isEmpty == <span class="kw">false</span> { process(queue.removeFirst()) }</code></pre></div></div>
+</div></section>
+
+<section class="grid section" id="functions"><div class="card"><h2>6. Functions</h2><div class="code"><div class="codebar">function design <button class="copy">copy</button></div><pre><code><span class="kw">func</span> transfer(amount: <span class="ty">Decimal</span>, from source: <span class="ty">Account</span>, to destination: <span class="ty">Account</span>) <span class="kw">throws</span> -&gt; <span class="ty">Receipt</span> {
+    <span class="kw">guard</span> amount &gt; <span class="num">0</span> <span class="kw">else</span> { <span class="kw">throw</span> TransferError.invalidAmount }
+    <span class="kw">return</span> try ledger.move(amount, from: source, to: destination)
+}</code></pre></div><p>External argument labels are part of Swift’s readability model. Use labels to make call sites read like restrained prose.</p></div><div class="card"><h2>Parameter features</h2><table><tr><th>Feature</th><th>Syntax</th></tr><tr><td>Default</td><td><code>limit: Int = 20</code></td></tr><tr><td>Variadic</td><td><code>func sum(_ xs: Int...)</code></td></tr><tr><td>Inout</td><td><code>func mutate(_ x: inout Int)</code></td></tr><tr><td>Async throws</td><td><code>func load() async throws -> Data</code></td></tr></table></div></section>
+
+<section class="grid section" id="collections"><div class="card full"><h2>7. Collections and sequences</h2><table><tr><th>Collection</th><th>Model</th><th>Best use</th></tr><tr><td>Array</td><td>Ordered values</td><td>Lists, ordered results, stacks.</td></tr><tr><td>Dictionary</td><td>Key/value hash map</td><td>Lookup tables, indexes.</td></tr><tr><td>Set</td><td>Unique hashable values</td><td>Membership, de-duplication, algebraic operations.</td></tr></table><div class="code"><div class="codebar">functional collection pipeline <button class="copy">copy</button></div><pre><code><span class="kw">let</span> activeNames = users
+    .filter { $0.isActive }
+    .sorted { $0.lastLogin &gt; $1.lastLogin }
+    .map(\.displayName)</code></pre></div><p class="callout">Use pipelines for transformation. Use explicit loops when mutation, control flow, error handling, or debugging clarity matters.</p></div></section>
+
+<section class="grid section" id="optionals"><div class="card"><h2>8. Optionals</h2><p>An optional is <code>Wrapped?</code>: either <code>.some(value)</code> or <code>.none</code>. It is not a nullable pointer habit pasted into Swift. It is a type-level statement that absence is legitimate.</p><div class="code"><div class="codebar">safe unwrapping <button class="copy">copy</button></div><pre><code><span class="kw">guard</span> <span class="kw">let</span> user = cache[id] <span class="kw">else</span> {
+    <span class="kw">return</span> .missingUser(id)
+}
+print(user.name)</code></pre></div></div><div class="card"><h2>Optional operators</h2><table><tr><th>Operator</th><th>Meaning</th></tr><tr><td><code>?</code></td><td>Optional type or optional chaining.</td></tr><tr><td><code>!</code></td><td>Force unwrap. Avoid unless invariant is externally guaranteed.</td></tr><tr><td><code>??</code></td><td>Default value when nil.</td></tr><tr><td><code>if let</code></td><td>Conditional binding.</td></tr><tr><td><code>guard let</code></td><td>Early-exit binding.</td></tr></table></div></section>
+
+<section class="grid section" id="errors"><div class="card full"><h2>9. Error handling</h2><div class="diagram flow"><span class="node">nil</span><span class="arrow">=</span><span class="node">absence</span><span class="arrow">|</span><span class="node">throws</span><span class="arrow">=</span><span class="node">recoverable failure</span><span class="arrow">|</span><span class="node">fatalError</span><span class="arrow">=</span><span class="node">programmer invariant breach</span></div><div class="code"><div class="codebar">typed domain errors <button class="copy">copy</button></div><pre><code><span class="kw">enum</span> <span class="ty">ProfileError</span>: <span class="ty">Error</span> { <span class="kw">case</span> notFound, unauthorized, decodingFailed }
+
+<span class="kw">func</span> loadProfile(id: <span class="ty">String</span>) <span class="kw">async throws</span> -&gt; <span class="ty">Profile</span> {
+    <span class="kw">let</span> data = try <span class="kw">await</span> client.get(<span class="st">"/profiles/\(id)"</span>)
+    <span class="kw">return</span> try decoder.decode(<span class="ty">Profile</span>.self, from: data)
+}</code></pre></div></div></section>
+
+<section class="grid section" id="closures"><div class="card"><h2>10. Closures</h2><p>Closures capture context. This is powerful and dangerous around reference cycles, escaping lifetimes, and concurrency boundaries.</p><div class="code"><div class="codebar">closure forms <button class="copy">copy</button></div><pre><code><span class="kw">let</span> doubled = numbers.map { $0 * <span class="num">2</span> }
+<span class="kw">let</span> sorted = people.sorted { lhs, rhs <span class="kw">in</span> lhs.age &lt; rhs.age }
+button.onTap = { [<span class="kw">weak</span> self] <span class="kw">in</span> self?.submit() }</code></pre></div></div><div class="card"><h2>Closure checklist</h2><div class="checklist"><label><input type="checkbox"> Does the closure escape?</label><label><input type="checkbox"> Does it capture <code>self</code>?</label><label><input type="checkbox"> Can it outlive the owning object?</label><label><input type="checkbox"> Does it cross an actor/task boundary?</label><label><input type="checkbox"> Should captured data be immutable?</label></div></div></section>
+
+<section class="grid section" id="structs"><div class="card full"><h2>11. Structs, classes, enums, actors</h2><table><tr><th>Construct</th><th>Identity</th><th>Mutation model</th><th>Use</th></tr><tr><td>struct</td><td>Value</td><td>Copy-on-write where relevant</td><td>Most data models.</td></tr><tr><td>enum</td><td>Value</td><td>Case-based state</td><td>Finite states, commands, results.</td></tr><tr><td>class</td><td>Reference</td><td>Shared mutable identity</td><td>Object identity, framework interop.</td></tr><tr><td>actor</td><td>Reference + isolation</td><td>Serialized access to isolated state</td><td>Shared state in concurrent programs.</td></tr></table><div class="code"><div class="codebar">enum as state machine <button class="copy">copy</button></div><pre><code><span class="kw">enum</span> <span class="ty">CheckoutState</span> {
+    <span class="kw">case</span> empty
+    <span class="kw">case</span> collecting(items: [<span class="ty">CartItem</span>])
+    <span class="kw">case</span> paymentPending(order: <span class="ty">Order</span>)
+    <span class="kw">case</span> completed(receipt: <span class="ty">Receipt</span>)
+}</code></pre></div></div></section>
+
+<section class="grid section" id="protocols"><div class="card"><h2>12. Protocols and generics</h2><p>Swift’s “protocol-oriented” style means you describe capabilities, then write algorithms over those capabilities.</p><div class="code"><div class="codebar">generic protocol design <button class="copy">copy</button></div><pre><code><span class="kw">protocol</span> <span class="ty">Repository</span>&lt;<span class="ty">Entity</span>&gt; {
+    associatedtype <span class="ty">Entity</span>: <span class="ty">Identifiable</span>
+    <span class="kw">func</span> find(id: <span class="ty">Entity</span>.ID) <span class="kw">async throws</span> -&gt; <span class="ty">Entity</span>?
+    <span class="kw">func</span> save(_ entity: <span class="ty">Entity</span>) <span class="kw">async throws</span>
+}</code></pre></div></div><div class="card"><h2><code>some</code> vs <code>any</code></h2><table><tr><th>Syntax</th><th>Meaning</th><th>Use</th></tr><tr><td><code>some View</code></td><td>Opaque concrete type hidden from caller</td><td>Return stable implementation without exposing exact type.</td></tr><tr><td><code>any Error</code></td><td>Existential box holding any conforming type</td><td>Heterogeneous values behind protocol interface.</td></tr></table></div></section>
+
+<section class="grid section" id="memory"><div class="card full"><h2>13. Memory, value semantics, ARC, ownership</h2><div class="diagram flow"><span class="node">struct value</span><span class="arrow">copy</span><span class="node">independent state</span><span class="arrow">vs</span><span class="node">class reference</span><span class="arrow">share</span><span class="node">same object</span></div><p>Swift uses Automatic Reference Counting for class instances. Strong references retain. Weak references avoid cycles but become nil. Unowned references avoid cycles but must never outlive the target.</p><div class="code"><div class="codebar">ARC cycle prevention <button class="copy">copy</button></div><pre><code><span class="kw">final class</span> <span class="ty">Child</span> { <span class="kw">weak var</span> parent: <span class="ty">Parent</span>? }
+<span class="kw">final class</span> <span class="ty">Parent</span> { <span class="kw">var</span> children: [<span class="ty">Child</span>] = [] }</code></pre></div><p class="callout">Advanced Swift increasingly exposes ownership concepts such as noncopyable types and borrowing. Treat these as performance and correctness tools for low-level or high-throughput code, not everyday first-week Swift.</p></div></section>
+
+<section class="grid section" id="concurrency"><div class="card full"><h2>14. Concurrency: async/await, tasks, actors</h2><div class="diagram flow"><span class="node">async function</span><span class="arrow">await suspension</span><span class="node">Task tree</span><span class="arrow">structured lifetime</span><span class="node">Actor</span><span class="arrow">isolation</span><span class="node">Sendable</span><span class="arrow">safe transfer</span></div><div class="tabs"><button class="tab active" data-tab="async">async/await</button><button class="tab" data-tab="tasks">Task groups</button><button class="tab" data-tab="actors">Actors</button></div><div class="tabpane active" id="async"><div class="code"><div class="codebar">async network call <button class="copy">copy</button></div><pre><code><span class="kw">func</span> refresh() <span class="kw">async</span> {
+    <span class="kw">do</span> {
+        <span class="kw">let</span> profile = try <span class="kw">await</span> service.loadProfile()
+        self.profile = profile
+    } <span class="kw">catch</span> { self.error = error }
+}</code></pre></div></div><div class="tabpane" id="tasks"><div class="code"><div class="codebar">parallel child tasks <button class="copy">copy</button></div><pre><code><span class="kw">func</span> loadAll(_ ids: [<span class="ty">ID</span>]) <span class="kw">async throws</span> -&gt; [<span class="ty">Profile</span>] {
+    try <span class="kw">await</span> withThrowingTaskGroup(of: <span class="ty">Profile</span>.self) { group <span class="kw">in</span>
+        <span class="kw">for</span> id <span class="kw">in</span> ids { group.addTask { try <span class="kw">await</span> load(id) } }
+        <span class="kw">var</span> out: [<span class="ty">Profile</span>] = []
+        <span class="kw">for try await</span> profile <span class="kw">in</span> group { out.append(profile) }
+        <span class="kw">return</span> out
+    }
+}</code></pre></div></div><div class="tabpane" id="actors"><div class="code"><div class="codebar">actor isolation <button class="copy">copy</button></div><pre><code><span class="kw">actor</span> <span class="ty">TokenVault</span> {
+    <span class="kw">private var</span> token: <span class="ty">String</span>?
+    <span class="kw">func</span> update(_ newToken: <span class="ty">String</span>) { token = newToken }
+    <span class="kw">func</span> current() -&gt; <span class="ty">String</span>? { token }
+}</code></pre></div></div></div></section>
+
+<section class="grid section" id="swift6"><div class="card"><h2>15. Swift 6 language mode</h2><p>Swift 6 language mode makes stricter concurrency checking central: data-race risk is diagnosed more aggressively, and many issues become compile-time errors. Adoption is usually incremental by module.</p><div class="code"><div class="codebar">Package.swift language tools <button class="copy">copy</button></div><pre><code><span class="cm">// swift-tools-version: 6.0</span>
+<span class="kw">import</span> PackageDescription
+
+<span class="kw">let</span> package = Package(
+    name: <span class="st">"Core"</span>,
+    platforms: [.macOS(.v14)],
+    products: [.library(name: <span class="st">"Core"</span>, targets: [<span class="st">"Core"</span>])],
+    targets: [.target(name: <span class="st">"Core"</span>)]
+)</code></pre></div></div><div class="card"><h2>Migration lens</h2><ol><li>Make shared mutable state explicit.</li><li>Add actor boundaries where ownership is shared.</li><li>Mark transfer-safe values <code>Sendable</code>.</li><li>Constrain UI work to <code>@MainActor</code>.</li><li>Prefer immutable snapshots across tasks.</li></ol><p class="callout">The compiler is not being picky for style; it is forcing hidden concurrency contracts into the type system.</p></div></section>
+
+<section class="grid section" id="macros"><div class="card full"><h2>16. Macros and generated structure</h2><p>Swift macros generate code at compile time. They reduce boilerplate while keeping generated behavior attached to source syntax. Use them when a repeated declaration pattern has a clear, reviewable expansion.</p><div class="code"><div class="codebar">macro usage concept <button class="copy">copy</button></div><pre><code>@Observable
+<span class="kw">final class</span> <span class="ty">SettingsModel</span> {
+    <span class="kw">var</span> username = <span class="st">""</span>
+    <span class="kw">var</span> notificationsEnabled = <span class="kw">true</span>
+}</code></pre></div><table><tr><th>Good macro target</th><th>Bad macro target</th></tr><tr><td>Mechanical conformance, observation, boilerplate wrappers.</td><td>Business logic that hides policy or security behavior.</td></tr></table></div></section>
+
+<section class="grid section" id="spm"><div class="card full"><h2>17. Swift Package Manager</h2><div class="diagram flow"><span class="node">Package</span><span class="arrow">contains</span><span class="node">Products</span><span class="arrow">built from</span><span class="node">Targets</span><span class="arrow">depend on</span><span class="node">Packages</span></div><div class="code"><div class="codebar">Package manifest <button class="copy">copy</button></div><pre><code><span class="kw">let</span> package = Package(
+    name: <span class="st">"Workbench"</span>,
+    products: [
+        .executable(name: <span class="st">"workbench"</span>, targets: [<span class="st">"WorkbenchCLI"</span>]),
+        .library(name: <span class="st">"WorkbenchCore"</span>, targets: [<span class="st">"WorkbenchCore"</span>])
+    ],
+    dependencies: [
+        .package(url: <span class="st">"https://github.com/apple/swift-argument-parser"</span>, from: <span class="st">"1.5.0"</span>)
+    ],
+    targets: [
+        .target(name: <span class="st">"WorkbenchCore"</span>),
+        .executableTarget(name: <span class="st">"WorkbenchCLI"</span>, dependencies: [<span class="st">"WorkbenchCore"</span>]),
+        .testTarget(name: <span class="st">"WorkbenchCoreTests"</span>, dependencies: [<span class="st">"WorkbenchCore"</span>])
+    ]
+)</code></pre></div></div></section>
+
+<section class="grid section" id="testing"><div class="card"><h2>18. Testing</h2><p>Use tests to lock behavior, not implementation trivia. Swift now has modern testing APIs alongside XCTest depending on project context.</p><div class="code"><div class="codebar">XCTest style <button class="copy">copy</button></div><pre><code><span class="kw">import</span> XCTest
+@testable <span class="kw">import</span> Core
+
+<span class="kw">final class</span> <span class="ty">ParserTests</span>: <span class="ty">XCTestCase</span> {
+    <span class="kw">func</span> testParsesValidEmail() <span class="kw">throws</span> {
+        XCTAssertNotNil(<span class="ty">EmailAddress</span>(<span class="st">"a@b.com"</span>))
+    }
+}</code></pre></div></div><div class="card"><h2>Test matrix</h2><table><tr><th>Layer</th><th>Test</th></tr><tr><td>Pure functions</td><td>Fast unit tests.</td></tr><tr><td>Networking</td><td>Stub transport, decode fixtures.</td></tr><tr><td>Concurrency</td><td>Actor isolation, cancellation, ordering assumptions.</td></tr><tr><td>UI</td><td>State rendering, snapshots where stable, accessibility checks.</td></tr></table></div></section>
+
+<section class="grid section" id="swiftui"><div class="card full"><h2>19. SwiftUI: declarative interface layer</h2><div class="diagram flow"><span class="node">State</span><span class="arrow">drives</span><span class="node">View body</span><span class="arrow">diffed by</span><span class="node">Framework</span><span class="arrow">updates</span><span class="node">Screen</span></div><div class="code"><div class="codebar">minimal SwiftUI view <button class="copy">copy</button></div><pre><code><span class="kw">import</span> SwiftUI
+
+<span class="kw">struct</span> <span class="ty">CounterView</span>: <span class="ty">View</span> {
+    @State <span class="kw">private var</span> count = <span class="num">0</span>
+    <span class="kw">var</span> body: <span class="kw">some</span> <span class="ty">View</span> {
+        VStack(spacing: <span class="num">16</span>) {
+            Text(<span class="st">"Count: \(count)"</span>)
+            Button(<span class="st">"Increment"</span>) { count += <span class="num">1</span> }
+        }
+        .padding()
+    }
+}</code></pre></div><table><tr><th>Wrapper</th><th>Use</th></tr><tr><td><code>@State</code></td><td>Local view-owned value state.</td></tr><tr><td><code>@Binding</code></td><td>Child edits parent-owned state.</td></tr><tr><td><code>@Observable</code></td><td>Model object observation in modern SwiftUI.</td></tr><tr><td><code>@Environment</code></td><td>Context injected by hierarchy.</td></tr><tr><td><code>@MainActor</code></td><td>UI isolation boundary.</td></tr></table></div></section>
+
+<section class="grid section" id="server"><div class="card"><h2>20. Server-side and CLI Swift</h2><p>Swift is viable for CLI tools, daemons, backend services, scripting, data processing, and automation. Common server choices include Vapor, Hummingbird, AsyncHTTPClient, PostgresNIO, and swift-log.</p><div class="code"><div class="codebar">CLI shape <button class="copy">copy</button></div><pre><code>@main
+<span class="kw">struct</span> <span class="ty">Tool</span> {
+    <span class="kw">static func</span> main() <span class="kw">async throws</span> {
+        <span class="kw">let</span> args = CommandLine.arguments.dropFirst()
+        print(<span class="st">"args:"</span>, args)
+    }
+}</code></pre></div></div><div class="card"><h2>Where Swift fits outside apps</h2><table><tr><th>Workload</th><th>Fit</th></tr><tr><td>Apple-native product</td><td>Excellent.</td></tr><tr><td>CLI tools</td><td>Good, especially when type safety matters.</td></tr><tr><td>Server APIs</td><td>Good, concurrency model strong.</td></tr><tr><td>Embedded/constrained</td><td>Emerging, use subset/toolchain awareness.</td></tr><tr><td>Rapid scripting</td><td>Possible, less frictionless than Python.</td></tr></table></div></section>
+
+<section class="grid section" id="interop"><div class="card full"><h2>21. Interoperability</h2><p>Swift interoperates with Objective-C and C on Apple platforms and has growing C++ interoperability. Interop is a boundary design problem: isolate foreign APIs behind Swift-native wrappers, then keep the rest of the codebase idiomatic.</p><div class="diagram flow"><span class="node">C/Obj-C/C++ API</span><span class="arrow">→</span><span class="node">thin bridge</span><span class="arrow">→</span><span class="node">Swift wrapper</span><span class="arrow">→</span><span class="node">domain code</span></div><div class="callout">Do not let pointer semantics, nullability ambiguity, callback pyramids, or manually managed lifetimes leak through your whole Swift architecture.</div></div></section>
+
+<section class="grid section" id="patterns"><div class="card"><h2>22. Practical architecture patterns</h2><ol><li><b>Feature module:</b> domain models, service protocol, implementation, view model, views, tests.</li><li><b>Dependency injection:</b> inject protocols or concrete dependencies at boundaries.</li><li><b>Reducer/state machine:</b> model transitions with enums and pure functions.</li><li><b>Actor service:</b> protect mutable shared resources.</li><li><b>Repository:</b> isolate persistence and remote transport.</li></ol></div><div class="card"><h2>Layer diagram</h2><div class="diagram flow"><span class="node">UI</span><span class="arrow">→</span><span class="node">State / ViewModel</span><span class="arrow">→</span><span class="node">Use Case</span><span class="arrow">→</span><span class="node">Repository</span><span class="arrow">→</span><span class="node">Network / DB</span></div><p class="muted">Keep SwiftUI reactive and thin. Put policy in testable domain types.</p></div></section>
+
+<section class="grid section" id="advanced"><div class="card full"><h2>23. Advanced Swift map</h2><table><tr><th>Topic</th><th>Why it matters</th><th>Entry point</th></tr><tr><td>Result builders</td><td>DSL-style nested declarations.</td><td>SwiftUI body, custom builders.</td></tr><tr><td>Property wrappers</td><td>Attach storage behavior to properties.</td><td>@State, @Binding, @UserDefault.</td></tr><tr><td>Macros</td><td>Compile-time generation.</td><td>Observation, boilerplate, codegen.</td></tr><tr><td>Actors/global actors</td><td>Isolation boundaries.</td><td>@MainActor, service actors.</td></tr><tr><td>Sendable</td><td>Safe cross-task transfer.</td><td>Immutable value types.</td></tr><tr><td>Unsafe pointers</td><td>Systems interop/performance.</td><td>Constrain to small audited zones.</td></tr><tr><td>Noncopyable types</td><td>Ownership-sensitive resources.</td><td>Files, buffers, handles, performance code.</td></tr><tr><td>Custom operators</td><td>Domain-specific notation.</td><td>Use sparingly; readability risk.</td></tr></table></div></section>
+
+<section class="grid section" id="pitfalls"><div class="card"><h2>24. Common pitfalls</h2><ul><li>Forcing optionals with <code>!</code> instead of modeling absence.</li><li>Using classes where structs or actors would be safer.</li><li>Putting business rules in SwiftUI views.</li><li>Escaping closures that retain <code>self</code>.</li><li>Ignoring cancellation in async work.</li><li>Using <code>Task { }</code> as an unstructured escape hatch.</li><li>Converting every warning into a workaround instead of finding the boundary issue.</li></ul></div><div class="card"><h2>Diagnostic mini-quiz</h2><div class="quiz"><p>Which construct should protect shared mutable cache state accessed by multiple concurrent tasks?</p><button data-answer="wrong">struct only</button><button data-answer="right">actor</button><button data-answer="wrong">force unwrap</button><div class="answer" id="quizAnswer"></div></div></div></section>
+
+<section class="grid section" id="roadmap"><div class="card full"><h2>25. A-to-Z learning roadmap</h2><table><tr><th>Phase</th><th>Goal</th><th>Build</th></tr><tr><td>1. Syntax</td><td>Variables, functions, collections, optionals.</td><td>CLI calculator + JSON parser.</td></tr><tr><td>2. Modeling</td><td>Structs, enums, protocols, errors.</td><td>Typed task tracker.</td></tr><tr><td>3. Tooling</td><td>SPM, tests, formatting, docs.</td><td>Reusable package with tests.</td></tr><tr><td>4. Concurrency</td><td>async/await, task groups, actors.</td><td>Concurrent feed fetcher.</td></tr><tr><td>5. UI</td><td>SwiftUI state, navigation, observation.</td><td>Small iOS/macOS app.</td></tr><tr><td>6. Architecture</td><td>DI, repositories, state machines.</td><td>Offline-capable app.</td></tr><tr><td>7. Advanced</td><td>macros, ownership, interop, performance.</td><td>Package + CLI + app integration.</td></tr></table></div></section>
+
+<section class="grid section" id="references"><div class="card full"><h2>References and source anchors</h2><ul class="ref"><li><a href="https://docs.swift.org/swift-book/documentation/the-swift-programming-language/">The Swift Programming Language 6.3</a> — authoritative language guide and reference.</li><li><a href="https://swift.org/documentation/">Swift.org Documentation</a> — TSPL, API Design Guidelines, package docs, migration docs.</li><li><a href="https://developer.apple.com/documentation/swift/">Apple Swift Developer Documentation</a> — Apple platform API reference.</li><li><a href="https://swift.org/blog/announcing-swift-6/">Announcing Swift 6</a> — Swift 6 language mode and data-race safety.</li><li><a href="https://www.swift.org/migration/documentation/swift-6-concurrency-migration-guide/enabledataracesafety/">Swift 6 concurrency migration guide</a> — enabling data-race safety checking.</li><li><a href="https://developer.apple.com/documentation/swift/adoptingswift6">Adopting Swift 6</a> — Apple migration guidance for strict concurrency.</li><li><a href="https://developer.apple.com/documentation/swiftui">SwiftUI Documentation</a> — declarative UI framework.</li><li><a href="https://github.com/swiftlang/swift">swiftlang/swift</a> — source repository.</li></ul></div></section>
+<div class="footer">Standalone guide generated June 2, 2026. Designed for local reading, classroom use, and iterative expansion.</div>
+</main></div>
+<script>
+const q=document.getElementById('search');
+q.addEventListener('input',()=>{const s=q.value.toLowerCase();document.querySelectorAll('.section').forEach(sec=>{sec.classList.toggle('hidden',s&&!sec.innerText.toLowerCase().includes(s));});});
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const code=btn.closest('.code').querySelector('code').innerText;await navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',1000);}));
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{const wrap=tab.closest('.card');wrap.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));wrap.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));tab.classList.add('active');wrap.querySelector('#'+tab.dataset.tab).classList.add('active');}));
+document.querySelectorAll('.quiz button').forEach(b=>b.addEventListener('click',()=>{const a=document.getElementById('quizAnswer');a.style.display='block';a.innerHTML=b.dataset.answer==='right'?'<b class="ok">Correct.</b> An actor serializes access to its isolated mutable state and gives the compiler an isolation boundary.':'<b class="bad">Not enough.</b> Shared mutable state across concurrent tasks needs an isolation mechanism. In Swift, an actor is the standard answer.';}));
+const links=[...document.querySelectorAll('.nav a')];const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);window.addEventListener('scroll',()=>{let cur=secs[0];for(const s of secs){if(s.getBoundingClientRect().top<160)cur=s;}links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur.id));});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

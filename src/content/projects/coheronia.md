@@ -5,19 +5,19 @@ date: 2026-07-17
 tags: ["godot", "gdscript", "game-dev", "survival", "sandbox", "simulation", "worldbuilding", "interactive", "documentation"]
 github: "https://github.com/ppeck1/coheronia"
 repo: "ppeck1/coheronia"
-demo: "/demo/coheronia-wiki/docs/wiki/index.html"
-demoLabel: "Open the July 2026 wiki snapshot"
-demoLinkLabel: "Wiki snapshot"
+demo: "https://youtu.be/uR5a-ZjHHEc"
+demoLabel: "Watch Coheronia gameplay"
 image: "/assets/project-shots/coheronia/settlement-day.png"
 imageAlt: "Daytime settlement in Coheronia with a Town Hall, torch line, trees, and the gameplay HUD."
 status: active
 portfolioGroup: creative
 sourceVisibility: public
+priority: 9
 links:
   - label: "v0.7-alpha prerelease"
     url: "https://github.com/ppeck1/coheronia/releases/tag/v0.7-alpha"
-  - label: "Watch gameplay"
-    url: "https://youtu.be/uR5a-ZjHHEc"
+  - label: "July 2026 wiki snapshot"
+    url: "/demo/coheronia-wiki/docs/wiki/index.html"
   - label: "Watch the prologue"
     url: "https://youtu.be/QQ2BuoXqErk"
 ---

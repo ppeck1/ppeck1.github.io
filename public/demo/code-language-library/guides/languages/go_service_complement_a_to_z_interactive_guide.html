@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Go A-to-Z Interactive Guide — Service Complement</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#081014;--panel:#101a20;--panel2:#14242c;--ink:#edf7f7;--muted:#a7b8bd;
+  --accent:#54e0c7;--accent2:#ffcc66;--warn:#ff7a90;--ok:#7ee787;--line:#2e4650;
+  --code:#071116;--blue:#73b7ff;--purple:#c69cff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#17323a 0,#081014 38%,#05090c 100%);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:10;background:rgba(8,16,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-inner{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;max-width:1500px;margin:auto}
+.brand{font-weight:800;letter-spacing:.04em}
+.brand span{color:var(--accent)}
+button,.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.55rem .8rem;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px rgba(84,224,199,.1)}
+.layout{display:grid;grid-template-columns:290px 1fr;gap:1rem;max-width:1500px;margin:auto;padding:1rem}
+nav{position:sticky;top:70px;height:calc(100vh - 90px);overflow:auto;background:rgba(16,26,32,.86);border:1px solid var(--line);border-radius:18px;padding:1rem}
+nav a{display:block;text-decoration:none;color:var(--muted);padding:.4rem .55rem;border-radius:8px;font-size:.92rem}
+nav a:hover{background:var(--panel2);color:var(--ink)}
+main{min-width:0}
+.hero{border:1px solid var(--line);border-radius:24px;padding:2rem;background:linear-gradient(135deg,rgba(84,224,199,.13),rgba(255,204,102,.07)),var(--panel)}
+h1{font-size:clamp(2rem,5vw,4.6rem);line-height:1;margin:.2rem 0 1rem}
+h2{font-size:2rem;margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}
+h3{font-size:1.25rem;margin-top:1.4rem;color:#d9ffff}
+.kicker{color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.card{background:rgba(16,26,32,.92);border:1px solid var(--line);border-radius:18px;padding:1rem}
+.card strong{color:#fff}
+.callout{border-left:4px solid var(--accent);background:rgba(84,224,199,.08);padding:1rem;border-radius:12px;margin:1rem 0}
+.warn{border-left-color:var(--warn);background:rgba(255,122,144,.08)}
+.ok{border-left-color:var(--ok);background:rgba(126,231,135,.08)}
+pre{background:var(--code);border:1px solid #20343c;border-radius:14px;padding:1rem;overflow:auto;position:relative}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;font-size:.92rem}
+.copy{position:absolute;right:.5rem;top:.5rem;border-radius:8px;padding:.25rem .5rem;font-size:.75rem;background:#10222a}
+table{width:100%;border-collapse:collapse;margin:1rem 0;background:rgba(16,26,32,.65);border-radius:12px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:.65rem;text-align:left;vertical-align:top}
+th{background:#172a33;color:#fff}
+details{border:1px solid var(--line);border-radius:14px;padding:.7rem 1rem;margin:.7rem 0;background:rgba(16,26,32,.75)}
+summary{cursor:pointer;color:var(--accent);font-weight:700}
+.badge{display:inline-block;border:1px solid var(--line);background:#13242b;border-radius:999px;padding:.18rem .5rem;margin:.12rem;color:#dce}
+.diagram{background:#081217;border:1px solid var(--line);border-radius:18px;padding:1rem;margin:1rem 0;overflow:auto}
+svg{max-width:100%;height:auto}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
+.tabbtn.active{background:var(--accent);color:#062018}
+.tabpane{display:none}
+.tabpane.active{display:block}
+.progress{height:10px;background:#10222a;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+.checklist label{display:block;margin:.35rem 0}
+.small{font-size:.88rem;color:var(--muted)}
+.search{width:100%;padding:.8rem;border-radius:14px;border:1px solid var(--line);background:#071116;color:var(--ink);margin:.75rem 0}
+mark{background:rgba(255,204,102,.3);color:#fff}
+.footer{margin:3rem 0;color:var(--muted);font-size:.9rem}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;top:auto;height:auto}.header-inner{flex-wrap:wrap}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="go-service">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="go-service" data-library-root="../../">
+<header>
+  <div class="header-inner">
+    <div class="brand">GO <span>A→Z</span> / Service Complement</div>
+    <div>
+      <button onclick="toggleAll()">Expand/Collapse Sections</button>
+      <button onclick="window.print()">Print/PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav>
+  <input id="filter" class="search" placeholder="Filter guide sections..." oninput="filterSections()">
+  <a href="#orientation">0. Orientation</a>
+  <a href="#mental-model">1. Mental Model</a>
+  <a href="#setup">2. Setup</a>
+  <a href="#syntax">3. Syntax Core</a>
+  <a href="#types">4. Types & Interfaces</a>
+  <a href="#errors">5. Errors</a>
+  <a href="#packages">6. Packages, Modules, Workspaces</a>
+  <a href="#concurrency">7. Concurrency</a>
+  <a href="#service">8. Service Architecture</a>
+  <a href="#http">9. HTTP APIs</a>
+  <a href="#data">10. Data & Persistence</a>
+  <a href="#observability">11. Observability</a>
+  <a href="#testing">12. Testing, Fuzzing, Benchmarking</a>
+  <a href="#security">13. Security & Supply Chain</a>
+  <a href="#performance">14. Performance</a>
+  <a href="#deployment">15. Deployment</a>
+  <a href="#advanced">16. Advanced Patterns</a>
+  <a href="#gotchas">17. Gotchas</a>
+  <a href="#roadmap">18. Roadmap</a>
+  <a href="#references">19. References</a>
+</nav>
+
+<main>
+<section class="hero searchable" id="orientation">
+  <div class="kicker">Native services, network tools, CLIs, workers, control planes</div>
+  <h1>Go from first principles to production services</h1>
+  <p>This guide treats Go as a <strong>service complement</strong>: the language you reach for when Python is too loose, Java is too heavy, Node is too event-loop dependent, C/C++ is too unsafe, and Rust is too demanding for the team or task. Go’s design center is clear code, fast builds, reliable deployment, strong standard-library primitives, and low-friction concurrency.</p>
+  <div class="grid">
+    <div class="card"><strong>Best fit</strong><br>APIs, microservices, network daemons, CLIs, infrastructure tools, workers, sidecars, gateways, observability agents, Kubernetes operators.</div>
+    <div class="card"><strong>Less ideal</strong><br>UI-heavy desktop apps, deep compile-time type programming, ultra-low-level systems where manual memory layout is central, high-density numerical computing.</div>
+    <div class="card"><strong>Core bargain</strong><br>Less language magic, more explicit composition. The reward is maintainable production code that many engineers can read quickly.</div>
+  </div>
+</section>
+
+<section class="searchable" id="mental-model">
+<h2>1. Go Mental Model</h2>
+<div class="diagram">
+<svg viewBox="0 0 980 320" role="img" aria-label="Go service architecture mental model">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#54e0c7"/></marker>
+  </defs>
+  <rect x="20" y="30" width="160" height="70" rx="14" fill="#14242c" stroke="#54e0c7"/>
+  <text x="100" y="60" text-anchor="middle" fill="#fff" font-size="17">Request</text>
+  <text x="100" y="82" text-anchor="middle" fill="#a7b8bd" font-size="12">HTTP / gRPC / queue</text>
+  <line x1="180" y1="65" x2="260" y2="65" stroke="#54e0c7" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="260" y="30" width="170" height="70" rx="14" fill="#14242c" stroke="#73b7ff"/>
+  <text x="345" y="60" text-anchor="middle" fill="#fff" font-size="17">Handler</text>
+  <text x="345" y="82" text-anchor="middle" fill="#a7b8bd" font-size="12">parse / validate</text>
+  <line x1="430" y1="65" x2="510" y2="65" stroke="#54e0c7" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="510" y="30" width="170" height="70" rx="14" fill="#14242c" stroke="#ffcc66"/>
+  <text x="595" y="60" text-anchor="middle" fill="#fff" font-size="17">Service</text>
+  <text x="595" y="82" text-anchor="middle" fill="#a7b8bd" font-size="12">business rules</text>
+  <line x1="680" y1="65" x2="760" y2="65" stroke="#54e0c7" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="760" y="30" width="180" height="70" rx="14" fill="#14242c" stroke="#c69cff"/>
+  <text x="850" y="60" text-anchor="middle" fill="#fff" font-size="17">Repository</text>
+  <text x="850" y="82" text-anchor="middle" fill="#a7b8bd" font-size="12">DB / external API</text>
+  <rect x="260" y="165" width="680" height="90" rx="18" fill="#0b171d" stroke="#2e4650"/>
+  <text x="600" y="195" text-anchor="middle" fill="#54e0c7" font-size="18">Cross-cutting flow: context → cancellation → deadlines → logs → traces → metrics → errors</text>
+  <text x="600" y="224" text-anchor="middle" fill="#a7b8bd" font-size="14">In Go, services should propagate context, return errors, and keep ownership explicit.</text>
+</svg>
+</div>
+<p>Go services are easiest to reason about when every operation has a clear owner, every blocking call receives a <code>context.Context</code>, every failure returns an <code>error</code>, and every goroutine has a lifecycle. The main discipline is not syntax. It is preventing invisible work from escaping supervision.</p>
+<div class="callout"><strong>Service complement definition:</strong> Go complements scripting and high-level orchestration by providing a compact, compiled, memory-safe runtime for long-running services, concurrency, networking, and deployable single binaries.</div>
+</section>
+
+<section class="searchable" id="setup">
+<h2>2. Setup, Toolchain, and First Service</h2>
+<h3>Install and verify</h3>
+<pre><button class="copy">copy</button><code># Install from https://go.dev/dl/
+go version
+go env GOPATH GOMODCACHE GOOS GOARCH
+
+mkdir hello-go && cd hello-go
+go mod init example.com/hello-go
+cat &gt; main.go &lt;&lt;'EOF'
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("hello, service substrate")
+}
+EOF
+
+go run .
+go build -o hello-go .
+./hello-go</code></pre>
+
+<h3>Minimal standard-library HTTP service</h3>
+<pre><button class="copy">copy</button><code>package main
+
+import (
+    "encoding/json"
+    "log/slog"
+    "net/http"
+    "time"
+)
+
+type Health struct {
+    Status string `json:"status"`
+    Time   string `json:"time"`
+}
+
+func main() {
+    mux := http.NewServeMux()
+
+    mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+        w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(Health{
+            Status: "ok",
+            Time:   time.Now().UTC().Format(time.RFC3339),
+        })
+    })
+
+    srv := &http.Server{
+        Addr:              ":8080",
+        Handler:           mux,
+        ReadHeaderTimeout: 5 * time.Second,
+    }
+
+    slog.Info("starting", "addr", srv.Addr)
+    if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+        slog.Error("server failed", "err", err)
+    }
+}</code></pre>
+
+<div class="grid">
+  <div class="card"><strong>Commands to know</strong><br><code>go run</code>, <code>go build</code>, <code>go test</code>, <code>go fmt</code>, <code>go vet</code>, <code>go mod tidy</code>, <code>go list</code>, <code>go env</code>.</div>
+  <div class="card"><strong>Project default</strong><br>Use modules from the start. Keep packages small. Put commands under <code>cmd/</code> when the repo has more than one executable.</div>
+  <div class="card"><strong>Production default</strong><br>Build a static-ish binary, run as a non-root user, configure by environment, expose health/readiness endpoints.</div>
+</div>
+</section>
+
+<section class="searchable" id="syntax">
+<h2>3. Syntax Core</h2>
+<div class="tabs">
+  <button class="tabbtn active" onclick="tab(event,'syntax-basic')">Basics</button>
+  <button class="tabbtn" onclick="tab(event,'syntax-flow')">Control flow</button>
+  <button class="tabbtn" onclick="tab(event,'syntax-func')">Functions</button>
+  <button class="tabbtn" onclick="tab(event,'syntax-pointers')">Pointers</button>
+</div>
+<div id="syntax-basic" class="tabpane active">
+<pre><button class="copy">copy</button><code>var name string = "metis"
+age := 3                         // short declaration inside functions
+const timeoutSeconds = 30
+
+items := []string{"api", "worker", "cli"} // slice
+ports := map[string]int{"http": 8080}     // map
+
+type Config struct {
+    Addr string
+    Env  string
+}</code></pre>
+</div>
+<div id="syntax-flow" class="tabpane">
+<pre><button class="copy">copy</button><code>for i := 0; i &lt; 3; i++ { }
+for key, value := range ports { _, _ = key, value }
+
+if err := doWork(); err != nil {
+    return err
+}
+
+switch env {
+case "prod":
+    harden()
+case "dev", "test":
+    relax()
+default:
+    return fmt.Errorf("unknown env: %s", env)
+}</code></pre>
+</div>
+<div id="syntax-func" class="tabpane">
+<pre><button class="copy">copy</button><code>func Add(a, b int) int { return a + b }
+
+func WithRetry(max int, fn func() error) error {
+    var err error
+    for i := 0; i &lt; max; i++ {
+        if err = fn(); err == nil {
+            return nil
+        }
+    }
+    return err
+}</code></pre>
+</div>
+<div id="syntax-pointers" class="tabpane">
+<pre><button class="copy">copy</button><code>type Counter struct{ N int }
+
+func (c *Counter) Inc() { c.N++ } // pointer receiver mutates
+func (c Counter) Value() int { return c.N } // value receiver copies
+
+func main() {
+    c := Counter{}
+    c.Inc()
+    fmt.Println(c.Value())
+}</code></pre>
+</div>
+
+<details open><summary>Core syntax rules that prevent confusion</summary>
+<ul>
+<li><code>:=</code> declares new variables only inside functions.</li>
+<li>Exported names start with a capital letter: <code>User</code>, <code>ServeHTTP</code>.</li>
+<li>Unused imports and variables fail compilation. This is a feature, not a nuisance.</li>
+<li>Slices are descriptors over arrays. Appending may allocate a new backing array.</li>
+<li>Maps, slices, channels, functions, and interfaces have nil zero values.</li>
+<li>Structs are value types. Passing large structs by value copies them.</li>
+<li>Methods are functions with receivers. There are no classes.</li>
+</ul>
+</details>
+</section>
+
+<section class="searchable" id="types">
+<h2>4. Types, Interfaces, and Generics</h2>
+<p>Go’s type system is intentionally modest. The power move is not inheritance; it is small interfaces plus concrete types that can be tested directly.</p>
+<div class="grid">
+<div class="card"><strong>Struct</strong><br>Data with named fields. Use for domain models, DTOs, configuration, and dependency containers.</div>
+<div class="card"><strong>Interface</strong><br>Behavior contract. Prefer one to three methods. Accept interfaces, return concrete types.</div>
+<div class="card"><strong>Generics</strong><br>Useful for containers, reusable algorithms, constraints, and test helpers. Avoid turning Go into TypeScript.</div>
+</div>
+<pre><button class="copy">copy</button><code>type Store interface {
+    GetUser(ctx context.Context, id string) (User, error)
+}
+
+type UserService struct {
+    store Store
+}
+
+func NewUserService(store Store) *UserService {
+    return &UserService{store: store}
+}
+
+func Ptr[T any](v T) *T { return &v }
+
+type Set[T comparable] map[T]struct{}
+
+func (s Set[T]) Add(v T) { s[v] = struct{}{} }
+func (s Set[T]) Has(v T) bool {
+    _, ok := s[v]
+    return ok
+}</code></pre>
+
+<table>
+<tr><th>Use this</th><th>When</th><th>Avoid when</th></tr>
+<tr><td>Concrete struct</td><td>You own the implementation and need direct state.</td><td>You need multiple interchangeable implementations.</td></tr>
+<tr><td>Small interface</td><td>Caller needs behavior, not a specific type.</td><td>You are guessing future abstractions.</td></tr>
+<tr><td>Generic function</td><td>The algorithm is identical across types.</td><td>Only one type uses it.</td></tr>
+<tr><td>Type alias</td><td>Migration or API compatibility.</td><td>You want a distinct semantic type.</td></tr>
+<tr><td>Named type</td><td>You need domain meaning: <code>type UserID string</code>.</td><td>You only want cosmetic renaming.</td></tr>
+</table>
+</section>
+
+<section class="searchable" id="errors">
+<h2>5. Errors as Control Surface</h2>
+<p>Go treats errors as ordinary values. That makes failures explicit, testable, and visible in call graphs.</p>
+<pre><button class="copy">copy</button><code>var ErrNotFound = errors.New("not found")
+
+type ValidationError struct {
+    Field string
+    Msg   string
+}
+
+func (e ValidationError) Error() string {
+    return e.Field + ": " + e.Msg
+}
+
+func LoadUser(ctx context.Context, id string) (User, error) {
+    u, err := repo.Get(ctx, id)
+    if errors.Is(err, ErrNotFound) {
+        return User{}, fmt.Errorf("load user %s: %w", id, err)
+    }
+    if err != nil {
+        return User{}, fmt.Errorf("repo get: %w", err)
+    }
+    return u, nil
+}</code></pre>
+<div class="callout warn"><strong>Do not log and return the same error at every layer.</strong> Add context while returning. Log at a boundary: request handler, worker loop, command entrypoint.</div>
+<table>
+<tr><th>Pattern</th><th>Use</th></tr>
+<tr><td><code>errors.Is</code></td><td>Check sentinel/wrapped error identity.</td></tr>
+<tr><td><code>errors.As</code></td><td>Extract typed error details.</td></tr>
+<tr><td><code>fmt.Errorf("...: %w", err)</code></td><td>Wrap with causal context.</td></tr>
+<tr><td>Boundary logging</td><td>Prevent duplicate noisy logs.</td></tr>
+<tr><td>HTTP mapping</td><td>Translate domain errors to status codes at the transport edge.</td></tr>
+</table>
+</section>
+
+<section class="searchable" id="packages">
+<h2>6. Packages, Modules, and Workspaces</h2>
+<pre><button class="copy">copy</button><code># one-module service
+go mod init example.com/orders
+go get github.com/jackc/pgx/v5
+go mod tidy
+
+# multi-module local development
+go work init ./service ./lib
+go work use ./worker</code></pre>
+<div class="diagram">
+<svg viewBox="0 0 980 320" aria-label="Go package layout">
+<rect x="30" y="40" width="220" height="230" rx="18" fill="#14242c" stroke="#54e0c7"/>
+<text x="140" y="70" text-anchor="middle" fill="#fff" font-size="18">Repository</text>
+<text x="60" y="110" fill="#a7b8bd">go.mod</text><text x="60" y="140" fill="#a7b8bd">cmd/api/main.go</text><text x="60" y="170" fill="#a7b8bd">internal/service</text><text x="60" y="200" fill="#a7b8bd">internal/repository</text><text x="60" y="230" fill="#a7b8bd">pkg/client</text>
+<rect x="360" y="60" width="220" height="80" rx="18" fill="#0b171d" stroke="#73b7ff"/>
+<text x="470" y="95" text-anchor="middle" fill="#fff">internal/</text>
+<text x="470" y="118" text-anchor="middle" fill="#a7b8bd">private to parent tree</text>
+<rect x="680" y="60" width="220" height="80" rx="18" fill="#0b171d" stroke="#ffcc66"/>
+<text x="790" y="95" text-anchor="middle" fill="#fff">pkg/</text>
+<text x="790" y="118" text-anchor="middle" fill="#a7b8bd">public reusable API</text>
+<line x1="250" y1="155" x2="360" y2="100" stroke="#54e0c7" marker-end="url(#arrow)"/>
+<line x1="250" y1="200" x2="680" y2="100" stroke="#54e0c7" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<h3>Recommended service layout</h3>
+<pre><button class="copy">copy</button><code>orders/
+  go.mod
+  cmd/
+    api/
+      main.go
+    worker/
+      main.go
+  internal/
+    config/
+    domain/
+    service/
+    repository/
+    transport/http/
+    observability/
+  migrations/
+  Dockerfile
+  Makefile
+  README.md</code></pre>
+<div class="callout"><strong>Rule:</strong> package names describe what they provide, not where they sit. Prefer <code>orders</code>, <code>billing</code>, <code>auth</code>, <code>postgres</code>, not <code>utils</code>, <code>common</code>, or <code>misc</code>.</div>
+</section>
+
+<section class="searchable" id="concurrency">
+<h2>7. Concurrency: Goroutines, Channels, Context, and Lifecycles</h2>
+<p>Go’s concurrency is practical, but not automatically safe. The question is always: who starts this goroutine, who stops it, and how will errors return?</p>
+<div class="diagram">
+<svg viewBox="0 0 980 340" aria-label="Go concurrency lifecycle">
+<circle cx="120" cy="170" r="70" fill="#14242c" stroke="#54e0c7"/><text x="120" y="165" text-anchor="middle" fill="#fff">Parent</text><text x="120" y="190" text-anchor="middle" fill="#a7b8bd">context</text>
+<line x1="190" y1="170" x2="310" y2="90" stroke="#54e0c7" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="190" y1="170" x2="310" y2="170" stroke="#54e0c7" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="190" y1="170" x2="310" y2="250" stroke="#54e0c7" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="310" y="50" width="170" height="70" rx="14" fill="#0b171d" stroke="#73b7ff"/><text x="395" y="92" text-anchor="middle" fill="#fff">goroutine A</text>
+<rect x="310" y="135" width="170" height="70" rx="14" fill="#0b171d" stroke="#73b7ff"/><text x="395" y="177" text-anchor="middle" fill="#fff">goroutine B</text>
+<rect x="310" y="220" width="170" height="70" rx="14" fill="#0b171d" stroke="#73b7ff"/><text x="395" y="262" text-anchor="middle" fill="#fff">goroutine C</text>
+<rect x="590" y="105" width="220" height="130" rx="18" fill="#14242c" stroke="#ffcc66"/><text x="700" y="150" text-anchor="middle" fill="#fff">errgroup / WaitGroup</text><text x="700" y="180" text-anchor="middle" fill="#a7b8bd">joins work</text><text x="700" y="205" text-anchor="middle" fill="#a7b8bd">returns first failure</text>
+<line x1="480" y1="85" x2="590" y2="150" stroke="#ffcc66" marker-end="url(#arrow)"/><line x1="480" y1="170" x2="590" y2="170" stroke="#ffcc66" marker-end="url(#arrow)"/><line x1="480" y1="255" x2="590" y2="195" stroke="#ffcc66" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<pre><button class="copy">copy</button><code>func worker(ctx context.Context, jobs &lt;-chan Job) error {
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return ctx.Err()
+        case job, ok := &lt;-jobs:
+            if !ok {
+                return nil
+            }
+            if err := process(ctx, job); err != nil {
+                return err
+            }
+        }
+    }
+}</code></pre>
+
+<details open><summary>Concurrency checklist</summary>
+<ul>
+<li>Use channels to communicate ownership or events, not as magical shared memory.</li>
+<li>Use <code>sync.Mutex</code> for shared mutable state when it is simpler than channels.</li>
+<li>Use <code>context.Context</code> for cancellation, deadlines, and request-scoped values.</li>
+<li>Never store context in a struct for ordinary service methods. Pass it explicitly.</li>
+<li>Close channels from the sender side. Receivers generally do not own closure.</li>
+<li>Bound concurrency with worker pools, semaphores, or queue length.</li>
+<li>Run <code>go test -race ./...</code> during development and CI for shared-state code.</li>
+</ul>
+</details>
+</section>
+
+<section class="searchable" id="service">
+<h2>8. Service Architecture: The Go-shaped Backend</h2>
+<p>A maintainable Go service keeps transport, domain, persistence, and side effects separate enough to test but not so abstract that the call graph becomes ceremonial.</p>
+<table>
+<tr><th>Layer</th><th>Responsibility</th><th>Should know about</th><th>Should not know about</th></tr>
+<tr><td>Transport</td><td>HTTP/gRPC/queue parsing, auth extraction, status mapping.</td><td>Request format, response format, service interface.</td><td>SQL, table layout, vendor SDK details.</td></tr>
+<tr><td>Service</td><td>Business rules, orchestration, transactions, domain decisions.</td><td>Domain types, repository interface, clock, policy.</td><td>HTTP status codes, JSON tags as logic.</td></tr>
+<tr><td>Repository</td><td>Persistence implementation.</td><td>DB driver, SQL, rows, migrations.</td><td>HTTP request, frontend concerns.</td></tr>
+<tr><td>Client</td><td>External service calls.</td><td>Vendor API, retries, timeouts.</td><td>Internal DB schema.</td></tr>
+<tr><td>Observability</td><td>Logs, metrics, traces, runtime visibility.</td><td>Boundary events and attributes.</td><td>Business policy decisions.</td></tr>
+</table>
+
+<pre><button class="copy">copy</button><code>type OrderService struct {
+    repo  OrderRepository
+    clock Clock
+}
+
+func (s *OrderService) Create(ctx context.Context, cmd CreateOrder) (Order, error) {
+    if err := cmd.Validate(); err != nil {
+        return Order{}, err
+    }
+
+    order := Order{
+        ID:        NewOrderID(),
+        AccountID: cmd.AccountID,
+        CreatedAt: s.clock.Now(),
+    }
+
+    if err := s.repo.Insert(ctx, order); err != nil {
+        return Order{}, fmt.Errorf("insert order: %w", err)
+    }
+    return order, nil
+}</code></pre>
+
+<div class="callout ok"><strong>Good Go architecture is boring.</strong> Boring means visible dependencies, ordinary functions, plain structs, small interfaces, direct tests, and minimal framework lock-in.</div>
+</section>
+
+<section class="searchable" id="http">
+<h2>9. HTTP APIs: Routing, Middleware, JSON, Timeouts</h2>
+<h3>Handler shape</h3>
+<pre><button class="copy">copy</button><code>func createOrderHandler(svc *OrderService) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+        var req CreateOrderRequest
+        if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+            http.Error(w, "bad json", http.StatusBadRequest)
+            return
+        }
+
+        order, err := svc.Create(r.Context(), req.ToCommand())
+        if err != nil {
+            writeError(w, err)
+            return
+        }
+
+        w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        json.NewEncoder(w).Encode(order)
+    }
+}</code></pre>
+
+<h3>Middleware pattern</h3>
+<pre><button class="copy">copy</button><code>func requestLog(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        start := time.Now()
+        next.ServeHTTP(w, r)
+        slog.Info("request",
+            "method", r.Method,
+            "path", r.URL.Path,
+            "duration_ms", time.Since(start).Milliseconds(),
+        )
+    })
+}</code></pre>
+
+<div class="grid">
+<div class="card"><strong>Timeouts</strong><br>Server timeouts protect the process. Context deadlines protect downstream work. Client timeouts protect callers.</div>
+<div class="card"><strong>Validation</strong><br>Decode into request DTOs, validate at boundary, convert into domain commands.</div>
+<div class="card"><strong>Status mapping</strong><br>Domain error → HTTP status belongs at transport edge.</div>
+<div class="card"><strong>Versioning</strong><br>Prefer stable contracts. Version when semantics break, not for every schema addition.</div>
+</div>
+</section>
+
+<section class="searchable" id="data">
+<h2>10. Data, SQL, Transactions, and External State</h2>
+<p>Go’s standard <code>database/sql</code> gives a common abstraction. Many production services use driver-specific libraries like pgx for PostgreSQL, but the core rules remain the same: pass context, check rows, close resources, isolate transactions.</p>
+<pre><button class="copy">copy</button><code>func (r *Repo) FindUser(ctx context.Context, id string) (User, error) {
+    const q = `SELECT id, email, created_at FROM users WHERE id = $1`
+
+    var u User
+    err := r.db.QueryRowContext(ctx, q, id).Scan(&u.ID, &u.Email, &u.CreatedAt)
+    if errors.Is(err, sql.ErrNoRows) {
+        return User{}, ErrNotFound
+    }
+    if err != nil {
+        return User{}, fmt.Errorf("query user: %w", err)
+    }
+    return u, nil
+}</code></pre>
+<pre><button class="copy">copy</button><code>func (r *Repo) WithTx(ctx context.Context, fn func(*sql.Tx) error) error {
+    tx, err := r.db.BeginTx(ctx, nil)
+    if err != nil { return err }
+
+    defer tx.Rollback() // safe no-op after commit
+
+    if err := fn(tx); err != nil {
+        return err
+    }
+    return tx.Commit()
+}</code></pre>
+<table>
+<tr><th>Concern</th><th>Go service rule</th></tr>
+<tr><td>Migrations</td><td>Keep schema changes versioned, reversible when practical, and run outside request path.</td></tr>
+<tr><td>Connection pools</td><td>Set max open, max idle, and lifetime based on database capacity, not guesswork.</td></tr>
+<tr><td>Transactions</td><td>Keep short. Do not perform slow network calls inside DB transactions.</td></tr>
+<tr><td>JSON</td><td>Separate API DTOs from domain objects when contracts matter.</td></tr>
+<tr><td>Nulls</td><td>Use nullable types, pointers, or domain-specific wrappers deliberately.</td></tr>
+</table>
+</section>
+
+<section class="searchable" id="observability">
+<h2>11. Observability: Logs, Metrics, Traces, Runtime Signals</h2>
+<p>Go services should be observable by default. A deployed binary without structured logs, health endpoints, metrics, and profiling hooks is opaque infrastructure.</p>
+<pre><button class="copy">copy</button><code>logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+    Level: slog.LevelInfo,
+}))
+slog.SetDefault(logger)
+
+slog.Info("order_created",
+    "order_id", order.ID,
+    "account_id", order.AccountID,
+    "duration_ms", elapsed.Milliseconds(),
+)</code></pre>
+<div class="grid">
+<div class="card"><strong>Logs</strong><br>Structured, event-based, stable field names. Avoid dumping huge payloads.</div>
+<div class="card"><strong>Metrics</strong><br>Request count, latency histogram, error count, queue depth, worker failures, DB pool stats.</div>
+<div class="card"><strong>Traces</strong><br>Follow request paths across service boundaries. Attach IDs, not secrets.</div>
+<div class="card"><strong>Profiles</strong><br><code>pprof</code> for CPU, memory, goroutine leaks, blocking, mutex contention.</div>
+</div>
+<pre><button class="copy">copy</button><code>import _ "net/http/pprof"
+
+go func() {
+    // Bind this to localhost or a private admin port.
+    http.ListenAndServe("127.0.0.1:6060", nil)
+}()</code></pre>
+</section>
+
+<section class="searchable" id="testing">
+<h2>12. Testing, Fuzzing, and Benchmarking</h2>
+<p>Go’s test system is a first-class part of the toolchain. Use table tests for breadth, fakes for boundaries, fuzzing for weird inputs, and benchmarks for claims about speed.</p>
+<pre><button class="copy">copy</button><code>func TestAdd(t *testing.T) {
+    tests := []struct{
+        name string
+        a, b int
+        want int
+    }{
+        {"positive", 1, 2, 3},
+        {"zero", 0, 5, 5},
+    }
+
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            got := Add(tt.a, tt.b)
+            if got != tt.want {
+                t.Fatalf("got %d, want %d", got, tt.want)
+            }
+        })
+    }
+}</code></pre>
+<pre><button class="copy">copy</button><code>func FuzzParseID(f *testing.F) {
+    f.Add("user_123")
+    f.Fuzz(func(t *testing.T, s string) {
+        _, _ = ParseID(s) // must not panic
+    })
+}
+
+func BenchmarkEncode(b *testing.B) {
+    for i := 0; i &lt; b.N; i++ {
+        _, _ = json.Marshal(sample)
+    }
+}</code></pre>
+<pre><button class="copy">copy</button><code>go test ./...
+go test -race ./...
+go test -cover ./...
+go test -run TestCreateOrder ./internal/service
+go test -fuzz=FuzzParseID ./...
+go test -bench=. -benchmem ./...</code></pre>
+
+<div class="checklist card">
+<strong>Learning progress tracker</strong>
+<div class="progress"><div id="bar"></div></div>
+<label><input type="checkbox" onchange="progress()"> I can create a module and run tests.</label>
+<label><input type="checkbox" onchange="progress()"> I can write handlers with context and JSON.</label>
+<label><input type="checkbox" onchange="progress()"> I can design a service/repository boundary.</label>
+<label><input type="checkbox" onchange="progress()"> I can write table tests and fakes.</label>
+<label><input type="checkbox" onchange="progress()"> I can profile or race-test a service.</label>
+<label><input type="checkbox" onchange="progress()"> I can deploy a small Go binary in a container.</label>
+</div>
+</section>
+
+<section class="searchable" id="security">
+<h2>13. Security, Native Safety, and Supply Chain</h2>
+<p>Go is memory-safe in ordinary code: no manual free, no pointer arithmetic in safe code, bounds checks, garbage collection. It is not automatically secure. You still need input validation, safe crypto choices, dependency hygiene, timeouts, auth, authorization, and operational discipline.</p>
+<table>
+<tr><th>Risk</th><th>Go control</th></tr>
+<tr><td>Memory corruption</td><td>Stay out of <code>unsafe</code> and cgo unless necessary. Prefer standard library and audited libraries.</td></tr>
+<tr><td>Dependency compromise</td><td>Use modules, <code>go.sum</code>, vulnerability scanning, minimal dependencies.</td></tr>
+<tr><td>HTTP slowloris</td><td>Set server read header, read, write, idle timeouts.</td></tr>
+<tr><td>Credential leaks</td><td>Do not log secrets. Redact tokens. Use env/secret managers.</td></tr>
+<tr><td>SQL injection</td><td>Use parameterized queries. Never string-concatenate untrusted SQL values.</td></tr>
+<tr><td>Goroutine leaks</td><td>Context cancellation, bounded workers, pprof goroutine inspection.</td></tr>
+<tr><td>Authorization drift</td><td>Centralize policy checks near service methods. Test forbidden paths.</td></tr>
+</table>
+<pre><button class="copy">copy</button><code>go version -m ./service-binary
+go list -m all
+go mod verify
+govulncheck ./...   # install from golang.org/x/vuln/cmd/govulncheck</code></pre>
+</section>
+
+<section class="searchable" id="performance">
+<h2>14. Performance: Mechanical Sympathy Without Premature Tuning</h2>
+<p>Go is usually fast enough when code is simple and allocations are controlled. Measure first. Then reduce allocation, contention, blocking, and unnecessary serialization.</p>
+<div class="grid">
+<div class="card"><strong>CPU</strong><br>Profile hot paths. Avoid speculative micro-optimization.</div>
+<div class="card"><strong>Memory</strong><br>Watch allocations, escape analysis, large temporary buffers, excessive string building.</div>
+<div class="card"><strong>Concurrency</strong><br>More goroutines do not guarantee more throughput. Find the external bottleneck.</div>
+<div class="card"><strong>I/O</strong><br>Timeouts, connection reuse, batching, backpressure, retries with jitter.</div>
+</div>
+<pre><button class="copy">copy</button><code>go test -bench=. -benchmem ./...
+go test -run=^$ -bench=BenchmarkEncode -cpuprofile cpu.out ./...
+go tool pprof cpu.out
+
+go build -gcflags="-m" ./... # escape analysis hints</code></pre>
+<details><summary>Common performance improvements</summary>
+<ul>
+<li>Use <code>strings.Builder</code> for repeated string assembly.</li>
+<li>Reuse buffers carefully with <code>sync.Pool</code> only after measurement.</li>
+<li>Prefer streaming decoders for large JSON payloads.</li>
+<li>Set HTTP client timeouts and reuse clients instead of creating per request.</li>
+<li>Reduce lock scope. Consider sharding state if contention is real.</li>
+<li>Use bounded queues and reject early rather than creating infinite backlog.</li>
+</ul>
+</details>
+</section>
+
+<section class="searchable" id="deployment">
+<h2>15. Deployment: Binary, Container, Runtime Contract</h2>
+<pre><button class="copy">copy</button><code># Cross-compile
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o service ./cmd/api</code></pre>
+<pre><button class="copy">copy</button><code>FROM golang:1.24 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/service ./cmd/api
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/service /service
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/service"]</code></pre>
+<table>
+<tr><th>Runtime contract</th><th>Requirement</th></tr>
+<tr><td>Config</td><td>Environment variables or mounted config. Validate on startup.</td></tr>
+<tr><td>Health</td><td><code>/healthz</code> for process alive, <code>/readyz</code> for dependency readiness.</td></tr>
+<tr><td>Shutdown</td><td>Handle SIGTERM, stop accepting requests, drain in-flight work, close resources.</td></tr>
+<tr><td>Identity</td><td>Run as non-root, least privilege, no baked secrets.</td></tr>
+<tr><td>Rollbacks</td><td>Schema compatibility and versioned images.</td></tr>
+</table>
+<pre><button class="copy">copy</button><code>ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+defer stop()
+
+go func() {
+    if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+        slog.Error("listen", "err", err)
+        stop()
+    }
+}()
+
+&lt;-ctx.Done()
+shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+_ = srv.Shutdown(shutdownCtx)</code></pre>
+</section>
+
+<section class="searchable" id="advanced">
+<h2>16. Advanced Patterns</h2>
+<details open><summary>Worker pool with bounded parallelism</summary>
+<pre><button class="copy">copy</button><code>func RunPool(ctx context.Context, n int, jobs &lt;-chan Job, handle func(context.Context, Job) error) error {
+    g, ctx := errgroup.WithContext(ctx)
+
+    for i := 0; i &lt; n; i++ {
+        g.Go(func() error {
+            for {
+                select {
+                case &lt;-ctx.Done():
+                    return ctx.Err()
+                case job, ok := &lt;-jobs:
+                    if !ok { return nil }
+                    if err := handle(ctx, job); err != nil { return err }
+                }
+            }
+        })
+    }
+    return g.Wait()
+}</code></pre>
+</details>
+
+<details><summary>Functional options for configuration</summary>
+<pre><button class="copy">copy</button><code>type Server struct {
+    addr string
+    log  *slog.Logger
+}
+
+type Option func(*Server)
+
+func WithAddr(addr string) Option { return func(s *Server) { s.addr = addr } }
+func WithLogger(l *slog.Logger) Option { return func(s *Server) { s.log = l } }
+
+func NewServer(opts ...Option) *Server {
+    s := &Server{addr: ":8080", log: slog.Default()}
+    for _, opt := range opts { opt(s) }
+    return s
+}</code></pre>
+</details>
+
+<details><summary>Interface-driven adapter</summary>
+<pre><button class="copy">copy</button><code>type EmailSender interface {
+    Send(ctx context.Context, to, subject, body string) error
+}
+
+type SignupService struct {
+    email EmailSender
+}
+
+func (s SignupService) Signup(ctx context.Context, u User) error {
+    // persist user...
+    return s.email.Send(ctx, u.Email, "welcome", "hello")
+}</code></pre>
+</details>
+
+<details><summary>Generic result type, used sparingly</summary>
+<pre><button class="copy">copy</button><code>type Result[T any] struct {
+    Value T
+    Err   error
+}
+
+func Ok[T any](v T) Result[T] { return Result[T]{Value: v} }
+func Fail[T any](err error) Result[T] { return Result[T]{Err: err} }</code></pre>
+</details>
+</section>
+
+<section class="searchable" id="gotchas">
+<h2>17. Go Gotchas and Non-obvious Rules</h2>
+<table>
+<tr><th>Gotcha</th><th>What happens</th><th>Better rule</th></tr>
+<tr><td>Loop variable capture</td><td>Old code patterns can capture unexpected values depending on version/context.</td><td>Be explicit when launching goroutines in loops: pass the value as an argument.</td></tr>
+<tr><td>Nil interface</td><td>An interface with a typed nil inside is not nil.</td><td>Return nil concrete pointer as nil interface carefully.</td></tr>
+<tr><td>Map concurrency</td><td>Concurrent map writes panic/race.</td><td>Guard with mutex or use <code>sync.Map</code> for specific cases.</td></tr>
+<tr><td>Context misuse</td><td>Context becomes a hidden parameter bag.</td><td>Use only cancellation, deadlines, request-scoped values.</td></tr>
+<tr><td>Over-abstraction</td><td>Java-shaped repositories/factories everywhere.</td><td>Abstract at boundaries, not by default.</td></tr>
+<tr><td>Unbounded goroutines</td><td>Traffic spike becomes memory spike.</td><td>Bound work and apply backpressure.</td></tr>
+<tr><td>HTTP default client</td><td>No request-specific discipline unless configured.</td><td>Create clients with timeouts and reuse them.</td></tr>
+<tr><td>Ignoring response bodies</td><td>Connection reuse breaks.</td><td>Read/close bodies properly.</td></tr>
+</table>
+</section>
+
+<section class="searchable" id="roadmap">
+<h2>18. A-to-Z Learning Roadmap</h2>
+<div class="grid">
+<div class="card"><strong>Phase 1: Core literacy</strong><br>Install Go, modules, variables, functions, structs, methods, interfaces, errors, slices, maps, tests.</div>
+<div class="card"><strong>Phase 2: Service basics</strong><br>HTTP handlers, JSON, context, config, logs, graceful shutdown, database access.</div>
+<div class="card"><strong>Phase 3: Production discipline</strong><br>Timeouts, retries, transactions, migrations, auth, metrics, tracing, Docker, CI.</div>
+<div class="card"><strong>Phase 4: Concurrency</strong><br>Goroutines, channels, mutexes, worker pools, cancellation, errgroup, race detector.</div>
+<div class="card"><strong>Phase 5: Advanced reliability</strong><br>Backpressure, circuit breakers, idempotency, distributed tracing, pprof, fuzzing, vulnerability scanning.</div>
+<div class="card"><strong>Phase 6: Systems complement</strong><br>CLIs, agents, sidecars, operators, queue consumers, network services, WASM experiments, cgo only when justified.</div>
+</div>
+
+<h3>Capstone build</h3>
+<p>Build a small production-shaped service: <strong>Task Ledger API</strong>. Requirements:</p>
+<ul>
+<li>REST API: create/list/update tasks.</li>
+<li>PostgreSQL persistence with migrations.</li>
+<li>Context-aware repository methods.</li>
+<li>Structured JSON logs.</li>
+<li>Health and readiness endpoints.</li>
+<li>Graceful shutdown.</li>
+<li>Table tests for service layer.</li>
+<li>Integration tests for repository.</li>
+<li>Dockerfile and docker-compose.</li>
+<li>Benchmark one encoding or repository path.</li>
+<li>Fuzz one parser or validator.</li>
+<li>CI running <code>go test</code>, <code>go vet</code>, <code>go mod tidy -diff</code>, and vulnerability scan.</li>
+</ul>
+</section>
+
+<section class="searchable" id="references">
+<h2>19. References and Source Map</h2>
+<p>Use these as the stable reference spine for continued work:</p>
+<ul>
+<li><a href="https://go.dev/" target="_blank">Go home page</a>: official language overview.</li>
+<li><a href="https://go.dev/doc/" target="_blank">Go documentation</a>: installation, tutorials, effective guidance, modules, workspaces, testing, web apps.</li>
+<li><a href="https://go.dev/doc/tutorial/" target="_blank">Official tutorials</a>: getting started, modules, workspaces, REST APIs, database access, generics, fuzzing.</li>
+<li><a href="https://pkg.go.dev/std" target="_blank">Standard library documentation</a>: canonical API reference.</li>
+<li><a href="https://go.dev/doc/effective_go" target="_blank">Effective Go</a>: idioms and style.</li>
+<li><a href="https://go.dev/ref/spec" target="_blank">Language specification</a>: exact language rules.</li>
+<li><a href="https://go.dev/blog/" target="_blank">Go blog</a>: official design notes and release discussions.</li>
+<li><a href="https://go.dev/doc/go1.24" target="_blank">Go 1.24 release notes</a>: current-era toolchain and library changes.</li>
+<li><a href="https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck" target="_blank">govulncheck</a>: Go vulnerability scanning tool.</li>
+</ul>
+<div class="footer">
+<p><strong>Conclusion:</strong> Go is not the most expressive language. It is one of the strongest service-building complements because it makes ownership, deployment, concurrency, and operational behavior unusually legible.</p>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+function tab(evt,id){
+  const parent = evt.target.closest('section');
+  parent.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+  parent.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+document.querySelectorAll('pre').forEach(pre=>{
+  const btn=pre.querySelector('.copy');
+  if(btn){
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code').innerText;
+      navigator.clipboard.writeText(code);
+      btn.textContent='copied';
+      setTimeout(()=>btn.textContent='copy',1000);
+    });
+  }
+});
+function progress(){
+  const checks=[...document.querySelectorAll('.checklist input[type=checkbox]')];
+  const done=checks.filter(c=>c.checked).length;
+  document.getElementById('bar').style.width=(done/checks.length*100)+'%';
+}
+let expanded=true;
+function toggleAll(){
+  expanded=!expanded;
+  document.querySelectorAll('details').forEach(d=>d.open=expanded);
+}
+function filterSections(){
+  const q=document.getElementById('filter').value.toLowerCase().trim();
+  document.querySelectorAll('.searchable').forEach(sec=>{
+    sec.style.display = !q || sec.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

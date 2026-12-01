@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GraphQL SDL A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0f172a;--panel:#111827;--panel2:#172033;--ink:#e5e7eb;--muted:#a7b0c0;--line:#334155;--accent:#8b5cf6;--accent2:#22d3ee;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;--code:#0b1020;--shadow:0 18px 50px rgba(0,0,0,.28)}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(120deg,#08111f,#111827 45%,#19112a);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif} a{color:#93c5fd} code,kbd{background:#0b1224;border:1px solid #263247;border-radius:6px;padding:.1rem .32rem;color:#dbeafe} pre{background:var(--code);border:1px solid #263247;border-radius:14px;padding:1rem;overflow:auto;box-shadow:var(--shadow);position:relative} pre code{background:transparent;border:0;padding:0;color:#e7edf7} h1,h2,h3{line-height:1.12} h1{font-size:clamp(2.1rem,5vw,4rem);margin:.2rem 0} h2{font-size:1.75rem;margin:2rem 0 1rem;border-top:1px solid var(--line);padding-top:1.2rem} h3{font-size:1.15rem;margin:1.3rem 0 .55rem}.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}.nav{position:sticky;top:0;height:100vh;overflow:auto;padding:1rem;background:rgba(15,23,42,.78);backdrop-filter:blur(12px);border-right:1px solid var(--line)}.nav a{display:block;color:var(--muted);text-decoration:none;padding:.45rem .6rem;border-radius:8px}.nav a:hover,.nav a.active{background:#1f2937;color:#fff}.main{max-width:1180px;padding:2rem;margin:0 auto}.hero{padding:2rem;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at top right,rgba(139,92,246,.28),transparent 35%),rgba(17,24,39,.78);box-shadow:var(--shadow)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}.card{background:rgba(17,24,39,.84);border:1px solid var(--line);border-radius:16px;padding:1rem;box-shadow:0 8px 30px rgba(0,0,0,.18)}.pill{display:inline-flex;gap:.35rem;align-items:center;border:1px solid #3b4a65;background:#111827;border-radius:999px;padding:.25rem .55rem;margin:.15rem;color:#d1d5db;font-size:.82rem}.muted{color:var(--muted)}.callout{border-left:4px solid var(--accent2);padding:.85rem 1rem;background:rgba(34,211,238,.08);border-radius:10px;margin:1rem 0}.warn{border-left-color:var(--warn);background:rgba(251,191,36,.08)}.bad{border-left-color:var(--bad);background:rgba(251,113,133,.08)}.good{border-left-color:var(--good);background:rgba(52,211,153,.08)}.copy{position:absolute;right:.6rem;top:.6rem;background:#1f2937;color:white;border:1px solid #46556f;border-radius:8px;padding:.25rem .5rem;cursor:pointer}.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.tab{border:1px solid var(--line);background:#111827;color:var(--ink);border-radius:999px;padding:.45rem .75rem;cursor:pointer}.tab.on{background:linear-gradient(90deg,var(--accent),#2563eb);border-color:transparent}.tabpane{display:none}.tabpane.on{display:block}.diagram{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;align-items:center;margin:1rem 0}.node{border:1px solid #475569;border-radius:14px;padding:.8rem;text-align:center;background:#111827}.arrow{text-align:center;color:var(--accent2);font-size:1.4rem}.matrix{width:100%;border-collapse:collapse;margin:1rem 0}.matrix th,.matrix td{border:1px solid var(--line);padding:.65rem;vertical-align:top}.matrix th{background:#172033}.checklist label{display:block;margin:.35rem 0}.play{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.play textarea{width:100%;min-height:270px;background:#0b1020;color:#e5e7eb;border:1px solid #334155;border-radius:12px;padding:.8rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.out{white-space:pre-wrap;background:#07101f;border:1px solid #334155;border-radius:12px;padding:.8rem;min-height:270px}.btn{background:linear-gradient(90deg,var(--accent),#2563eb);border:0;color:#fff;border-radius:10px;padding:.55rem .85rem;cursor:pointer;margin:.2rem}.small{font-size:.86rem}.kbd{font-family:ui-monospace,monospace}.foot{margin:3rem 0;color:var(--muted);font-size:.9rem}@media(max-width:900px){.app{grid-template-columns:1fr}.nav{position:relative;height:auto}.play{grid-template-columns:1fr}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="graphql-sdl">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="graphql-sdl" data-library-root="../../">
+<div class="app">
+<nav class="nav" id="nav"><strong>GraphQL SDL A-to-Z</strong><a href="#map">Mental model</a><a href="#syntax">Core syntax</a><a href="#roots">Root operations</a><a href="#types">Type system</a><a href="#nullability">Nullability & lists</a><a href="#args">Arguments & inputs</a><a href="#abstract">Interfaces & unions</a><a href="#directives">Directives</a><a href="#docs">Docs & comments</a><a href="#extensions">Extensions</a><a href="#design">Schema design</a><a href="#evolution">Evolution</a><a href="#federation">Composition</a><a href="#security">Security & cost</a><a href="#workflow">Workflow</a><a href="#playground">Interactive lab</a><a href="#reference">Reference</a></nav>
+<main class="main">
+<section class="hero">
+<p class="pill">Schema Definition Language</p><p class="pill">Contract-first API design</p><p class="pill">Spec-aware</p>
+<h1>GraphQL SDL, from primitive notation to governed schema architecture</h1>
+<p class="muted">SDL is GraphQL’s textual interface definition language: it describes the graph’s types, fields, root operations, directives, documentation, and validation surface. It is not resolver code. It is the public contract that clients query against and tools use for validation, documentation, code generation, composition, and governance.</p>
+<div class="grid"><div class="card"><b>Read first</b><br/>SDL answers: “What can be asked?” Resolvers answer: “How is it fetched?” Operations answer: “What do I want now?”</div><div class="card"><b>Current spec note</b><br/>The latest release listed by the GraphQL spec site is September 2025; October 2021 remains widely referenced by tools and docs. This guide uses stable SDL concepts and flags evolving areas.</div><div class="card"><b>Use case</b><br/>Design APIs by domain capability, not database shape. SDL is a boundary artifact between product, backend, frontend, tooling, and governance.</div></div>
+</section>
+
+<section id="map"><h2>1. Mental model</h2>
+<div class="diagram"><div class="node"><b>Domain</b><br/><span class="muted">things users care about</span></div><div class="arrow">→</div><div class="node"><b>SDL schema</b><br/><span class="muted">typed contract</span></div><div class="arrow">→</div><div class="node"><b>Operations</b><br/><span class="muted">queries/mutations/subscriptions</span></div></div>
+<div class="diagram"><div class="node"><b>Client operation</b><br/>query { viewer { id } }</div><div class="arrow">validated by</div><div class="node"><b>Schema</b><br/>type Query { viewer: User }</div><div class="arrow">fulfilled by</div><div class="node"><b>Resolvers</b><br/>Query.viewer()</div></div>
+<div class="callout good"><b>Core invariant:</b> GraphQL returns exactly the fields selected by the operation, but only if that operation is valid against the schema. The SDL defines that validity boundary.</div>
+</section>
+
+<section id="syntax"><h2>2. SDL syntax spine</h2>
+<pre><button class="copy">copy</button><code>schema { query: Query mutation: Mutation }
+
+type Query { product(id: ID!): Product }
+
+type Product implements Node {
+  id: ID!
+  name: String!
+  price: Money!
+  tags: [String!]!
+}
+
+scalar Money
+interface Node { id: ID! }
+enum ProductStatus { DRAFT ACTIVE ARCHIVED }
+input ProductFilter { status: ProductStatus search: String }
+union SearchResult = Product | Collection</code></pre>
+<div class="grid"><div class="card"><b>Definition</b><br/><code>type Product { ... }</code> creates an object type.</div><div class="card"><b>Field</b><br/><code>name: String!</code> says field <code>name</code> returns non-null String.</div><div class="card"><b>Argument</b><br/><code>product(id: ID!)</code> says callers must provide an ID.</div><div class="card"><b>Wrapper</b><br/><code>[String!]!</code> means non-null list of non-null strings.</div></div>
+</section>
+
+<section id="roots"><h2>3. Root operation types</h2>
+<p>GraphQL operations start at root operation types: <code>Query</code>, <code>Mutation</code>, and <code>Subscription</code>. <code>Query</code> is required. Mutation and subscription are optional.</p>
+<pre><button class="copy">copy</button><code>type Query {
+  viewer: User
+  product(id: ID!): Product
+  search(text: String!, first: Int = 20): SearchConnection!
+}
+
+type Mutation {
+  createProduct(input: CreateProductInput!): CreateProductPayload!
+}
+
+type Subscription {
+  productUpdated(id: ID!): Product!
+}</code></pre>
+<div class="callout warn"><b>Design warning:</b> Do not make root fields mirror tables. Root fields are entry points into capabilities: lookup, search, workflow, account context, command execution, event streams.</div>
+</section>
+
+<section id="types"><h2>4. The six named type definitions</h2>
+<div class="tabs"><button class="tab on" data-tab="object">Object</button><button class="tab" data-tab="scalar">Scalar</button><button class="tab" data-tab="enum">Enum</button><button class="tab" data-tab="input">Input</button><button class="tab" data-tab="interface">Interface</button><button class="tab" data-tab="union">Union</button></div>
+<div class="tabpane on" id="object"><h3>Object types</h3><pre><button class="copy">copy</button><code>type User {
+  id: ID!
+  displayName: String!
+  email: String
+  orders(first: Int = 20, after: String): OrderConnection!
+}</code></pre><p>Objects are the main graph nodes. They have fields. Fields can return scalars, enums, objects, interfaces, unions, or wrapped versions of those.</p></div>
+<div class="tabpane" id="scalar"><h3>Scalar types</h3><pre><button class="copy">copy</button><code>scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time.html")
+scalar JSON
+scalar URL</code></pre><p>Built-ins: <code>Int</code>, <code>Float</code>, <code>String</code>, <code>Boolean</code>, <code>ID</code>. Custom scalars need runtime parsing, serialization, and validation rules.</p></div>
+<div class="tabpane" id="enum"><h3>Enum types</h3><pre><button class="copy">copy</button><code>enum OrderStatus {
+  DRAFT
+  PAID
+  FULFILLED
+  CANCELLED
+}</code></pre><p>Enums constrain values. Prefer enums over loose strings when the legal vocabulary is finite and controlled.</p></div>
+<div class="tabpane" id="input"><h3>Input object types</h3><pre><button class="copy">copy</button><code>input CreateOrderInput {
+  customerId: ID!
+  lineItems: [CreateOrderLineItemInput!]!
+  idempotencyKey: String!
+}</code></pre><p>Inputs are for arguments and variables. Output object types cannot be used as input object types.</p></div>
+<div class="tabpane" id="interface"><h3>Interface types</h3><pre><button class="copy">copy</button><code>interface Node { id: ID! }
+interface Timestamped { createdAt: DateTime! updatedAt: DateTime! }
+
+type Product implements Node & Timestamped {
+  id: ID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  name: String!
+}</code></pre><p>Interfaces express shared fields and polymorphic return contracts.</p></div>
+<div class="tabpane" id="union"><h3>Union types</h3><pre><button class="copy">copy</button><code>union SearchResult = Product | Collection | Article
+
+type Query { search(text: String!): [SearchResult!]! }</code></pre><p>Unions express “one of these object types” without requiring shared fields except <code>__typename</code>.</p></div>
+</section>
+
+<section id="nullability"><h2>5. Nullability and list algebra</h2>
+<table class="matrix"><tr><th>SDL</th><th>Meaning</th><th>Allowed result examples</th></tr><tr><td><code>String</code></td><td>Nullable string</td><td><code>"x"</code> or <code>null</code></td></tr><tr><td><code>String!</code></td><td>Non-null string</td><td><code>"x"</code>, never <code>null</code></td></tr><tr><td><code>[String]</code></td><td>Nullable list of nullable strings</td><td><code>null</code>, <code>[]</code>, <code>["x", null]</code></td></tr><tr><td><code>[String]!</code></td><td>Non-null list of nullable strings</td><td><code>[]</code>, <code>["x", null]</code></td></tr><tr><td><code>[String!]</code></td><td>Nullable list of non-null strings</td><td><code>null</code>, <code>[]</code>, <code>["x"]</code></td></tr><tr><td><code>[String!]!</code></td><td>Non-null list of non-null strings</td><td><code>[]</code>, <code>["x"]</code></td></tr></table>
+<div class="callout bad"><b>Most common SDL mistake:</b> adding <code>!</code> too aggressively. Non-null is a promise. If the resolver cannot keep it, GraphQL null-bubbles upward and may erase a parent object or the whole response path.</div>
+</section>
+
+<section id="args"><h2>6. Arguments, defaults, and inputs</h2>
+<pre><button class="copy">copy</button><code>type Query {
+  products(
+    filter: ProductFilter
+    sort: ProductSort = CREATED_DESC
+    first: Int = 20
+    after: String
+  ): ProductConnection!
+}
+
+input ProductFilter {
+  status: ProductStatus
+  vendorId: ID
+  createdAfter: DateTime
+}
+
+enum ProductSort { CREATED_DESC CREATED_ASC NAME_ASC PRICE_ASC }</code></pre>
+<p>Use arguments for field-local selection. Use input objects when arguments form a stable conceptual unit, when the argument list is growing, or when you need nested input structures.</p>
+</section>
+
+<section id="abstract"><h2>7. Abstract types: choosing interface vs union</h2>
+<table class="matrix"><tr><th>Need</th><th>Use</th><th>Reason</th></tr><tr><td>Shared fields and substitutable object types</td><td><code>interface</code></td><td>Clients can select common fields directly.</td></tr><tr><td>Heterogeneous search/feed result</td><td><code>union</code></td><td>Members need not share shape.</td></tr><tr><td>Global object identity</td><td><code>interface Node { id: ID! }</code></td><td>Useful for normalized clients and refetch patterns.</td></tr></table>
+<pre><button class="copy">copy</button><code>query Search($text: String!) {
+  search(text: $text) {
+    __typename
+    ... on Product { id name price }
+    ... on Article { id title excerpt }
+  }
+}</code></pre>
+</section>
+
+<section id="directives"><h2>8. Directives</h2>
+<p>Directives annotate executable documents or type-system definitions. SDL can define custom directives, but their behavior is implemented by tooling/server code.</p>
+<pre><button class="copy">copy</button><code>directive @auth(requires: Role = USER) on FIELD_DEFINITION | OBJECT
+directive @rateLimit(limit: Int!, window: String!) on FIELD_DEFINITION
+directive @deprecated(reason: String = "No longer supported") on FIELD_DEFINITION | ENUM_VALUE
+
+enum Role { USER ADMIN }
+
+type Query {
+  adminUsers: [User!]! @auth(requires: ADMIN) @rateLimit(limit: 50, window: "1m")
+}</code></pre>
+<div class="grid"><div class="card"><b>Built-in SDL directives</b><br/><code>@deprecated</code> for fields/enums, <code>@specifiedBy</code> for custom scalars.</div><div class="card"><b>Executable directives</b><br/><code>@skip</code> and <code>@include</code> affect query execution. Other directives may be implementation-specific.</div><div class="card"><b>Governance use</b><br/>Mark ownership, auth policy, cost class, privacy tier, cache behavior, federation metadata, or release status.</div></div>
+</section>
+
+<section id="docs"><h2>9. Descriptions and comments</h2>
+<pre><button class="copy">copy</button><code>"""
+A customer-facing order placed through checkout.
+
+Lifecycle: DRAFT → PAID → FULFILLED or CANCELLED.
+"""
+type Order {
+  "Stable opaque identifier. Do not parse."
+  id: ID!
+
+  # Comments are for schema authors; descriptions are exposed to tools.
+  status: OrderStatus!
+}</code></pre>
+<p>Descriptions are part of the schema and exposed through introspection. Comments are ignored by the schema and are only for source readers.</p>
+</section>
+
+<section id="extensions"><h2>10. Schema and type extensions</h2>
+<pre><button class="copy">copy</button><code># Base schema
+schema { query: Query }
+type Query { product(id: ID!): Product }
+type Product { id: ID! name: String! }
+
+# Extension module
+extend type Product { inventory: InventorySummary }
+extend type Query { inventory(productId: ID!): InventorySummary }</code></pre>
+<p>Extensions let teams split schemas across files/modules or compose a graph from subdomains. They require governance: ownership, conflict detection, naming discipline, and CI validation.</p>
+</section>
+
+<section id="design"><h2>11. Schema design patterns</h2>
+<div class="grid"><div class="card"><h3>Connection pagination</h3><pre><code>type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int
+}
+type ProductEdge { node: Product! cursor: String! }
+type PageInfo { hasNextPage: Boolean! endCursor: String }</code></pre></div><div class="card"><h3>Mutation payload</h3><pre><code>type Mutation {
+  updateProduct(input: UpdateProductInput!): UpdateProductPayload!
+}
+input UpdateProductInput { id: ID! name: String }
+type UpdateProductPayload { product: Product userErrors: [UserError!]! }</code></pre></div><div class="card"><h3>Error-as-data</h3><pre><code>type UserError {
+  code: String!
+  field: [String!]
+  message: String!
+}</code></pre></div></div>
+<div class="callout"><b>Practical rule:</b> GraphQL transport errors are for execution/validation/system failures. Domain failures often belong in typed payloads so clients can handle them without throwing away useful partial data.</div>
+</section>
+
+<section id="evolution"><h2>12. Schema evolution and versioning</h2>
+<table class="matrix"><tr><th>Change</th><th>Usually safe?</th><th>Reason</th></tr><tr><td>Add nullable field</td><td>Yes</td><td>Existing clients ignore it.</td></tr><tr><td>Add enum value</td><td>Conditionally</td><td>Clients may have exhaustive switches.</td></tr><tr><td>Add required argument</td><td>No</td><td>Existing operations fail validation.</td></tr><tr><td>Remove/rename field</td><td>No</td><td>Existing operations break.</td></tr><tr><td>Make nullable field non-null</td><td>Risky</td><td>Output promise changes; clients may benefit, but runtime failures can bubble harder.</td></tr><tr><td>Make non-null input nullable</td><td>Usually safe</td><td>Relaxes caller requirement.</td></tr></table>
+<pre><button class="copy">copy</button><code>type Product {
+  oldName: String @deprecated(reason: "Use `name`. Removal after 2026-12-31.")
+  name: String!
+}</code></pre>
+</section>
+
+<section id="federation"><h2>13. Composition, stitching, and federation-aware SDL</h2>
+<p>Large organizations often divide a graph by domain. SDL becomes a composition artifact: each domain contributes a subgraph, then tooling validates the composed supergraph.</p>
+<pre><button class="copy">copy</button><code># Example federation-style annotations; exact directives depend on tooling.
+type Product @key(fields: "id") {
+  id: ID!
+  name: String!
+}
+
+extend type Product @key(fields: "id") {
+  id: ID! @external
+  inventory: Int!
+}</code></pre>
+<div class="callout warn"><b>Tooling caveat:</b> federation directives are not part of the core GraphQL spec. Treat them as framework contracts and pin versions in CI.</div>
+</section>
+
+<section id="security"><h2>14. Security, authorization, and query cost</h2>
+<div class="grid"><div class="card"><b>SDL does not enforce auth by itself</b><br/>A directive like <code>@auth</code> is metadata until server middleware/resolvers enforce it.</div><div class="card"><b>Depth and breadth</b><br/>GraphQL can express nested traversals. Use operation depth limits, complexity scoring, pagination caps, and persisted operations.</div><div class="card"><b>Private fields</b><br/>Never expose sensitive fields in SDL unless the server can reliably enforce authorization at field level.</div><div class="card"><b>N+1 risk</b><br/>SDL hides data fetching shape. Use batching/caching patterns such as DataLoader-style request coalescing.</div></div>
+</section>
+
+<section id="workflow"><h2>15. A-to-Z workflow for real SDL development</h2>
+<ol>
+<li><b>Collect operations first:</b> write client use cases as sample queries.</li><li><b>Model capabilities:</b> identify root fields, object types, workflow commands, and events.</li><li><b>Choose nullability conservatively:</b> use <code>!</code> only where the system can guarantee it.</li><li><b>Define inputs/payloads:</b> keep mutations explicit, idempotent where possible, and error-aware.</li><li><b>Add descriptions:</b> document semantics, ownership, lifecycle, privacy, and deprecation plans.</li><li><b>Validate:</b> run SDL parser, schema validation, linting, breaking-change checks, and operation checks.</li><li><b>Generate artifacts:</b> docs, clients, server stubs, resolver signatures, typed models.</li><li><b>Implement resolvers:</b> attach fetching logic without violating the contract.</li><li><b>Observe:</b> collect field usage, latency, error rates, client names, and deprecated field usage.</li><li><b>Evolve:</b> add first, deprecate second, remove only after usage evidence and communication.</li></ol>
+</section>
+
+<section id="playground"><h2>16. Interactive SDL lab</h2>
+<p class="muted">This is a browser-only heuristic analyzer, not a full GraphQL parser. It catches common structural issues and explains the schema surface.</p>
+<div class="play"><div><textarea id="sdl">type Query {
+  product(id: ID!): Product
+  products(first: Int = 20): [Product!]!
+}
+
+type Product {
+  id: ID!
+  name: String!
+  status: ProductStatus!
+}
+
+enum ProductStatus { DRAFT ACTIVE ARCHIVED }
+</textarea><button class="btn" id="analyze">Analyze SDL</button><button class="btn" id="loadBad">Load flawed example</button></div><div class="out" id="out"></div></div>
+<h3>Quiz</h3><div class="card" id="quiz"><p><b>Which type means “non-null list of nullable strings”?</b></p><button class="btn q" data-ok="0">[String!]</button><button class="btn q" data-ok="1">[String]!</button><button class="btn q" data-ok="0">[String!]!</button><p id="quizOut" class="muted"></p></div>
+</section>
+
+<section id="reference"><h2>17. Dense reference sheet</h2>
+<table class="matrix"><tr><th>Construct</th><th>Shape</th><th>Use</th></tr><tr><td>Schema</td><td><code>schema { query: Query }</code></td><td>Declare non-default root names or directives.</td></tr><tr><td>Object</td><td><code>type T { f: String }</code></td><td>Output graph node.</td></tr><tr><td>Scalar</td><td><code>scalar DateTime</code></td><td>Primitive leaf with runtime coercion.</td></tr><tr><td>Enum</td><td><code>enum Status { ACTIVE }</code></td><td>Finite vocabulary.</td></tr><tr><td>Input</td><td><code>input Filter { q: String }</code></td><td>Complex argument/variable shape.</td></tr><tr><td>Interface</td><td><code>interface Node { id: ID! }</code></td><td>Shared fields and polymorphism.</td></tr><tr><td>Union</td><td><code>union Result = A | B</code></td><td>Heterogeneous polymorphism.</td></tr><tr><td>Directive definition</td><td><code>directive @x on FIELD_DEFINITION</code></td><td>Metadata/behavior hook.</td></tr><tr><td>Extension</td><td><code>extend type User { x: String }</code></td><td>Modular/schema composition.</td></tr><tr><td>Description</td><td><code>"""text""" type T</code></td><td>Tool-visible documentation.</td></tr></table>
+<div class="callout good"><b>Conclusion:</b> good SDL is not just syntactically valid. It is stable, documented, evolvable, authorization-aware, client-shaped, and honest about nullability.</div>
+</section>
+<section class="foot"><p>Primary references: GraphQL official schema/type guide, GraphQL specification versions and October 2021 type-system sections, Apollo schema documentation. See final message for source citations.</p></section>
+</main></div>
+<script>
+function copyText(btn){const code=btn.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>copyText(b)));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.tab).classList.add('on')}));
+const links=[...document.querySelectorAll('.nav a')];const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-30% 0px -65% 0px'});document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+function analyze(){const s=document.getElementById('sdl').value;let lines=s.split(/\n/);let out=[];let defs=[...s.matchAll(/\b(type|input|enum|interface|union|scalar|directive)\s+([A-Za-z_][A-Za-z0-9_]*)/g)].map(m=>({kind:m[1],name:m[2]}));out.push('Definitions found: '+defs.length);defs.forEach(d=>out.push('• '+d.kind+' '+d.name));if(!/type\s+Query\b/.test(s)&&!/schema\s*{[^}]*query\s*:/s.test(s))out.push('\n⚠ No Query root detected. A GraphQL schema needs a query root.');if(/type\s+Mutation\b/.test(s))out.push('\n✓ Mutation root detected. Check that mutations return payload objects, not raw booleans.');if(/\bString\s*\)/.test(s))out.push('\n⚠ Possible nullable argument before ). Decide whether it should be required.');if(/\[[^\]!]+\]/.test(s))out.push('\nℹ Nullable list or nullable members detected. Confirm whether null elements are meaningful.');if(/@deprecated/.test(s))out.push('\n✓ Deprecation marker found. Include reason and removal policy.');let names=defs.map(d=>d.name);let dup=names.filter((n,i)=>names.indexOf(n)!==i);if(dup.length)out.push('\n✗ Duplicate type names: '+[...new Set(dup)].join(', '));if(/\b[A-Z][A-Za-z0-9]*Input\b/.test(s))out.push('\n✓ Input naming convention detected.');document.getElementById('out').textContent=out.join('\n')}
+document.getElementById('analyze').addEventListener('click',analyze);document.getElementById('loadBad').addEventListener('click',()=>{document.getElementById('sdl').value='type Product {\n  id: ID!\n  oldName: String @deprecated\n  tags: [String]\n}\n\ntype Product { duplicate: Boolean }\n';analyze()});document.querySelectorAll('.q').forEach(b=>b.addEventListener('click',()=>{document.getElementById('quizOut').textContent=b.dataset.ok==='1'?'Correct: [String]! means the list itself cannot be null, but each element may be null.':'Not that one. Track nullability from the outside inward.'}));analyze();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

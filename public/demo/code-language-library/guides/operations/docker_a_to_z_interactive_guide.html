@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Docker A-to-Z Interactive Guide</title>
+<style>
+:root{
+  --bg:#07111f;--panel:#0c1829;--panel2:#10233b;--ink:#e9f2ff;--muted:#9fb4cf;--line:#24415f;--blue:#37a3ff;--cyan:#48e0d8;--green:#69e287;--yellow:#ffd166;--red:#ff6b6b;--purple:#b99cff;--code:#06101d;
+}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top left,#102d52 0,#07111f 32%,#040912 100%);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55} a{color:#8fd3ff} code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;background:#07182a;border:1px solid #1c3855;border-radius:6px;padding:.08rem .32rem;color:#bfe7ff} pre{background:var(--code);border:1px solid #1b3956;border-radius:14px;padding:1rem;overflow:auto;box-shadow:inset 0 0 0 1px #07111f} pre code{background:transparent;border:0;padding:0;color:#d9ecff}.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(5,12,22,.92);border-right:1px solid var(--line);padding:1rem}.brand{font-size:1.1rem;font-weight:800;letter-spacing:.04em;margin:.3rem 0 1rem}.brand span{color:var(--cyan)}.side input{width:100%;padding:.7rem;border-radius:10px;border:1px solid var(--line);background:#06101b;color:var(--ink);margin-bottom:.8rem}.nav a{display:block;text-decoration:none;color:var(--muted);padding:.42rem .55rem;border-radius:8px;font-size:.92rem}.nav a:hover{background:#10233b;color:var(--ink)}main{padding:2rem 3rem 5rem;max-width:1500px}.hero{border:1px solid var(--line);background:linear-gradient(135deg,rgba(55,163,255,.18),rgba(72,224,216,.08));border-radius:24px;padding:2rem;margin-bottom:1.5rem}.hero h1{font-size:clamp(2rem,4vw,4.2rem);line-height:1;margin:.2rem 0}.subtitle{font-size:1.15rem;color:#c7d9ed;max-width:1100px}.grid{display:grid;gap:1rem}.cards{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.card{background:rgba(12,24,41,.92);border:1px solid var(--line);border-radius:18px;padding:1rem}.card h3{margin-top:0;color:#dff6ff}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.2rem .55rem;color:#b9d5f2;background:#07182a;margin:.12rem;font-size:.78rem}.section{margin:2rem 0;padding-top:.6rem}.section h2{font-size:2rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}.section h3{color:#cfefff}.callout{border-left:4px solid var(--cyan);background:#0b1c30;border-radius:10px;padding:1rem;margin:1rem 0}.warn{border-left-color:var(--yellow)}.danger{border-left-color:var(--red)}.ok{border-left-color:var(--green)}.matrix{width:100%;border-collapse:collapse;margin:1rem 0;background:#07111f;border-radius:14px;overflow:hidden}.matrix th,.matrix td{border:1px solid #183451;padding:.65rem;text-align:left;vertical-align:top}.matrix th{background:#10233b;color:#dff6ff}.matrix tr:nth-child(even) td{background:#09192b}.flow{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.node{border:1px solid var(--line);background:#0d2137;border-radius:14px;padding:.7rem .9rem;min-width:130px;text-align:center}.arrow{color:var(--cyan);font-weight:800}.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.tab{cursor:pointer;border:1px solid var(--line);background:#07182a;color:var(--ink);border-radius:999px;padding:.45rem .75rem}.tab.active{background:#1e5f96;border-color:#56bfff}.tabPanel{display:none}.tabPanel.active{display:block}.accordion button{width:100%;text-align:left;margin:.35rem 0;background:#0b1c30;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:.8rem;font-weight:700;cursor:pointer}.accBody{display:none;padding:.3rem .8rem .9rem;border-left:1px solid var(--line);margin-left:.5rem}.accBody.show{display:block}.quiz button{margin:.25rem;padding:.5rem .7rem;border-radius:8px;border:1px solid var(--line);background:#07182a;color:var(--ink);cursor:pointer}.quiz .answer{margin-top:.4rem;color:#bfe7ff}.pillbar{display:flex;flex-wrap:wrap;gap:.4rem}.checklist label{display:block;margin:.4rem 0}.mini{font-size:.9rem;color:var(--muted)}.kbdrow kbd{margin:.16rem;display:inline-block}.two{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}.three{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.diagram{padding:1rem;border:1px dashed #2f567b;border-radius:16px;background:#081725}.footer{color:var(--muted);font-size:.9rem;margin-top:3rem} .progress{height:8px;background:#06101b;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:.8rem 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:.2s}.copy{float:right;font-size:.8rem;padding:.2rem .5rem;border:1px solid var(--line);background:#0d2137;color:#cfefff;border-radius:7px;cursor:pointer}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:relative;height:auto}.nav{columns:2}main{padding:1rem}.hero{padding:1rem}.two{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="docker">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="docker" data-library-root="../../">
+<div class="layout">
+<aside class="side">
+  <div class="brand">DOCKER <span>A→Z</span></div>
+  <input id="search" placeholder="Filter sections..." />
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="mini" id="readout">0% read</div>
+  <nav class="nav" id="nav"></nav>
+</aside>
+<main>
+<section class="hero" data-title="Overview">
+  <div class="pillbar"><span class="tag">containers</span><span class="tag">images</span><span class="tag">Compose</span><span class="tag">BuildKit</span><span class="tag">security</span><span class="tag">CI/CD</span><span class="tag">registries</span><span class="tag">production</span></div>
+  <h1>Docker, from zero to production-grade systems</h1>
+  <p class="subtitle">A dense, interactive field guide to Docker as a substrate: how containers work, how to install and operate Docker, how to write Dockerfiles, how to compose systems, how to secure images and runtimes, and how to move from local development to deployable infrastructure.</p>
+  <div class="callout"><strong>Source baseline:</strong> Docker Desktop and Engine are the primary installation routes; Docker Engine is the Linux server/runtime path, while Docker Desktop packages Docker for Mac, Windows, and Linux developer environments. Docker’s current documentation separates Engine install, Desktop install, BuildKit, Dockerfile reference, Compose, Compose file reference, and Engine security guidance. <a href="https://docs.docker.com/engine/install/">Docker Engine install</a> · <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Desktop Windows install</a> · <a href="https://docs.docker.com/build/buildkit/">BuildKit</a> · <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a> · <a href="https://docs.docker.com/compose/">Compose</a> · <a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a> · <a href="https://docs.docker.com/engine/security/">Engine security</a>.</div>
+</section>
+
+<section class="section" data-title="Mental Model">
+<h2>1. The mental model</h2>
+<div class="grid two">
+<div class="card"><h3>Docker is not a tiny VM</h3><p>A container is an isolated process tree using the host kernel. It usually has its own filesystem view, process namespace, network namespace, user/capability boundary, cgroup limits, and environment. It is lighter than a VM because it does not boot a separate kernel.</p></div>
+<div class="card"><h3>The substrate stack</h3><p><strong>Dockerfile</strong> declares image construction. <strong>Image</strong> is an immutable layered filesystem plus metadata. <strong>Container</strong> is a running instance. <strong>Volume</strong> persists state. <strong>Network</strong> wires containers. <strong>Registry</strong> distributes images. <strong>Compose</strong> defines multi-container applications.</p></div>
+</div>
+<div class="diagram">
+  <div class="flow"><div class="node">Source code</div><div class="arrow">→</div><div class="node">Dockerfile</div><div class="arrow">→</div><div class="node">BuildKit build</div><div class="arrow">→</div><div class="node">Image layers</div><div class="arrow">→</div><div class="node">Registry</div><div class="arrow">→</div><div class="node">Container runtime</div></div>
+</div>
+<table class="matrix"><tr><th>Thing</th><th>What it is</th><th>Common command</th><th>Failure mode</th></tr><tr><td>Image</td><td>Read-only build artifact</td><td><code>docker image ls</code></td><td>Huge, stale, vulnerable, wrong platform</td></tr><tr><td>Container</td><td>Running or stopped image instance</td><td><code>docker ps -a</code></td><td>State trapped inside, wrong env, port collision</td></tr><tr><td>Layer</td><td>Content-addressed filesystem delta</td><td><code>docker history image</code></td><td>Secrets baked into build layer</td></tr><tr><td>Volume</td><td>Persistent data mount managed by Docker</td><td><code>docker volume ls</code></td><td>Deleted accidentally, permission mismatch</td></tr><tr><td>Network</td><td>Container communication boundary</td><td><code>docker network ls</code></td><td>DNS confusion, exposed ports, name collision</td></tr><tr><td>Context</td><td>Selected Docker endpoint</td><td><code>docker context ls</code></td><td>Deploying to wrong daemon</td></tr></table>
+</section>
+
+<section class="section" data-title="Install and Setup">
+<h2>2. Installation and workstation setup</h2>
+<div class="tabs"><button class="tab active" data-tab="win">Windows</button><button class="tab" data-tab="mac">macOS</button><button class="tab" data-tab="linux">Linux server</button><button class="tab" data-tab="verify">Verify</button></div>
+<div id="win" class="tabPanel active"><div class="card"><h3>Windows path</h3><ol><li>Install WSL2 and a Linux distribution such as Ubuntu.</li><li>Install Docker Desktop for Windows.</li><li>Use the WSL2 backend.</li><li>Keep project files inside the Linux filesystem for better bind-mount performance.</li><li>Use PowerShell, Windows Terminal, or the WSL shell consistently.</li></ol><pre><button class="copy">copy</button><code>wsl --install
+winget install Docker.DockerDesktop
+wsl -l -v
+docker version
+docker run hello-world</code></pre><p class="mini">Docker’s Windows install page lists current requirements and Desktop setup steps; large enterprise commercial use has subscription terms, so check licensing when used inside a company.</p></div></div>
+<div id="mac" class="tabPanel"><div class="card"><h3>macOS path</h3><ol><li>Install Docker Desktop for Apple Silicon or Intel.</li><li>Enable file sharing only for needed directories.</li><li>Use <code>docker context</code> if you switch between local and remote engines.</li><li>For multi-arch builds, use Buildx and QEMU emulation where needed.</li></ol><pre><button class="copy">copy</button><code>brew install --cask docker
+open /Applications/Docker.app
+docker run --rm hello-world
+docker buildx ls</code></pre></div></div>
+<div id="linux" class="tabPanel"><div class="card"><h3>Linux Engine path</h3><p>Use Docker Engine for servers and non-Desktop Linux. Install from Docker’s official repository for your distribution rather than random shell scripts when you need repeatability.</p><pre><button class="copy">copy</button><code># Ubuntu-style outline. Confirm exact distro commands in Docker docs.
+sudo apt-get update
+sudo apt-get install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+# add Docker's official GPG key and repository from docs
+sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo docker run hello-world</code></pre><p class="mini">Docker’s Ubuntu docs currently list supported Ubuntu versions and architectures; always check the official page for the current repository commands.</p></div></div>
+<div id="verify" class="tabPanel"><div class="card"><h3>Verification checklist</h3><pre><button class="copy">copy</button><code>docker version
+docker info
+docker context ls
+docker buildx version
+docker compose version
+docker run --rm hello-world
+docker run --rm alpine uname -a</code></pre></div></div>
+<div class="callout warn"><strong>Windows note:</strong> for modern Windows development, Docker Desktop + WSL2 is usually the practical path. Native Docker Engine on Windows is not the same as normal Linux Engine usage; most web/backend container workflows assume Linux containers.</div>
+</section>
+
+<section class="section" data-title="CLI Core">
+<h2>3. Docker CLI core commands</h2>
+<div class="grid three">
+<div class="card"><h3>Images</h3><pre><button class="copy">copy</button><code>docker pull nginx:alpine
+docker image ls
+docker image inspect nginx:alpine
+docker history nginx:alpine
+docker rmi nginx:alpine</code></pre></div>
+<div class="card"><h3>Containers</h3><pre><button class="copy">copy</button><code>docker run --name web -p 8080:80 nginx:alpine
+docker ps
+docker logs web
+docker exec -it web sh
+docker stop web
+docker rm web</code></pre></div>
+<div class="card"><h3>System hygiene</h3><pre><button class="copy">copy</button><code>docker system df
+docker system prune
+docker image prune -a
+docker volume prune
+docker builder prune</code></pre></div>
+</div>
+<div class="callout danger"><strong>Prune warning:</strong> <code>docker volume prune</code> can delete persistent databases. Treat volumes as state, not trash.</div>
+</section>
+
+<section class="section" data-title="Images and Layers">
+<h2>4. Images, layers, and build context</h2>
+<p>Docker images are built from a context directory. Every file in the context can be sent to the builder unless excluded by <code>.dockerignore</code>. That means large folders, secrets, node_modules, build artifacts, and local databases can accidentally slow builds or leak into layers.</p>
+<div class="grid two">
+<div class="card"><h3>Good .dockerignore</h3><pre><button class="copy">copy</button><code>.git
+.env
+*.pem
+node_modules
+__pycache__
+.pytest_cache
+dist
+build
+coverage
+.DS_Store
+*.sqlite
+*.db</code></pre></div>
+<div class="card"><h3>Layer rules</h3><ul><li>Stable layers first, volatile layers last.</li><li>Install dependencies before copying changing source code.</li><li>Never copy secrets into the image.</li><li>Use multi-stage builds to separate build tools from runtime.</li><li>Pin base images enough for repeatability.</li></ul></div>
+</div>
+</section>
+
+<section class="section" data-title="Dockerfile A-Z">
+<h2>5. Dockerfile from simple to advanced</h2>
+<div class="accordion">
+<button>Minimal web server Dockerfile</button><div class="accBody"><pre><button class="copy">copy</button><code>FROM nginx:alpine
+COPY ./site /usr/share/nginx/html
+EXPOSE 80</code></pre></div>
+<button>Python FastAPI Dockerfile</button><div class="accBody"><pre><button class="copy">copy</button><code>FROM python:3.12-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN useradd -r -u 10001 appuser
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre></div>
+<button>Node/TypeScript multi-stage Dockerfile</button><div class="accBody"><pre><button class="copy">copy</button><code>FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+FROM deps AS build
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build
+
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+RUN addgroup -S app && adduser -S app -G app
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+USER app
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre></div>
+<button>BuildKit cache mounts</button><div class="accBody"><pre><button class="copy">copy</button><code># syntax=docker/dockerfile:1.7
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]</code></pre></div>
+<button>BuildKit secrets</button><div class="accBody"><pre><button class="copy">copy</button><code># syntax=docker/dockerfile:1.7
+FROM alpine
+RUN --mount=type=secret,id=mytoken \
+    TOKEN="$(cat /run/secrets/mytoken)" && \
+    echo "Use token here without baking it into a layer"</code></pre><pre><button class="copy">copy</button><code>docker build --secret id=mytoken,src=./token.txt .</code></pre></div>
+</div>
+<div class="callout"><strong>Dockerfile reference:</strong> Use the official reference for exact semantics of <code>FROM</code>, <code>RUN</code>, <code>COPY</code>, <code>ADD</code>, <code>ARG</code>, <code>ENV</code>, <code>USER</code>, <code>ENTRYPOINT</code>, <code>CMD</code>, <code>HEALTHCHECK</code>, and newer frontend syntax.</div>
+<table class="matrix"><tr><th>Instruction</th><th>Use</th><th>Trap</th></tr><tr><td><code>FROM</code></td><td>Base image and stage name</td><td>Floating tags like <code>latest</code> reduce reproducibility</td></tr><tr><td><code>RUN</code></td><td>Build-time shell command</td><td>Secrets in RUN history can persist</td></tr><tr><td><code>COPY</code></td><td>Copy local files</td><td>Copies too much without .dockerignore</td></tr><tr><td><code>ADD</code></td><td>Copy plus URL/tar behavior</td><td>Often less explicit than COPY</td></tr><tr><td><code>ARG</code></td><td>Build-time variable</td><td>Not runtime config; can appear in metadata</td></tr><tr><td><code>ENV</code></td><td>Runtime environment default</td><td>Do not store secrets</td></tr><tr><td><code>ENTRYPOINT</code></td><td>Executable contract</td><td>Harder to override if abused</td></tr><tr><td><code>CMD</code></td><td>Default arguments or command</td><td>Only one effective CMD</td></tr><tr><td><code>USER</code></td><td>Privilege boundary</td><td>Root by default is too permissive</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Runtime health signal</td><td>Expensive checks can create load</td></tr></table>
+</section>
+
+<section class="section" data-title="BuildKit and Buildx">
+<h2>6. BuildKit and Buildx</h2>
+<p>BuildKit is Docker’s modern builder backend. It improves performance and enables advanced build features such as concurrent dependency graph execution, better caching, secret mounts, SSH mounts, output controls, and multi-platform flows.</p>
+<div class="grid two"><div class="card"><h3>Core commands</h3><pre><button class="copy">copy</button><code>docker buildx ls
+docker buildx create --name mybuilder --use
+docker buildx inspect --bootstrap
+docker buildx build -t myapp:dev .
+docker buildx build --platform linux/amd64,linux/arm64 -t user/myapp:1.0 --push .</code></pre></div><div class="card"><h3>Build strategy</h3><ul><li>Use cache mounts for package managers.</li><li>Use secret mounts for tokens.</li><li>Use named stages for test/build/runtime separation.</li><li>Use multi-platform builds only when needed; emulation can be slower.</li><li>Export SBOM/provenance where your pipeline supports it.</li></ul></div></div>
+</section>
+
+<section class="section" data-title="Running Containers">
+<h2>7. Running containers correctly</h2>
+<div class="grid two"><div class="card"><h3>Useful run flags</h3><pre><button class="copy">copy</button><code>docker run --rm -it alpine sh
+
+docker run -d \
+  --name api \
+  --env-file .env \
+  -p 8080:8000 \
+  --memory 512m \
+  --cpus 1.0 \
+  --restart unless-stopped \
+  myapi:latest</code></pre></div><div class="card"><h3>Runtime contract</h3><ul><li>Config comes from env, files, or secrets, not rebuilds.</li><li>Logs go to stdout/stderr.</li><li>Persistent state goes to volumes or external services.</li><li>Container death should be survivable.</li><li>Health checks should distinguish alive from ready.</li></ul></div></div>
+<table class="matrix"><tr><th>Flag</th><th>Meaning</th><th>Use carefully because</th></tr><tr><td><code>-p 8080:80</code></td><td>Expose host port 8080 to container port 80</td><td>Publishes service outside container network</td></tr><tr><td><code>-v host:container</code></td><td>Bind mount</td><td>Host permissions and path coupling</td></tr><tr><td><code>--mount type=volume</code></td><td>Named Docker volume</td><td>State lifecycle must be planned</td></tr><tr><td><code>--network</code></td><td>Attach network</td><td>Network visibility is an authority boundary</td></tr><tr><td><code>--privileged</code></td><td>Broad host privileges</td><td>Usually unacceptable outside specialized cases</td></tr></table>
+</section>
+
+<section class="section" data-title="Storage">
+<h2>8. Storage: volumes, bind mounts, tmpfs</h2>
+<div class="grid three"><div class="card"><h3>Named volumes</h3><p>Best for database state managed by Docker.</p><pre><button class="copy">copy</button><code>docker volume create pgdata
+docker run -v pgdata:/var/lib/postgresql/data postgres:16</code></pre></div><div class="card"><h3>Bind mounts</h3><p>Best for live source-code development.</p><pre><button class="copy">copy</button><code>docker run -v "$PWD:/app" -w /app node:22-alpine npm test</code></pre></div><div class="card"><h3>tmpfs</h3><p>Best for ephemeral sensitive or high-write scratch data.</p><pre><button class="copy">copy</button><code>docker run --tmpfs /tmp:rw,noexec,nosuid,size=64m alpine</code></pre></div></div>
+</section>
+
+<section class="section" data-title="Networking">
+<h2>9. Networking</h2>
+<p>Docker creates isolated networks. On a user-defined bridge network, containers can resolve each other by service/container name. Compose uses this heavily.</p>
+<div class="diagram"><div class="flow"><div class="node">browser<br><code>localhost:8080</code></div><div class="arrow">→</div><div class="node">host port<br>8080</div><div class="arrow">→</div><div class="node">container port<br>80</div><div class="arrow">↔</div><div class="node">internal DNS<br><code>db:5432</code></div></div></div>
+<pre><button class="copy">copy</button><code>docker network create appnet
+docker run -d --name db --network appnet postgres:16
+docker run --rm --network appnet alpine ping db</code></pre>
+<div class="callout warn"><strong>Common mistake:</strong> inside a container, <code>localhost</code> means that same container, not your host and not another container. Use service names on Docker networks.</div>
+</section>
+
+<section class="section" data-title="Compose">
+<h2>10. Docker Compose</h2>
+<p>Compose defines multi-container applications using a YAML model of services, networks, volumes, configs, and secrets. The current Compose Specification is the recommended reference for Compose file semantics.</p>
+<div class="grid two"><div class="card"><h3>Full-stack dev Compose</h3><pre><button class="copy">copy</button><code>services:
+  web:
+    build: ./web
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      api:
+        condition: service_started
+
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ./api:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: appdev
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  web_node_modules:</code></pre></div><div class="card"><h3>Compose commands</h3><pre><button class="copy">copy</button><code>docker compose up --build
+docker compose up -d
+docker compose ps
+docker compose logs -f api
+docker compose exec api sh
+docker compose down
+docker compose down -v
+
+docker compose config
+
+docker compose -f compose.yml -f compose.prod.yml up -d</code></pre><div class="callout danger"><strong><code>down -v</code> deletes named volumes declared by the project.</strong> For databases, that may mean data loss.</div></div></div>
+<table class="matrix"><tr><th>Compose key</th><th>Purpose</th><th>Notes</th></tr><tr><td><code>services</code></td><td>Container definitions</td><td>Required top-level element</td></tr><tr><td><code>build</code></td><td>Build image from local Dockerfile</td><td>Use with <code>context</code>, <code>dockerfile</code>, args, target</td></tr><tr><td><code>image</code></td><td>Use/push named image</td><td>Needed for registry flows</td></tr><tr><td><code>ports</code></td><td>Host exposure</td><td>Not needed for container-to-container traffic</td></tr><tr><td><code>expose</code></td><td>Internal port metadata</td><td>Does not publish to host</td></tr><tr><td><code>depends_on</code></td><td>Startup ordering</td><td>Not a full readiness solution unless paired with health condition support</td></tr><tr><td><code>healthcheck</code></td><td>Health signal</td><td>Use service-native commands</td></tr><tr><td><code>profiles</code></td><td>Optional service groups</td><td>Useful for debug/admin tools</td></tr></table>
+</section>
+
+<section class="section" data-title="Dev Workflows">
+<h2>11. Development workflows</h2>
+<div class="grid three"><div class="card"><h3>One-shot tool container</h3><pre><button class="copy">copy</button><code>docker run --rm -v "$PWD:/work" -w /work node:22-alpine npm test</code></pre></div><div class="card"><h3>Database sandbox</h3><pre><button class="copy">copy</button><code>docker run --name pg-dev -e POSTGRES_PASSWORD=dev -p 5432:5432 -d postgres:16-alpine</code></pre></div><div class="card"><h3>Networked stack</h3><pre><button class="copy">copy</button><code>docker compose up --watch
+# or, if watch is unsupported in your setup:
+docker compose up --build</code></pre></div></div>
+<div class="callout"><strong>Pattern:</strong> use Docker to pin infrastructure dependencies first: databases, queues, object storage mocks, search engines, local auth services. Containerizing the app itself comes next.</div>
+</section>
+
+<section class="section" data-title="Registries">
+<h2>12. Registries, tags, and distribution</h2>
+<p>A registry stores images. Docker Hub, GitHub Container Registry, GitLab registry, AWS ECR, Azure ACR, Google Artifact Registry, and private registries all serve the same basic role: authenticated image distribution.</p>
+<pre><button class="copy">copy</button><code>docker login
+
+docker build -t ghcr.io/OWNER/APP:0.1.0 .
+docker tag ghcr.io/OWNER/APP:0.1.0 ghcr.io/OWNER/APP:latest
+docker push ghcr.io/OWNER/APP:0.1.0
+docker push ghcr.io/OWNER/APP:latest
+
+docker pull ghcr.io/OWNER/APP:0.1.0</code></pre>
+<table class="matrix"><tr><th>Tag</th><th>Use</th><th>Risk</th></tr><tr><td><code>latest</code></td><td>Human convenience</td><td>Ambiguous; not a release guarantee</td></tr><tr><td><code>1.4.2</code></td><td>Semantic release</td><td>Mutable unless policy prevents retagging</td></tr><tr><td><code>git-sha</code></td><td>Precise build trace</td><td>Less readable</td></tr><tr><td>Digest <code>@sha256:...</code></td><td>Immutable content reference</td><td>Verbose but best for locked deploys</td></tr></table>
+</section>
+
+<section class="section" data-title="Security">
+<h2>13. Docker security and hardening</h2>
+<p>Docker’s security model relies on the host kernel, namespaces, cgroups, daemon exposure, container configuration, Linux capabilities, and optional hardening layers. The Docker daemon is a major authority surface; access to the Docker socket is effectively host-level power in many setups.</p>
+<div class="grid two"><div class="card"><h3>Secure Dockerfile baseline</h3><pre><button class="copy">copy</button><code>FROM alpine:3.20
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --chown=app:app . .
+USER app
+ read-only runtime can be set at docker run / compose
+CMD ["./app"]</code></pre></div><div class="card"><h3>Runtime hardening</h3><pre><button class="copy">copy</button><code>docker run --rm \
+  --read-only \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --memory 256m \
+  --cpus 0.5 \
+  --user 10001:10001 \
+  myapp:secure</code></pre></div></div>
+<div class="checklist card"><h3>Security checklist</h3><label><input type="checkbox"> Do not run app containers as root unless justified.</label><label><input type="checkbox"> Do not mount <code>/var/run/docker.sock</code> into untrusted containers.</label><label><input type="checkbox"> Avoid <code>--privileged</code>.</label><label><input type="checkbox"> Drop Linux capabilities where possible.</label><label><input type="checkbox"> Use minimal base images.</label><label><input type="checkbox"> Scan images in CI.</label><label><input type="checkbox"> Keep host, Docker Engine/Desktop, and base images patched.</label><label><input type="checkbox"> Use secrets rather than env vars for high-value credentials.</label><label><input type="checkbox"> Pin images by version or digest for production.</label><label><input type="checkbox"> Separate dev convenience from production hardening.</label></div>
+<div class="callout warn"><strong>OWASP alignment:</strong> The OWASP Docker Security Cheat Sheet emphasizes avoiding common misconfigurations, reducing privileges, and treating containerization as an isolation aid rather than automatic security.</div>
+</section>
+
+<section class="section" data-title="Secrets and Config">
+<h2>14. Configuration and secrets</h2>
+<p>Use environment variables for non-sensitive config. Use secrets managers, mounted secret files, orchestrator secrets, CI secret stores, or BuildKit secret mounts for sensitive values. Do not bake secrets into images.</p>
+<div class="grid two"><div class="card"><h3>Compose env file</h3><pre><button class="copy">copy</button><code># .env, do not commit
+DATABASE_URL=postgresql://app:dev@db:5432/app
+LOG_LEVEL=debug</code></pre><pre><button class="copy">copy</button><code>services:
+  api:
+    env_file: .env</code></pre></div><div class="card"><h3>Compose secret file</h3><pre><button class="copy">copy</button><code>services:
+  api:
+    image: myapi
+    secrets:
+      - db_password
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt</code></pre></div></div>
+</section>
+
+<section class="section" data-title="Observability">
+<h2>15. Logs, health, metrics, debugging</h2>
+<div class="grid three"><div class="card"><h3>Logs</h3><pre><button class="copy">copy</button><code>docker logs -f api
+docker compose logs -f --tail=200 api</code></pre></div><div class="card"><h3>Inspect</h3><pre><button class="copy">copy</button><code>docker inspect api
+docker stats
+docker events</code></pre></div><div class="card"><h3>Debug shell</h3><pre><button class="copy">copy</button><code>docker exec -it api sh
+# if bash exists:
+docker exec -it api bash</code></pre></div></div>
+<pre><button class="copy">copy</button><code>HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD wget -qO- http://localhost:8000/health || exit 1</code></pre>
+<div class="callout"><strong>Production principle:</strong> containers should emit structured logs to stdout/stderr; the platform should collect, retain, search, and alert on them.</div>
+</section>
+
+<section class="section" data-title="CI/CD">
+<h2>16. CI/CD patterns</h2>
+<p>Good CI builds the image once, tags it precisely, scans it, pushes it, and deploys that same artifact. Avoid rebuilding separately in each environment.</p>
+<pre><button class="copy">copy</button><code># GitHub Actions sketch
+name: container
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}</code></pre>
+<table class="matrix"><tr><th>Stage</th><th>Gate</th><th>Output</th></tr><tr><td>Lint</td><td>Dockerfile lint, Compose config validation</td><td>Fail early</td></tr><tr><td>Build</td><td>Buildx/BuildKit, cache</td><td>Image artifact</td></tr><tr><td>Test</td><td>Unit + integration with service containers</td><td>Confidence</td></tr><tr><td>Scan</td><td>Vulnerabilities, secrets, SBOM</td><td>Risk signal</td></tr><tr><td>Push</td><td>Registry auth</td><td>Immutable tag/digest</td></tr><tr><td>Deploy</td><td>Environment promotion</td><td>Running release</td></tr></table>
+</section>
+
+<section class="section" data-title="Production">
+<h2>17. Production deployment options</h2>
+<table class="matrix"><tr><th>Option</th><th>Best for</th><th>Strength</th><th>Weakness</th></tr><tr><td>Single Docker host + Compose</td><td>Small apps, internal tools, prototypes</td><td>Simple, cheap, understandable</td><td>Limited scaling and self-healing</td></tr><tr><td>Docker Swarm</td><td>Simple cluster orchestration</td><td>Native Docker feel</td><td>Less ecosystem momentum than Kubernetes</td></tr><tr><td>Kubernetes</td><td>Larger distributed systems</td><td>Standard orchestration substrate</td><td>Operational complexity</td></tr><tr><td>Managed app platforms</td><td>Teams wanting less ops</td><td>Fast deployment</td><td>Platform constraints and cost</td></tr><tr><td>Serverless containers</td><td>Bursty workloads</td><td>Scale-to-zero options</td><td>Cold starts and runtime limits</td></tr></table>
+<div class="callout"><strong>Practical rule:</strong> learn Docker deeply before Kubernetes. Kubernetes assumes you already understand images, ports, env, logs, health checks, registries, and immutable deploy artifacts.</div>
+</section>
+
+<section class="section" data-title="Patterns">
+<h2>18. Design patterns</h2>
+<div class="grid cards"><div class="card"><h3>Sidecar</h3><p>A helper container shares a lifecycle or network/storage boundary with the main app. Common for proxies, log shippers, local agents.</p></div><div class="card"><h3>Init/migration job</h3><p>Run schema migrations as a controlled one-shot container before app rollout.</p></div><div class="card"><h3>Builder/runtime split</h3><p>Compile in a tool-heavy stage; copy artifacts into a minimal runtime stage.</p></div><div class="card"><h3>Ephemeral test stack</h3><p>Spin up app + database + queue for integration tests, then destroy.</p></div><div class="card"><h3>Immutable release</h3><p>Promote the same image digest across dev, staging, prod.</p></div><div class="card"><h3>Externalized state</h3><p>Keep containers disposable; use volumes, databases, object stores, or managed state services.</p></div></div>
+</section>
+
+<section class="section" data-title="Anti-patterns">
+<h2>19. Anti-patterns</h2>
+<table class="matrix"><tr><th>Anti-pattern</th><th>Why it hurts</th><th>Fix</th></tr><tr><td>Using containers as mutable servers</td><td>Manual changes disappear or become unreproducible</td><td>Rebuild images; redeploy immutably</td></tr><tr><td>One giant image with everything</td><td>Large attack surface and slow deploys</td><td>Separate services and use minimal bases</td></tr><tr><td>Secrets in Dockerfile</td><td>Secrets persist in image history/layers</td><td>Use BuildKit secrets or runtime secret stores</td></tr><tr><td>Running as root by default</td><td>Privilege escalation risk</td><td>Create and use app user</td></tr><tr><td>Relying on <code>latest</code></td><td>Non-repeatable builds and deploys</td><td>Pin versions/digests</td></tr><tr><td>Using <code>depends_on</code> as readiness</td><td>Service may start before dependency is ready</td><td>Health checks and retry logic</td></tr><tr><td>Mounting Docker socket in CI jobs</td><td>Container can control host daemon</td><td>Use safer builders or tightly isolated runners</td></tr></table>
+</section>
+
+<section class="section" data-title="Troubleshooting">
+<h2>20. Troubleshooting map</h2>
+<div class="accordion">
+<button>Port already allocated</button><div class="accBody"><pre><button class="copy">copy</button><code>docker ps --format "table {{.Names}}\t{{.Ports}}"
+# change host port: "8081:80" instead of "8080:80"</code></pre></div>
+<button>Container exits immediately</button><div class="accBody"><pre><button class="copy">copy</button><code>docker ps -a
+docker logs CONTAINER
+docker inspect CONTAINER --format '{{.State.ExitCode}}'</code></pre><p>Usually the foreground process crashed or completed. Containers live only as long as their main process.</p></div>
+<button>Cannot connect to database from app</button><div class="accBody"><p>Inside Compose, use <code>db</code> or the service name, not <code>localhost</code>. Confirm both services are on the same network.</p><pre><button class="copy">copy</button><code>docker compose ps
+docker compose exec api getent hosts db
+docker compose logs db</code></pre></div>
+<button>Build is slow</button><div class="accBody"><ul><li>Add <code>.dockerignore</code>.</li><li>Move dependency installation before source copy.</li><li>Use BuildKit cache mounts.</li><li>Avoid invalidating high-cost layers.</li></ul></div>
+<button>Permission denied on volume</button><div class="accBody"><p>Host UID/GID may not match container user. Fix ownership, use a matching UID, or adjust runtime user deliberately.</p></div>
+<button>Disk full</button><div class="accBody"><pre><button class="copy">copy</button><code>docker system df
+docker image prune
+docker builder prune
+# dangerous for DB state:
+docker volume prune</code></pre></div>
+</div>
+</section>
+
+<section class="section" data-title="A-Z Command Atlas">
+<h2>21. A-Z command atlas</h2>
+<table class="matrix"><tr><th>Goal</th><th>Command</th></tr><tr><td>Run temporary shell</td><td><code>docker run --rm -it alpine sh</code></td></tr><tr><td>Run detached service</td><td><code>docker run -d --name web -p 8080:80 nginx</code></td></tr><tr><td>Follow logs</td><td><code>docker logs -f web</code></td></tr><tr><td>Enter running container</td><td><code>docker exec -it web sh</code></td></tr><tr><td>Copy from container</td><td><code>docker cp web:/etc/nginx/nginx.conf ./nginx.conf</code></td></tr><tr><td>Inspect metadata</td><td><code>docker inspect web</code></td></tr><tr><td>List networks</td><td><code>docker network ls</code></td></tr><tr><td>List volumes</td><td><code>docker volume ls</code></td></tr><tr><td>Build image</td><td><code>docker build -t app:dev .</code></td></tr><tr><td>Build target stage</td><td><code>docker build --target test -t app:test .</code></td></tr><tr><td>Compose start</td><td><code>docker compose up --build</code></td></tr><tr><td>Compose validate</td><td><code>docker compose config</code></td></tr><tr><td>Resource use</td><td><code>docker stats</code></td></tr><tr><td>Disk use</td><td><code>docker system df</code></td></tr></table>
+</section>
+
+<section class="section" data-title="Learning Path">
+<h2>22. Learning path</h2>
+<div class="grid cards"><div class="card"><h3>Phase 1: Survival</h3><p>Install Docker, run containers, inspect logs, map ports, use volumes, clean up safely.</p></div><div class="card"><h3>Phase 2: Build</h3><p>Write Dockerfiles, understand layers, use .dockerignore, multi-stage builds, non-root users.</p></div><div class="card"><h3>Phase 3: Compose</h3><p>Define app + DB + queue, internal DNS, health checks, profiles, override files.</p></div><div class="card"><h3>Phase 4: Distribution</h3><p>Tag, push, pull, registry auth, immutable digests, CI build pipelines.</p></div><div class="card"><h3>Phase 5: Hardening</h3><p>Drop privileges, scan images, secrets, resource limits, read-only filesystems, least authority.</p></div><div class="card"><h3>Phase 6: Orchestration</h3><p>Move to Swarm, Kubernetes, ECS, Cloud Run, Nomad, or managed container platforms only when the operational need is real.</p></div></div>
+</section>
+
+<section class="section" data-title="Reference Library">
+<h2>23. Reference library</h2>
+<table class="matrix"><tr><th>Reference</th><th>Use</th></tr><tr><td><a href="https://docs.docker.com/get-started/">Docker Get Started</a></td><td>Official beginner entry point and install routing.</td></tr><tr><td><a href="https://docs.docker.com/engine/install/">Install Docker Engine</a></td><td>Linux/server Engine installation.</td></tr><tr><td><a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop Windows install</a></td><td>Windows Desktop setup and current requirements.</td></tr><tr><td><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a></td><td>Canonical Dockerfile instruction behavior.</td></tr><tr><td><a href="https://docs.docker.com/build/buildkit/">BuildKit docs</a></td><td>Modern builder backend, cache, advanced build features.</td></tr><tr><td><a href="https://github.com/moby/buildkit">moby/buildkit</a></td><td>BuildKit source and deeper implementation context.</td></tr><tr><td><a href="https://docs.docker.com/compose/">Docker Compose docs</a></td><td>Compose overview, install, quickstart.</td></tr><tr><td><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a></td><td>Compose YAML specification details.</td></tr><tr><td><a href="https://github.com/compose-spec/compose-spec/blob/master/spec.md">Compose Specification</a></td><td>Open specification for the Compose model.</td></tr><tr><td><a href="https://docs.docker.com/engine/security/">Docker Engine security</a></td><td>Kernel, daemon, namespaces, cgroups, capabilities.</td></tr><tr><td><a href="https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html">OWASP Docker Security Cheat Sheet</a></td><td>Practical security checklist.</td></tr><tr><td><a href="https://snyk.io/blog/10-docker-image-security-best-practices/">Snyk Docker image security practices</a></td><td>Image security practices from a security vendor.</td></tr></table>
+</section>
+
+<section class="section" data-title="Quiz">
+<h2>24. Quick checks</h2>
+<div class="quiz card"><p><strong>1.</strong> Inside a Compose service, what host should an API use to reach the database service named <code>db</code>?</p><button data-a="Correct. Use Docker DNS service name: db.">db</button><button data-a="Wrong. localhost means the same container.">localhost</button><button data-a="Wrong unless you deliberately published and route via host gateway.">127.0.0.1</button><div class="answer"></div></div>
+<div class="quiz card"><p><strong>2.</strong> Which is safer for production?</p><button data-a="Usually wrong. latest is ambiguous.">myapp:latest</button><button data-a="Better. Immutable digest pins exact content.">myapp@sha256:...</button><div class="answer"></div></div>
+<div class="quiz card"><p><strong>3.</strong> Where should persistent database state live?</p><button data-a="Wrong. Container filesystems are disposable.">Only inside container writable layer</button><button data-a="Correct. Use a named volume or external managed database.">Named volume or external DB</button><div class="answer"></div></div>
+</section>
+
+<div class="footer">Generated as a static interactive guide. External links reflect sources checked on 2026-06-02.</div>
+</main>
+</div>
+<script>
+const sections=[...document.querySelectorAll('[data-title]')];const nav=document.getElementById('nav');sections.forEach((s,i)=>{const a=document.createElement('a');a.href='#s'+i;s.id='s'+i;a.textContent=s.dataset.title;nav.appendChild(a)});
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();[...nav.children].forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none')});
+window.addEventListener('scroll',()=>{const h=document.documentElement;const pct=Math.min(100,Math.round((h.scrollTop)/(h.scrollHeight-h.clientHeight)*100));document.getElementById('bar').style.width=pct+'%';document.getElementById('readout').textContent=pct+'% read'});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{const group=b.parentElement.parentElement;group.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));group.querySelectorAll('.tabPanel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+document.querySelectorAll('.accordion button').forEach(b=>b.addEventListener('click',()=>{b.nextElementSibling.classList.toggle('show')}));
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const code=btn.parentElement.querySelector('code').innerText;await navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)}));
+document.querySelectorAll('.quiz button').forEach(b=>b.addEventListener('click',()=>{b.parentElement.querySelector('.answer').textContent=b.dataset.a}));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

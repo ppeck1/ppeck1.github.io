@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COBOL A-to-Z: Interactive Field Guide</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2e;--panel2:#16243c;--text:#e6edf7;--muted:#9eb0c6;--line:#2b3d58;--accent:#6ee7b7;--accent2:#60a5fa;--warn:#fbbf24;--danger:#fb7185;--code:#08111f;--shadow:0 14px 34px rgba(0,0,0,.25);--radius:16px}
+body.light{--bg:#f6f7fb;--panel:#fff;--panel2:#edf2f8;--text:#182235;--muted:#5c6d83;--line:#d9e1ec;--accent:#047857;--accent2:#1d4ed8;--warn:#a16207;--danger:#be123c;--code:#0c1628;--shadow:0 12px 28px rgba(15,23,42,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent2)}button,input,select{font:inherit}button{cursor:pointer}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:18px;background:var(--panel);border-right:1px solid var(--line)}.brand{display:flex;gap:12px;align-items:center;margin-bottom:14px}.brand-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--accent);border-radius:12px;font-weight:900;color:var(--accent)}.brand h1{font-size:15px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:0}
+.controls{display:grid;gap:8px;margin:14px 0}.control{width:100%;padding:9px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 10px;border-radius:10px}.nav{display:grid;gap:3px;margin:10px 0 16px}.nav-item{display:flex;gap:9px;align-items:center;color:var(--text);text-decoration:none;font-size:13px;padding:6px 8px;border-radius:8px}.nav-item:hover,.nav-item.active{background:var(--panel2);color:var(--accent)}.nav-item span{color:var(--muted);font-variant-numeric:tabular-nums}.sidebar small{color:var(--muted)}
+.content{max-width:1260px;width:100%;margin:0 auto;padding:30px 34px 80px}.hero{padding:30px;border:1px solid var(--line);background:linear-gradient(135deg,var(--panel),var(--panel2));border-radius:24px;box-shadow:var(--shadow)}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-size:12px;font-weight:800}h2{font-size:30px;line-height:1.15;margin:.3em 0}h3{font-size:22px;margin:1.5em 0 .45em}h4{font-size:17px;margin:1.25em 0 .35em}p{margin:.65em 0}.muted{color:var(--muted)}.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:22px}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.12)}.stat b{display:block;color:var(--accent);font-size:24px}.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.pill{border:1px solid var(--line);padding:4px 8px;border-radius:999px;font-size:12px;color:var(--muted)}
+section{padding:28px 0;border-bottom:1px solid var(--line)}section:last-child{border-bottom:0}.section-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.level{display:inline-flex;border:1px solid var(--line);padding:3px 8px;border-radius:999px;font-size:12px;color:var(--muted)}.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius)}.card h4{margin-top:0}.callout{margin:15px 0;padding:13px 15px;border-left:4px solid var(--accent2);background:var(--panel);border-radius:0 12px 12px 0}.callout.warn{border-color:var(--warn)}.callout.danger{border-color:var(--danger)}.callout strong{display:block;margin-bottom:3px}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--accent);background:var(--panel)}tr:last-child td{border-bottom:0}td code{white-space:nowrap}
+.code-wrap{border:1px solid var(--line);background:var(--code);border-radius:12px;overflow:hidden;margin:14px 0}.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#111c2e;color:#a8bad2;font-size:12px}.copy-btn{padding:3px 8px;border:1px solid #34435a;background:#15243b;color:#d8e6f7;border-radius:7px;font-size:12px}pre{margin:0;padding:14px;overflow:auto;color:#d6e6fb;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:14px 0}.node{flex:1 1 150px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:center}.arrow{display:grid;place-items:center;color:var(--accent);font-weight:900}.division{border-top:5px solid var(--accent2)}.visual-title{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.timeline .node{min-height:118px;text-align:left}.timeline b{display:block;color:var(--accent)}.diagram-record{display:flex;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:12px 0}.field{min-width:120px;padding:12px;border-right:1px solid var(--line)}.field:last-child{border-right:0}.field b{display:block;font-size:13px;color:var(--accent)}.field small{color:var(--muted)}
+details{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin:10px 0;padding:0 13px}summary{padding:11px 0;font-weight:700;cursor:pointer}details>div{padding:0 0 12px}.quiz{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px;margin:10px 0}.quiz button{margin:5px 4px 0 0;padding:7px 9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px}.quiz button.correct{border-color:var(--accent);color:var(--accent)}.quiz button.wrong{border-color:var(--danger);color:var(--danger)}.quiz-result{margin-top:8px;color:var(--muted)}
+.lab{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:15px;margin:13px 0}.lab h4{display:flex;justify-content:space-between;gap:9px;margin:0 0 4px}.checklist{display:grid;gap:5px}.checklist label{display:flex;gap:8px;align-items:flex-start}input[type=checkbox]{accent-color:var(--accent)}.progress-box{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.progress-bar{height:7px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;width:0;background:var(--accent)}
+.interactive{border:1px solid var(--line);padding:15px;border-radius:14px;background:var(--panel);margin:14px 0}.interactive-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.interactive label{font-size:13px;color:var(--muted)}.interactive input,.interactive select{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px}.output{margin-top:12px;padding:10px;border:1px dashed var(--line);background:var(--bg);border-radius:10px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}.byte{display:inline-block;min-width:27px;margin:2px;padding:4px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.glossary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.glossary-item{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.glossary-item b{color:var(--accent)}.hidden{display:none!important}.topbar{display:none}
+@media(max-width:950px){.layout{display:block}.sidebar{display:none;position:fixed;z-index:10;width:305px;box-shadow:var(--shadow)}.sidebar.open{display:block}.topbar{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.content{padding:18px 16px 60px}.hero-grid,.grid-2,.grid-3,.interactive-grid{grid-template-columns:1fr}.timeline{grid-template-columns:1fr 1fr}}
+@media print{.sidebar,.topbar,.copy-btn,.controls{display:none!important}.layout{display:block}body{background:#fff;color:#111}.content{max-width:none;padding:0}.hero,.card,.callout,details,.interactive,.lab{box-shadow:none;background:#fff;border-color:#bbb}pre{white-space:pre-wrap;background:#eee;color:#111}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="cobol">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="cobol" data-library-root="../../">
+<div class="topbar"><b>COBOL A-to-Z</b><button class="btn" id="menuBtn">Menu</button></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">COB</div><div><h1>COBOL A-to-Z</h1><p>Interactive field guide</p></div></div>
+  <div class="controls">
+    <input id="siteSearch" class="control" placeholder="Search guide..." aria-label="Search guide">
+    <select id="levelFilter" class="control" aria-label="Filter by level"><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="practice">Practice</option><option value="reference">Reference</option></select>
+    <button id="themeBtn" class="btn" type="button">Toggle light mode</button>
+    <button id="printBtn" class="btn" type="button">Print / save PDF</button>
+  </div>
+  <nav class="nav"><a class="nav-item" href="#orientation" data-level="beginner"><span>01</span>Orientation</a><a class="nav-item" href="#toolchain" data-level="beginner"><span>02</span>Install, compile, run</a><a class="nav-item" href="#anatomy" data-level="beginner"><span>03</span>Program anatomy</a><a class="nav-item" href="#format" data-level="beginner"><span>04</span>Source format and syntax</a><a class="nav-item" href="#data" data-level="intermediate"><span>05</span>Data Division deep dive</a><a class="nav-item" href="#procedure" data-level="intermediate"><span>06</span>Procedure Division deep dive</a><a class="nav-item" href="#tables" data-level="intermediate"><span>07</span>Tables, OCCURS, indexes</a><a class="nav-item" href="#files" data-level="intermediate"><span>08</span>Sequential and indexed files</a><a class="nav-item" href="#sort" data-level="intermediate"><span>09</span>SORT, MERGE, reports</a><a class="nav-item" href="#modularity" data-level="intermediate"><span>10</span>Copybooks and subprograms</a><a class="nav-item" href="#mainframe" data-level="intermediate"><span>11</span>z/OS mental model</a><a class="nav-item" href="#advanced" data-level="advanced"><span>12</span>Advanced language features</a><a class="nav-item" href="#quality" data-level="advanced"><span>13</span>Testing, debugging, safety</a><a class="nav-item" href="#modernization" data-level="advanced"><span>14</span>Modernization and integration</a><a class="nav-item" href="#labs" data-level="practice"><span>15</span>Labs and capstone</a><a class="nav-item" href="#glossary" data-level="reference"><span>16</span>Glossary and references</a></nav>
+  <div class="progress-box"><small>Reading progress</small><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div><small id="progressText">0% complete</small></div>
+</aside>
+<main class="content">
+<header class="hero">
+<div class="hero-grid">
+<div>
+<div class="eyebrow">From first DISPLAY to governed modernization</div>
+<h2>COBOL: an interactive A-to-Z field guide</h2>
+<p>This self-contained guide treats COBOL as a living production language rather than an artifact. It starts with a local compiler path, then builds toward records, decimal arithmetic, file processing, copybooks, z/OS batch context, testing, and modernization boundaries.</p>
+<div class="pill-row"><span class="pill">Searchable</span><span class="pill">Offline-capable</span><span class="pill">Interactive diagrams</span><span class="pill">Exercises</span><span class="pill">Local progress tracking</span></div>
+</div>
+<div class="stat-grid">
+<div class="stat"><b>16</b><span>chapters</span></div><div class="stat"><b>40+</b><span>reference patterns</span></div><div class="stat"><b>5</b><span>interactive tools</span></div><div class="stat"><b>A→Z</b><span>learning path</span></div>
+</div></div>
+</header>
+
+<section id="orientation" data-level="beginner"><div class="section-top"><div><div class="eyebrow">01 · Orientation</div><h2>What COBOL is, and how to think in it</h2></div><span class="level">Beginner</span></div>
+<p>COBOL is optimized for explicit business data processing: stable records, decimal arithmetic, validation, transformation, reporting, and transactional workloads. Its surface syntax is verbose because the language historically prioritized readability, operational clarity, and data shape.</p>
+<aside class="callout note"><strong>Current language anchor</strong><div>ISO/IEC 1989:2023 specifies COBOL syntax and semantics and frames machine independence as a core purpose. Real systems still depend on compiler dialects, platform conventions, copybooks, runtime libraries, and external subsystems.</div></aside>
+<div class="flow"><div class="node"><b>Input records</b><br><small>files, messages, DB rows</small></div><div class="arrow">→</div><div class="node"><b>Typed record areas</b><br><small>PIC, USAGE, groups</small></div><div class="arrow">→</div><div class="node"><b>Procedural rules</b><br><small>validate, compute, route</small></div><div class="arrow">→</div><div class="node"><b>Output records</b><br><small>files, reports, calls</small></div></div>
+<h3>COBOL’s durable design center</h3>
+<div class="grid-3"><div class="card"><h4>Records first</h4><p>Programs often operate on structured records whose layout matters at the byte level. Data Division definitions are not incidental metadata; they are part of the program’s operational contract.</p></div><div class="card"><h4>Decimal correctness</h4><p>Financial logic requires decimal representation, explicit scaling, rounding decisions, sign handling, and overflow checks. COBOL makes these decisions visible.</p></div><div class="card"><h4>Environment matters</h4><p>The same language can appear in local GnuCOBOL programs, z/OS batch jobs, CICS transactions, Db2-integrated applications, vendor runtimes, and modernization wrappers.</p></div></div>
+<h3>Dialect map</h3>
+<div class="table-scroll"><table><thead><tr><th>Context</th><th>Typical purpose</th><th>What changes</th><th>Stable substrate</th></tr></thead><tbody><tr><td>GnuCOBOL</td><td>Local learning, utilities, portability experiments</td><td>Compiler flags, supported extensions, runtime packaging</td><td>Divisions, PIC clauses, procedural statements, file model</td></tr><tr><td>IBM Enterprise COBOL for z/OS</td><td>Production batch and online ecosystems</td><td>z/OS datasets, Language Environment, compiler options, UTF-8 support, subsystem integration</td><td>Record-centered business logic and COBOL semantics</td></tr><tr><td>Vendor compilers</td><td>Enterprise maintenance and modernization</td><td>Tooling, interoperability, deployment targets, extensions</td><td>Core syntax plus platform conventions</td></tr><tr><td>ISO standard</td><td>Language specification</td><td>Defines required, processor-dependent, and undefined areas</td><td>Shared semantic baseline</td></tr></tbody></table></div>
+</section>
+
+<section id="toolchain" data-level="beginner"><div class="section-top"><div><div class="eyebrow">02 · Toolchain</div><h2>Install, compile, run, inspect</h2></div><span class="level">Beginner</span></div>
+<p>A practical starting point is GnuCOBOL. It compiles COBOL through a C toolchain and supports multiple COBOL dialect modes. Package commands vary by operating system and repository, so verify the package name available on your machine.</p>
+<div class="timeline"><div class="node"><b>1. Create</b><code>hello.cob</code><br><small>Write a minimal program.</small></div><div class="node"><b>2. Compile</b><code>cobc -x hello.cob</code><br><small>Create an executable.</small></div><div class="node"><b>3. Run</b><code>./hello</code><br><small>On Windows, run the generated executable name.</small></div><div class="node"><b>4. Inspect</b><code>cobc --help</code><br><small>Review compiler flags and dialect modes.</small></div></div>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       PROCEDURE DIVISION.
+           DISPLAY &quot;HELLO, COBOL&quot;.
+           STOP RUN.</code></pre></div>
+<div class="grid-2"><div class="card"><h4>Useful compiler patterns</h4><div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">Copy</button></div><pre><code>cobc -x hello.cob                 # executable
+cobc -x -free hello-free.cob       # free-format source
+cobc -m fee.cob                    # callable module
+cobc -Wall -x app.cob              # enable warnings
+cobc --help                        # local flag reference</code></pre></div></div><div class="card"><h4>Compilation mental model</h4><p>Source is parsed, checked against dialect rules, translated through the compiler pipeline, linked with runtime support, and executed in the target environment. On z/OS, compilation and binding are integrated into the platform’s build and job conventions.</p></div></div>
+<aside class="callout warn"><strong>Do not confuse language with platform</strong><div>Learning COBOL locally is useful. Production fluency also requires reading the surrounding contracts: datasets, copybooks, JCL, runtime conventions, job schedules, file encodings, and subsystem boundaries.</div></aside>
+</section>
+
+<section id="anatomy" data-level="beginner"><div class="section-top"><div><div class="eyebrow">03 · Anatomy</div><h2>The four-division program model</h2></div><span class="level">Beginner</span></div>
+<p>A conventional COBOL program is organized into divisions. IBM’s Enterprise COBOL programming guide states that programs consist of four divisions, each with a specific logical function. Minimal programs can be shorter, but production programs usually reveal all relevant contracts.</p>
+<div class="grid-2"><div class="card division"><h4>IDENTIFICATION DIVISION</h4><p>Program identity and descriptive metadata. <code>PROGRAM-ID</code> names the program.</p></div><div class="card division"><h4>ENVIRONMENT DIVISION</h4><p>External environment declarations, especially file control and platform-sensitive relationships.</p></div><div class="card division"><h4>DATA DIVISION</h4><p>Record layouts, working storage, file records, linkage parameters, local storage, and condition names.</p></div><div class="card division"><h4>PROCEDURE DIVISION</h4><p>Executable statements: movement, arithmetic, branching, loops, file operations, calls, and termination.</p></div></div>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVOICE-TOTAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-UNIT-PRICE       PIC 9(5)V99 VALUE 1250.00.
+       01  WS-QUANTITY         PIC 9(3)    VALUE 3.
+       01  WS-SUBTOTAL         PIC 9(7)V99 VALUE ZERO.
+       01  WS-TAX-RATE         PIC V9999   VALUE .0725.
+       01  WS-TAX              PIC 9(7)V99 VALUE ZERO.
+       01  WS-GRAND-TOTAL      PIC 9(7)V99 VALUE ZERO.
+       01  WS-DISPLAY-TOTAL    PIC $$$,$$$,$$9.99.
+       PROCEDURE DIVISION.
+           COMPUTE WS-SUBTOTAL = WS-UNIT-PRICE * WS-QUANTITY
+           COMPUTE WS-TAX ROUNDED = WS-SUBTOTAL * WS-TAX-RATE
+           COMPUTE WS-GRAND-TOTAL = WS-SUBTOTAL + WS-TAX
+           MOVE WS-GRAND-TOTAL TO WS-DISPLAY-TOTAL
+           DISPLAY &quot;TOTAL: &quot; WS-DISPLAY-TOTAL
+           STOP RUN.</code></pre></div>
+<h3>Hierarchy is visible</h3>
+<div class="flow"><div class="node"><b>Division</b><br><small>largest structural region</small></div><div class="arrow">→</div><div class="node"><b>Section</b><br><small>major subdivision</small></div><div class="arrow">→</div><div class="node"><b>Paragraph</b><br><small>named procedure entry</small></div><div class="arrow">→</div><div class="node"><b>Sentence</b><br><small>statement sequence ending in period</small></div></div>
+</section>
+
+<section id="format" data-level="beginner"><div class="section-top"><div><div class="eyebrow">04 · Source format</div><h2>Fixed format, free format, scope, and punctuation</h2></div><span class="level">Beginner</span></div>
+<p>Older COBOL source is frequently fixed-format because it reflects punched-card-era columns. Modern compilers commonly support free format. You need to read both.</p>
+<div class="table-scroll"><table><thead><tr><th>Columns</th><th>Fixed-format role</th><th>Operational significance</th></tr></thead><tbody><tr><td>1–6</td><td>Sequence area</td><td>Often used for numbering or source management; not ordinary statement text.</td></tr><tr><td>7</td><td>Indicator area</td><td>Can mark comment lines, continuation, debugging lines, or compiler-specific controls.</td></tr><tr><td>8–11</td><td>Area A</td><td>Division, section, paragraph headers, and selected declarations traditionally begin here.</td></tr><tr><td>12–72</td><td>Area B</td><td>Most statements and subordinate declarations appear here.</td></tr><tr><td>73–80</td><td>Identification area</td><td>Historically used for source identification; often ignored by compilers.</td></tr></tbody></table></div>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>&gt;&gt;SOURCE FORMAT FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. HELLO-FREE.
+PROCEDURE DIVISION.
+    DISPLAY &quot;HELLO FROM FREE FORMAT&quot;.
+    STOP RUN.</code></pre></div>
+<div class="grid-2"><div class="card"><h4>Prefer explicit scope terminators</h4><p>Use <code>END-IF</code>, <code>END-EVALUATE</code>, <code>END-READ</code>, <code>END-PERFORM</code>, <code>END-CALL</code>, and similar terminators. They reduce ambiguity and make automated analysis safer.</p></div><div class="card"><h4>Treat periods as structural boundaries</h4><p>A period can terminate a sentence and implicitly close open scopes. In maintenance work, changing punctuation can alter behavior beyond the immediately visible line.</p></div></div>
+<aside class="callout danger"><strong>Maintenance rule</strong><div>Do not “clean up” legacy punctuation, indentation, or GO TO flow until behavior is characterized by tests and control-flow analysis. Cosmetic edits can become semantic edits.</div></aside>
+<div class="quiz" data-answer="2"><b>Checkpoint: Which change most directly reduces scope ambiguity?</b><br><button>Remove all periods</button><button>Replace PIC clauses with comments</button><button>Use explicit END-IF and END-PERFORM terminators</button><button>Move every paragraph into a copybook</button><div class="quiz-result"></div></div>
+</section>
+
+<section id="data" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">05 · Data Division</div><h2>Records, PIC clauses, USAGE, and byte contracts</h2></div><span class="level">Intermediate</span></div>
+<p>COBOL data definitions express storage shape, semantic categories, scaling, editing, signs, and overlays. Read the Data Division as an interface specification.</p>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>01  CUSTOMER-RECORD.
+           05  CUSTOMER-ID             PIC 9(8).
+           05  CUSTOMER-NAME           PIC X(30).
+           05  CUSTOMER-STATUS         PIC X.
+               88  CUSTOMER-ACTIVE     VALUE &quot;A&quot;.
+               88  CUSTOMER-INACTIVE   VALUE &quot;I&quot;.
+           05  CREDIT-LIMIT            PIC S9(7)V99 COMP-3.
+           05  CONTACT-INFO.
+               10  PHONE-NUMBER        PIC X(15).
+               10  EMAIL-ADDRESS       PIC X(60).</code></pre></div>
+<div class="diagram-record"><div class="field"><b>CUSTOMER-ID</b><small>PIC 9(8)<br>8 display digits</small></div><div class="field"><b>CUSTOMER-NAME</b><small>PIC X(30)<br>30 characters</small></div><div class="field"><b>STATUS</b><small>PIC X<br>1 character</small></div><div class="field"><b>CREDIT-LIMIT</b><small>S9(7)V99 COMP-3<br>packed decimal</small></div><div class="field"><b>PHONE</b><small>PIC X(15)</small></div><div class="field"><b>EMAIL</b><small>PIC X(60)</small></div></div>
+<h3>Level numbers</h3>
+<div class="table-scroll"><table><thead><tr><th>Level</th><th>Meaning</th><th>Typical use</th></tr></thead><tbody><tr><td><code>01</code></td><td>Top-level record or standalone item</td><td>Records, work areas, groups</td></tr><tr><td><code>02–49</code></td><td>Nested fields and groups</td><td>Hierarchical record layout</td></tr><tr><td><code>66</code></td><td>RENAMES item</td><td>Alternative grouping over existing fields; read carefully in legacy code</td></tr><tr><td><code>77</code></td><td>Standalone elementary item</td><td>Older style for ungrouped items</td></tr><tr><td><code>88</code></td><td>Condition name</td><td>Readable named values such as active/inactive or EOF state</td></tr></tbody></table></div>
+<h3>Core PIC symbols</h3>
+<div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Example</th><th>Interpretation</th></tr></thead><tbody><tr><td><code>9</code></td><td>Numeric digit</td><td><code>PIC 9(5)</code></td><td>Five-digit unsigned numeric item</td></tr><tr><td><code>S</code></td><td>Signed numeric</td><td><code>PIC S9(7)</code></td><td>Signed seven-digit numeric item</td></tr><tr><td><code>V</code></td><td>Implied decimal point</td><td><code>PIC 9(5)V99</code></td><td>Two fractional digits; decimal point is not stored as a display character</td></tr><tr><td><code>X</code></td><td>Alphanumeric character</td><td><code>PIC X(30)</code></td><td>Thirty-character text field</td></tr><tr><td><code>A</code></td><td>Alphabetic position</td><td><code>PIC A(12)</code></td><td>Alphabetic-oriented field</td></tr><tr><td><code>Z</code></td><td>Zero suppression for display</td><td><code>PIC ZZ,ZZ9.99</code></td><td>Formatted output field</td></tr><tr><td><code>*</code>, <code>$</code>, commas</td><td>Editing characters</td><td><code>PIC $$$,$$9.99</code></td><td>Human-readable presentation field</td></tr></tbody></table></div>
+<h3>Storage and representation</h3>
+<div class="table-scroll"><table><thead><tr><th>Clause</th><th>Conceptual role</th><th>Use deliberately because...</th></tr></thead><tbody><tr><td><code>USAGE DISPLAY</code></td><td>Character-oriented representation</td><td>Readable but larger; signs and encoding matter.</td></tr><tr><td><code>COMP</code> / <code>BINARY</code></td><td>Binary-oriented numeric storage</td><td>Size, range, compiler mapping, and platform conventions require review.</td></tr><tr><td><code>COMP-3</code> / packed decimal</td><td>Decimal digits packed into nibbles with sign</td><td>Common for exact decimal business data and storage efficiency.</td></tr><tr><td><code>COMP-1</code>, <code>COMP-2</code></td><td>Floating point categories</td><td>Use only where approximate representation is appropriate.</td></tr><tr><td><code>REDEFINES</code></td><td>Overlay one layout on the same storage</td><td>Useful for variants; hazardous if discriminator logic is weak.</td></tr><tr><td><code>VALUE</code></td><td>Initial value</td><td>Clarifies defaults but interacts with initialization and program lifecycle.</td></tr></tbody></table></div>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>01  EVENT-RECORD.
+           05  EVENT-TYPE              PIC X.
+           05  EVENT-PAYLOAD           PIC X(50).
+           05  PAYMENT-PAYLOAD REDEFINES EVENT-PAYLOAD.
+               10 PAYMENT-ID           PIC 9(10).
+               10 PAYMENT-AMOUNT       PIC S9(9)V99 COMP-3.
+               10 FILLER               PIC X(34).
+           05  NOTE-PAYLOAD REDEFINES EVENT-PAYLOAD.
+               10 NOTE-TEXT            PIC X(50).</code></pre></div>
+<div class="interactive" id="recordTool"><div class="visual-title">Interactive · record-layout explorer</div><p>Change the simple demo fields to see total display bytes. Packed and binary storage are compiler-sensitive, so this explorer intentionally models display fields only.</p><div class="interactive-grid"><label>ID digits<input id="idDigits" type="number" min="1" max="18" value="8"></label><label>Name characters<input id="nameChars" type="number" min="1" max="120" value="30"></label><label>Status characters<input id="statusChars" type="number" min="1" max="10" value="1"></label></div><div class="output" id="recordOutput"></div></div>
+<div class="interactive" id="packedTool"><div class="visual-title">Interactive · packed-decimal intuition</div><p>For a signed packed-decimal field, each byte holds two nibbles. The final nibble carries a sign. This visualizer is conceptual rather than a compiler-specific encoder.</p><div class="interactive-grid"><label>Digits<input id="packedDigits" type="number" min="1" max="31" value="9"></label><label>Scale<input id="packedScale" type="number" min="0" max="9" value="2"></label><label>Signed<select id="packedSigned"><option value="yes">yes</option><option value="no">no</option></select></label></div><div class="output" id="packedOutput"></div></div>
+<h3>Movement is a data-shape operation</h3>
+<p><code>MOVE</code> is not a generic memory-copy abstraction. Category, size, sign, justification, truncation, editing, and representation can matter. Use group moves only when the byte-level contract is intentional.</p>
+<aside class="callout warn"><strong>Boundary discipline</strong><div>At file, message, database, and API boundaries, record the encoding, field width, scale, sign convention, padding, truncation rule, and invalid-data behavior. Hidden assumptions are production defects waiting for a trigger.</div></aside>
+</section>
+
+<section id="procedure" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">06 · Procedure Division</div><h2>Statements, structured flow, and arithmetic</h2></div><span class="level">Intermediate</span></div>
+<h3>Data movement and arithmetic</h3>
+<div class="table-scroll"><table><thead><tr><th>Statement</th><th>Purpose</th><th>Example</th></tr></thead><tbody><tr><td><code>MOVE</code></td><td>Transfer or convert data</td><td><code>MOVE WS-TOTAL TO DISPLAY-TOTAL</code></td></tr><tr><td><code>ADD</code></td><td>Add values</td><td><code>ADD ITEM-AMOUNT TO WS-TOTAL</code></td></tr><tr><td><code>SUBTRACT</code></td><td>Subtract values</td><td><code>SUBTRACT DISCOUNT FROM WS-TOTAL</code></td></tr><tr><td><code>MULTIPLY</code></td><td>Multiply values</td><td><code>MULTIPLY RATE BY HOURS GIVING PAY</code></td></tr><tr><td><code>DIVIDE</code></td><td>Divide values</td><td><code>DIVIDE TOTAL BY COUNT GIVING AVERAGE ROUNDED</code></td></tr><tr><td><code>COMPUTE</code></td><td>Express formulas compactly</td><td><code>COMPUTE TAX ROUNDED = SUBTOTAL * RATE</code></td></tr></tbody></table></div>
+<aside class="callout warn"><strong>Arithmetic guardrail</strong><div>Use <code>ROUNDED</code> where rounding is a business rule. Use <code>ON SIZE ERROR</code> where overflow, truncation, or invalid magnitude must be surfaced rather than silently propagated.</div></aside>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>COMPUTE WS-NEW-BALANCE ROUNDED = WS-BALANCE + WS-DELTA
+           ON SIZE ERROR
+               DISPLAY &quot;BALANCE OVERFLOW&quot;
+               MOVE 12 TO RETURN-CODE
+       END-COMPUTE</code></pre></div>
+<h3>Decision structures</h3>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>EVALUATE TRUE
+           WHEN ACCOUNT-BALANCE &lt; ZERO
+               MOVE &quot;OVERDRAWN&quot; TO ACCOUNT-STATE
+           WHEN ACCOUNT-BALANCE = ZERO
+               MOVE &quot;ZERO&quot; TO ACCOUNT-STATE
+           WHEN ACCOUNT-BALANCE &lt; 1000
+               MOVE &quot;LOW&quot; TO ACCOUNT-STATE
+           WHEN OTHER
+               MOVE &quot;NORMAL&quot; TO ACCOUNT-STATE
+       END-EVALUATE.</code></pre></div>
+<h3>PERFORM: the central structured-flow tool</h3>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 5
+           DISPLAY &quot;STEP: &quot; WS-I
+       END-PERFORM
+
+       PERFORM CALCULATE-TOTAL
+       PERFORM CALCULATE-TOTAL THRU CALCULATE-TOTAL-EXIT
+
+       CALCULATE-TOTAL.
+           ADD LINE-AMOUNT TO WS-TOTAL.
+       CALCULATE-TOTAL-EXIT.
+           EXIT.</code></pre></div>
+<div class="interactive" id="stepper"><div class="visual-title">Interactive · PERFORM VARYING stepper</div><p>Simulate <code>PERFORM VARYING I FROM start BY increment UNTIL I &gt; limit</code>.</p><div class="interactive-grid"><label>Start<input id="stepStart" type="number" value="1"></label><label>Increment<input id="stepInc" type="number" value="1"></label><label>Limit<input id="stepLimit" type="number" value="5"></label></div><button class="btn" id="stepReset" type="button">Reset</button> <button class="btn" id="stepNext" type="button">Next step</button><div class="output" id="stepOutput"></div></div>
+<h3>Text-oriented processing</h3>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>STRING FIRST-NAME DELIMITED BY SPACE
+              &quot; &quot; DELIMITED BY SIZE
+              LAST-NAME DELIMITED BY SPACE
+           INTO DISPLAY-NAME
+       END-STRING
+
+       UNSTRING CSV-LINE DELIMITED BY &quot;,&quot;
+           INTO CUSTOMER-ID CUSTOMER-NAME CUSTOMER-STATUS
+       END-UNSTRING
+
+       INSPECT DISPLAY-NAME
+           REPLACING ALL LOW-VALUES BY SPACES.</code></pre></div>
+<h3>Intrinsic functions</h3>
+<p>Intrinsic functions reduce hand-written conversion and transformation logic. Availability varies by compiler and language level. Common categories include length inspection, case changes, trimming, numeric conversion, date handling, minimum/maximum, and validation-oriented functions.</p>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>IF FUNCTION TEST-NUMVAL(INPUT-AMOUNT) = ZERO
+           COMPUTE WS-AMOUNT = FUNCTION NUMVAL(INPUT-AMOUNT)
+       ELSE
+           DISPLAY &quot;INVALID NUMERIC INPUT&quot;
+       END-IF.</code></pre></div>
+<div class="quiz" data-answer="1"><b>Checkpoint: Why is <code>ON SIZE ERROR</code> valuable?</b><br><button>It changes free format to fixed format</button><button>It exposes arithmetic results that do not fit the receiver</button><button>It declares a file key</button><button>It performs a sort</button><div class="quiz-result"></div></div>
+</section>
+
+<section id="tables" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">07 · Tables</div><h2>OCCURS, subscripts, indexes, and search strategies</h2></div><span class="level">Intermediate</span></div>
+<p>COBOL tables are defined in the Data Division with <code>OCCURS</code>. They are central to batch aggregation, lookup tables, code mappings, and working sets.</p>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>01  MONTHLY-SALES.
+           05  SALES-AMOUNT OCCURS 12 TIMES
+               INDEXED BY SALES-IDX
+               PIC S9(7)V99 COMP-3.
+
+       SET SALES-IDX TO 1
+       PERFORM UNTIL SALES-IDX &gt; 12
+           ADD SALES-AMOUNT(SALES-IDX) TO WS-ANNUAL-TOTAL
+           SET SALES-IDX UP BY 1
+       END-PERFORM.</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th>Technique</th><th>Meaning</th><th>Use</th></tr></thead><tbody><tr><td>Subscript</td><td>Numeric occurrence position</td><td>Simple access such as <code>ITEM(WS-I)</code></td></tr><tr><td>Index</td><td>Compiler-managed table position</td><td>Use with <code>INDEXED BY</code>, <code>SET</code>, and table searches</td></tr><tr><td><code>SEARCH</code></td><td>Sequential search</td><td>Use when table order is not guaranteed or table is small</td></tr><tr><td><code>SEARCH ALL</code></td><td>Binary-search style operation</td><td>Requires table ordering compatible with declaration and logic</td></tr><tr><td><code>OCCURS DEPENDING ON</code></td><td>Variable logical table population</td><td>Useful for variable-size collections; validate controlling counts</td></tr></tbody></table></div>
+<aside class="callout danger"><strong>Common defect pattern</strong><div>An invalid count or index can corrupt processing or conceal incorrect output. Validate table bounds at ingress, especially when counts arrive from external records.</div></aside>
+</section>
+
+<section id="files" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">08 · Files</div><h2>Sequential, line-sequential, relative, and indexed processing</h2></div><span class="level">Intermediate</span></div>
+<p>COBOL file handling is explicit: declare the external relationship, define the record area, open the file in a mode, process records, inspect file status, and close the file.</p>
+<div class="flow"><div class="node"><b>SELECT</b><br><small>logical ↔ external file</small></div><div class="arrow">→</div><div class="node"><b>FD</b><br><small>record area contract</small></div><div class="arrow">→</div><div class="node"><b>OPEN</b><br><small>INPUT / OUTPUT / I-O / EXTEND</small></div><div class="arrow">→</div><div class="node"><b>READ / WRITE / REWRITE</b></div><div class="arrow">→</div><div class="node"><b>CLOSE</b></div></div>
+<h3>Line-sequential reader</h3><div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO &quot;customers.dat&quot;
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-CUSTOMER-STATUS.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-LINE               PIC X(120).
+
+       WORKING-STORAGE SECTION.
+       01  WS-CUSTOMER-STATUS          PIC XX.
+       01  WS-END-OF-FILE              PIC X VALUE &quot;N&quot;.
+           88  END-OF-FILE             VALUE &quot;Y&quot;.
+
+       PROCEDURE DIVISION.
+           OPEN INPUT CUSTOMER-FILE
+           IF WS-CUSTOMER-STATUS NOT = &quot;00&quot;
+               DISPLAY &quot;OPEN FAILED: &quot; WS-CUSTOMER-STATUS
+               STOP RUN
+           END-IF
+
+           PERFORM UNTIL END-OF-FILE
+               READ CUSTOMER-FILE
+                   AT END
+                       SET END-OF-FILE TO TRUE
+                   NOT AT END
+                       DISPLAY CUSTOMER-LINE
+               END-READ
+           END-PERFORM
+
+           CLOSE CUSTOMER-FILE
+           STOP RUN.</code></pre></div>
+<h3>Indexed declaration</h3><div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>FILE-CONTROL.
+           SELECT ACCOUNT-FILE ASSIGN TO &quot;accounts.idx&quot;
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS ACCOUNT-ID
+               FILE STATUS IS WS-FILE-STATUS.
+
+       FILE SECTION.
+       FD  ACCOUNT-FILE.
+       01  ACCOUNT-RECORD.
+           05 ACCOUNT-ID               PIC 9(10).
+           05 ACCOUNT-NAME             PIC X(40).
+           05 ACCOUNT-BALANCE          PIC S9(9)V99 COMP-3.</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th>Organization</th><th>Mental model</th><th>Typical operations</th><th>Notes</th></tr></thead><tbody><tr><td>Sequential</td><td>Records processed in sequence</td><td><code>READ</code>, <code>WRITE</code></td><td>Natural for batch streams and ordered processing</td></tr><tr><td>Line sequential</td><td>Text-like records separated by delimiters</td><td><code>READ</code>, <code>WRITE</code>, <code>EXTEND</code></td><td>Useful locally; platform rules and supported record contents matter</td></tr><tr><td>Relative</td><td>Records addressed by relative position</td><td>Random or sequential access</td><td>Good for position-addressable record structures</td></tr><tr><td>Indexed</td><td>Records accessed by key plus optional alternate keys</td><td><code>READ</code>, <code>START</code>, <code>WRITE</code>, <code>REWRITE</code>, <code>DELETE</code></td><td>Key integrity, access mode, and status handling are central</td></tr></tbody></table></div>
+<h3>File-status lookup</h3>
+<div class="interactive"><div class="visual-title">Interactive · common file-status orientation</div><p>Exact status interpretation depends on compiler and runtime documentation. Use this as a first-pass triage aid, not as a substitute for the platform reference.</p><label>Status<select id="statusSelect"><option value="00">00</option><option value="10">10</option><option value="22">22</option><option value="23">23</option><option value="35">35</option><option value="39">39</option><option value="90">90</option></select></label><div class="output" id="statusOutput"></div></div>
+<aside class="callout warn"><strong>Production habit</strong><div>Capture operation, logical file name, status code, key value when relevant, job or transaction identifier, and record context. “File failed” is not an actionable diagnostic.</div></aside>
+</section>
+
+<section id="sort" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">09 · Sort and reporting</div><h2>SORT, MERGE, aggregation, and output records</h2></div><span class="level">Intermediate</span></div>
+<p>Batch systems commonly stage data through extract, validate, sort, aggregate, and report steps. COBOL’s file and record orientation fits this pipeline directly.</p>
+<div class="flow"><div class="node"><b>Extract</b><br><small>read source records</small></div><div class="arrow">→</div><div class="node"><b>Validate</b><br><small>reject or route defects</small></div><div class="arrow">→</div><div class="node"><b>Sort / merge</b><br><small>establish key order</small></div><div class="arrow">→</div><div class="node"><b>Aggregate</b><br><small>control-break logic</small></div><div class="arrow">→</div><div class="node"><b>Emit</b><br><small>file, report, downstream feed</small></div></div>
+<div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>SORT SORT-WORK-FILE
+           ON ASCENDING KEY SORT-CUSTOMER-ID
+           USING UNSORTED-TRANSACTIONS
+           GIVING SORTED-TRANSACTIONS.</code></pre></div>
+<h3>Control-break pattern</h3>
+<details><summary>Conceptual algorithm</summary><div><ol><li>Read the first sorted record.</li><li>Save the current grouping key.</li><li>Accumulate records while the key remains unchanged.</li><li>When the key changes, emit a subtotal and reset group state.</li><li>At end-of-file, emit the final subtotal and grand total.</li></ol></div></details>
+</section>
+
+<section id="modularity" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">10 · Modularity</div><h2>Copybooks, CALL, LINKAGE, and interface discipline</h2></div><span class="level">Intermediate</span></div>
+<p>COBOL systems often share record definitions through copybooks and split logic into callable subprograms. These mechanisms are powerful, but they create transitive contracts that must be traced deliberately.</p>
+<h3>Copybooks</h3><div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>COPY CUSTOMER-RECORD.
+       COPY CUSTOMER-RECORD REPLACING ==CUSTOMER-== BY ==VENDOR-==.</code></pre></div>
+<p>A copybook is source inclusion, not a type-safe package boundary. A change to a shared copybook can affect layout, compile behavior, downstream data compatibility, and runtime assumptions across many programs.</p>
+<h3>Subprogram interface</h3><div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALCULATE-FEE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-AMOUNT                   PIC S9(9)V99 COMP-3.
+       01  LK-FEE                      PIC S9(9)V99 COMP-3.
+       PROCEDURE DIVISION USING LK-AMOUNT LK-FEE.
+           COMPUTE LK-FEE ROUNDED = LK-AMOUNT * .025
+           GOBACK.</code></pre></div><div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>CALL &quot;CALCULATE-FEE&quot;
+           USING BY REFERENCE WS-AMOUNT
+                 BY REFERENCE WS-FEE
+       END-CALL.</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th>Passing mode</th><th>Meaning</th><th>Review concern</th></tr></thead><tbody><tr><td><code>BY REFERENCE</code></td><td>Pass access to caller storage</td><td>Callee can affect caller-visible data; layout agreement is essential</td></tr><tr><td><code>BY CONTENT</code></td><td>Pass a copy-like value for callee use</td><td>Useful when caller storage must not be modified</td></tr><tr><td><code>BY VALUE</code></td><td>Pass value according to supported interoperation conventions</td><td>Platform, compiler, and target-language calling conventions matter</td></tr><tr><td><code>RETURNING</code></td><td>Receive a result where supported</td><td>Document representation and error signaling</td></tr></tbody></table></div>
+<aside class="callout warn"><strong>Interface archaeology</strong><div>When modifying a callable program, enumerate callers, linkage layouts, copybook versions, dynamic versus static call behavior, runtime packaging, and failure semantics before changing code.</div></aside>
+</section>
+
+<section id="mainframe" data-level="intermediate"><div class="section-top"><div><div class="eyebrow">11 · z/OS context</div><h2>The production ecosystem around the language</h2></div><span class="level">Intermediate</span></div>
+<p>COBOL on z/OS is not merely source code plus compiler. It participates in a layered operational system. Learn the surrounding nouns early so that program behavior is interpreted in context.</p>
+<div class="flow"><div class="node"><b>JCL</b><br><small>job steps, programs, datasets, parameters</small></div><div class="arrow">→</div><div class="node"><b>Compiler + binder</b><br><small>build executable artifacts</small></div><div class="arrow">→</div><div class="node"><b>Language Environment</b><br><small>runtime services</small></div><div class="arrow">→</div><div class="node"><b>Subsystems</b><br><small>Db2, CICS, files, queues, schedulers</small></div><div class="arrow">→</div><div class="node"><b>Operations</b><br><small>job logs, return codes, restart, monitoring</small></div></div>
+<div class="table-scroll"><table><thead><tr><th>Term</th><th>Working definition</th></tr></thead><tbody><tr><td>JCL</td><td>Job Control Language. Describes execution steps, program invocation, datasets, parameters, and resource relationships for batch work.</td></tr><tr><td>Dataset</td><td>z/OS-managed data resource. Organization, record format, length, allocation, and naming conventions matter.</td></tr><tr><td>DD statement</td><td>JCL relationship between a program-visible data definition name and an external dataset or resource.</td></tr><tr><td>Binder</td><td>Resolves program components into executable form after compilation.</td></tr><tr><td>Language Environment</td><td>Runtime services shared by enterprise programs.</td></tr><tr><td>CICS</td><td>Transaction-processing environment for online workloads.</td></tr><tr><td>Db2</td><td>Relational database platform commonly integrated with COBOL applications.</td></tr><tr><td>EBCDIC</td><td>Character encoding family common in mainframe environments; translation boundaries require explicit management.</td></tr><tr><td>Return code</td><td>Operational signal used by jobs and schedulers to evaluate step outcomes.</td></tr></tbody></table></div>
+<aside class="callout danger"><strong>Systems view</strong><div>A program can be locally correct and operationally unsafe if its dataset assumptions, restart semantics, scheduling dependencies, encoding conversions, return codes, or copybook versions are wrong.</div></aside>
+</section>
+
+<section id="advanced" data-level="advanced"><div class="section-top"><div><div class="eyebrow">12 · Advanced language features</div><h2>Variant records, exceptions, strings, Unicode, OO, and structured exchange</h2></div><span class="level">Advanced</span></div>
+<div class="grid-2"><div class="card"><h4>REDEFINES and variant records</h4><p>Use overlays when one storage region has multiple interpretations. Pair them with a validated discriminator. Treat ungoverned overlays as a risk surface.</p></div><div class="card"><h4>Declaratives and exception paths</h4><p>Legacy programs may use declaratives and file-related procedures. Trace exceptional control flow separately from the happy path.</p></div><div class="card"><h4>Reference modification</h4><p>Substring-style access is useful for fixed-format parsing, but it introduces bounds and encoding concerns.</p></div><div class="card"><h4>National and UTF-8 data</h4><p>Modern compiler support is dialect-specific. IBM Enterprise COBOL 6.5 documents native UTF-8 data definition, movement, and comparison support.</p></div></div>
+<h3>Structured exchange</h3><div class="code-wrap"><div class="code-head"><span>cobol</span><button class="copy-btn" type="button">Copy</button></div><pre><code>JSON GENERATE JSON-BUFFER FROM CUSTOMER-RECORD
+           COUNT IN JSON-LENGTH
+           ON EXCEPTION
+               DISPLAY &quot;JSON GENERATION FAILED&quot;
+       END-JSON.</code></pre></div>
+<p>GnuCOBOL documentation lists support for <code>JSON GENERATE</code> and <code>XML GENERATE</code>. Compiler support and exact syntax must be checked against the runtime you deploy.</p>
+<h3>Object-oriented and interoperability features</h3>
+<p>COBOL standards and commercial compilers include features beyond classic batch style. These can include classes, methods, invocation constructs, and language interoperability. Use them when they improve an actual boundary; do not add abstraction solely to make COBOL resemble a different language.</p>
+</section>
+
+<section id="quality" data-level="advanced"><div class="section-top"><div><div class="eyebrow">13 · Quality</div><h2>Testing, debugging, observability, and safety</h2></div><span class="level">Advanced</span></div>
+<h3>A layered test strategy</h3>
+<div class="grid-3"><div class="card"><h4>Characterization tests</h4><p>Freeze observed legacy behavior before refactoring. Include edge records, malformed data, boundary values, and representative production shapes.</p></div><div class="card"><h4>Paragraph and module tests</h4><p>Where tooling permits, isolate small units and verify inputs, outputs, calls, and state changes.</p></div><div class="card"><h4>Golden-file tests</h4><p>Compare full output files, reports, or message payloads against approved fixtures. Record encoding and line-ending assumptions.</p></div><div class="card"><h4>Integration tests</h4><p>Exercise datasets, database calls, queues, external programs, schedulers, and restart behavior.</p></div><div class="card"><h4>Operational replay</h4><p>Replay representative workloads and compare counts, totals, rejects, timings, and return codes.</p></div><div class="card"><h4>Mutation boundary tests</h4><p>When modernizing, verify that wrappers preserve existing contracts and expose disagreements visibly.</p></div></div>
+<p>The Open Mainframe Project’s COBOL Check project describes fine-grained assertions, stubs, mocks, mock-PERFORM verification, and JUnit or HTML reporting. The repository also marks the project as Emeritus, so treat it as a reference option and evaluate maintenance status before adopting it.</p>
+<h3>Diagnostic checklist</h3>
+<div class="checklist"><label><input type="checkbox"> Capture compile options and dialect mode.</label><label><input type="checkbox"> Confirm copybook versions and generated layouts.</label><label><input type="checkbox"> Record file status after every boundary operation.</label><label><input type="checkbox"> Verify record length, encoding, sign, scale, and padding assumptions.</label><label><input type="checkbox"> Inspect return codes and job-step propagation.</label><label><input type="checkbox"> Test EOF, duplicate keys, missing records, invalid numerics, empty input, and maximum values.</label><label><input type="checkbox"> Compare before-and-after aggregates, rejects, and output hashes during modernization.</label></div>
+<h3>Security and integrity review</h3>
+<div class="table-scroll"><table><thead><tr><th>Risk</th><th>Example</th><th>Control</th></tr></thead><tbody><tr><td>Invalid numeric text</td><td>Unexpected characters in an amount field</td><td>Validate before conversion; reject or route bad records explicitly</td></tr><tr><td>Overflow or truncation</td><td>Receiver cannot hold computed result</td><td>Use correct PIC width, <code>ROUNDED</code>, and <code>ON SIZE ERROR</code></td></tr><tr><td>Unchecked file status</td><td>Program continues after failed boundary operation</td><td>Inspect and route each significant status</td></tr><tr><td>Variant misclassification</td><td>Wrong REDEFINES view selected</td><td>Validate discriminator and impossible combinations</td></tr><tr><td>Encoding mismatch</td><td>EBCDIC, ASCII, UTF-8, and national data confused</td><td>Define conversion boundary and test representative characters</td></tr><tr><td>Batch replay hazard</td><td>Partial outputs duplicated after restart</td><td>Design idempotency, checkpointing, and restart semantics</td></tr></tbody></table></div>
+</section>
+
+<section id="modernization" data-level="advanced"><div class="section-top"><div><div class="eyebrow">14 · Modernization</div><h2>Change systems without erasing their contracts</h2></div><span class="level">Advanced</span></div>
+<p>Modernization is not a syntax translation exercise. It is contract recovery followed by governed change.</p>
+<div class="flow"><div class="node"><b>Inventory</b><br><small>programs, copybooks, callers, jobs</small></div><div class="arrow">→</div><div class="node"><b>Characterize</b><br><small>tests, records, failure paths</small></div><div class="arrow">→</div><div class="node"><b>Expose boundaries</b><br><small>files, calls, DB, queues</small></div><div class="arrow">→</div><div class="node"><b>Strangle safely</b><br><small>wrappers, parallel runs, reversible cuts</small></div><div class="arrow">→</div><div class="node"><b>Retire deliberately</b><br><small>evidence and rollback plan</small></div></div>
+<h3>Modernization decision matrix</h3>
+<div class="table-scroll"><table><thead><tr><th>Pattern</th><th>Use when</th><th>Main danger</th><th>Evidence required</th></tr></thead><tbody><tr><td>Leave stable core in place</td><td>Behavior is reliable and change value is low</td><td>Neglecting observability and staffing</td><td>Operational metrics, ownership, recovery documentation</td></tr><tr><td>Wrap with service boundary</td><td>A stable function needs controlled access</td><td>Leaking file-era assumptions into API consumers</td><td>Contract tests, latency envelope, failure mapping</td></tr><tr><td>Extract rules incrementally</td><td>Specific logic changes frequently</td><td>Reimplementing hidden edge cases incorrectly</td><td>Characterization tests, dual-run comparisons, exception inventory</td></tr><tr><td>Replatform runtime</td><td>Infrastructure is the constraint, not semantics</td><td>Compiler and runtime differences</td><td>Dialect audit, encoding tests, numeric equivalence, performance tests</td></tr><tr><td>Rewrite selectively</td><td>A bounded component has clear interfaces and high change burden</td><td>Scope explosion and contract loss</td><td>Dependency map, golden files, rollback strategy</td></tr></tbody></table></div>
+<aside class="callout warn"><strong>Preserve disagreement</strong><div>During parallel runs, do not auto-resolve divergent outputs. Capture the input, old output, new output, environment, and rule path. Divergence is information.</div></aside>
+<h3>Interoperability boundary card</h3>
+<div class="checklist"><label><input type="checkbox"> Record field layout and canonical schema.</label><label><input type="checkbox"> Define scale, rounding, null, blank, zero, and sign semantics.</label><label><input type="checkbox"> Define encoding and normalization rules.</label><label><input type="checkbox"> Define error mapping and retry behavior.</label><label><input type="checkbox"> Define version negotiation and rollout order.</label><label><input type="checkbox"> Run dual comparisons on representative and adversarial inputs.</label></div>
+</section>
+
+<section id="labs" data-level="practice"><div class="section-top"><div><div class="eyebrow">15 · Labs</div><h2>Practice path from first program to capstone</h2></div><span class="level">Practice</span></div>
+<div class="lab"><h4><span>Lab 1 · Minimal executable</span><span class="level">20 min</span></h4><p>Compile and run the minimal <code>DISPLAY</code> program. Recompile it in free format. Trigger a syntax error intentionally and inspect the diagnostic.</p><details><summary>Completion criteria</summary><div>You can explain source file, compiler command, generated executable, runtime output, and one compiler diagnostic.</div></details></div>
+<div class="lab"><h4><span>Lab 2 · Invoice arithmetic</span><span class="level">45 min</span></h4><p>Build an invoice calculator using scaled decimals, a tax rate, <code>ROUNDED</code>, an edited output field, and <code>ON SIZE ERROR</code>. Test zero, normal, and overflow-oriented inputs.</p></div>
+<div class="lab"><h4><span>Lab 3 · Record parser</span><span class="level">60 min</span></h4><p>Define a fixed-width customer record with ID, name, status, and balance. Use level-88 conditions. Reject malformed statuses and invalid numeric input.</p></div>
+<div class="lab"><h4><span>Lab 4 · File reader with observability</span><span class="level">75 min</span></h4><p>Read a line-sequential input file. Check the file status after <code>OPEN</code>, handle EOF explicitly, count records, count rejects, close the file, and display a summary.</p></div>
+<div class="lab"><h4><span>Lab 5 · Indexed account lookup</span><span class="level">90 min</span></h4><p>Declare an indexed account file, perform keyed reads, handle not-found and duplicate-oriented statuses, and document the expected runtime behavior for your compiler.</p></div>
+<div class="lab"><h4><span>Lab 6 · Copybook and callable fee module</span><span class="level">90 min</span></h4><p>Extract a shared record definition into a copybook. Create a callable fee subprogram with a LINKAGE SECTION. Verify the caller and callee agree on widths, scales, and passing modes.</p></div>
+<div class="lab"><h4><span>Lab 7 · Batch capstone</span><span class="level">4–8 hr</span></h4><p>Process a transaction file into accepted and rejected outputs. Validate record type and numeric fields, aggregate totals by customer, log file-status errors, emit summary counts, and design restart behavior. Add golden-file tests and a modernization boundary note.</p></div>
+<h3>Course tracker</h3><div class="card checklist"><label><input class="progress-check" data-section="orientation" type="checkbox"> 01. Orientation</label><label><input class="progress-check" data-section="toolchain" type="checkbox"> 02. Install, compile, run</label><label><input class="progress-check" data-section="anatomy" type="checkbox"> 03. Program anatomy</label><label><input class="progress-check" data-section="format" type="checkbox"> 04. Source format and syntax</label><label><input class="progress-check" data-section="data" type="checkbox"> 05. Data Division deep dive</label><label><input class="progress-check" data-section="procedure" type="checkbox"> 06. Procedure Division deep dive</label><label><input class="progress-check" data-section="tables" type="checkbox"> 07. Tables, OCCURS, indexes</label><label><input class="progress-check" data-section="files" type="checkbox"> 08. Sequential and indexed files</label><label><input class="progress-check" data-section="sort" type="checkbox"> 09. SORT, MERGE, reports</label><label><input class="progress-check" data-section="modularity" type="checkbox"> 10. Copybooks and subprograms</label><label><input class="progress-check" data-section="mainframe" type="checkbox"> 11. z/OS mental model</label><label><input class="progress-check" data-section="advanced" type="checkbox"> 12. Advanced language features</label><label><input class="progress-check" data-section="quality" type="checkbox"> 13. Testing, debugging, safety</label><label><input class="progress-check" data-section="modernization" type="checkbox"> 14. Modernization and integration</label><label><input class="progress-check" data-section="labs" type="checkbox"> 15. Labs and capstone</label></div>
+</section>
+
+<section id="glossary" data-level="reference"><div class="section-top"><div><div class="eyebrow">16 · Reference</div><h2>Glossary, quick reference, and primary sources</h2></div><span class="level">Reference</span></div>
+<input id="glossarySearch" class="control" placeholder="Filter glossary..." aria-label="Filter glossary">
+<div class="glossary-grid" id="glossaryGrid">
+<div class="glossary-item"><b>88-level</b><br><span>Named condition attached to a data item value or range. Improves readability.</span></div>
+<div class="glossary-item"><b>Binder</b><br><span>Platform build step that resolves components into executable form.</span></div>
+<div class="glossary-item"><b>COMP-3</b><br><span>Packed-decimal representation commonly used for exact decimal business values.</span></div>
+<div class="glossary-item"><b>Copybook</b><br><span>Included source fragment, often used for shared record layouts.</span></div>
+<div class="glossary-item"><b>Dataset</b><br><span>z/OS-managed data resource with organization, allocation, and record attributes.</span></div>
+<div class="glossary-item"><b>DD statement</b><br><span>JCL declaration connecting a program-visible name to an external resource.</span></div>
+<div class="glossary-item"><b>Division</b><br><span>Largest conventional COBOL source-organization region.</span></div>
+<div class="glossary-item"><b>EBCDIC</b><br><span>Encoding family common in mainframe environments.</span></div>
+<div class="glossary-item"><b>FD</b><br><span>File description entry defining a file record area.</span></div>
+<div class="glossary-item"><b>File status</b><br><span>Two-character status value used to observe file-operation outcomes.</span></div>
+<div class="glossary-item"><b>GOBACK</b><br><span>Return from a called program or terminate appropriately from a main program depending on context.</span></div>
+<div class="glossary-item"><b>JCL</b><br><span>Job Control Language used to describe z/OS batch execution context.</span></div>
+<div class="glossary-item"><b>LINKAGE SECTION</b><br><span>Data definitions for parameters received by a called program.</span></div>
+<div class="glossary-item"><b>OCCURS</b><br><span>Defines a repeated table element.</span></div>
+<div class="glossary-item"><b>PIC / PICTURE</b><br><span>Clause describing a data item’s category, positions, scaling, and editing.</span></div>
+<div class="glossary-item"><b>REDEFINES</b><br><span>Alternative interpretation over the same storage area.</span></div>
+<div class="glossary-item"><b>Run unit</b><br><span>Execution-level grouping of programs participating in a COBOL application run.</span></div>
+<div class="glossary-item"><b>Sentence</b><br><span>Sequence of statements terminated by a separator period.</span></div>
+<div class="glossary-item"><b>USAGE</b><br><span>Clause indicating a data item’s representation or computational category.</span></div>
+<div class="glossary-item"><b>V</b><br><span>Implied decimal point in a numeric PICTURE clause.</span></div>
+</div>
+<h3>Primary references used for this guide</h3>
+<ul>
+<li><a href="https://www.iso.org/standard/74527.html" target="_blank" rel="noopener">ISO/IEC 1989:2023 · Programming language COBOL</a> · standard abstract and scope.</li>
+<li><a href="https://gnucobol.sourceforge.io/guides.html" target="_blank" rel="noopener">GnuCOBOL documentation</a> · 3.2 programmer guide, quick reference, and sample-program links.</li>
+<li><a href="https://sourceforge.net/projects/gnucobol/" target="_blank" rel="noopener">GnuCOBOL project page</a> · compiler model, dialect coverage, and feature orientation.</li>
+<li><a href="https://www.ibm.com/docs/en/SS6SG3_6.5/pdf/pgmvs.pdf" target="_blank" rel="noopener">IBM Enterprise COBOL for z/OS 6.5 Programming Guide</a> · production-oriented compiler and language usage reference.</li>
+<li><a href="https://github.com/openmainframeproject/cobol-programming-course" target="_blank" rel="noopener">Open Mainframe Project COBOL Programming Course</a> · z/OS learning books and labs.</li>
+<li><a href="https://github.com/openmainframeproject/cobol-check" target="_blank" rel="noopener">Open Mainframe Project COBOL Check</a> · fine-grained testing reference; repository is marked Emeritus.</li>
+</ul>
+<h3>Final operating model</h3>
+<p>Read COBOL as a contract network: source layout, record layout, numeric semantics, file organization, boundary status, called-program interfaces, compiler dialect, runtime platform, encoding, operational schedule, and recovery behavior. The syntax is only one layer.</p>
+</section>
+</main></div>
+<script>
+const $=(s,root=document)=>root.querySelector(s); const $$=(s,root=document)=>[...root.querySelectorAll(s)];
+const body=document.body, sidebar=$('#sidebar');
+$('#menuBtn').onclick=()=>sidebar.classList.toggle('open');
+$('#themeBtn').onclick=()=>{body.classList.toggle('light'); localStorage.setItem('cobol-theme',body.classList.contains('light')?'light':'dark')};
+if(localStorage.getItem('cobol-theme')==='light') body.classList.add('light');
+$('#printBtn').onclick=()=>window.print();
+$$('.copy-btn').forEach(btn=>btn.onclick=async()=>{const text=btn.closest('.code-wrap').querySelector('code').innerText; try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1000)}catch(e){btn.textContent='Select manually'}});
+
+function applyFilter(){const q=$('#siteSearch').value.toLowerCase().trim(); const lvl=$('#levelFilter').value; $$('main section').forEach(sec=>{const okText=!q||sec.innerText.toLowerCase().includes(q); const okLvl=lvl==='all'||sec.dataset.level===lvl; sec.classList.toggle('hidden',!(okText&&okLvl));})}
+$('#siteSearch').addEventListener('input',applyFilter); $('#levelFilter').addEventListener('change',applyFilter);
+
+const navItems=$$('.nav-item'); const sections=$$('main section');
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){navItems.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-35% 0px -55%'}); sections.forEach(s=>obs.observe(s));
+navItems.forEach(a=>a.onclick=()=>sidebar.classList.remove('open'));
+
+$$('.quiz').forEach(q=>{const ans=Number(q.dataset.answer); const buttons=$$('button',q); buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.classList.remove('correct','wrong')); b.classList.add(i===ans?'correct':'wrong'); $('.quiz-result',q).textContent=i===ans?'Correct.':'Not quite. Review the section and try again.';})});
+
+function recordUpdate(){const id=+$('#idDigits').value||0,n=+$('#nameChars').value||0,s=+$('#statusChars').value||0; $('#recordOutput').textContent=`01 DEMO-RECORD.
+   05 DEMO-ID      PIC 9(${id}).   ${id} bytes
+   05 DEMO-NAME    PIC X(${n}).   ${n} bytes
+   05 DEMO-STATUS  PIC X(${s}).   ${s} bytes
+
+TOTAL DISPLAY BYTES: ${id+n+s}`;}
+['idDigits','nameChars','statusChars'].forEach(id=>$('#'+id).addEventListener('input',recordUpdate));recordUpdate();
+
+function packedUpdate(){const d=Math.max(1,+$('#packedDigits').value||1),scale=Math.max(0,+$('#packedScale').value||0),signed=$('#packedSigned').value==='yes'; const bytes=Math.ceil((d+1)/2); let nib=[]; for(let i=0;i<d;i++) nib.push(String((i+1)%10)); nib.push(signed?'S':'F'); const groups=[]; for(let i=0;i<nib.length;i+=2)groups.push('['+(nib[i]||'0')+(nib[i+1]||'0')+']'); $('#packedOutput').textContent=`PICTURE: ${signed?'S':''}9(${Math.max(0,d-scale)})${scale?'V9('+scale+')':''} COMP-3
+DIGITS: ${d}  SCALE: ${scale}  CONCEPTUAL BYTES: ${bytes}
+NIBBLES: ${groups.join(' ')}
+Final nibble carries sign convention.`;}
+['packedDigits','packedScale','packedSigned'].forEach(id=>$('#'+id).addEventListener('input',packedUpdate));packedUpdate();
+
+let cur=null, stepLog=[]; function stepReset(){cur=+$('#stepStart').value||0;stepLog=[];$('#stepOutput').textContent=`Ready. I = ${cur}`;} function stepNext(){const inc=+$('#stepInc').value||1,lim=+$('#stepLimit').value||0;if(cur===null)stepReset();if(cur>lim){stepLog.push(`UNTIL condition true: ${cur} > ${lim}. Loop exits.`);$('#stepOutput').textContent=stepLog.join('
+');return}stepLog.push(`Body executes with I = ${cur}`);cur+=inc;stepLog.push(`SET next I = ${cur}`);$('#stepOutput').textContent=stepLog.join('
+')} $('#stepReset').onclick=stepReset;$('#stepNext').onclick=stepNext;stepReset();
+
+const statusMap={'00':'Success: operation completed normally.','10':'End-of-file or end-of-record condition in common sequential-read contexts.','22':'Duplicate key condition in common indexed-file contexts.','23':'Record not found or key-not-found condition in common keyed-access contexts.','35':'File not found or unavailable condition in common open contexts.','39':'File attribute conflict or incompatible organization/record definition in common runtimes.','90':'General or extended runtime-dependent file condition. Inspect compiler and platform documentation.'};function statusUpdate(){const v=$('#statusSelect').value;$('#statusOutput').textContent=v+' · '+statusMap[v]+'
+Verify against the deployed compiler/runtime reference.'}$('#statusSelect').onchange=statusUpdate;statusUpdate();
+
+const checks=$$('.progress-check'); function progressUpdate(){const done=checks.filter(c=>c.checked).length,pct=Math.round(done/checks.length*100);$('#progressFill').style.width=pct+'%';$('#progressText').textContent=pct+'% complete · '+done+'/'+checks.length+' chapters';localStorage.setItem('cobol-progress',JSON.stringify(checks.map(c=>c.checked)))} const saved=JSON.parse(localStorage.getItem('cobol-progress')||'[]');checks.forEach((c,i)=>{c.checked=!!saved[i];c.onchange=progressUpdate});progressUpdate();
+$('#glossarySearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$$('.glossary-item').forEach(x=>x.classList.toggle('hidden',!x.innerText.toLowerCase().includes(q)))});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

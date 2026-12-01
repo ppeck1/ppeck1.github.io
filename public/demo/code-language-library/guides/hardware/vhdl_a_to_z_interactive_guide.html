@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VHDL A-to-Z Interactive Field Guide</title>
+<style>
+:root{
+  --bg:#071018;--panel:#0d1b26;--panel2:#102330;--ink:#e7f1f4;--muted:#9fb3bd;
+  --line:#254252;--accent:#56d6c9;--accent2:#f0b35b;--good:#68d391;--bad:#ff7b72;
+  --violet:#b79cff;--blue:#78b8ff;--code:#06131c;--shadow:0 18px 45px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(145deg,#061019,#091821 48%,#071018);color:var(--ink);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.58}
+a{color:var(--accent)} a:hover{color:#a4fff6}
+header{padding:56px 6vw 28px;border-bottom:1px solid var(--line);background:
+radial-gradient(circle at 15% 10%,rgba(86,214,201,.15),transparent 28%),
+radial-gradient(circle at 88% 5%,rgba(183,156,255,.12),transparent 25%)}
+h1{font-size:clamp(2.4rem,6vw,5.3rem);line-height:.98;margin:0;letter-spacing:-.07em}
+.subtitle{max-width:980px;font-size:1.08rem;color:var(--muted);margin:18px 0 0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.badge,.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;
+padding:5px 10px;color:#cce0e7;background:rgba(13,27,38,.72);font-size:.77rem}
+.layout{display:grid;grid-template-columns:275px minmax(0,1fr);gap:0}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 14px;border-right:1px solid var(--line);background:#08141d}
+aside h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin:8px 8px 12px}
+nav a{display:block;padding:7px 9px;text-decoration:none;color:#adbec6;border-left:2px solid transparent;font-size:.84rem}
+nav a:hover{color:white;background:#102330;border-left-color:var(--accent)}
+main{padding:26px clamp(18px,4vw,60px) 100px;max-width:1600px}
+section{scroll-margin-top:18px;margin:0 0 44px}
+h2{font-size:clamp(1.6rem,3vw,2.35rem);letter-spacing:-.045em;margin:0 0 13px;border-bottom:1px solid var(--line);padding-bottom:8px}
+h3{font-size:1.17rem;margin:22px 0 8px;color:#d8f7f3}
+h4{font-size:.99rem;color:var(--accent2);margin:16px 0 7px}
+p{margin:7px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(16,35,48,.95),rgba(10,25,35,.95));
+padding:15px;box-shadow:var(--shadow)}
+.card h3,.card h4{margin-top:0}
+.callout{border-left:4px solid var(--accent);background:#0d202a;padding:12px 14px;margin:12px 0;border-radius:0 10px 10px 0}
+.warn{border-left-color:var(--accent2)} .danger{border-left-color:var(--bad)} .success{border-left-color:var(--good)}
+code,kbd{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+pre{background:var(--code);border:1px solid #1c3948;border-radius:11px;padding:14px;overflow:auto;margin:8px 0 12px;
+font-size:.84rem;line-height:1.52;position:relative}
+.copy{position:absolute;right:8px;top:8px;border:1px solid #335362;border-radius:7px;background:#0b202c;color:#d8e7ec;
+padding:4px 8px;font-size:.69rem;cursor:pointer}.copy:hover{background:#153748}
+.inline{background:#112734;color:#b6fff7;border-radius:5px;padding:1px 5px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.89rem}
+th,td{border:1px solid var(--line);padding:8px 9px;vertical-align:top}
+th{background:#102b38;text-align:left;color:#d7f3ef}
+td{background:rgba(10,25,35,.55)}
+ul,ol{padding-left:20px}li{margin:4px 0}
+details{border:1px solid var(--line);background:#0b1b25;border-radius:10px;padding:10px 12px;margin:8px 0}
+summary{cursor:pointer;color:#d7f3ef;font-weight:700}
+button,select,input[type="range"],input[type="number"]{font:inherit}
+.btn{border:1px solid #3e6370;border-radius:8px;background:#10303c;color:#efffff;padding:7px 11px;cursor:pointer}
+.btn:hover{background:#175064}.btn.alt{background:#24213f;border-color:#655d92}.btn.good{background:#174832;border-color:#397953}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.small{font-size:.81rem;color:var(--muted)}.tiny{font-size:.72rem;color:var(--muted)}
+.kpi{font-size:1.55rem;font-weight:800;color:var(--accent)}.muted{color:var(--muted)}
+.visual{background:#081720;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto}
+svg{max-width:100%;height:auto}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.tab{padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:#0b202b;color:#b7c9cf;cursor:pointer;font-size:.8rem}
+.tab.active{background:#194a54;color:white;border-color:var(--accent)}
+.tabpane{display:none}.tabpane.active{display:block}
+.wave-wrap{overflow:auto;border:1px solid var(--line);background:#06151d;border-radius:10px;padding:9px}
+.wave-label{fill:#b9d1d7;font:13px monospace}.wave-axis{stroke:#33515d;stroke-width:1}.wave{fill:none;stroke-width:3}
+.progress{height:8px;background:#132b35;border-radius:999px;overflow:hidden}.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet))}
+.toc-search{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0e2430;color:white;margin:0 0 10px}
+#quizChoices button{display:block;width:100%;text-align:left;margin:7px 0;background:#0d2732;color:#e7f1f4;border:1px solid #355560;border-radius:8px;padding:9px;cursor:pointer}
+#quizChoices button:hover{background:#163946}.correct{outline:2px solid var(--good)}.incorrect{outline:2px solid var(--bad)}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.term{border:1px solid var(--line);border-radius:9px;background:#0c1d27;padding:10px}
+.term b{color:var(--accent)}
+.anchor{font-size:.65em;opacity:.38;text-decoration:none}.anchor:hover{opacity:1}
+.mermaidish text{fill:#d8eef2;font-size:13px}.mermaidish rect,.mermaidish path,.mermaidish line{stroke:#4b7a87;stroke-width:2}
+.mermaidish .node{fill:#102c38}.mermaidish .hot{fill:#243554;stroke:#b79cff}.mermaidish .gold{fill:#44331c;stroke:#f0b35b}
+.checklist label{display:block;margin:6px 0;padding:5px 7px;background:#0c202a;border-radius:7px}
+.checklist input{margin-right:7px}
+footer{border-top:1px solid var(--line);padding:22px 6vw 44px;color:var(--muted);background:#061019}
+@media(max-width:900px){.layout{display:block}aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{columns:2}nav a{break-inside:avoid}.wide-hide{display:none}}
+@media print{aside,.copy,.no-print{display:none!important}.layout{display:block}body{background:white;color:#111}main{max-width:none}.card,pre,td{box-shadow:none;background:white;color:#111}th{color:#111;background:#eee}a{color:#111}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="vhdl">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="vhdl" data-library-root="../../">
+<header>
+  <div class="badges">
+    <span class="badge">Hardware description language</span><span class="badge">RTL + verification</span>
+    <span class="badge">Offline interactive HTML</span><span class="badge">Beginner → advanced</span>
+  </div>
+  <h1>VHDL<br>A-to-Z Field Guide</h1>
+  <p class="subtitle">A context-dense, interactive path from the first entity to timing-aware RTL, reusable packages, testbenches, assertions, finite-state machines, CDC discipline, modern verification workflows, and VHDL-2008/2019 features.</p>
+</header>
+<div class="layout">
+<aside>
+  <h3>Navigate</h3>
+  <input id="tocSearch" class="toc-search" placeholder="Filter sections…">
+  <nav id="toc">
+    <a href="#orientation">00 · Orientation</a><a href="#mental-model">01 · Hardware mental model</a>
+    <a href="#toolchain">02 · Toolchain</a><a href="#syntax">03 · Syntax anatomy</a>
+    <a href="#types">04 · Types and arithmetic</a><a href="#concurrency">05 · Concurrency and time</a>
+    <a href="#combinational">06 · Combinational RTL</a><a href="#sequential">07 · Sequential RTL</a>
+    <a href="#fsm">08 · Finite-state machines</a><a href="#hierarchy">09 · Hierarchy and reuse</a>
+    <a href="#packages">10 · Packages and subprograms</a><a href="#memory">11 · Memory, DSP, inference</a>
+    <a href="#testbenches">12 · Testbenches</a><a href="#verification">13 · Verification systems</a>
+    <a href="#cdc">14 · Clock domains and reset</a><a href="#timing">15 · Timing-aware design</a>
+    <a href="#modern">16 · VHDL-2008 and 2019</a><a href="#patterns">17 · Pattern library</a>
+    <a href="#pitfalls">18 · Failure modes</a><a href="#projects">19 · Project ladder</a>
+    <a href="#quiz">20 · Knowledge check</a><a href="#glossary">21 · Glossary</a>
+    <a href="#references">22 · Source shelf</a>
+  </nav>
+  <h3>Completion</h3>
+  <div class="progress"><span id="progressBar" style="width:0%"></span></div>
+  <div class="tiny" id="progressText">0 checkpoints completed</div>
+</aside>
+<main>
+
+<section id="orientation">
+<h2>00 · Orientation <a class="anchor" href="#orientation">#</a></h2>
+<div class="callout"><b>Core distinction:</b> VHDL describes a circuit whose parts exist and react concurrently. It is not a software script that executes from top to bottom.</div>
+<div class="grid">
+ <div class="card"><h3>What VHDL is</h3><p>A strongly typed hardware description and verification language standardized by IEEE 1076. It can express structure, concurrent behavior, timed simulation models, synthesizable RTL, assertions, and test infrastructure.</p></div>
+ <div class="card"><h3>What synthesis does</h3><p>A synthesis tool maps a supported RTL subset into hardware resources such as LUTs, flip-flops, memories, DSP blocks, clocking resources, and interconnect. Correct simulation is necessary, but not sufficient, for correct hardware.</p></div>
+ <div class="card"><h3>What this guide covers</h3><p>Language fundamentals, practical FPGA-oriented RTL, verification discipline, timing reasoning, CDC boundaries, and advanced language constructs. Vendor-specific implementation details remain tool- and device-dependent.</p></div>
+</div>
+<h3>Recommended reading lanes</h3>
+<table><tr><th>Lane</th><th>Read first</th><th>Stop when you can…</th></tr>
+<tr><td>First contact</td><td>00 → 08 → 12</td><td>Build and simulate a counter-controlled FSM.</td></tr>
+<tr><td>Practical FPGA</td><td>00 → 17, with emphasis on 07, 11, 14, 15</td><td>Write synchronous RTL that is easy to constrain and review.</td></tr>
+<tr><td>Verification</td><td>00 → 06, then 12 → 13</td><td>Write self-checking tests and automate regressions.</td></tr>
+<tr><td>Language depth</td><td>All sections, especially 05, 09, 10, 16</td><td>Explain elaboration, delta cycles, overload resolution, and reusable abstraction boundaries.</td></tr></table>
+<div class="checklist card">
+<h3>Learning checkpoints</h3>
+<label><input type="checkbox" data-check="orient">I can explain why concurrent statements are not software statements.</label>
+<label><input type="checkbox" data-check="entity">I can create an entity and architecture.</label>
+<label><input type="checkbox" data-check="comb">I can write latch-free combinational logic.</label>
+<label><input type="checkbox" data-check="seq">I can write a clocked register process.</label>
+<label><input type="checkbox" data-check="fsm">I can structure an FSM with explicit defaults.</label>
+<label><input type="checkbox" data-check="tb">I can write a self-checking testbench.</label>
+<label><input type="checkbox" data-check="cdc">I can distinguish single-bit CDC from multi-bit CDC.</label>
+<label><input type="checkbox" data-check="timing">I can explain setup, hold, and pipelining.</label>
+<label><input type="checkbox" data-check="modern">I can identify useful VHDL-2008 features.</label>
+</div>
+</section>
+
+<section id="mental-model">
+<h2>01 · Hardware mental model <a class="anchor" href="#mental-model">#</a></h2>
+<p>Think in three layers: <b>structure</b>, <b>state</b>, and <b>time</b>. Structure is the connected circuit. State is stored in registers, memories, and protocol state. Time advances through signal events, clocks, and simulator scheduling.</p>
+<div class="visual">
+<svg viewBox="0 0 980 255" class="mermaidish" role="img" aria-label="Hardware mental model diagram">
+ <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#56d6c9"/></marker></defs>
+ <rect class="node" x="40" y="78" width="190" height="92" rx="13"/><text x="135" y="112" text-anchor="middle">Inputs</text><text x="135" y="138" text-anchor="middle">ports · pins · buses</text>
+ <rect class="node" x="312" y="40" width="220" height="70" rx="13"/><text x="422" y="70" text-anchor="middle">Combinational logic</text><text x="422" y="92" text-anchor="middle">functions of current inputs</text>
+ <rect class="hot" x="312" y="145" width="220" height="70" rx="13"/><text x="422" y="175" text-anchor="middle">Registers / state</text><text x="422" y="197" text-anchor="middle">update on clock edges</text>
+ <rect class="node" x="615" y="78" width="190" height="92" rx="13"/><text x="710" y="112" text-anchor="middle">Outputs</text><text x="710" y="138" text-anchor="middle">ports · buses · side effects</text>
+ <rect class="gold" x="845" y="92" width="100" height="64" rx="13"/><text x="895" y="120" text-anchor="middle">Timing</text><text x="895" y="140" text-anchor="middle">constraints</text>
+ <line x1="230" y1="124" x2="307" y2="78" marker-end="url(#arrow)"/><line x1="230" y1="124" x2="307" y2="180" marker-end="url(#arrow)"/>
+ <line x1="532" y1="75" x2="610" y2="115" marker-end="url(#arrow)"/><line x1="532" y1="180" x2="610" y2="138" marker-end="url(#arrow)"/>
+ <line x1="422" y1="110" x2="422" y2="140" marker-end="url(#arrow)"/><line x1="710" y1="173" x2="710" y2="217"/><line x1="710" y1="217" x2="422" y2="217"/><line x1="422" y1="217" x2="422" y2="216"/>
+ <line x1="805" y1="124" x2="840" y2="124" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<h3>Three meanings of “runs”</h3>
+<div class="grid">
+<div class="card"><h4>Analysis</h4><p>The tool parses design units, resolves names and types, and records compiled units into libraries.</p></div>
+<div class="card"><h4>Elaboration</h4><p>The hierarchy is constructed: generics are bound, components are connected, generate branches are selected, and the design instance tree becomes concrete.</p></div>
+<div class="card"><h4>Simulation</h4><p>Processes resume on events, schedule future signal updates, and suspend. Delta cycles allow zero-time settling before simulation time advances.</p></div>
+</div>
+<div class="callout warn"><b>Review heuristic:</b> For every line of RTL, ask what hardware it implies, when state changes, and whether the behavior depends on simulation-only timing.</div>
+</section>
+
+<section id="toolchain">
+<h2>02 · Toolchain: edit → analyze → elaborate → simulate → inspect <a class="anchor" href="#toolchain">#</a></h2>
+<p>For a portable open-source workflow, GHDL is a practical baseline. Its documentation describes it as a VHDL analyzer, compiler, simulator, and experimental synthesizer. The commands below use VHDL-2008 because it is broadly useful and removes several avoidable language limitations.</p>
+<div class="grid">
+<div class="card"><h3>Minimal files</h3><pre><button class="copy">Copy</button>src/
+  counter.vhd
+tb/
+  counter_tb.vhd
+build/
+Makefile  # optional
+run.py    # optional VUnit entrypoint</pre></div>
+<div class="card"><h3>GHDL loop</h3><pre><button class="copy">Copy</button>mkdir -p build
+cd build
+ghdl -a --std=08 ../src/counter.vhd
+ghdl -a --std=08 ../tb/counter_tb.vhd
+ghdl -e --std=08 counter_tb
+ghdl -r --std=08 counter_tb \
+  --assert-level=error \
+  --wave=counter.ghw</pre></div>
+<div class="card"><h3>Fast iteration</h3><pre><button class="copy">Copy</button># Analyze + elaborate + run
+ghdl -a --std=08 ../src/*.vhd ../tb/*.vhd
+ghdl -e --std=08 counter_tb
+ghdl -r --std=08 counter_tb --stop-time=2us
+
+# Optional synthesis check
+ghdl --synth --std=08 counter > counter_netlist.vhd</pre></div>
+</div>
+<h3>Tool roles</h3>
+<table><tr><th>Tool category</th><th>Purpose</th><th>Examples</th></tr>
+<tr><td>Editor / language server</td><td>Edit, navigate, format, lint, and inspect diagnostics.</td><td>VS Code ecosystem, Emacs/Vim tooling, vendor IDE editors.</td></tr>
+<tr><td>Simulator</td><td>Execute a timed model and inspect assertions or waveforms.</td><td>GHDL, Questa, Riviera-PRO, vendor simulators.</td></tr>
+<tr><td>Wave viewer</td><td>Inspect signal history and delta-sensitive behavior.</td><td>GTKWave and simulator-native viewers.</td></tr>
+<tr><td>Synthesizer</td><td>Infer a netlist from a supported RTL subset.</td><td>AMD Vivado, Intel Quartus Prime, open-source flows using GHDL/Yosys where applicable.</td></tr>
+<tr><td>Verification framework</td><td>Automate suites, logging, checks, seeds, and regression organization.</td><td>VUnit, OSVVM, UVVM.</td></tr></table>
+<div class="callout"><b>Portable default:</b> Use IEEE <code class="inline">numeric_std</code>, explicit clocked processes, disciplined resets, and self-checking tests. Treat every simulator or synthesizer extension as a deliberate dependency.</div>
+</section>
+
+<section id="syntax">
+<h2>03 · Syntax anatomy <a class="anchor" href="#syntax">#</a></h2>
+<p>VHDL is organized into design units. The most common unit pair is an <b>entity</b>, which defines an interface, and an <b>architecture</b>, which defines an implementation.</p>
+<div class="tabs" data-tabs="anatomy">
+<button class="tab active" data-tab="a1">Entity + architecture</button><button class="tab" data-tab="a2">Testbench shell</button><button class="tab" data-tab="a3">Library context</button>
+</div>
+<div class="tabpane active" data-pane="a1"><pre><button class="copy">Copy</button>library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity pulse_counter is
+  generic (
+    WIDTH : positive := 8
+  );
+  port (
+    clk   : in  std_logic;
+    rst   : in  std_logic;
+    en    : in  std_logic;
+    count : out unsigned(WIDTH - 1 downto 0)
+  );
+end entity pulse_counter;
+
+architecture rtl of pulse_counter is
+  signal count_r : unsigned(WIDTH - 1 downto 0) := (others => '0');
+begin
+  count <= count_r;
+
+  process (clk)
+  begin
+    if rising_edge(clk) then
+      if rst = '1' then
+        count_r <= (others => '0');
+      elsif en = '1' then
+        count_r <= count_r + 1;
+      end if;
+    end if;
+  end process;
+end architecture rtl;</pre></div>
+<div class="tabpane" data-pane="a2"><pre><button class="copy">Copy</button>library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity pulse_counter_tb is
+end entity;
+
+architecture sim of pulse_counter_tb is
+  constant CLK_PERIOD : time := 10 ns;
+  signal clk   : std_logic := '0';
+  signal rst   : std_logic := '1';
+  signal en    : std_logic := '0';
+  signal count : unsigned(7 downto 0);
+begin
+  clk <= not clk after CLK_PERIOD / 2;
+
+  dut : entity work.pulse_counter(rtl)
+    generic map (WIDTH => 8)
+    port map (clk => clk, rst => rst, en => en, count => count);
+
+  stimulus : process
+  begin
+    wait for 3 * CLK_PERIOD;
+    rst <= '0';
+    en  <= '1';
+    wait for 5 * CLK_PERIOD;
+    assert count = 5 report "counter mismatch" severity error;
+    report "PASS" severity note;
+    wait;
+  end process;
+end architecture;</pre></div>
+<div class="tabpane" data-pane="a3"><pre><button class="copy">Copy</button>library ieee;                  -- expose a library name
+use ieee.std_logic_1164.all;   -- import names from a package
+use ieee.numeric_std.all;      -- signed/unsigned arithmetic
+
+library work;                  -- current compilation library
+use work.protocol_pkg.all;     -- project-local declarations</pre></div>
+<h3>Lexical rules worth memorizing</h3>
+<div class="grid">
+<div class="card"><h4>Case-insensitive identifiers</h4><p><code class="inline">clk</code>, <code class="inline">CLK</code>, and <code class="inline">Clk</code> identify the same basic identifier. Pick a style and keep it stable.</p></div>
+<div class="card"><h4>Comments</h4><p>Classic VHDL comments begin with <code class="inline">--</code>. VHDL-2008 also permits block comments where supported by the toolchain.</p></div>
+<div class="card"><h4>Assignment operators</h4><p><code class="inline">&lt;=</code> schedules signal updates. <code class="inline">:=</code> updates variables immediately inside sequential code and initializes declarations.</p></div>
+<div class="card"><h4>Named association</h4><p>Prefer <code class="inline">clk =&gt; clk</code> over positional mapping for non-trivial interfaces. It reduces silent wiring mistakes during interface evolution.</p></div>
+</div>
+</section>
+
+<section id="types">
+<h2>04 · Types and arithmetic <a class="anchor" href="#types">#</a></h2>
+<p>VHDL’s type system is one of its strongest design-review tools. Use it to make invalid connections and ambiguous arithmetic harder to express.</p>
+<table><tr><th>Type</th><th>Typical role</th><th>Important behavior</th></tr>
+<tr><td><code>std_logic</code></td><td>Resolved digital signal</td><td>Represents values beyond 0 and 1, including unknown, high impedance, and weak states.</td></tr>
+<tr><td><code>std_logic_vector</code></td><td>Bit container or protocol field</td><td>Does not inherently mean unsigned or signed arithmetic.</td></tr>
+<tr><td><code>unsigned</code></td><td>Non-negative binary arithmetic</td><td>Use with <code>numeric_std</code>.</td></tr>
+<tr><td><code>signed</code></td><td>Two’s-complement arithmetic</td><td>Width, sign extension, and resize choices matter.</td></tr>
+<tr><td><code>integer</code>, constrained subtype</td><td>Counters, indices, generics</td><td>Constrain ranges when it clarifies intent or controls inferred width.</td></tr>
+<tr><td>Enumeration</td><td>FSM state, mode, symbolic status</td><td>Usually clearer than manually encoded state vectors.</td></tr>
+<tr><td>Record</td><td>Grouped interface or transaction</td><td>Useful for readability and abstraction, subject to tool support at synthesis boundaries.</td></tr></table>
+<div class="grid">
+<div class="card"><h3>Conversion discipline</h3><pre><button class="copy">Copy</button>signal a_slv : std_logic_vector(7 downto 0);
+signal a_u   : unsigned(7 downto 0);
+signal a_s   : signed(7 downto 0);
+signal n     : integer range 0 to 255;
+
+a_u   <= unsigned(a_slv);
+a_s   <= signed(a_slv);
+a_slv <= std_logic_vector(a_u);
+n     <= to_integer(a_u);
+a_u   <= to_unsigned(n, a_u'length);</pre></div>
+<div class="card"><h3>Resize explicitly</h3><pre><button class="copy">Copy</button>signal x, y : unsigned(7 downto 0);
+signal sum9 : unsigned(8 downto 0);
+
+sum9 <= resize(x, sum9'length)
+      + resize(y, sum9'length);</pre><p class="small">The widened destination makes carry preservation deliberate.</p></div>
+</div>
+<h3>Interactive width inspector</h3>
+<div class="card">
+<div class="row"><label>A width <input id="aw" type="number" min="1" max="64" value="8"></label>
+<label>B width <input id="bw" type="number" min="1" max="64" value="8"></label>
+<label>Operation <select id="op"><option value="add">A + B</option><option value="mul">A × B</option><option value="cmp">A compare B</option></select></label>
+<button class="btn" id="calcWidth">Estimate</button></div>
+<p id="widthResult" class="callout">For lossless unsigned addition, budget <b>9 bits</b>.</p>
+</div>
+<div class="callout warn"><b>Common trap:</b> A vector’s left-to-right appearance does not define numeric intent. Declare arithmetic signals as <code class="inline">unsigned</code> or <code class="inline">signed</code>, and convert only at clear boundaries.</div>
+</section>
+
+<section id="concurrency">
+<h2>05 · Concurrency, processes, signals, variables, and delta cycles <a class="anchor" href="#concurrency">#</a></h2>
+<h3>Concurrent statements are always active</h3>
+<pre><button class="copy">Copy</button>y <= (a and b) or c;       -- concurrent assignment
+
+u_logic : process (all)    -- equivalent style with room for branching
+begin
+  y <= (a and b) or c;
+end process;</pre>
+<p>Each concurrent statement behaves like an independent process. A process executes sequential statements when it resumes, then suspends at its sensitivity rule or a <code class="inline">wait</code>.</p>
+<div class="grid">
+<div class="card"><h3>Signal</h3><p>Models communication between concurrent regions. A signal assignment schedules an update, rather than changing the visible value immediately within the current process activation.</p></div>
+<div class="card"><h3>Variable</h3><p>Updates immediately inside the sequential region where it is declared or visible. Variables are useful for intermediate calculations, but should not obscure intended hardware.</p></div>
+<div class="card"><h3>Delta cycle</h3><p>A zero-time simulator scheduling step. It allows signal changes to propagate through concurrent logic until the model becomes stable at the current simulation time.</p></div>
+</div>
+<h3>Delta-cycle explorer</h3>
+<div class="card">
+<p>Press <b>Advance</b> to propagate <code>a → b → c</code> across concurrent assignments. Simulation time remains at 0 ns while delta cycles settle.</p>
+<pre><button class="copy">Copy</button>b <= not a;
+c <= not b;</pre>
+<div class="row"><button class="btn alt" id="deltaReset">Reset</button><button class="btn" id="deltaAdvance">Advance one delta</button>
+<span class="chip" id="deltaTag">time 0 ns · δ0</span></div>
+<div class="grid" style="grid-template-columns:repeat(3,minmax(120px,1fr))">
+<div class="card"><h4>a</h4><div class="kpi" id="sigA">1</div></div>
+<div class="card"><h4>b</h4><div class="kpi" id="sigB">0</div></div>
+<div class="card"><h4>c</h4><div class="kpi" id="sigC">0</div></div>
+</div><p id="deltaExplain" class="small">Initial state: scheduled dependencies have not fully propagated.</p></div>
+<h3>Variable versus signal example</h3>
+<pre><button class="copy">Copy</button>process (clk)
+  variable next_v : unsigned(7 downto 0);
+begin
+  if rising_edge(clk) then
+    next_v  := count_r + 1;  -- immediate variable update
+    count_r <= next_v;       -- scheduled register signal update
+    parity  <= xor next_v;   -- derives from calculated next state
+  end if;
+end process;</pre>
+<div class="callout"><b>Design rule:</b> Use variables for local calculation and signals for architectural communication. When a variable persists across activations, review the inferred state carefully.</div>
+</section>
+
+<section id="combinational">
+<h2>06 · Combinational RTL <a class="anchor" href="#combinational">#</a></h2>
+<p>Combinational logic has no intentional memory. Every output must receive a value for every possible execution path.</p>
+<h3>Preferred process template</h3>
+<pre><button class="copy">Copy</button>process (all)
+begin
+  y     <= '0';                 -- default prevents accidental storage
+  valid <= '0';
+
+  if enable = '1' then
+    y     <= a xor b;
+    valid <= '1';
+  end if;
+end process;</pre>
+<div class="grid">
+<div class="card"><h3>Concurrent expressions</h3><pre><button class="copy">Copy</button>sum <= a + b;
+eq  <= '1' when a = b else '0';
+
+with sel select
+  y <= d0 when "00",
+       d1 when "01",
+       d2 when "10",
+       d3 when others;</pre></div>
+<div class="card"><h3>Decoder</h3><pre><button class="copy">Copy</button>process (all)
+begin
+  one_hot <= (others => '0');
+  if index < one_hot'length then
+    one_hot(index) <= '1';
+  end if;
+end process;</pre></div>
+<div class="card"><h3>Priority logic</h3><pre><button class="copy">Copy</button>process (all)
+begin
+  grant <= "00";
+  if req(0) = '1' then
+    grant <= "01";
+  elsif req(1) = '1' then
+    grant <= "10";
+  end if;
+end process;</pre><p class="small"><code>if/elsif</code> expresses priority. Use it intentionally.</p></div>
+</div>
+<h3>Latch diagnostic</h3>
+<table><tr><th>Symptom</th><th>Cause</th><th>Repair</th></tr>
+<tr><td>Output retains an earlier value when a condition is false.</td><td>Some path omits assignment.</td><td>Assign a default before the conditional tree or cover all branches.</td></tr>
+<tr><td>Simulation differs after adding a new input.</td><td>Incomplete sensitivity list in pre-2008 style.</td><td>Use <code>process(all)</code> where VHDL-2008 is supported.</td></tr>
+<tr><td>Priority depth is unexpectedly long.</td><td>Deep <code>elsif</code> ladder.</td><td>Reassess whether the behavior is inherently priority-based or can be structured differently.</td></tr></table>
+</section>
+
+<section id="sequential">
+<h2>07 · Sequential RTL: registers, resets, enables, and pipelines <a class="anchor" href="#sequential">#</a></h2>
+<p>Most FPGA datapaths are easier to reason about when state changes are synchronized to a clock edge.</p>
+<div class="tabs" data-tabs="seqtabs">
+<button class="tab active" data-tab="s1">Synchronous reset</button><button class="tab" data-tab="s2">Asynchronous reset</button><button class="tab" data-tab="s3">Pipeline</button>
+</div>
+<div class="tabpane active" data-pane="s1"><pre><button class="copy">Copy</button>process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then
+      q <= (others => '0');
+    elsif en = '1' then
+      q <= d;
+    end if;
+  end if;
+end process;</pre><p class="small">The reset is sampled on the active edge.</p></div>
+<div class="tabpane" data-pane="s2"><pre><button class="copy">Copy</button>process (clk, arst)
+begin
+  if arst = '1' then
+    q <= (others => '0');
+  elsif rising_edge(clk) then
+    if en = '1' then
+      q <= d;
+    end if;
+  end if;
+end process;</pre><p class="small">Assertion is asynchronous. Deassertion strategy needs system-level care.</p></div>
+<div class="tabpane" data-pane="s3"><pre><button class="copy">Copy</button>process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then
+      s0 <= (others => '0');
+      s1 <= (others => '0');
+      s2 <= (others => '0');
+    else
+      s0 <= a * b;
+      s1 <= s0 + offset;
+      s2 <= saturate(s1);
+    end if;
+  end if;
+end process;</pre></div>
+<h3>Interactive pipeline calculator</h3>
+<div class="card">
+<div class="row">
+<label>Combinational delay <input id="delayNs" type="number" min=".1" max="100" step=".1" value="12"> ns</label>
+<label>Pipeline stages <input id="stages" type="number" min="1" max="12" value="3"></label>
+<label>Margin <input id="marginPct" type="number" min="0" max="80" value="15">%</label>
+<button class="btn" id="pipeCalc">Estimate</button>
+</div>
+<p id="pipeResult" class="callout">Idealized stage delay: <b>4.00 ns</b>. With 15% margin, estimated ceiling: <b>212.8 MHz</b>.</p>
+<p class="tiny">This is a conceptual estimate, not static timing analysis. Routing, clock uncertainty, setup time, skew, resource mapping, fanout, and implementation choices materially affect results.</p>
+</div>
+<h3>Clock enable versus generated clock</h3>
+<div class="callout success"><b>Usually prefer a clock enable.</b> A clock enable keeps state updates in the original clock domain and gives implementation tools a clearer path to use dedicated clock-enable resources.</div>
+<pre><button class="copy">Copy</button>process (clk)
+begin
+  if rising_edge(clk) then
+    if tick = '1' then
+      slow_state <= next_state;
+    end if;
+  end if;
+end process;</pre>
+</section>
+
+<section id="fsm">
+<h2>08 · Finite-state machines <a class="anchor" href="#fsm">#</a></h2>
+<p>An FSM is state plus transition logic plus output logic. Enumerated states improve readability and make review easier.</p>
+<div class="visual">
+<svg id="fsmSvg" viewBox="0 0 820 250" class="mermaidish" role="img" aria-label="FSM diagram">
+<defs><marker id="fsmArrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#56d6c9"/></marker></defs>
+<rect class="node fsm-node" data-state="IDLE" x="55" y="85" width="155" height="75" rx="18"/><text x="132" y="128" text-anchor="middle">IDLE</text>
+<rect class="node fsm-node" data-state="LOAD" x="330" y="25" width="155" height="75" rx="18"/><text x="407" y="68" text-anchor="middle">LOAD</text>
+<rect class="node fsm-node" data-state="RUN" x="330" y="150" width="155" height="75" rx="18"/><text x="407" y="193" text-anchor="middle">RUN</text>
+<rect class="node fsm-node" data-state="DONE" x="610" y="85" width="155" height="75" rx="18"/><text x="687" y="128" text-anchor="middle">DONE</text>
+<line x1="210" y1="112" x2="326" y2="74" marker-end="url(#fsmArrow)"/><text x="267" y="82">start</text>
+<line x1="407" y1="100" x2="407" y2="146" marker-end="url(#fsmArrow)"/><text x="420" y="126">loaded</text>
+<line x1="485" y1="188" x2="606" y2="140" marker-end="url(#fsmArrow)"/><text x="540" y="180">last</text>
+<path d="M687 161 C687 227,132 232,132 164" fill="none" marker-end="url(#fsmArrow)"/><text x="390" y="239">ack</text>
+</svg>
+</div>
+<div class="row no-print"><button class="btn" data-fsm="IDLE">IDLE</button><button class="btn" data-fsm="LOAD">LOAD</button><button class="btn" data-fsm="RUN">RUN</button><button class="btn" data-fsm="DONE">DONE</button><span class="chip" id="fsmLabel">Selected: IDLE</span></div>
+<h3>Two-process FSM template</h3>
+<pre><button class="copy">Copy</button>type state_t is (IDLE, LOAD, RUN, DONE);
+signal state, state_n : state_t := IDLE;
+
+state_reg : process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then
+      state <= IDLE;
+    else
+      state <= state_n;
+    end if;
+  end if;
+end process;
+
+next_logic : process (all)
+begin
+  state_n <= state;                  -- default: hold state
+  busy    <= '0';
+  valid   <= '0';
+
+  case state is
+    when IDLE =>
+      if start = '1' then state_n <= LOAD; end if;
+    when LOAD =>
+      busy <= '1';
+      if loaded = '1' then state_n <= RUN; end if;
+    when RUN =>
+      busy <= '1';
+      if last = '1' then state_n <= DONE; end if;
+    when DONE =>
+      valid <= '1';
+      if ack = '1' then state_n <= IDLE; end if;
+  end case;
+end process;</pre>
+<div class="callout"><b>Review checklist:</b> Reset state is explicit. Default assignments exist. Every state has defined outputs. Illegal or recovery behavior is intentional. Transition conditions match protocol assumptions.</div>
+</section>
+
+<section id="hierarchy">
+<h2>09 · Hierarchy, generics, instantiation, and generate <a class="anchor" href="#hierarchy">#</a></h2>
+<h3>Direct entity instantiation</h3>
+<pre><button class="copy">Copy</button>u_fifo : entity work.sync_fifo(rtl)
+  generic map (
+    DATA_WIDTH => 32,
+    DEPTH      => 512
+  )
+  port map (
+    clk     => clk,
+    rst     => rst,
+    wr_en   => wr_en,
+    wr_data => wr_data,
+    rd_en   => rd_en,
+    rd_data => rd_data,
+    empty   => empty,
+    full    => full
+  );</pre>
+<p>Direct entity instantiation is often simpler than declaring a component separately. Components remain relevant in some configuration and legacy flows.</p>
+<h3>Conditional and iterative generation</h3>
+<div class="grid">
+<div class="card"><h4>If-generate</h4><pre><button class="copy">Copy</button>g_with_parity : if ENABLE_PARITY generate
+  parity <= xor payload;
+end generate;
+
+g_without_parity : if not ENABLE_PARITY generate
+  parity <= '0';
+end generate;</pre></div>
+<div class="card"><h4>For-generate</h4><pre><button class="copy">Copy</button>g_lane : for i in 0 to LANES - 1 generate
+  u_lane : entity work.lane(rtl)
+    port map (
+      clk => clk,
+      din => din(i),
+      q   => q(i)
+    );
+end generate;</pre></div>
+</div>
+<h3>Elaboration visual</h3>
+<div class="visual">
+<svg viewBox="0 0 920 240" class="mermaidish">
+<rect class="hot" x="355" y="20" width="210" height="55" rx="10"/><text x="460" y="53" text-anchor="middle">top_level</text>
+<rect class="node" x="65" y="140" width="180" height="55" rx="10"/><text x="155" y="173" text-anchor="middle">u_control</text>
+<rect class="node" x="285" y="140" width="180" height="55" rx="10"/><text x="375" y="173" text-anchor="middle">g_lane(0).u_lane</text>
+<rect class="node" x="505" y="140" width="180" height="55" rx="10"/><text x="595" y="173" text-anchor="middle">g_lane(1).u_lane</text>
+<rect class="gold" x="725" y="140" width="150" height="55" rx="10"/><text x="800" y="173" text-anchor="middle">u_fifo</text>
+<line x1="460" y1="75" x2="155" y2="136"/><line x1="460" y1="75" x2="375" y2="136"/><line x1="460" y1="75" x2="595" y2="136"/><line x1="460" y1="75" x2="800" y2="136"/>
+</svg></div>
+<div class="callout warn"><b>Generic hygiene:</b> A generic should express a meaningful design dimension or policy. Too many generics can turn one module into a combinatorial testing problem.</div>
+</section>
+
+<section id="packages">
+<h2>10 · Packages, records, functions, and procedures <a class="anchor" href="#packages">#</a></h2>
+<p>Packages define shared vocabulary. They are a primary tool for keeping protocol types, constants, helper functions, and interface contracts consistent.</p>
+<div class="grid">
+<div class="card"><h3>Package declaration</h3><pre><button class="copy">Copy</button>package stream_pkg is
+  subtype byte_t is std_logic_vector(7 downto 0);
+
+  type stream_t is record
+    data  : byte_t;
+    valid : std_logic;
+    last  : std_logic;
+  end record;
+
+  function parity_even(x : std_logic_vector)
+    return std_logic;
+end package;</pre></div>
+<div class="card"><h3>Package body</h3><pre><button class="copy">Copy</button>package body stream_pkg is
+  function parity_even(x : std_logic_vector)
+    return std_logic is
+    variable p : std_logic := '0';
+  begin
+    for i in x'range loop
+      p := p xor x(i);
+    end loop;
+    return p;
+  end function;
+end package body;</pre></div>
+</div>
+<h3>Function or procedure?</h3>
+<table><tr><th>Construct</th><th>Good fit</th><th>Review concern</th></tr>
+<tr><td>Function</td><td>Pure calculation with a return value; combinational transformation; reusable conversion.</td><td>Make side effects and synthesis implications obvious. Pure functions are easier to reason about.</td></tr>
+<tr><td>Procedure</td><td>Multi-output operation, testbench action, transaction helper, or repeated sequential pattern.</td><td>Signal versus variable parameters and wait statements materially change where it can be used.</td></tr>
+<tr><td>Record</td><td>Protocol grouping, configuration bundles, testbench transactions.</td><td>Directionality, synthesis boundary support, and interface versioning need discipline.</td></tr></table>
+<div class="callout"><b>API principle:</b> A package is an internal language layer. Use it to remove repetition without hiding critical timing or ownership semantics.</div>
+</section>
+
+<section id="memory">
+<h2>11 · Memory, DSP, and inference-aware RTL <a class="anchor" href="#memory">#</a></h2>
+<p>Inference is a contract between coding style and synthesis pattern recognition. Keep the behavioral intent simple, inspect the synthesized result, and use vendor documentation for device-specific templates.</p>
+<h3>Simple synchronous-read RAM shape</h3>
+<pre><button class="copy">Copy</button>type ram_t is array (0 to DEPTH - 1) of std_logic_vector(DATA_WIDTH - 1 downto 0);
+signal ram : ram_t;
+signal q_r : std_logic_vector(DATA_WIDTH - 1 downto 0);
+
+process (clk)
+begin
+  if rising_edge(clk) then
+    if we = '1' then
+      ram(to_integer(wr_addr)) <= wr_data;
+    end if;
+    q_r <= ram(to_integer(rd_addr));
+  end if;
+end process;
+
+rd_data <= q_r;</pre>
+<div class="grid">
+<div class="card"><h3>Registers</h3><p>Small arrays, shift registers, and high-port-count storage may map into flip-flops or LUT-based resources depending on style and target.</p></div>
+<div class="card"><h3>Block memory</h3><p>Larger memories generally need recognizable read/write timing and supported collision semantics. Resetting every stored bit can interfere with memory inference.</p></div>
+<div class="card"><h3>DSP resources</h3><p>Multiply, multiply-add, and accumulator structures often map to dedicated DSP blocks. Pipeline placement strongly affects achievable frequency.</p></div>
+</div>
+<h3>Inference review loop</h3>
+<ol><li>Write clear behavior using a supported coding template.</li><li>Synthesize early.</li><li>Inspect resource utilization and inferred primitives.</li><li>Inspect timing paths.</li><li>Only then add tool-specific attributes where evidence supports them.</li></ol>
+<div class="callout danger"><b>Avoid cargo-cult attributes.</b> Attributes such as keep, dont-touch, RAM style, or DSP-use directives can preserve a desired implementation, but they can also block optimization. Use them narrowly and document the reason.</div>
+</section>
+
+<section id="testbenches">
+<h2>12 · Testbenches: stimulus, checking, clocks, and completion <a class="anchor" href="#testbenches">#</a></h2>
+<p>A useful testbench is self-checking. A waveform is diagnostic evidence, not the primary assertion mechanism.</p>
+<h3>Self-checking counter testbench</h3>
+<pre><button class="copy">Copy</button>stimulus : process
+  procedure tick(n : positive := 1) is
+  begin
+    for i in 1 to n loop
+      wait until rising_edge(clk);
+    end loop;
+  end procedure;
+begin
+  rst <= '1'; en <= '0';
+  tick(2);
+  rst <= '0'; en <= '1';
+  tick(4);
+
+  assert count = 4
+    report "expected count=4, got " & integer'image(to_integer(count))
+    severity error;
+
+  en <= '0';
+  tick(2);
+
+  assert count = 4
+    report "counter changed while disabled"
+    severity error;
+
+  report "PASS" severity note;
+  wait;
+end process;</pre>
+<h3>Interactive waveform: reset, enable, and registered count</h3>
+<div class="wave-wrap">
+<svg id="waveSvg" viewBox="0 0 1040 305" width="1040" height="305">
+<g id="gridLines"></g><g id="waveLines"></g><g id="waveLabels"></g>
+</svg></div>
+<div class="row no-print">
+<button class="btn" id="wavePlay">Play</button><button class="btn alt" id="waveReset">Reset cursor</button>
+<label>Cycle <input type="range" id="waveCycle" min="0" max="11" value="0"></label><span id="waveReadout" class="chip">cycle 0 · rst=1 · en=0 · count=0</span>
+</div>
+<h3>Testbench patterns</h3>
+<table><tr><th>Pattern</th><th>Purpose</th><th>Example</th></tr>
+<tr><td>Clock procedure</td><td>Centralize edge waiting and reduce timing literals.</td><td><code>tick(5);</code></td></tr>
+<tr><td>Transaction procedure</td><td>Drive and check a bus operation at protocol level.</td><td><code>write_word(x"20", x"DEADBEEF");</code></td></tr>
+<tr><td>Assertion</td><td>Convert a correctness condition into executable evidence.</td><td><code>assert empty = '1' severity error;</code></td></tr>
+<tr><td>Scoreboard</td><td>Compare observed outputs with an expected stream.</td><td>Queue expected transactions, check ordering and payload.</td></tr>
+<tr><td>Coverage model</td><td>Track which behavior classes were exercised.</td><td>Bins for packet length, error type, state path, burst boundary.</td></tr></table>
+</section>
+
+<section id="verification">
+<h2>13 · Verification systems: assertions, regressions, VUnit, and OSVVM <a class="anchor" href="#verification">#</a></h2>
+<p>As designs grow, verification needs organization: reproducible execution, automated checking, isolated tests, logs, coverage intent, and reusable bus-level components.</p>
+<div class="grid">
+<div class="card"><h3>Plain VHDL assertions</h3><pre><button class="copy">Copy</button>assert not (push = '1' and full = '1')
+  report "FIFO overflow attempt"
+  severity error;</pre><p class="small">Keep assertions near the invariant they protect.</p></div>
+<div class="card"><h3>VUnit role</h3><p>VUnit provides a Python-driven project entrypoint, automatic testbench scanning, compilation ordering, incremental recompilation, and libraries for checks, logging, and test execution.</p></div>
+<div class="card"><h3>OSVVM role</h3><p>OSVVM provides a VHDL verification methodology with utility libraries, verification components, scripting, scoreboards, coverage, and transaction-level organization.</p></div>
+</div>
+<h3>Minimal VUnit runner</h3>
+<pre><button class="copy">Copy</button># run.py
+from pathlib import Path
+from vunit import VUnit
+
+root = Path(__file__).parent
+vu = VUnit.from_argv()
+lib = vu.add_library("lib")
+lib.add_source_files(root / "src" / "*.vhd")
+lib.add_source_files(root / "tb" / "*.vhd")
+vu.main()</pre>
+<h3>VUnit-flavored testbench shell</h3>
+<pre><button class="copy">Copy</button>library vunit_lib;
+context vunit_lib.vunit_context;
+
+entity fifo_tb is
+  generic (runner_cfg : string);
+end entity;
+
+architecture tb of fifo_tb is
+begin
+  main : process
+  begin
+    test_runner_setup(runner, runner_cfg);
+
+    while test_suite loop
+      if run("push_then_pop") then
+        -- drive transaction
+        -- check result with VUnit checks
+      elsif run("overflow_guard") then
+        -- verify protected edge case
+      end if;
+    end loop;
+
+    test_runner_cleanup(runner);
+    wait;
+  end process;
+end architecture;</pre>
+<div class="callout"><b>Verification ladder:</b> Start with executable invariants. Add targeted directed tests. Add randomized stimulus where it can reveal meaningful combinations. Track coverage intent. Keep failures reproducible through deterministic seeds and captured configuration.</div>
+</section>
+
+<section id="cdc">
+<h2>14 · Clock domains, reset boundaries, and metastability <a class="anchor" href="#cdc">#</a></h2>
+<p>Clock-domain crossing is not solved by syntax. It is a circuit architecture problem. A receiving register can violate setup or hold requirements when an asynchronous input changes near its sampling edge, creating a metastability risk.</p>
+<h3>Single-bit synchronizer shape</h3>
+<pre><button class="copy">Copy</button>signal sync_ff : std_logic_vector(1 downto 0) := (others => '0');
+
+process (dst_clk)
+begin
+  if rising_edge(dst_clk) then
+    sync_ff(0) <= async_flag;
+    sync_ff(1) <= sync_ff(0);
+  end if;
+end process;
+
+flag_dst <= sync_ff(1);</pre>
+<div class="visual">
+<svg viewBox="0 0 980 205" class="mermaidish">
+<defs><marker id="cdcArrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#56d6c9"/></marker></defs>
+<rect class="node" x="35" y="68" width="180" height="65" rx="12"/><text x="125" y="96" text-anchor="middle">Source domain</text><text x="125" y="118" text-anchor="middle">async_flag</text>
+<rect class="gold" x="300" y="68" width="150" height="65" rx="12"/><text x="375" y="96" text-anchor="middle">sync_ff(0)</text><text x="375" y="118" text-anchor="middle">may resolve</text>
+<rect class="hot" x="535" y="68" width="150" height="65" rx="12"/><text x="610" y="96" text-anchor="middle">sync_ff(1)</text><text x="610" y="118" text-anchor="middle">usable flag</text>
+<rect class="node" x="770" y="68" width="170" height="65" rx="12"/><text x="855" y="96" text-anchor="middle">Destination logic</text><text x="855" y="118" text-anchor="middle">dst_clk domain</text>
+<line x1="215" y1="100" x2="295" y2="100" marker-end="url(#cdcArrow)"/><line x1="450" y1="100" x2="530" y2="100" marker-end="url(#cdcArrow)"/><line x1="685" y1="100" x2="765" y2="100" marker-end="url(#cdcArrow)"/>
+<text x="492" y="35" text-anchor="middle">Both synchronizer registers clocked by dst_clk</text>
+</svg>
+</div>
+<h3>CDC selection matrix</h3>
+<table><tr><th>Crossing</th><th>Typical technique</th><th>Why</th></tr>
+<tr><td>Single-bit level</td><td>Two or more destination-domain synchronizer registers.</td><td>Allows metastability resolution before use.</td></tr>
+<tr><td>Single-cycle pulse</td><td>Pulse stretch, toggle synchronizer, or handshake.</td><td>A narrow pulse can be missed by a slower or unrelated clock.</td></tr>
+<tr><td>Multi-bit configuration</td><td>Handshake, stable-window capture, or encoded protocol.</td><td>Synchronizing bits independently can capture incoherent combinations.</td></tr>
+<tr><td>Streaming data</td><td>Asynchronous FIFO.</td><td>Separates write and read domains with pointer synchronization and storage.</td></tr>
+<tr><td>Reset deassertion</td><td>Domain-aware reset synchronization strategy.</td><td>Asynchronous release near an edge can create inconsistent recovery.</td></tr></table>
+<div class="callout danger"><b>Do not synchronize a bus by synchronizing each bit separately.</b> The destination may observe a combination that never existed in the source domain.</div>
+</section>
+
+<section id="timing">
+<h2>15 · Timing-aware design <a class="anchor" href="#timing">#</a></h2>
+<p>RTL simulation proves behavior under the simulator model. Static timing analysis evaluates whether mapped paths satisfy clock and interface timing constraints after implementation assumptions are applied.</p>
+<div class="visual">
+<svg viewBox="0 0 980 215" class="mermaidish">
+<defs><marker id="timeArrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#56d6c9"/></marker></defs>
+<rect class="hot" x="55" y="72" width="155" height="75" rx="12"/><text x="132" y="104" text-anchor="middle">Launch FF</text><text x="132" y="126" text-anchor="middle">clock edge N</text>
+<rect class="gold" x="330" y="54" width="255" height="112" rx="12"/><text x="458" y="92" text-anchor="middle">Combinational path</text><text x="458" y="118" text-anchor="middle">logic + routing delay</text><text x="458" y="144" text-anchor="middle">fanout · placement · resources</text>
+<rect class="hot" x="710" y="72" width="175" height="75" rx="12"/><text x="797" y="104" text-anchor="middle">Capture FF</text><text x="797" y="126" text-anchor="middle">clock edge N+1</text>
+<line x1="210" y1="110" x2="325" y2="110" marker-end="url(#timeArrow)"/><line x1="585" y1="110" x2="705" y2="110" marker-end="url(#timeArrow)"/>
+<text x="457" y="28" text-anchor="middle">Clock period budget must accommodate the full path and margin</text>
+</svg>
+</div>
+<div class="grid">
+<div class="card"><h3>Setup</h3><p>Data must arrive sufficiently before the receiving edge. Long combinational paths, routing, fanout, and resource choices can violate setup.</p></div>
+<div class="card"><h3>Hold</h3><p>Data must remain stable sufficiently after the receiving edge. Hold is not repaired by simply lowering clock frequency.</p></div>
+<div class="card"><h3>Latency</h3><p>Pipelining often improves maximum frequency by spreading logic across cycles, but increases end-to-end latency and requires protocol alignment.</p></div>
+</div>
+<h3>Timing review checklist</h3>
+<ul>
+<li>Every clock is declared and constrained.</li><li>Generated clocks and asynchronous relationships are modeled intentionally.</li>
+<li>External interfaces have input/output timing constraints where relevant.</li><li>CDC structures match the crossing type.</li>
+<li>Pipeline valid, ready, last, and metadata signals stay aligned with payload.</li><li>False-path and multicycle exceptions are rare, evidence-based, and reviewed.</li>
+</ul>
+<div class="callout warn"><b>Constraint principle:</b> A timing exception is not a performance optimization. It changes what the tool is required to prove.</div>
+</section>
+
+<section id="modern">
+<h2>16 · Modern VHDL: useful VHDL-2008 and VHDL-2019 features <a class="anchor" href="#modern">#</a></h2>
+<p>Use modern constructs when your simulator and synthesis tools support them consistently. Keep a project-level standard policy and test it in continuous integration.</p>
+<h3>High-value VHDL-2008 features</h3>
+<table><tr><th>Feature</th><th>Value</th><th>Example</th></tr>
+<tr><td><code>process(all)</code></td><td>Avoid manually maintained combinational sensitivity lists.</td><td><code>process(all) begin … end process;</code></td></tr>
+<tr><td>Read <code>out</code> ports</td><td>Reduces avoidable internal mirror signals in some designs.</td><td><code>feedback &lt;= output_port;</code></td></tr>
+<tr><td>Context declarations</td><td>Centralize common library/use clauses.</td><td><code>context work.project_context;</code></td></tr>
+<tr><td>Generic packages and types</td><td>Build reusable typed abstractions.</td><td>Parameterized package instances.</td></tr>
+<tr><td>More expressive generate</td><td>Cleaner parameterized structure.</td><td>Conditional and case generate patterns.</td></tr>
+<tr><td>Block comments</td><td>Convenient local commentary where supported.</td><td><code>/* … */</code></td></tr></table>
+<h3>VHDL-2019 direction</h3>
+<p>VHDL-2019 adds further language capabilities, including interface-related improvements. Tool support remains variable. Treat adoption as a compatibility decision, not an automatic upgrade.</p>
+<div class="callout"><b>Practical baseline:</b> VHDL-2008 is a strong default for new projects unless a required tool forces an older subset. Introduce VHDL-2019 features only after verifying the full analyze, simulate, synthesize, implement, and CI path.</div>
+<h3>Compatibility matrix template</h3>
+<table><tr><th>Capability</th><th>Simulator</th><th>Synthesizer</th><th>CI</th><th>Project decision</th></tr>
+<tr><td>VHDL-2008 core</td><td>Confirm</td><td>Confirm</td><td>Compile regression</td><td>Default permitted</td></tr>
+<tr><td><code>process(all)</code></td><td>Confirm</td><td>Confirm</td><td>Lint/build sample</td><td>Permit if green</td></tr>
+<tr><td>Generic package</td><td>Confirm</td><td>Confirm selected use</td><td>Build sample</td><td>Use at stable boundaries</td></tr>
+<tr><td>VHDL-2019 interface feature</td><td>Confirm exact feature</td><td>Confirm exact feature</td><td>Dedicated example</td><td>Opt-in only</td></tr></table>
+</section>
+
+<section id="patterns">
+<h2>17 · Pattern library <a class="anchor" href="#patterns">#</a></h2>
+<p>Use the selector to inspect compact reference patterns. Each pattern is intentionally small enough to paste into a scratch design and adapt.</p>
+<div class="row no-print"><label>Pattern <select id="patternSelect"></select></label><button class="btn" id="patternLoad">Load</button></div>
+<div class="card"><h3 id="patternTitle">Counter with enable</h3><p id="patternNote" class="small"></p><pre><button class="copy">Copy</button><code id="patternCode"></code></pre></div>
+<h3>Pattern index</h3>
+<div class="grid">
+<div class="card"><h4>Datapath</h4><p>Counter, saturating counter, edge detector, shift register, pipeline, accumulator, priority encoder.</p></div>
+<div class="card"><h4>Control</h4><p>FSM shell, ready/valid register stage, timeout watchdog, pulse stretcher, debouncer architecture sketch.</p></div>
+<div class="card"><h4>Integration</h4><p>Two-flop synchronizer, handshake outline, RAM shape, generic hierarchy, package function.</p></div>
+</div>
+</section>
+
+<section id="pitfalls">
+<h2>18 · Failure modes and review heuristics <a class="anchor" href="#pitfalls">#</a></h2>
+<table><tr><th>Failure mode</th><th>Why it happens</th><th>Review response</th></tr>
+<tr><td>Accidental latch</td><td>Combinational output not assigned on every path.</td><td>Use defaults and complete branches.</td></tr>
+<tr><td>Simulation/synthesis mismatch</td><td>Simulation-only timing, unsupported construct, incomplete sensitivity list, uninitialized assumptions.</td><td>Separate RTL from testbench timing, use supported templates, synthesize early.</td></tr>
+<tr><td>Ambiguous numeric intent</td><td>Arithmetic performed on vectors without explicit conversion or legacy packages.</td><td>Use <code>numeric_std</code>, <code>signed</code>, and <code>unsigned</code>.</td></tr>
+<tr><td>Off-by-one counter behavior</td><td>Signal update scheduling misunderstood or terminal count defined inconsistently.</td><td>Specify whether action occurs before, on, or after the terminal cycle and assert it.</td></tr>
+<tr><td>Reset overuse</td><td>Every datapath register is reset without architectural need.</td><td>Reset control state where needed; assess initialization and valid-bit strategies for datapaths.</td></tr>
+<tr><td>Generated fabric clock</td><td>A toggling RTL signal is treated like a clock.</td><td>Prefer clock enable or dedicated clocking resources and explicit constraints.</td></tr>
+<tr><td>Unsound bus CDC</td><td>Each bit synchronized independently.</td><td>Use handshake, FIFO, stable-window, or encoded crossing strategy.</td></tr>
+<tr><td>Waveform-only verification</td><td>Visual inspection substitutes for executable checks.</td><td>Add assertions, scoreboards, and regression automation.</td></tr>
+<tr><td>Unreviewed timing exception</td><td>Constraint suppresses a failing path rather than modeling reality.</td><td>Document the architectural proof and independently review the exception.</td></tr>
+<tr><td>Excessive abstraction</td><td>Packages and generics hide timing ownership or create too many variants.</td><td>Keep interfaces typed but concrete; test supported configurations.</td></tr></table>
+<h3>Code review questions</h3>
+<div class="grid">
+<div class="card"><h4>Hardware</h4><p>What exact resources and state elements are implied? Is the intended inference visible?</p></div>
+<div class="card"><h4>Time</h4><p>Which edge owns each state change? Where does latency enter? Is metadata aligned?</p></div>
+<div class="card"><h4>Boundaries</h4><p>Where do clock domains, reset domains, protocols, and numeric interpretations change?</p></div>
+<div class="card"><h4>Evidence</h4><p>Which assertion or test proves the critical invariant? Which synthesis and timing report confirms implementation assumptions?</p></div>
+</div>
+</section>
+
+<section id="projects">
+<h2>19 · Project ladder: from first circuit to disciplined subsystem <a class="anchor" href="#projects">#</a></h2>
+<table><tr><th>Level</th><th>Build</th><th>Concepts exercised</th><th>Evidence required</th></tr>
+<tr><td>1</td><td>Combinational ALU slice</td><td>Types, case selection, conversions, exhaustive testing</td><td>Self-check all opcode/input classes</td></tr>
+<tr><td>2</td><td>Counter + programmable divider pulse</td><td>Registers, generics, terminal count, enable pulse</td><td>Assertions for pulse cadence and reset</td></tr>
+<tr><td>3</td><td>Traffic-light or packet-control FSM</td><td>Enumerated state, defaults, output ownership</td><td>Transition-path tests and illegal-condition checks</td></tr>
+<tr><td>4</td><td>Synchronous FIFO</td><td>Memory, pointers, full/empty invariants, wraparound</td><td>Scoreboard, overflow/underflow guards, randomized sequences</td></tr>
+<tr><td>5</td><td>Ready/valid pipelined datapath</td><td>Latency, backpressure, alignment, throughput</td><td>Stall tests and transaction scoreboard</td></tr>
+<tr><td>6</td><td>Dual-clock FIFO integration</td><td>CDC architecture, reset-domain reasoning, constraints</td><td>CDC review, randomized clocks, implementation reports</td></tr>
+<tr><td>7</td><td>Reusable IP block with automated regression</td><td>Packages, generics, library structure, CI, documentation</td><td>VUnit/OSVVM regression and compatibility matrix</td></tr></table>
+<div class="callout success"><b>Completion criterion:</b> You understand VHDL at a practical level when you can move from behavior to implied circuit, from circuit to verification evidence, and from RTL to implementation reports without treating any step as a black box.</div>
+</section>
+
+<section id="quiz">
+<h2>20 · Knowledge check <a class="anchor" href="#quiz">#</a></h2>
+<div class="card">
+<div class="row"><span class="chip" id="quizCounter">Question 1</span><span class="chip" id="quizScore">Score 0</span></div>
+<h3 id="quizQuestion"></h3><div id="quizChoices"></div><p id="quizExplain" class="small"></p>
+<button class="btn" id="quizNext">Next question</button>
+</div>
+</section>
+
+<section id="glossary">
+<h2>21 · Glossary <a class="anchor" href="#glossary">#</a></h2>
+<input id="glossSearch" class="toc-search" placeholder="Search glossary…">
+<div class="glossary-grid" id="glossaryGrid"></div>
+</section>
+
+<section id="references">
+<h2>22 · Primary source shelf <a class="anchor" href="#references">#</a></h2>
+<p>This field guide is a practical teaching artifact, not a replacement for the language reference manual, tool documentation, or target-device guidance. The following primary sources are useful anchors.</p>
+<table><tr><th>Source</th><th>Use</th></tr>
+<tr><td><a href="https://standards.ieee.org/ieee/1076/5179/" target="_blank" rel="noreferrer">IEEE 1076-2019</a></td><td>Official standard page for the VHDL language reference manual.</td></tr>
+<tr><td><a href="https://ghdl.github.io/ghdl/" target="_blank" rel="noreferrer">GHDL documentation</a></td><td>Open-source analyzer, compiler, simulator, and experimental synthesis workflow; version and feature notes.</td></tr>
+<tr><td><a href="https://ghdl.github.io/ghdl/using/ImplementationOfVHDL.html" target="_blank" rel="noreferrer">GHDL implementation of VHDL</a></td><td>Supported standard revisions and implementation caveats.</td></tr>
+<tr><td><a href="https://ghdl.github.io/ghdl/using/Simulation.html" target="_blank" rel="noreferrer">GHDL simulation options</a></td><td>Runtime options including assertion handling and stop time.</td></tr>
+<tr><td><a href="https://ghdl.github.io/ghdl/using/Synthesis.html" target="_blank" rel="noreferrer">GHDL synthesis documentation</a></td><td>Experimental synthesis workflow and output options.</td></tr>
+<tr><td><a href="https://vunit.github.io/" target="_blank" rel="noreferrer">VUnit documentation</a></td><td>Automated HDL test framework.</td></tr>
+<tr><td><a href="https://vunit.github.io/user_guide.html" target="_blank" rel="noreferrer">VUnit user guide</a></td><td>Python project entrypoint, source library mapping, scanning, and incremental test workflow.</td></tr>
+<tr><td><a href="https://osvvm.org/" target="_blank" rel="noreferrer">OSVVM</a></td><td>Open-source VHDL verification methodology, libraries, and verification components.</td></tr>
+<tr><td><a href="https://docs.amd.com/r/en-US/ug901-vivado-synthesis" target="_blank" rel="noreferrer">AMD Vivado UG901 synthesis guide</a></td><td>Vendor synthesis support, VHDL coding guidance, constructs, and attributes.</td></tr>
+<tr><td><a href="https://www.intel.com/content/www/us/en/support/programmable/support-resources/design-software/user-guides.html" target="_blank" rel="noreferrer">Intel Quartus Prime user guides</a></td><td>Vendor HDL coding styles, synchronous design practices, compiler, timing, and constraints guidance.</td></tr>
+</table>
+<p class="small">Source shelf checked June 2, 2026. Tool behavior and support matrices can change; confirm against the exact simulator, synthesizer, and FPGA tool versions used by a project.</p>
+</section>
+</main>
+</div>
+<footer>VHDL A-to-Z Interactive Field Guide · self-contained HTML · designed for offline study and engineering reference</footer>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+  const pre=btn.parentElement; const text=pre.innerText.replace(/^Copy\s*/,'');
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',900)}
+  catch{btn.textContent='Select text';setTimeout(()=>btn.textContent='Copy',1200)}
+}));
+$('#tocSearch').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase(); $$('#toc a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none')
+});
+$$('[data-tabs]').forEach(group=>{
+  group.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+    group.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); tab.classList.add('active');
+    const id=tab.dataset.tab; group.parentElement.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.dataset.pane===id))
+  }))
+});
+const checks=$$('[data-check]'); function saveChecks(){
+ const state={};checks.forEach(x=>state[x.dataset.check]=x.checked);localStorage.setItem('vhdl-guide-checks',JSON.stringify(state));updateProgress()
+}
+function updateProgress(){const n=checks.filter(x=>x.checked).length,p=Math.round(100*n/checks.length);$('#progressBar').style.width=p+'%';$('#progressText').textContent=`${n}/${checks.length} checkpoints completed · ${p}%`}
+try{const state=JSON.parse(localStorage.getItem('vhdl-guide-checks')||'{}');checks.forEach(x=>x.checked=!!state[x.dataset.check])}catch{}
+checks.forEach(x=>x.addEventListener('change',saveChecks));updateProgress();
+
+// width inspector
+function widthEstimate(){
+ const a=Math.max(1,+$('#aw').value||1),b=Math.max(1,+$('#bw').value||1),op=$('#op').value; let text='';
+ if(op==='add')text=`For lossless unsigned addition, budget <b>${Math.max(a,b)+1} bits</b>. For modular arithmetic, deliberately keep the chosen output width.`;
+ if(op==='mul')text=`For a full-width unsigned product, budget <b>${a+b} bits</b>. Truncation, rounding, and saturation are separate design decisions.`;
+ if(op==='cmp')text=`A comparison returns a condition bit, but operands still need an intentional interpretation and compatible widths. Consider explicit <b>resize</b> at the boundary.`;
+ $('#widthResult').innerHTML=text
+}
+$('#calcWidth').addEventListener('click',widthEstimate);
+
+// Delta explorer
+let delta=0; let ds={a:'1',b:'0',c:'0'};
+function renderDelta(msg){$('#sigA').textContent=ds.a;$('#sigB').textContent=ds.b;$('#sigC').textContent=ds.c;$('#deltaTag').textContent=`time 0 ns · δ${delta}`;$('#deltaExplain').textContent=msg}
+$('#deltaReset').addEventListener('click',()=>{delta=0;ds={a:'1',b:'0',c:'0'};renderDelta('Initial state: scheduled dependencies have not fully propagated.')});
+$('#deltaAdvance').addEventListener('click',()=>{delta++; const nb=ds.a==='1'?'0':'1', nc=ds.b==='1'?'0':'1';ds={a:ds.a,b:nb,c:nc};
+renderDelta(delta===1?'b reacts to a. c still reflects the prior value of b.':delta===2?'c now reacts to the updated b. The network is stable.':'No further event occurs: the network remains stable.');});
+
+// Pipeline calculator
+function pipeCalc(){const d=Math.max(.01,+$('#delayNs').value||1),s=Math.max(1,+$('#stages').value||1),m=Math.max(0,+$('#marginPct').value||0);const sd=d/s;const freq=1000/(sd*(1+m/100));$('#pipeResult').innerHTML=`Idealized stage delay: <b>${sd.toFixed(2)} ns</b>. With ${m}% margin, estimated ceiling: <b>${freq.toFixed(1)} MHz</b>.`}
+$('#pipeCalc').addEventListener('click',pipeCalc);
+
+// FSM
+function selectFsm(name){$$('.fsm-node').forEach(n=>{n.classList.remove('hot');n.classList.add('node')});const n=$(`.fsm-node[data-state="${name}"]`);n.classList.remove('node');n.classList.add('hot');$('#fsmLabel').textContent='Selected: '+name}
+$$('[data-fsm]').forEach(b=>b.addEventListener('click',()=>selectFsm(b.dataset.fsm)));selectFsm('IDLE');
+
+// Waveform
+const wave={rst:[1,1,0,0,0,0,0,0,0,0,0,0],en:[0,0,1,1,1,1,0,0,1,1,1,0],count:[0,0,0,1,2,3,4,4,4,5,6,7]};
+function pathDigital(vals,y,x0=142,step=70,amp=18){let d=`M${x0} ${y+(vals[0]? -amp:amp)}`;for(let i=1;i<vals.length;i++){const x=x0+i*step,py=y+(vals[i-1]? -amp:amp),ny=y+(vals[i]? -amp:amp);d+=` L${x} ${py} L${x} ${ny}`}d+=` L${x0+vals.length*step} ${y+(vals.at(-1)?-amp:amp)}`;return d}
+function drawWave(cursor=0){
+ const svgNS='http://www.w3.org/2000/svg', grid=$('#gridLines'), lines=$('#waveLines'), labels=$('#waveLabels');grid.innerHTML='';lines.innerHTML='';labels.innerHTML='';
+ for(let i=0;i<=12;i++){let l=document.createElementNS(svgNS,'line');l.setAttribute('x1',142+i*70);l.setAttribute('x2',142+i*70);l.setAttribute('y1',25);l.setAttribute('y2',270);l.setAttribute('class','wave-axis');grid.append(l);let t=document.createElementNS(svgNS,'text');t.setAttribute('x',142+i*70);t.setAttribute('y',18);t.setAttribute('class','wave-label');t.textContent=i;labels.append(t)}
+ [['rst',70,'#f0b35b'],['en',135,'#78b8ff']].forEach(([name,y,color])=>{let p=document.createElementNS(svgNS,'path');p.setAttribute('d',pathDigital(wave[name],y));p.setAttribute('class','wave');p.setAttribute('stroke',color);lines.append(p);let t=document.createElementNS(svgNS,'text');t.setAttribute('x',18);t.setAttribute('y',y+5);t.setAttribute('class','wave-label');t.textContent=name;labels.append(t)});
+ let ct=document.createElementNS(svgNS,'text');ct.setAttribute('x',18);ct.setAttribute('y',215);ct.setAttribute('class','wave-label');ct.textContent='count';labels.append(ct);
+ for(let i=0;i<wave.count.length;i++){let x=142+i*70;let r=document.createElementNS(svgNS,'rect');r.setAttribute('x',x);r.setAttribute('y',188);r.setAttribute('width',70);r.setAttribute('height',40);r.setAttribute('fill',i%2?'#123541':'#102b38');r.setAttribute('stroke','#33515d');lines.append(r);let t=document.createElementNS(svgNS,'text');t.setAttribute('x',x+35);t.setAttribute('y',214);t.setAttribute('text-anchor','middle');t.setAttribute('class','wave-label');t.textContent=wave.count[i];labels.append(t)}
+ let cur=document.createElementNS(svgNS,'line');cur.setAttribute('x1',142+cursor*70);cur.setAttribute('x2',142+cursor*70);cur.setAttribute('y1',23);cur.setAttribute('y2',270);cur.setAttribute('stroke','#ff7b72');cur.setAttribute('stroke-width','3');lines.append(cur);
+ $('#waveReadout').textContent=`cycle ${cursor} · rst=${wave.rst[cursor]} · en=${wave.en[cursor]} · count=${wave.count[cursor]}`;
+}
+let playTimer=null;$('#waveCycle').addEventListener('input',e=>drawWave(+e.target.value));$('#waveReset').addEventListener('click',()=>{$('#waveCycle').value=0;drawWave(0)});
+$('#wavePlay').addEventListener('click',()=>{if(playTimer){clearInterval(playTimer);playTimer=null;$('#wavePlay').textContent='Play';return}$('#wavePlay').textContent='Pause';playTimer=setInterval(()=>{let v=+$('#waveCycle').value;v=(v+1)%12;$('#waveCycle').value=v;drawWave(v)},600)});drawWave(0);
+
+// pattern library
+const patterns=[
+['Counter with enable','A canonical register process with synchronous reset and enable.',`process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then
+      count <= (others => '0');
+    elsif en = '1' then
+      count <= count + 1;
+    end if;
+  end if;
+end process;`],
+['Saturating counter','Stops at maximum rather than wrapping.',`process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then
+      count <= (others => '0');
+    elsif en = '1' and count /= (count'range => '1') then
+      count <= count + 1;
+    end if;
+  end if;
+end process;`],
+['Rising-edge detector','Detects a low-to-high transition after synchronous sampling.',`process (clk)
+begin
+  if rising_edge(clk) then
+    prev  <= input_s;
+    pulse <= input_s and not prev;
+  end if;
+end process;`],
+['Two-flop synchronizer','For a single-bit level crossing into dst_clk. Apply implementation-specific CDC attributes where appropriate.',`process (dst_clk)
+begin
+  if rising_edge(dst_clk) then
+    sync_ff(0) <= async_flag;
+    sync_ff(1) <= sync_ff(0);
+  end if;
+end process;
+
+flag_dst <= sync_ff(1);`],
+['Ready/valid register stage','A compact elastic-stage sketch. Verify exact protocol behavior under stalls.',`ready_in <= ready_out or not valid_r;
+
+process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then
+      valid_r <= '0';
+    elsif ready_in = '1' then
+      valid_r <= valid_in;
+      if valid_in = '1' then
+        data_r <= data_in;
+      end if;
+    end if;
+  end if;
+end process;
+
+valid_out <= valid_r;
+data_out  <= data_r;`],
+['FSM register shell','State register and combinational next-state skeleton.',`type state_t is (IDLE, ACTIVE, DONE);
+signal state, state_n : state_t := IDLE;
+
+process (clk)
+begin
+  if rising_edge(clk) then
+    if rst = '1' then state <= IDLE;
+    else state <= state_n;
+    end if;
+  end if;
+end process;
+
+process (all)
+begin
+  state_n <= state;
+  case state is
+    when IDLE   => if start = '1' then state_n <= ACTIVE; end if;
+    when ACTIVE => if last  = '1' then state_n <= DONE;   end if;
+    when DONE   => if ack   = '1' then state_n <= IDLE;   end if;
+  end case;
+end process;`],
+['Synchronous-read RAM','Simple RAM inference shape; inspect synthesis reports on your target.',`type ram_t is array (0 to DEPTH - 1) of std_logic_vector(DATA_WIDTH - 1 downto 0);
+signal ram : ram_t;
+
+process (clk)
+begin
+  if rising_edge(clk) then
+    if we = '1' then
+      ram(to_integer(wr_addr)) <= wr_data;
+    end if;
+    rd_data <= ram(to_integer(rd_addr));
+  end if;
+end process;`],
+['Timeout watchdog','Reload while activity occurs; pulse when the timer reaches zero.',`process (clk)
+begin
+  if rising_edge(clk) then
+    timeout <= '0';
+    if rst = '1' or kick = '1' then
+      timer <= RELOAD;
+    elsif timer /= 0 then
+      timer <= timer - 1;
+      if timer = 1 then timeout <= '1'; end if;
+    end if;
+  end if;
+end process;`]
+];
+patterns.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=p[0];$('#patternSelect').append(o)});
+function loadPattern(){const p=patterns[+$('#patternSelect').value];$('#patternTitle').textContent=p[0];$('#patternNote').textContent=p[1];$('#patternCode').textContent=p[2]}
+$('#patternLoad').addEventListener('click',loadPattern);loadPattern();
+
+// quiz
+const quiz=[
+['What does a signal assignment inside a process do?',['Immediately changes the signal value','Schedules a signal update','Declares a variable','Creates a new clock domain'],1,'Signal assignment schedules an update. Variables update immediately within sequential execution.'],
+['Which package is the preferred baseline for signed and unsigned arithmetic?',['std_logic_arith','textio','numeric_std','math_real'],2,'IEEE numeric_std defines signed and unsigned arithmetic with explicit intent.'],
+['What is the safest default for a combinational process in VHDL-2008?',['process(all)','process(clk)','wait for 1 ns','No sensitivity rule'],0,'process(all) reduces omissions when combinational inputs evolve.'],
+['Which technique is appropriate for a multi-bit streaming CDC?',['Synchronize every bit independently','Asynchronous FIFO','One inverter per bit','A combinational mux'],1,'An asynchronous FIFO is a standard architectural pattern for streaming data between clock domains.'],
+['Why add pipeline stages?',['To eliminate all verification needs','To spread logic delay across clock cycles','To remove reset design','To make vectors signed'],1,'Pipelining can improve frequency by shortening register-to-register combinational paths, at the cost of latency.'],
+['What is the main purpose of an assertion?',['Replace synthesis','Create an executable correctness condition','Generate a clock','Infer RAM'],1,'Assertions turn design invariants and expected outcomes into executable evidence.'],
+['Which assignment operator updates a variable?',['<=',':=','=>','=='],1,':= updates variables immediately; <= schedules signal updates.'],
+['What should happen before adding tool-specific synthesis attributes?',['Apply attributes everywhere','Inspect synthesis and timing evidence','Remove all registers','Convert all signals to integers'],1,'Attributes should address an observed implementation need rather than act as folklore.']
+];
+let qi=0,score=0,locked=false;
+function renderQuiz(){locked=false;const q=quiz[qi];$('#quizCounter').textContent=`Question ${qi+1}/${quiz.length}`;$('#quizScore').textContent=`Score ${score}`;$('#quizQuestion').textContent=q[0];$('#quizChoices').innerHTML='';$('#quizExplain').textContent='';q[1].forEach((c,i)=>{let b=document.createElement('button');b.textContent=c;b.addEventListener('click',()=>answerQuiz(b,i));$('#quizChoices').append(b)})}
+function answerQuiz(btn,i){if(locked)return;locked=true;const q=quiz[qi];btn.classList.add(i===q[2]?'correct':'incorrect');if(i!==q[2])$('#quizChoices').children[q[2]].classList.add('correct');else score++;$('#quizScore').textContent=`Score ${score}`;$('#quizExplain').textContent=q[3]}
+$('#quizNext').addEventListener('click',()=>{qi=(qi+1)%quiz.length;if(qi===0)score=0;renderQuiz()});renderQuiz();
+
+// glossary
+const glossary={
+'Analysis':'Parsing and semantic checking of design units before elaboration.',
+'Architecture':'An implementation body associated with an entity.',
+'Assertion':'Executable condition used to report or stop on unexpected behavior.',
+'CDC':'Clock-domain crossing: transfer between unrelated or differently constrained clock domains.',
+'Combinational logic':'Logic whose outputs depend on current inputs without intentional state.',
+'Configuration':'A VHDL mechanism for controlling binding of component instances to implementations.',
+'Delta cycle':'A zero-time scheduling step used by the simulator to settle signal updates.',
+'Elaboration':'Construction of the concrete design hierarchy after analysis.',
+'Entity':'The interface contract for a design unit: generics and ports.',
+'FSM':'Finite-state machine: state plus transition and output logic.',
+'Generic':'An elaboration-time parameter for a design unit or package.',
+'Inference':'Recognition of RTL coding shapes as implementation resources such as RAM, DSP, or registers.',
+'Latency':'Elapsed cycles or time from input event to corresponding output event.',
+'Library':'A namespace and storage location for analyzed VHDL design units.',
+'Metastability':'A register condition arising when timing requirements are violated, requiring architectural mitigation at asynchronous boundaries.',
+'numeric_std':'IEEE package defining signed and unsigned arithmetic types and operations.',
+'Package':'A shared declaration unit for types, constants, functions, procedures, and related vocabulary.',
+'Process':'A concurrent statement containing sequential code that resumes on defined events or waits.',
+'Record':'A composite type with named fields.',
+'RTL':'Register-transfer level: clocked state and the combinational transformations between state elements.',
+'Scoreboard':'Verification structure comparing observed transactions with expected transactions.',
+'Setup time':'Required data stability interval before a sampling edge.',
+'Signal':'A scheduled communication object used between concurrent regions.',
+'Sensitivity list':'Signals whose events cause a process to resume.',
+'Synthesis':'Transformation of supported RTL into a hardware netlist.',
+'Testbench':'Simulation-only environment that instantiates, stimulates, and checks a design.',
+'Throughput':'Rate at which transactions can be accepted or produced after pipeline fill.',
+'Variable':'An immediately updated object used within sequential execution.',
+'VHDL-2008':'A widely useful VHDL revision adding features such as process(all) and improved reuse mechanisms.',
+'VHDL-2019':'The current IEEE VHDL language revision, with support varying across tools.'
+};
+function renderGloss(q=''){const grid=$('#glossaryGrid');grid.innerHTML='';Object.entries(glossary).filter(([k,v])=>(k+' '+v).toLowerCase().includes(q.toLowerCase())).forEach(([k,v])=>{let d=document.createElement('div');d.className='term';d.innerHTML=`<b>${k}</b><br><span class="small">${v}</span>`;grid.append(d)})}
+$('#glossSearch').addEventListener('input',e=>renderGloss(e.target.value));renderGloss();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C++ A-to-Z Interactive Guide</title>
+<style>
+:root{
+  --bg:#0b1020;--panel:#121a33;--panel2:#172142;--ink:#eef3ff;--muted:#a9b6d3;--accent:#76e4f7;--accent2:#d6a3ff;--ok:#9cf6bd;--warn:#ffd27a;--bad:#ff8d8d;--code:#07101f;--line:#28365f;
+}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#1d2a55 0,#0b1020 38%,#070b16 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:var(--accent)}
+header{padding:48px 28px 30px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(118,228,247,.12),rgba(214,163,255,.10))}
+h1{font-size:clamp(2.1rem,6vw,5rem);line-height:.95;margin:0 0 14px;letter-spacing:-.06em}.subtitle{font-size:1.1rem;color:var(--muted);max-width:1050px}.pillbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:999px;padding:6px 10px;color:#dbe7ff;font-size:.86rem}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0}.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:18px;background:rgba(7,11,22,.82);backdrop-filter:blur(12px)}.toc h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.toc a{display:block;padding:7px 9px;border-radius:9px;text-decoration:none;color:#dbe7ff;font-size:.9rem}.toc a:hover{background:var(--panel2)}main{padding:28px;max-width:1280px}.card{background:linear-gradient(180deg,rgba(23,33,66,.94),rgba(18,26,51,.94));border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 20px;box-shadow:0 20px 60px rgba(0,0,0,.18)}h2{font-size:2rem;letter-spacing:-.035em;margin:0 0 12px}h3{font-size:1.25rem;margin:22px 0 8px;color:#fff}h4{margin:18px 0 6px;color:#dfe8ff}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.mini{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);padding:14px}.mini b{color:#fff}.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:2px;color:#cde7ff;background:#0d1730;font-size:.78rem}
+pre{background:var(--code);border:1px solid #20305c;border-radius:14px;padding:14px;overflow:auto;position:relative}code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.9rem}.copy{position:absolute;right:8px;top:8px;background:#18264a;color:#e9f1ff;border:1px solid #35508a;border-radius:8px;padding:4px 8px;cursor:pointer}.diagram{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04);padding:14px;margin:12px 0;overflow:auto}.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.node{padding:10px 12px;border-radius:12px;border:1px solid #41598f;background:#0e1830}.arrow{color:var(--accent);font-weight:800}.table{width:100%;border-collapse:collapse;font-size:.94rem}.table th,.table td{border:1px solid var(--line);padding:9px;vertical-align:top}.table th{background:#101936;text-align:left}.table tr:nth-child(even)td{background:rgba(255,255,255,.025)}details{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:#fff}.kbd{font-family:ui-monospace,monospace;background:#0b1328;border:1px solid #31426c;border-bottom-width:3px;border-radius:7px;padding:1px 6px}.warn{border-left:4px solid var(--warn)}.ok{border-left:4px solid var(--ok)}.bad{border-left:4px solid var(--bad)}.twocol{columns:2 360px;column-gap:28px}.quiz button,.runbtn{background:#20335f;color:#fff;border:1px solid #4764a0;border-radius:10px;padding:8px 10px;margin:4px;cursor:pointer}.answer{display:none;margin-top:8px;color:var(--ok)}.canvas{height:230px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,#0d1428,#18244b);position:relative;overflow:hidden}.memory-cell{position:absolute;border-radius:8px;border:1px solid #3d5489;background:#111b35;color:#bcd3ff;padding:6px 8px;font-family:ui-monospace,monospace;font-size:.78rem}.legend{font-size:.85rem;color:var(--muted)}footer{padding:26px;color:var(--muted);border-top:1px solid var(--line)}@media(max-width:900px){.layout{display:block}.toc{position:relative;height:auto}.twocol{columns:1}main{padding:14px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="cpp">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="cpp" data-library-root="../../">
+<header>
+<h1>C++ A-to-Z<br/>Interactive Guide</h1>
+<p class="subtitle">A dense, practical path from first compile to advanced modern C++: compilation, memory, types, object lifetime, RAII, templates, containers, ranges, concurrency, build systems, tooling, ABI, performance, and project architecture.</p>
+<div class="pillbar"><span class="pill">Beginner → Advanced</span><span class="pill">Modern C++20/23 baseline</span><span class="pill">CMake + tooling</span><span class="pill">Visual memory models</span><span class="pill">Exercises + checklists</span></div>
+</header>
+<div class="layout">
+<nav class="toc">
+<h2>Map</h2>
+<a href="#orientation">0. Orientation</a><a href="#setup">1. Setup</a><a href="#compile">2. Compilation Model</a><a href="#syntax">3. Syntax Core</a><a href="#types">4. Types & Values</a><a href="#control">5. Control Flow</a><a href="#functions">6. Functions</a><a href="#memory">7. Memory & Lifetime</a><a href="#classes">8. Classes & RAII</a><a href="#stdlib">9. Standard Library</a><a href="#errors">10. Errors</a><a href="#templates">11. Templates</a><a href="#modern">12. Modern C++</a><a href="#concurrency">13. Concurrency</a><a href="#build">14. Build Systems</a><a href="#architecture">15. Architecture</a><a href="#perf">16. Performance</a><a href="#interop">17. Interop</a><a href="#advanced">18. Advanced Substrate</a><a href="#curriculum">19. Curriculum</a><a href="#refs">20. References</a>
+</nav>
+<main>
+<section id="orientation" class="card"><h2>0. Orientation: What C++ Is</h2><p>C++ is a systems programming language built around <b>zero-overhead abstraction</b>: high-level constructs should compile down to code comparable to hand-written low-level code when used correctly. It gives direct control over memory, object lifetime, layout, ownership, generic programming, and hardware-facing performance.</p><div class="diagram flow"><div class="node">Source .cpp/.hpp</div><div class="arrow">→</div><div class="node">Preprocess</div><div class="arrow">→</div><div class="node">Compile</div><div class="arrow">→</div><div class="node">Object files</div><div class="arrow">→</div><div class="node">Link</div><div class="arrow">→</div><div class="node">Executable / library</div></div><div class="grid"><div class="mini ok"><b>Use C++ when</b><br/>Performance, deterministic lifetime, embedded/hardware, game engines, databases, compilers, robotics, high-throughput servers, native apps, low-latency systems.</div><div class="mini warn"><b>Avoid as first choice when</b><br/>You need rapid CRUD apps, high product iteration speed, low bug surface, easy hiring, or memory safety by default.</div><div class="mini"><b>Current standard posture</b><br/>Use C++20 or C++23 for new learning; know C++11/14/17 because production codebases often live there.</div></div></section>
+
+<section id="setup" class="card"><h2>1. Setup: Toolchains</h2><p>Install a compiler, debugger, formatter, static analyzer, and build system. Prefer a repeatable folder layout from day one.</p><table class="table"><tr><th>Platform</th><th>Compiler</th><th>Install shape</th><th>Notes</th></tr><tr><td>Windows</td><td>MSVC, Clang-cl, MinGW-w64</td><td>Visual Studio Build Tools or MSYS2</td><td>MSVC is native Windows default; Clang-cl can integrate with MSVC ecosystem.</td></tr><tr><td>macOS</td><td>Apple Clang, LLVM Clang</td><td>Xcode Command Line Tools, Homebrew LLVM</td><td>Apple Clang may lag some standard library features.</td></tr><tr><td>Linux</td><td>GCC, Clang</td><td>apt/dnf/pacman</td><td>Install gdb/lldb, cmake, ninja, clang-tidy, clang-format.</td></tr></table><pre><button class="copy">copy</button><code># Linux quick start
+sudo apt update
+sudo apt install build-essential cmake ninja-build gdb clang clang-tidy clang-format
+
+# Compile one file
+g++ -std=c++23 -Wall -Wextra -Wpedantic -O2 main.cpp -o app
+./app</code></pre><details><summary>Minimal VS Code project files</summary><pre><button class="copy">copy</button><code>project/
+  CMakeLists.txt
+  src/main.cpp
+  include/project/library.hpp
+  tests/test_main.cpp
+  .clang-format
+  .gitignore</code></pre></details></section>
+
+<section id="compile" class="card"><h2>2. The Compilation Model</h2><p>C++ does not usually run from source. It transforms translation units into object files, then resolves names and symbols at link time. Header inclusion is textual; this is why include guards, declarations, definitions, and the one-definition rule matter.</p><div class="diagram"><svg width="100%" height="170" viewBox="0 0 960 170"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#76e4f7"/></marker></defs><g fill="#111b35" stroke="#41598f"><rect x="20" y="35" width="140" height="70" rx="12"/><rect x="220" y="35" width="160" height="70" rx="12"/><rect x="440" y="35" width="150" height="70" rx="12"/><rect x="650" y="35" width="130" height="70" rx="12"/><rect x="830" y="35" width="110" height="70" rx="12"/></g><g fill="#eaf1ff" font-size="16" font-family="monospace"><text x="45" y="76">main.cpp</text><text x="238" y="76">preprocessed</text><text x="475" y="76">main.o</text><text x="690" y="76">linker</text><text x="852" y="76">app</text></g><g stroke="#76e4f7" stroke-width="3" marker-end="url(#a)"><line x1="160" y1="70" x2="215" y2="70"/><line x1="380" y1="70" x2="435" y2="70"/><line x1="590" y1="70" x2="645" y2="70"/><line x1="780" y1="70" x2="825" y2="70"/></g><text x="25" y="135" fill="#a9b6d3" font-size="14">Headers are copied in by #include before compilation. Object files contain compiled code plus unresolved symbols.</text></svg></div><pre><button class="copy">copy</button><code>// math.hpp: declaration
+#pragma once
+int add(int a, int b);
+
+// math.cpp: definition
+#include "math.hpp"
+int add(int a, int b) { return a + b; }
+
+// main.cpp: use
+#include &lt;iostream&gt;
+#include "math.hpp"
+int main() { std::cout &lt;&lt; add(2, 3) &lt;&lt; '\n'; }</code></pre><div class="mini bad"><b>Common beginner failure:</b> defining non-inline functions in headers included by multiple .cpp files causes duplicate symbols. Put declarations in headers, definitions in .cpp files, unless using templates, inline functions, or header-only design intentionally.</div></section>
+
+<section id="syntax" class="card"><h2>3. Syntax Core</h2><pre><button class="copy">copy</button><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string name = "Metis";
+    int count = 3;
+    for (int i = 0; i &lt; count; ++i) {
+        std::cout &lt;&lt; "Hello, " &lt;&lt; name &lt;&lt; " #" &lt;&lt; i &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre><div class="grid"><div class="mini"><b>Statements</b><br/>Actions ending in semicolons.</div><div class="mini"><b>Expressions</b><br/>Compute values; can have side effects.</div><div class="mini"><b>Scopes</b><br/>{ } blocks control visibility and lifetime.</div><div class="mini"><b>Namespaces</b><br/>Name grouping; std:: is the standard library namespace.</div></div></section>
+
+<section id="types" class="card"><h2>4. Types, Values, and Initialization</h2><p>C++ is statically typed. Type is not decoration; it controls size, layout, operations, overload selection, construction, destruction, and ABI.</p><table class="table"><tr><th>Category</th><th>Examples</th><th>Use</th><th>Risk</th></tr><tr><td>Fundamental</td><td>int, double, bool, char</td><td>Primitive values</td><td>Overflow, narrowing, platform sizes</td></tr><tr><td>Compound</td><td>pointers, references, arrays</td><td>Indirection and layout</td><td>Dangling, bounds errors</td></tr><tr><td>User-defined</td><td>struct, class, enum class</td><td>Domain modeling</td><td>Bad invariants</td></tr><tr><td>Library</td><td>std::string, vector, optional</td><td>Safe defaults</td><td>Misunderstood ownership/copies</td></tr></table><pre><button class="copy">copy</button><code>int a = 1;        // copy initialization
+int b(2);         // direct initialization
+int c{3};         // list initialization: preferred, rejects narrowing
+auto n = 42;      // int
+const auto pi = 3.14159;
+
+struct Point { double x{}, y{}; };
+Point p{1.0, 2.0};</code></pre><details><summary>Rule: prefer strong domain types over naked primitives</summary><pre><button class="copy">copy</button><code>struct Meters { double value; };
+struct Seconds { double value; };
+
+Meters distance{100.0};
+Seconds time{9.58};
+// Prevents accidentally passing seconds where meters are expected.</code></pre></details></section>
+
+<section id="control" class="card"><h2>5. Control Flow</h2><div class="grid"><div class="mini"><b>if / else</b><br/>Branch on conditions.</div><div class="mini"><b>switch</b><br/>Branch on integral/enumerated cases.</div><div class="mini"><b>for / while</b><br/>Iteration.</div><div class="mini"><b>range-for</b><br/>Preferred collection traversal.</div></div><pre><button class="copy">copy</button><code>#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::vector&lt;int&gt; xs{1, 2, 3, 4};
+    for (int& x : xs) { x *= 2; }
+    for (const int x : xs) { std::cout &lt;&lt; x &lt;&lt; ' '; }
+}</code></pre></section>
+
+<section id="functions" class="card"><h2>6. Functions, Parameters, and Overload Resolution</h2><p>Function design is interface design. Parameter passing encodes ownership, mutation, cost, and lifetime expectations.</p><table class="table"><tr><th>Form</th><th>Meaning</th><th>Example</th></tr><tr><td>T</td><td>Pass by value; copy/move into function</td><td>void set_name(std::string s)</td></tr><tr><td>const T&</td><td>Read without copying</td><td>void print(const User& u)</td></tr><tr><td>T&</td><td>Mutate caller-owned object</td><td>void normalize(Vec& v)</td></tr><tr><td>T*</td><td>Nullable observer or mutation pointer</td><td>void maybe_fill(Buffer* b)</td></tr><tr><td>std::unique_ptr&lt;T&gt;</td><td>Transfer ownership</td><td>void take(std::unique_ptr&lt;T&gt; p)</td></tr></table><pre><button class="copy">copy</button><code>#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void log(std::string_view msg);       // borrowed read-only string-like input
+std::string make_label(int id);       // returns owning string
+void append_suffix(std::string& s);   // mutates caller's string</code></pre></section>
+
+<section id="memory" class="card"><h2>7. Memory, Pointers, References, and Lifetime</h2><p>Most serious C++ failures are lifetime failures. Separate <b>object</b>, <b>storage</b>, <b>name</b>, <b>pointer</b>, and <b>ownership</b>.</p><div class="canvas" id="memviz"><div class="memory-cell" style="left:25px;top:24px">Stack frame<br/>int x = 7</div><div class="memory-cell" style="left:210px;top:70px">Pointer p<br/>address →</div><div class="memory-cell" style="left:410px;top:24px">Heap object<br/>new Widget</div><div class="memory-cell" style="left:690px;top:110px">Freed storage<br/>dangling risk</div></div><p class="legend">Visual rule: a pointer is not the object. A reference is not ownership. A raw pointer should usually mean “observer,” not “owner.”</p><pre><button class="copy">copy</button><code>#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+struct Image { std::vector&lt;unsigned char&gt; pixels; };
+
+std::unique_ptr&lt;Image&gt; load_image(); // sole ownership returned
+void inspect(const Image& img);       // borrow read-only
+void mutate(Image& img);              // borrow mutable</code></pre><details><summary>Manual new/delete: understand it, avoid it</summary><pre><button class="copy">copy</button><code>// Bad default: manual lifetime
+Widget* w = new Widget{};
+use(w);
+delete w;
+
+// Preferred: automatic lifetime / RAII
+auto w = std::make_unique&lt;Widget&gt;();
+use(w.get());</code></pre></details><div class="mini bad"><b>Lifetime traps:</b> returning references to locals, storing string_view to a temporary string, invalidated vector iterators after reallocation, pointer to deleted object, capturing references in async work that outlive scope.</div></section>
+
+<section id="classes" class="card"><h2>8. Classes, RAII, and Object Semantics</h2><p>RAII means Resource Acquisition Is Initialization: construct into a valid state, release in destructor. This is the central C++ safety pattern.</p><pre><button class="copy">copy</button><code>#include &lt;cstdio&gt;
+#include &lt;stdexcept&gt;
+
+class File {
+    std::FILE* f_{};
+public:
+    explicit File(const char* path) : f_(std::fopen(path, "r")) {
+        if (!f_) throw std::runtime_error("open failed");
+    }
+    ~File() { if (f_) std::fclose(f_); }
+
+    File(const File&) = delete;
+    File& operator=(const File&) = delete;
+
+    File(File&& other) noexcept : f_(other.f_) { other.f_ = nullptr; }
+    File& operator=(File&& other) noexcept {
+        if (this != &other) { if (f_) std::fclose(f_); f_ = other.f_; other.f_ = nullptr; }
+        return *this;
+    }
+};</code></pre><div class="grid"><div class="mini ok"><b>Rule of Zero</b><br/>Prefer types made of RAII members so you write no destructor/copy/move manually.</div><div class="mini warn"><b>Rule of Five</b><br/>If you manually manage a resource, define/delete destructor, copy constructor, copy assignment, move constructor, move assignment.</div></div></section>
+
+<section id="stdlib" class="card"><h2>9. Standard Library: Your Default Toolkit</h2><p>Use the standard library first. It gives tested containers, algorithms, strings, views, memory management, concurrency primitives, filesystem, chrono, random, regex, numerics, and more.</p><div class="twocol"><p><span class="tag">vector</span> dynamic contiguous array</p><p><span class="tag">array</span> fixed-size stack-like array</p><p><span class="tag">deque</span> segmented sequence</p><p><span class="tag">map/unordered_map</span> key-value lookup</p><p><span class="tag">string</span> owning text</p><p><span class="tag">string_view</span> borrowed text</p><p><span class="tag">optional</span> maybe value</p><p><span class="tag">variant</span> tagged union</p><p><span class="tag">expected</span> value-or-error in C++23</p><p><span class="tag">span</span> borrowed contiguous sequence</p><p><span class="tag">filesystem</span> paths/files</p><p><span class="tag">chrono</span> time/durations</p></div><pre><button class="copy">copy</button><code>#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::vector&lt;int&gt; xs{5, 1, 4, 2, 3};
+    std::ranges::sort(xs);
+    auto even = [](int n){ return n % 2 == 0; };
+    std::cout &lt;&lt; std::ranges::count_if(xs, even) &lt;&lt; '\n';
+}</code></pre></section>
+
+<section id="errors" class="card"><h2>10. Error Handling</h2><table class="table"><tr><th>Mechanism</th><th>Best use</th><th>Avoid</th></tr><tr><td>Exceptions</td><td>Exceptional failure, constructors, deep stack propagation</td><td>Control flow in hot loops; crossing C ABI boundaries</td></tr><tr><td>std::optional</td><td>Absence without detail</td><td>When caller needs diagnosis</td></tr><tr><td>std::expected</td><td>Value or typed error</td><td>Global catch-all error blob</td></tr><tr><td>Error codes</td><td>System APIs, no-exception codebases</td><td>Ignoring return values</td></tr><tr><td>assert</td><td>Programmer invariants in debug</td><td>User/runtime validation</td></tr></table><pre><button class="copy">copy</button><code>#include &lt;expected&gt;
+#include &lt;string&gt;
+
+std::expected&lt;int, std::string&gt; parse_positive(std::string_view s) {
+    // simplified example
+    if (s.empty()) return std::unexpected("empty input");
+    int value = 0;
+    for (char c : s) {
+        if (c &lt; '0' || c &gt; '9') return std::unexpected("not numeric");
+        value = value * 10 + (c - '0');
+    }
+    if (value &lt;= 0) return std::unexpected("not positive");
+    return value;
+}</code></pre></section>
+
+<section id="templates" class="card"><h2>11. Templates and Generic Programming</h2><p>Templates are compile-time code generation. They let you write algorithms over types while preserving static checking and optimization.</p><pre><button class="copy">copy</button><code>#include &lt;concepts&gt;
+#include &lt;iostream&gt;
+
+template &lt;std::integral T&gt;
+T gcd(T a, T b) {
+    while (b != 0) { T r = a % b; a = b; b = r; }
+    return a;
+}
+
+int main() { std::cout &lt;&lt; gcd(48, 18) &lt;&lt; '\n'; }</code></pre><div class="diagram flow"><div class="node">Template pattern</div><div class="arrow">+</div><div class="node">Concrete types</div><div class="arrow">→</div><div class="node">Instantiated code</div><div class="arrow">→</div><div class="node">Optimized binary</div></div><details><summary>Template mental model</summary><p>A template is not a function yet. It is a recipe. The compiler forms real functions/classes when concrete types require them. Errors often appear at instantiation sites because only then does the compiler know the actual type operations.</p></details></section>
+
+<section id="modern" class="card"><h2>12. Modern C++ Patterns</h2><div class="grid"><div class="mini"><b>auto</b><br/>Use when type is obvious or noisy; avoid hiding important conversions.</div><div class="mini"><b>range-for</b><br/>Prefer simple iteration over index loops.</div><div class="mini"><b>smart pointers</b><br/>unique_ptr for ownership; shared_ptr only for shared lifetime.</div><div class="mini"><b>string_view/span</b><br/>Borrowing views; watch lifetime.</div><div class="mini"><b>constexpr</b><br/>Compile-time evaluation when possible.</div><div class="mini"><b>concepts</b><br/>Readable template constraints.</div><div class="mini"><b>ranges</b><br/>Composable views and algorithms.</div><div class="mini"><b>modules</b><br/>Modern alternative to textual headers, with adoption caveats.</div></div><pre><button class="copy">copy</button><code>#include &lt;ranges&gt;
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::vector xs{1,2,3,4,5,6,7,8};
+    auto pipeline = xs
+        | std::views::filter([](int n){ return n % 2 == 0; })
+        | std::views::transform([](int n){ return n * n; });
+    for (int n : pipeline) std::cout &lt;&lt; n &lt;&lt; ' ';
+}</code></pre></section>
+
+<section id="concurrency" class="card"><h2>13. Concurrency and Parallelism</h2><p>Concurrency is about multiple tasks in flight. Parallelism is simultaneous execution. C++ exposes threads, mutexes, atomics, futures, condition variables, jthread, stop tokens, and parallel algorithms.</p><pre><button class="copy">copy</button><code>#include &lt;thread&gt;
+#include &lt;mutex&gt;
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::mutex m;
+    int total = 0;
+    std::vector&lt;std::jthread&gt; workers;
+    for (int i = 0; i &lt; 4; ++i) {
+        workers.emplace_back([&] {
+            int local = 0;
+            for (int n = 0; n &lt; 10000; ++n) ++local;
+            std::lock_guard lock(m);
+            total += local;
+        });
+    }
+    // jthread joins automatically
+    std::cout &lt;&lt; total &lt;&lt; '\n';
+}</code></pre><div class="mini bad"><b>Data race rule:</b> if two threads access the same memory, at least one writes, and there is no synchronization, behavior is undefined.</div></section>
+
+<section id="build" class="card"><h2>14. Build Systems, CMake, Packages, and Tests</h2><p>For real projects, compile commands should be generated, testable, repeatable, and portable. Use target-based CMake.</p><pre><button class="copy">copy</button><code>cmake_minimum_required(VERSION 3.28)
+project(cpp_guide LANGUAGES CXX)
+
+add_executable(app src/main.cpp src/math.cpp)
+target_compile_features(app PRIVATE cxx_std_23)
+target_include_directories(app PRIVATE include)
+target_compile_options(app PRIVATE -Wall -Wextra -Wpedantic)</code></pre><pre><button class="copy">copy</button><code>cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure</code></pre><div class="grid"><div class="mini"><b>Package managers</b><br/>vcpkg, Conan, system packages, vendoring.</div><div class="mini"><b>Testing</b><br/>Catch2, GoogleTest, doctest.</div><div class="mini"><b>Formatting</b><br/>clang-format committed in repo.</div><div class="mini"><b>Analysis</b><br/>clang-tidy, sanitizers, cppcheck, compiler warnings as gates.</div></div></section>
+
+<section id="architecture" class="card"><h2>15. Project Architecture</h2><p>Good C++ architecture minimizes hidden ownership, build coupling, global state, compile-time blast radius, and undefined behavior surface.</p><table class="table"><tr><th>Layer</th><th>Contents</th><th>Rule</th></tr><tr><td>Domain</td><td>Pure business types and invariants</td><td>No I/O, no framework dependency</td></tr><tr><td>Application</td><td>Use cases, orchestration</td><td>Owns workflows, not hardware details</td></tr><tr><td>Infrastructure</td><td>Files, network, database, OS</td><td>Behind interfaces</td></tr><tr><td>UI/API</td><td>CLI, GUI, service boundary</td><td>Translates external input into domain commands</td></tr></table><pre><button class="copy">copy</button><code>// Interface boundary
+struct Clock {
+    virtual ~Clock() = default;
+    virtual std::chrono::system_clock::time_point now() const = 0;
+};
+
+// Domain code receives a Clock&, not a global function.</code></pre></section>
+
+<section id="perf" class="card"><h2>16. Performance: Measure, Then Tune</h2><p>C++ performance comes from layout, allocation control, branch predictability, cache locality, avoiding unnecessary copies, and letting optimizers see through abstractions.</p><div class="diagram flow"><div class="node">Algorithmic complexity</div><div class="arrow">→</div><div class="node">Data layout</div><div class="arrow">→</div><div class="node">Allocation</div><div class="arrow">→</div><div class="node">CPU cache</div><div class="arrow">→</div><div class="node">Compiler optimization</div></div><table class="table"><tr><th>Symptom</th><th>Likely cause</th><th>First response</th></tr><tr><td>Slow loop</td><td>Bad algorithm or cache misses</td><td>Profile; inspect data layout</td></tr><tr><td>Latency spikes</td><td>Allocations, locks, paging</td><td>Preallocate; reduce contention</td></tr><tr><td>Large binary</td><td>Template/code bloat</td><td>Reduce instantiations; pimpl; explicit instantiation</td></tr><tr><td>Compile slow</td><td>Header coupling</td><td>Forward declarations, modules, unity builds cautiously</td></tr></table><pre><button class="copy">copy</button><code>std::vector&lt;Particle&gt; particles;
+particles.reserve(1'000'000); // avoid repeated reallocations</code></pre></section>
+
+<section id="interop" class="card"><h2>17. Interop: C, OS APIs, Python, Rust, GPU</h2><p>C++ often lives at boundaries. Design boundaries with plain data, clear ownership, explicit allocation rules, and stable ABI surfaces.</p><pre><button class="copy">copy</button><code>// C ABI wrapper for C++ implementation
+extern "C" int add_i32(int a, int b) noexcept {
+    return a + b;
+}</code></pre><div class="grid"><div class="mini"><b>C</b><br/>extern "C", POD structs, no exceptions across boundary.</div><div class="mini"><b>Python</b><br/>pybind11, nanobind, C API.</div><div class="mini"><b>Rust</b><br/>C ABI bridge, cxx crate, bindgen.</div><div class="mini"><b>GPU</b><br/>CUDA, HIP, SYCL, OpenCL depending target stack.</div></div></section>
+
+<section id="advanced" class="card"><h2>18. Advanced Substrate</h2><details open><summary>Undefined behavior</summary><p>Undefined behavior means the standard imposes no requirements. The compiler may optimize under the assumption it never happens. Examples: signed integer overflow, out-of-bounds access, use-after-free, data races, invalid strict aliasing, reading uninitialized objects.</p></details><details><summary>Value categories</summary><p>lvalue, xvalue, prvalue determine binding, move eligibility, overload resolution, and object materialization. You do not need to memorize all edge cases early, but you must understand that <code>std::move</code> is a cast, not a move operation by itself.</p></details><details><summary>ABI and binary compatibility</summary><p>Changing class layout, virtual functions, inline functions, templates, enum sizes, exception settings, allocator assumptions, or standard library versions can break binary compatibility.</p></details><details><summary>Allocators and polymorphic memory resources</summary><p>Use when allocation strategy is part of performance architecture: arenas, monotonic buffers, short-lived request graphs, game frames, real-time-ish workloads.</p></details><details><summary>Coroutines</summary><p>Language machinery for suspend/resume state machines. Powerful but library-dependent; best understood after RAII, templates, and lifetime.</p></details></section>
+
+<section id="curriculum" class="card"><h2>19. A-to-Z Curriculum</h2><table class="table"><tr><th>Stage</th><th>Build</th><th>Concepts</th><th>Exit criteria</th></tr><tr><td>1</td><td>CLI calculator</td><td>compile, variables, functions</td><td>You can build/run/debug single-file programs.</td></tr><tr><td>2</td><td>Text analyzer</td><td>string, vector, maps, files</td><td>You can model data with STL containers.</td></tr><tr><td>3</td><td>Mini database</td><td>classes, RAII, serialization</td><td>You can separate interface/implementation.</td></tr><tr><td>4</td><td>Image filter</td><td>memory layout, performance, spans</td><td>You can reason about contiguous data and cache.</td></tr><tr><td>5</td><td>Threaded file indexer</td><td>jthread, mutex, queues</td><td>You avoid data races and manage cancellation.</td></tr><tr><td>6</td><td>Plugin-based app</td><td>interfaces, dynamic libs, ABI</td><td>You understand boundaries and binary stability.</td></tr><tr><td>7</td><td>Template library</td><td>concepts, ranges, constexpr</td><td>You can write generic code with clear constraints.</td></tr></table><div class="quiz"><h3>Interactive check</h3><p>What should own a heap-allocated object when ownership is exclusive?</p><button onclick="showAnswer('q1')">Show answer</button><div id="q1" class="answer">std::unique_ptr&lt;T&gt;, or better, avoid heap allocation when automatic storage is sufficient.</div></div></section>
+
+<section id="refs" class="card"><h2>20. References and Continuing Study</h2><ul><li><a href="https://isocpp.org/std/the-standard">ISO C++: The Standard</a></li><li><a href="https://en.cppreference.com/w/cpp">cppreference C++ reference</a></li><li><a href="https://en.cppreference.com/w/cpp/compiler_support">cppreference compiler support tables</a></li><li><a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">Official CMake Tutorial</a></li><li><a href="https://clang.llvm.org/">Clang / LLVM C-family frontend</a></li><li><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines">C++ Core Guidelines</a></li><li><a href="https://godbolt.org/">Compiler Explorer</a></li><li><a href="https://github.com/fffaraz/awesome-cpp">Awesome C++ repository list</a></li></ul></section>
+</main>
+</div>
+<footer>Standalone guide. Save locally and open in a browser. All examples are educational; validate production code with compiler warnings, tests, sanitizers, static analysis, and code review.</footer>
+<script>
+document.querySelectorAll('.copy').forEach(btn=>{btn.addEventListener('click',()=>{const code=btn.nextElementSibling.innerText;navigator.clipboard.writeText(code);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900);});});
+function showAnswer(id){document.getElementById(id).style.display='block'}
+const cells=document.querySelectorAll('.memory-cell');cells.forEach((c,i)=>{c.addEventListener('click',()=>{c.style.transform=c.style.transform?'':'scale(1.08)';c.style.borderColor=c.style.transform?'#76e4f7':'#3d5489';});});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dense interactive A-to-Z Prolog guide from first principles through advanced production use.">
+<title>Prolog A-to-Z | Interactive Guide</title>
+<style>
+:root{--bg:#0b1017;--panel:#111a24;--panel2:#172433;--panel3:#1c2d3f;--ink:#edf6ff;--muted:#a4b7c9;--faint:#71879c;--line:#294055;--accent:#7ee787;--accent2:#64d8ff;--accent3:#d2a8ff;--warn:#ffcf70;--danger:#ff8d8d;--shadow:0 18px 55px rgba(0,0,0,.28);--radius:18px;--mono:ui-monospace,SFMono-Regular,Consolas,Liberation Mono,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root[data-theme="light"]{--bg:#f3f7fb;--panel:#ffffff;--panel2:#eef4f9;--panel3:#e5eef6;--ink:#102030;--muted:#40566a;--faint:#64798d;--line:#c8d7e4;--accent:#167d36;--accent2:#007aa3;--accent3:#7950a3;--warn:#945e00;--danger:#a72b2b;--shadow:0 18px 50px rgba(35,60,80,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.58}a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}code,pre{font-family:var(--mono)}code{font-size:.94em;color:var(--accent2)}button,input,select{font:inherit}.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:linear-gradient(180deg,var(--panel),rgba(17,26,36,.97));padding:18px}.brand{display:flex;gap:12px;align-items:center;margin-bottom:15px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:14px;color:var(--accent);font-family:var(--mono);font-weight:800}.brand h1{font-size:1rem;margin:0}.brand small{color:var(--muted)}.sidebar-tools{display:grid;gap:8px;margin-bottom:12px}.sidebar input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 11px}.tool-row{display:flex;gap:8px}.tool-row button,.sidebar button,.trace-controls button,.toggle-row button,.lab-grid button,.term-select{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer}.tool-row button:hover,.trace-controls button:hover,.toggle-row button:hover,.lab-grid button:hover,.term-select:hover{border-color:var(--accent2)}.progress-shell{height:8px;background:var(--panel3);border-radius:100px;overflow:hidden}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}.progress-label{font-size:.77rem;color:var(--muted);display:flex;justify-content:space-between;margin:6px 0 14px}.nav{display:grid;gap:2px}.nav a{display:flex;gap:9px;color:var(--muted);font-size:.82rem;padding:7px 8px;border-radius:8px;text-decoration:none}.nav a span{color:var(--faint);font-family:var(--mono);min-width:22px}.nav a:hover,.nav a.active{background:var(--panel2);color:var(--ink)}.content{min-width:0}.hero{padding:58px clamp(22px,5vw,76px) 42px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 78% 14%,rgba(100,216,255,.13),transparent 32%),radial-gradient(circle at 56% 80%,rgba(126,231,135,.09),transparent 36%)}.hero-inner{max-width:1180px;margin:auto}.eyebrow{letter-spacing:.18em;color:var(--accent);font-size:.73rem;font-weight:800}.hero h1{font-size:clamp(2.5rem,6vw,5.2rem);line-height:.96;margin:.45rem 0 1rem;max-width:940px}.hero p{max-width:900px;color:var(--muted);font-size:1.1rem}.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:25px}.metric{padding:14px;border:1px solid var(--line);background:rgba(17,26,36,.55);border-radius:14px}.metric strong{display:block;font-size:1.35rem;color:var(--accent2)}.metric span{font-size:.76rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.main{max-width:1260px;margin:auto;padding:26px clamp(15px,4vw,54px) 70px}.chapter{scroll-margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(17px,3vw,30px);margin:18px 0}.chapter.hidden{display:none}.chapter-top{display:flex;align-items:start;justify-content:space-between;gap:14px}.chapter h2{font-size:clamp(1.55rem,3vw,2.25rem);margin:.2rem 0 .4rem;line-height:1.08}.chapter h3{margin-top:1.25rem}.chapter h4{margin:.2rem 0}.lede{font-size:1.09rem;color:var(--muted)}.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px}.pill{border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 8px;font-size:.72rem}.study-check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.78rem;white-space:nowrap}.study-check input{accent-color:var(--accent)}.grid{display:grid;gap:13px;margin:14px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card,.concept,.visual-panel,.score-card{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:15px}.concept-num{color:var(--accent);font-family:var(--mono);font-size:.8rem}.concept h3,.concept h4,.card h3{margin-top:0}.panel-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);font-weight:800;margin-bottom:12px}.wide-svg{display:block;width:100%;height:auto}.wide-svg rect{fill:var(--panel3);stroke:var(--line);stroke-width:2}.wide-svg line{stroke:var(--accent2);stroke-width:2}.wide-svg path{fill:var(--accent2)}.wide-svg text{fill:var(--ink);font-family:var(--mono);font-size:16px;text-anchor:middle}.wide-svg .svg-small{font-size:12px;fill:var(--muted)}.code-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:#071018}.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0d1823;color:#a8c3d9;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}.copy-btn{color:#ccefff;border:1px solid #27445a;background:#102231;border-radius:7px;font-size:.72rem;padding:4px 8px;cursor:pointer}.copy-btn.copied{color:#93f29d;border-color:#397d45}pre{overflow:auto;padding:14px;margin:0;color:#d9f2ff;font-size:.84rem;line-height:1.5;tab-size:2}.callout{padding:13px 15px;border-radius:12px;margin:14px 0;border-left:4px solid var(--accent2);background:var(--panel2)}.callout strong{display:block;color:var(--accent2);margin-bottom:3px}.callout.tip{border-left-color:var(--accent)}.callout.tip strong{color:var(--accent)}.callout.warn{border-left-color:var(--warn)}.callout.warn strong{color:var(--warn)}.table-scroll{overflow:auto;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border:1px solid var(--line)}th{background:var(--panel3);color:var(--accent2)}td{background:var(--panel2)}.dense-list{padding-left:20px}.dense-list li{margin:5px 0}.term-buttons,.toggle-row,.trace-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.term-select.active,.toggle-row button.active{border-color:var(--accent);color:var(--accent);background:rgba(126,231,135,.08)}.term-card{display:grid;gap:8px}.term-token-row{display:flex;gap:7px;flex-wrap:wrap}.term-token{background:var(--panel3);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-family:var(--mono)}.term-token strong{color:var(--accent)}.lab-grid{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.lab-grid label{display:grid;gap:5px;color:var(--muted);font-size:.82rem;flex:1;min-width:260px}.lab-grid select,.glossary-search input{width:100%;background:var(--panel3);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px}.lab-output{background:var(--panel3);border:1px solid var(--line);border-radius:11px;padding:12px;min-height:55px;font-family:var(--mono);font-size:.85rem;overflow:auto}.lab-output .success{color:var(--accent)}.lab-output .failure{color:var(--danger)}.trace-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.trace-node{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel3);font-family:var(--mono);font-size:.78rem;margin:6px 0;opacity:.38}.trace-node.active{opacity:1;border-color:var(--accent2)}.trace-node.answer{border-color:var(--accent);color:var(--accent)}.trace-node.fail{border-color:var(--danger);color:var(--danger)}#recursion-stack{display:flex;gap:7px;align-items:end;min-height:175px;padding-top:12px;overflow:auto}.stack-frame{min-width:104px;border:1px solid var(--line);background:var(--panel3);border-radius:10px;padding:9px;font-family:var(--mono);font-size:.76rem}.stack-frame strong{display:block;color:var(--accent)}.domain-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.domain-card{border:1px solid var(--line);background:var(--panel3);border-radius:11px;padding:12px}.domain-card h3{margin:0 0 8px}.domain-values{display:flex;flex-wrap:wrap;gap:5px}.domain-value{font-family:var(--mono);border:1px solid var(--line);padding:4px 7px;border-radius:7px}.domain-value.removed{opacity:.22;text-decoration:line-through}.tabling-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.table-step{border:1px solid var(--line);background:var(--panel3);padding:10px;border-radius:9px;font-family:var(--mono);font-size:.77rem}.table-step.good{border-color:var(--accent)}.table-step.bad{border-color:var(--danger)}.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.check-grid label{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}.glossary-search{display:block;color:var(--muted);font-size:.8rem}.glossary-item h3{margin:0;color:var(--accent2);font-size:1rem}.glossary-item p{margin:.35rem 0 0;font-size:.86rem;color:var(--muted)}.glossary-item.hidden{display:none}.reference-list{padding-left:18px}.reference-list li{margin:5px 0}.quiz-grid{display:grid;gap:12px}.quiz-card{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:13px}.quiz-card h3{font-size:1rem;margin:0 0 8px}.quiz-options{display:grid;gap:6px}.quiz-option{border:1px solid var(--line);background:var(--panel3);color:var(--ink);text-align:left;padding:8px;border-radius:8px;cursor:pointer}.quiz-option:hover{border-color:var(--accent2)}.quiz-option.correct{border-color:var(--accent);color:var(--accent)}.quiz-option.incorrect{border-color:var(--danger);color:var(--danger)}.quiz-feedback{display:none;font-size:.83rem;color:var(--muted);padding-top:8px}.quiz-card.answered .quiz-feedback{display:block}.score-card{font-family:var(--mono);color:var(--accent);margin-bottom:12px}.mobile-menu{display:none;position:fixed;right:14px;bottom:14px;z-index:50;border:1px solid var(--accent2);background:var(--panel);color:var(--ink);border-radius:999px;padding:11px 14px;box-shadow:var(--shadow)}details{border:1px solid var(--line);border-radius:10px;margin:9px 0;background:var(--panel2)}summary{cursor:pointer;padding:9px 11px}.details-body{padding:0 11px 11px;color:var(--muted)}.footer{color:var(--muted);text-align:center;padding:28px;font-size:.8rem}.no-results{display:none;padding:20px;color:var(--warn)}@media(max-width:980px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:40;width:min(88vw,330px);left:-360px;transition:left .22s;box-shadow:var(--shadow)}.sidebar.open{left:0}.mobile-menu{display:block}.hero-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.grid.two,.grid.three,.grid.four,.check-grid,.trace-layout{grid-template-columns:1fr}.hero{padding-top:40px}.hero h1{font-size:3rem}.chapter{padding:16px}.domain-row{grid-template-columns:1fr}.tabling-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="prolog">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="prolog" data-library-root="../../">
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">?-</div><div><h1>Prolog A-to-Z</h1><small>Interactive field guide</small></div></div>
+ <div class="sidebar-tools"><input id="section-search" type="search" placeholder="Search guide"><div class="tool-row"><button id="clear-search" type="button">Clear</button><button id="theme-toggle" type="button">Theme</button></div></div>
+ <div class="progress-shell"><div id="progress-bar" class="progress-bar"></div></div><div class="progress-label"><span id="progress-text">0/25</span><span id="progress-pct">0%</span></div>
+ <nav class="nav"><a href="#orientation" data-nav="orientation"><span>00</span>Orientation</a><a href="#setup" data-nav="setup"><span>01</span>Install and first project</a><a href="#terms" data-nav="terms"><span>02</span>Terms</a><a href="#facts-rules-queries" data-nav="facts-rules-queries"><span>03</span>Facts, rules, queries</a><a href="#unification" data-nav="unification"><span>04</span>Unification</a><a href="#resolution" data-nav="resolution"><span>05</span>Resolution and backtracking</a><a href="#recursion-lists" data-nav="recursion-lists"><span>06</span>Recursion and lists</a><a href="#control" data-nav="control"><span>07</span>Control</a><a href="#arithmetic" data-nav="arithmetic"><span>08</span>Arithmetic</a><a href="#clpfd" data-nav="clpfd"><span>09</span>CLP(FD)</a><a href="#dcg" data-nav="dcg"><span>10</span>DCGs</a><a href="#graphs-tabling" data-nav="graphs-tabling"><span>11</span>Graphs and tabling</a><a href="#modules-projects" data-nav="modules-projects"><span>12</span>Modules and projects</a><a href="#state-io" data-nav="state-io"><span>13</span>State and I/O</a><a href="#testing-debugging" data-nav="testing-debugging"><span>14</span>Testing and debugging</a><a href="#higher-order" data-nav="higher-order"><span>15</span>Higher-order and meta</a><a href="#advanced-runtime" data-nav="advanced-runtime"><span>16</span>Advanced runtime</a><a href="#applications" data-nav="applications"><span>17</span>Applications</a><a href="#dialects" data-nav="dialects"><span>18</span>Dialects</a><a href="#patterns" data-nav="patterns"><span>19</span>Patterns</a><a href="#projects-roadmap" data-nav="projects-roadmap"><span>20</span>Learning path</a><a href="#cheatsheet" data-nav="cheatsheet"><span>21</span>Cheat sheet</a><a href="#glossary" data-nav="glossary"><span>22</span>Glossary</a><a href="#references" data-nav="references"><span>23</span>References</a><a href="#knowledge-check" data-nav="knowledge-check"><span>24</span>Knowledge check</a></nav>
+</aside>
+<div class="content">
+<header class="hero"><div class="hero-inner"><div class="eyebrow">COMPUTER LANGUAGES • RELATIONAL PROGRAMMING</div><h1>Prolog, from facts to governed search.</h1><p>A dense, self-contained guide to the substrate of logic programming: terms, unification, backtracking, recursion, constraints, DCGs, tabling, modules, testing, state boundaries, and production integration. The core is portable. Implementation-specific sections are labeled.</p><div class="hero-grid"><div class="metric"><strong>25</strong><span>chapters</span></div><div class="metric"><strong>6</strong><span>interactive labs</span></div><div class="metric"><strong>30+</strong><span>worked code blocks</span></div><div class="metric"><strong>A → Z</strong><span>learning path</span></div></div></div></header>
+<main class="main"><div id="no-results" class="no-results">No chapters match that search.</div>
+<section id="orientation" class="chapter searchable" data-level="core" data-search="0. what prolog is actually doing orientation logic programming relations search unification backtracking">
+  <div class="chapter-top">
+    <div><div class="eyebrow">ORIENTATION</div><h2>0. What Prolog is actually doing</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="orientation"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">logic programming</span><span class="pill ">relations</span><span class="pill ">search</span><span class="pill ">unification</span><span class="pill ">backtracking</span></div>
+  
+<p class="lede">Prolog is a relational programming language. You describe facts, rules, and constraints. The runtime searches for substitutions that make a query true. It is not primarily a sequence of instructions. The core skill is learning to see a program as a searchable relation.</p>
+<div class="grid three">
+  <article class="concept"><div class="concept-num">01</div><h3>Knowledge</h3><p>Facts state relationships: <code>parent(ada, byron).</code></p></article>
+  <article class="concept"><div class="concept-num">02</div><h3>Inference</h3><p>Rules derive relationships: <code>ancestor(X,Y) :- parent(X,Y).</code></p></article>
+  <article class="concept"><div class="concept-num">03</div><h3>Search</h3><p>Queries ask for bindings: <code>?- ancestor(ada, Who).</code></p></article>
+</div>
+<div class="visual-panel">
+  <div class="panel-title">The relational loop</div>
+  <svg class="wide-svg" viewBox="0 0 920 245" role="img" aria-label="Facts and rules flow into resolution search, producing substitutions or failure">
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+    <rect x="35" y="55" width="170" height="90" rx="16"/><text x="120" y="89">Facts</text><text class="svg-small" x="120" y="116">parent(ada, byron).</text>
+    <rect x="260" y="55" width="190" height="90" rx="16"/><text x="355" y="89">Rules</text><text class="svg-small" x="355" y="116">ancestor(X,Y) :- ...</text>
+    <rect x="520" y="55" width="170" height="90" rx="16"/><text x="605" y="89">Resolution</text><text class="svg-small" x="605" y="116">unify + search</text>
+    <rect x="750" y="30" width="140" height="70" rx="16"/><text x="820" y="62">Bindings</text><text class="svg-small" x="820" y="83">Who = byron</text>
+    <rect x="750" y="125" width="140" height="70" rx="16"/><text x="820" y="157">Failure</text><text class="svg-small" x="820" y="178">false.</text>
+    <line x1="205" y1="100" x2="260" y2="100" marker-end="url(#arrow)"/><line x1="450" y1="100" x2="520" y2="100" marker-end="url(#arrow)"/><line x1="690" y1="88" x2="750" y2="66" marker-end="url(#arrow)"/><line x1="690" y1="113" x2="750" y2="152" marker-end="url(#arrow)"/>
+  </svg>
+</div>
+<div class="table-scroll"><table class=""><thead><tr><th>Concept</th><th>Meaning</th><th>Operational consequence</th></tr></thead><tbody><tr><td>Relation</td><td>A predicate can be read in more than one direction</td><td>Design predicates around meaningful modes, but preserve relationality where practical.</td></tr><tr><td>Unification</td><td>Structural matching with variable binding</td><td>Terms can be both data and patterns.</td></tr><tr><td>Backtracking</td><td>The runtime revisits choice points after failure or a request for another answer</td><td>Clause ordering and goal ordering affect performance and sometimes termination.</td></tr><tr><td>Closed-world assumption</td><td>A failed proof is commonly treated as absence of evidence for the queried goal</td><td>Negation as failure is not classical negation.</td></tr><tr><td>Homoiconic terms</td><td>Programs and data share term structure</td><td>Meta-programming is natural, but can obscure intent if overused.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Recommended default dialect</strong><div>Use SWI-Prolog for this workbook. It provides a broad library, an online environment, PlUnit, tabling, constraints, HTTP libraries, threads, and foreign-language interfaces. The portable core is identified separately.</div></aside>
+
+</section>
+<section id="setup" class="chapter searchable" data-level="core" data-search="1. install, launch, and build the first project foundation installation swipl swish docker project layout">
+  <div class="chapter-top">
+    <div><div class="eyebrow">FOUNDATION</div><h2>1. Install, launch, and build the first project</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="setup"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">installation</span><span class="pill ">swipl</span><span class="pill ">SWISH</span><span class="pill ">Docker</span><span class="pill ">project layout</span></div>
+  
+<p>SWI-Prolog provides stable and development tracks. The stable track is the predictable deployment choice. The development track exposes newer features and fixes. For a first installation, use the stable build unless a guide explicitly depends on a newer development feature.</p>
+<div class="grid two">
+  <article class="card"><h3>Native installation</h3><p>Download the platform-specific installer from the official site. On Ubuntu, the official PPA is preferable to stale distribution packages. On Linux distributions without an up-to-date package, use Flatpak or build from source.</p>
+  <div class="code-wrap"><div class="code-head"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-bash"># Start the interactive top level
+swipl
+
+# Load a source file at startup
+swipl -s app.pl
+
+# Run a goal, then halt
+swipl -q -s app.pl -g main -t halt</code></pre></div></article>
+  <article class="card"><h3>Containerized installation</h3><p>The official Docker library images are Debian Bookworm based and offer stable and development releases.</p>
+  <div class="code-wrap"><div class="code-head"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-bash">docker run --rm -it swipl
+
+# Mount the current project and run its entry file
+docker run --rm -it -v &quot;$PWD:/app&quot; -w /app swipl \
+  swipl -q -s app.pl -g main -t halt</code></pre></div></article>
+</div>
+<h3>A minimal project</h3>
+<div class="code-wrap"><div class="code-head"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-bash">mkdir prolog-notes
+cd prolog-notes
+mkdir -p src test
+# Create src/family.pl and test/family.plt in your editor
+swipl</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>src/family.pl</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% src/family.pl
+:- module(family, [parent/2, ancestor/2]).
+
+parent(ada, byron).
+parent(byron, clara).
+parent(clara, diego).
+
+ancestor(X, Y) :- parent(X, Y).
+ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>Top level</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">?- [src/family].
+true.
+
+?- family:ancestor(ada, Who).
+Who = byron ;
+Who = clara ;
+Who = diego ;
+false.</code></pre></div>
+<div class="table-scroll"><table class=""><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>swipl</code></td><td>Open the interactive top level.</td></tr><tr><td><code>?- [file].</code></td><td>Consult a source file.</td></tr><tr><td><code>?- make.</code></td><td>Reload modified source files.</td></tr><tr><td><code>?- listing(predicate/arity).</code></td><td>Inspect loaded clauses.</td></tr><tr><td><code>?- help(Topic).</code></td><td>Open predicate or topic help.</td></tr><tr><td><code>?- apropos(Word).</code></td><td>Search built-in documentation by keyword.</td></tr><tr><td><code>?- halt.</code></td><td>Exit.</td></tr></tbody></table></div>
+<aside class="callout note"><strong>Run in a browser</strong><div>The official SWI-Prolog home page links to SWISH and SWI-Tinker for browser-based experimentation. Browser environments are useful for learning, but local installation is better for projects and filesystem work.</div></aside>
+
+</section>
+<section id="terms" class="chapter searchable" data-level="core" data-search="2. terms: the substrate of prolog foundation terms atoms variables compounds lists dicts">
+  <div class="chapter-top">
+    <div><div class="eyebrow">FOUNDATION</div><h2>2. Terms: the substrate of Prolog</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="terms"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">terms</span><span class="pill ">atoms</span><span class="pill ">variables</span><span class="pill ">compounds</span><span class="pill ">lists</span><span class="pill ">dicts</span></div>
+  
+<p>Everything begins with terms. A term is one of: a variable, atom, number, string, compound term, list, or implementation-specific extension such as an SWI-Prolog dict. Terms are both your data structures and your query patterns.</p>
+<div class="term-lab visual-panel">
+  <div class="panel-title">Term anatomy explorer</div>
+  <div class="term-buttons" role="tablist">
+    <button class="term-select active" data-term="compound">compound</button><button class="term-select" data-term="list">list</button><button class="term-select" data-term="tree">tree</button><button class="term-select" data-term="dict">SWI dict</button>
+  </div>
+  <div id="term-explorer"></div>
+</div>
+<div class="table-scroll"><table class=""><thead><tr><th>Category</th><th>Examples</th><th>Rules and traps</th></tr></thead><tbody><tr><td>Variables</td><td><code>X</code>, <code>_Result</code>, <code>_</code></td><td>Begin with uppercase or underscore. <code>_</code> is anonymous and each occurrence is independent.</td></tr><tr><td>Atoms</td><td><code>ada</code>, <code>green</code>, <code>'New York'</code>, <code>+</code></td><td>Lowercase bare words or quoted atoms. Atoms are identifiers, not mutable strings.</td></tr><tr><td>Numbers</td><td><code>42</code>, <code>-7</code>, <code>3.14</code></td><td>Numbers are atomic terms. Arithmetic evaluation is explicit.</td></tr><tr><td>Strings</td><td><code>"hello"</code></td><td>SWI-Prolog strings are distinct from atoms and character-code lists. Check dialect behavior.</td></tr><tr><td>Compounds</td><td><code>point(4, 9)</code>, <code>person(ada, role(engineer))</code></td><td>A functor plus ordered arguments. <code>point/2</code> is the predicate indicator form.</td></tr><tr><td>Lists</td><td><code>[]</code>, <code>[a,b,c]</code>, <code>[Head|Tail]</code></td><td>Syntactic sugar for linked <code>./2</code> cells. Proper lists end in <code>[]</code>.</td></tr><tr><td>Dicts</td><td><code>person{{name:ada, role:engineer}}</code></td><td>SWI-specific named-field structure. Use ordinary compounds for portability.</td></tr></tbody></table></div>
+<h3>Terms are trees</h3>
+<div class="code-wrap"><div class="code-head"><span>Term</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">person(ada, address(city(columbus), state(ohio)))</code></pre></div>
+<div class="visual-panel">
+<svg class="wide-svg tree-svg" viewBox="0 0 900 285" aria-label="Tree structure of a compound Prolog term">
+ <line x1="450" y1="48" x2="250" y2="118"/><line x1="450" y1="48" x2="610" y2="118"/>
+ <line x1="610" y1="145" x2="525" y2="220"/><line x1="610" y1="145" x2="705" y2="220"/>
+ <rect x="370" y="14" width="160" height="52" rx="14"/><text x="450" y="45">person/2</text>
+ <rect x="190" y="112" width="120" height="52" rx="14"/><text x="250" y="143">ada</text>
+ <rect x="515" y="112" width="190" height="52" rx="14"/><text x="610" y="143">address/2</text>
+ <rect x="445" y="214" width="160" height="52" rx="14"/><text x="525" y="245">city(columbus)</text>
+ <rect x="635" y="214" width="140" height="52" rx="14"/><text x="705" y="245">state(ohio)</text>
+</svg>
+</div>
+<aside class="callout tip"><strong>Portable default</strong><div>Represent domain entities as compounds whose functors communicate meaning. Use lists for ordered collections, explicit tree terms for recursive structure, and dicts only when SWI-Prolog lock-in is acceptable.</div></aside>
+
+</section>
+<section id="facts-rules-queries" class="chapter searchable" data-level="core" data-search="3. facts, rules, queries, and predicate contracts foundation facts rules queries predicates arity contracts">
+  <div class="chapter-top">
+    <div><div class="eyebrow">FOUNDATION</div><h2>3. Facts, rules, queries, and predicate contracts</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="facts-rules-queries"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">facts</span><span class="pill ">rules</span><span class="pill ">queries</span><span class="pill ">predicates</span><span class="pill ">arity</span><span class="pill ">contracts</span></div>
+  
+<p>A predicate is a named relation with a fixed arity. A fact is a clause with no body. A rule is a clause with a body. A query asks whether a goal can be proven and which substitutions satisfy it.</p>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% Facts
+edge(a, b).
+edge(b, c).
+edge(c, d).
+
+% Rules
+path(X, Y) :- edge(X, Y).
+path(X, Y) :- edge(X, Z), path(Z, Y).
+
+% Queries
+% ?- path(a, d).
+% true.
+% ?- path(a, Node).
+% Node = b ; Node = c ; Node = d ; false.</code></pre></div>
+<div class="grid two">
+<article class="card"><h3>Read declaratively</h3><p><code>path(X,Y)</code> holds when there is a direct edge from <code>X</code> to <code>Y</code>, or when an edge leads from <code>X</code> to an intermediate node <code>Z</code> and a path continues from <code>Z</code> to <code>Y</code>.</p></article>
+<article class="card"><h3>Read operationally</h3><p>Try the first clause. On backtracking, try the second clause. Within a rule body, solve goals from left to right. The runtime explores clauses in source order using depth-first search unless tabling or another facility changes execution.</p></article>
+</div>
+<h3>Write predicate contracts</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">%% path(+From, ?To) is nondet.
+%
+%  True when To is reachable from From.
+%  Assumes the edge graph is acyclic. For cyclic graphs, table path/2.
+path(X, Y) :- edge(X, Y).
+path(X, Y) :- edge(X, Z), path(Z, Y).</code></pre></div>
+<div class="table-scroll"><table class=""><thead><tr><th>Notation</th><th>Meaning</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>+</code></td><td>Expected instantiated input</td><td>Documents intended call modes.</td></tr><tr><td><code>-</code></td><td>Expected unbound output</td><td>Signals construction of a result.</td></tr><tr><td><code>?</code></td><td>Either input or output</td><td>Signals a genuinely relational argument.</td></tr><tr><td><code>det</code></td><td>Exactly one solution</td><td>Useful for API boundaries.</td></tr><tr><td><code>semidet</code></td><td>Zero or one solution</td><td>Common for recognizers and checks.</td></tr><tr><td><code>nondet</code></td><td>Potentially multiple solutions</td><td>Common for generators and search.</td></tr><tr><td><code>multi</code></td><td>At least one, potentially multiple</td><td>Useful when failure is impossible but alternatives exist.</td></tr></tbody></table></div>
+
+</section>
+<section id="unification" class="chapter searchable" data-level="core" data-search="4. unification: structural equality with bindings core mechanism unification bindings dif/2 identity rational trees">
+  <div class="chapter-top">
+    <div><div class="eyebrow">CORE MECHANISM</div><h2>4. Unification: structural equality with bindings</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="unification"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">unification</span><span class="pill ">bindings</span><span class="pill ">dif/2</span><span class="pill ">identity</span><span class="pill ">rational trees</span></div>
+  
+<p>Unification attempts to make two terms identical by binding variables. It descends recursively through term structure. It is not assignment. A variable can become bound once along one search branch; backtracking can undo that binding.</p>
+<div class="visual-panel">
+  <div class="panel-title">Interactive unification laboratory</div>
+  <div class="lab-grid">
+    <label>Choose a pair<select id="unify-preset">
+      <option value="person">person(Name, role(engineer))  ↔  person(ada, Role)</option>
+      <option value="list">[H|T]  ↔  [alpha,beta,gamma]</option>
+      <option value="tree">node(X, left(L), right(R))  ↔  node(7, left(nil), right(node(9)))</option>
+      <option value="fail">point(X, X)  ↔  point(2, 3)</option>
+      <option value="occurs">X  ↔  f(X) (occurs-check discussion)</option>
+    </select></label>
+    <button id="run-unify" type="button">Unify terms</button>
+  </div>
+  <div id="unify-result" class="lab-output"></div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Top level</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">?- person(Name, role(engineer)) = person(ada, Role).
+Name = ada,
+Role = role(engineer).
+
+?- [Head|Tail] = [alpha, beta, gamma].
+Head = alpha,
+Tail = [beta, gamma].
+
+?- point(X, X) = point(2, 3).
+false.</code></pre></div>
+<h3>Equality predicates are not interchangeable</h3>
+<div class="table-scroll"><table class=""><thead><tr><th>Predicate</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>=/2</code></td><td>Unify terms</td><td><code>f(X) = f(a)</code> binds <code>X = a</code>.</td></tr><tr><td><code>\=/2</code></td><td>Terms are not unifiable now</td><td>Useful, but often less declarative than <code>dif/2</code>.</td></tr><tr><td><code>dif/2</code></td><td>Constraint that terms differ</td><td><code>dif(X,a)</code> remains meaningful while <code>X</code> is unbound.</td></tr><tr><td><code>==/2</code></td><td>Terms are already identical, without binding</td><td><code>X == Y</code> is false for distinct unbound variables.</td></tr><tr><td><code>\==/2</code></td><td>Terms are not already identical</td><td>Identity check, not disequality constraint.</td></tr><tr><td><code>=.. /2</code></td><td>Relate a compound term to functor-and-arguments list</td><td><code>point(2,3) =.. [point,2,3]</code>.</td></tr></tbody></table></div>
+<aside class="callout warn"><strong>Occurs check</strong><div>Many Prolog systems permit rational trees by default, so <code>X = f(X)</code> can create a cyclic term. Use <code>unify_with_occurs_check/2</code> when finite-tree safety is required. Cyclic terms can be useful, but accidental cycles complicate traversal and serialization.</div></aside>
+
+</section>
+<section id="resolution" class="chapter searchable" data-level="core" data-search="5. resolution, choice points, and backtracking core mechanism resolution sld choice points depth-first search backtracking">
+  <div class="chapter-top">
+    <div><div class="eyebrow">CORE MECHANISM</div><h2>5. Resolution, choice points, and backtracking</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="resolution"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">resolution</span><span class="pill ">SLD</span><span class="pill ">choice points</span><span class="pill ">depth-first search</span><span class="pill ">backtracking</span></div>
+  
+<p>Prolog explores proof alternatives. Each matching clause or nondeterministic goal can create a choice point. Failure causes the runtime to rewind to the newest remaining choice point, undo bindings created after it, and try the next alternative.</p>
+<div class="visual-panel">
+  <div class="panel-title">Depth-first resolution trace: <code>?- ancestor(ada, Who).</code></div>
+  <div class="trace-controls"><button id="trace-prev" type="button">Previous</button><button id="trace-next" type="button">Next step</button><button id="trace-reset" type="button">Reset</button><span id="trace-count"></span></div>
+  <div class="trace-layout"><div id="trace-tree"></div><div id="trace-explain" class="lab-output"></div></div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">parent(ada, byron).
+parent(byron, clara).
+parent(clara, diego).
+
+ancestor(X, Y) :- parent(X, Y).
+ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).</code></pre></div>
+<h3>Four control questions to ask while reading any predicate</h3>
+<ol class="dense-list">
+<li>Which arguments are bound when the predicate is called?</li>
+<li>Which goals can create alternatives?</li>
+<li>What becomes undone if a later goal fails?</li>
+<li>Could depth-first search descend forever before it reaches a valid alternative?</li>
+</ol>
+<aside class="callout tip"><strong>The declarative and procedural readings coexist</strong><div>Clause order and goal order should not change the intended meaning of a pure relation. They can still radically change termination and performance. Prolog expertise means preserving the relation while engineering an effective search.</div></aside>
+
+</section>
+<section id="recursion-lists" class="chapter searchable" data-level="core" data-search="6. recursion, lists, trees, and difference lists core data flow recursion lists trees accumulators difference lists">
+  <div class="chapter-top">
+    <div><div class="eyebrow">CORE DATA FLOW</div><h2>6. Recursion, lists, trees, and difference lists</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="recursion-lists"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">recursion</span><span class="pill ">lists</span><span class="pill ">trees</span><span class="pill ">accumulators</span><span class="pill ">difference lists</span></div>
+  
+<p>Recursion is not a special trick in Prolog. It is the normal way to describe inductive structure. A list is either empty or a head followed by a tail list. A tree is either a leaf or a node containing smaller trees.</p>
+<div class="grid two">
+<article class="card"><h3>List recursion</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">member_of(X, [X|_]).
+member_of(X, [_|Tail]) :-
+    member_of(X, Tail).
+
+list_length([], 0).
+list_length([_|Tail], N) :-
+    list_length(Tail, N0),
+    N is N0 + 1.</code></pre></div></article>
+<article class="card"><h3>Tree recursion</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">tree_sum(leaf(N), N).
+tree_sum(node(Left, Right), Sum) :-
+    tree_sum(Left, LSum),
+    tree_sum(Right, RSum),
+    Sum is LSum + RSum.</code></pre></div></article>
+</div>
+<div class="visual-panel">
+ <div class="panel-title">Recursive call-stack visualizer</div>
+ <label>Input length <input id="recursion-slider" type="range" min="0" max="8" value="4"> <output id="recursion-value">4</output></label>
+ <div id="recursion-stack"></div>
+</div>
+<h3>Accumulator transformation</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% Straightforward, but builds pending additions
+list_length([], 0).
+list_length([_|Tail], N) :-
+    list_length(Tail, N0),
+    N is N0 + 1.
+
+% Tail-recursive accumulator
+list_length(List, N) :- list_length_(List, 0, N).
+list_length_([], Acc, Acc).
+list_length_([_|Tail], Acc0, N) :-
+    Acc1 is Acc0 + 1,
+    list_length_(Tail, Acc1, N).</code></pre></div>
+<h3>Difference lists</h3>
+<p>A difference list represents a list as a pair <code>Front-Tail</code>, where <code>Tail</code> is the still-open suffix. Concatenation can become unification rather than traversal. DCGs compile into a related two-list threading pattern.</p>
+<div class="visual-panel">
+<svg class="wide-svg" viewBox="0 0 940 220" aria-label="Difference list concatenation through tail unification">
+ <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+ <rect x="40" y="45" width="260" height="75" rx="15"/><text x="170" y="76">[a,b | Tail] - Tail</text><text class="svg-small" x="170" y="101">first open list</text>
+ <rect x="360" y="45" width="220" height="75" rx="15"/><text x="470" y="76">[c,d | Rest] - Rest</text><text class="svg-small" x="470" y="101">second open list</text>
+ <rect x="665" y="45" width="235" height="75" rx="15"/><text x="782" y="76">[a,b,c,d | Rest]</text><text class="svg-small" x="782" y="101">bind Tail = [c,d | Rest]</text>
+ <line x1="300" y1="82" x2="360" y2="82" marker-end="url(#a2)"/><line x1="580" y1="82" x2="665" y2="82" marker-end="url(#a2)"/>
+</svg>
+</div>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">empty_dl(X-X).
+singleton_dl(X, [X|Tail]-Tail).
+append_dl(Front-Middle, Middle-Back, Front-Back).
+
+to_list(List-[], List).</code></pre></div>
+<aside class="callout note"><strong>Choose clarity first</strong><div>Use ordinary lists until profiling or parser design gives a reason to introduce difference lists. Difference lists are powerful because they expose the list tail as an interface, but they are easier to misuse.</div></aside>
+
+</section>
+<section id="control" class="chapter searchable" data-level="core" data-search="7. control constructs without losing the relation intermediate control flow cut once negation as failure dif/2">
+  <div class="chapter-top">
+    <div><div class="eyebrow">INTERMEDIATE</div><h2>7. Control constructs without losing the relation</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="control"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">control flow</span><span class="pill ">cut</span><span class="pill ">once</span><span class="pill ">negation as failure</span><span class="pill ">dif/2</span></div>
+  
+<p>Prolog contains explicit control tools. Use them deliberately. Pure relations and constraints usually compose better than procedural patches.</p>
+<div class="table-scroll"><table class=""><thead><tr><th>Construct</th><th>Meaning</th><th>Typical use</th><th>Risk</th></tr></thead><tbody><tr><td><code>(A, B)</code></td><td>Conjunction</td><td>Both goals must hold, solved left to right</td><td>Poor goal order can hurt performance or termination.</td></tr><tr><td><code>(A ; B)</code></td><td>Disjunction</td><td>Try A, then B on backtracking</td><td>Can hide unrelated cases if overused.</td></tr><tr><td><code>once(Goal)</code></td><td>Commit to first solution of Goal</td><td>Boundary where only one answer is wanted</td><td>Can discard meaningful alternatives.</td></tr><tr><td><code>!</code></td><td>Cut alternatives created since entering the current predicate</td><td>Performance or mutually exclusive clause selection</td><td>Can make meaning depend on clause order.</td></tr><tr><td><code>(If -> Then ; Else)</code></td><td>Committed if-then-else</td><td>Classification and deterministic branching</td><td>Not a general substitute for logical implication.</td></tr><tr><td><code>\+ Goal</code></td><td>Negation as failure</td><td>Test that Goal cannot currently be proven</td><td>Unsound as classical negation with insufficiently instantiated variables.</td></tr><tr><td><code>call(Goal)</code></td><td>Invoke a term as a goal</td><td>Higher-order predicates and meta-programming</td><td>Dynamic dispatch can obscure call graphs.</td></tr></tbody></table></div>
+<h3>Green cut and red cut</h3>
+<div class="grid two">
+<article class="card"><h4>Green cut: same relation, fewer alternatives</h4><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">max(X, Y, X) :- X &gt;= Y, !.
+max(_, Y, Y).</code></pre></div><p>The cut avoids trying the second clause when the first has already established the answer.</p></article>
+<article class="card"><h4>Red cut: changes meaning if moved or removed</h4><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">category(X, child) :- X &lt; 13, !.
+category(X, teen)  :- X &lt; 20, !.
+category(_, adult).</code></pre></div><p>This may be reasonable as deterministic classification, but the procedural dependency should be explicit and tested.</p></article>
+</div>
+<h3>Negation: prefer constructive constraints where possible</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% Fragile when X is not instantiated
+not_ada(X) :- \+ X = ada.
+
+% Relational disequality constraint
+not_ada(X) :- dif(X, ada).</code></pre></div>
+<aside class="callout warn"><strong>Groundness discipline</strong><div>Use <code>\+ Goal</code> when <code>Goal</code> is sufficiently instantiated for the test to mean what you intend. Use <code>dif/2</code> for relational disequality. Use explicit positive modeling when the domain contains meaningful negative facts.</div></aside>
+
+</section>
+<section id="arithmetic" class="chapter searchable" data-level="core" data-search="8. arithmetic: evaluation versus relations intermediate arithmetic is/2 clp(fd) relational arithmetic">
+  <div class="chapter-top">
+    <div><div class="eyebrow">INTERMEDIATE</div><h2>8. Arithmetic: evaluation versus relations</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="arithmetic"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">arithmetic</span><span class="pill ">is/2</span><span class="pill ">CLP(FD)</span><span class="pill ">relational arithmetic</span></div>
+  
+<p>Plain arithmetic predicates are directional. Constraint arithmetic is relational. Understanding the difference prevents a large class of beginner errors.</p>
+<div class="grid two">
+<article class="card"><h3>Evaluation with <code>is/2</code></h3><div class="code-wrap"><div class="code-head"><span>Top level</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">?- X is 2 + 3.
+X = 5.
+
+?- 5 is 2 + 3.
+true.
+
+?- X + 1 is 5.
+ERROR: Arguments are not sufficiently instantiated</code></pre></div><p>The right-hand expression must be evaluable when the goal runs.</p></article>
+<article class="card"><h3>Relations with CLP(FD)</h3><div class="code-wrap"><div class="code-head"><span>SWI-Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- use_module(library(clpfd)).
+
+?- X + 1 #= 5.
+X = 4.
+
+?- X #= Y + 1, Y #= 8.
+X = 9,
+Y = 8.</code></pre></div><p>Constraints propagate information in multiple directions.</p></article>
+</div>
+<div class="table-scroll"><table class=""><thead><tr><th>Plain arithmetic</th><th>CLP(FD) counterpart</th><th>Use</th></tr></thead><tbody><tr><td><code>is</code></td><td><code>#=</code></td><td>Evaluation versus integer equality constraint</td></tr><tr><td><code>=:=</code></td><td><code>#=</code></td><td>Numeric equality test versus equality constraint</td></tr><tr><td><code>=\=</code></td><td><code>#\=</code></td><td>Numeric disequality test versus disequality constraint</td></tr><tr><td><code>&lt;</code></td><td><code>#&lt;</code></td><td>Comparison versus ordering constraint</td></tr><tr><td><code>=&lt;</code></td><td><code>#=&lt;</code></td><td>Comparison versus ordering constraint</td></tr><tr><td><code>&gt;</code></td><td><code>#&gt;</code></td><td>Comparison versus ordering constraint</td></tr><tr><td><code>&gt;=</code></td><td><code>#&gt;=</code></td><td>Comparison versus ordering constraint</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Practical recommendation</strong><div>For integer relations, introduce <code>library(clpfd)</code> early. It usually communicates intent more directly and preserves useful reverse modes. Use <code>is/2</code> when you explicitly want one-way evaluation.</div></aside>
+
+</section>
+<section id="clpfd" class="chapter searchable" data-level="core" data-search="9. constraint logic programming over finite domains intermediate to advanced constraints clp(fd) domains propagation labeling scheduling">
+  <div class="chapter-top">
+    <div><div class="eyebrow">INTERMEDIATE TO ADVANCED</div><h2>9. Constraint logic programming over finite domains</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="clpfd"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">constraints</span><span class="pill ">CLP(FD)</span><span class="pill ">domains</span><span class="pill ">propagation</span><span class="pill ">labeling</span><span class="pill ">scheduling</span></div>
+  
+<p>Constraint logic programming separates modeling from search. You state domains and relationships first. Then you select a labeling strategy to enumerate concrete solutions. This is one of Prolog's highest-value capabilities for scheduling, allocation, verification, puzzles, and bounded combinatorial design.</p>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- use_module(library(clpfd)).
+
+send_more_money([S,E,N,D,M,O,R,Y]) :-
+    Vars = [S,E,N,D,M,O,R,Y],
+    Vars ins 0..9,
+    all_distinct(Vars),
+    S #\= 0,
+    M #\= 0,
+    1000*S + 100*E + 10*N + D
+  + 1000*M + 100*O + 10*R + E
+  #= 10000*M + 1000*O + 100*N + 10*E + Y,
+    labeling([ffc], Vars).</code></pre></div>
+<div class="visual-panel">
+  <div class="panel-title">Constraint propagation laboratory: <code>X + Y #= 10, X #&lt; Y</code></div>
+  <div class="trace-controls"><button id="clp-prev" type="button">Previous</button><button id="clp-next" type="button">Propagate</button><button id="clp-reset" type="button">Reset</button><span id="clp-count"></span></div>
+  <div id="clp-domains" class="domain-row"></div><div id="clp-explain" class="lab-output"></div>
+</div>
+<h3>The modeling sequence</h3>
+<ol class="dense-list">
+<li>Create variables.</li><li>Attach finite domains with <code>in/2</code> or <code>ins/2</code>.</li><li>Post constraints such as <code>#=/2</code>, <code>all_distinct/1</code>, <code>element/3</code>, <code>cumulative/2</code>, or <code>disjoint2/1</code>.</li><li>Inspect residual constraints while debugging.</li><li>Enumerate with <code>labeling/2</code> only when concrete values are required.</li>
+</ol>
+<div class="table-scroll"><table class=""><thead><tr><th>Domain library</th><th>Domain</th><th>Representative use</th></tr></thead><tbody><tr><td><code>library(clpfd)</code></td><td>Finite-domain integers</td><td>Scheduling, allocation, puzzles, bounded design.</td></tr><tr><td><code>library(clpb)</code></td><td>Booleans</td><td>Verification, covering, boolean formula reasoning.</td></tr><tr><td><code>library(clpq)</code></td><td>Rationals</td><td>Exact linear relationships.</td></tr><tr><td><code>library(clpr)</code></td><td>Reals represented with floating point</td><td>Linear relationships where real-valued modeling is needed.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Model before search</strong><div>Do not interleave ad hoc enumeration with constraints unless required. Good CLP programs post as much information as possible before labeling, allowing propagation to shrink the search space.</div></aside>
+
+</section>
+<section id="dcg" class="chapter searchable" data-level="core" data-search="10. definite clause grammars: parsing and generation intermediate to advanced dcg parsing generation difference lists grammar">
+  <div class="chapter-top">
+    <div><div class="eyebrow">INTERMEDIATE TO ADVANCED</div><h2>10. Definite Clause Grammars: parsing and generation</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="dcg"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">DCG</span><span class="pill ">parsing</span><span class="pill ">generation</span><span class="pill ">difference lists</span><span class="pill ">grammar</span></div>
+  
+<p>DCGs provide a compact grammar notation. They are commonly used for parsing token lists, generating sequences, and threading list state. A DCG rule uses <code>--&gt;</code>. Under expansion, extra arguments carry the remaining input.</p>
+<div class="grid two">
+<article class="card"><h3>Grammar notation</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">sentence --&gt; noun_phrase, verb_phrase.
+noun_phrase --&gt; determiner, noun.
+verb_phrase --&gt; verb, noun_phrase.
+
+determiner --&gt; [the].
+noun --&gt; [cat].
+noun --&gt; [mouse].
+verb --&gt; [chases].</code></pre></div></article>
+<article class="card"><h3>Queries in both directions</h3><div class="code-wrap"><div class="code-head"><span>Top level</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">?- phrase(sentence, [the,cat,chases,the,mouse]).
+true.
+
+?- phrase(sentence, Tokens).
+Tokens = [the, cat, chases, the, cat] ;
+Tokens = [the, cat, chases, the, mouse] ;
+...</code></pre></div></article>
+</div>
+<div class="visual-panel">
+<svg class="wide-svg" viewBox="0 0 940 280" aria-label="DCG expands to predicates threading an input list and remainder list">
+ <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+ <rect x="25" y="40" width="250" height="65" rx="15"/><text x="150" y="78">sentence --&gt; np, vp.</text>
+ <rect x="345" y="40" width="270" height="65" rx="15"/><text x="480" y="67">sentence(In, Out) :-</text><text class="svg-small" x="480" y="89">np(In, Mid), vp(Mid, Out).</text>
+ <rect x="685" y="40" width="225" height="65" rx="15"/><text x="797" y="67">difference-list state</text><text class="svg-small" x="797" y="89">input suffix is threaded</text>
+ <line x1="275" y1="73" x2="345" y2="73" marker-end="url(#a3)"/><line x1="615" y1="73" x2="685" y2="73" marker-end="url(#a3)"/>
+ <rect x="115" y="168" width="700" height="60" rx="15"/><text x="465" y="194">[the, cat, chases, the, mouse]  →  remainder []</text><text class="svg-small" x="465" y="216">phrase(sentence, Tokens, Rest)</text>
+</svg>
+</div>
+<h3>Build parse trees</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">sentence(sentence(NP, VP)) --&gt; noun_phrase(NP), verb_phrase(VP).
+noun_phrase(np(Det, Noun)) --&gt; determiner(Det), noun(Noun).
+verb_phrase(vp(Verb, NP)) --&gt; verb(Verb), noun_phrase(NP).
+
+determiner(det(the)) --&gt; [the].
+noun(noun(cat)) --&gt; [cat].
+noun(noun(mouse)) --&gt; [mouse].
+verb(verb(chases)) --&gt; [chases].</code></pre></div>
+<h3>Embed ordinary goals carefully</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">integer_token(N) --&gt; [Atom], { atom_number(Atom, N) }.
+
+comma_separated([X|Xs]) --&gt; item(X), comma_tail(Xs).
+comma_tail([X|Xs]) --&gt; [&#x27;,&#x27;], item(X), comma_tail(Xs).
+comma_tail([]) --&gt; [].</code></pre></div>
+<aside class="callout tip"><strong>DCG perspective</strong><div>Treat a DCG as a disciplined state-threading abstraction, not only as syntax for natural-language grammars. It is useful for protocol text, configuration formats, compilers, generators, and transformations.</div></aside>
+
+</section>
+<section id="graphs-tabling" class="chapter searchable" data-level="core" data-search="11. graphs, cycles, and tabled execution advanced graphs cycles tabling memoization incremental tabling">
+  <div class="chapter-top">
+    <div><div class="eyebrow">ADVANCED</div><h2>11. Graphs, cycles, and tabled execution</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="graphs-tabling"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">graphs</span><span class="pill ">cycles</span><span class="pill ">tabling</span><span class="pill ">memoization</span><span class="pill ">incremental tabling</span></div>
+  
+<p>Naive recursion over cyclic graphs can loop or repeat work. Tabling memoizes calls and answers. It can improve termination properties for recursive relations and avoid repeated recomputation. In SWI-Prolog, add a <code>table/1</code> directive.</p>
+<div class="grid two">
+<article class="card"><h3>Naive path relation</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">edge(a, b).
+edge(b, c).
+edge(c, a).
+edge(c, d).
+
+path(X, Y) :- edge(X, Y).
+path(X, Y) :- edge(X, Z), path(Z, Y).</code></pre></div><p>A cyclic graph can send depth-first recursion around the cycle repeatedly.</p></article>
+<article class="card"><h3>Tabled path relation</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- table path/2.
+
+edge(a, b).
+edge(b, c).
+edge(c, a).
+edge(c, d).
+
+path(X, Y) :- edge(X, Y).
+path(X, Y) :- edge(X, Z), path(Z, Y).</code></pre></div><p>Calls and answers are tabled, allowing recursive dependencies to converge.</p></article>
+</div>
+<div class="visual-panel">
+  <div class="panel-title">Compare execution models</div>
+  <div class="toggle-row"><button class="table-mode active" data-mode="naive">Naive DFS</button><button class="table-mode" data-mode="tabled">Tabled execution</button></div>
+  <div id="tabling-visual"></div>
+</div>
+<div class="table-scroll"><table class=""><thead><tr><th>Feature</th><th>Purpose</th><th>Notes</th></tr></thead><tbody><tr><td>Variant tabling</td><td>Reuse answers for calls that differ only by variable renaming</td><td>Default style for many tabled predicates.</td></tr><tr><td>Subsumptive tabling</td><td>Allow more general calls to serve specialized calls</td><td>Useful when a general table can cover many patterns.</td></tr><tr><td>Answer subsumption</td><td>Aggregate answers using a declared mode or lattice</td><td>Useful for shortest-path or best-answer patterns.</td></tr><tr><td>Incremental tabling</td><td>Invalidate dependent tables when incremental dynamic facts change</td><td>Useful for derived data over changing knowledge bases.</td></tr><tr><td>Monotonic tabling</td><td>Propagate additions through monotonic dependencies</td><td>Useful when updates only add information.</td></tr></tbody></table></div>
+<aside class="callout warn"><strong>Table deliberately</strong><div>Tabling changes the operational profile and consumes table space. Use it when recursion, cycles, repeated subproblems, or well-founded reasoning justify it. Document table lifetime and invalidation behavior for long-running services.</div></aside>
+
+</section>
+<section id="modules-projects" class="chapter searchable" data-level="core" data-search="12. modules, files, packs, and project architecture production basics modules project layout packs interfaces architecture">
+  <div class="chapter-top">
+    <div><div class="eyebrow">PRODUCTION BASICS</div><h2>12. Modules, files, packs, and project architecture</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="modules-projects"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">modules</span><span class="pill ">project layout</span><span class="pill ">packs</span><span class="pill ">interfaces</span><span class="pill ">architecture</span></div>
+  
+<p>Modules define public interfaces. A module file begins with a <code>module/2</code> directive. Export only the predicates needed by callers. Keep knowledge, inference, adapters, and application boundaries distinct.</p>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% src/routes.pl
+:- module(routes,
+          [ reachable/2,
+            shortest_route/3
+          ]).
+
+:- use_module(library(clpfd)).
+:- use_module(library(lists)).
+
+reachable(From, To) :- ...
+shortest_route(From, To, Route) :- ...</code></pre></div>
+<h3>A durable project layout</h3>
+<div class="code-wrap"><div class="code-head"><span>Project tree</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-bash">my_project/
+├── pack.pl                 # package metadata if distributed as a pack
+├── README.md
+├── src/
+│   ├── domain.pl           # facts and domain terms
+│   ├── inference.pl        # pure relations and constraints
+│   ├── adapters.pl         # I/O boundary
+│   └── app.pl              # startup and orchestration
+├── test/
+│   ├── domain.plt
+│   └── inference.plt
+└── data/
+    └── fixtures.pl</code></pre></div>
+<div class="table-scroll"><table class=""><thead><tr><th>Directive or command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>:- module(name, [public/1]).</code></td><td>Declare a module and exports.</td></tr><tr><td><code>:- use_module(library(lists)).</code></td><td>Import an installed library module.</td></tr><tr><td><code>:- use_module('./domain.pl').</code></td><td>Import a project module by path.</td></tr><tr><td><code>:- ensure_loaded(file).</code></td><td>Load a file without necessarily importing exports.</td></tr><tr><td><code>?- [file].</code></td><td>Consult at the top level.</td></tr><tr><td><code>?- make.</code></td><td>Reload modified files.</td></tr><tr><td><code>swipl pack install &lt;name&gt;</code></td><td>Install a SWI-Prolog community pack.</td></tr></tbody></table></div>
+<h3>Minimal pack metadata</h3>
+<div class="code-wrap"><div class="code-head"><span>pack.pl</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">name(route_tools).
+title(&#x27;Relational route utilities&#x27;).
+version(&#x27;0.1.0&#x27;).
+author(&#x27;Example Author&#x27;, &#x27;author@example.com&#x27;).
+home(&#x27;https://example.invalid/route_tools&#x27;).
+download(&#x27;https://example.invalid/route_tools/releases/*.zip&#x27;).</code></pre></div>
+<aside class="callout tip"><strong>Architecture rule</strong><div>Keep a pure relational core whenever possible. Put filesystem, network, database, clock, and mutation concerns behind explicit adapters. This improves reversibility, testing, reuse, and confidence in search behavior.</div></aside>
+
+</section>
+<section id="state-io" class="chapter searchable" data-level="core" data-search="13. state, dynamic predicates, i/o, exceptions, and cleanup production basics dynamic predicates i/o exceptions cleanup state">
+  <div class="chapter-top">
+    <div><div class="eyebrow">PRODUCTION BASICS</div><h2>13. State, dynamic predicates, I/O, exceptions, and cleanup</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="state-io"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">dynamic predicates</span><span class="pill ">I/O</span><span class="pill ">exceptions</span><span class="pill ">cleanup</span><span class="pill ">state</span></div>
+  
+<p>Pure Prolog relations backtrack cleanly. External state does not. Dynamic database predicates, streams, network calls, and output require explicit lifecycle discipline.</p>
+<div class="grid two">
+<article class="card"><h3>Dynamic facts</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- dynamic cache_entry/2.
+
+remember(Key, Value) :-
+    retractall(cache_entry(Key, _)),
+    assertz(cache_entry(Key, Value)).
+
+forget(Key) :-
+    retractall(cache_entry(Key, _)).</code></pre></div><p>Dynamic database updates persist across backtracking. Treat them as mutable shared state.</p></article>
+<article class="card"><h3>Resource cleanup</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">read_terms(File, Terms) :-
+    setup_call_cleanup(
+        open(File, read, Stream),
+        read_all_terms(Stream, Terms),
+        close(Stream)).</code></pre></div><p>Acquire, use, and release resources even when the body fails or throws.</p></article>
+</div>
+<h3>Exceptions</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">must_be_positive_integer(N) :-
+    (   integer(N), N &gt; 0
+    -&gt;  true
+    ;   throw(error(domain_error(positive_integer, N), _))
+    ).
+
+safe_run(Goal) :-
+    catch(Goal,
+          Error,
+          print_message(error, Error)).</code></pre></div>
+<h3>State tools and their place</h3>
+<div class="table-scroll"><table class=""><thead><tr><th>Tool</th><th>Backtrackable?</th><th>Use carefully for</th></tr></thead><tbody><tr><td>Predicate arguments</td><td>Yes</td><td>Preferred representation of evolving logical state.</td></tr><tr><td>Unification</td><td>Yes</td><td>Local bindings within a proof branch.</td></tr><tr><td><code>asserta/1</code>, <code>assertz/1</code>, <code>retract/1</code></td><td>No</td><td>Mutable knowledge bases, caches, controlled runtime configuration.</td></tr><tr><td>Streams and output</td><td>No</td><td>Adapters, reporting, file and network boundaries.</td></tr><tr><td>SWI transactions</td><td>Database changes are isolated until commit</td><td>Coherent groups of dynamic database changes where supported.</td></tr></tbody></table></div>
+<aside class="callout warn"><strong>Avoid global-variable design by reflex</strong><div>The SWI-Prolog manual explicitly advises first considering terms passed as predicate arguments instead of globally accessible mutable data. Use dynamic facts when the domain truly requires a changing database, not merely because mutation feels familiar.</div></aside>
+
+</section>
+<section id="testing-debugging" class="chapter searchable" data-level="core" data-search="14. testing, tracing, debugging, and profiling production basics plunit testing trace debugger profiling">
+  <div class="chapter-top">
+    <div><div class="eyebrow">PRODUCTION BASICS</div><h2>14. Testing, tracing, debugging, and profiling</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="testing-debugging"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">PlUnit</span><span class="pill ">testing</span><span class="pill ">trace</span><span class="pill ">debugger</span><span class="pill ">profiling</span></div>
+  
+<p>Search behavior is part of correctness. Tests should check success, failure, expected answer sets, and termination-sensitive cases. SWI-Prolog includes PlUnit.</p>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% test/family.plt
+:- begin_tests(family).
+:- use_module(&#x27;../src/family&#x27;).
+
+test(direct_parent) :-
+    parent(ada, byron).
+
+test(not_parent, [fail]) :-
+    parent(ada, diego).
+
+test(descendants, set(Who == [byron, clara, diego])) :-
+    ancestor(ada, Who).
+
+:- end_tests(family).</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-bash">swipl -q -s src/family.pl -s test/family.plt -g run_tests -t halt</code></pre></div>
+<div class="table-scroll"><table class=""><thead><tr><th>Tool</th><th>Example</th><th>Use</th></tr></thead><tbody><tr><td>Trace</td><td><code>?- trace, goal.</code></td><td>Step through call, exit, redo, and fail ports.</td></tr><tr><td>Spy point</td><td><code>?- spy(path/2).</code></td><td>Break when a selected predicate is called.</td></tr><tr><td>Listing</td><td><code>?- listing(path/2).</code></td><td>Inspect loaded clauses.</td></tr><tr><td>Help</td><td><code>?- help(maplist/3).</code></td><td>Read local documentation.</td></tr><tr><td>Apropos</td><td><code>?- apropos(constraint).</code></td><td>Search local help topics.</td></tr><tr><td>Time</td><td><code>?- time(goal).</code></td><td>Measure inferences and elapsed time.</td></tr><tr><td>Profiler</td><td><code>?- profile(goal).</code></td><td>Find costly predicates and call patterns.</td></tr><tr><td>Cross-reference</td><td>IDE or library tooling</td><td>Find undefined or unexpectedly called predicates.</td></tr></tbody></table></div>
+<h3>Trace ports</h3>
+<div class="grid four">
+<article class="concept"><h4>Call</h4><p>Entering a goal.</p></article><article class="concept"><h4>Exit</h4><p>Goal succeeded.</p></article><article class="concept"><h4>Redo</h4><p>Searching for another answer.</p></article><article class="concept"><h4>Fail</h4><p>No remaining proof.</p></article>
+</div>
+<aside class="callout tip"><strong>Test reverse modes selectively</strong><div>A relation that looks mathematically reversible may not terminate in every direction. Test and document the supported modes. Do not imply a mode is supported merely because the syntax permits the call.</div></aside>
+
+</section>
+<section id="higher-order" class="chapter searchable" data-level="core" data-search="15. higher-order programming, terms as data, and meta-programming advanced higher-order maplist call/1 meta-predicates term transformation">
+  <div class="chapter-top">
+    <div><div class="eyebrow">ADVANCED</div><h2>15. Higher-order programming, terms as data, and meta-programming</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="higher-order"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">higher-order</span><span class="pill ">maplist</span><span class="pill ">call/1</span><span class="pill ">meta-predicates</span><span class="pill ">term transformation</span></div>
+  
+<p>Because goals are terms, Prolog supports higher-order patterns naturally. Use library predicates before writing bespoke traversal code. Use meta-programming when it clarifies a reusable structure, not when a direct predicate would be easier to audit.</p>
+<div class="grid two">
+<article class="card"><h3>Higher-order list operations</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">double(X, Y) :- Y is X * 2.
+positive(X) :- X &gt; 0.
+
+?- maplist(double, [1,2,3], Ys).
+Ys = [2,4,6].
+
+?- include(positive, [-2,0,3,7], Ys).
+Ys = [3,7].</code></pre></div></article>
+<article class="card"><h3>Term decomposition</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">?- Term = point(2, 3), Term =.. Parts.
+Term = point(2, 3),
+Parts = [point, 2, 3].
+
+?- functor(Term, node, 3), arg(2, Term, middle).
+Term = node(_, middle, _).</code></pre></div></article>
+</div>
+<h3>Meta-predicate example</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- meta_predicate retry(0, +).
+
+retry(Goal, Attempts) :-
+    between(1, Attempts, _),
+    call(Goal),
+    !.</code></pre></div>
+<h3>Term transformation</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">rewrite(add(0, X), X).
+rewrite(add(X, 0), X).
+rewrite(mul(1, X), X).
+rewrite(mul(X, 1), X).
+rewrite(Term, Term).
+
+simplify(Term0, Term) :-
+    Term0 =.. [F|Args0],
+    maplist(simplify, Args0, Args),
+    Mid =.. [F|Args],
+    rewrite(Mid, Term), !.
+simplify(Term, Term).</code></pre></div>
+<aside class="callout warn"><strong>Auditability boundary</strong><div>Meta-programming can collapse repeated machinery elegantly. It can also make execution paths implicit. Keep public APIs concrete, document meta-predicate declarations, and test generated or transformed terms.</div></aside>
+
+</section>
+<section id="advanced-runtime" class="chapter searchable" data-level="core" data-search="16. coroutining, attributed variables, chr, and continuations advanced coroutining attributed variables chr continuations engines">
+  <div class="chapter-top">
+    <div><div class="eyebrow">ADVANCED</div><h2>16. Coroutining, attributed variables, CHR, and continuations</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="advanced-runtime"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">coroutining</span><span class="pill ">attributed variables</span><span class="pill ">CHR</span><span class="pill ">continuations</span><span class="pill ">engines</span></div>
+  
+<p>Advanced Prolog systems extend plain resolution with delayed goals, attributed variables, constraint solvers, rule-based constraint handling, and continuation mechanisms. These tools are powerful because they alter when and how information propagates.</p>
+<div class="table-scroll"><table class=""><thead><tr><th>Mechanism</th><th>Core idea</th><th>Use</th></tr></thead><tbody><tr><td>Attributed variables</td><td>Attach solver or application metadata to variables</td><td>Foundation for many constraint systems.</td></tr><tr><td><code>freeze/2</code> and <code>when/2</code></td><td>Delay a goal until a variable or condition becomes sufficiently instantiated</td><td>Coroutining, staged computation, safer mode coordination.</td></tr><tr><td>CHR</td><td>Constraint Handling Rules rewrite and simplify a constraint store</td><td>Custom solvers, propagation systems, rule engines.</td></tr><tr><td>Delimited continuations</td><td>Capture and resume delimited portions of control flow with <code>reset/3</code> and <code>shift/1</code></td><td>Coroutines and advanced control abstractions.</td></tr><tr><td>Engines</td><td>Run controlled Prolog computations as answer-producing engines</td><td>Isolation and structured answer production.</td></tr></tbody></table></div>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- use_module(library(when)).
+
+show_product(X, Y) :-
+    when((ground(X), ground(Y)),
+         format(&#x27;~w * ~w = ~w~n&#x27;, [X, Y, X*Y])).</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>CHR sketch</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- use_module(library(chr)).
+:- chr_constraint leq/2.
+
+leq(X, X) &lt;=&gt; true.
+leq(X, Y), leq(Y, X) &lt;=&gt; X = Y.
+leq(X, Y) \ leq(X, Y) &lt;=&gt; true.</code></pre></div>
+<aside class="callout note"><strong>Do not reach for runtime sophistication too early</strong><div>First determine whether ordinary recursion, explicit state threading, CLP(FD), or tabling solves the problem clearly. Add coroutining, CHR, or continuations only when the execution model genuinely benefits.</div></aside>
+
+</section>
+<section id="applications" class="chapter searchable" data-level="core" data-search="17. building applications: http, json, threads, and foreign integration advanced production http json threads foreign interface janus integration">
+  <div class="chapter-top">
+    <div><div class="eyebrow">ADVANCED PRODUCTION</div><h2>17. Building applications: HTTP, JSON, threads, and foreign integration</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="applications"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">HTTP</span><span class="pill ">JSON</span><span class="pill ">threads</span><span class="pill ">foreign interface</span><span class="pill ">Janus</span><span class="pill ">integration</span></div>
+  
+<p>SWI-Prolog is not limited to classroom queries. Its libraries support HTTP servers and clients, JSON handling, threads, semantic-web work, C/C++ foreign predicates, embedding, and Python integration through Janus in supported builds.</p>
+<h3>Minimal HTTP JSON service</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- module(server, [server/1]).
+:- use_module(library(http/thread_httpd)).
+:- use_module(library(http/http_dispatch)).
+:- use_module(library(http/http_json)).
+
+:- http_handler(root(health), health, []).
+
+server(Port) :-
+    http_server(http_dispatch, [port(Port)]).
+
+health(_Request) :-
+    reply_json_dict(_{status: ok, service: prolog_demo}).</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-bash">swipl -q -s src/server.pl -g &quot;server(8080)&quot;</code></pre></div>
+<h3>Thread boundary</h3>
+<div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">worker(Queue) :-
+    thread_get_message(Queue, Message),
+    handle(Message),
+    worker(Queue).
+
+start_worker(Id, Queue) :-
+    message_queue_create(Queue),
+    thread_create(worker(Queue), Id, []).</code></pre></div>
+<h3>Integration map</h3>
+<div class="visual-panel">
+<svg class="wide-svg" viewBox="0 0 940 310" aria-label="Prolog relational core integrated with HTTP, files, database, Python, C and UI adapters">
+ <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+ <rect x="340" y="106" width="260" height="95" rx="20"/><text x="470" y="144">Relational core</text><text class="svg-small" x="470" y="169">facts • rules • constraints • tables</text>
+ <rect x="45" y="30" width="160" height="58" rx="15"/><text x="125" y="65">HTTP / JSON</text>
+ <rect x="45" y="225" width="160" height="58" rx="15"/><text x="125" y="260">Files / RDF</text>
+ <rect x="735" y="30" width="160" height="58" rx="15"/><text x="815" y="65">Python / Janus</text>
+ <rect x="735" y="225" width="160" height="58" rx="15"/><text x="815" y="260">C / C++ FLI</text>
+ <rect x="375" y="245" width="190" height="52" rx="15"/><text x="470" y="276">Threads / queues</text>
+ <line x1="205" y1="70" x2="340" y2="128" marker-end="url(#a4)"/><line x1="205" y1="240" x2="340" y2="182" marker-end="url(#a4)"/><line x1="735" y1="70" x2="600" y2="128" marker-end="url(#a4)"/><line x1="735" y1="240" x2="600" y2="182" marker-end="url(#a4)"/><line x1="470" y1="201" x2="470" y2="245" marker-end="url(#a4)"/>
+</svg>
+</div>
+<div class="table-scroll"><table class=""><thead><tr><th>Boundary</th><th>Use Prolog for</th><th>Use an adapter for</th></tr></thead><tbody><tr><td>HTTP</td><td>Rules, validation, transformations, query composition</td><td>Request parsing, authentication, serialization, lifecycle.</td></tr><tr><td>Database</td><td>Relational inference over retrieved records</td><td>Connection pool, transactions, persistence mappings.</td></tr><tr><td>Python</td><td>Symbolic layer, policy, planning, queryable domain logic</td><td>Numerical libraries, ML stack, surrounding application.</td></tr><tr><td>C/C++</td><td>Logic layer embedded in performance-sensitive systems</td><td>Native functions, device APIs, specialized runtime work.</td></tr><tr><td>Threads</td><td>Independent request or worker coordination</td><td>Queues, shared-state policy, supervision and shutdown.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Production rule</strong><div>Do not allow effectful adapters to leak unpredictably into search. Make external effects explicit, deterministic at the boundary, and tested independently from the relational core.</div></aside>
+
+</section>
+<section id="dialects" class="chapter searchable" data-level="core" data-search="18. dialects, portability, and implementation choice reference dialects swi-prolog scryer gnu prolog portability">
+  <div class="chapter-top">
+    <div><div class="eyebrow">REFERENCE</div><h2>18. Dialects, portability, and implementation choice</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="dialects"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">dialects</span><span class="pill ">SWI-Prolog</span><span class="pill ">Scryer</span><span class="pill ">GNU Prolog</span><span class="pill ">portability</span></div>
+  
+<p>“Prolog” is a family of implementations with a standardized core and meaningful dialect differences. Start with a chosen implementation, then label portability assumptions instead of pretending every extension is universal.</p>
+<div class="visual-panel">
+  <div class="panel-title">Dialect comparison explorer</div>
+  <div class="toggle-row" id="dialect-buttons"></div>
+  <div id="dialect-detail" class="lab-output"></div>
+</div>
+<div class="table-scroll"><table class=""><thead><tr><th>Implementation</th><th>Use when</th><th>Watch for</th></tr></thead><tbody><tr><td>SWI-Prolog</td><td>You want a comprehensive environment, libraries, web tooling, tabling, constraints, packs, threads, and broad integration options.</td><td>SWI extensions such as dicts and some advanced facilities reduce portability.</td></tr><tr><td>Scryer Prolog</td><td>You want a modern Prolog emphasizing logical purity and contemporary learning material.</td><td>Library surface and operational behavior differ from SWI-Prolog.</td></tr><tr><td>GNU Prolog</td><td>You want a native compiler and efficient finite-domain constraint solver.</td><td>Library ecosystem and extension set differ from SWI-Prolog.</td></tr><tr><td>SICStus Prolog</td><td>You need a mature commercial implementation used in industrial and research contexts.</td><td>Licensing and implementation-specific libraries.</td></tr><tr><td>Trealla Prolog</td><td>You want a compact implementation suitable for embedding and constrained environments.</td><td>Check feature support and library compatibility for the intended deployment.</td></tr></tbody></table></div>
+<h3>Portable-core checklist</h3>
+<ul class="dense-list"><li>Facts, rules, queries, ordinary compounds, atoms, numbers, variables, lists.</li><li>Unification, recursion, conjunction, disjunction, carefully used cut and negation as failure.</li><li>ISO-oriented predicates where practical.</li><li>Explicit notes when relying on dicts, library paths, tabling modes, threads, HTTP modules, Janus, or implementation-specific constraints.</li></ul>
+<aside class="callout tip"><strong>A practical decision</strong><div>Learn the portable mental model, build first with SWI-Prolog, and isolate implementation-specific boundaries. Only optimize for cross-dialect execution when a real deployment need exists.</div></aside>
+
+</section>
+<section id="patterns" class="chapter searchable" data-level="core" data-search="19. patterns, anti-patterns, and design review checklist reference patterns anti-patterns review checklist design">
+  <div class="chapter-top">
+    <div><div class="eyebrow">REFERENCE</div><h2>19. Patterns, anti-patterns, and design review checklist</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="patterns"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">patterns</span><span class="pill ">anti-patterns</span><span class="pill ">review checklist</span><span class="pill ">design</span></div>
+  
+<h3>High-value patterns</h3>
+<div class="table-scroll"><table class=""><thead><tr><th>Pattern</th><th>Why it works</th><th>Example domain</th></tr></thead><tbody><tr><td>Generate and test</td><td>Separate candidate production from validation</td><td>Small search spaces, combinatorial enumeration.</td></tr><tr><td>Constrain and label</td><td>Propagate before enumerating</td><td>Scheduling, allocation, bounded planning.</td></tr><tr><td>Parser as relation</td><td>Use DCGs to recognize and generate structured sequences</td><td>Config formats, compilers, protocol text.</td></tr><tr><td>Pure core with effect adapters</td><td>Keep search semantics auditable</td><td>Services, ETL, policy engines.</td></tr><tr><td>Table recursive closure</td><td>Memoize cyclic or overlapping recursion</td><td>Graphs, dependency analysis, reachability.</td></tr><tr><td>Term rewriting</td><td>Represent transformations directly as relations over syntax trees</td><td>Simplifiers, compilers, normalization.</td></tr><tr><td>Explicit predicate contracts</td><td>Document supported modes and determinism</td><td>Libraries and team projects.</td></tr></tbody></table></div>
+<h3>Common anti-patterns</h3>
+<div class="table-scroll"><table class=""><thead><tr><th>Anti-pattern</th><th>Symptom</th><th>Repair</th></tr></thead><tbody><tr><td>Imperative translation</td><td>Many dynamic facts, cuts, and order dependencies</td><td>Re-model with arguments, relations, and constraints.</td></tr><tr><td>Unbounded reverse query</td><td>A seemingly reasonable query never returns</td><td>Document supported modes, add constraints, reorder goals, or table recursion.</td></tr><tr><td>Negation too early</td><td><code>\+ goal(X)</code> succeeds merely because <code>X</code> is unbound</td><td>Ground the test, use <code>dif/2</code>, or represent positive domain facts.</td></tr><tr><td>Cut as duct tape</td><td>Removing a cut changes answers unexpectedly</td><td>Separate cases, constrain earlier, or make committed classification explicit.</td></tr><tr><td>Side effects inside nondeterminism</td><td>Repeated output or duplicated external work on backtracking</td><td>Move effects after commitment or to a deterministic adapter.</td></tr><tr><td>Premature meta-programming</td><td>Execution path becomes difficult to read</td><td>Prefer direct predicates until repetition proves the abstraction.</td></tr><tr><td>Labeling too early</td><td>CLP(FD) search is unnecessarily large</td><td>Post all useful constraints before labeling.</td></tr></tbody></table></div>
+<h3>Review checklist</h3>
+<div class="check-grid">
+<label><input type="checkbox"> Public predicates document intended modes.</label><label><input type="checkbox"> Nondeterminism is intentional and tested.</label><label><input type="checkbox"> Recursive predicates terminate in supported modes.</label><label><input type="checkbox"> Cyclic graphs use a deliberate strategy.</label><label><input type="checkbox"> Negation is used with adequate instantiation.</label><label><input type="checkbox"> Effects are isolated from search.</label><label><input type="checkbox"> Constraint models label only after propagation.</label><label><input type="checkbox"> SWI-specific features are identified.</label>
+</div>
+
+</section>
+<section id="projects-roadmap" class="chapter searchable" data-level="core" data-search="20. learning path and capstone projects practice learning path projects capstones practice">
+  <div class="chapter-top">
+    <div><div class="eyebrow">PRACTICE</div><h2>20. Learning path and capstone projects</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="projects-roadmap"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">learning path</span><span class="pill ">projects</span><span class="pill ">capstones</span><span class="pill ">practice</span></div>
+  
+<p>Learn Prolog by building relations that become meaningfully more capable as you introduce each mechanism. Avoid toy syntax drills that never require search design.</p>
+<div class="table-scroll"><table class=""><thead><tr><th>Stage</th><th>Build</th><th>Mechanisms to practice</th><th>Completion test</th></tr></thead><tbody><tr><td>1. Core terms</td><td>Family or dependency knowledge base</td><td>Facts, rules, queries, recursive closure</td><td>Ask forward and reverse questions; explain each answer branch.</td></tr><tr><td>2. Lists and trees</td><td>Expression evaluator and simplifier</td><td>Recursive terms, lists, higher-order predicates</td><td>Normalize nested expressions and test edge cases.</td></tr><tr><td>3. Search</td><td>Route planner</td><td>Graphs, backtracking, cycle risk</td><td>Compare naive recursion with a tabled version.</td></tr><tr><td>4. Constraints</td><td>Shift scheduler or resource allocator</td><td>CLP(FD), domain modeling, labeling</td><td>Explain how each constraint shrinks domains before search.</td></tr><tr><td>5. Language processing</td><td>Command parser or configuration reader</td><td>DCGs, parse trees, generation</td><td>Parse text into domain terms and regenerate canonical text.</td></tr><tr><td>6. Production boundary</td><td>HTTP query service</td><td>Modules, JSON, HTTP, tests, cleanup</td><td>Expose one deterministic endpoint over a pure relational core.</td></tr><tr><td>7. Advanced extension</td><td>Incremental derived graph or custom rule layer</td><td>Dynamic facts, incremental tabling, CHR or coroutining</td><td>Document lifecycle, invalidation, and failure behavior.</td></tr></tbody></table></div>
+<div class="grid three">
+<article class="card"><h3>Capstone A: policy explainer</h3><p>Model policies as facts and rules, accept structured queries, return proof paths, test conflicting and missing evidence, and keep side effects at the API layer.</p></article>
+<article class="card"><h3>Capstone B: constrained planner</h3><p>Represent tasks, resources, precedence, and capacity. Use CLP(FD) to propagate constraints before labeling. Explain why the chosen labeling heuristic fits.</p></article>
+<article class="card"><h3>Capstone C: tiny language</h3><p>Build a tokenizer and DCG parser, produce an abstract syntax tree, rewrite or validate the tree, then evaluate or compile it into another term representation.</p></article>
+</div>
+<aside class="callout tip"><strong>Mastery criterion</strong><div>You understand Prolog when you can predict not only whether a relation is true, but also how its search behaves under different modes, where it can diverge, and which runtime mechanism is appropriate when plain recursion is insufficient.</div></aside>
+
+</section>
+<section id="cheatsheet" class="chapter searchable" data-level="core" data-search="21. dense cheat sheet reference cheat sheet syntax control clp(fd) dcg modules">
+  <div class="chapter-top">
+    <div><div class="eyebrow">REFERENCE</div><h2>21. Dense cheat sheet</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="cheatsheet"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">cheat sheet</span><span class="pill ">syntax</span><span class="pill ">control</span><span class="pill ">CLP(FD)</span><span class="pill ">DCG</span><span class="pill ">modules</span></div>
+  
+<div class="grid two">
+<article class="card"><h3>Syntax</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">% comment
+atom
+&#x27;quoted atom&#x27;
+Variable
+_anonymous_named
+_
+compound(arg1, arg2)
+[]
+[Head|Tail]
+[a,b,c]
+rule(X) :- condition(X), other(X).
+?- query(X).</code></pre></div></article>
+<article class="card"><h3>Control</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">A, B                 % conjunction
+A ; B                 % disjunction
+\+ Goal              % negation as failure
+once(Goal)             % first solution only
+!                     % cut
+(If -&gt; Then ; Else)   % committed conditional
+call(Goal)             % invoke term as goal</code></pre></div></article>
+<article class="card"><h3>Terms and lists</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">Term = Pattern
+Term == Other
+Term \== Other
+dif(Term, Other)
+functor(Term, Name, Arity)
+arg(Index, Term, Arg)
+Term =.. [Functor|Args]
+member(X, List)
+append(A, B, AB)
+maplist(Pred, Xs, Ys)</code></pre></div></article>
+<article class="card"><h3>CLP(FD)</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- use_module(library(clpfd)).
+X in 1..10
+Xs ins 0..9
+X #= Y + 1
+X #\= Y
+X #&lt; Y
+all_distinct(Xs)
+labeling([ffc], Xs)</code></pre></div></article>
+<article class="card"><h3>DCG</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">sentence --&gt; noun_phrase, verb_phrase.
+noun_phrase --&gt; [the], noun.
+noun --&gt; [cat].
+noun --&gt; [mouse].
+
+?- phrase(sentence, Tokens).
+?- phrase(sentence, Tokens, Rest).</code></pre></div></article>
+<article class="card"><h3>Modules and tests</h3><div class="code-wrap"><div class="code-head"><span>Prolog</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">:- module(example, [public/1]).
+:- use_module(library(lists)).
+
+:- begin_tests(example).
+test(case_name) :- public(ok).
+test(reject, [fail]) :- public(bad).
+:- end_tests(example).
+
+?- run_tests.</code></pre></div></article>
+</div>
+
+</section>
+<section id="glossary" class="chapter searchable" data-level="core" data-search="22. glossary reference glossary reference definitions">
+  <div class="chapter-top">
+    <div><div class="eyebrow">REFERENCE</div><h2>22. Glossary</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="glossary"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">glossary</span><span class="pill ">reference</span><span class="pill ">definitions</span></div>
+  
+<label class="glossary-search">Filter glossary <input id="glossary-filter" type="search" placeholder="Try: table, relation, list, constraint"></label>
+<div id="glossary-grid" class="grid three glossary-grid"><article class="glossary-item" data-glossary="arity"><h3>arity</h3><p>The number of arguments accepted by a predicate or functor. <code>edge/2</code> has arity 2.</p></article><article class="glossary-item" data-glossary="atom"><h3>atom</h3><p>An atomic identifier such as <code>ada</code> or a quoted atom such as <code>'New York'</code>.</p></article><article class="glossary-item" data-glossary="attributed variable"><h3>attributed variable</h3><p>A variable carrying implementation-managed attributes, commonly used by constraint solvers.</p></article><article class="glossary-item" data-glossary="backtracking"><h3>backtracking</h3><p>Revisiting the most recent choice point after failure or a request for another answer.</p></article><article class="glossary-item" data-glossary="choice point"><h3>choice point</h3><p>A saved execution alternative that may be revisited.</p></article><article class="glossary-item" data-glossary="clause"><h3>clause</h3><p>A fact or rule. A predicate is defined by one or more clauses.</p></article><article class="glossary-item" data-glossary="clp(fd)"><h3>CLP(FD)</h3><p>Constraint logic programming over finite-domain integers.</p></article><article class="glossary-item" data-glossary="compound term"><h3>compound term</h3><p>A functor applied to arguments, such as <code>point(2,3)</code>.</p></article><article class="glossary-item" data-glossary="cut"><h3>cut</h3><p>The <code>!</code> control construct that discards selected alternatives.</p></article><article class="glossary-item" data-glossary="dcg"><h3>DCG</h3><p>Definite Clause Grammar, notation for grammar-like relations and state threading.</p></article><article class="glossary-item" data-glossary="determinism"><h3>determinism</h3><p>Expected solution count behavior such as det, semidet, nondet, or multi.</p></article><article class="glossary-item" data-glossary="dict"><h3>dict</h3><p>An SWI-Prolog named-field term syntax such as <code>person{{name:ada}}</code>.</p></article><article class="glossary-item" data-glossary="difference list"><h3>difference list</h3><p>An open-list representation that exposes a tail variable, often written <code>Front-Tail</code>.</p></article><article class="glossary-item" data-glossary="dynamic predicate"><h3>dynamic predicate</h3><p>A predicate whose clauses can be changed at runtime with operations such as <code>assertz/1</code> and <code>retract/1</code>.</p></article><article class="glossary-item" data-glossary="fact"><h3>fact</h3><p>A clause without a body, such as <code>edge(a,b).</code></p></article><article class="glossary-item" data-glossary="functor"><h3>functor</h3><p>The name of a compound term, paired with its arity when identifying structure.</p></article><article class="glossary-item" data-glossary="goal"><h3>goal</h3><p>A proposition the runtime attempts to satisfy.</p></article><article class="glossary-item" data-glossary="ground"><h3>ground</h3><p>Containing no variables.</p></article><article class="glossary-item" data-glossary="labeling"><h3>labeling</h3><p>Enumeration of concrete assignments for constrained finite-domain variables.</p></article><article class="glossary-item" data-glossary="meta-predicate"><h3>meta-predicate</h3><p>A predicate that accepts goals or closures as arguments.</p></article><article class="glossary-item" data-glossary="mode"><h3>mode</h3><p>The intended binding pattern of predicate arguments, often documented with <code>+</code>, <code>-</code>, and <code>?</code>.</p></article><article class="glossary-item" data-glossary="negation as failure"><h3>negation as failure</h3><p>Treating inability to prove a sufficiently instantiated goal as a negative test, written <code>\+ Goal</code>.</p></article><article class="glossary-item" data-glossary="predicate"><h3>predicate</h3><p>A named relation identified by name and arity, such as <code>path/2</code>.</p></article><article class="glossary-item" data-glossary="query"><h3>query</h3><p>A request to prove a goal and report satisfying substitutions.</p></article><article class="glossary-item" data-glossary="rational tree"><h3>rational tree</h3><p>A potentially cyclic term, such as the result allowed by some systems for <code>X = f(X)</code>.</p></article><article class="glossary-item" data-glossary="relation"><h3>relation</h3><p>A set of tuples for which a predicate holds.</p></article><article class="glossary-item" data-glossary="resolution"><h3>resolution</h3><p>The proof procedure that matches goals against clauses and searches alternatives.</p></article><article class="glossary-item" data-glossary="rule"><h3>rule</h3><p>A clause with a body, written <code>Head :- Body.</code></p></article><article class="glossary-item" data-glossary="tabling"><h3>tabling</h3><p>Memoization of selected calls and answers to improve termination or avoid repeated work.</p></article><article class="glossary-item" data-glossary="term"><h3>term</h3><p>The universal data substrate of Prolog: variables, atoms, numbers, compounds, lists, and extensions.</p></article><article class="glossary-item" data-glossary="unification"><h3>unification</h3><p>Structural matching that may bind variables to make terms equal.</p></article></div>
+
+</section>
+<section id="references" class="chapter searchable" data-level="core" data-search="23. primary references and next reading reference references manual documentation next reading">
+  <div class="chapter-top">
+    <div><div class="eyebrow">REFERENCE</div><h2>23. Primary references and next reading</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="references"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">references</span><span class="pill ">manual</span><span class="pill ">documentation</span><span class="pill ">next reading</span></div>
+  
+<p>This workbook uses SWI-Prolog as its primary working environment and labels notable extensions. The official reference manual is intentionally a reference rather than a beginner textbook, so use this guide as the learning sequence and the manual as the authoritative predicate-level companion.</p>
+<div class="grid two">
+<article class="card"><h3>Primary references used</h3><ul class="reference-list"><li><a href="https://www.swi-prolog.org/" target="_blank" rel="noopener">SWI-Prolog home and browser tools</a></li><li><a href="https://www.swi-prolog.org/download/stable" target="_blank" rel="noopener">Stable download page</a></li><li><a href="https://www.swi-prolog.org/download/devel" target="_blank" rel="noopener">Development download page</a></li><li><a href="https://www.swi-prolog.org/Docker.html" target="_blank" rel="noopener">Official Docker images</a></li><li><a href="https://www.swi-prolog.org/pldoc/refman/" target="_blank" rel="noopener">SWI-Prolog reference manual</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=quickstart" target="_blank" rel="noopener">Quick start</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=consulting" target="_blank" rel="noopener">Loading source files</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=modules" target="_blank" rel="noopener">Modules</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=DCG" target="_blank" rel="noopener">DCG grammar rules</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=clp" target="_blank" rel="noopener">Constraint logic programming</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=clpfd" target="_blank" rel="noopener">CLP(FD)</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=tabling" target="_blank" rel="noopener">Tabled execution</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=tabling-incremental" target="_blank" rel="noopener">Incremental tabling</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=debugger" target="_blank" rel="noopener">Debugging and tracing</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=packs" target="_blank" rel="noopener">Packs</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=unitbox" target="_blank" rel="noopener">PlUnit test boxes</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=httpserver" target="_blank" rel="noopener">HTTP server libraries</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=threads" target="_blank" rel="noopener">Multithreaded applications</a></li><li><a href="https://www.swi-prolog.org/pldoc/man?section=foreign" target="_blank" rel="noopener">Foreign language interface</a></li><li><a href="https://www.gprolog.org/manual/gprolog.html" target="_blank" rel="noopener">GNU Prolog manual</a></li><li><a href="https://www.scryer.pl/learn/" target="_blank" rel="noopener">Scryer Prolog learning docs</a></li></ul></article>
+<article class="card"><h3>Use the docs efficiently</h3>
+<div class="code-wrap"><div class="code-head"><span>Top level</span><button class="copy-btn" type="button">Copy</button></div><pre><code class="language-prolog">?- help(member/2).
+?- apropos(constraint).
+?- help(table/1).
+?- help(phrase/3).
+?- help(setup_call_cleanup/3).</code></pre></div>
+<p>For implementation differences, consult the documentation of the runtime you are actually deploying. For standardized core behavior, compare the ISO-oriented documentation and avoid assuming an SWI extension is universal.</p></article>
+</div>
+
+</section>
+<section id="knowledge-check" class="chapter searchable" data-level="core" data-search="24. knowledge check practice quiz self-assessment practice">
+  <div class="chapter-top">
+    <div><div class="eyebrow">PRACTICE</div><h2>24. Knowledge check</h2></div>
+    <label class="study-check"><input type="checkbox" class="complete-toggle" data-section="knowledge-check"><span>Studied</span></label>
+  </div>
+  <div class="tag-row"><span class="pill ">quiz</span><span class="pill ">self-assessment</span><span class="pill ">practice</span></div>
+  
+<p>Select an answer for each prompt. The score updates locally in the browser.</p>
+<div id="quiz-score" class="score-card">Score: 0 / 5</div>
+<div class="quiz-grid"><article class="quiz-card" data-answer="1"><h3>1. Which query is relational integer arithmetic in SWI-Prolog?</h3><div class="quiz-options"><button type="button" class="quiz-option" data-q="0" data-choice="0">X is Y + 1</button><button type="button" class="quiz-option" data-q="0" data-choice="1">X #= Y + 1</button><button type="button" class="quiz-option" data-q="0" data-choice="2">X =:= Y + 1</button><button type="button" class="quiz-option" data-q="0" data-choice="3">X == Y + 1</button></div><div class="quiz-feedback">CLP(FD) constraints retain relational behavior. <code>is/2</code> evaluates its right-hand side.</div></article><article class="quiz-card" data-answer="1"><h3>2. What does backtracking do?</h3><div class="quiz-options"><button type="button" class="quiz-option" data-q="1" data-choice="0">Mutates global facts</button><button type="button" class="quiz-option" data-q="1" data-choice="1">Retries earlier alternatives and undoes branch-local bindings</button><button type="button" class="quiz-option" data-q="1" data-choice="2">Runs goals in parallel</button><button type="button" class="quiz-option" data-q="1" data-choice="3">Converts strings into atoms</button></div><div class="quiz-feedback">The runtime rewinds to a choice point, restores bindings, and attempts another proof path.</div></article><article class="quiz-card" data-answer="1"><h3>3. What is the best first repair for a cyclic reachability predicate that loops?</h3><div class="quiz-options"><button type="button" class="quiz-option" data-q="2" data-choice="0">Add random cuts</button><button type="button" class="quiz-option" data-q="2" data-choice="1">Use tabled execution and inspect supported modes</button><button type="button" class="quiz-option" data-q="2" data-choice="2">Turn every fact dynamic</button><button type="button" class="quiz-option" data-q="2" data-choice="3">Replace recursion with printing</button></div><div class="quiz-feedback">Tabling is designed for overlapping recursion and many cyclic dependency problems.</div></article><article class="quiz-card" data-answer="1"><h3>4. What does <code>dif(X, ada)</code> express?</h3><div class="quiz-options"><button type="button" class="quiz-option" data-q="3" data-choice="0">X is already textually different from ada</button><button type="button" class="quiz-option" data-q="3" data-choice="1">A delayed relational disequality constraint</button><button type="button" class="quiz-option" data-q="3" data-choice="2">A numeric comparison</button><button type="button" class="quiz-option" data-q="3" data-choice="3">A forced cut</button></div><div class="quiz-feedback"><code>dif/2</code> remains meaningful while variables are unbound.</div></article><article class="quiz-card" data-answer="0"><h3>5. A DCG most directly expands into what operational pattern?</h3><div class="quiz-options"><button type="button" class="quiz-option" data-q="4" data-choice="0">Threaded input and remainder arguments</button><button type="button" class="quiz-option" data-q="4" data-choice="1">A database transaction</button><button type="button" class="quiz-option" data-q="4" data-choice="2">A C foreign call</button><button type="button" class="quiz-option" data-q="4" data-choice="3">A thread queue</button></div><div class="quiz-feedback">DCGs compile to predicates carrying list state, conventionally input and remainder.</div></article></div>
+
+</section></main>
+<footer class="footer">Standalone HTML workbook. Progress and theme settings stay in this browser through local storage.</footer>
+</div></div>
+<button id="mobile-menu" class="mobile-menu" type="button">Contents</button>
+<script>
+const $=(s,r=document)=>r.querySelector(s); const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const state={trace:0,clp:0,answered:{}};
+const store={get(k,fallback=null){try{const v=localStorage.getItem(k);return v===null?fallback:v}catch(e){return fallback}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function escapeHTML(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function initTheme(){const saved=store.get('prolog-theme');if(saved)document.documentElement.dataset.theme=saved;$('#theme-toggle').onclick=()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=next;store.set('prolog-theme',next)}}
+function initCopy(){$$('.copy-btn').forEach(btn=>btn.onclick=async()=>{const text=btn.closest('.code-wrap').querySelector('code').innerText;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},1200)}catch(e){btn.textContent='Select text'}})}
+function initProgress(){let saved={};try{saved=JSON.parse(store.get('prolog-complete','{}')||'{}')}catch(e){saved={}}const boxes=$$('.complete-toggle');boxes.forEach(b=>{b.checked=!!saved[b.dataset.section];b.onchange=()=>{saved[b.dataset.section]=b.checked;store.set('prolog-complete',JSON.stringify(saved));render()}});function render(){const count=boxes.filter(b=>b.checked).length;const pct=Math.round(count/boxes.length*100);$('#progress-bar').style.width=pct+'%';$('#progress-text').textContent=count+'/'+boxes.length;$('#progress-pct').textContent=pct+'%'}render()}
+function initSearch(){const input=$('#section-search');const no=$('#no-results');input.oninput=()=>{const q=input.value.trim().toLowerCase();let shown=0;$$('.chapter.searchable').forEach(sec=>{const hay=(sec.innerText+' '+sec.dataset.search).toLowerCase();const ok=!q||hay.includes(q);sec.classList.toggle('hidden',!ok);if(ok)shown++});no.style.display=shown?'none':'block'};$('#clear-search').onclick=()=>{input.value='';input.dispatchEvent(new Event('input'))}}
+function initMobile(){const side=$('.sidebar');$('#mobile-menu').onclick=()=>side.classList.toggle('open');$$('.nav a').forEach(a=>a.onclick=()=>side.classList.remove('open'))}
+function initNav(){const links=$$('.nav a');const map=new Map(links.map(a=>[a.dataset.nav,a]));const obs=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).forEach(e=>{links.forEach(a=>a.classList.remove('active'));map.get(e.target.id)?.classList.add('active')})},{rootMargin:'-20% 0px -70% 0px'});$$('.chapter').forEach(s=>obs.observe(s))}
+const terms={compound:{title:'Compound term',formula:'person(ada, role(engineer))',tokens:[['functor','person'],['arity','2'],['arg 1','ada'],['arg 2','role(engineer)']],body:'A compound term is a functor plus ordered arguments. Nested compounds form trees.'},list:{title:'List term',formula:'[alpha, beta | Tail]',tokens:[['head','alpha'],['next','beta'],['open tail','Tail']],body:'List notation is linked structure sugar. An open tail allows partial-list relations and difference-list techniques.'},tree:{title:'Recursive tree',formula:'node(leaf(2), node(leaf(3), leaf(5)))',tokens:[['root','node/2'],['left','leaf(2)'],['right','node(...)']],body:'Recursive functors model inductive data directly. Traversal predicates mirror the term shape.'},dict:{title:'SWI-Prolog dict',formula:'person{name:ada, role:engineer}',tokens:[['tag','person'],['key','name'],['value','ada'],['key','role']],body:'Dicts provide named fields in SWI-Prolog. They are convenient at JSON and application boundaries, but not portable core Prolog.'}};
+function renderTerm(k){const t=terms[k];$('#term-explorer').innerHTML=`<div class="term-card"><h3>${t.title}</h3><code>${escapeHTML(t.formula)}</code><div class="term-token-row">${t.tokens.map(([a,b])=>`<span class="term-token"><strong>${escapeHTML(a)}</strong>: ${escapeHTML(b)}</span>`).join('')}</div><p>${t.body}</p></div>`}function initTerms(){renderTerm('compound');$$('.term-select').forEach(b=>b.onclick=()=>{$$('.term-select').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderTerm(b.dataset.term)})}
+const unify={person:['success','Unification succeeds. Bindings: <strong>Name = ada</strong>, <strong>Role = role(engineer)</strong>. The functors and arities match, then each argument is unified recursively.'],list:['success','Unification succeeds. Bindings: <strong>H = alpha</strong>, <strong>T = [beta, gamma]</strong>. List pattern matching exposes the head and remaining tail.'],tree:['success','Unification succeeds. Bindings: <strong>X = 7</strong>, <strong>L = nil</strong>, <strong>R = node(9)</strong>. Nested terms unify structurally.'],fail:['failure','Unification fails. The repeated variable X would need to be both 2 and 3 on the same proof branch.'],occurs:['success','Many systems allow a rational tree here: <strong>X = f(X)</strong>. Use <code>unify_with_occurs_check/2</code> when finite-tree unification is required.']};
+function initUnify(){function run(){const [kind,msg]=unify[$('#unify-preset').value];$('#unify-result').innerHTML=`<span class="${kind}">${msg}</span>`}$('#run-unify').onclick=run;run()}
+const traceSteps=[
+['Call','ancestor(ada, Who)','Start query. Try clauses for ancestor/2 in source order.'],
+['Call','parent(ada, Who)','First clause: ancestor(X,Y) :- parent(X,Y).'],
+['Answer','Who = byron','Direct parent fact succeeds. First answer is returned.'],
+['Redo','ancestor(ada, Who)','Request another answer. Revisit the ancestor/2 choice point.'],
+['Call','parent(ada, Z)','Second clause: parent(X,Z), ancestor(Z,Y). Bind Z = byron.'],
+['Call','ancestor(byron, Who)','Recurse from the intermediate node.'],
+['Answer','Who = clara','Direct parent(byron, clara) succeeds. Second answer is returned.'],
+['Redo','ancestor(byron, Who)','Request another answer. Explore recursive alternative.'],
+['Call','parent(byron, Z1)','Bind Z1 = clara, then recurse.'],
+['Call','ancestor(clara, Who)','Continue the path search.'],
+['Answer','Who = diego','Direct parent(clara, diego) succeeds. Third answer is returned.'],
+['Fail','No more descendants','All remaining alternatives fail. The query finishes with false after the last semicolon.']];
+function renderTrace(){const upto=traceSteps.slice(0,state.trace+1);$('#trace-tree').innerHTML=upto.map(([type,goal],i)=>`<div class="trace-node ${i===state.trace?'active ':''}${type==='Answer'?'answer':type==='Fail'?'fail':''}"><strong>${type}</strong> ${escapeHTML(goal)}</div>`).join('');const [type,goal,why]=traceSteps[state.trace];$('#trace-explain').innerHTML=`<strong>${type}: ${escapeHTML(goal)}</strong><br>${why}`;$('#trace-count').textContent=`${state.trace+1} / ${traceSteps.length}`}
+function initTrace(){$('#trace-next').onclick=()=>{state.trace=Math.min(traceSteps.length-1,state.trace+1);renderTrace()};$('#trace-prev').onclick=()=>{state.trace=Math.max(0,state.trace-1);renderTrace()};$('#trace-reset').onclick=()=>{state.trace=0;renderTrace()};renderTrace()}
+function initRecursion(){const slider=$('#recursion-slider');function render(){const n=+slider.value;$('#recursion-value').textContent=n;const frames=[];for(let i=n;i>=0;i--)frames.push(`<div class="stack-frame"><strong>call</strong>len(list_${i}, N_${i})<br>${i===0?'base: N = 0':'defer: N = N0+1'}</div>`);$('#recursion-stack').innerHTML=frames.join('')}slider.oninput=render;render()}
+const clpSteps=[{x:[1,2,3,4,5,6,7,8,9],y:[1,2,3,4,5,6,7,8,9],text:'Initial domains: X and Y are each in 1..9.'},{x:[1,2,3,4,5,6,7,8,9],y:[1,2,3,4,5,6,7,8,9],text:'Post X + Y #= 10. Values must pair to 10, but each individual domain is still representable across 1..9.'},{x:[1,2,3,4],y:[6,7,8,9],text:'Post X #< Y. Propagation removes X >= 5 and Y <= 5. Remaining pairs: (1,9), (2,8), (3,7), (4,6).'},{x:[1,2,3,4],y:[6,7,8,9],text:'Labeling chooses concrete values only after propagation. Search now explores a much smaller candidate set.'}];
+function renderCLP(){const s=clpSteps[state.clp];function card(name,vals){return `<div class="domain-card"><h3>${name}</h3><div class="domain-values">${[1,2,3,4,5,6,7,8,9].map(v=>`<span class="domain-value ${vals.includes(v)?'':'removed'}">${v}</span>`).join('')}</div></div>`}$('#clp-domains').innerHTML=card('X',s.x)+card('Y',s.y);$('#clp-explain').textContent=s.text;$('#clp-count').textContent=`${state.clp+1} / ${clpSteps.length}`}
+function initCLP(){$('#clp-next').onclick=()=>{state.clp=Math.min(clpSteps.length-1,state.clp+1);renderCLP()};$('#clp-prev').onclick=()=>{state.clp=Math.max(0,state.clp-1);renderCLP()};$('#clp-reset').onclick=()=>{state.clp=0;renderCLP()};renderCLP()}
+function renderTabling(mode){const target=$('#tabling-visual');if(mode==='naive')target.innerHTML='<div class="tabling-grid"><div class="table-step bad">path(a, X)</div><div class="table-step">path(b, X)</div><div class="table-step">path(c, X)</div><div class="table-step bad">path(a, X) again</div><div class="table-step">path(b, X) again</div><div class="table-step">path(c, X) again</div><div class="table-step bad">cycle repeats</div><div class="table-step bad">possible divergence</div></div><p>Naive depth-first recursion can re-enter an equivalent call without remembering prior work.</p>';else target.innerHTML='<div class="tabling-grid"><div class="table-step good">table path(a, X)</div><div class="table-step">table path(b, X)</div><div class="table-step">table path(c, X)</div><div class="table-step good">reuse path(a, X)</div><div class="table-step">derive X = b</div><div class="table-step">derive X = c</div><div class="table-step">derive X = d</div><div class="table-step good">fixed point</div></div><p>Tabled execution records calls and answers. Recursive dependencies can converge rather than blindly restart.</p>'}
+function initTabling(){$$('.table-mode').forEach(b=>b.onclick=()=>{$$('.table-mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderTabling(b.dataset.mode)});renderTabling('naive')}
+const dialects={SWI:{best:'Broad default environment for learning and application work.',strengths:'Large library surface; PlUnit; HTTP stack; threads; packs; tabling; CLP libraries; foreign interfaces; browser tools.',watch:'Clearly label extensions such as dicts, specific libraries, advanced tabling modes, and Janus integration.'},Scryer:{best:'Modern Prolog exploration with an emphasis on logical purity.',strengths:'Contemporary learning material and a clean modern perspective.',watch:'Check predicate availability, libraries, and operational differences before moving SWI-oriented code.'},GNU:{best:'Native compilation and finite-domain constraint work.',strengths:'Native Prolog compiler and integrated finite-domain solver.',watch:'Different ecosystem and libraries. Do not assume SWI module paths or application libraries.'},Portable:{best:'Teaching the language substrate and designing cross-runtime cores.',strengths:'Facts, rules, ordinary terms, lists, recursive relations, ISO-oriented predicates.',watch:'Portability is a design constraint. It should be chosen deliberately, not inferred automatically.'}};
+function renderDialect(k){const d=dialects[k];$('#dialect-detail').innerHTML=`<h3>${k}</h3><p><strong>Best fit:</strong> ${d.best}</p><p><strong>Strengths:</strong> ${d.strengths}</p><p><strong>Watch:</strong> ${d.watch}</p>`}function initDialects(){const el=$('#dialect-buttons');el.innerHTML=Object.keys(dialects).map((k,i)=>`<button type="button" class="dialect-btn ${i===0?'active':''}" data-dialect="${k}">${k}</button>`).join('');$$('.dialect-btn').forEach(b=>b.onclick=()=>{$$('.dialect-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderDialect(b.dataset.dialect)});renderDialect('SWI')}
+function initGlossary(){const f=$('#glossary-filter');f.oninput=()=>{const q=f.value.trim().toLowerCase();$$('.glossary-item').forEach(x=>x.classList.toggle('hidden',q&&!x.innerText.toLowerCase().includes(q)))}}
+function initQuiz(){const answered={};function score(){const n=Object.values(answered).filter(Boolean).length;$('#quiz-score').textContent=`Score: ${n} / ${$$('.quiz-card').length}`}$$('.quiz-option').forEach(btn=>btn.onclick=()=>{const card=btn.closest('.quiz-card');if(card.classList.contains('answered'))return;const correct=+card.dataset.answer===+btn.dataset.choice;answered[btn.dataset.q]=correct;card.classList.add('answered');btn.classList.add(correct?'correct':'incorrect');if(!correct){const right=card.querySelector(`[data-choice="${card.dataset.answer}"]`);right.classList.add('correct')}score()});score()}
+document.addEventListener('DOMContentLoaded',()=>{initTheme();initCopy();initProgress();initSearch();initMobile();initNav();initTerms();initUnify();initTrace();initRecursion();initCLP();initTabling();initDialects();initGlossary();initQuiz()});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

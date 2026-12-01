@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Java A-to-Z | Interactive Field Manual</title>
+<style>
+:root{
+  --bg:#08111d;--panel:#0f1b2d;--panel2:#14243a;--panel3:#0b1727;--text:#e9f0f7;--muted:#9fb0c4;
+  --line:#28415e;--accent:#f59e0b;--accent2:#38bdf8;--green:#34d399;--red:#fb7185;--purple:#c084fc;
+  --shadow:0 18px 46px rgba(0,0,0,.28);--code:#07101b;--max:1600px;
+}
+:root.light{
+  --bg:#eef4f8;--panel:#ffffff;--panel2:#f5f9fc;--panel3:#edf4fa;--text:#152334;--muted:#55697f;
+  --line:#c5d4e0;--accent:#b45309;--accent2:#0369a1;--green:#047857;--red:#be123c;--purple:#7e22ce;
+  --shadow:0 16px 36px rgba(16,42,67,.10);--code:#102033;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.62 Inter,Segoe UI,Arial,sans-serif}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select{font:inherit}.app{display:grid;grid-template-columns:310px minmax(0,1fr);max-width:var(--max);margin:auto;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:linear-gradient(180deg,var(--panel3),var(--bg));padding:20px 14px}
+.brand{display:flex;gap:12px;align-items:center;margin:4px 4px 16px}.brand-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--red));font-weight:900;color:#111827;box-shadow:var(--shadow)}
+.brand h1{font-size:16px;line-height:1.15;margin:0}.brand p{font-size:11px;color:var(--muted);margin:4px 0 0}.side-tools{display:grid;gap:8px;margin:0 4px 14px}.search{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 11px}.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:8px 10px}.btn:hover{border-color:var(--accent2)}.btn.small{font-size:12px;padding:5px 8px}.btn.accent{background:var(--accent);color:#172033;border-color:transparent;font-weight:700}.btn.ghost{background:transparent}
+.progress-wrap{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;color:var(--muted)}.progressbar{height:7px;border-radius:8px;background:var(--bg);overflow:hidden;margin-top:8px}.progressbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--green));transition:.3s}
+nav{margin-top:10px}.nav-link{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:var(--muted);font-size:12px;line-height:1.25}.nav-link:hover,.nav-link.active{background:var(--panel2);color:var(--text);text-decoration:none}.nav-num{color:var(--accent);font-weight:800;min-width:23px}
+main{min-width:0;padding:26px clamp(18px,3vw,44px) 80px}.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,44px);box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:440px;height:440px;right:-170px;top:-230px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.24),transparent 62%)}
+.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-weight:800;font-size:12px}.hero h2{font-size:clamp(34px,5vw,64px);line-height:1.02;margin:10px 0 13px;max-width:900px}.hero .lead{font-size:18px;color:var(--muted);max-width:1000px}.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.badge{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:100px;background:rgba(0,0,0,.12);padding:6px 10px;font-size:12px}.badge strong{color:var(--accent)}
+.section{scroll-margin-top:18px;margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}.section-head{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:20px 22px;background:linear-gradient(135deg,var(--panel2),var(--panel));border-bottom:1px solid var(--line)}.section-head h2{font-size:24px;margin:0}.section-head p{color:var(--muted);margin:4px 0 0;max-width:950px}.section-body{padding:20px 22px}.mark{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:12px;color:var(--muted);cursor:pointer}.mark input{accent-color:var(--green)}
+h3{margin:20px 0 8px;color:var(--accent2);font-size:18px}h4{margin:14px 0 5px;font-size:15px;color:var(--green)}p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:12px}.callout{border-left:4px solid var(--accent2);background:var(--panel2);padding:12px 14px;margin:12px 0;border-radius:0 9px 9px 0}.callout.warn{border-color:var(--accent)}.callout.red{border-color:var(--red)}.callout.green{border-color:var(--green)}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px}.card h3,.card h4{margin-top:0}.pill{font-size:11px;display:inline-block;border:1px solid var(--line);border-radius:100px;padding:2px 7px;color:var(--muted);margin:2px}.pill.orange{color:var(--accent);border-color:rgba(245,158,11,.55)}.pill.blue{color:var(--accent2);border-color:rgba(56,189,248,.55)}.pill.green{color:var(--green);border-color:rgba(52,211,153,.55)}
+.code-wrap{position:relative;margin:10px 0}.copy{position:absolute;right:8px;top:8px;z-index:2}pre{margin:0;background:var(--code);color:#d8e6f3;border:1px solid var(--line);border-radius:11px;padding:16px;overflow:auto;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}.light pre{color:#edf6ff}.kw{color:#f472b6}.ty{color:#67e8f9}.st{color:#fde68a}.cm{color:#94a3b8}.fn{color:#86efac}.num{color:#c4b5fd}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}table{border-collapse:collapse;width:100%;min-width:650px;background:var(--panel2)}th,td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.05em}tr:last-child td{border-bottom:0}td code, p code, li code{background:rgba(127,127,127,.16);border-radius:5px;padding:1px 4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--accent2)}
+ul,ol{padding-left:20px}li{margin:5px 0}.compact li{margin:1px 0}
+.visual{background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;margin:12px 0}.visual svg{display:block;min-width:680px;width:100%;height:auto}.node{fill:var(--panel2);stroke:var(--line);stroke-width:2}.node-hot{fill:rgba(245,158,11,.15);stroke:var(--accent);stroke-width:2}.node-blue{fill:rgba(56,189,248,.13);stroke:var(--accent2);stroke-width:2}.node-green{fill:rgba(52,211,153,.12);stroke:var(--green);stroke-width:2}.edge{stroke:var(--muted);stroke-width:2;fill:none;marker-end:url(#arrow)}.svg-text{fill:var(--text);font:600 13px Inter,Arial}.svg-sub{fill:var(--muted);font:11px Inter,Arial}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.tab{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel3);color:var(--muted);cursor:pointer}.tab.active{border-color:var(--accent2);color:var(--text);background:var(--panel2)}.tab-pane{display:none}.tab-pane.active{display:block}
+details{border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:9px 11px;margin:8px 0}summary{cursor:pointer;font-weight:700;color:var(--accent2)}
+.play-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text)}.output{white-space:pre-wrap;background:#06101a;border:1px dashed var(--line);border-radius:9px;color:#a7f3d0;padding:11px;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:46px}.light .output{background:#14283c;color:#c7f9e7}
+.quiz-q{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--panel2)}.quiz-q label{display:block;margin:5px 0}.quiz-q input{accent-color:var(--accent2)}.result{font-weight:800;color:var(--green)}
+.chooser label{display:block;margin-top:9px;color:var(--muted);font-size:12px}.chooser-result{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel3)}
+.kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 5px;background:var(--panel2);font:11px ui-monospace,monospace}.footer{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}.hide{display:none!important}.mobile-nav{display:none}
+@media(max-width:1050px){.app{grid-template-columns:1fr}aside{display:none}.mobile-nav{display:flex;position:sticky;top:0;z-index:20;gap:8px;padding:9px;background:rgba(8,17,29,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}main{padding-top:12px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.g2,.g3,.g4{grid-template-columns:1fr}.section-head{display:block}.mark{margin-top:8px}.hero h2{font-size:39px}.section-body,.section-head{padding:16px}.hero{padding:22px}.mobile-nav .search{min-width:0}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="java">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="java" data-library-root="../../">
+<div class="app">
+<aside>
+  <div class="brand"><div class="brand-mark">J</div><div><h1>JAVA A-to-Z</h1><p>interactive field manual</p></div></div>
+  <div class="side-tools">
+    <input class="search" id="search" placeholder="Search the manual…" aria-label="Search the manual" />
+    <div style="display:flex;gap:7px"><button class="btn small" id="themeBtn">Toggle theme</button><button class="btn small" id="expandBtn">Expand notes</button></div>
+    <div class="progress-wrap"><div><strong id="progressText">0 / 22</strong> chapters marked complete</div><div class="progressbar"><i id="progressBar"></i></div></div>
+  </div>
+  <nav id="toc"></nav>
+</aside>
+<div>
+  <div class="mobile-nav"><input class="search" id="searchMobile" placeholder="Search chapters…" /><button class="btn small" id="themeBtnMobile">Theme</button></div>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">From first compile to production systems</div>
+      <h2>Java: an A-to-Z interactive field manual</h2>
+      <p class="lead">A dense, self-contained guide to the language, standard library, JVM mental model, modern Java design, concurrency, tooling, testing, packaging, performance, and production judgment. Examples default to durable Java 21/25-compatible syntax unless a feature is explicitly labeled.</p>
+      <div class="badge-row">
+        <span class="badge"><strong>Baseline</strong> Java 25 LTS</span>
+        <span class="badge"><strong>Current GA</strong> JDK 26 · 2026-03-17</span>
+        <span class="badge"><strong>Format</strong> single offline HTML</span>
+        <span class="badge"><strong>Use</strong> tutorial + reference + review</span>
+      </div>
+    </section>
+
+    <section class="section" id="orientation" data-title="00 Orientation: how to use the guide">
+      <div class="section-head"><div><h2>00 · Orientation</h2><p>Java is a language, a platform, a toolchain, and an ecosystem. Learn it in layers instead of treating it as one large syntax catalog.</p></div><label class="mark"><input type="checkbox" data-progress="orientation"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g3">
+          <div class="card"><h3>Layer 1 · Write</h3><p>Syntax, data types, methods, classes, records, interfaces, exceptions, collections, streams.</p></div>
+          <div class="card"><h3>Layer 2 · Run</h3><p><code>javac</code>, bytecode, the JVM, class loading, JIT compilation, garbage collection, diagnostics.</p></div>
+          <div class="card"><h3>Layer 3 · Ship</h3><p>Packages, modules, JARs, dependencies, tests, builds, observability, security, deployment.</p></div>
+        </div>
+        <div class="callout"><strong>Recommended path:</strong> read chapters 01–10 in order, then use chapters 11–21 as task-oriented references. Each chapter can be marked complete. Your progress is saved in the browser.</div>
+        <h3>Version compass</h3>
+        <div class="table-wrap"><table><thead><tr><th>Line</th><th>Use</th><th>Practical interpretation</th></tr></thead><tbody>
+          <tr><td>Java 25 LTS</td><td>Stable project baseline</td><td>A sensible default for new long-lived learning and production work where your chosen vendor supports it.</td></tr>
+          <tr><td>JDK 26</td><td>Current feature release</td><td>Use to evaluate current platform evolution. Treat preview features as experiments unless your project intentionally enables them.</td></tr>
+          <tr><td>Java 21 LTS</td><td>Common modern baseline</td><td>Still important in existing systems. Includes standard virtual threads and mature modern language features.</td></tr>
+          <tr><td>Java 8 / 11 / 17</td><td>Legacy and migration work</td><td>Expect these in enterprise codebases. Learn modern Java, but recognize older idioms and compatibility constraints.</td></tr>
+        </tbody></table></div>
+        <p class="small muted">This manual deliberately separates standard features from preview or incubator features. Feature releases arrive on a six-month cadence; LTS selection is a support-policy decision, not a different language edition.</p>
+      </div>
+    </section>
+
+    <section class="section" id="platform" data-title="01 Platform mental model JDK JVM bytecode">
+      <div class="section-head"><div><h2>01 · Platform mental model</h2><p>Understand what happens between a source file and a running process. This model prevents confusion later.</p></div><label class="mark"><input type="checkbox" data-progress="platform"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1060 210" role="img" aria-label="Java compilation and runtime diagram"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-hot" x="25" y="55" width="170" height="90" rx="15"/><text class="svg-text" x="110" y="91" text-anchor="middle">Hello.java</text><text class="svg-sub" x="110" y="116" text-anchor="middle">human-readable source</text>
+          <path class="edge" d="M205 100 H300"/><text class="svg-sub" x="252" y="88" text-anchor="middle">javac</text>
+          <rect class="node-blue" x="310" y="55" width="180" height="90" rx="15"/><text class="svg-text" x="400" y="91" text-anchor="middle">Hello.class</text><text class="svg-sub" x="400" y="116" text-anchor="middle">portable bytecode</text>
+          <path class="edge" d="M500 100 H595"/><text class="svg-sub" x="547" y="88" text-anchor="middle">java</text>
+          <rect class="node-green" x="605" y="32" width="185" height="136" rx="15"/><text class="svg-text" x="697" y="72" text-anchor="middle">JVM</text><text class="svg-sub" x="697" y="99" text-anchor="middle">load · verify · execute</text><text class="svg-sub" x="697" y="122" text-anchor="middle">interpret · JIT compile</text><text class="svg-sub" x="697" y="145" text-anchor="middle">manage memory</text>
+          <path class="edge" d="M800 100 H890"/><rect class="node" x="900" y="55" width="135" height="90" rx="15"/><text class="svg-text" x="967" y="91" text-anchor="middle">Process</text><text class="svg-sub" x="967" y="116" text-anchor="middle">your application</text>
+        </svg></div>
+        <div class="grid g4">
+          <div class="card"><h4>JDK</h4><p>Developer kit: compiler, launcher, documentation tools, diagnostics, packaging tools, and runtime.</p></div>
+          <div class="card"><h4>JVM</h4><p>Runtime execution engine. It loads bytecode, verifies it, executes it, compiles hot paths, and manages memory.</p></div>
+          <div class="card"><h4>Bytecode</h4><p>Portable instruction format stored in <code>.class</code> files. It is not machine code and is not source code.</p></div>
+          <div class="card"><h4>Standard library</h4><p>The built-in API surface: collections, I/O, networking, time, concurrency, cryptography, reflection, and more.</p></div>
+        </div>
+        <details><summary>Why “write once, run anywhere” is useful but incomplete</summary><p>Java bytecode is portable across compatible JVM implementations, but real applications still depend on OS filesystems, native libraries, fonts, character encodings, environment variables, architecture behavior, container limits, and deployment configuration. Portability is strong, not magical.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="setup" data-title="02 Setup compile run jshell source-file mode">
+      <div class="section-head"><div><h2>02 · Setup, compile, and run</h2><p>Start with the command line even if you plan to use an IDE. It reveals the real mechanics.</p></div><label class="mark"><input type="checkbox" data-progress="setup"> complete</label></div>
+      <div class="section-body">
+        <h3>Verify your toolchain</h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code>java --version
+javac --version
+jshell</code></pre></div>
+        <h3>Classic compile-and-run cycle</h3>
+        <div class="grid g2">
+          <div><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="cm">// Hello.java</span>
+<span class="kw">public class</span> <span class="ty">Hello</span> {
+  <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+    System.out.println(<span class="st">"Hello, Java"</span>);
+  }
+}</code></pre></div></div>
+          <div><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code>javac Hello.java
+java Hello
+<span class="cm"># output:</span>
+Hello, Java</code></pre></div></div>
+        </div>
+        <h3>Three fast feedback modes</h3>
+        <div class="table-wrap"><table><thead><tr><th>Mode</th><th>Command</th><th>Best for</th></tr></thead><tbody>
+          <tr><td>JShell</td><td><code>jshell</code></td><td>Testing expressions, APIs, and small ideas interactively.</td></tr>
+          <tr><td>Source-file launch</td><td><code>java Tool.java</code></td><td>Small utilities and early experiments without a separate compile step.</td></tr>
+          <tr><td>Compile + launch</td><td><code>javac *.java</code> then <code>java Main</code></td><td>Understanding classes and moving toward a real project structure.</td></tr>
+        </tbody></table></div>
+        <div class="callout warn"><strong>Do not confuse the classpath with your source tree.</strong> The compiler needs source dependencies when compiling. The runtime needs compiled classes and JARs when launching.</div>
+      </div>
+    </section>
+
+    <section class="section" id="syntax" data-title="03 Syntax values variables primitive reference types var null">
+      <div class="section-head"><div><h2>03 · Syntax, values, and types</h2><p>Java is statically typed. Every variable has a compile-time type; every object has a runtime class.</p></div><label class="mark"><input type="checkbox" data-progress="syntax"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g2">
+          <div><h3>Primitive types</h3><div class="table-wrap"><table><thead><tr><th>Family</th><th>Types</th><th>Notes</th></tr></thead><tbody>
+            <tr><td>Integers</td><td><code>byte short int long</code></td><td><code>int</code> is the normal default. Add <code>L</code> for long literals.</td></tr>
+            <tr><td>Floating point</td><td><code>float double</code></td><td><code>double</code> is the normal default. Floating-point is approximate.</td></tr>
+            <tr><td>Character</td><td><code>char</code></td><td>A UTF-16 code unit, not necessarily a full Unicode character.</td></tr>
+            <tr><td>Logical</td><td><code>boolean</code></td><td><code>true</code> or <code>false</code>.</td></tr>
+          </tbody></table></div></div>
+          <div><h3>Reference types</h3><p>Classes, interfaces, arrays, enums, records, and annotation interfaces are reference types. A reference variable stores a reference to an object or <code>null</code>.</p><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">String</span> title = <span class="st">"Manual"</span>;
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; tags = <span class="kw">new</span> ArrayList&lt;&gt;();
+<span class="ty">String</span> missing = <span class="kw">null</span>;</code></pre></div></div>
+        </div>
+        <h3>Declaration patterns</h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">int</span> attempts = <span class="num">3</span>;                 <span class="cm">// explicit local type</span>
+<span class="kw">var</span> message = <span class="st">"hello"</span>;             <span class="cm">// inferred local type: String</span>
+<span class="kw">final</span> <span class="kw">double</span> taxRate = <span class="num">0.07</span>;     <span class="cm">// cannot be reassigned</span>
+<span class="kw">long</span> population = <span class="num">8_100_000_000L</span>; <span class="cm">// readable numeric literal</span></code></pre></div>
+        <div class="callout"><code>var</code> is local-variable type inference, not dynamic typing. The compiler still determines one static type. Use it when the right-hand side makes the type obvious.</div>
+        <details><summary>Important distinction: value equality vs reference identity</summary><p>For primitives, <code>==</code> compares values. For object references, <code>==</code> asks whether two references point to the same object. Use <code>equals()</code> for value equality when the type defines it, such as <code>String</code> and records.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="flow" data-title="04 Operators conditions loops switch expressions pattern matching">
+      <div class="section-head"><div><h2>04 · Operators and control flow</h2><p>Programs branch, repeat, and transform. Prefer readable control flow over clever compression.</p></div><label class="mark"><input type="checkbox" data-progress="flow"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g3"><div class="card"><h4>Branch</h4><code>if</code>, <code>else if</code>, <code>else</code>, <code>switch</code></div><div class="card"><h4>Repeat</h4><code>for</code>, enhanced <code>for</code>, <code>while</code>, <code>do-while</code></div><div class="card"><h4>Exit</h4><code>break</code>, <code>continue</code>, <code>return</code>, exceptions</div></div>
+        <h3>Modern switch expression</h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">static</span> <span class="ty">String</span> <span class="fn">tier</span>(<span class="kw">int</span> score) {
+  <span class="kw">return switch</span> (score) {
+    <span class="kw">case</span> <span class="num">90</span>, <span class="num">91</span>, <span class="num">92</span>, <span class="num">93</span>, <span class="num">94</span>, <span class="num">95</span>, <span class="num">96</span>, <span class="num">97</span>, <span class="num">98</span>, <span class="num">99</span>, <span class="num">100</span> -&gt; <span class="st">"excellent"</span>;
+    <span class="kw">case</span> <span class="num">70</span>, <span class="num">71</span>, <span class="num">72</span>, <span class="num">73</span>, <span class="num">74</span>, <span class="num">75</span>, <span class="num">76</span>, <span class="num">77</span>, <span class="num">78</span>, <span class="num">79</span>, <span class="num">80</span>, <span class="num">81</span>, <span class="num">82</span>, <span class="num">83</span>, <span class="num">84</span>, <span class="num">85</span>, <span class="num">86</span>, <span class="num">87</span>, <span class="num">88</span>, <span class="num">89</span> -&gt; <span class="st">"solid"</span>;
+    <span class="kw">default</span> -&gt; <span class="st">"review"</span>;
+  };
+}</code></pre></div>
+        <p class="small muted">For numeric ranges, an <code>if</code> chain is usually clearer than enumerating values. The example is intentionally explicit to show arrow-style switch syntax.</p>
+        <h3>Pattern matching with <code>instanceof</code></h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">static int</span> <span class="fn">lengthOf</span>(<span class="ty">Object</span> value) {
+  <span class="kw">if</span> (value <span class="kw">instanceof</span> <span class="ty">String</span> s) {
+    <span class="kw">return</span> s.length();
+  }
+  <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="section" id="methods" data-title="05 Methods parameters return overloading scope recursion">
+      <div class="section-head"><div><h2>05 · Methods and boundaries</h2><p>Methods are named transformations with inputs, outputs, side effects, and failure behavior.</p></div><label class="mark"><input type="checkbox" data-progress="methods"> complete</label></div>
+      <div class="section-body">
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">static</span> <span class="ty">BigDecimal</span> <span class="fn">subtotal</span>(<span class="ty">List</span>&lt;<span class="ty">BigDecimal</span>&gt; prices) {
+  <span class="kw">return</span> prices.stream()
+      .reduce(BigDecimal.ZERO, BigDecimal::add);
+}</code></pre></div>
+        <div class="grid g3"><div class="card"><h4>Signature</h4><p>Method name plus parameter types. The return type is not part of overload selection.</p></div><div class="card"><h4>Parameters</h4><p>Java passes arguments by value. For objects, the copied value is a reference.</p></div><div class="card"><h4>Scope</h4><p>Local names live within blocks. Keep scopes narrow; reduce mutable shared state.</p></div></div>
+        <details><summary>Pass-by-value: the source of recurring confusion</summary><p>A method can mutate an object through a copied reference, but assigning its local parameter to another object does not reassign the caller’s variable.</p><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">static void</span> <span class="fn">rename</span>(<span class="ty">StringBuilder</span> b) { b.append(<span class="st">"!"</span>); } <span class="cm">// caller observes mutation</span>
+<span class="kw">static void</span> <span class="fn">replace</span>(<span class="ty">StringBuilder</span> b) { b = <span class="kw">new</span> StringBuilder(); } <span class="cm">// caller variable unchanged</span></code></pre></div></details>
+      </div>
+    </section>
+
+    <section class="section" id="core-data" data-title="06 Arrays strings text blocks enums date time money optional">
+      <div class="section-head"><div><h2>06 · Core data types in practice</h2><p>Most early Java work is data modeling: sequences, text, categories, time, money, and absence.</p></div><label class="mark"><input type="checkbox" data-progress="core-data"> complete</label></div>
+      <div class="section-body">
+        <div class="table-wrap"><table><thead><tr><th>Need</th><th>Prefer</th><th>Avoid common mistake</th></tr></thead><tbody>
+          <tr><td>Fixed-size sequence</td><td><code>T[]</code></td><td>Expecting arrays to resize.</td></tr>
+          <tr><td>Text</td><td><code>String</code>, <code>StringBuilder</code></td><td>Using <code>==</code> for content equality.</td></tr>
+          <tr><td>Finite category</td><td><code>enum</code></td><td>Passing loosely validated strings everywhere.</td></tr>
+          <tr><td>Date and time</td><td><code>java.time</code></td><td>Mixing local dates, instants, and time zones.</td></tr>
+          <tr><td>Money</td><td><code>BigDecimal</code></td><td>Using binary floating-point for financial values.</td></tr>
+          <tr><td>Possible absence</td><td>Clear API design; sometimes <code>Optional&lt;T&gt;</code></td><td>Using <code>Optional</code> mechanically for every field.</td></tr>
+        </tbody></table></div>
+        <div class="grid g2">
+          <div><h3>Text block</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">String</span> json = <span class="st">"""
+    {
+      "language": "Java",
+      "level": "modern"
+    }
+    """</span>;</code></pre></div></div>
+          <div><h3>Time-zone-aware scheduling</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">ZonedDateTime</span> meeting = ZonedDateTime.of(
+    LocalDate.of(<span class="num">2026</span>, <span class="num">6</span>, <span class="num">2</span>),
+    LocalTime.of(<span class="num">14</span>, <span class="num">0</span>),
+    ZoneId.of(<span class="st">"America/New_York"</span>)
+);</code></pre></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="objects" data-title="07 Objects classes records constructors encapsulation immutability">
+      <div class="section-head"><div><h2>07 · Objects, classes, and records</h2><p>Use classes for behavior-rich entities and records for compact immutable data carriers.</p></div><label class="mark"><input type="checkbox" data-progress="objects"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g2">
+          <div><h3>Class with invariants</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">public final class</span> <span class="ty">BankAccount</span> {
+  <span class="kw">private</span> <span class="ty">BigDecimal</span> balance;
+
+  <span class="kw">public</span> <span class="fn">BankAccount</span>(<span class="ty">BigDecimal</span> opening) {
+    <span class="kw">if</span> (opening.signum() &lt; <span class="num">0</span>) <span class="kw">throw new</span> IllegalArgumentException();
+    <span class="kw">this</span>.balance = opening;
+  }
+
+  <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="ty">BigDecimal</span> amount) {
+    <span class="kw">if</span> (amount.signum() &lt;= <span class="num">0</span>) <span class="kw">throw new</span> IllegalArgumentException();
+    balance = balance.add(amount);
+  }
+}</code></pre></div></div>
+          <div><h3>Record as a value carrier</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">public record</span> <span class="ty">UserId</span>(<span class="ty">UUID</span> value) {
+  <span class="kw">public</span> <span class="fn">UserId</span> {
+    Objects.requireNonNull(value);
+  }
+}
+
+<span class="kw">public record</span> <span class="ty">UserSummary</span>(
+    <span class="ty">UserId</span> id,
+    <span class="ty">String</span> displayName
+) {}</code></pre></div></div>
+        </div>
+        <div class="visual"><svg viewBox="0 0 1060 250" role="img" aria-label="Object model diagram"><defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-blue" x="60" y="45" width="260" height="160" rx="14"/><text class="svg-text" x="190" y="78" text-anchor="middle">Class: BankAccount</text><text class="svg-sub" x="90" y="111">private state: balance</text><text class="svg-sub" x="90" y="138">behavior: deposit(amount)</text><text class="svg-sub" x="90" y="165">invariant: balance cannot open negative</text>
+          <path class="edge" d="M333 125 H490" style="marker-end:url(#arrow2)"/><text class="svg-sub" x="410" y="112" text-anchor="middle">new BankAccount(...)</text>
+          <rect class="node-green" x="505" y="45" width="260" height="160" rx="14"/><text class="svg-text" x="635" y="78" text-anchor="middle">Object instance</text><text class="svg-sub" x="535" y="111">identity: one allocated object</text><text class="svg-sub" x="535" y="138">state: balance = 125.00</text><text class="svg-sub" x="535" y="165">methods enforce safe transitions</text>
+          <path class="edge" d="M778 125 H900" style="marker-end:url(#arrow2)"/><text class="svg-sub" x="840" y="112" text-anchor="middle">reference</text><rect class="node-hot" x="910" y="83" width="110" height="84" rx="14"/><text class="svg-text" x="965" y="117" text-anchor="middle">account</text><text class="svg-sub" x="965" y="141" text-anchor="middle">local variable</text>
+        </svg></div>
+        <div class="callout green"><strong>Design heuristic:</strong> make illegal states difficult to represent. Validation near construction usually beats scattered defensive checks later.</div>
+      </div>
+    </section>
+
+    <section class="section" id="interfaces" data-title="08 Interfaces inheritance polymorphism sealed classes composition">
+      <div class="section-head"><div><h2>08 · Interfaces, inheritance, and composition</h2><p>Polymorphism is useful. Deep inheritance trees are usually not.</p></div><label class="mark"><input type="checkbox" data-progress="interfaces"> complete</label></div>
+      <div class="section-body">
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">public sealed interface</span> <span class="ty">PaymentResult</span>
+    <span class="kw">permits</span> <span class="ty">Approved</span>, <span class="ty">Declined</span> {}
+
+<span class="kw">public record</span> <span class="ty">Approved</span>(<span class="ty">String</span> authorizationCode)
+    <span class="kw">implements</span> <span class="ty">PaymentResult</span> {}
+
+<span class="kw">public record</span> <span class="ty">Declined</span>(<span class="ty">String</span> reason)
+    <span class="kw">implements</span> <span class="ty">PaymentResult</span> {}
+
+<span class="kw">static</span> <span class="ty">String</span> <span class="fn">message</span>(<span class="ty">PaymentResult</span> result) {
+  <span class="kw">return switch</span> (result) {
+    <span class="kw">case</span> <span class="ty">Approved</span>(<span class="kw">var</span> code) -&gt; <span class="st">"Approved: "</span> + code;
+    <span class="kw">case</span> <span class="ty">Declined</span>(<span class="kw">var</span> reason) -&gt; <span class="st">"Declined: "</span> + reason;
+  };
+}</code></pre></div>
+        <div class="grid g3"><div class="card"><h4>Interface</h4><p>A behavior contract. Implementations can vary while callers depend on the stable abstraction.</p></div><div class="card"><h4>Inheritance</h4><p>Use when the subtype genuinely satisfies an is-a relationship and substitution remains safe.</p></div><div class="card"><h4>Composition</h4><p>Build behavior by combining collaborators. This is often easier to test and evolve.</p></div></div>
+        <details><summary>When sealed types help</summary><p>A sealed hierarchy intentionally limits allowed implementations. This enables exhaustive reasoning, especially with switch expressions and records. Use it when the domain is closed by design.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="generics" data-title="09 Generics type parameters wildcards PECS erasure">
+      <div class="section-head"><div><h2>09 · Generics</h2><p>Generics let APIs express type relationships at compile time. They improve reuse without surrendering type safety.</p></div><label class="mark"><input type="checkbox" data-progress="generics"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g2">
+          <div><h3>Generic container</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">public record</span> <span class="ty">Box</span>&lt;<span class="ty">T</span>&gt;(<span class="ty">T</span> value) {}
+
+<span class="ty">Box</span>&lt;<span class="ty">String</span>&gt; label = <span class="kw">new</span> Box&lt;&gt;(<span class="st">"safe"</span>);
+<span class="ty">String</span> value = label.value();</code></pre></div></div>
+          <div><h3>Bounded API</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">static double</span> <span class="fn">sum</span>(<span class="ty">List</span>&lt;? <span class="kw">extends</span> <span class="ty">Number</span>&gt; values) {
+  <span class="kw">return</span> values.stream()
+      .mapToDouble(Number::doubleValue)
+      .sum();
+}</code></pre></div></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Form</th><th>Meaning</th><th>Use</th></tr></thead><tbody>
+          <tr><td><code>&lt;T&gt;</code></td><td>Type parameter</td><td>Your method or type works with a type selected by the caller.</td></tr>
+          <tr><td><code>? extends T</code></td><td>Producer of T</td><td>Read values as T; adding is restricted.</td></tr>
+          <tr><td><code>? super T</code></td><td>Consumer of T</td><td>Add T values safely; reads are broadly typed.</td></tr>
+          <tr><td><code>&lt;T extends Comparable&lt;T&gt;&gt;</code></td><td>Bounded type parameter</td><td>The algorithm requires a capability.</td></tr>
+        </tbody></table></div>
+        <div class="callout"><strong>PECS:</strong> Producer Extends, Consumer Super. Also remember: <code>List&lt;Integer&gt;</code> is not a subtype of <code>List&lt;Number&gt;</code>.</div>
+      </div>
+    </section>
+
+    <section class="section" id="collections" data-title="10 Collections List Set Map Queue Deque chooser">
+      <div class="section-head"><div><h2>10 · Collections framework</h2><p>Choose a data structure based on semantics first, then performance characteristics.</p></div><label class="mark"><input type="checkbox" data-progress="collections"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1080 330" role="img" aria-label="Collection type diagram"><defs><marker id="arrow3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-hot" x="420" y="20" width="230" height="60" rx="14"/><text class="svg-text" x="535" y="57" text-anchor="middle">Need a group of values?</text>
+          <path class="edge" d="M535 88 V120" style="marker-end:url(#arrow3)"/>
+          <rect class="node-blue" x="70" y="135" width="210" height="70" rx="14"/><text class="svg-text" x="175" y="165" text-anchor="middle">Ordered sequence</text><text class="svg-sub" x="175" y="186" text-anchor="middle">List · usually ArrayList</text>
+          <rect class="node-green" x="325" y="135" width="210" height="70" rx="14"/><text class="svg-text" x="430" y="165" text-anchor="middle">Unique values</text><text class="svg-sub" x="430" y="186" text-anchor="middle">Set · usually HashSet</text>
+          <rect class="node-hot" x="580" y="135" width="210" height="70" rx="14"/><text class="svg-text" x="685" y="165" text-anchor="middle">Key → value lookup</text><text class="svg-sub" x="685" y="186" text-anchor="middle">Map · usually HashMap</text>
+          <rect class="node" x="835" y="135" width="190" height="70" rx="14"/><text class="svg-text" x="930" y="165" text-anchor="middle">Ends / work queue</text><text class="svg-sub" x="930" y="186" text-anchor="middle">Deque · ArrayDeque</text>
+          <path class="edge" d="M535 88 L175 125" style="marker-end:url(#arrow3)"/><path class="edge" d="M535 88 L430 125" style="marker-end:url(#arrow3)"/><path class="edge" d="M535 88 L685 125" style="marker-end:url(#arrow3)"/><path class="edge" d="M535 88 L930 125" style="marker-end:url(#arrow3)"/>
+          <text class="svg-sub" x="175" y="245" text-anchor="middle">Indexed access · duplicates allowed</text><text class="svg-sub" x="430" y="245" text-anchor="middle">Membership tests · deduplication</text><text class="svg-sub" x="685" y="245" text-anchor="middle">Fast lookup by stable key</text><text class="svg-sub" x="930" y="245" text-anchor="middle">FIFO / LIFO operations</text>
+        </svg></div>
+        <div class="grid g2">
+          <div><h3>Common declarations</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">List</span>&lt;<span class="ty">String</span>&gt; names = <span class="kw">new</span> ArrayList&lt;&gt;();
+<span class="ty">Set</span>&lt;<span class="ty">UUID</span>&gt; ids = <span class="kw">new</span> HashSet&lt;&gt;();
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; counts = <span class="kw">new</span> HashMap&lt;&gt;();
+<span class="ty">Deque</span>&lt;<span class="ty">Task</span>&gt; queue = <span class="kw">new</span> ArrayDeque&lt;&gt;();</code></pre></div></div>
+          <div class="chooser"><h3>Interactive collection chooser</h3><label>What is your primary need?</label><select class="select" id="collectionNeed"><option value="order">Maintain order and access by position</option><option value="unique">Keep unique values and test membership</option><option value="lookup">Look up values by key</option><option value="queue">Add/remove at ends or model a queue/stack</option><option value="sorted">Keep entries sorted</option><option value="concurrent">Coordinate access across threads</option></select><div class="chooser-result" id="collectionResult"></div></div>
+        </div>
+        <details><summary>Performance is contextual</summary><p><code>ArrayList</code> is usually the default list. <code>HashMap</code> and <code>HashSet</code> are usually the default key-based structures. <code>TreeMap</code> and <code>TreeSet</code> trade lookup cost for sorted traversal. <code>ConcurrentHashMap</code> supports concurrent access patterns. Measure when workload size and latency matter.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="exceptions" data-title="11 Exceptions checked unchecked try catch finally try-with-resources">
+      <div class="section-head"><div><h2>11 · Exceptions and resource safety</h2><p>Exceptions report exceptional control flow. Model expected business outcomes separately when possible.</p></div><label class="mark"><input type="checkbox" data-progress="exceptions"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g3"><div class="card"><h4>Checked</h4><p>Compiler requires handling or declaration. Often used for recoverable external failures such as I/O.</p></div><div class="card"><h4>Unchecked</h4><p><code>RuntimeException</code> and subclasses. Often signal programming errors, bad arguments, or violated assumptions.</p></div><div class="card"><h4>Error</h4><p>Serious JVM-level conditions. Usually do not treat these as ordinary recoverable application outcomes.</p></div></div>
+        <h3>Try-with-resources</h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">static</span> <span class="ty">List</span>&lt;<span class="ty">String</span>&gt; <span class="fn">readLines</span>(<span class="ty">Path</span> path) <span class="kw">throws</span> IOException {
+  <span class="kw">try</span> (<span class="ty">BufferedReader</span> reader = Files.newBufferedReader(path)) {
+    <span class="kw">return</span> reader.lines().toList();
+  }
+}</code></pre></div>
+        <div class="callout warn"><strong>Do not swallow failures.</strong> Logging and returning a default value can silently corrupt behavior. Either recover meaningfully, translate the exception with context, or propagate it.</div>
+      </div>
+    </section>
+
+    <section class="section" id="functional" data-title="12 Lambdas streams collectors Optional functional interfaces">
+      <div class="section-head"><div><h2>12 · Lambdas, streams, and functional style</h2><p>Streams express data-processing pipelines. They are not a replacement for every loop.</p></div><label class="mark"><input type="checkbox" data-progress="functional"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1070 190" role="img" aria-label="Stream pipeline diagram"><defs><marker id="arrow4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-blue" x="30" y="55" width="170" height="75" rx="14"/><text class="svg-text" x="115" y="87" text-anchor="middle">source</text><text class="svg-sub" x="115" y="109" text-anchor="middle">orders.stream()</text>
+          <path class="edge" d="M210 93 H270" style="marker-end:url(#arrow4)"/><rect class="node" x="280" y="55" width="170" height="75" rx="14"/><text class="svg-text" x="365" y="87" text-anchor="middle">filter</text><text class="svg-sub" x="365" y="109" text-anchor="middle">keep paid orders</text>
+          <path class="edge" d="M460 93 H520" style="marker-end:url(#arrow4)"/><rect class="node" x="530" y="55" width="170" height="75" rx="14"/><text class="svg-text" x="615" y="87" text-anchor="middle">map</text><text class="svg-sub" x="615" y="109" text-anchor="middle">extract total</text>
+          <path class="edge" d="M710 93 H770" style="marker-end:url(#arrow4)"/><rect class="node-green" x="780" y="55" width="240" height="75" rx="14"/><text class="svg-text" x="900" y="87" text-anchor="middle">terminal operation</text><text class="svg-sub" x="900" y="109" text-anchor="middle">reduce / collect / toList</text>
+        </svg></div>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">BigDecimal</span> revenue = orders.stream()
+    .filter(<span class="ty">Order</span>::paid)
+    .map(<span class="ty">Order</span>::total)
+    .reduce(BigDecimal.ZERO, BigDecimal::add);</code></pre></div>
+        <div class="grid g3"><div class="card"><h4>Intermediate</h4><p><code>filter</code>, <code>map</code>, <code>flatMap</code>, <code>sorted</code>, <code>distinct</code>, <code>limit</code>. Usually lazy.</p></div><div class="card"><h4>Terminal</h4><p><code>toList</code>, <code>collect</code>, <code>reduce</code>, <code>findFirst</code>, <code>anyMatch</code>, <code>forEach</code>. Triggers traversal.</p></div><div class="card"><h4>Judgment</h4><p>Use streams for transformations. Use loops when stateful branching or debugging clarity dominates.</p></div></div>
+        <details><summary>Functional interfaces</summary><p>A functional interface has one abstract method and can be targeted by a lambda. Common examples: <code>Predicate&lt;T&gt;</code>, <code>Function&lt;T,R&gt;</code>, <code>Consumer&lt;T&gt;</code>, <code>Supplier&lt;T&gt;</code>, and primitive-specialized forms such as <code>IntFunction&lt;R&gt;</code>.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="io" data-title="13 IO files paths serialization HTTP client regex JSON boundaries">
+      <div class="section-head"><div><h2>13 · I/O, files, and external boundaries</h2><p>I/O is where programs meet unreliable environments. Make encodings, ownership, timeouts, and validation explicit.</p></div><label class="mark"><input type="checkbox" data-progress="io"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g2">
+          <div><h3>Read and write text</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">Path</span> path = Path.of(<span class="st">"notes.txt"</span>);
+Files.writeString(path, <span class="st">"Hello\n"</span>, StandardCharsets.UTF_8);
+<span class="ty">String</span> text = Files.readString(path, StandardCharsets.UTF_8);</code></pre></div></div>
+          <div><h3>HTTP client</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="ty">HttpClient</span> client = HttpClient.newBuilder()
+    .connectTimeout(Duration.ofSeconds(<span class="num">5</span>))
+    .build();
+<span class="ty">HttpRequest</span> request = HttpRequest.newBuilder(URI.create(url))
+    .timeout(Duration.ofSeconds(<span class="num">10</span>))
+    .GET().build();
+<span class="ty">HttpResponse</span>&lt;<span class="ty">String</span>&gt; response = client.send(
+    request, HttpResponse.BodyHandlers.ofString());</code></pre></div></div>
+        </div>
+        <div class="callout red"><strong>Avoid native Java object serialization for new untrusted-data designs.</strong> Prefer explicit formats and strict validation. Treat deserialization surfaces as security-sensitive.</div>
+      </div>
+    </section>
+
+    <section class="section" id="concurrency" data-title="14 Concurrency threads executors futures virtual threads synchronization locks structured concurrency">
+      <div class="section-head"><div><h2>14 · Concurrency</h2><p>Concurrency is about coordinating work and protecting invariants. Start with task structure, not thread mechanics.</p></div><label class="mark"><input type="checkbox" data-progress="concurrency"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1080 270" role="img" aria-label="Virtual thread architecture diagram"><defs><marker id="arrow5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-hot" x="35" y="35" width="215" height="185" rx="15"/><text class="svg-text" x="142" y="70" text-anchor="middle">Application tasks</text><text class="svg-sub" x="142" y="102" text-anchor="middle">request A</text><text class="svg-sub" x="142" y="128" text-anchor="middle">request B</text><text class="svg-sub" x="142" y="154" text-anchor="middle">request C</text><text class="svg-sub" x="142" y="180" text-anchor="middle">… many blocking tasks</text>
+          <path class="edge" d="M265 128 H375" style="marker-end:url(#arrow5)"/><rect class="node-blue" x="390" y="35" width="280" height="185" rx="15"/><text class="svg-text" x="530" y="70" text-anchor="middle">Virtual threads</text><text class="svg-sub" x="530" y="103" text-anchor="middle">lightweight task-per-request model</text><text class="svg-sub" x="530" y="132" text-anchor="middle">blocking code remains readable</text><text class="svg-sub" x="530" y="161" text-anchor="middle">JVM schedules execution</text><text class="svg-sub" x="530" y="190" text-anchor="middle">not a CPU-speed multiplier</text>
+          <path class="edge" d="M685 128 H795" style="marker-end:url(#arrow5)"/><rect class="node-green" x="810" y="58" width="230" height="140" rx="15"/><text class="svg-text" x="925" y="94" text-anchor="middle">Platform threads</text><text class="svg-sub" x="925" y="126" text-anchor="middle">OS-backed carrier resources</text><text class="svg-sub" x="925" y="154" text-anchor="middle">execute runnable work</text>
+        </svg></div>
+        <div class="grid g2">
+          <div><h3>Virtual-thread task executor</h3><div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">try</span> (<span class="kw">var</span> executor = Executors.newVirtualThreadPerTaskExecutor()) {
+  <span class="ty">Future</span>&lt;<span class="ty">String</span>&gt; result = executor.submit(() -&gt; fetch(url));
+  System.out.println(result.get());
+}</code></pre></div></div>
+          <div><h3>Shared-state discipline</h3><ul><li>Prefer immutable data and confinement.</li><li>Use high-level concurrent collections.</li><li>Keep locks narrow and ownership clear.</li><li>Assume race conditions hide in “rare” paths.</li><li>Measure contention; do not infer it.</li></ul></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Use</th><th>Risk</th></tr></thead><tbody>
+          <tr><td><code>ExecutorService</code></td><td>Submit tasks and control execution strategy.</td><td>Unbounded queues, leaks, forgotten shutdown.</td></tr>
+          <tr><td><code>CompletableFuture</code></td><td>Compose asynchronous stages.</td><td>Complex chains, implicit executors, error propagation confusion.</td></tr>
+          <tr><td>Virtual threads</td><td>Large numbers of mostly blocking I/O tasks.</td><td>Do not expect CPU-bound acceleration. Watch scarce downstream resources.</td></tr>
+          <tr><td><code>synchronized</code> / locks</td><td>Protect shared mutable invariants.</td><td>Deadlock, contention, accidental lock scope expansion.</td></tr>
+          <tr><td><code>ConcurrentHashMap</code></td><td>Concurrent map operations.</td><td>Compound operations still require deliberate atomic APIs.</td></tr>
+        </tbody></table></div>
+        <div class="callout">Virtual threads are lightweight threads intended to reduce the complexity of high-throughput concurrent applications, especially when tasks spend time blocking on I/O. They do not make CPU-intensive work intrinsically faster.</div>
+      </div>
+    </section>
+
+    <section class="section" id="packages" data-title="15 Packages modules classpath modulepath JAR jdeps jlink jpackage">
+      <div class="section-head"><div><h2>15 · Packages, modules, and packaging</h2><p>Organize code so dependencies are visible and deployment is reproducible.</p></div><label class="mark"><input type="checkbox" data-progress="packages"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g3"><div class="card"><h4>Package</h4><p>A namespace and visibility boundary, declared with <code>package com.example.orders;</code>.</p></div><div class="card"><h4>JAR</h4><p>A ZIP-based archive for classes and resources. Often the unit of library distribution.</p></div><div class="card"><h4>Module</h4><p>An explicit named dependency and encapsulation boundary introduced in the Java module system.</p></div></div>
+        <h3>Minimal module descriptor</h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="cm">// module-info.java</span>
+<span class="kw">module</span> com.example.app {
+  <span class="kw">requires</span> java.net.http;
+  <span class="kw">exports</span> com.example.api;
+}</code></pre></div>
+        <h3>Useful distribution tools</h3>
+        <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Purpose</th><th>Example use</th></tr></thead><tbody>
+          <tr><td><code>jar</code></td><td>Create and inspect JAR archives.</td><td>Package compiled classes and resources.</td></tr>
+          <tr><td><code>jdeps</code></td><td>Analyze bytecode dependencies.</td><td>Discover module dependencies and legacy coupling.</td></tr>
+          <tr><td><code>jlink</code></td><td>Create custom runtime images.</td><td>Ship only needed modules for controlled deployments.</td></tr>
+          <tr><td><code>jpackage</code></td><td>Create application packages.</td><td>Produce platform-native installable bundles.</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="jvm" data-title="16 JVM internals heap stack class loading JIT GC JFR jcmd jstack jmap">
+      <div class="section-head"><div><h2>16 · JVM internals and diagnostics</h2><p>You do not need to become a JVM engineer, but production Java requires a working runtime model.</p></div><label class="mark"><input type="checkbox" data-progress="jvm"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1080 330" role="img" aria-label="JVM memory and execution diagram">
+          <rect class="node-blue" x="35" y="36" width="245" height="250" rx="15"/><text class="svg-text" x="157" y="70" text-anchor="middle">Per-thread region</text><text class="svg-sub" x="157" y="105" text-anchor="middle">Java stack frames</text><text class="svg-sub" x="157" y="133" text-anchor="middle">local variables</text><text class="svg-sub" x="157" y="161" text-anchor="middle">operand stacks</text><text class="svg-sub" x="157" y="189" text-anchor="middle">call state</text><text class="svg-sub" x="157" y="235" text-anchor="middle">Failure: StackOverflowError</text>
+          <rect class="node-hot" x="330" y="36" width="340" height="250" rx="15"/><text class="svg-text" x="500" y="70" text-anchor="middle">Shared heap</text><text class="svg-sub" x="500" y="105" text-anchor="middle">objects and arrays</text><text class="svg-sub" x="500" y="133" text-anchor="middle">garbage-collected memory</text><text class="svg-sub" x="500" y="161" text-anchor="middle">allocation pressure · retention</text><text class="svg-sub" x="500" y="189" text-anchor="middle">collector behavior · pause goals</text><text class="svg-sub" x="500" y="235" text-anchor="middle">Failure: OutOfMemoryError</text>
+          <rect class="node-green" x="720" y="36" width="320" height="250" rx="15"/><text class="svg-text" x="880" y="70" text-anchor="middle">Runtime metadata + native resources</text><text class="svg-sub" x="880" y="105" text-anchor="middle">loaded classes · code cache</text><text class="svg-sub" x="880" y="133" text-anchor="middle">JIT-compiled machine code</text><text class="svg-sub" x="880" y="161" text-anchor="middle">threads · buffers · native libraries</text><text class="svg-sub" x="880" y="189" text-anchor="middle">container / OS limits matter</text><text class="svg-sub" x="880" y="235" text-anchor="middle">Observe the whole process</text>
+        </svg></div>
+        <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Question it helps answer</th></tr></thead><tbody>
+          <tr><td><code>jcmd</code></td><td>What is this JVM doing? Get system properties, thread data, class histograms, recordings, and more.</td></tr>
+          <tr><td><code>jstack</code></td><td>Where are threads blocked or waiting?</td></tr>
+          <tr><td><code>jmap</code></td><td>What does heap usage look like? Use carefully in production.</td></tr>
+          <tr><td><code>jfr</code> / JDK Flight Recorder</td><td>What happened over time with low-overhead event recording?</td></tr>
+          <tr><td><code>jdeps</code></td><td>What bytecode-level dependencies exist?</td></tr>
+          <tr><td><code>javap</code></td><td>What bytecode and class metadata did the compiler produce?</td></tr>
+        </tbody></table></div>
+        <div class="callout warn"><strong>Performance rule:</strong> measure before tuning. CPU, allocation rate, heap occupancy, GC behavior, I/O latency, downstream limits, lock contention, and startup behavior can produce similar symptoms.</div>
+      </div>
+    </section>
+
+    <section class="section" id="testing" data-title="17 Testing debugging build Maven Gradle JUnit static analysis logging">
+      <div class="section-head"><div><h2>17 · Testing, builds, and debugging</h2><p>Java projects are systems of source, dependencies, tests, build rules, and operational feedback.</p></div><label class="mark"><input type="checkbox" data-progress="testing"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1070 170" role="img" aria-label="Build pipeline diagram"><defs><marker id="arrow6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-blue" x="25" y="48" width="150" height="70" rx="14"/><text class="svg-text" x="100" y="78" text-anchor="middle">source</text><text class="svg-sub" x="100" y="99" text-anchor="middle">main + test</text><path class="edge" d="M185 83 H245" style="marker-end:url(#arrow6)"/>
+          <rect class="node" x="255" y="48" width="150" height="70" rx="14"/><text class="svg-text" x="330" y="78" text-anchor="middle">compile</text><text class="svg-sub" x="330" y="99" text-anchor="middle">javac</text><path class="edge" d="M415 83 H475" style="marker-end:url(#arrow6)"/>
+          <rect class="node-green" x="485" y="48" width="150" height="70" rx="14"/><text class="svg-text" x="560" y="78" text-anchor="middle">verify</text><text class="svg-sub" x="560" y="99" text-anchor="middle">tests · analysis</text><path class="edge" d="M645 83 H705" style="marker-end:url(#arrow6)"/>
+          <rect class="node-hot" x="715" y="48" width="150" height="70" rx="14"/><text class="svg-text" x="790" y="78" text-anchor="middle">package</text><text class="svg-sub" x="790" y="99" text-anchor="middle">JAR · image</text><path class="edge" d="M875 83 H935" style="marker-end:url(#arrow6)"/>
+          <rect class="node" x="945" y="48" width="100" height="70" rx="14"/><text class="svg-text" x="995" y="78" text-anchor="middle">ship</text><text class="svg-sub" x="995" y="99" text-anchor="middle">observe</text>
+        </svg></div>
+        <div class="grid g2">
+          <div><h3>Testing pyramid</h3><ul><li><strong>Unit tests:</strong> fast checks around focused behavior.</li><li><strong>Integration tests:</strong> verify collaboration with databases, files, HTTP, or frameworks.</li><li><strong>System tests:</strong> exercise deployed behavior and critical workflows.</li><li><strong>Contract tests:</strong> verify boundary assumptions between services.</li></ul></div>
+          <div><h3>Build tools</h3><ul><li><strong>Maven:</strong> convention-heavy, XML project model, mature ecosystem.</li><li><strong>Gradle:</strong> programmable build model, Kotlin or Groovy DSL, flexible composition.</li><li><strong>IDE:</strong> useful interface, but the build must also succeed outside the IDE.</li></ul></div>
+        </div>
+        <h3>Representative JUnit-style test</h3>
+        <div class="code-wrap"><button class="btn small copy">Copy</button><pre><code><span class="kw">@Test</span>
+<span class="kw">void</span> <span class="fn">depositRejectsNonPositiveAmount</span>() {
+  <span class="kw">var</span> account = <span class="kw">new</span> BankAccount(<span class="kw">new</span> BigDecimal(<span class="st">"10.00"</span>));
+  assertThrows(IllegalArgumentException.<span class="kw">class</span>,
+      () -&gt; account.deposit(BigDecimal.ZERO));
+}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="section" id="security" data-title="18 Security validation secrets deserialization dependency hygiene least privilege">
+      <div class="section-head"><div><h2>18 · Security posture</h2><p>Security is an architecture property. Start with boundaries, privileges, updates, and observability.</p></div><label class="mark"><input type="checkbox" data-progress="security"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g3">
+          <div class="card"><h4>Validate boundaries</h4><p>Validate external input, normalize carefully, and encode output for its destination context.</p></div>
+          <div class="card"><h4>Minimize authority</h4><p>Limit filesystem, network, database, secret, and module access to what the process requires.</p></div>
+          <div class="card"><h4>Patch deliberately</h4><p>Track JDK and dependency updates. Test upgrades continuously rather than as rare emergencies.</p></div>
+          <div class="card"><h4>Avoid unsafe deserialization</h4><p>Treat native object deserialization as a high-risk surface. Prefer explicit formats and allowlists.</p></div>
+          <div class="card"><h4>Protect secrets</h4><p>Do not hardcode credentials or leak them through logs, exceptions, dumps, or diagnostic endpoints.</p></div>
+          <div class="card"><h4>Observe failure</h4><p>Audit important changes, authentication failures, privilege decisions, and anomalous behavior.</p></div>
+        </div>
+        <div class="callout red"><strong>Security is not “add authentication later.”</strong> An application’s dependency graph, data flow, privilege model, logging, deployment image, and update process all matter.</div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture" data-title="19 Architecture layers dependency inversion services repositories DTOs domain">
+      <div class="section-head"><div><h2>19 · Architecture and maintainability</h2><p>Good Java code is not defined by how many patterns it uses. It is defined by clear responsibilities and controlled change.</p></div><label class="mark"><input type="checkbox" data-progress="architecture"> complete</label></div>
+      <div class="section-body">
+        <div class="visual"><svg viewBox="0 0 1060 295" role="img" aria-label="Layered architecture diagram"><defs><marker id="arrow7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+          <rect class="node-blue" x="60" y="105" width="190" height="80" rx="14"/><text class="svg-text" x="155" y="137" text-anchor="middle">Delivery layer</text><text class="svg-sub" x="155" y="160" text-anchor="middle">HTTP · CLI · messaging</text>
+          <path class="edge" d="M265 145 H355" style="marker-end:url(#arrow7)"/><rect class="node-hot" x="370" y="80" width="230" height="130" rx="14"/><text class="svg-text" x="485" y="116" text-anchor="middle">Application layer</text><text class="svg-sub" x="485" y="144" text-anchor="middle">use cases · orchestration</text><text class="svg-sub" x="485" y="170" text-anchor="middle">transactions · policies</text>
+          <path class="edge" d="M615 145 H705" style="marker-end:url(#arrow7)"/><rect class="node-green" x="720" y="105" width="270" height="80" rx="14"/><text class="svg-text" x="855" y="137" text-anchor="middle">Infrastructure adapters</text><text class="svg-sub" x="855" y="160" text-anchor="middle">DB · filesystem · remote API</text>
+          <rect class="node" x="370" y="230" width="230" height="52" rx="14"/><text class="svg-text" x="485" y="261" text-anchor="middle">Domain model</text><path class="edge" d="M485 220 V190" style="marker-end:url(#arrow7)"/>
+        </svg></div>
+        <div class="grid g2"><div><h3>Useful boundaries</h3><ul><li>Keep domain logic separate from transport and persistence details.</li><li>Define explicit request/response models at boundaries.</li><li>Depend on abstractions where replacement or testing value is real.</li><li>Prefer small cohesive modules over a giant “utils” package.</li><li>Make mutation and authority visible.</li></ul></div><div><h3>Pattern warning</h3><p>Patterns are vocabulary, not mandatory ceremony. A repository, service, factory, builder, adapter, strategy, or event can be useful when it controls complexity. It becomes noise when introduced without a concrete pressure.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="modern" data-title="20 Modern Java records sealed pattern matching text blocks virtual threads FFM preview features Java 25 26">
+      <div class="section-head"><div><h2>20 · Modern Java map</h2><p>Java has evolved substantially. Learn which features are standard, which are specialized, and which remain preview experiments.</p></div><label class="mark"><input type="checkbox" data-progress="modern"> complete</label></div>
+      <div class="section-body">
+        <div class="table-wrap"><table><thead><tr><th>Feature</th><th>Why it matters</th><th>Status / posture</th></tr></thead><tbody>
+          <tr><td>Local <code>var</code></td><td>Reduces repetitive local type spelling.</td><td>Standard. Use when inference remains obvious.</td></tr>
+          <tr><td>Text blocks</td><td>Readable multi-line strings.</td><td>Standard. Useful for SQL, JSON, templates, and examples.</td></tr>
+          <tr><td>Records</td><td>Compact immutable data carriers with generated accessors and value semantics.</td><td>Standard. Good for explicit data models.</td></tr>
+          <tr><td>Sealed classes/interfaces</td><td>Closed hierarchies that support exhaustive reasoning.</td><td>Standard. Use for deliberately finite domains.</td></tr>
+          <tr><td>Pattern matching</td><td>Reduces boilerplate when examining typed data.</td><td>Several important forms are standard; newer extensions may remain preview.</td></tr>
+          <tr><td>Switch expressions</td><td>Expression-oriented branching with exhaustiveness.</td><td>Standard.</td></tr>
+          <tr><td>Virtual threads</td><td>Readable thread-per-task style for high-throughput blocking I/O.</td><td>Standard since Java 21.</td></tr>
+          <tr><td>Foreign Function &amp; Memory API</td><td>Safer interaction with native code and off-heap memory than JNI-style approaches.</td><td>Standard specialized API; learn when native interoperability matters.</td></tr>
+          <tr><td>Compact source files / instance main methods</td><td>Lowers ceremony for small programs and learning.</td><td>Standard in Java 25.</td></tr>
+          <tr><td>Structured concurrency</td><td>Coordinates related concurrent tasks as a unit.</td><td>Still preview in JDK 26. Evaluate deliberately.</td></tr>
+          <tr><td>Primitive types in patterns</td><td>Extends pattern matching reach.</td><td>Still preview in JDK 26.</td></tr>
+        </tbody></table></div>
+        <div class="callout"><strong>Rule:</strong> a preview feature is real enough to evaluate but intentionally not a stable compatibility commitment. Enable it only when you understand the deployment and upgrade consequences.</div>
+      </div>
+    </section>
+
+    <section class="section" id="playground" data-title="21 Interactive playground examples output review quiz glossary roadmap">
+      <div class="section-head"><div><h2>21 · Interactive review lab</h2><p>This browser cannot execute JVM bytecode. It can still support deliberate practice: inspect examples, predict results, reveal output, and check comprehension.</p></div><label class="mark"><input type="checkbox" data-progress="playground"> complete</label></div>
+      <div class="section-body">
+        <h3>Predict the output</h3>
+        <div class="play-controls"><select class="select" id="playSelect"></select><button class="btn accent" id="revealOutput">Reveal output</button><button class="btn" id="copyPlay">Copy example</button></div>
+        <div class="code-wrap"><pre><code id="playCode"></code></pre></div><div class="output" id="playOutput">Output hidden. Read the code and predict the result.</div><p class="muted small" id="playExplain"></p>
+        <h3>Knowledge check</h3>
+        <form id="quiz">
+          <div class="quiz-q"><strong>1. What does <code>javac</code> usually produce from a <code>.java</code> file?</strong><label><input type="radio" name="q1" value="a"> Native machine code only</label><label><input type="radio" name="q1" value="b"> JVM bytecode in <code>.class</code> files</label><label><input type="radio" name="q1" value="c"> A database schema</label></div>
+          <div class="quiz-q"><strong>2. What is the usual default collection for an ordered resizable sequence?</strong><label><input type="radio" name="q2" value="a"> <code>ArrayList</code></label><label><input type="radio" name="q2" value="b"> <code>TreeSet</code></label><label><input type="radio" name="q2" value="c"> <code>ConcurrentHashMap</code></label></div>
+          <div class="quiz-q"><strong>3. For object references, what does <code>==</code> test?</strong><label><input type="radio" name="q3" value="a"> Value equality by default</label><label><input type="radio" name="q3" value="b"> Whether two references point to the same object</label><label><input type="radio" name="q3" value="c"> Whether both objects are immutable</label></div>
+          <div class="quiz-q"><strong>4. When are virtual threads most directly useful?</strong><label><input type="radio" name="q4" value="a"> Making CPU-intensive calculations inherently faster</label><label><input type="radio" name="q4" value="b"> Large numbers of tasks that spend time blocking on I/O</label><label><input type="radio" name="q4" value="c"> Replacing all database connection limits</label></div>
+          <div class="quiz-q"><strong>5. What is the safest first move when a Java service becomes slow?</strong><label><input type="radio" name="q5" value="a"> Randomly increase heap size</label><label><input type="radio" name="q5" value="b"> Rewrite all loops as streams</label><label><input type="radio" name="q5" value="c"> Measure CPU, memory, GC, I/O, threads, and downstream behavior</label></div>
+          <button class="btn accent" type="submit">Score quiz</button> <span class="result" id="quizResult"></span>
+        </form>
+        <h3>90-day learning roadmap</h3>
+        <div class="grid g3"><div class="card"><h4>Days 1–30 · Fluency</h4><p>CLI, syntax, methods, classes, records, collections, exceptions, files. Build small utilities without a framework.</p></div><div class="card"><h4>Days 31–60 · Structure</h4><p>Generics, streams, tests, Maven or Gradle, HTTP, modules, logging, database access. Build one layered application.</p></div><div class="card"><h4>Days 61–90 · Production judgment</h4><p>Concurrency, virtual threads, diagnostics, JFR, packaging, security, profiling, failure analysis. Deploy and observe a service.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="glossary" data-title="22 Glossary source references official documentation">
+      <div class="section-head"><div><h2>22 · Glossary and official references</h2><p>A compact map for revisiting terminology and continuing into primary documentation.</p></div><label class="mark"><input type="checkbox" data-progress="glossary"> complete</label></div>
+      <div class="section-body">
+        <div class="grid g3">
+          <div class="card"><h4>Classpath</h4><p>Locations where the compiler or runtime can find compiled classes and JARs.</p></div><div class="card"><h4>Module path</h4><p>Locations containing named modules for module-aware compilation and launch.</p></div><div class="card"><h4>JIT</h4><p>Just-in-time compilation of frequently executed bytecode into optimized machine code.</p></div><div class="card"><h4>GC</h4><p>Garbage collection: runtime memory reclamation for objects that are no longer reachable.</p></div><div class="card"><h4>Heap</h4><p>Shared runtime memory region where objects and arrays are allocated.</p></div><div class="card"><h4>Stack frame</h4><p>Per-method invocation state, including locals and operand stack data.</p></div><div class="card"><h4>Record</h4><p>A concise class form for transparent data carriers with generated members.</p></div><div class="card"><h4>Sealed type</h4><p>A type that restricts which classes or interfaces may extend or implement it.</p></div><div class="card"><h4>Preview feature</h4><p>A fully specified platform feature made available for evaluation before permanent inclusion.</p></div>
+        </div>
+        <h3>Official reading path</h3>
+        <ol>
+          <li><a href="https://dev.java/learn/" target="_blank" rel="noreferrer">dev.java Learn Java</a> · curated official tutorials across basics, APIs, modules, tools, GC, and diagnostics.</li>
+          <li><a href="https://openjdk.org/projects/jdk/26/" target="_blank" rel="noreferrer">OpenJDK JDK 26 project page</a> · current feature-release status and JEP list.</li>
+          <li><a href="https://openjdk.org/projects/jdk/25/" target="_blank" rel="noreferrer">OpenJDK JDK 25 project page</a> · current LTS-line feature map.</li>
+          <li><a href="https://docs.oracle.com/en/java/javase/26/docs/api/index.html" target="_blank" rel="noreferrer">Java SE 26 API documentation</a> · authoritative library reference.</li>
+          <li><a href="https://docs.oracle.com/en/java/javase/26/docs/specs/jls/index.html" target="_blank" rel="noreferrer">Java Language Specification</a> · precise language semantics.</li>
+          <li><a href="https://openjdk.org/jeps/444" target="_blank" rel="noreferrer">JEP 444: Virtual Threads</a> · design rationale for virtual threads.</li>
+          <li><a href="https://www.oracle.com/java/technologies/java-se-support-roadmap.html" target="_blank" rel="noreferrer">Oracle Java SE Support Roadmap</a> · one vendor’s support timelines and LTS policy.</li>
+        </ol>
+        <div class="callout green"><strong>Closing model:</strong> write clear domain code, use the standard library before adding dependencies, make concurrency and authority explicit, test boundaries, package reproducibly, and diagnose with evidence.</div>
+      </div>
+    </section>
+
+    <div class="footer">Java A-to-Z interactive field manual · generated as a self-contained offline HTML reference</div>
+  </main>
+</div>
+<script>
+const sections=[...document.querySelectorAll('.section')];
+const toc=document.getElementById('toc');
+sections.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.className='nav-link';a.innerHTML=`<span class="nav-num">${String(i).padStart(2,'0')}</span><span>${s.dataset.title.replace(/^\d+\s*/, '')}</span>`;toc.appendChild(a)});
+const navLinks=[...document.querySelectorAll('.nav-link')];
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});sections.forEach(s=>obs.observe(s));
+function filterSections(q){q=q.toLowerCase().trim();sections.forEach(s=>s.classList.toggle('hide',q && !(s.dataset.title+' '+s.innerText).toLowerCase().includes(q)));navLinks.forEach(a=>{const target=document.querySelector(a.getAttribute('href'));a.classList.toggle('hide',target.classList.contains('hide'))})}
+document.getElementById('search').addEventListener('input',e=>filterSections(e.target.value));document.getElementById('searchMobile').addEventListener('input',e=>filterSections(e.target.value));
+function toggleTheme(){document.documentElement.classList.toggle('light');localStorage.setItem('javaGuideTheme',document.documentElement.classList.contains('light')?'light':'dark')}
+if(localStorage.getItem('javaGuideTheme')==='light')document.documentElement.classList.add('light');document.getElementById('themeBtn').onclick=toggleTheme;document.getElementById('themeBtnMobile').onclick=toggleTheme;
+document.getElementById('expandBtn').onclick=()=>{const ds=[...document.querySelectorAll('details')];const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open)};
+function progress(){const boxes=[...document.querySelectorAll('[data-progress]')];const n=boxes.filter(b=>b.checked).length;document.getElementById('progressText').textContent=`${n} / ${boxes.length}`;document.getElementById('progressBar').style.width=`${100*n/boxes.length}%`;localStorage.setItem('javaGuideProgress',JSON.stringify(Object.fromEntries(boxes.map(b=>[b.dataset.progress,b.checked]))))}
+const stored=JSON.parse(localStorage.getItem('javaGuideProgress')||'{}');document.querySelectorAll('[data-progress]').forEach(b=>{b.checked=!!stored[b.dataset.progress];b.addEventListener('change',progress)});progress();
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',()=>{const text=btn.parentElement.querySelector('pre').innerText;navigator.clipboard.writeText(text);const old=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=old,900)}));
+const collectionAdvice={
+ order:'Use List<T>, usually ArrayList<T>. Choose LinkedList only after a measured need for its specific insertion/removal behavior.',
+ unique:'Use Set<T>, usually HashSet<T>. Choose LinkedHashSet for stable insertion order or TreeSet for sorted order.',
+ lookup:'Use Map<K,V>, usually HashMap<K,V>. Choose LinkedHashMap for stable iteration order or TreeMap for sorted keys.',
+ queue:'Use Deque<T>, usually ArrayDeque<T>. It supports queue and stack operations without legacy Stack.',
+ sorted:'Use TreeSet<T> or TreeMap<K,V>, or sort a list when sorting is occasional rather than a permanent invariant.',
+ concurrent:'Start with java.util.concurrent collections such as ConcurrentHashMap or BlockingQueue. Define the atomic operation you need; a thread-safe container does not automatically make a multi-step workflow atomic.'
+};
+const need=document.getElementById('collectionNeed'), result=document.getElementById('collectionResult');function setCollection(){result.textContent=collectionAdvice[need.value]}need.onchange=setCollection;setCollection();
+const plays=[
+ {name:'String equality',code:`String a = new String("java");\nString b = new String("java");\nSystem.out.println(a == b);\nSystem.out.println(a.equals(b));`,out:`false\ntrue`,explain:'The references point to different objects, but String.equals compares content.'},
+ {name:'Pass-by-value reference copy',code:`static void addBang(StringBuilder b) {\n  b.append("!");\n}\nvar text = new StringBuilder("Java");\naddBang(text);\nSystem.out.println(text);`,out:`Java!`,explain:'The method receives a copied reference and mutates the same StringBuilder object.'},
+ {name:'Stream pipeline',code:`var values = List.of(1, 2, 3, 4, 5);\nvar result = values.stream()\n    .filter(n -> n % 2 == 1)\n    .map(n -> n * n)\n    .toList();\nSystem.out.println(result);`,out:`[1, 9, 25]`,explain:'The pipeline keeps odd values, squares them, and collects the results.'},
+ {name:'Record equality',code:`record Point(int x, int y) {}\nvar p1 = new Point(2, 4);\nvar p2 = new Point(2, 4);\nSystem.out.println(p1.equals(p2));`,out:`true`,explain:'Records generate component-based equals and hashCode implementations.'},
+ {name:'Map merge',code:`var counts = new HashMap<String, Integer>();\nfor (var word : List.of("a", "b", "a")) {\n  counts.merge(word, 1, Integer::sum);\n}\nSystem.out.println(counts.get("a"));`,out:`2`,explain:'Map.merge inserts 1 for a missing key and sums when the key is already present.'}
+];
+const playSelect=document.getElementById('playSelect'),playCode=document.getElementById('playCode'),playOut=document.getElementById('playOutput'),playExplain=document.getElementById('playExplain');plays.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;playSelect.appendChild(o)});function setPlay(){const p=plays[playSelect.value];playCode.textContent=p.code;playOut.textContent='Output hidden. Read the code and predict the result.';playExplain.textContent=''}playSelect.onchange=setPlay;setPlay();document.getElementById('revealOutput').onclick=()=>{const p=plays[playSelect.value];playOut.textContent=p.out;playExplain.textContent=p.explain};document.getElementById('copyPlay').onclick=()=>navigator.clipboard.writeText(plays[playSelect.value].code);
+document.getElementById('quiz').addEventListener('submit',e=>{e.preventDefault();const answers={q1:'b',q2:'a',q3:'b',q4:'b',q5:'c'};let n=0;for(const [q,a] of Object.entries(answers)){const chosen=document.querySelector(`input[name="${q}"]:checked`);if(chosen&&chosen.value===a)n++}document.getElementById('quizResult').textContent=`${n} / 5 correct${n===5?' · strong baseline':' · review the related chapters'}`});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

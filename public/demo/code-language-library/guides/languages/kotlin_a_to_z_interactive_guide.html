@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kotlin A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#111a33;--panel2:#172347;--ink:#edf3ff;--muted:#a9b8d8;--line:#304269;--accent:#b26cff;--accent2:#00d4ff;--ok:#58d68d;--warn:#ffcc66;--bad:#ff6b6b;--code:#070b16;--shadow:0 18px 50px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top left,#212d64 0,#0b1020 36%,#070a13 100%);color:var(--ink);line-height:1.55}
+a{color:#8fe8ff}.layout{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(7,10,19,.86);border-right:1px solid var(--line);padding:18px;backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 28px rgba(178,108,255,.45)}.brand h1{font-size:18px;margin:0}.brand small{display:block;color:var(--muted)}.search{width:100%;padding:11px 12px;border-radius:12px;background:#0a0f20;color:var(--ink);border:1px solid var(--line);outline:none}.nav{margin-top:12px;display:grid;gap:5px}.nav a{display:block;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:10px;font-size:14px}.nav a:hover,.nav a.active{background:var(--panel2);color:var(--ink)}.progress{height:8px;background:#0a0f20;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}.main{padding:34px;max-width:1250px}.hero{padding:34px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(178,108,255,.18),rgba(0,212,255,.08));box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,.25),transparent 70%)}h1,h2,h3{line-height:1.15}h2{margin-top:52px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{margin-top:28px}.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pill{border:1px solid var(--line);background:rgba(17,26,51,.8);padding:7px 10px;border-radius:999px;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.card{background:rgba(17,26,51,.82);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}.card h3{margin-top:0}.note{border-left:4px solid var(--accent2);padding:13px 15px;background:rgba(0,212,255,.08);border-radius:12px;margin:14px 0}.warn{border-left-color:var(--warn);background:rgba(255,204,102,.08)}.bad{border-left-color:var(--bad);background:rgba(255,107,107,.08)}pre{background:var(--code);border:1px solid #223052;color:#eaf2ff;border-radius:16px;padding:16px;overflow:auto;position:relative}code{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;font-size:.94em}.copy{position:absolute;top:8px;right:8px;background:#172347;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:5px 8px;cursor:pointer}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tab{cursor:pointer;border:1px solid var(--line);background:#0a0f20;color:var(--muted);border-radius:999px;padding:8px 11px}.tab.active{background:linear-gradient(90deg,rgba(178,108,255,.35),rgba(0,212,255,.18));color:var(--ink)}.tabpane{display:none}.tabpane.active{display:block}.diagram{background:#091020;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.node{padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-width:130px;text-align:center}.arrow{color:var(--accent2);font-weight:900}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px}table{width:100%;border-collapse:collapse;background:rgba(17,26,51,.55)}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{text-align:left;background:#101a35}.quiz button,.runbtn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#07101d;font-weight:700;border-radius:12px;padding:10px 14px;cursor:pointer}.quiz .answer{display:none;margin-top:10px}.kbd{border:1px solid var(--line);background:#0a0f20;border-radius:6px;padding:2px 6px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.output{white-space:pre-wrap;background:#07101d;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:70px;color:#cff7ff}.mini{font-size:13px;color:var(--muted)}.checklist label{display:block;margin:8px 0}.checklist input{transform:scale(1.15);margin-right:8px}.hidden{display:none!important}.footer{margin:60px 0 20px;color:var(--muted);font-size:13px}@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.main{padding:18px}.split{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="kotlin">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="kotlin" data-library-root="../../">
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="logo"></div><div><h1>Kotlin A-to-Z</h1><small>Interactive dense guide</small></div></div>
+  <input class="search" id="search" placeholder="Filter sections…" />
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <nav class="nav" id="nav"></nav>
+</aside>
+<main class="main" id="content">
+<section class="hero searchable" id="top" data-title="Overview">
+  <h1>Kotlin from first principles to production architecture</h1>
+  <p>Kotlin is a statically typed, multi-paradigm language designed for pragmatic software: concise syntax, null safety, Java interoperability, coroutines, multiplatform compilation, and modern Android/server/data tooling.</p>
+  <div class="pillrow"><span class="pill">JVM</span><span class="pill">Android</span><span class="pill">Coroutines</span><span class="pill">KMP</span><span class="pill">Functional + OOP</span><span class="pill">Gradle Kotlin DSL</span><span class="pill">Testing</span><span class="pill">Performance</span></div>
+</section>
+
+<section class="searchable" id="mental-model" data-title="Mental model">
+<h2>1. Mental model: what Kotlin is for</h2>
+<div class="grid"><div class="card"><h3>Primary use</h3><p>Application code on the JVM and Android, server backends, shared mobile business logic, scripting, and increasingly multiplatform libraries.</p></div><div class="card"><h3>Design center</h3><p>Keep Java's ecosystem reach while reducing boilerplate, runtime null errors, callback hell, and ceremonial class design.</p></div><div class="card"><h3>Core premise</h3><p>Most domain code should be expressive, type-checked, safe by default, and interoperable with existing Java.</p></div></div>
+<div class="diagram"><div class="flow"><div class="node">Kotlin source</div><div class="arrow">→</div><div class="node">Compiler / K2 frontend</div><div class="arrow">→</div><div class="node">JVM bytecode</div><div class="node">Native binary</div><div class="node">JavaScript / Wasm</div></div></div>
+</section>
+
+<section class="searchable" id="setup" data-title="Setup and project layout">
+<h2>2. Setup: installation, Gradle, project shape</h2>
+<div class="note">For current projects, prefer IntelliJ IDEA or Android Studio, Gradle Kotlin DSL, and a recent stable Kotlin plugin. Kotlin 2.3.20 was released in March 2026; Kotlin 2.4.0 was in the planned/RC line around June–July 2026.</div>
+<div class="tabs"><button class="tab active" data-tab="gradle">Gradle JVM</button><button class="tab" data-tab="android">Android</button><button class="tab" data-tab="script">Script</button></div>
+<div id="gradle" class="tabpane active"><pre><button class="copy">copy</button><code>// settings.gradle.kts
+pluginManagement { repositories { gradlePluginPortal(); mavenCentral(); google() } }
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { mavenCentral() } }
+rootProject.name = "kotlin-guide"
+include(":app")
+
+// app/build.gradle.kts
+plugins { kotlin("jvm") version "2.3.20" application }
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation(kotlin("test"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+}
+
+application { mainClass.set("MainKt") }
+tasks.test { useJUnitPlatform() }</code></pre></div>
+<div id="android" class="tabpane"><pre><button class="copy">copy</button><code>plugins {
+    id("com.android.application") version "9.0.0" apply false
+    id("org.jetbrains.kotlin.android") version "2.3.20" apply false
+}
+
+// app/build.gradle.kts
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+
+android { namespace = "com.example.app"; compileSdk = 36
+    defaultConfig { minSdk = 26; targetSdk = 36; versionCode = 1; versionName = "1.0" }
+}</code></pre></div>
+<div id="script" class="tabpane"><pre><button class="copy">copy</button><code>// hello.main.kts
+println("Hello from Kotlin script")
+
+// run with kotlinc -script hello.main.kts, or use IntelliJ scratch/script support.</code></pre></div>
+<h3>Canonical directories</h3><pre><button class="copy">copy</button><code>project/
+  settings.gradle.kts
+  build.gradle.kts
+  app/
+    build.gradle.kts
+    src/main/kotlin/com/example/Main.kt
+    src/test/kotlin/com/example/MainTest.kt</code></pre>
+</section>
+
+<section class="searchable" id="syntax" data-title="Syntax fundamentals">
+<h2>3. Syntax fundamentals</h2>
+<div class="split"><div><h3>Values, variables, functions</h3><pre><button class="copy">copy</button><code>val immutableName = "Ada"       // read-only reference
+var mutableCount = 0             // mutable variable
+
+fun greet(name: String): String {
+    return "Hello, $name"
+}
+
+fun greetShort(name: String) = "Hello, $name"
+
+fun main() {
+    println(greet("Kotlin"))
+}</code></pre></div><div><h3>Control flow is expressive</h3><pre><button class="copy">copy</button><code>val label = when (score) {
+    in 90..100 -> "A"
+    in 80 until 90 -> "B"
+    else -> "Needs review"
+}
+
+val max = if (a > b) a else b
+
+for (i in 1..5) println(i)
+for (i in 10 downTo 0 step 2) println(i)</code></pre></div></div>
+<div class="tablewrap"><table><tr><th>Construct</th><th>Kotlin point</th><th>Common trap</th></tr><tr><td><code>val</code></td><td>Read-only reference</td><td>The object may still be mutable.</td></tr><tr><td><code>var</code></td><td>Reassignable variable</td><td>Prefer only when state genuinely changes.</td></tr><tr><td><code>when</code></td><td>Expression-oriented switch</td><td>Use exhaustive branches for sealed hierarchies.</td></tr><tr><td><code>Unit</code></td><td>Meaningful no-value return</td><td>Roughly analogous to Java <code>void</code>, but a type.</td></tr></table></div>
+</section>
+
+<section class="searchable" id="types" data-title="Type system and null safety">
+<h2>4. Type system and null safety</h2>
+<p>Kotlin's most important safety feature is that nullability is encoded in the type.</p>
+<div class="diagram"><div class="flow"><div class="node"><code>String</code><br>not nullable</div><div class="arrow">≠</div><div class="node"><code>String?</code><br>nullable</div><div class="arrow">→</div><div class="node">safe call<br><code>?.</code></div><div class="node">Elvis<br><code>?:</code></div><div class="node">assert<br><code>!!</code></div></div></div>
+<pre><button class="copy">copy</button><code>fun lengthOrZero(s: String?): Int = s?.length ?: 0
+
+fun requireName(name: String?) {
+    val realName = name ?: error("name required")
+    println(realName.uppercase())
+}
+
+// Avoid unless boundary-proven:
+val riskyLength = maybeName!!.length</code></pre>
+<div class="note warn"><strong>Rule:</strong> <code>!!</code> is a breach in the safety membrane. Use it only where an invariant has already been checked and cannot drift.</div>
+<h3>Important type tools</h3><div class="grid"><div class="card"><h3>Smart casts</h3><pre><button class="copy">copy</button><code>if (x is String) println(x.length)</code></pre></div><div class="card"><h3>Type aliases</h3><pre><button class="copy">copy</button><code>typealias UserId = String</code></pre></div><div class="card"><h3>Inline value classes</h3><pre><button class="copy">copy</button><code>@JvmInline
+value class Email(val value: String)</code></pre></div></div>
+</section>
+
+<section class="searchable" id="collections" data-title="Collections and pipelines">
+<h2>5. Collections, sequences, and data shaping</h2>
+<pre><button class="copy">copy</button><code>val names = listOf("ada", "grace", "katherine")
+val result = names
+    .filter { it.length >= 4 }
+    .map { it.replaceFirstChar(Char::uppercase) }
+    .sorted()
+
+val byInitial = names.groupBy { it.first() }
+val totalChars = names.sumOf { it.length }</code></pre>
+<div class="tablewrap"><table><tr><th>Use</th><th>Tool</th><th>Why</th></tr><tr><td>Small/normal collection transforms</td><td><code>List.map/filter</code></td><td>Eager, simple, readable.</td></tr><tr><td>Large chained transforms</td><td><code>asSequence()</code></td><td>Lazy intermediate steps reduce allocation.</td></tr><tr><td>Async streams</td><td><code>Flow</code></td><td>Cold, suspending stream abstraction.</td></tr></table></div>
+<pre><button class="copy">copy</button><code>val lazy = (1..1_000_000).asSequence()
+    .filter { it % 2 == 0 }
+    .map { it * it }
+    .take(5)
+    .toList()</code></pre>
+</section>
+
+<section class="searchable" id="oop" data-title="Classes objects data sealed">
+<h2>6. Classes, objects, data classes, sealed models</h2>
+<div class="grid"><div class="card"><h3>Class</h3><pre><button class="copy">copy</button><code>class User(val id: String, var name: String) {
+    fun rename(newName: String) { name = newName }
+}</code></pre></div><div class="card"><h3>Data class</h3><pre><button class="copy">copy</button><code>data class Point(val x: Int, val y: Int)
+val moved = Point(1,2).copy(y = 9)</code></pre></div><div class="card"><h3>Object singleton</h3><pre><button class="copy">copy</button><code>object Clock {
+    fun nowMillis() = System.currentTimeMillis()
+}</code></pre></div></div>
+<h3>Sealed hierarchy: model finite states</h3><pre><button class="copy">copy</button><code>sealed interface LoadState<out T> {
+    data object Idle : LoadState<Nothing>
+    data object Loading : LoadState<Nothing>
+    data class Success<T>(val data: T) : LoadState<T>
+    data class Failure(val error: Throwable) : LoadState<Nothing>
+}
+
+fun render(state: LoadState<String>) = when (state) {
+    LoadState.Idle -> "Idle"
+    LoadState.Loading -> "Loading"
+    is LoadState.Success -> "Data: ${state.data}"
+    is LoadState.Failure -> "Error: ${state.error.message}"
+}</code></pre>
+<div class="note">Sealed classes/interfaces are one of Kotlin's best architecture tools. They make invalid states harder to represent.</div>
+</section>
+
+<section class="searchable" id="fp" data-title="Functional Kotlin">
+<h2>7. Functional Kotlin: lambdas, higher-order functions, scope functions</h2>
+<pre><button class="copy">copy</button><code>fun transform(input: String, f: (String) -> String): String = f(input)
+
+val normalized = transform("  Ada  ") { it.trim().lowercase() }</code></pre>
+<div class="tablewrap"><table><tr><th>Function</th><th>Returns</th><th>Use</th></tr><tr><td><code>let</code></td><td>Lambda result</td><td>Transform nullable or local value.</td></tr><tr><td><code>run</code></td><td>Lambda result</td><td>Compute from receiver.</td></tr><tr><td><code>also</code></td><td>Original object</td><td>Side effect / logging.</td></tr><tr><td><code>apply</code></td><td>Original object</td><td>Configure object.</td></tr><tr><td><code>with</code></td><td>Lambda result</td><td>Operate on external receiver.</td></tr></table></div>
+<pre><button class="copy">copy</button><code>val user = User(id = "u1", name = "Ada").apply {
+    rename("Ada Lovelace")
+}.also {
+    println("Created $it")
+}</code></pre>
+</section>
+
+<section class="searchable" id="generics" data-title="Generics variance reified">
+<h2>8. Generics, variance, and reified types</h2>
+<div class="note">Kotlin variance words: <code>out</code> means producer/covariant; <code>in</code> means consumer/contravariant. A useful mnemonic: PECS = producer extends, consumer super; Kotlin expresses this as <code>out</code> and <code>in</code>.</div>
+<pre><button class="copy">copy</button><code>interface Source<out T> { fun next(): T }      // produces T
+interface Sink<in T> { fun accept(value: T) }  // consumes T
+
+inline fun <reified T> Any?.isA(): Boolean = this is T
+
+println("x".isA<String>())</code></pre>
+</section>
+
+<section class="searchable" id="errors" data-title="Error handling">
+<h2>9. Error handling: exceptions, Result, domain failures</h2>
+<pre><button class="copy">copy</button><code>fun parseInt(text: String): Result<Int> = runCatching { text.toInt() }
+
+val value = parseInt("42")
+    .map { it * 2 }
+    .getOrElse { 0 }</code></pre>
+<div class="grid"><div class="card"><h3>Exceptions</h3><p>Use for unexpected failures or Java interop boundaries.</p></div><div class="card"><h3><code>Result</code></h3><p>Use for compact operation success/failure, usually at service or IO boundaries.</p></div><div class="card"><h3>Sealed errors</h3><p>Use for domain failures that must be explicitly modeled.</p></div></div>
+<pre><button class="copy">copy</button><code>sealed interface PaymentError {
+    data object InsufficientFunds : PaymentError
+    data object NetworkUnavailable : PaymentError
+    data class Rejected(val code: String) : PaymentError
+}</code></pre>
+</section>
+
+<section class="searchable" id="coroutines" data-title="Coroutines concurrency Flow">
+<h2>10. Coroutines, structured concurrency, Flow</h2>
+<p>Coroutines are Kotlin's primary abstraction for asynchronous work. They are not magic threads; they are suspendable computations scheduled onto dispatchers.</p>
+<div class="diagram"><div class="flow"><div class="node">CoroutineScope</div><div class="arrow">owns</div><div class="node">Job tree</div><div class="arrow">cancels</div><div class="node">children</div><div class="arrow">on</div><div class="node">failure / lifecycle end</div></div></div>
+<pre><button class="copy">copy</button><code>import kotlinx.coroutines.*
+
+suspend fun fetchUser(id: String): String {
+    delay(100)
+    return "user:$id"
+}
+
+fun main() = runBlocking {
+    val a = async { fetchUser("a") }
+    val b = async { fetchUser("b") }
+    println(listOf(a.await(), b.await()))
+}</code></pre>
+<div class="note warn"><strong>Production rule:</strong> avoid naked <code>GlobalScope</code>. Tie work to a lifecycle: request, view model, service, application, or explicit supervisor.</div>
+<h3>Dispatchers</h3><div class="tablewrap"><table><tr><th>Dispatcher</th><th>Use</th></tr><tr><td><code>Dispatchers.Default</code></td><td>CPU-bound work.</td></tr><tr><td><code>Dispatchers.IO</code></td><td>Blocking IO such as files, sockets, JDBC.</td></tr><tr><td><code>Dispatchers.Main</code></td><td>UI thread on Android/desktop UI contexts.</td></tr><tr><td>Custom dispatcher</td><td>Special isolation or bounded resources.</td></tr></table></div>
+<h3>Flow</h3><pre><button class="copy">copy</button><code>import kotlinx.coroutines.flow.*
+
+fun ticks(): Flow<Int> = flow {
+    for (i in 1..3) {
+        delay(100)
+        emit(i)
+    }
+}
+
+suspend fun collectTicks() {
+    ticks()
+        .map { it * 10 }
+        .collect { println(it) }
+}</code></pre>
+</section>
+
+<section class="searchable" id="interop" data-title="Java interop JVM details">
+<h2>11. Java interop and JVM details</h2>
+<div class="grid"><div class="card"><h3>Calling Java</h3><p>Kotlin calls Java directly, but Java nullability may become platform types. Treat Java boundaries as untrusted.</p></div><div class="card"><h3>Calling Kotlin from Java</h3><p>Use <code>@JvmStatic</code>, <code>@JvmOverloads</code>, <code>@JvmName</code>, and explicit nullability annotations where needed.</p></div><div class="card"><h3>Bytecode reality</h3><p>Top-level functions become class members in generated <code>*Kt</code> classes unless renamed.</p></div></div>
+<pre><button class="copy">copy</button><code>@file:JvmName("Strings")
+
+fun slugify(input: String): String = input.lowercase().replace(" ", "-")
+
+class Greeter @JvmOverloads constructor(
+    private val prefix: String = "Hello"
+) {
+    fun greet(name: String) = "$prefix, $name"
+}</code></pre>
+</section>
+
+<section class="searchable" id="android" data-title="Android and Compose">
+<h2>12. Kotlin for Android and Jetpack Compose</h2>
+<p>Modern Android Kotlin usually combines lifecycle-aware coroutines, ViewModel state, repository/data layers, dependency injection, and Compose UI.</p>
+<div class="diagram"><div class="flow"><div class="node">Composable UI</div><div class="arrow">observes</div><div class="node">ViewModel StateFlow</div><div class="arrow">calls</div><div class="node">Use cases</div><div class="arrow">use</div><div class="node">Repositories</div><div class="arrow">wrap</div><div class="node">DB / API</div></div></div>
+<pre><button class="copy">copy</button><code>data class UiState(val name: String = "", val loading: Boolean = false)
+
+class ProfileViewModel : ViewModel() {
+    private val _state = MutableStateFlow(UiState())
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    fun rename(name: String) { _state.update { it.copy(name = name) } }
+}
+
+@Composable
+fun ProfileScreen(vm: ProfileViewModel = viewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    Text("Hello ${state.name}")
+}</code></pre>
+</section>
+
+<section class="searchable" id="kmp" data-title="Kotlin Multiplatform">
+<h2>13. Kotlin Multiplatform: shared logic, split edges</h2>
+<p>KMP lets you share Kotlin code across targets while keeping platform-specific APIs behind <code>expect/actual</code>, interfaces, or dependency injection.</p>
+<div class="diagram"><div class="flow"><div class="node">commonMain<br>domain, models, logic</div><div class="arrow">↙</div><div class="node">androidMain</div><div class="node">iosMain</div><div class="node">jvmMain</div><div class="node">jsMain</div></div></div>
+<pre><button class="copy">copy</button><code>// commonMain
+expect fun platformName(): String
+
+class Greeting {
+    fun message() = "Hello from ${platformName()}"
+}
+
+// androidMain
+actual fun platformName(): String = "Android"
+
+// iosMain
+actual fun platformName(): String = "iOS"</code></pre>
+<div class="note">Use KMP for stable business logic, validation, networking clients, persistence abstractions, and shared models. Do not force all UI or every platform detail into common code unless the tradeoff is clear.</div>
+</section>
+
+<section class="searchable" id="dsl" data-title="DSLs builders annotations">
+<h2>14. DSLs, builders, annotations, and compiler-aware style</h2>
+<p>Kotlin's lambdas with receiver make internal DSLs practical.</p>
+<pre><button class="copy">copy</button><code>class Html {
+    private val children = mutableListOf<String>()
+    fun h1(text: String) { children += "<h1>$text</h1>" }
+    fun p(text: String) { children += "<p>$text</p>" }
+    override fun toString() = children.joinToString("\n")
+}
+
+fun html(block: Html.() -> Unit): Html = Html().apply(block)
+
+val page = html {
+    h1("Kotlin DSL")
+    p("Readable structured construction")
+}</code></pre>
+<div class="note warn">DSL power can become ambiguity. Use DSLs where constrained composition improves correctness, not just to look clever.</div>
+</section>
+
+<section class="searchable" id="testing" data-title="Testing and quality">
+<h2>15. Testing, quality, and observability</h2>
+<div class="grid"><div class="card"><h3>Unit tests</h3><p>Pure functions, data transforms, domain rules, reducers.</p></div><div class="card"><h3>Integration tests</h3><p>Database, HTTP client/server, serialization, repository wiring.</p></div><div class="card"><h3>Coroutine tests</h3><p>Use test dispatchers and virtual time to avoid flaky async tests.</p></div></div>
+<pre><button class="copy">copy</button><code>import kotlin.test.*
+
+class SlugTest {
+    @Test fun slugifies() {
+        assertEquals("hello-world", slugify("Hello World"))
+    }
+}</code></pre>
+<pre><button class="copy">copy</button><code>import kotlinx.coroutines.test.*
+import kotlin.test.Test
+
+class CoroutineTest {
+    @Test fun loads() = runTest {
+        val value = async { "ok" }
+        assertEquals("ok", value.await())
+    }
+}</code></pre>
+<h3>Static quality stack</h3><div class="pillrow"><span class="pill">ktlint</span><span class="pill">detekt</span><span class="pill">Kover</span><span class="pill">JUnit 5</span><span class="pill">MockK</span><span class="pill">Turbine for Flow</span><span class="pill">Testcontainers</span></div>
+</section>
+
+<section class="searchable" id="serialization" data-title="Serialization databases HTTP">
+<h2>16. Serialization, HTTP, databases</h2>
+<pre><button class="copy">copy</button><code>import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+@Serializable
+data class UserDto(val id: String, val name: String)
+
+val json = Json { ignoreUnknownKeys = true }
+val dto = json.decodeFromString<UserDto>("""{"id":"1","name":"Ada"}""")</code></pre>
+<div class="tablewrap"><table><tr><th>Need</th><th>Common Kotlin tool</th></tr><tr><td>HTTP client</td><td>Ktor Client, OkHttp/Retrofit on Android/JVM.</td></tr><tr><td>HTTP server</td><td>Ktor Server, Spring Boot Kotlin.</td></tr><tr><td>SQL</td><td>Exposed, jOOQ, SQLDelight, JDBC templates.</td></tr><tr><td>JSON</td><td>kotlinx.serialization, Jackson Kotlin module, Moshi.</td></tr></table></div>
+</section>
+
+<section class="searchable" id="architecture" data-title="Architecture patterns">
+<h2>17. Architecture patterns that fit Kotlin</h2>
+<div class="diagram"><div class="flow"><div class="node">Boundary DTO</div><div class="arrow">→</div><div class="node">Mapper</div><div class="arrow">→</div><div class="node">Domain model</div><div class="arrow">→</div><div class="node">Use case</div><div class="arrow">→</div><div class="node">Result / sealed state</div></div></div>
+<pre><button class="copy">copy</button><code>@JvmInline value class UserId(val value: String)
+
+data class User(val id: UserId, val displayName: String)
+
+interface UserRepository { suspend fun find(id: UserId): User? }
+
+class GetUser(private val repo: UserRepository) {
+    suspend operator fun invoke(id: UserId): LoadState<User> =
+        repo.find(id)?.let { LoadState.Success(it) } ?: LoadState.Failure(NoSuchElementException("No user"))
+}</code></pre>
+<div class="grid"><div class="card"><h3>Good Kotlin domain code</h3><p>Small immutable models, explicit nullability, sealed states, value classes for identifiers, suspend at IO boundaries.</p></div><div class="card"><h3>Bad Kotlin domain code</h3><p>Overused nullable fields, mutable singleton state, platform types leaking inward, <code>GlobalScope</code>, stringly typed identifiers.</p></div></div>
+</section>
+
+<section class="searchable" id="performance" data-title="Performance memory pitfalls">
+<h2>18. Performance, memory, and pitfalls</h2>
+<div class="tablewrap"><table><tr><th>Issue</th><th>Why it happens</th><th>Mitigation</th></tr><tr><td>Excess allocations</td><td>Heavy eager collection chains</td><td>Use sequences, loops, or specialized structures in hot paths.</td></tr><tr><td>Boxing</td><td>Generics and nullable primitives</td><td>Benchmark; use primitive arrays where necessary.</td></tr><tr><td>Coroutine leaks</td><td>Scope outlives lifecycle</td><td>Structured concurrency, lifecycle scopes, cancellation tests.</td></tr><tr><td>Java null surprise</td><td>Platform types</td><td>Normalize at boundary; add annotations.</td></tr><tr><td>Reflection cost</td><td>Runtime introspection</td><td>Prefer codegen/serialization plugins for hot paths.</td></tr></table></div>
+<pre><button class="copy">copy</button><code>// Hot path clarity: a loop can be better than a pretty chain.
+fun sumPositive(values: IntArray): Int {
+    var sum = 0
+    for (v in values) if (v > 0) sum += v
+    return sum
+}</code></pre>
+</section>
+
+<section class="searchable" id="advanced" data-title="Advanced language features">
+<h2>19. Advanced language features</h2>
+<div class="grid"><div class="card"><h3>Contracts</h3><p>Communicate facts to the compiler in specialized APIs.</p><pre><button class="copy">copy</button><code>// Advanced: kotlin.contracts API</code></pre></div><div class="card"><h3>Context parameters</h3><p>Emerging language direction for implicit contextual dependencies. Use cautiously while feature status evolves.</p></div><div class="card"><h3>Compiler plugins</h3><p>Serialization, Compose, all-open, no-arg, KSP processors, and custom compile-time behavior.</p></div><div class="card"><h3>KSP</h3><p>Kotlin Symbol Processing for annotation-driven code generation.</p></div></div>
+<h3>Inline functions and non-local returns</h3><pre><button class="copy">copy</button><code>inline fun measure(block: () -> Unit) {
+    val start = System.nanoTime()
+    block()
+    println(System.nanoTime() - start)
+}</code></pre>
+</section>
+
+<section class="searchable" id="playground" data-title="Interactive mini playground">
+<h2>20. Interactive mini playground</h2>
+<p>This browser-safe playground demonstrates Kotlin concepts by transforming pseudo-input. It does not compile Kotlin; it reinforces mental models.</p>
+<div class="split"><div><textarea id="playIn" style="width:100%;height:150px;background:#07101d;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;">val name: String? = "Ada"
+println(name?.uppercase() ?: "UNKNOWN")</textarea><p><button class="runbtn" id="analyze">Analyze Kotlin snippet</button></p></div><div><div class="output" id="playOut">Output appears here.</div></div></div>
+</section>
+
+<section class="searchable" id="roadmap" data-title="Learning roadmap">
+<h2>21. A-to-Z learning roadmap</h2>
+<div class="checklist" id="checks">
+<label><input type="checkbox">Install IntelliJ/Android Studio and create a Gradle Kotlin project.</label>
+<label><input type="checkbox">Write functions, classes, data classes, and sealed states.</label>
+<label><input type="checkbox">Model nullability without using <code>!!</code>.</label>
+<label><input type="checkbox">Use collection pipelines and know when to switch to sequences.</label>
+<label><input type="checkbox">Write coroutine code with structured scopes and cancellation.</label>
+<label><input type="checkbox">Expose domain state as sealed interfaces or immutable data classes.</label>
+<label><input type="checkbox">Write tests for sync code, suspend functions, and flows.</label>
+<label><input type="checkbox">Build an Android Compose screen or Ktor service.</label>
+<label><input type="checkbox">Extract shared logic into a KMP common module.</label>
+<label><input type="checkbox">Profile, benchmark, and harden JVM/Android production behavior.</label>
+</div>
+<div class="output" id="checkOut">Progress: 0 / 10</div>
+</section>
+
+<section class="searchable" id="references" data-title="References and current notes">
+<h2>22. References and current ecosystem notes</h2>
+<ul>
+<li>Kotlin official release documentation notes Kotlin 2.4.0 as planned for June–July 2026 and later 2.4.20 for September 2026.</li>
+<li>JetBrains announced Kotlin 2.3.20 on March 16, 2026, with Gradle 9.3.0 compatibility, Maven setup improvements, compiler plugin updates, and other language/library updates.</li>
+<li>Official Kotlin Gradle documentation states Kotlin projects are configured by adding the Kotlin Gradle plugin to <code>build.gradle(.kts)</code> and dependencies there.</li>
+<li>Google's Android documentation describes Kotlin Multiplatform as stable and production-ready for sharing business logic between Android and iOS.</li>
+</ul>
+<p class="mini">This guide intentionally separates stable day-to-day Kotlin from emerging features. For production, check feature stability before enabling compiler flags.</p>
+</section>
+
+<section class="searchable" id="quiz" data-title="Review quiz">
+<h2>23. Review quiz</h2>
+<div class="quiz card"><h3>Question 1</h3><p>Why is <code>String?</code> not the same as <code>String</code>?</p><button>Show answer</button><div class="answer">Because nullability is part of the type. A <code>String</code> cannot hold null; a <code>String?</code> can, so it must be safely handled.</div></div>
+<div class="quiz card"><h3>Question 2</h3><p>What does structured concurrency prevent?</p><button>Show answer</button><div class="answer">Unowned async work. Child coroutines are tied to a parent scope/job, making cancellation and failure propagation explicit.</div></div>
+<div class="quiz card"><h3>Question 3</h3><p>When should you use a sealed interface?</p><button>Show answer</button><div class="answer">When a value can be one of a finite set of known variants: UI states, domain events, command results, protocol messages, and typed failures.</div></div>
+</section>
+
+<div class="footer">Generated as a standalone HTML learning artifact. Save locally and open in any modern browser.</div>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('.searchable')];const nav=document.getElementById('nav');sections.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title||s.id;nav.appendChild(a)});
+const links=[...nav.querySelectorAll('a')];const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-30% 0px -60% 0px'});sections.forEach(s=>obs.observe(s));
+function progress(){const h=document.documentElement;const pct=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;document.getElementById('bar').style.width=pct+'%'}document.addEventListener('scroll',progress);progress();
+document.querySelectorAll('pre').forEach(pre=>{const btn=pre.querySelector('.copy');if(btn)btn.onclick=()=>navigator.clipboard.writeText(pre.innerText.replace(/^copy\n?/,'')).then(()=>{btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)})});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.getElementById(t.dataset.tab).classList.add('active')});
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();sections.forEach(s=>{const text=(s.innerText+' '+s.dataset.title).toLowerCase();s.classList.toggle('hidden',q&&!text.includes(q))})});
+document.getElementById('analyze').onclick=()=>{const v=document.getElementById('playIn').value;let out=[];if(/String\?/.test(v))out.push('Detected nullable String: requires safe call, Elvis, explicit check, or assertion.');if(/\?\./.test(v))out.push('Detected safe call: operation runs only when receiver is non-null.');if(/\?:/.test(v))out.push('Detected Elvis operator: fallback value or branch when left side is null.');if(/!!/.test(v))out.push('Detected non-null assertion: production risk unless invariant is externally guaranteed.');if(/suspend|async|launch|runBlocking/.test(v))out.push('Detected coroutine-related construct: verify scope ownership and cancellation.');if(/data class/.test(v))out.push('Detected data class: compiler generates equals/hashCode/toString/copy/componentN.');if(!out.length)out.push('No special construct detected. Try String?, data class, suspend, async, ?. or ?:.');document.getElementById('playOut').textContent=out.join('\n')};
+document.querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>{const ans=b.nextElementSibling;ans.style.display=ans.style.display==='block'?'none':'block'});
+const checks=[...document.querySelectorAll('#checks input')];const checkOut=document.getElementById('checkOut');function upd(){const n=checks.filter(c=>c.checked).length;checkOut.textContent=`Progress: ${n} / ${checks.length}`}checks.forEach(c=>c.addEventListener('change',upd));upd();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

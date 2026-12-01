@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Schema Validation for Durable State — A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0f1220;--panel:#171b2e;--panel2:#202640;--ink:#f4f0df;--muted:#b9bdd2;--accent:#7dd3fc;--accent2:#f59e0b;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--line:#313858;--code:#0a0d16;--violet:#c084fc}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at top left,#20294a 0,#0f1220 35%,#080a12 100%);color:var(--ink);font-family:Inter,Segoe UI,system-ui,Arial,sans-serif;line-height:1.55}.wrap{display:grid;grid-template-columns:310px 1fr;min-height:100vh}nav{position:sticky;top:0;height:100vh;overflow:auto;padding:22px;background:rgba(10,13,22,.88);border-right:1px solid var(--line);backdrop-filter:blur(8px)}nav h1{font-size:19px;line-height:1.15;margin:0 0 10px}nav .sub{font-size:12px;color:var(--muted);margin-bottom:18px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 9px;border-radius:8px;font-size:13px}nav a:hover{background:var(--panel2);color:var(--ink)}main{padding:34px;max-width:1320px}.hero{padding:34px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgba(125,211,252,.12),rgba(192,132,252,.08),rgba(245,158,11,.06));box-shadow:0 20px 70px rgba(0,0,0,.28)}h2{margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{margin-top:26px;color:#dbeafe}h4{color:#fde68a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:rgba(23,27,46,.92);border:1px solid var(--line);border-radius:16px;padding:16px}.card strong{color:white}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin:2px;font-size:12px;color:#dbeafe;background:#12172b}.callout{border-left:4px solid var(--accent);background:rgba(125,211,252,.08);padding:14px 16px;border-radius:10px;margin:18px 0}.warn{border-left-color:var(--warn);background:rgba(251,191,36,.08)}.bad{border-left-color:var(--bad);background:rgba(251,113,133,.08)}.ok{border-left-color:var(--ok);background:rgba(52,211,153,.08)}pre{background:var(--code);border:1px solid #29304d;border-radius:14px;padding:14px;overflow:auto;white-space:pre-wrap}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#e0f2fe}.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.node{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;min-width:130px;text-align:center}.arrow{color:var(--accent);font-weight:800}.matrix{width:100%;border-collapse:collapse;margin:12px 0;background:rgba(23,27,46,.65)}.matrix th,.matrix td{border:1px solid var(--line);padding:10px;vertical-align:top}.matrix th{background:#222943}.small{font-size:13px;color:var(--muted)}button,select,input,textarea{background:#101526;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px}button{cursor:pointer;background:#1f2a44}button:hover{border-color:var(--accent)}textarea{width:100%;min-height:170px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.result{border-radius:12px;padding:12px;border:1px solid var(--line);background:#101526;min-height:64px}.pillok{color:var(--ok)}.pillbad{color:var(--bad)}.svgbox{background:#0b1020;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:auto}.timeline{position:relative;margin-left:10px;padding-left:22px;border-left:2px solid var(--line)}.event{margin:16px 0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.kbd{font-family:ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:3px;padding:1px 6px;border-radius:6px;background:#111827}.ref a{color:#93c5fd}.accordion summary{cursor:pointer;font-weight:700;margin:10px 0}.accordion details{background:rgba(23,27,46,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}@media(max-width:900px){.wrap{display:block}nav{position:relative;height:auto}.two{grid-template-columns:1fr}main{padding:18px}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="schema-validation-durable-state">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="schema-validation-durable-state" data-library-root="../../">
+<div class="wrap">
+<nav>
+<h1>Schema Validation<br/>for Durable State</h1>
+<div class="sub">A-to-Z interactive guide · simple → advanced · state machines · migrations · contracts · failure modes</div>
+<a href="#mental-model">1. Mental model</a>
+<a href="#durable-state">2. Durable state</a>
+<a href="#schema-basics">3. Schema basics</a>
+<a href="#validator">4. Interactive validator</a>
+<a href="#pipeline">5. Validation pipeline</a>
+<a href="#state-machine">6. State machines</a>
+<a href="#evolution">7. Versioning & migrations</a>
+<a href="#events">8. Event logs & replay</a>
+<a href="#distributed">9. Distributed systems</a>
+<a href="#security">10. Security & trust</a>
+<a href="#advanced">11. Advanced patterns</a>
+<a href="#playbook">12. Implementation playbook</a>
+<a href="#checklists">13. Checklists</a>
+<a href="#references">14. References</a>
+</nav>
+<main>
+<section class="hero">
+<h1>Schema Validation for Durable State</h1>
+<p><strong>Core thesis:</strong> durable state is not just data that survives restarts. It is data whose meaning survives time, crashes, partial upgrades, replay, schema evolution, operator action, and hostile or malformed input.</p>
+<p>A schema is the boundary that says: <em>this stored thing can be trusted enough to load, replay, migrate, compare, audit, and act upon.</em></p>
+<div class="grid">
+<div class="card"><strong>Beginner layer</strong><br/>Types, required fields, enums, defaults, invariants.</div>
+<div class="card"><strong>Operational layer</strong><br/>Validate at ingress, before persistence, after read, before side effects, and during migrations.</div>
+<div class="card"><strong>Durable layer</strong><br/>Version every state shape; make replay deterministic; preserve enough context to interpret old records.</div>
+<div class="card"><strong>Governance layer</strong><br/>Schema is authority. Changes need provenance, compatibility review, tests, and rollback semantics.</div>
+</div>
+</section>
+
+<section id="mental-model">
+<h2>1. Mental Model: Schema as a State Boundary</h2>
+<p>In ordinary request validation, schema protects a function call. In durable systems, schema protects a timeline. A malformed value may not fail today; it may fail during replay, migration, recovery, audit, or when a new worker interprets old data.</p>
+<div class="flow">
+<div class="node">Input</div><div class="arrow">→</div><div class="node">Validate</div><div class="arrow">→</div><div class="node">Normalize</div><div class="arrow">→</div><div class="node">Persist</div><div class="arrow">→</div><div class="node">Replay / Migrate</div><div class="arrow">→</div><div class="node">Act</div>
+</div>
+<div class="callout"><strong>Rule:</strong> a value is not valid merely because it was accepted once. It is valid only relative to a declared schema version, validation dialect, domain invariant set, and interpretation context.</div>
+<table class="matrix"><tr><th>Layer</th><th>Question</th><th>Example</th></tr>
+<tr><td>Syntax</td><td>Can it parse?</td><td>Valid JSON, YAML, protobuf bytes, SQL row.</td></tr>
+<tr><td>Shape</td><td>Does it match declared fields and types?</td><td><code>status</code> is one of <code>draft|active|archived</code>.</td></tr>
+<tr><td>Semantic invariant</td><td>Does it make sense?</td><td><code>closed_at</code> cannot exist unless <code>status=closed</code>.</td></tr>
+<tr><td>Temporal invariant</td><td>Does it remain valid across time?</td><td>Old workflow events replay under old rules or version gates.</td></tr>
+<tr><td>Authority invariant</td><td>Who was allowed to write it?</td><td>Only system process can set <code>approved_by_system=true</code>.</td></tr>
+</table>
+</section>
+
+<section id="durable-state">
+<h2>2. What “Durable State” Actually Means</h2>
+<p>Durable state appears in databases, workflow histories, event logs, browser storage, queues, snapshots, checkpoints, Kubernetes custom resources, model artifacts, and audit trails. It outlives the process that created it.</p>
+<div class="grid">
+<div class="card"><h3>Database row</h3><p>Durability comes from storage. Validation must protect writes, reads, migrations, and cross-service assumptions.</p></div>
+<div class="card"><h3>Event log</h3><p>Durability comes from append-only history. Validation must protect every event shape forever, not just the latest aggregate.</p></div>
+<div class="card"><h3>Workflow state</h3><p>Durability comes from replayable execution history. Validation must avoid nondeterministic interpretation of old decisions.</p></div>
+<div class="card"><h3>Config / CRD</h3><p>Durability comes from declarative desired state. Validation must prevent unknown or impossible desired-state objects.</p></div>
+</div>
+<h3>Durable-state failure modes</h3>
+<table class="matrix"><tr><th>Failure</th><th>Cause</th><th>Consequence</th><th>Prevention</th></tr>
+<tr><td>Schema drift</td><td>Writers and readers evolve independently.</td><td>New service writes fields old service misreads.</td><td>Compatibility matrix; versioned readers; contract tests.</td></tr>
+<tr><td>Silent null</td><td>Optional field treated as meaningful absence.</td><td>Logic collapses “unknown,” “not applicable,” and “false.”</td><td>Explicit discriminated states; no ambiguous nulls.</td></tr>
+<tr><td>Unknown field persistence</td><td>Loose schema permits unrecognized data.</td><td>Old junk becomes future authority.</td><td>Prune/reject unknowns at durable boundary.</td></tr>
+<tr><td>Replay break</td><td>Old state interpreted by new nondeterministic code.</td><td>Workflow cannot recover after crash.</td><td>Version gates; deterministic schema decoding.</td></tr>
+<tr><td>Migration loss</td><td>Transform drops context not needed by current code.</td><td>Audit or rollback impossible.</td><td>Loss budget; reversible migrations where needed.</td></tr>
+</table>
+</section>
+
+<section id="schema-basics">
+<h2>3. Schema Basics: From Simple to Useful</h2>
+<p>A useful durable-state schema declares more than field types. It declares identity, version, lifecycle, ownership, allowed transitions, and migration posture.</p>
+<pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/task-state.v1.json",
+  "title": "TaskStateV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "status", "created_at"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^task_[a-zA-Z0-9_-]+$" },
+    "status": { "enum": ["draft", "ready", "running", "succeeded", "failed", "cancelled"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "owner": { "type": "string" },
+    "result": { "type": ["object", "null"] },
+    "error": { "type": ["object", "null"] }
+  }
+}</code></pre>
+<div class="callout warn"><strong>Important:</strong> JSON Schema can express structural validation well. It cannot express every business invariant cleanly. Use schema for shape and local constraints; use domain validators for cross-field, temporal, permission, and external-reference rules.</div>
+<h3>Vocabulary progression</h3>
+<div class="grid">
+<div class="card"><strong>Beginner</strong><br/><span class="tag">type</span><span class="tag">required</span><span class="tag">enum</span><span class="tag">minimum</span><span class="tag">pattern</span></div>
+<div class="card"><strong>Intermediate</strong><br/><span class="tag">oneOf</span><span class="tag">anyOf</span><span class="tag">allOf</span><span class="tag">dependentRequired</span><span class="tag">additionalProperties:false</span></div>
+<div class="card"><strong>Advanced</strong><br/><span class="tag">$defs</span><span class="tag">$ref</span><span class="tag">unevaluatedProperties</span><span class="tag">$dynamicRef</span><span class="tag">custom vocabulary</span></div>
+</div>
+</section>
+
+<section id="validator">
+<h2>4. Interactive Validator: Shape + Durable Invariants</h2>
+<p>This lightweight browser validator demonstrates the difference between structural validation and durable-state domain validation.</p>
+<div class="two">
+<div><h3>State document</h3><textarea id="stateInput">{
+  "schema_version": 1,
+  "id": "task_alpha",
+  "status": "succeeded",
+  "created_at": "2026-06-02T09:00:00Z",
+  "attempt": 1,
+  "owner": "worker-a",
+  "result": { "message": "done" },
+  "error": null
+}</textarea></div>
+<div><h3>Validation result</h3><div class="result" id="validationResult"></div><button onclick="validateState()">Validate state</button> <button onclick="loadBadExample()">Load bad durable example</button> <button onclick="loadMigrationExample()">Load v0 migration example</button></div>
+</div>
+<pre><code>// Demonstrated checks:
+// 1. parseable JSON
+// 2. required durable identity fields
+// 3. closed enum for lifecycle status
+// 4. result/error consistency
+// 5. monotonic attempt count
+// 6. explicit schema version</code></pre>
+</section>
+
+<section id="pipeline">
+<h2>5. Validation Pipeline: Where to Validate</h2>
+<div class="svgbox">
+<svg width="1000" height="260" viewBox="0 0 1000 260" role="img" aria-label="Validation pipeline">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7dd3fc"/></marker></defs>
+<rect x="20" y="35" width="125" height="70" rx="14" fill="#171b2e" stroke="#313858"/><text x="82" y="66" text-anchor="middle" fill="#f4f0df">Ingress</text><text x="82" y="88" text-anchor="middle" fill="#b9bdd2" font-size="12">reject junk</text>
+<line x1="145" y1="70" x2="205" y2="70" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="205" y="35" width="125" height="70" rx="14" fill="#171b2e" stroke="#313858"/><text x="268" y="66" text-anchor="middle" fill="#f4f0df">Normalize</text><text x="268" y="88" text-anchor="middle" fill="#b9bdd2" font-size="12">canonical form</text>
+<line x1="330" y1="70" x2="390" y2="70" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="390" y="35" width="125" height="70" rx="14" fill="#171b2e" stroke="#313858"/><text x="453" y="66" text-anchor="middle" fill="#f4f0df">Persist</text><text x="453" y="88" text-anchor="middle" fill="#b9bdd2" font-size="12">transaction</text>
+<line x1="515" y1="70" x2="575" y2="70" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="575" y="35" width="125" height="70" rx="14" fill="#171b2e" stroke="#313858"/><text x="638" y="66" text-anchor="middle" fill="#f4f0df">Read</text><text x="638" y="88" text-anchor="middle" fill="#b9bdd2" font-size="12">defensive decode</text>
+<line x1="700" y1="70" x2="760" y2="70" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="760" y="35" width="125" height="70" rx="14" fill="#171b2e" stroke="#313858"/><text x="823" y="66" text-anchor="middle" fill="#f4f0df">Act</text><text x="823" y="88" text-anchor="middle" fill="#b9bdd2" font-size="12">side effects</text>
+<rect x="250" y="155" width="520" height="62" rx="14" fill="#202640" stroke="#f59e0b"/><text x="510" y="184" text-anchor="middle" fill="#fde68a">Durable boundary: version, hash, audit, compatibility, migration policy</text><text x="510" y="204" text-anchor="middle" fill="#b9bdd2" font-size="12">Anything crossing this boundary may be read by future code under future assumptions.</text>
+</svg>
+</div>
+<h3>Boundary checklist</h3>
+<table class="matrix"><tr><th>Boundary</th><th>Validate</th><th>Reject vs quarantine</th></tr>
+<tr><td>External API</td><td>Shape, size, content-type, authentication, idempotency key.</td><td>Reject immediately.</td></tr>
+<tr><td>Internal command</td><td>Command type, actor authority, expected version, preconditions.</td><td>Reject with conflict or unauthorized.</td></tr>
+<tr><td>Persistence</td><td>Canonical durable schema, schema version, migration target.</td><td>Reject; never persist ambiguous state.</td></tr>
+<tr><td>Read path</td><td>Stored version known, migration available, checksum valid.</td><td>Quarantine if durable data is corrupt.</td></tr>
+<tr><td>Side effect</td><td>State authorizes effect, effect idempotency, no stale transition.</td><td>Reject or hold for operator review.</td></tr>
+</table>
+</section>
+
+<section id="state-machine">
+<h2>6. Schema + State Machines</h2>
+<p>Durable state usually has a lifecycle. Field validation alone cannot prevent illegal transitions. Model lifecycle separately.</p>
+<div class="two">
+<div class="card"><h3>Allowed transitions</h3><pre><code>draft      → ready | cancelled
+ready      → running | cancelled
+running    → succeeded | failed | cancelled
+failed     → ready | cancelled
+succeeded  → archived
+cancelled  → archived</code></pre></div>
+<div class="card"><h3>Forbidden examples</h3><pre><code>succeeded → running   // reopens completed work
+cancelled → running   // violates terminal state
+failed    → succeeded // skips retry/run evidence
+archived  → ready     // violates retention semantics</code></pre></div>
+</div>
+<h3>Interactive transition checker</h3>
+<select id="fromState"><option>draft</option><option>ready</option><option>running</option><option>succeeded</option><option>failed</option><option>cancelled</option><option>archived</option></select>
+<span class="arrow">→</span>
+<select id="toState"><option>draft</option><option>ready</option><option>running</option><option>succeeded</option><option>failed</option><option>cancelled</option><option>archived</option></select>
+<button onclick="checkTransition()">Check</button>
+<div class="result" id="transitionResult"></div>
+<div class="callout ok"><strong>Design rule:</strong> schema validates state shape; transition logic validates movement. Store transition events with actor, reason, previous version, next version, and timestamp.</div>
+</section>
+
+<section id="evolution">
+<h2>7. Versioning and Migrations</h2>
+<p>Every durable-state system eventually has old data. The question is whether old data is interpreted deliberately or accidentally.</p>
+<div class="timeline">
+<div class="event"><strong>v0</strong> — implicit schema. No version field. Status values inferred from fields.</div>
+<div class="event"><strong>v1</strong> — explicit <code>schema_version</code>, closed status enum, canonical timestamps.</div>
+<div class="event"><strong>v2</strong> — result and error become discriminated unions; actor authority added.</div>
+<div class="event"><strong>v3</strong> — event-sourced aggregate; snapshots are cache, event log is source of truth.</div>
+</div>
+<h3>Migration shapes</h3>
+<table class="matrix"><tr><th>Strategy</th><th>Use when</th><th>Risk</th></tr>
+<tr><td>Read-time migration</td><td>Large store; tolerate mixed versions.</td><td>Repeated migration bugs unless memoized and tested.</td></tr>
+<tr><td>Write-time upgrade</td><td>Objects are touched frequently.</td><td>Cold records remain old indefinitely.</td></tr>
+<tr><td>Batch migration</td><td>Need uniform shape for new feature.</td><td>Operational risk; requires rollback plan.</td></tr>
+<tr><td>Dual-read / dual-write</td><td>Zero-downtime service transition.</td><td>Complexity; consistency checks required.</td></tr>
+<tr><td>Event upcaster</td><td>Event-sourced systems.</td><td>Must preserve old semantic meaning exactly.</td></tr>
+</table>
+<pre><code>function migrateV0ToV1(old) {
+  return {
+    schema_version: 1,
+    id: old.id ?? `task_${old.legacyId}`,
+    status: inferStatus(old),
+    created_at: new Date(old.createdAtMs).toISOString(),
+    attempt: old.retries ?? 0,
+    owner: old.owner ?? "unknown_legacy_owner",
+    result: old.done ? { legacy: true, value: old.output ?? null } : null,
+    error: old.failed ? { legacy: true, message: old.error ?? "unknown" } : null
+  };
+}</code></pre>
+<div class="callout bad"><strong>Do not do this:</strong> overwrite legacy state without preserving the original version, migration timestamp, migration code version, and failure/quarantine path. A migration is a historical interpretation, not a clerical edit.</div>
+</section>
+
+<section id="events">
+<h2>8. Event Logs, Replay, and Determinism</h2>
+<p>With event-sourced or workflow-style systems, the durable object may be a sequence of facts rather than a latest snapshot. Validation then applies to every event and to the folded aggregate.</p>
+<pre><code>{
+  "event_schema_version": 2,
+  "event_id": "evt_01",
+  "aggregate_id": "task_alpha",
+  "type": "TaskSucceeded",
+  "occurred_at": "2026-06-02T09:02:00Z",
+  "actor": { "kind": "worker", "id": "worker-a" },
+  "payload": { "result_ref": "blob://sha256/..." },
+  "prev_event_hash": "...",
+  "event_hash": "..."
+}</code></pre>
+<h3>Replay validation stack</h3>
+<ol>
+<li>Validate each event envelope.</li>
+<li>Validate event payload by <code>type</code> and <code>event_schema_version</code>.</li>
+<li>Check hash chain or sequence monotonicity where applicable.</li>
+<li>Fold events through deterministic reducer.</li>
+<li>Validate resulting aggregate snapshot.</li>
+<li>Compare projected snapshot hash to stored snapshot hash if snapshots exist.</li>
+</ol>
+<div class="callout"><strong>Replay principle:</strong> never let current wall-clock time, random values, network calls, or mutable global configuration decide how old durable events are interpreted.</div>
+</section>
+
+<section id="distributed">
+<h2>9. Distributed Systems: Contracts Between Services</h2>
+<p>Durable state often crosses service boundaries through APIs, queues, topics, CRDs, and object storage. Schema must be coordinated across producers and consumers.</p>
+<div class="grid">
+<div class="card"><h3>Producer contract</h3><p>What will be emitted, with what version, under what compatibility guarantees.</p></div>
+<div class="card"><h3>Consumer contract</h3><p>What can be accepted, ignored, rejected, retried, dead-lettered, or migrated.</p></div>
+<div class="card"><h3>Registry contract</h3><p>What schema versions exist, who approved them, and whether they are backward/forward compatible.</p></div>
+<div class="card"><h3>Operational contract</h3><p>What happens when validation fails in production: reject, quarantine, DLQ, alert, rollback, or operator review.</p></div>
+</div>
+<h3>Compatibility matrix</h3>
+<table class="matrix"><tr><th>Change</th><th>Backward compatible?</th><th>Forward compatible?</th><th>Durable-state note</th></tr>
+<tr><td>Add optional field</td><td>Usually yes</td><td>Usually yes if unknown fields ignored/pruned safely</td><td>Do not let optional field become required without migration.</td></tr>
+<tr><td>Add required field</td><td>No</td><td>No for older writers</td><td>Requires defaulting rule or version bump.</td></tr>
+<tr><td>Remove field</td><td>No for old readers</td><td>Maybe</td><td>Deprecate first; preserve audit where needed.</td></tr>
+<tr><td>Widen enum</td><td>No for old consumers with closed enum</td><td>Yes for new consumers</td><td>Old workers may crash on unknown lifecycle state.</td></tr>
+<tr><td>Narrow enum</td><td>Maybe for readers</td><td>No for old writers</td><td>Requires migration or rejection strategy.</td></tr>
+<tr><td>Change semantic meaning</td><td>No</td><td>No</td><td>This is a new field or new version, not an edit.</td></tr>
+</table>
+</section>
+
+<section id="security">
+<h2>10. Security, Trust, and Adversarial State</h2>
+<p>Durable data becomes authority. Treat it as potentially hostile, stale, corrupted, or over-trusted.</p>
+<div class="grid">
+<div class="card"><h3>Size limits</h3><p>Reject giant arrays, deeply nested objects, huge strings, and expansion attacks before expensive validation.</p></div>
+<div class="card"><h3>Unknown fields</h3><p>Use closed schemas at persistence boundaries unless explicit extension points are part of the design.</p></div>
+<div class="card"><h3>Authority fields</h3><p>Never accept client-written <code>role</code>, <code>approved</code>, <code>risk_score</code>, or <code>system_verified</code> as authoritative.</p></div>
+<div class="card"><h3>Canonicalization</h3><p>Normalize timestamps, casing, unicode, identifiers, and object ordering before hashing/signing.</p></div>
+</div>
+<pre><code>// Bad: client can smuggle authority
+{ "user_id": "u1", "role": "admin", "approved_by_system": true }
+
+// Better: client command has no authority-bearing result fields
+{ "command_type": "RequestAccess", "user_id": "u1", "requested_role": "admin" }
+
+// Server emits durable decision event
+{ "type": "AccessApproved", "actor": "policy-engine", "approved_role": "admin" }</code></pre>
+</section>
+
+<section id="advanced">
+<h2>11. Advanced Patterns</h2>
+<div class="accordion">
+<details open><summary>Discriminated unions</summary><p>Represent mutually exclusive shapes with a tag field. This prevents ambiguous partial objects.</p><pre><code>{ "kind": "Success", "result": { "uri": "blob://..." } }
+{ "kind": "Failure", "error": { "code": "TIMEOUT", "message": "..." } }</code></pre></details>
+<details><summary>Schema registry</summary><p>Store schemas with immutable IDs, semantic version, content hash, compatibility status, owner, approval record, and deprecation policy.</p></details>
+<details><summary>Quarantine lane</summary><p>When stored data fails validation, do not blindly delete it. Move it to a quarantine record with read-only inspection, original bytes, parser error, schema attempted, and operator notes.</p></details>
+<details><summary>Policy-as-code validators</summary><p>Use domain rules for invariants too complex for structural schemas: authority, state transitions, temporal windows, external references, and risk gates.</p></details>
+<details><summary>Snapshot plus event log</summary><p>Snapshots speed reads, but logs preserve truth. Validate snapshots as derived cache; validate events as durable facts.</p></details>
+<details><summary>Hash-addressed state</summary><p>For audit-grade systems, canonicalize durable records and hash them. Store hash chains for append-only logs. Remember: hashing proves bytes did not change; it does not prove bytes were valid.</p></details>
+<details><summary>CRDT and offline-first state</summary><p>When multiple clients write offline, validation must handle merge semantics. Validate operations, not only final state. Detect impossible merges and require repair records.</p></details>
+</div>
+</section>
+
+<section id="playbook">
+<h2>12. A-to-Z Implementation Playbook</h2>
+<h3>A. Define the state boundary</h3>
+<pre><code>State name: TaskState
+Source of truth: Postgres table task_state
+Durable identity: id
+Version field: schema_version
+Allowed writers: API service, workflow worker
+Allowed readers: API, UI projection, audit exporter
+Recovery path: read-time migration + quarantine on failure</code></pre>
+<h3>B. Choose schema technology</h3>
+<table class="matrix"><tr><th>Tool family</th><th>Best use</th><th>Weak spot</th></tr>
+<tr><td>JSON Schema</td><td>Language-neutral document validation; OpenAPI-adjacent contracts.</td><td>Business invariants need separate code.</td></tr>
+<tr><td>OpenAPI Schema</td><td>HTTP API contracts and generated docs.</td><td>Not identical to full JSON Schema in every environment.</td></tr>
+<tr><td>Protobuf / Avro</td><td>Binary/event contracts, schema registry workflows.</td><td>Harder for human debugging; semantic validation still external.</td></tr>
+<tr><td>Zod / Valibot / TypeBox</td><td>TypeScript runtime validation plus inferred types.</td><td>Can become language-local unless exported carefully.</td></tr>
+<tr><td>Pydantic</td><td>Python validation, parsing, settings, domain models.</td><td>Can blur parsing/coercion with strict validation if not configured.</td></tr>
+<tr><td>SQL constraints</td><td>Last-line durable enforcement.</td><td>Limited cross-row and temporal semantics without triggers/procedures.</td></tr>
+</table>
+<h3>C. Build the validation stack</h3>
+<pre><code>parse → cheap limits → structural schema → canonicalize → domain invariants
+→ transition rules → persistence transaction → post-write audit trace</code></pre>
+<h3>D. Test it</h3>
+<ul>
+<li>Golden valid examples for every schema version.</li>
+<li>Golden invalid examples for each invariant.</li>
+<li>Property tests for random malformed documents.</li>
+<li>Migration tests from every historical version to current.</li>
+<li>Replay tests for event histories and workflow histories.</li>
+<li>Compatibility tests between old producers and new consumers.</li>
+<li>Quarantine tests for corrupt durable records.</li>
+</ul>
+<h3>E. Operate it</h3>
+<ul>
+<li>Metrics: validation failures by schema version, producer, field, and route.</li>
+<li>Alerts: persistence-boundary validation failure should be high signal.</li>
+<li>Dashboards: old-version population, migration backlog, DLQ count, quarantine count.</li>
+<li>Runbooks: reject, repair, replay, migrate, rollback.</li>
+</ul>
+</section>
+
+<section id="checklists">
+<h2>13. Dense Checklists</h2>
+<div class="grid">
+<div class="card"><h3>Minimum viable durable schema</h3><ul><li><code>schema_version</code></li><li>stable ID</li><li>closed lifecycle enum</li><li>created/updated timestamps</li><li>owner/actor fields</li><li>unknown field policy</li><li>migration target</li><li>examples</li></ul></div>
+<div class="card"><h3>Before adding a field</h3><ul><li>Who writes it?</li><li>Who reads it?</li><li>Can old readers ignore it?</li><li>Can old writers omit it?</li><li>What is default vs unknown?</li><li>Does it affect authority?</li><li>Does it affect replay?</li></ul></div>
+<div class="card"><h3>Before changing meaning</h3><ul><li>Do not mutate meaning in place.</li><li>Create new field or version.</li><li>Write migration notes.</li><li>Preserve original interpretation.</li><li>Add compatibility tests.</li><li>Deprecate old reader path deliberately.</li></ul></div>
+<div class="card"><h3>Production failure response</h3><ul><li>Stop bad writer if active.</li><li>Identify schema version and producer.</li><li>Quarantine corrupt records.</li><li>Patch validator or data, not both blindly.</li><li>Replay with fixed decoder.</li><li>Write postmortem schema rule.</li></ul></div>
+</div>
+</section>
+
+<section id="references" class="ref">
+<h2>14. References and Primary Anchors</h2>
+<p>Use these as starting anchors for exact implementation details:</p>
+<ul>
+<li><a href="https://json-schema.org/draft/2020-12" target="_blank">JSON Schema Draft 2020-12</a> — current JSON Schema dialect family, including validation vocabularies, dynamic references, and bundling guidance.</li>
+<li><a href="https://json-schema.org/specification" target="_blank">JSON Schema Specification Index</a> — meta-schemas, output formats, vocabularies, and dialect references.</li>
+<li><a href="https://docs.temporal.io/workflow-definition" target="_blank">Temporal Workflow Definition</a> — durable workflow execution model.</li>
+<li><a href="https://learn.temporal.io/tutorials/go/background-check/durable-execution/" target="_blank">Temporal Durable Execution tutorial</a> — replay and deterministic workflow constraints.</li>
+<li><a href="https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/" target="_blank">Kubernetes CRD validation</a> — OpenAPI v3 validation for durable desired-state objects.</li>
+<li><a href="https://www.asyncapi.com/docs/guides/validate" target="_blank">AsyncAPI validation guide</a> — event-driven API document validation.</li>
+</ul>
+<div class="callout"><strong>Final compression:</strong> validate shape at the edge, validate meaning at the domain boundary, validate durability at persistence, validate history during replay, and validate compatibility before deployment.</div>
+</section>
+</main>
+</div>
+<script>
+const allowedTransitions={draft:["ready","cancelled"],ready:["running","cancelled"],running:["succeeded","failed","cancelled"],failed:["ready","cancelled"],succeeded:["archived"],cancelled:["archived"],archived:[]};
+function validateState(){const el=document.getElementById('validationResult');let obj;const errors=[];try{obj=JSON.parse(document.getElementById('stateInput').value)}catch(e){el.innerHTML='<span class="pillbad">Parse failure:</span> '+escapeHtml(e.message);return}const req=['schema_version','id','status','created_at'];for(const k of req){if(!(k in obj))errors.push('Missing required field: '+k)}if(obj.schema_version!==1)errors.push('schema_version must be 1 for this validator demo');if(typeof obj.id!=='string'||!/^task_[a-zA-Z0-9_-]+$/.test(obj.id||''))errors.push('id must match task_[a-zA-Z0-9_-]+');const statuses=['draft','ready','running','succeeded','failed','cancelled'];if(!statuses.includes(obj.status))errors.push('status must be one of '+statuses.join(', '));if(Number.isInteger(obj.attempt)===false||obj.attempt<0)errors.push('attempt must be an integer >= 0');if(Number.isNaN(Date.parse(obj.created_at)))errors.push('created_at must be an ISO date-time string');if(obj.status==='succeeded'&&!obj.result)errors.push('succeeded state requires result');if(obj.status==='succeeded'&&obj.error)errors.push('succeeded state cannot carry error');if(obj.status==='failed'&&!obj.error)errors.push('failed state requires error');if(obj.status==='running'&&(obj.result||obj.error))errors.push('running state should not yet carry result or error');const unknown=Object.keys(obj).filter(k=>!['schema_version','id','status','created_at','attempt','owner','result','error'].includes(k));if(unknown.length)errors.push('Unknown durable fields: '+unknown.join(', '));if(errors.length){el.innerHTML='<span class="pillbad">Invalid durable state.</span><ul>'+errors.map(e=>'<li>'+escapeHtml(e)+'</li>').join('')+'</ul>'}else{el.innerHTML='<span class="pillok">Valid for demo schema + durable invariants.</span><br><span class="small">This does not prove business correctness; it proves this object passes the declared local contract.</span>'}}
+function loadBadExample(){document.getElementById('stateInput').value=JSON.stringify({schema_version:1,id:'alpha',status:'succeeded',created_at:'yesterday',attempt:-1,result:null,error:{message:'but also succeeded'},approved_by_system:true},null,2);validateState()}
+function loadMigrationExample(){document.getElementById('stateInput').value=JSON.stringify({legacyId:'alpha',done:true,createdAtMs:1780400400000,retries:0,output:'ok'},null,2);validateState()}
+function checkTransition(){const f=document.getElementById('fromState').value,t=document.getElementById('toState').value;const ok=(allowedTransitions[f]||[]).includes(t);document.getElementById('transitionResult').innerHTML=ok?'<span class="pillok">Allowed:</span> '+f+' → '+t:'<span class="pillbad">Forbidden:</span> '+f+' → '+t+' violates lifecycle semantics.'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+validateState();checkTransition();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

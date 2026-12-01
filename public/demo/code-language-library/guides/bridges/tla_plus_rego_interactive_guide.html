@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLA+ and Rego: Formal Design to Executable Governance</title>
+<meta name="description" content="A dense, self-contained, interactive A-to-Z field guide to TLA+, TLC, PlusCal, TLAPS, Apalache, OPA, and Rego.">
+<style>
+:root{--bg:#081018;--panel:#0f1b27;--panel2:#132332;--text:#e7eef6;--muted:#9fb0c2;--line:#254052;--accent:#57c4ff;--accent2:#8de28d;--warn:#ffc857;--bad:#ff7b7b;--code:#071018;--shadow:0 12px 35px rgba(0,0,0,.28);--radius:15px;--mono:"Cascadia Code","SFMono-Regular",Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root.light{--bg:#f4f7fb;--panel:#fff;--panel2:#edf3f8;--text:#172331;--muted:#526579;--line:#cedce7;--accent:#006caa;--accent2:#287b35;--warn:#9b6500;--bad:#b11d2a;--code:#eef4f8;--shadow:0 12px 35px rgba(33,55,72,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.62}a{color:var(--accent)}button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:16px;background:linear-gradient(180deg,var(--panel),var(--bg))}.brand{font-weight:850;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}.subbrand{font-size:.78rem;color:var(--muted);margin-bottom:12px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:7px 10px;font-size:.8rem}.btn:hover{border-color:var(--accent)}.btn.active{background:var(--accent);color:#00131e;border-color:var(--accent);font-weight:750}.search{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;margin:6px 0 10px}.nav-group{margin:14px 0}.nav-group h4{font-size:.68rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}.nav a{display:block;padding:5px 7px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.84rem}.nav a:hover,.nav a.current{background:var(--panel2);color:var(--text)}.progress-wrap{margin:12px 0}.progress-track{height:7px;border-radius:8px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}.progress-label{font-size:.75rem;color:var(--muted);margin-top:5px}.main{padding:20px 30px 70px;max-width:1500px;width:100%;margin:auto}.hero{background:radial-gradient(circle at 80% 20%,rgba(87,196,255,.16),transparent 35%),linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow);margin-bottom:22px}.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}h1{font-size:clamp(2rem,5vw,4.6rem);line-height:1.02;margin:.25rem 0}.hero p{max-width:900px;color:var(--muted);font-size:1.04rem}.badge-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.badge,.tag{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.72rem;color:var(--muted);background:var(--bg)}.tag.tla{border-color:#297496;color:#8bd8ff}.tag.rego{border-color:#3b8747;color:#a1efa8}.tag.bridge{border-color:#9b7a31;color:#ffd77b}.tag.lab{border-color:#8b5bac;color:#e2b7ff}.section{scroll-margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow)}.section.hidden{display:none}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.section h2{margin:0;font-size:1.45rem;line-height:1.2}.section h3{margin-top:1.3rem;font-size:1.07rem}.section h4{margin-top:1rem;margin-bottom:.35rem}.meta{font-size:.75rem;color:var(--muted)}.complete{white-space:nowrap}.complete.done{border-color:var(--accent2);color:var(--accent2)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.grid.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.card{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel2)}.card h3,.card h4{margin-top:0}.card p:last-child{margin-bottom:0}.callout{border-left:4px solid var(--accent);background:var(--panel2);padding:10px 12px;margin:12px 0;border-radius:0 10px 10px 0}.callout.warn{border-color:var(--warn)}.callout.bad{border-color:var(--bad)}.callout.good{border-color:var(--accent2)}.small{font-size:.84rem;color:var(--muted)}.dense{font-size:.93rem}ul,ol{padding-left:1.35rem}li{margin:.25rem 0}code{font-family:var(--mono);font-size:.9em;color:var(--accent2)}pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;line-height:1.48;font-size:.8rem}pre code{color:var(--text)}.copy{position:absolute;right:7px;top:7px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:.68rem;padding:4px 7px}.copy:hover{color:var(--text);border-color:var(--accent)}table{width:100%;border-collapse:collapse;font-size:.86rem;margin:10px 0}th,td{padding:8px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--panel2)}details{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 11px;margin:8px 0}summary{font-weight:750;cursor:pointer}.diagram{border:1px solid var(--line);border-radius:13px;background:var(--bg);padding:8px;overflow:auto}.diagram svg{min-width:690px;width:100%;height:auto}.flow-node{fill:var(--panel2);stroke:var(--line);stroke-width:2}.flow-label{fill:var(--text);font-size:13px;font-family:var(--sans)}.flow-small{fill:var(--muted);font-size:11px;font-family:var(--sans)}.flow-line{stroke:var(--accent);stroke-width:2.3;fill:none;marker-end:url(#arrow)}.flow-line.green{stroke:var(--accent2)}.flow-line.warn{stroke:var(--warn)}.lab-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.controls{display:grid;gap:8px}.controls label{font-size:.78rem;color:var(--muted)}select,input[type=text],input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}.state{font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;background:var(--code);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:124px}.log{max-height:230px;overflow:auto}.log div{font-family:var(--mono);font-size:.76rem;border-bottom:1px dashed var(--line);padding:5px 0}.decision{font-size:1.15rem;font-weight:850}.allow{color:var(--accent2)}.deny{color:var(--bad)}.checklist label{display:block;padding:5px 0}.checklist input{margin-right:7px}.quiz-q{padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--panel2)}.quiz-q button{margin:4px 4px 0 0}.answer{display:none;margin-top:7px;border-left:3px solid var(--accent);padding-left:9px;color:var(--muted)}.answer.show{display:block}.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}.term{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px}.term b{color:var(--accent)}.az{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.az div{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:.84rem}.az b{color:var(--accent)}.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:2px;padding:1px 5px;border-radius:5px;background:var(--bg);font-size:.75rem}.top-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.focus .sidebar{display:none}.focus .app{display:block}.focus .main{max-width:1250px}.muted{color:var(--muted)}.source-list li{margin-bottom:.42rem}.footer{font-size:.8rem;color:var(--muted);padding:14px 0}.mobile-menu{display:none}
+@media(max-width:880px){.app{display:block}.sidebar{display:none;position:fixed;z-index:10;width:310px;left:0;top:0;box-shadow:var(--shadow)}.sidebar.open{display:block}.main{padding:14px}.mobile-menu{display:inline-flex}.hero{padding:20px}.section{padding:15px}.grid.two{grid-template-columns:1fr}}
+@media print{.sidebar,.top-actions,.complete,.copy,.mobile-menu{display:none!important}.app{display:block}.main{max-width:none;padding:0}.section,.hero{box-shadow:none;break-inside:avoid}.section{border-color:#aaa}body{background:white;color:black}pre{white-space:pre-wrap}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="tla-plus-rego">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="tla-plus-rego" data-library-root="../../">
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">TLA+ × REGO</div>
+  <div class="subbrand">Formal design → executable governance</div>
+  <input class="search" id="navSearch" placeholder="Search sections, terms, concepts…" aria-label="Search guide">
+  <div class="toolbar" id="trackFilters">
+    <button class="btn active" data-filter="all">All</button><button class="btn" data-filter="tla">TLA+</button><button class="btn" data-filter="rego">Rego</button><button class="btn" data-filter="bridge">Bridge</button><button class="btn" data-filter="lab">Labs</button>
+  </div>
+  <div class="progress-wrap"><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div><div class="progress-label" id="progressLabel">0 / 0 sections marked reviewed</div></div>
+  <nav class="nav" id="nav">
+    <div class="nav-group"><h4>Orientation</h4><a href="#orientation">0. Operating map</a><a href="#paths">1. Reading paths</a><a href="#az">2. A-to-Z index</a></div>
+    <div class="nav-group"><h4>TLA+ track</h4><a href="#tla-why">3. TLA+ purpose</a><a href="#tla-setup">4. Setup and tools</a><a href="#tla-values">5. Values and operators</a><a href="#tla-behaviors">6. States, actions, behaviors</a><a href="#tla-first">7. First complete specification</a><a href="#tla-tlc">8. TLC model checking</a><a href="#tla-debug">9. Counterexamples</a><a href="#tla-pluscal">10. PlusCal</a><a href="#tla-advanced">11. Advanced TLA+</a><a href="#tla-proof">12. TLAPS and Apalache</a></div>
+    <div class="nav-group"><h4>Rego track</h4><a href="#rego-why">13. OPA and Rego</a><a href="#rego-setup">14. Setup</a><a href="#rego-documents">15. Documents and rules</a><a href="#rego-first">16. First complete policy</a><a href="#rego-mechanics">17. Language mechanics</a><a href="#rego-test">18. Tests and debugging</a><a href="#rego-ops">19. Bundles and deployment</a><a href="#rego-performance">20. Performance and Wasm</a></div>
+    <div class="nav-group"><h4>Bridge and practice</h4><a href="#bridge">21. One governed system</a><a href="#labs">22. Interactive labs</a><a href="#patterns">23. Patterns and traps</a><a href="#projects">24. Capstone projects</a><a href="#reference">25. Command reference</a><a href="#glossary">26. Glossary</a><a href="#quiz">27. Self-check</a><a href="#sources">28. Sources</a></div>
+  </nav>
+</aside>
+<main class="main">
+<button class="btn mobile-menu" id="mobileMenu">☰ Contents</button>
+<header class="hero">
+  <div class="eyebrow">Interactive field guide · generated 2026-06-02 · self-contained HTML</div>
+  <h1>TLA+ and Rego</h1>
+  <p>A dense A-to-Z manual for moving from <strong>system behavior reasoning</strong> to <strong>runtime policy decisions</strong>. TLA+ lets you model the behaviors a system may exhibit over time. Rego lets Open Policy Agent evaluate declarative policies over structured input and data. The languages solve different problems; used together, they form a strong design-to-enforcement stack.</p>
+  <div class="badge-row"><span class="badge">TLA+</span><span class="badge">TLC</span><span class="badge">PlusCal</span><span class="badge">TLAPS</span><span class="badge">Apalache</span><span class="badge">OPA</span><span class="badge">Rego v1 syntax</span><span class="badge">Policy rollout modeling</span><span class="badge">Labs</span></div>
+  <div class="top-actions"><button class="btn" id="themeToggle">Toggle theme</button><button class="btn" id="focusToggle">Focus mode</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn" id="resetProgress">Reset review state</button></div>
+</header>
+
+<section class="section" id="orientation" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">orientation</span><h2>0. Operating map: two languages, two planes</h2><div class="meta">Start here before writing syntax.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="diagram"><svg viewBox="0 0 980 285" role="img" aria-label="Design to runtime policy lifecycle diagram"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+<rect class="flow-node" x="20" y="80" width="145" height="90" rx="12"/><text class="flow-label" x="43" y="110">Requirements</text><text class="flow-small" x="43" y="134">invariants · risks</text><text class="flow-small" x="43" y="152">failure assumptions</text>
+<path class="flow-line" d="M165 125 L215 125"/><rect class="flow-node" x="215" y="52" width="175" height="145" rx="12"/><text class="flow-label" x="242" y="87">TLA+ model</text><text class="flow-small" x="242" y="111">state transitions</text><text class="flow-small" x="242" y="129">safety + liveness</text><text class="flow-small" x="242" y="147">counterexamples</text><text class="flow-small" x="242" y="165">design corrections</text>
+<path class="flow-line" d="M390 125 L443 125"/><rect class="flow-node" x="443" y="52" width="175" height="145" rx="12"/><text class="flow-label" x="472" y="87">Rego policy</text><text class="flow-small" x="472" y="111">input + data</text><text class="flow-small" x="472" y="129">declarative rules</text><text class="flow-small" x="472" y="147">decision document</text><text class="flow-small" x="472" y="165">unit tests</text>
+<path class="flow-line" d="M618 125 L670 125"/><rect class="flow-node" x="670" y="52" width="155" height="145" rx="12"/><text class="flow-label" x="698" y="87">OPA runtime</text><text class="flow-small" x="698" y="111">REST · Go · Wasm</text><text class="flow-small" x="698" y="129">sidecar · daemon</text><text class="flow-small" x="698" y="147">bundles · status</text><text class="flow-small" x="698" y="165">decision logs</text>
+<path class="flow-line green" d="M825 125 L875 125"/><rect class="flow-node" x="875" y="80" width="90" height="90" rx="12"/><text class="flow-label" x="895" y="112">PEP</text><text class="flow-small" x="891" y="136">enforce</text><text class="flow-small" x="891" y="154">decision</text>
+<path class="flow-line warn" d="M748 197 C748 250,530 260,310 199"/><text class="flow-small" x="505" y="254">observations, incidents, new assumptions → revise model and policy</text></svg></div>
+<div class="grid two">
+<div class="card"><h3>TLA+ asks temporal design questions</h3><p>Can a rollout activate an uncertified policy? Can two leaders exist at once? Can a request remain permanently stuck even though recovery is continuously possible? TLA+ describes state machines and behaviors mathematically, then checks properties against reachable behaviors.</p></div>
+<div class="card"><h3>Rego asks decision questions</h3><p>Given this request, identity, resource, environment, and policy data, what structured decision should the enforcement point receive? Rego is a declarative language designed for reasoning over hierarchical documents such as JSON.</p></div>
+</div>
+<div class="callout warn"><strong>Boundary rule:</strong> TLA+ is not a request-path authorization engine. Rego is not a distributed-protocol verifier. Keep the planes distinct and connect them through explicit system assumptions.</div>
+<table><thead><tr><th>Concern</th><th>Primary tool</th><th>Why</th></tr></thead><tbody>
+<tr><td>Policy rollout ordering, quorum, rollback, version skew</td><td>TLA+ / TLC</td><td>These are behaviors across multiple states and actors.</td></tr>
+<tr><td>Whether a subject can write a production resource</td><td>Rego / OPA</td><td>This is a decision over structured input and policy data.</td></tr>
+<tr><td>Whether every runtime node evaluates the intended policy revision</td><td>Both</td><td>TLA+ models lifecycle invariants; Rego defines the decision logic loaded by nodes.</td></tr>
+<tr><td>Whether a policy rule has the intended result for concrete cases</td><td>Rego tests</td><td>OPA provides a policy testing framework.</td></tr>
+<tr><td>Whether an invariant holds for all reachable states in a finite model</td><td>TLC or Apalache</td><td>Use explicit-state or symbolic checking depending on the model.</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="paths" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">navigation</span><h2>1. Suggested reading paths</h2><div class="meta">Use the same dense reference through different lenses.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid">
+<div class="card"><h3>New to formal methods</h3><ol><li>Operating map</li><li>TLA+ purpose</li><li>States, actions, behaviors</li><li>First specification</li><li>TLC</li><li>Counterexamples</li><li>PlusCal</li></ol></div>
+<div class="card"><h3>Platform or security engineer</h3><ol><li>OPA and Rego</li><li>Documents and rules</li><li>First policy</li><li>Tests</li><li>Bundles and deployment</li><li>Bridge model</li><li>Patterns and traps</li></ol></div>
+<div class="card"><h3>Governed-systems architect</h3><ol><li>Operating map</li><li>First TLA+ specification</li><li>Advanced TLA+</li><li>First Rego policy</li><li>Bundles</li><li>One governed system</li><li>Capstones</li></ol></div>
+<div class="card"><h3>Reference lookup</h3><ol><li>A-to-Z index</li><li>Command reference</li><li>Glossary</li><li>Sources</li></ol></div>
+</div>
+</section>
+
+<section class="section" id="az" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">index</span><h2>2. A-to-Z index</h2><div class="meta">A compressed map of the complete guide.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="az">
+<div><b>A · Abstraction</b><br>Model the smallest state space that preserves the question.</div><div><b>B · Behavior</b><br>A TLA+ behavior is a sequence of states.</div><div><b>C · Constants</b><br>Fixed parameters of a model; keep model instances finite.</div><div><b>D · Documents</b><br>OPA evaluates <code>input</code> and <code>data</code> documents.</div><div><b>E · Enforcement</b><br>The policy enforcement point acts on an OPA decision.</div><div><b>F · Fairness</b><br>A liveness assumption, not a free property of reality.</div><div><b>G · Guards</b><br>Conditions enabling a TLA+ action or a Rego rule.</div><div><b>H · Hierarchy</b><br>JSON nesting, Rego package paths, and TLAPS proof structure.</div><div><b>I · Invariant</b><br>A state predicate expected to hold in every reachable state.</div><div><b>J · JSON</b><br>The common structured substrate for OPA inputs and data.</div><div><b>K · Keywords</b><br>Modern Rego commonly uses <code>if</code>, <code>contains</code>, <code>some</code>, and <code>every</code>.</div><div><b>L · Liveness</b><br>Something desirable eventually happens.</div><div><b>M · Model checking</b><br>Explore or symbolically constrain reachable behaviors.</div><div><b>N · Next</b><br>The TLA+ action relation defining permitted transitions.</div><div><b>O · OPA</b><br>The policy engine that evaluates Rego decisions.</div><div><b>P · PlusCal</b><br>An algorithm language translated into TLA+.</div><div><b>Q · Query</b><br>The document path or expression evaluated by OPA.</div><div><b>R · Rego</b><br>Declarative policy language inspired by Datalog.</div><div><b>S · Safety</b><br>Something bad never occurs.</div><div><b>T · Temporal logic</b><br>Reasoning about behaviors over time.</div><div><b>U · Undefined</b><br>A crucial Rego outcome distinct from Boolean false.</div><div><b>V · Versioning</b><br>Policy lifecycle must make active revision explicit.</div><div><b>W · Wasm</b><br>An OPA compilation target for embedding evaluation.</div><div><b>X · eXhaustive exploration</b><br>TLC checks finite model instances, not infinite reality.</div><div><b>Y · YAML</b><br>Common policy input form, generally represented as structured data.</div><div><b>Z · Zero trust</b><br>Do not confuse a policy decision with the enforcement action or with lifecycle correctness.</div>
+</div>
+</section>
+
+<section class="section" id="tla-why" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>3. What TLA+ is for</h2><div class="meta">A modeling language above code level and, for hardware, above circuit level.</div></div><button class="btn complete">Mark reviewed</button></div>
+<p>TLA+ is a formal specification language for modeling reactive systems, especially concurrent and distributed systems. It is based on mathematics rather than programming-language execution. The typical engineering workflow is to write a small abstract state machine, state desired properties, and use a checker to search for violating behaviors before implementation hardens the design.</p>
+<div class="grid">
+<div class="card"><h3>Good targets</h3><ul><li>Consensus, replication, leader election</li><li>Workflow ordering and approval gates</li><li>Retries, idempotency, deduplication</li><li>Policy distribution, activation, rollback</li><li>Queue state, leases, locks, handoffs</li></ul></div>
+<div class="card"><h3>Poor targets</h3><ul><li>Pixel-perfect UI behavior</li><li>Full production object schemas</li><li>Benchmark-level performance modeling</li><li>Line-by-line implementation mirroring</li><li>Questions that ordinary unit tests already answer cheaply</li></ul></div>
+<div class="card"><h3>The abstraction test</h3><p>Remove every detail that does not affect the property. Preserve actors, states, ordering choices, failures, and authority transitions that could create a counterexample.</p></div>
+</div>
+<div class="callout"><strong>Design posture:</strong> a useful model is intentionally smaller than the implementation. The purpose is not imitation. The purpose is to expose the minimum structure capable of failure.</div>
+</section>
+
+<section class="section" id="tla-setup" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>4. Setup and current toolchain</h2><div class="meta">Use maintained workflows first; recognize archived material when reading older tutorials.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="callout warn"><strong>Current tooling note:</strong> the TLA+ Toolbox has moved to archived mode. The TLA+ Wiki identifies the VS Code extension as the fastest and easiest starting point, and the extension runs the official tools. CLI usage remains important for automation.</div>
+<div class="grid two">
+<div class="card"><h3>Recommended beginner path</h3><ol><li>Install VS Code or a compatible editor.</li><li>Install the official TLA+ extension.</li><li>Create a <code>.tla</code> module and a <code>.cfg</code> model file.</li><li>Use the extension to parse, translate PlusCal, run TLC, evaluate expressions, and visualize output.</li></ol></div>
+<div class="card"><h3>CLI path</h3><p>The core repository hosts the TLA+ CLI tools and the archived Toolbox. A common CLI workflow invokes TLC through the official Java tool jar:</p><pre><code>java -cp tla2tools.jar tlc2.TLC PolicyRollout.tla
+
+# Generate PlusCal translation
+java -cp tla2tools.jar pcal.trans PolicyRollout.tla</code></pre></div>
+</div>
+<table><thead><tr><th>Tool</th><th>Role</th><th>Use when</th></tr></thead><tbody>
+<tr><td>SANY</td><td>Parser and semantic analyzer</td><td>You need syntax and module analysis.</td></tr>
+<tr><td>TLC</td><td>Explicit-state model checker and simulator</td><td>You want exhaustive exploration of a finite model instance or simulation of larger spaces.</td></tr>
+<tr><td>PlusCal translator</td><td>Translates algorithm-like PlusCal into TLA+</td><td>You want an accessible entry path for concurrent algorithms.</td></tr>
+<tr><td>TLAPS</td><td>Mechanically checks structured TLA+ proofs</td><td>Model checking is insufficient or you need proof-oriented assurance.</td></tr>
+<tr><td>Apalache</td><td>Symbolic model checker</td><td>Constraint-based bounded analysis is a better fit than explicit state enumeration.</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="tla-values" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>5. Mathematical values and operators</h2><div class="meta">Read TLA+ as a precise modeling notation, not as executable application code.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two">
+<div class="card"><h3>Core value forms</h3><table><thead><tr><th>Form</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Set</td><td><code>{"a", "b"}</code></td><td>Unordered collection of distinct values</td></tr>
+<tr><td>Tuple / sequence</td><td><code>&lt;&lt;"queued", "active"&gt;&gt;</code></td><td>Ordered values</td></tr>
+<tr><td>Function</td><td><code>[n \in Nodes |-&gt; "v1"]</code></td><td>Mapping from domain values to results</td></tr>
+<tr><td>Record</td><td><code>[role |-&gt; "admin", mfa |-&gt; TRUE]</code></td><td>Named fields</td></tr>
+<tr><td>Set comprehension</td><td><code>{n \in Nodes : ready[n]}</code></td><td>Filtered set</td></tr>
+<tr><td>Choose</td><td><code>CHOOSE n \in Nodes : ready[n]</code></td><td>A value satisfying a predicate, if one exists</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Operators to recognize immediately</h3><table><thead><tr><th>Operator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>/\</code>, <code>\/</code>, <code>~</code></td><td>and, or, not</td></tr><tr><td><code>\in</code>, <code>\subseteq</code></td><td>membership, subset</td></tr><tr><td><code>\A</code>, <code>\E</code></td><td>for all, exists</td></tr><tr><td><code>EXCEPT</code></td><td>functional update</td></tr><tr><td><code>UNCHANGED x</code></td><td>next-state value equals current value</td></tr><tr><td><code>x'</code></td><td>next-state value of variable <code>x</code></td></tr><tr><td><code>[]</code>, <code>&lt;&gt;</code></td><td>always, eventually</td></tr></tbody></table></div>
+</div>
+<pre><code>ReadyNodes == {n \in Nodes : status[n] = "ready"}
+
+MarkReady(n) ==
+  /\ n \in Nodes
+  /\ status' = [status EXCEPT ![n] = "ready"]
+  /\ UNCHANGED activeVersion</code></pre>
+<div class="callout"><strong>Reading rule:</strong> a TLA+ action is a relation between a current state and a next state. A primed variable names its next-state value.</div>
+</section>
+
+<section class="section" id="tla-behaviors" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>6. States, actions, behaviors, and properties</h2><div class="meta">The central mental model.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="diagram"><svg viewBox="0 0 940 180" role="img" aria-label="TLA behavior sequence"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+<rect class="flow-node" x="20" y="45" width="165" height="85" rx="12"/><text class="flow-label" x="43" y="76">State s₀</text><text class="flow-small" x="43" y="99">active = v1</text><text class="flow-small" x="43" y="116">certified = {v1}</text>
+<path class="flow-line" style="marker-end:url(#arrow2)" d="M185 88 L245 88"/><text class="flow-small" x="197" y="76">Stage(v2)</text>
+<rect class="flow-node" x="245" y="45" width="165" height="85" rx="12"/><text class="flow-label" x="268" y="76">State s₁</text><text class="flow-small" x="268" y="99">staged = v2</text><text class="flow-small" x="268" y="116">approvals = {}</text>
+<path class="flow-line" style="marker-end:url(#arrow2)" d="M410 88 L470 88"/><text class="flow-small" x="420" y="76">Approve(a)</text>
+<rect class="flow-node" x="470" y="45" width="165" height="85" rx="12"/><text class="flow-label" x="493" y="76">State s₂</text><text class="flow-small" x="493" y="99">approvals = {a}</text><text class="flow-small" x="493" y="116">active = v1</text>
+<path class="flow-line" style="marker-end:url(#arrow2)" d="M635 88 L695 88"/><text class="flow-small" x="644" y="76">Certify</text>
+<rect class="flow-node" x="695" y="45" width="220" height="85" rx="12"/><text class="flow-label" x="718" y="76">State s₃</text><text class="flow-small" x="718" y="99">certified = {v1, v2}</text><text class="flow-small" x="718" y="116">activation now permitted</text></svg></div>
+<table><thead><tr><th>Concept</th><th>Definition</th><th>Typical form</th></tr></thead><tbody>
+<tr><td>State</td><td>An assignment of values to variables.</td><td><code>active = v1</code>, <code>approvals = {alice}</code></td></tr>
+<tr><td>Initial predicate</td><td>The set of permitted starting states.</td><td><code>Init</code></td></tr>
+<tr><td>Action</td><td>A relation between current and next state.</td><td><code>Stage(v)</code>, <code>Activate</code></td></tr>
+<tr><td>Next-state relation</td><td>The disjunction of permitted actions.</td><td><code>Next == Stage \/ Approve \/ Activate</code></td></tr>
+<tr><td>Behavior</td><td>An infinite sequence of states satisfying the specification.</td><td><code>Spec == Init /\ [][Next]_vars</code></td></tr>
+<tr><td>Safety property</td><td>Something bad never happens.</td><td><code>[]ActiveIsCertified</code></td></tr>
+<tr><td>Liveness property</td><td>Something desirable eventually happens.</td><td><code>[](Ready =&gt; &lt;&gt;Activated)</code></td></tr>
+</tbody></table>
+<div class="callout warn"><strong>Stuttering matters:</strong> <code>[Next]_vars</code> permits either a <code>Next</code> transition or a step that leaves <code>vars</code> unchanged. This supports refinement: a lower-level implementation can take internal steps while the abstract state appears unchanged.</div>
+</section>
+
+<section class="section" id="tla-first" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>7. First complete TLA+ specification: certified policy activation</h2><div class="meta">A compact model with a meaningful safety gate.</div></div><button class="btn complete">Mark reviewed</button></div>
+<p>This model captures a policy-release lifecycle. A revision may be staged, approved, certified, and activated. The invariant states that the active revision must belong to the set of certified revisions.</p>
+<pre><code>---- MODULE PolicyRollout ----
+EXTENDS Naturals, FiniteSets, TLC
+
+CONSTANTS Approvers, Versions, InitialVersion
+VARIABLES active, staged, approvals, certified
+
+vars == &lt;&lt; active, staged, approvals, certified &gt;&gt;
+
+Init ==
+  /\ InitialVersion \in Versions
+  /\ active = InitialVersion
+  /\ staged = InitialVersion
+  /\ approvals = {}
+  /\ certified = {InitialVersion}
+
+Stage(v) ==
+  /\ v \in Versions
+  /\ v # active
+  /\ staged' = v
+  /\ approvals' = {}
+  /\ UNCHANGED &lt;&lt; active, certified &gt;&gt;
+
+Approve(a) ==
+  /\ a \in Approvers
+  /\ staged # active
+  /\ approvals' = approvals \cup {a}
+  /\ UNCHANGED &lt;&lt; active, staged, certified &gt;&gt;
+
+Certify ==
+  /\ approvals = Approvers
+  /\ certified' = certified \cup {staged}
+  /\ UNCHANGED &lt;&lt; active, staged, approvals &gt;&gt;
+
+Activate ==
+  /\ staged \in certified
+  /\ active' = staged
+  /\ UNCHANGED &lt;&lt; staged, approvals, certified &gt;&gt;
+
+Next ==
+  \/ \E v \in Versions : Stage(v)
+  \/ \E a \in Approvers : Approve(a)
+  \/ Certify
+  \/ Activate
+
+Spec == Init /\ [][Next]_vars
+
+TypeOK ==
+  /\ active \in Versions
+  /\ staged \in Versions
+  /\ approvals \subseteq Approvers
+  /\ certified \subseteq Versions
+
+ActiveIsCertified == active \in certified
+====</code></pre>
+<h3>Model configuration</h3>
+<pre><code>SPECIFICATION Spec
+
+CONSTANTS
+  Approvers = {alice, bob}
+  Versions = {v1, v2}
+  InitialVersion = v1
+
+INVARIANTS
+  TypeOK
+  ActiveIsCertified</code></pre>
+<div class="grid two">
+<div class="card"><h3>Intentional bug exercise</h3><p>Delete <code>/\ staged \in certified</code> from <code>Activate</code>. TLC should find a short counterexample: initialize → stage <code>v2</code> → activate <code>v2</code>. The invariant fails because <code>v2</code> was never certified.</p></div>
+<div class="card"><h3>What the model omits</h3><p>Cryptographic signatures, policy content, network protocols, persistence, identity verification, audit durability, and node-level rollout. Those are later refinements only when they affect the question being asked.</p></div>
+</div>
+</section>
+
+<section class="section" id="tla-tlc" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>8. TLC model checking: disciplined use</h2><div class="meta">Finite exploration is powerful when the abstraction and bounds are explicit.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two">
+<div class="card"><h3>Model checking workflow</h3><ol><li>Write <code>Init</code>, actions, <code>Next</code>, and <code>Spec</code>.</li><li>State type invariants first.</li><li>Add domain safety invariants.</li><li>Use the smallest nontrivial model constants.</li><li>Run TLC and read the first counterexample carefully.</li><li>Classify the failure: model bug, property bug, or design bug.</li><li>Increase bounds only after the model behaves intelligibly.</li></ol></div>
+<div class="card"><h3>Modeling heuristics</h3><ul><li>Prefer small sets such as two nodes, two versions, and two approvers.</li><li>Represent identity symbolically rather than with production IDs.</li><li>Separate state predicates from action predicates.</li><li>Make omitted failure modes explicit.</li><li>Use simulation for larger spaces, but do not confuse sampled traces with exhaustive verification.</li></ul></div>
+</div>
+<table><thead><tr><th>Failure</th><th>Interpretation</th><th>Response</th></tr></thead><tbody>
+<tr><td>Invariant violation</td><td>TLC found a reachable state where a claimed safety property is false.</td><td>Inspect the shortest trace; locate the action that first makes the property false.</td></tr>
+<tr><td>Deadlock</td><td>No non-stuttering next action is enabled in a state.</td><td>Decide whether terminal states are expected; model termination deliberately when needed.</td></tr>
+<tr><td>State explosion</td><td>The model is too detailed or the bounds are too large for explicit enumeration.</td><td>Reduce irrelevant state, exploit symmetry where appropriate, decompose properties, or evaluate symbolic checking.</td></tr>
+<tr><td>Liveness counterexample</td><td>A behavior can avoid a desired eventual event.</td><td>Check missing fairness assumptions, disabled actions, infinite retry loops, and overstrong claims.</td></tr>
+</tbody></table>
+<div class="callout"><strong>Use type invariants early:</strong> type failures often expose malformed updates long before a domain-specific property does.</div>
+</section>
+
+<section class="section" id="tla-debug" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>9. Reading a counterexample trace</h2><div class="meta">The trace is a design explanation, not merely an error report.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two"><div class="card"><h3>Trace reading sequence</h3><ol><li>Read state 1 and confirm initialization.</li><li>Identify the first state where the invariant becomes false.</li><li>Inspect the immediately preceding action.</li><li>Determine which guard was missing or too weak.</li><li>Ask whether the property was wrong, the abstraction was wrong, or the system design was wrong.</li><li>Keep the failing trace as a regression scenario.</li></ol></div><div class="card"><h3>Example trace after deleting the gate</h3><pre><code>State 1: &lt;Initial predicate&gt;
+  active = v1
+  staged = v1
+  certified = {v1}
+
+State 2: &lt;Stage(v2)&gt;
+  active = v1
+  staged = v2
+  certified = {v1}
+
+State 3: &lt;Activate&gt;
+  active = v2
+  certified = {v1}
+
+Invariant ActiveIsCertified is violated.</code></pre></div></div>
+<div class="callout good"><strong>Good result:</strong> a tiny trace that changes the architecture is more valuable than a large model that merely confirms what you expected.</div>
+</section>
+
+<section class="section" id="tla-pluscal" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>10. PlusCal: algorithm-shaped entry point</h2><div class="meta">Useful for learning and for algorithmic concurrency models.</div></div><button class="btn complete">Mark reviewed</button></div>
+<p>PlusCal is an algorithm language embedded in a TLA+ module comment and translated into TLA+. It can be easier for engineers to start with than writing the full transition relation directly. In PlusCal, statements between labels execute atomically; label placement therefore defines interleaving granularity.</p>
+<pre><code>---- MODULE CounterRace ----
+EXTENDS Naturals, TLC
+
+(*--algorithm CounterRace
+variables counter = 0;
+
+process worker \in 1..2
+begin
+Loop:
+  while counter &lt; 2 do
+  Read:
+    with observed = counter do
+    Write:
+      counter := observed + 1;
+    end with;
+  end while;
+end process;
+end algorithm; *)
+
+\* Run the PlusCal translator here. It inserts TLA+ below.
+====</code></pre>
+<div class="grid two"><div class="card"><h3>Why the labels matter</h3><p><code>Read</code> and <code>Write</code> are separate atomic steps. Two workers can read the same value before either writes. That exposes a lost-update behavior.</p></div><div class="card"><h3>When to switch to direct TLA+</h3><p>Use direct TLA+ when the system is naturally a set of actions rather than a program counter, or when refinement, temporal formulas, and reusable mathematical operators matter more than algorithm-like presentation.</p></div></div>
+</section>
+
+<section class="section" id="tla-advanced" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>11. Advanced TLA+: liveness, fairness, refinement, and scale</h2><div class="meta">Move beyond invariants only after the basic state machine is stable.</div></div><button class="btn complete">Mark reviewed</button></div>
+<h3>Safety versus liveness</h3>
+<table><thead><tr><th>Property family</th><th>Question</th><th>Example</th></tr></thead><tbody><tr><td>Safety</td><td>Can something bad occur?</td><td>An uncertified policy is never active.</td></tr><tr><td>Liveness</td><td>Can the system fail to make desired progress forever?</td><td>A certified staged policy eventually becomes active.</td></tr></tbody></table>
+<pre><code>ReadyToActivate == staged \in certified /\ active # staged
+Activated       == active = staged
+
+\* Read carefully: fairness is an assumption about scheduling/progress.
+SpecLive == Spec /\ WF_vars(Activate)
+EventuallyActivated == [](ReadyToActivate =&gt; &lt;&gt;Activated)</code></pre>
+<div class="callout warn"><strong>Fairness caution:</strong> adding fairness can make a liveness property pass by assumption. State why the operational system justifies that assumption.</div>
+<h3>Refinement</h3><p>Refinement relates a lower-level specification to a higher-level abstraction. The lower-level system may contain internal steps, retries, and node-level detail while preserving the externally visible behavior of the abstract model. Stuttering is central because several lower-level transitions may correspond to no visible abstract change.</p>
+<h3>State-space control</h3>
+<div class="grid"><div class="card"><h4>Reduce state</h4><p>Remove unobserved fields, compress equivalent values, avoid production-scale data structures.</p></div><div class="card"><h4>Exploit symmetry</h4><p>When actors are interchangeable for the property, model them as symmetric values rather than distinct identities with irrelevant history.</p></div><div class="card"><h4>Decompose</h4><p>Verify separate invariants and smaller lifecycle slices before composing a larger model.</p></div><div class="card"><h4>Change checker</h4><p>Evaluate Apalache for suitable bounded symbolic checks when explicit enumeration is not the best fit.</p></div></div>
+<details><summary>Advanced operator notes</summary><ul><li><code>ENABLED A</code>: action <code>A</code> has at least one possible next state from the current state.</li><li><code>&lt;A&gt;_vars</code>: action <code>A</code> occurs and changes <code>vars</code>.</li><li><code>WF_vars(A)</code>: weak fairness; roughly, an action that remains enabled cannot be ignored forever.</li><li><code>SF_vars(A)</code>: strong fairness; roughly, an action enabled infinitely often cannot be ignored forever.</li></ul></details>
+</section>
+
+<section class="section" id="tla-proof" data-track="tla">
+<div class="section-head"><div><span class="tag tla">TLA+</span><h2>12. TLAPS and Apalache: proof and symbolic checking</h2><div class="meta">TLC is central, but it is not the only analysis route.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two">
+<div class="card"><h3>TLAPS</h3><p>The TLA+ Proof System checks hierarchical proofs. A proof is structured as claims justified by cited facts and definitions; TLAPS turns leaf steps into obligations and checks that the proof hierarchy establishes the theorem. Use TLAPS when finite-state model checking is insufficient, when a parameterized result matters, or when proof maintenance is part of the assurance case.</p><pre><code>THEOREM InitialActiveIsCertified == Init =&gt; ActiveIsCertified
+&lt;1&gt;1. ASSUME Init
+      PROVE  ActiveIsCertified
+  BY DEF Init, ActiveIsCertified
+&lt;1&gt; QED BY &lt;1&gt;1</code></pre></div>
+<div class="card"><h3>Apalache</h3><p>Apalache is a symbolic TLA+ model checker. Whereas TLC enumerates states, Apalache translates a verification problem into logical constraints solved with an SMT solver. It analyzes bounded finite executions and has its own typing and language-support considerations.</p><pre><code># Illustrative CLI shape; consult installed version docs
+apalache-mc check --inv=ActiveIsCertified PolicyRollout.tla</code></pre></div>
+</div>
+<table><thead><tr><th>Need</th><th>Start with</th><th>Reason</th></tr></thead><tbody><tr><td>Fast feedback on a small finite design model</td><td>TLC</td><td>Mature explicit-state exploration and useful counterexamples.</td></tr><tr><td>Bounded symbolic analysis</td><td>Apalache</td><td>SMT-based constraint solving can be a better fit for some models.</td></tr><tr><td>Mechanically checked theorem proof</td><td>TLAPS</td><td>Structured proof obligations, not bounded exploration.</td></tr></tbody></table>
+</section>
+
+<section class="section" id="rego-why" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>13. OPA and Rego: policy decisions as a separate plane</h2><div class="meta">Decouple decision-making from application code.</div></div><button class="btn complete">Mark reviewed</button></div>
+<p>Open Policy Agent is a general-purpose policy engine. Rego is its declarative policy language. OPA evaluates policy against structured data and returns decisions. The application, gateway, admission controller, or other policy enforcement point remains responsible for acting on the decision.</p>
+<div class="diagram"><svg viewBox="0 0 940 210" role="img" aria-label="OPA input data decision enforcement diagram"><defs><marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+<rect class="flow-node" x="25" y="42" width="160" height="110" rx="12"/><text class="flow-label" x="55" y="77">Application</text><text class="flow-small" x="55" y="101">construct input</text><text class="flow-small" x="55" y="119">ask decision</text>
+<path class="flow-line" style="marker-end:url(#arrow3)" d="M185 98 L280 98"/><text class="flow-small" x="205" y="84">JSON input</text>
+<rect class="flow-node" x="280" y="25" width="240" height="145" rx="12"/><text class="flow-label" x="378" y="59">OPA</text><text class="flow-small" x="318" y="87">Rego rules + loaded data</text><text class="flow-small" x="318" y="108">evaluate entrypoint</text><text class="flow-small" x="318" y="129">produce decision document</text>
+<path class="flow-line green" style="marker-end:url(#arrow3)" d="M520 98 L625 98"/><text class="flow-small" x="543" y="84">decision JSON</text>
+<rect class="flow-node" x="625" y="42" width="160" height="110" rx="12"/><text class="flow-label" x="660" y="77">Enforcer</text><text class="flow-small" x="660" y="101">allow · deny</text><text class="flow-small" x="660" y="119">filter · mutate</text>
+<path class="flow-line warn" style="marker-end:url(#arrow3)" d="M785 98 L880 98"/><text class="flow-small" x="809" y="84">effect</text><text class="flow-label" x="850" y="128">System</text>
+</svg></div>
+<div class="callout warn"><strong>Separation rule:</strong> OPA decides; the integrating component enforces. Logging, caching, retries, fail-open or fail-closed behavior, and policy-version handling are architecture decisions around the policy engine.</div>
+</section>
+
+<section class="section" id="rego-setup" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>14. Rego setup: local CLI loop</h2><div class="meta">Format, check, test, evaluate, profile, build.</div></div><button class="btn complete">Mark reviewed</button></div>
+<pre><code># Inspect installed version
+opa version
+
+# Format source in place
+opa fmt -w .
+
+# Compile-check Rego; strict mode catches more issues
+opa check --strict .
+
+# Run tests
+opa test . -v
+
+# Evaluate a decision
+opa eval -d policy.rego -i input.json 'data.api.authz.authorized'
+
+# Start OPA server with local policy files or a bundle
+opa run --server .</code></pre>
+<div class="grid two"><div class="card"><h3>Editor support</h3><p>Use syntax highlighting, formatting, and linting. The official OPA documentation points beginners to the Rego Playground for editing and sharing policies; the style guide also identifies Regal as a Rego linter aligned with maintainers’ recommendations.</p></div><div class="card"><h3>Repository shape</h3><pre><code>policy/
+├── api/
+│   ├── authz.rego
+│   └── authz_test.rego
+├── data/
+│   └── roles.json
+└── input/
+    └── sample.json</code></pre></div></div>
+</section>
+
+<section class="section" id="rego-documents" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>15. Documents, packages, rules, and queries</h2><div class="meta">The Rego mental model.</div></div><button class="btn complete">Mark reviewed</button></div>
+<table><thead><tr><th>Concept</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>input</code></td><td>Per-evaluation request document supplied by the caller.</td><td><code>input.subject.role</code></td></tr>
+<tr><td><code>data</code></td><td>Loaded base data plus virtual documents produced by rules.</td><td><code>data.roles.editor.permissions</code></td></tr>
+<tr><td>Package</td><td>Namespace defining the policy document path.</td><td><code>package api.authz</code> → <code>data.api.authz</code></td></tr>
+<tr><td>Rule</td><td>Declarative definition contributing a value to a virtual document.</td><td><code>authorized if { ... }</code></td></tr>
+<tr><td>Query</td><td>Expression evaluated by OPA.</td><td><code>data.api.authz.authorized</code></td></tr>
+<tr><td>Undefined</td><td>No rule produced a value for the queried path.</td><td>A missing result unless a default or another rule supplies one.</td></tr>
+</tbody></table>
+<div class="callout"><strong>Critical distinction:</strong> undefined is not identical to false. For authorization decisions, define a default so the exported decision is total and unambiguous.</div>
+<pre><code>package api.authz
+import rego.v1
+
+default authorized := false
+
+authorized if {
+  input.subject.role == "admin"
+  input.request.mfa == true
+}</code></pre>
+</section>
+
+<section class="section" id="rego-first" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>16. First complete Rego policy: explainable authorization</h2><div class="meta">A deny-overrides decision with reasons.</div></div><button class="btn complete">Mark reviewed</button></div>
+<pre><code>package api.authz
+import rego.v1
+
+default authorized := false
+
+authorized if {
+  allow
+  count(deny) == 0
+}
+
+default allow := false
+
+allow if {
+  input.subject.role == "admin"
+}
+
+allow if {
+  input.subject.role == "editor"
+  input.action == "read"
+  input.resource.owner == input.subject.id
+}
+
+deny contains "production writes require MFA" if {
+  input.environment == "prod"
+  input.action == "write"
+  not input.request.mfa == true
+}
+
+deny contains "high-risk requests require review" if {
+  input.request.risk == "high"
+}
+
+decision := {
+  "authorized": authorized,
+  "deny": deny,
+  "policy": "api.authz/v1"
+}</code></pre>
+<h3>Sample input</h3><pre><code>{
+  "subject": {"id": "u-17", "role": "admin"},
+  "action": "write",
+  "resource": {"type": "deployment", "owner": "u-17"},
+  "environment": "prod",
+  "request": {"mfa": false, "risk": "low"}
+}</code></pre>
+<h3>Evaluate</h3><pre><code>opa eval -d authz.rego -i input.json 'data.api.authz.decision'</code></pre>
+<div class="callout good"><strong>Why return an object:</strong> a structured decision can carry the Boolean result, reasons, policy identifier, obligations, and metadata. This is usually more operationally useful than exporting a bare Boolean.</div>
+</section>
+
+<section class="section" id="rego-mechanics" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>17. Rego language mechanics: from basic to advanced</h2><div class="meta">Rules are declarative; data shape strongly influences clarity and performance.</div></div><button class="btn complete">Mark reviewed</button></div>
+<h3>Assignment, comparison, and unification</h3><table><thead><tr><th>Operator</th><th>Prefer for</th><th>Example</th></tr></thead><tbody><tr><td><code>:=</code></td><td>Assigning a local value or defining a rule value</td><td><code>role := input.subject.role</code></td></tr><tr><td><code>==</code></td><td>Comparing two values</td><td><code>role == "admin"</code></td></tr><tr><td><code>=</code></td><td>Unification; powerful but easier to misuse</td><td><code>some x; x = input.items[_]</code></td></tr></tbody></table>
+<p>The official FAQ recommends <code>:=</code> and <code>==</code> whenever possible for policies that are easier to read and write.</p>
+<div class="grid two">
+<div class="card"><h3>Incrementally build a set</h3><pre><code>violations contains msg if {
+  input.environment == "prod"
+  not input.tags[_] == "change-approved"
+  msg := "missing change approval"
+}</code></pre></div>
+<div class="card"><h3>Enumerate with some … in</h3><pre><code>has_required_scope if {
+  some scope in input.subject.scopes
+  scope == "deployment:write"
+}</code></pre></div>
+<div class="card"><h3>Require every element</h3><pre><code>all_scopes_known if {
+  every scope in input.subject.scopes {
+    scope in data.known_scopes
+  }
+}</code></pre></div>
+<div class="card"><h3>Comprehension</h3><pre><code>prod_resources := [r |
+  some r in input.resources
+  r.environment == "prod"
+]</code></pre></div>
+</div>
+<h3>Negation and missing fields</h3><p>Rego uses negation-as-failure semantics. A condition such as <code>not input.request.mfa == true</code> succeeds when the positive expression cannot be proven, including when the field is absent. Treat missing-data behavior as an explicit contract and test it.</p>
+<details><summary>Rule-shape notes</summary><ul><li><strong>Complete rule:</strong> defines one value, such as <code>decision := {...}</code>.</li><li><strong>Boolean rule:</strong> yields true when its body succeeds, such as <code>authorized if {...}</code>.</li><li><strong>Incremental rule:</strong> multiple rule bodies contribute values, commonly with <code>contains</code>.</li><li><strong>Function:</strong> parameterized reusable rule, useful when a policy operation is naturally expressed as a relation.</li></ul></details>
+</section>
+
+<section class="section" id="rego-test" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>18. Rego tests, debugging, and review discipline</h2><div class="meta">Treat policy like production code, with additional care for default behavior.</div></div><button class="btn complete">Mark reviewed</button></div>
+<pre><code>package api.authz_test
+import rego.v1
+import data.api.authz
+
+test_admin_read_allowed if {
+  authz.authorized with input as {
+    "subject": {"id": "u-1", "role": "admin"},
+    "action": "read",
+    "resource": {"owner": "u-2"},
+    "environment": "dev",
+    "request": {"mfa": false, "risk": "low"}
+  }
+}
+
+test_prod_write_without_mfa_denied if {
+  not authz.authorized with input as {
+    "subject": {"id": "u-1", "role": "admin"},
+    "action": "write",
+    "resource": {"owner": "u-1"},
+    "environment": "prod",
+    "request": {"mfa": false, "risk": "low"}
+  }
+}
+
+test_high_risk_denied if {
+  not authz.authorized with input as {
+    "subject": {"id": "u-1", "role": "admin"},
+    "action": "read",
+    "resource": {"owner": "u-1"},
+    "environment": "dev",
+    "request": {"mfa": true, "risk": "high"}
+  }
+}</code></pre>
+<pre><code>opa fmt -w .
+opa check --strict .
+opa test . -v
+opa test . --coverage
+opa eval --explain=full -d . -i input.json 'data.api.authz.decision'
+opa eval --profile -d . -i input.json 'data.api.authz.decision'</code></pre>
+<div class="grid"><div class="card"><h3>Test missing fields</h3><p>Missing MFA, missing role, missing resource owner, missing environment, and unexpected action values.</p></div><div class="card"><h3>Test deny precedence</h3><p>A positive allow path must not bypass a deny reason when the exported decision claims deny-overrides semantics.</p></div><div class="card"><h3>Test data shape</h3><p>Empty arrays, duplicate-like values, wrong types, unexpected nested objects, and large collections.</p></div><div class="card"><h3>Test version behavior</h3><p>Bundle revision, policy metadata, and backwards-compatible decision schema.</p></div></div>
+</section>
+
+<section class="section" id="rego-ops" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>19. Bundles, integration, decision logs, and lifecycle</h2><div class="meta">Runtime governance is more than a policy file.</div></div><button class="btn complete">Mark reviewed</button></div>
+<p>OPA integration has two planes: evaluation and management. Evaluation asks for policy decisions. Management distributes policies, observes status, uploads decision logs, and supports operational control. OPA can be integrated through REST, Go APIs, or compiled WebAssembly evaluation. For non-Go integrations, official guidance commonly recommends running OPA locally as a host-level daemon or sidecar to support low-latency, highly available decisions.</p>
+<div class="diagram"><svg viewBox="0 0 980 270" role="img" aria-label="OPA management and evaluation planes"><defs><marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+<rect class="flow-node" x="25" y="30" width="175" height="80" rx="12"/><text class="flow-label" x="56" y="64">Control plane</text><text class="flow-small" x="56" y="88">bundle service · logs</text>
+<path class="flow-line" style="marker-end:url(#arrow4)" d="M200 70 L365 70"/><text class="flow-small" x="244" y="56">bundles · discovery</text>
+<rect class="flow-node" x="365" y="30" width="210" height="80" rx="12"/><text class="flow-label" x="445" y="64">OPA</text><text class="flow-small" x="408" y="88">activate policy + data</text>
+<path class="flow-line green" style="marker-end:url(#arrow4)" d="M365 92 L200 180"/><text class="flow-small" x="227" y="149">status · decision logs</text>
+<rect class="flow-node" x="25" y="170" width="175" height="70" rx="12"/><text class="flow-label" x="59" y="202">Observability</text><text class="flow-small" x="59" y="222">audit · health</text>
+<path class="flow-line" style="marker-end:url(#arrow4)" d="M760 70 L575 70"/><text class="flow-small" x="632" y="56">evaluate input</text>
+<rect class="flow-node" x="760" y="30" width="190" height="80" rx="12"/><text class="flow-label" x="807" y="64">Application</text><text class="flow-small" x="807" y="88">policy enforcer</text>
+<path class="flow-line green" style="marker-end:url(#arrow4)" d="M575 93 L760 93"/><text class="flow-small" x="634" y="115">decision document</text>
+</svg></div>
+<h3>Bundle build</h3><pre><code># Build a normal Rego bundle
+opa build -b ./policy
+
+# Build a Wasm-targeted bundle for an entrypoint
+opa build -t wasm -e api/authz/decision ./policy
+
+# Inspect bundle contents
+opa inspect bundle.tar.gz</code></pre>
+<div class="callout warn"><strong>Lifecycle invariant:</strong> do not model “policy deployed” as a single Boolean if real systems can have version skew, partial activation, stale cache, rollback, or node failure. This is precisely where a TLA+ rollout model adds value.</div>
+</section>
+
+<section class="section" id="rego-performance" data-track="rego">
+<div class="section-head"><div><span class="tag rego">Rego</span><h2>20. Rego performance, partial evaluation, and Wasm</h2><div class="meta">Optimize after correctness and with profiler evidence.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two">
+<div class="card"><h3>Data-shape principle</h3><p>Prefer objects keyed by unique identifiers when a policy frequently searches by identifier. Avoid repeated scans of arrays when a map makes the lookup direct.</p><pre><code># Prefer keyed base data for direct lookup
+role := data.roles_by_id[input.subject.role_id]
+allowed := role.permissions[input.action]</code></pre></div>
+<div class="card"><h3>Rule indexing</h3><p>Write indexed statements that let OPA narrow rule evaluation efficiently. Use the profiler to find expensive policy paths rather than guessing.</p><pre><code>opa eval --profile \
+  -d . -i input.json \
+  'data.api.authz.decision'</code></pre></div>
+<div class="card"><h3>Partial evaluation</h3><p>When part of the policy context is known ahead of time, partial evaluation can simplify the remaining query for runtime use. The REST Compile API exposes this capability.</p></div>
+<div class="card"><h3>Wasm</h3><p>OPA can compile Rego policies into executable Wasm modules. The module is an evaluation path for the policy and query, not an OPA server compiled into Wasm. Some built-ins are not natively supported and may require host implementations.</p></div>
+</div>
+</section>
+
+<section class="section" id="bridge" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">bridge</span><h2>21. One governed system: model the lifecycle, execute the decision</h2><div class="meta">A practical TLA+ × Rego architecture.</div></div><button class="btn complete">Mark reviewed</button></div>
+<p>Consider a governed AI mutation harness, deployment platform, or clinical workflow service. A policy release must be reviewed and activated coherently. At runtime, every proposed action is evaluated against the active policy revision.</p>
+<div class="diagram"><svg viewBox="0 0 1050 340" role="img" aria-label="TLA and Rego governed system bridge"><defs><marker id="arrow5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker></defs>
+<text class="flow-label" x="25" y="32">Design plane · TLA+</text><rect class="flow-node" x="25" y="52" width="160" height="80" rx="12"/><text class="flow-label" x="55" y="84">Stage v2</text><text class="flow-small" x="55" y="108">candidate policy</text><path class="flow-line" style="marker-end:url(#arrow5)" d="M185 92 L235 92"/><rect class="flow-node" x="235" y="52" width="160" height="80" rx="12"/><text class="flow-label" x="267" y="84">Approve</text><text class="flow-small" x="267" y="108">authority gate</text><path class="flow-line" style="marker-end:url(#arrow5)" d="M395 92 L445 92"/><rect class="flow-node" x="445" y="52" width="160" height="80" rx="12"/><text class="flow-label" x="475" y="84">Distribute</text><text class="flow-small" x="475" y="108">nodes receive v2</text><path class="flow-line" style="marker-end:url(#arrow5)" d="M605 92 L655 92"/><rect class="flow-node" x="655" y="52" width="160" height="80" rx="12"/><text class="flow-label" x="684" y="84">Activate</text><text class="flow-small" x="684" y="108">switch active rev</text><path class="flow-line green" style="marker-end:url(#arrow5)" d="M815 92 L865 92"/><rect class="flow-node" x="865" y="52" width="160" height="80" rx="12"/><text class="flow-label" x="894" y="84">Invariant</text><text class="flow-small" x="894" y="108">active is certified</text>
+<text class="flow-label" x="25" y="192">Runtime plane · OPA / Rego</text><rect class="flow-node" x="25" y="212" width="185" height="80" rx="12"/><text class="flow-label" x="55" y="244">Proposed action</text><text class="flow-small" x="55" y="268">structured input</text><path class="flow-line" style="marker-end:url(#arrow5)" d="M210 252 L300 252"/><rect class="flow-node" x="300" y="212" width="185" height="80" rx="12"/><text class="flow-label" x="337" y="244">OPA node</text><text class="flow-small" x="337" y="268">active bundle v2</text><path class="flow-line" style="marker-end:url(#arrow5)" d="M485 252 L575 252"/><rect class="flow-node" x="575" y="212" width="185" height="80" rx="12"/><text class="flow-label" x="604" y="244">Decision</text><text class="flow-small" x="604" y="268">allow · deny · reasons</text><path class="flow-line green" style="marker-end:url(#arrow5)" d="M760 252 L850 252"/><rect class="flow-node" x="850" y="212" width="175" height="80" rx="12"/><text class="flow-label" x="878" y="244">Enforcement</text><text class="flow-small" x="878" y="268">apply gate + log</text>
+<path class="flow-line warn" style="marker-end:url(#arrow5)" d="M735 132 C735 174,390 177,390 212"/><text class="flow-small" x="462" y="174">active revision selected by modeled lifecycle</text></svg></div>
+<h3>Bridge contract</h3>
+<table><thead><tr><th>Contract item</th><th>TLA+ model question</th><th>Rego / OPA implementation question</th></tr></thead><tbody>
+<tr><td>Revision identity</td><td>Can an uncertified revision become active?</td><td>Does each decision expose the policy revision or bundle metadata needed for audit?</td></tr>
+<tr><td>Activation</td><td>Can nodes diverge or partially activate?</td><td>How is bundle activation observed through status and health reporting?</td></tr>
+<tr><td>Authority</td><td>Can an actor bypass required approvals?</td><td>Which input and base-data fields encode authority and evidence?</td></tr>
+<tr><td>Enforcement</td><td>Can a decision be skipped, replayed, or applied under stale policy?</td><td>Does the PEP fail open or fail closed? How are timeouts and errors handled?</td></tr>
+<tr><td>Audit</td><td>Can a mutation occur without an attributable trace?</td><td>What is logged, redacted, retained, and tied to the policy revision?</td></tr>
+</tbody></table>
+<div class="callout"><strong>Architectural payoff:</strong> the lifecycle becomes an explicit state machine, the decision becomes an explicit document, and the enforcement boundary becomes an explicit contract. This reduces soft authority transfer.</div>
+</section>
+
+<section class="section" id="labs" data-track="lab">
+<div class="section-head"><div><span class="tag lab">interactive lab</span><h2>22. Interactive labs</h2><div class="meta">These are illustrative learning simulators, not embedded TLC or OPA runtimes.</div></div><button class="btn complete">Mark reviewed</button></div>
+<h3>Lab A · TLA+-style policy activation state explorer</h3>
+<div class="lab-panel">
+<div class="card controls"><p class="small">The simulator mirrors the certified-activation model. Try activating <code>v2</code> before certification.</p><label>Stage revision<select id="tlaStage"><option>v1</option><option selected>v2</option><option>v3</option></select></label><button class="btn" id="stageBtn">Stage revision</button><label>Approver<select id="tlaApprover"><option>alice</option><option>bob</option></select></label><button class="btn" id="approveBtn">Add approval</button><button class="btn" id="certifyBtn">Certify staged revision</button><button class="btn" id="activateBtn">Activate staged revision</button><button class="btn" id="resetTlaBtn">Reset state</button></div>
+<div class="card"><h4>Current state</h4><div class="state" id="tlaState"></div><div id="tlaInvariant"></div></div>
+<div class="card"><h4>Action log</h4><div class="log" id="tlaLog"></div></div>
+</div>
+<h3>Lab B · Rego-style explainable authorization evaluator</h3>
+<div class="lab-panel">
+<div class="card controls"><p class="small">The evaluator mirrors the first policy. It is a fixed JavaScript teaching model, not a general Rego interpreter.</p><label>Role<select id="regoRole"><option>viewer</option><option selected>admin</option><option>editor</option></select></label><label>Subject ID<input id="regoSubject" value="u-17"></label><label>Resource owner<input id="regoOwner" value="u-17"></label><label>Action<select id="regoAction"><option>read</option><option selected>write</option></select></label><label>Environment<select id="regoEnv"><option>dev</option><option selected>prod</option></select></label><label><input type="checkbox" id="regoMfa"> MFA present</label><label>Risk<select id="regoRisk"><option selected>low</option><option>high</option></select></label><button class="btn" id="regoEval">Evaluate decision</button></div>
+<div class="card"><h4>Decision</h4><div class="decision" id="regoDecision"></div><div class="state" id="regoJson"></div></div>
+<div class="card"><h4>Explanation</h4><div id="regoExplain" class="dense"></div></div>
+</div>
+<h3>Lab C · Personal review checklist</h3>
+<div class="checklist card" id="reviewChecklist">
+<label><input type="checkbox"> I can explain the difference between a state predicate and an action predicate.</label>
+<label><input type="checkbox"> I can explain why <code>[Next]_vars</code> permits stuttering.</label>
+<label><input type="checkbox"> I can intentionally break <code>ActiveIsCertified</code> and predict TLC’s counterexample.</label>
+<label><input type="checkbox"> I can explain the difference between Rego <code>input</code>, <code>data</code>, and a decision document.</label>
+<label><input type="checkbox"> I can explain why undefined is not the same as false.</label>
+<label><input type="checkbox"> I can explain why OPA decides while a policy enforcement point enforces.</label>
+<label><input type="checkbox"> I can sketch a TLA+ model for bundle rollout and a Rego rule for request authorization.</label>
+</div>
+</section>
+
+<section class="section" id="patterns" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">practice</span><h2>23. Patterns, anti-patterns, and review questions</h2><div class="meta">Use this as a design review sheet.</div></div><button class="btn complete">Mark reviewed</button></div>
+<table><thead><tr><th>Pattern</th><th>Why it works</th><th>Failure avoided</th></tr></thead><tbody>
+<tr><td>Abstract TLA+ model before implementation</td><td>Exposes ordering, authority, and failure assumptions cheaply.</td><td>Encoding a flawed protocol into production code.</td></tr>
+<tr><td>Type invariant before domain invariants</td><td>Finds malformed state updates early.</td><td>Debugging a deep property when the state shape is already invalid.</td></tr>
+<tr><td>Total exported Rego decision</td><td>Makes missing-rule behavior explicit.</td><td>Treating undefined as an accidental allow or ambiguous failure.</td></tr>
+<tr><td>Deny reasons as a set</td><td>Supports explanation and independent checks.</td><td>Opaque Boolean policy outcomes.</td></tr>
+<tr><td>Policy version in decision and trace</td><td>Supports audit and rollback reasoning.</td><td>Unable to reconstruct which logic authorized an action.</td></tr>
+<tr><td>TLA+ lifecycle model around OPA</td><td>Captures bundle distribution and activation behavior over time.</td><td>Assuming a correct Rego file implies coherent deployment.</td></tr>
+</tbody></table>
+<h3>Common traps</h3>
+<div class="grid"><div class="card"><h4>Overmodeling</h4><p>A TLA+ model becomes a miniature implementation and loses tractability.</p></div><div class="card"><h4>Property theater</h4><p>The invariant is true but does not express the actual harm condition.</p></div><div class="card"><h4>Fairness laundering</h4><p>A liveness problem disappears because fairness was added without operational justification.</p></div><div class="card"><h4>Boolean-only policy</h4><p>A bare allow result makes audit, debugging, and obligations harder.</p></div><div class="card"><h4>Schema drift</h4><p>The caller and Rego policy disagree about missing fields, types, or versioned decision shape.</p></div><div class="card"><h4>Decision-enforcement collapse</h4><p>The architecture assumes OPA itself performs or guarantees the enforcement action.</p></div></div>
+</section>
+
+<section class="section" id="projects" data-track="lab">
+<div class="section-head"><div><span class="tag lab">projects</span><h2>24. Capstone projects: beginner to advanced</h2><div class="meta">Build progressively; preserve failing traces and policy tests.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two">
+<div class="card"><h3>1 · Beginner: approval gate</h3><p><strong>TLA+:</strong> model staged → approved → active and prove active implies approved. <strong>Rego:</strong> require <code>change_approved</code> for production writes. <strong>Deliverables:</strong> one intentional TLC failure and four Rego tests.</p></div>
+<div class="card"><h3>2 · Intermediate: policy rollout</h3><p><strong>TLA+:</strong> add nodes, bundle revisions, acknowledgements, partial distribution, activation, and rollback. <strong>Rego:</strong> include policy revision metadata in the decision. <strong>Deliverables:</strong> invariant list, trace list, bundle build, status assumptions.</p></div>
+<div class="card"><h3>3 · Intermediate: delegated authority</h3><p><strong>TLA+:</strong> model grants, revocation, stale cache, and request timing. <strong>Rego:</strong> evaluate grant scope, resource, action, and expiry input. <strong>Deliverables:</strong> stale-authority counterexample and deny-reason set.</p></div>
+<div class="card"><h3>4 · Advanced: governed mutation harness</h3><p><strong>TLA+:</strong> model proposal, critic annotation, verifier annotation, human approval, collapse gate, mutation, trace append, rollback, and session state. <strong>Rego:</strong> encode policy for allowed transitions, actor authority, provenance requirements, and risk constraints. <strong>Deliverables:</strong> explicit authority center, decision schema, audit contract, rollout model.</p></div>
+<div class="card"><h3>5 · Advanced: clinical workflow gate</h3><p><strong>TLA+:</strong> model routing, escalation, acknowledgement, timeout, and ownership transfer. <strong>Rego:</strong> evaluate role, scope, patient context, urgency, and attestation. <strong>Deliverables:</strong> invariant against unowned work, liveness caveats, redaction plan.</p></div>
+<div class="card"><h3>6 · Expert: refinement chain</h3><p>Write an abstract model, a node-level rollout refinement, and a runtime enforcement contract. Prove or model-check properties at the correct layer. Document what remains an assumption.</p></div>
+</div>
+</section>
+
+<section class="section" id="reference" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">reference</span><h2>25. Command and syntax reference</h2><div class="meta">Compact lookup sheet.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="grid two">
+<div class="card"><h3>TLA+ forms</h3><pre><code>---- MODULE Name ----
+EXTENDS Naturals, Sequences, TLC
+CONSTANTS Nodes
+VARIABLES x, y
+vars == &lt;&lt;x, y&gt;&gt;
+
+Init == ...
+Action(a) == /\ guard
+             /\ x' = ...
+             /\ UNCHANGED y
+Next == \E a \in Nodes : Action(a)
+Spec == Init /\ [][Next]_vars
+
+TypeOK == ...
+Safety == ...
+Liveness == [](P =&gt; &lt;&gt;Q)
+====</code></pre></div>
+<div class="card"><h3>TLC CLI shape</h3><pre><code>java -cp tla2tools.jar tlc2.TLC Spec.tla
+java -cp tla2tools.jar tlc2.TLC -simulate Spec.tla
+java -cp tla2tools.jar pcal.trans Spec.tla</code></pre></div>
+<div class="card"><h3>Rego forms</h3><pre><code>package example.authz
+import rego.v1
+
+default allow := false
+allow if { ... }
+
+deny contains msg if {
+  ...
+  msg := "reason"
+}
+
+result := {"allow": allow, "deny": deny}</code></pre></div>
+<div class="card"><h3>OPA CLI loop</h3><pre><code>opa fmt -w .
+opa check --strict .
+opa test . -v --coverage
+opa eval -d . -i input.json 'data.example.authz.result'
+opa eval --profile -d . -i input.json 'data.example.authz.result'
+opa build -b .
+opa build -t wasm -e example/authz/result .
+opa inspect bundle.tar.gz
+opa run --server .</code></pre></div>
+</div>
+</section>
+
+<section class="section" id="glossary" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">glossary</span><h2>26. Glossary</h2><div class="meta">Searchable through the sidebar search.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="glossary-grid">
+<div class="term"><b>Action</b><br>A TLA+ predicate over current and next state.</div><div class="term"><b>Behavior</b><br>An infinite state sequence satisfying a temporal specification.</div><div class="term"><b>Base document</b><br>Data loaded into OPA independently of per-query input.</div><div class="term"><b>Bundle</b><br>A packaged OPA distribution unit containing policies and/or data.</div><div class="term"><b>Complete rule</b><br>A Rego rule that defines one value for a virtual-document path.</div><div class="term"><b>Counterexample</b><br>A trace demonstrating violation of a claimed property.</div><div class="term"><b>Decision document</b><br>The structured value exported by a queried Rego path.</div><div class="term"><b>Enforcement point</b><br>Component that acts on the policy decision.</div><div class="term"><b>Fairness</b><br>A temporal assumption constraining how enabled actions may be postponed.</div><div class="term"><b>Invariant</b><br>A state predicate expected to hold in all reachable states.</div><div class="term"><b>Liveness</b><br>A temporal property asserting eventual progress.</div><div class="term"><b>Model instance</b><br>A finite assignment of constants and checking configuration.</div><div class="term"><b>Partial evaluation</b><br>Simplifying policy using information known before runtime.</div><div class="term"><b>PlusCal</b><br>Algorithm language translated into TLA+.</div><div class="term"><b>Policy enforcement point</b><br>PEP; the caller or gateway that applies OPA’s result.</div><div class="term"><b>Rego</b><br>OPA’s declarative policy language for structured documents.</div><div class="term"><b>Refinement</b><br>Relating a more detailed behavior model to an abstraction.</div><div class="term"><b>Safety</b><br>A property stating that bad behavior never occurs.</div><div class="term"><b>Stuttering</b><br>A step leaving the modeled variables unchanged.</div><div class="term"><b>TLC</b><br>Primary explicit-state model checker for TLA+ specifications.</div><div class="term"><b>TLAPS</b><br>TLA+ Proof System for mechanically checked structured proofs.</div><div class="term"><b>Undefined</b><br>A Rego result state in which no rule produces a value.</div><div class="term"><b>Virtual document</b><br>A document path computed by Rego rules under <code>data</code>.</div><div class="term"><b>Wasm</b><br>WebAssembly compilation target for embedded OPA evaluation.</div>
+</div>
+</section>
+
+<section class="section" id="quiz" data-track="lab">
+<div class="section-head"><div><span class="tag lab">self-check</span><h2>27. Self-check quiz</h2><div class="meta">Reveal explanations after answering.</div></div><button class="btn complete">Mark reviewed</button></div>
+<div class="quiz-q"><strong>1. What does a primed TLA+ variable such as <code>active'</code> name?</strong><br><button class="btn quiz-btn" data-answer="q1">Reveal</button><div class="answer" id="q1">Its value in the next state of an action relation.</div></div>
+<div class="quiz-q"><strong>2. Why is <code>[Next]_vars</code> normally used rather than only <code>Next</code>?</strong><br><button class="btn quiz-btn" data-answer="q2">Reveal</button><div class="answer" id="q2">It permits stuttering steps where the abstract variables do not change, which is important for temporal specification and refinement.</div></div>
+<div class="quiz-q"><strong>3. Is Rego undefined identical to Boolean false?</strong><br><button class="btn quiz-btn" data-answer="q3">Reveal</button><div class="answer" id="q3">No. Undefined means no value was produced for the path. Authorization exports should commonly use defaults to make the decision total.</div></div>
+<div class="quiz-q"><strong>4. Does OPA enforce an authorization decision?</strong><br><button class="btn quiz-btn" data-answer="q4">Reveal</button><div class="answer" id="q4">OPA evaluates policy and returns a decision. The integrating enforcement point must apply it.</div></div>
+<div class="quiz-q"><strong>5. Where should policy rollout version skew be modeled?</strong><br><button class="btn quiz-btn" data-answer="q5">Reveal</button><div class="answer" id="q5">In a lifecycle or distributed-systems model, such as a TLA+ specification. Rego defines the policy logic loaded at runtime but does not itself prove coherent rollout.</div></div>
+<div class="quiz-q"><strong>6. When should fairness be added to a TLA+ specification?</strong><br><button class="btn quiz-btn" data-answer="q6">Reveal</button><div class="answer" id="q6">When the operational system justifies the scheduling or progress assumption and the liveness claim requires it. Fairness must not be added merely to silence a counterexample.</div></div>
+</section>
+
+<section class="section" id="sources" data-track="bridge">
+<div class="section-head"><div><span class="tag bridge">sources</span><h2>28. Official references and further reading</h2><div class="meta">Verified against current official documentation on 2026-06-02.</div></div><button class="btn complete">Mark reviewed</button></div>
+<h3>TLA+ official and project references</h3>
+<ul class="source-list">
+<li><a href="https://lamport.azurewebsites.net/tla/high-level-view.html">Leslie Lamport: A High-Level View of TLA+</a></li>
+<li><a href="https://lamport.azurewebsites.net/tla/tla.html">Leslie Lamport: TLA+ home page</a></li>
+<li><a href="https://lamport.azurewebsites.net/tla/learning.html">Leslie Lamport: Learning TLA+</a></li>
+<li><a href="https://docs.tlapl.us/">TLA+ Wiki</a></li>
+<li><a href="https://docs.tlapl.us/using%3Avscode%3Astart">TLA+ Wiki: Visual Studio Code extension</a></li>
+<li><a href="https://docs.tlapl.us/using%3Avscode%3Amigrating_from_tlatoolbox">TLA+ Wiki: migrating from Toolbox</a></li>
+<li><a href="https://github.com/tlaplus/vscode-tlaplus">Official TLA+ VS Code extension repository</a></li>
+<li><a href="https://github.com/tlaplus/tlaplus">Official TLA+ tools repository</a></li>
+<li><a href="https://github.com/tlaplus/Examples">Official TLA+ examples repository</a></li>
+<li><a href="https://proofs.tlapl.us/doc/web/content/Documentation/Tutorial/The_example.html">TLAPS tutorial: The example</a></li>
+<li><a href="https://apalache-mc.org/docs/apalache/index.html">Apalache documentation: Getting Started</a></li>
+</ul>
+<h3>OPA and Rego official references</h3>
+<ul class="source-list">
+<li><a href="https://openpolicyagent.org/docs">OPA documentation</a></li>
+<li><a href="https://openpolicyagent.org/docs/policy-language">Policy Language</a></li>
+<li><a href="https://openpolicyagent.org/docs/policy-reference">Policy Reference</a></li>
+<li><a href="https://openpolicyagent.org/docs/policy-testing">Policy Testing</a></li>
+<li><a href="https://openpolicyagent.org/docs/integration">Integrating OPA</a></li>
+<li><a href="https://openpolicyagent.org/docs/management-bundles">Bundles</a></li>
+<li><a href="https://openpolicyagent.org/docs/policy-performance">Policy Performance</a></li>
+<li><a href="https://openpolicyagent.org/docs/wasm">WebAssembly</a></li>
+<li><a href="https://openpolicyagent.org/docs/rest-api">REST API reference</a></li>
+<li><a href="https://openpolicyagent.org/docs/cli">CLI reference</a></li>
+<li><a href="https://openpolicyagent.org/docs/style-guide">Rego Style Guide</a></li>
+<li><a href="https://openpolicyagent.org/docs/v0-upgrade">Upgrading to OPA v1.0</a></li>
+</ul>
+<div class="callout"><strong>Verification note:</strong> examples in this guide are educational and intentionally compact. Use the official language references, installed-tool help, and project-specific testing before adopting a production policy or verification workflow.</div>
+</section>
+
+<div class="footer">TLA+ × Rego interactive guide · no external scripts or network dependencies · progress and checklist state stored locally in the browser.</div>
+</main>
+</div>
+<script>
+(() => {
+const $ = (q, root=document) => root.querySelector(q); const $$ = (q, root=document) => [...root.querySelectorAll(q)];
+// Copy buttons
+$$('pre').forEach(pre => { const b=document.createElement('button'); b.className='copy'; b.textContent='Copy'; b.addEventListener('click', async()=>{try{await navigator.clipboard.writeText(pre.innerText.replace(/^Copy\n/,''));b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}catch{b.textContent='Select text'}}); pre.appendChild(b); });
+// Theme
+const root=document.documentElement; if(localStorage.getItem('tlaRegoTheme')==='light')root.classList.add('light');
+$('#themeToggle').onclick=()=>{root.classList.toggle('light');localStorage.setItem('tlaRegoTheme',root.classList.contains('light')?'light':'dark')};
+$('#focusToggle').onclick=()=>document.body.classList.toggle('focus');
+$('#mobileMenu').onclick=()=>$('#sidebar').classList.toggle('open'); $$('#nav a').forEach(a=>a.onclick=()=>$('#sidebar').classList.remove('open'));
+// Review progress
+const reviewed=new Set(JSON.parse(localStorage.getItem('tlaRegoReviewed')||'[]')); const sections=$$('.section');
+function updateProgress(){sections.forEach(s=>{const b=$('.complete',s); if(reviewed.has(s.id)){b.classList.add('done');b.textContent='Reviewed ✓'} else {b.classList.remove('done');b.textContent='Mark reviewed'}}); $('#progressBar').style.width=(reviewed.size/sections.length*100)+'%'; $('#progressLabel').textContent=`${reviewed.size} / ${sections.length} sections marked reviewed`; localStorage.setItem('tlaRegoReviewed',JSON.stringify([...reviewed]));}
+$$('.complete').forEach(b=>b.onclick=()=>{const id=b.closest('.section').id;reviewed.has(id)?reviewed.delete(id):reviewed.add(id);updateProgress()}); $('#resetProgress').onclick=()=>{reviewed.clear(); localStorage.removeItem('tlaRegoChecklist'); updateProgress(); $$('#reviewChecklist input').forEach(i=>i.checked=false)}; updateProgress();
+// Search and track filters
+let activeTrack='all'; const search=$('#navSearch'); function applyFilter(){const q=search.value.toLowerCase().trim(); sections.forEach(s=>{const matchesTrack=activeTrack==='all'||s.dataset.track===activeTrack; const matchesText=!q||s.innerText.toLowerCase().includes(q)||s.id.includes(q); s.classList.toggle('hidden',!(matchesTrack&&matchesText));}); $$('#nav a').forEach(a=>{const sec=$(a.getAttribute('href')); a.style.display=(!sec||sec.classList.contains('hidden'))?'none':'block'});} search.oninput=applyFilter; $$('#trackFilters button').forEach(b=>b.onclick=()=>{$$('#trackFilters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeTrack=b.dataset.filter;applyFilter()});
+// Current section highlight
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('current',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-15% 0px -75% 0px'}); sections.forEach(s=>obs.observe(s));
+// Quiz
+$$('.quiz-btn').forEach(b=>b.onclick=()=>$('#'+b.dataset.answer).classList.toggle('show'));
+// Checklist persistence
+const checklist=$$('#reviewChecklist input'); const saved=JSON.parse(localStorage.getItem('tlaRegoChecklist')||'[]'); checklist.forEach((i,n)=>{i.checked=!!saved[n];i.onchange=()=>localStorage.setItem('tlaRegoChecklist',JSON.stringify(checklist.map(x=>x.checked))) });
+// TLA-style simulator
+let tla; function resetTla(){tla={active:'v1',staged:'v1',approvals:new Set(),certified:new Set(['v1']),events:[]}; logTla('Init: active=v1; certified={v1}'); renderTla();}
+function logTla(m){tla.events.unshift(new Date().toLocaleTimeString()+' · '+m);}
+function renderTla(){const ok=tla.certified.has(tla.active); $('#tlaState').textContent=JSON.stringify({active:tla.active,staged:tla.staged,approvals:[...tla.approvals],certified:[...tla.certified]},null,2); $('#tlaInvariant').innerHTML=`<p class="${ok?'allow':'deny'}"><strong>Invariant ActiveIsCertified:</strong> ${ok?'HOLDS':'VIOLATED'}</p>`; $('#tlaLog').innerHTML=tla.events.map(x=>`<div>${x}</div>`).join('');}
+$('#stageBtn').onclick=()=>{const v=$('#tlaStage').value;if(v===tla.active){logTla('Stage blocked: revision is already active')}else{tla.staged=v;tla.approvals.clear();logTla('Stage('+v+'): approvals reset')}renderTla()};
+$('#approveBtn').onclick=()=>{const a=$('#tlaApprover').value;if(tla.staged===tla.active){logTla('Approve blocked: no pending revision')}else{tla.approvals.add(a);logTla('Approve('+a+')')}renderTla()};
+$('#certifyBtn').onclick=()=>{if(tla.approvals.has('alice')&&tla.approvals.has('bob')){tla.certified.add(tla.staged);logTla('Certify: '+tla.staged+' added to certified')}else logTla('Certify blocked: approvals must equal {alice, bob}');renderTla()};
+$('#activateBtn').onclick=()=>{if(tla.certified.has(tla.staged)){tla.active=tla.staged;logTla('Activate: active='+tla.active)}else logTla('Activate blocked: staged revision is not certified');renderTla()}; $('#resetTlaBtn').onclick=resetTla; resetTla();
+// Rego-style fixed evaluator
+function evaluateRego(){const input={subject:{id:$('#regoSubject').value,role:$('#regoRole').value},action:$('#regoAction').value,resource:{owner:$('#regoOwner').value},environment:$('#regoEnv').value,request:{mfa:$('#regoMfa').checked,risk:$('#regoRisk').value}}; const allowReasons=[]; const deny=[]; if(input.subject.role==='admin')allowReasons.push('allow: subject role is admin'); if(input.subject.role==='editor'&&input.action==='read'&&input.resource.owner===input.subject.id)allowReasons.push('allow: editor is reading an owned resource'); if(input.environment==='prod'&&input.action==='write'&&input.request.mfa!==true)deny.push('production writes require MFA'); if(input.request.risk==='high')deny.push('high-risk requests require review'); const authorized=allowReasons.length>0&&deny.length===0; const decision={authorized,deny,policy:'api.authz/v1'}; $('#regoDecision').textContent=authorized?'ALLOW':'DENY'; $('#regoDecision').className='decision '+(authorized?'allow':'deny'); $('#regoJson').textContent=JSON.stringify(decision,null,2); $('#regoExplain').innerHTML=`<p><strong>Allow rule matches:</strong></p><ul>${(allowReasons.length?allowReasons:['none']).map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>Deny reasons:</strong></p><ul>${(deny.length?deny:['none']).map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>Exported rule:</strong> authorized only when at least one allow path succeeds and the deny set is empty.</p>`;}
+$('#regoEval').onclick=evaluateRego; evaluateRego();
+})();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

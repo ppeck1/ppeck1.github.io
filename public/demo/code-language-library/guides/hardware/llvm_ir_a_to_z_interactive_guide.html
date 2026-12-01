@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LLVM IR A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1f2937;--ink:#e6edf3;--muted:#9fb0c3;--accent:#7dd3fc;--accent2:#a78bfa;--ok:#86efac;--warn:#facc15;--bad:#fb7185;--line:#30363d;--code:#0b1020}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0d1117,#121827 45%,#111827);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:var(--accent)}header{position:sticky;top:0;z-index:5;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 18px}.brand{font-weight:800;letter-spacing:.4px}.brand span{color:var(--accent)}.search{min-width:280px;max-width:520px;width:40%;background:#0b1020;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.wrap{display:grid;grid-template-columns:280px 1fr;gap:0;min-height:calc(100vh - 57px)}nav{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;border-right:1px solid var(--line);background:rgba(16,24,39,.55);padding:14px}nav a{display:block;text-decoration:none;color:var(--muted);padding:7px 10px;border-radius:8px;margin:1px 0}nav a:hover,nav a.active{background:var(--panel2);color:var(--ink)}main{padding:24px;max-width:1200px}.hero{padding:24px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 20% 20%,rgba(125,211,252,.18),transparent 28%),radial-gradient(circle at 90% 10%,rgba(167,139,250,.18),transparent 28%),var(--panel)}h1{font-size:34px;margin:0 0 8px}h2{margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}h3{margin-top:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:14px;background:rgba(22,27,34,.9);padding:15px}.mini{font-size:13px;color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;margin:2px;color:var(--muted);background:#0b1020}.codebox{position:relative}.copy{position:absolute;top:8px;right:8px;border:1px solid var(--line);border-radius:8px;background:#111827;color:var(--muted);padding:4px 8px;cursor:pointer}pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;color:#dbeafe}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}.diagram{border:1px solid var(--line);border-radius:14px;padding:14px;background:#0b1020;overflow:auto}.flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.node{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#172033}.arrow{color:var(--accent);font-weight:800}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tab{border:1px solid var(--line);background:#111827;color:var(--muted);border-radius:999px;padding:7px 10px;cursor:pointer}.tab.on{background:#1f2937;color:var(--ink);border-color:#4b5563}.tabpane{display:none}.tabpane.on{display:block}.callout{border-left:4px solid var(--accent);padding:10px 12px;background:rgba(125,211,252,.08);border-radius:8px}.warn{border-left-color:var(--warn);background:rgba(250,204,21,.08)}.bad{border-left-color:var(--bad);background:rgba(251,113,133,.08)}.ok{border-left-color:var(--ok);background:rgba(134,239,172,.08)}table{width:100%;border-collapse:collapse;margin:12px 0;border:1px solid var(--line)}th,td{border:1px solid var(--line);padding:8px;vertical-align:top}th{background:#111827}.quiz button{margin:4px;border:1px solid var(--line);background:#111827;color:var(--ink);border-radius:8px;padding:7px 10px;cursor:pointer}.result{font-weight:700}.hidden{display:none}.kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 5px;background:#0b1020}.svgtext{font:12px system-ui;fill:#e6edf3}.muted{color:var(--muted)}.foot{margin-top:40px;color:var(--muted);font-size:13px}@media(max-width:850px){.wrap{grid-template-columns:1fr}nav{position:relative;top:0;height:auto;border-right:0;border-bottom:1px solid var(--line)}.search{width:100%;min-width:0}.top{flex-direction:column;align-items:stretch}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="llvm-ir">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="llvm-ir" data-library-root="../../">
+<header><div class="top"><div class="brand">LLVM IR <span>A-to-Z</span> Interactive Guide</div><input id="search" class="search" placeholder="Filter sections: SSA, GEP, phi, pass, metadata, debug…" /></div></header>
+<div class="wrap"><nav id="toc"></nav><main>
+<section class="hero searchable" id="start"><h1>LLVM IR from zero to dangerous</h1><p>LLVM IR is a typed, SSA-based intermediate representation used as a stable compiler middle layer: frontends lower source languages into IR, optimization passes transform IR, and backends lower IR toward machine code. This guide is written as a working manual: read IR, write IR, validate IR, optimize IR, generate IR from a frontend, and reason about undefined behavior, memory, control flow, calls, metadata, and passes.</p><div class="grid"><div class="card"><b>Assumption</b><p class="mini">Modern LLVM IR uses opaque pointers: pointer values are generally typed as <code>ptr</code>, while load/store/GEP/call sites carry the element or function type where needed.</p></div><div class="card"><b>Goal</b><p class="mini">Become competent enough to read Clang output, hand-write small IR, debug verifier errors, design a frontend lowering strategy, and understand optimizer behavior.</p></div><div class="card"><b>Workflow</b><p class="mini"><code>clang -S -emit-llvm</code> → inspect <code>.ll</code> → <code>llvm-as</code>/<code>llvm-dis</code> → <code>opt</code> → <code>llc</code> or <code>clang</code> link.</p></div></div></section>
+<section class="searchable" id="mental-model"><h2>1. Mental model: where IR sits</h2><div class="diagram"><div class="flow"><div class="node">Source<br><span class="mini">C/Rust/Swift/custom</span></div><div class="arrow">→</div><div class="node">Frontend<br><span class="mini">parse, typecheck, lower</span></div><div class="arrow">→</div><div class="node">LLVM IR<br><span class="mini">typed SSA + memory</span></div><div class="arrow">→</div><div class="node">Optimizer<br><span class="mini">passes + analyses</span></div><div class="arrow">→</div><div class="node">Backend<br><span class="mini">SelectionDAG/GISel/MIR</span></div><div class="arrow">→</div><div class="node">Object / executable</div></div></div><p>IR is neither source code nor assembly. It is lower than ASTs and type systems, but higher than target instructions. It preserves enough structure for aggressive transformations, but removes many high-level constructs. A <code>for</code> loop becomes blocks, branches, induction values, loads/stores, and often <code>phi</code> nodes. A class method becomes a function with explicit pointer arguments and ABI-shaped calls.</p><div class="callout"><b>Key split:</b> SSA registers are immutable value names. Memory is mutable and must be explicitly loaded from and stored to. Most confusion comes from mixing these two worlds.</div></section>
+<section class="searchable" id="tools"><h2>2. Toolchain field kit</h2><table><tr><th>Tool</th><th>Use</th><th>Example</th></tr><tr><td><code>clang</code></td><td>Generate IR from C/C++/ObjC; compile IR back through backend/linker.</td><td><code>clang -S -emit-llvm -O0 file.c -o file.ll</code></td></tr><tr><td><code>llvm-as</code></td><td>Assemble textual <code>.ll</code> into bitcode <code>.bc</code>.</td><td><code>llvm-as file.ll -o file.bc</code></td></tr><tr><td><code>llvm-dis</code></td><td>Disassemble bitcode back to textual IR.</td><td><code>llvm-dis file.bc -o -</code></td></tr><tr><td><code>opt</code></td><td>Run optimizer passes and analyses over IR.</td><td><code>opt -passes='mem2reg,sroa,instcombine' -S file.ll</code></td></tr><tr><td><code>llc</code></td><td>Lower IR/bitcode to target assembly/object.</td><td><code>llc -O2 file.ll -o file.s</code></td></tr><tr><td><code>lli</code></td><td>Execute IR with the interpreter/JIT when supported.</td><td><code>lli file.ll</code></td></tr><tr><td><code>FileCheck</code></td><td>Pattern-test generated IR.</td><td><code>opt -S ... | FileCheck test.ll</code></td></tr></table><div class="codebox"><button class="copy">copy</button><pre><code># Minimal inspect loop
+cat &gt; add.c &lt;&lt;'C'
+int add(int a, int b) { return a + b; }
+C
+clang -S -emit-llvm -O0 add.c -o add.O0.ll
+clang -S -emit-llvm -O2 add.c -o add.O2.ll
+opt -passes=verify -S add.O0.ll -o /dev/null
+llc add.O2.ll -o add.s
+</code></pre></div></section>
+<section class="searchable" id="syntax"><h2>3. Syntax map: module, globals, functions, blocks</h2><div class="codebox"><button class="copy">copy</button><pre><code>; module-level declarations
+source_filename = "demo.c"
+target triple = "x86_64-pc-linux-gnu"
+
+declare i32 @puts(ptr)
+@msg = private unnamed_addr constant [4 x i8] c"hi\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %p = getelementptr inbounds [4 x i8], ptr @msg, i64 0, i64 0
+  %r = call i32 @puts(ptr %p)
+  ret i32 0
+}
+</code></pre></div><table><tr><th>Part</th><th>Meaning</th></tr><tr><td><code>@name</code></td><td>Global symbol: function, global variable, alias, ifunc.</td></tr><tr><td><code>%name</code></td><td>Local SSA value or basic block label.</td></tr><tr><td><code>define</code></td><td>Function body is present.</td></tr><tr><td><code>declare</code></td><td>External function known by type but not defined here.</td></tr><tr><td><code>entry:</code></td><td>Basic block label.</td></tr><tr><td><code>ret</code></td><td>Terminator. Every basic block must end in a terminator.</td></tr></table></section>
+<section class="searchable" id="ssa"><h2>4. SSA: values, dominance, phi</h2><p>Every non-memory LLVM register value is assigned once. Reassignment is represented by creating a new SSA value. Control-flow joins use <code>phi</code> nodes to select the value associated with the predecessor edge.</p><div class="grid"><div class="card"><b>Dominance</b><p class="mini">A definition must dominate each use, unless the use is in a <code>phi</code> incoming edge, where edge semantics apply.</p></div><div class="card"><b>Memory escape hatch</b><p class="mini">At <code>-O0</code>, Clang often emits <code>alloca</code>, <code>load</code>, <code>store</code>. <code>mem2reg</code> promotes suitable allocas to SSA.</p></div></div><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @abs_i32(i32 %x) {
+entry:
+  %isneg = icmp slt i32 %x, 0
+  br i1 %isneg, label %neg, label %done
+neg:
+  %nx = sub nsw i32 0, %x
+  br label %done
+done:
+  %r = phi i32 [ %nx, %neg ], [ %x, %entry ]
+  ret i32 %r
+}
+</code></pre></div><div class="diagram"><svg width="680" height="190" viewBox="0 0 680 190"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#7dd3fc"/></marker></defs><rect x="30" y="25" width="150" height="60" rx="12" fill="#172033" stroke="#30363d"/><text x="68" y="50" class="svgtext">entry</text><text x="50" y="70" class="svgtext">icmp; br</text><rect x="270" y="25" width="150" height="60" rx="12" fill="#172033" stroke="#30363d"/><text x="320" y="50" class="svgtext">neg</text><text x="300" y="70" class="svgtext">nx = -x</text><rect x="500" y="100" width="150" height="65" rx="12" fill="#172033" stroke="#30363d"/><text x="545" y="125" class="svgtext">done</text><text x="520" y="145" class="svgtext">phi picks edge</text><path d="M180 55 L270 55" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arr)"/><path d="M130 85 C220 170 380 170 500 135" stroke="#7dd3fc" stroke-width="2" fill="none" marker-end="url(#arr)"/><path d="M420 75 C465 90 485 105 500 120" stroke="#7dd3fc" stroke-width="2" fill="none" marker-end="url(#arr)"/></svg></div></section>
+<section class="searchable" id="types"><h2>5. Type system</h2><p>LLVM IR types are structural and low-level. They do not encode your source language’s full semantic type system. They encode enough for operations, layout, verification, and optimization.</p><table><tr><th>Type</th><th>Examples</th><th>Notes</th></tr><tr><td>Integer</td><td><code>i1</code>, <code>i8</code>, <code>i32</code>, <code>i128</code></td><td>Arbitrary bit widths. <code>i1</code> is common for conditions.</td></tr><tr><td>Floating</td><td><code>half</code>, <code>float</code>, <code>double</code>, <code>fp128</code></td><td>Operations use FP-specific opcodes like <code>fadd</code>.</td></tr><tr><td>Pointer</td><td><code>ptr</code>, <code>ptr addrspace(1)</code></td><td>Opaque pointer. Pointee type appears on memory ops, not pointer type.</td></tr><tr><td>Array</td><td><code>[10 x i32]</code></td><td>Fixed-size aggregate.</td></tr><tr><td>Struct</td><td><code>{ i32, double }</code>, <code>%T = type { i8, ptr }</code></td><td>Named or literal; packed with <code>&lt;{ ... }&gt;</code>.</td></tr><tr><td>Vector</td><td><code>&lt;4 x i32&gt;</code>, scalable <code>&lt;vscale x 4 x i32&gt;</code></td><td>SIMD or scalable vector work.</td></tr><tr><td>Function</td><td><code>i32 (i32, ptr)</code></td><td>Used in calls, declarations, function pointers.</td></tr><tr><td>Token/metadata/label</td><td><code>token</code>, <code>metadata</code>, <code>label</code></td><td>Special-purpose IR infrastructure types.</td></tr></table><div class="bad callout"><b>Common trap:</b> <code>ptr</code> does not say what it points at. <code>load i32, ptr %p</code> says “load an i32 from this address.” <code>getelementptr %struct.S, ptr %p, ...</code> says “compute an address using %struct.S layout.”</div></section>
+<section class="searchable" id="constants"><h2>6. Constants and globals</h2><div class="codebox"><button class="copy">copy</button><pre><code>@counter = global i32 0, align 4
+@ro = private constant [6 x i8] c"hello\00", align 1
+@zeroed = internal global { i32, double } zeroinitializer
+@fp = global ptr @callee
+
+define internal i32 @callee(i32 %x) { ret i32 %x }
+</code></pre></div><p>Globals live at module scope. Linkage controls visibility and merging. <code>private</code> is module-local. <code>internal</code> is visible inside the linkage unit. <code>external</code> declarations refer to symbols defined elsewhere. <code>unnamed_addr</code> allows address-insensitive merging when only content matters.</p></section>
+<section class="searchable" id="memory"><h2>7. Memory operations: alloca, load, store, lifetime</h2><p>LLVM has explicit memory. Stack slots are created by <code>alloca</code>; memory is read by <code>load</code>; written by <code>store</code>. Optimizers reason about memory through alias analysis, capture info, attributes, TBAA metadata, and escape analysis.</p><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @stack_example(i32 %x) {
+entry:
+  %slot = alloca i32, align 4
+  store i32 %x, ptr %slot, align 4
+  %y = load i32, ptr %slot, align 4
+  %z = add nsw i32 %y, 1
+  ret i32 %z
+}
+
+; After mem2reg, this can become roughly:
+define i32 @stack_promoted(i32 %x) {
+entry:
+  %z = add nsw i32 %x, 1
+  ret i32 %z
+}
+</code></pre></div><table><tr><th>Memory fact</th><th>Practical effect</th></tr><tr><td><code>alloca</code> in entry block</td><td>Often promotable by <code>mem2reg</code> if address does not escape and uses are simple.</td></tr><tr><td>Alignment</td><td>Promises address alignment. Overstating alignment can miscompile or trap.</td></tr><tr><td>Volatile</td><td>Preserves side-effect-like memory access; not a threading primitive.</td></tr><tr><td>Atomic</td><td>Memory ordering constraints for concurrency.</td></tr><tr><td>Lifetime intrinsics</td><td>Tell optimizer when stack memory becomes live/dead.</td></tr></table></section>
+<section class="searchable" id="gep"><h2>8. GEP: address calculation, not memory access</h2><p><code>getelementptr</code> computes an address using a base pointer, a source element type, and indices. It does not load. It does not dereference. It is pointer arithmetic constrained by LLVM’s data layout rules.</p><div class="codebox"><button class="copy">copy</button><pre><code>%Pair = type { i32, double }
+@g = global %Pair { i32 7, double 3.14 }
+
+define ptr @addr_of_second_field() {
+entry:
+  %field = getelementptr inbounds %Pair, ptr @g, i64 0, i32 1
+  ret ptr %field
+}
+
+define double @load_second_field() {
+entry:
+  %field = getelementptr inbounds %Pair, ptr @g, i64 0, i32 1
+  %v = load double, ptr %field, align 8
+  ret double %v
+}
+</code></pre></div><div class="callout warn"><b>Index pattern:</b> the first index steps through the object pointed to by the base. For a pointer to one struct object, the first index is usually <code>0</code>, then a struct-field index follows.</div></section>
+<section class="searchable" id="control"><h2>9. Control flow and terminators</h2><table><tr><th>Terminator</th><th>Use</th></tr><tr><td><code>ret</code></td><td>Return from function.</td></tr><tr><td><code>br</code></td><td>Unconditional or conditional branch.</td></tr><tr><td><code>switch</code></td><td>Multi-way branch.</td></tr><tr><td><code>indirectbr</code></td><td>Computed branch to blockaddress values.</td></tr><tr><td><code>invoke</code></td><td>Call with normal and exception unwind successors.</td></tr><tr><td><code>landingpad</code>/<code>catchswitch</code> ecosystem</td><td>Exception handling personality-specific structure.</td></tr><tr><td><code>unreachable</code></td><td>Control must not reach this point.</td></tr></table><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @classify(i32 %x) {
+entry:
+  switch i32 %x, label %other [
+    i32 0, label %zero
+    i32 1, label %one
+  ]
+zero:  ret i32 100
+one:   ret i32 101
+other: ret i32 -1
+}
+</code></pre></div></section>
+<section class="searchable" id="arith"><h2>10. Arithmetic, comparisons, flags</h2><table><tr><th>Family</th><th>Examples</th><th>Notes</th></tr><tr><td>Integer arithmetic</td><td><code>add</code>, <code>sub</code>, <code>mul</code>, <code>udiv</code>, <code>sdiv</code>, <code>urem</code>, <code>srem</code></td><td>Flags like <code>nsw</code>/<code>nuw</code> add no-overflow promises.</td></tr><tr><td>Bitwise</td><td><code>and</code>, <code>or</code>, <code>xor</code>, <code>shl</code>, <code>lshr</code>, <code>ashr</code></td><td>Shift oversize and poison details matter.</td></tr><tr><td>Floating</td><td><code>fadd</code>, <code>fsub</code>, <code>fmul</code>, <code>fdiv</code>, <code>frem</code></td><td>Fast-math flags alter legality of transformations.</td></tr><tr><td>Comparison</td><td><code>icmp</code>, <code>fcmp</code></td><td>Returns <code>i1</code> or vector of <code>i1</code>.</td></tr><tr><td>Select</td><td><code>select i1 %c, i32 %a, i32 %b</code></td><td>Branchless value choice.</td></tr></table><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @max_i32(i32 %a, i32 %b) {
+entry:
+  %gt = icmp sgt i32 %a, %b
+  %r = select i1 %gt, i32 %a, i32 %b
+  ret i32 %r
+}
+</code></pre></div></section>
+<section class="searchable" id="poison"><h2>11. Undefined behavior, poison, undef, freeze</h2><p>LLVM’s optimizer is powerful because IR operations can carry semantic promises. Violating those promises can create undefined behavior or poison values, allowing transformations that may surprise source-language authors.</p><table><tr><th>Concept</th><th>Meaning</th><th>Example risk</th></tr><tr><td>Undefined behavior</td><td>Execution has no defined semantics.</td><td>Reaching <code>unreachable</code>; invalid memory; bad attributes.</td></tr><tr><td>Poison</td><td>Bad value that propagates through many operations and triggers UB when used by side-effecting/control-dependent operations.</td><td><code>add nsw</code> overflow creates poison.</td></tr><tr><td><code>undef</code></td><td>May take arbitrary value on each use; legacy, subtle.</td><td>Not a stable unknown variable.</td></tr><tr><td><code>freeze</code></td><td>Converts poison/undef into one arbitrary but fixed concrete value.</td><td>Used to stop poison propagation where needed.</td></tr></table><div class="bad callout"><b>Frontend rule:</b> only emit <code>nsw</code>, <code>nuw</code>, <code>nonnull</code>, <code>dereferenceable</code>, <code>noalias</code>, alignment, and fast-math flags when your source semantics truly justify them.</div></section>
+<section class="searchable" id="calls"><h2>12. Calls, attributes, ABI surfaces</h2><p>Calls are where source language semantics, ABI constraints, optimizer facts, and runtime interfaces meet.</p><div class="codebox"><button class="copy">copy</button><pre><code>declare noalias ptr @malloc(i64)
+declare void @free(ptr)
+
+define i32 @use_alloc(i64 %n) {
+entry:
+  %p = call noalias ptr @malloc(i64 %n)
+  %ok = icmp ne ptr %p, null
+  br i1 %ok, label %yes, label %no
+yes:
+  call void @free(ptr %p)
+  ret i32 1
+no:
+  ret i32 0
+}
+</code></pre></div><table><tr><th>Attribute</th><th>Meaning sketch</th></tr><tr><td><code>nounwind</code></td><td>Function does not unwind through LLVM EH.</td></tr><tr><td><code>readnone</code>/<code>memory(none)</code></td><td>No memory effects; modern memory effect attrs may be richer.</td></tr><tr><td><code>readonly</code>/<code>memory(read)</code></td><td>Reads memory but does not write.</td></tr><tr><td><code>noalias</code></td><td>Pointer result/argument has strong non-aliasing semantics in context.</td></tr><tr><td><code>nonnull</code></td><td>Pointer is not null.</td></tr><tr><td><code>dereferenceable(n)</code></td><td>Pointer can be dereferenced for at least n bytes.</td></tr><tr><td><code>sret</code>, <code>byval</code>, <code>inreg</code></td><td>ABI-lowering attributes; target and calling-convention sensitive.</td></tr></table></section>
+<section class="searchable" id="vectors"><h2>13. Vectors and SIMD shape</h2><div class="codebox"><button class="copy">copy</button><pre><code>define &lt;4 x i32&gt; @add4(&lt;4 x i32&gt; %a, &lt;4 x i32&gt; %b) {
+entry:
+  %r = add &lt;4 x i32&gt; %a, %b
+  ret &lt;4 x i32&gt; %r
+}
+
+define i32 @extract_lane(&lt;4 x i32&gt; %v) {
+entry:
+  %x = extractelement &lt;4 x i32&gt; %v, i32 2
+  ret i32 %x
+}
+</code></pre></div><p>LLVM supports fixed and scalable vectors. Do not assume vector IR maps one-to-one to a single machine SIMD instruction. The backend decides legalization, splitting, widening, and instruction selection.</p></section>
+<section class="searchable" id="metadata"><h2>14. Metadata, debug info, TBAA, branch weights</h2><p>Metadata attaches non-semantic or optimization-guiding information to IR. Some metadata is advisory; some materially changes optimization legality by carrying aliasing or debug information. Bad metadata can cause bad transformations.</p><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @likely(i1 %c) {
+entry:
+  br i1 %c, label %hot, label %cold, !prof !0
+hot:  ret i32 1
+cold: ret i32 0
+}
+!0 = !{!"branch_weights", i32 1000, i32 1}
+</code></pre></div><table><tr><th>Kind</th><th>Purpose</th></tr><tr><td><code>!dbg</code></td><td>Source locations and variable debug info.</td></tr><tr><td><code>!tbaa</code></td><td>Type-based alias analysis.</td></tr><tr><td><code>!prof</code></td><td>Profile data, branch weights, value profile.</td></tr><tr><td><code>!range</code></td><td>Value range facts.</td></tr><tr><td><code>!alias.scope</code>/<code>!noalias</code></td><td>Scoped aliasing facts.</td></tr></table></section>
+<section class="searchable" id="optimization"><h2>15. Optimization pipeline: what passes do</h2><div class="diagram"><div class="flow"><div class="node">Raw frontend IR</div><div class="arrow">→</div><div class="node">Canonicalize<br><span class="mini">mem2reg, sroa, instcombine</span></div><div class="arrow">→</div><div class="node">Analyze<br><span class="mini">domtree, aa, loopinfo</span></div><div class="arrow">→</div><div class="node">Transform<br><span class="mini">gvn, licm, inline, vectorize</span></div><div class="arrow">→</div><div class="node">Backend-friendly IR</div></div></div><table><tr><th>Pass</th><th>Purpose</th></tr><tr><td><code>mem2reg</code></td><td>Promote eligible stack slots to SSA registers.</td></tr><tr><td><code>sroa</code></td><td>Scalar replacement of aggregates; break structs/arrays into simpler values.</td></tr><tr><td><code>instcombine</code></td><td>Local algebraic/canonical instruction simplification.</td></tr><tr><td><code>simplifycfg</code></td><td>Simplify basic blocks and branches.</td></tr><tr><td><code>gvn</code></td><td>Global value numbering; eliminate redundant computations/loads when legal.</td></tr><tr><td><code>licm</code></td><td>Move loop-invariant work out of loops.</td></tr><tr><td><code>inline</code></td><td>Inline calls based on cost model.</td></tr><tr><td><code>loop-vectorize</code></td><td>Vectorize suitable loops.</td></tr></table><div class="codebox"><button class="copy">copy</button><pre><code># New pass manager examples
+opt -passes='verify' -S input.ll -o /dev/null
+opt -passes='mem2reg,instcombine,simplifycfg' -S input.ll -o output.ll
+opt -O2 -S input.ll -o output.O2.ll
+opt -passes='print&lt;domtree&gt;' -disable-output input.ll
+</code></pre></div></section>
+<section class="searchable" id="frontend"><h2>16. Writing a frontend that emits sane IR</h2><ol><li>Define source-language semantics first: overflow, nullability, aliasing, exceptions, object lifetime.</li><li>Lower expressions to SSA values where possible; lower mutable locals to allocas initially, then rely on <code>mem2reg</code>.</li><li>Use explicit runtime calls for allocation, GC barriers, panic, bounds checks, string ops, coroutine scheduling, etc.</li><li>Emit target data layout and triple when target-specific layout matters.</li><li>Run verifier early and often.</li><li>Keep debug info and source locations from the beginning if developer tooling matters.</li><li>Only add attributes/metadata after they are proven by source semantics.</li></ol><div class="codebox"><button class="copy">copy</button><pre><code>; lowering: let x = a + b; if x &gt; 10 { x } else { 10 }
+define i32 @example(i32 %a, i32 %b) {
+entry:
+  %x = add i32 %a, %b
+  %c = icmp sgt i32 %x, 10
+  %r = select i1 %c, i32 %x, i32 10
+  ret i32 %r
+}
+</code></pre></div></section>
+<section class="searchable" id="passes"><h2>17. Writing LLVM passes: analysis vs transform</h2><p>Modern LLVM optimization uses the new pass manager. A pass must declare what IR unit it operates on: module, CGSCC, function, or loop. Analyses compute information; transforms modify IR and report which analyses remain valid.</p><div class="codebox"><button class="copy">copy</button><pre><code>// Sketch only: new-pass-manager function pass shape
+struct CountInstPass : llvm::PassInfoMixin&lt;CountInstPass&gt; {
+  llvm::PreservedAnalyses run(llvm::Function &F,
+                              llvm::FunctionAnalysisManager &AM) {
+    unsigned N = 0;
+    for (auto &BB : F)
+      for (auto &I : BB)
+        ++N;
+    llvm::errs() &lt;&lt; F.getName() &lt;&lt; ": " &lt;&lt; N &lt;&lt; " instructions\n";
+    return llvm::PreservedAnalyses::all();
+  }
+};
+</code></pre></div><table><tr><th>Pass design rule</th><th>Reason</th></tr><tr><td>Preserve analyses honestly</td><td>Incorrect preservation creates stale analysis bugs.</td></tr><tr><td>Use IRBuilder carefully</td><td>Insertion points, debug locations, fast-math flags, and types matter.</td></tr><tr><td>Maintain dominance</td><td>New definitions must dominate uses.</td></tr><tr><td>Update or invalidate analyses</td><td>CFG and memory changes affect many analyses.</td></tr><tr><td>Run verifier in tests</td><td>Verifier catches structural invalidity, not all semantic mistakes.</td></tr></table></section>
+<section class="searchable" id="backend"><h2>18. Backend-facing concerns</h2><p>LLVM IR must eventually survive target lowering. Legal integer widths, address spaces, calling conventions, atomics, vector types, and data layout all influence codegen. Portable IR does not mean platform-independent executable behavior. C/C++ preprocessing, ABI choices, pointer size, endianness, and runtime assumptions can all be target-specific.</p><div class="grid"><div class="card"><b>Data layout</b><p class="mini">Specifies sizes/alignments/endian/pointer layout. GEP and aggregate layout depend on it.</p></div><div class="card"><b>Target triple</b><p class="mini">Identifies architecture, vendor, OS, and environment.</p></div><div class="card"><b>Address spaces</b><p class="mini">GPUs, embedded targets, and special memory regions may use non-zero address spaces.</p></div><div class="card"><b>Calling convention</b><p class="mini">Default C calling convention is not the only option. ABIs impose attributes and lowering patterns.</p></div></div></section>
+<section class="searchable" id="patterns"><h2>19. Pattern cookbook</h2><div class="tabs"><button class="tab on" data-tab="loop">Loop</button><button class="tab" data-tab="array">Array sum</button><button class="tab" data-tab="struct">Struct field</button><button class="tab" data-tab="bounds">Bounds check</button></div><div id="loop" class="tabpane on"><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @sum_to_n(i32 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+  %sum = phi i32 [ 0, %entry ], [ %sum.next, %loop ]
+  %cond = icmp slt i32 %i, %n
+  %sum.next = add i32 %sum, %i
+  %i.next = add i32 %i, 1
+  br i1 %cond, label %loop, label %exit
+exit:
+  ret i32 %sum
+}
+</code></pre></div><div class="callout warn">This deliberately shows a subtle issue: <code>%sum.next</code> is computed even when <code>%i &lt; %n</code> is false. Prefer body/exit split for side-effecting or poison-sensitive work.</div></div><div id="array" class="tabpane"><div class="codebox"><button class="copy">copy</button><pre><code>define i32 @sum_i32_array(ptr %base, i64 %len) {
+entry:
+  br label %head
+head:
+  %i = phi i64 [0, %entry], [%inext, %body]
+  %acc = phi i32 [0, %entry], [%accnext, %body]
+  %more = icmp ult i64 %i, %len
+  br i1 %more, label %body, label %exit
+body:
+  %eltp = getelementptr inbounds i32, ptr %base, i64 %i
+  %v = load i32, ptr %eltp, align 4
+  %accnext = add i32 %acc, %v
+  %inext = add i64 %i, 1
+  br label %head
+exit:
+  ret i32 %acc
+}
+</code></pre></div></div><div id="struct" class="tabpane"><div class="codebox"><button class="copy">copy</button><pre><code>%User = type { i64, ptr, i1 } ; id, name pointer, active
+
+define i1 @is_active(ptr %user) {
+entry:
+  %p = getelementptr inbounds %User, ptr %user, i64 0, i32 2
+  %v = load i1, ptr %p, align 1
+  ret i1 %v
+}
+</code></pre></div></div><div id="bounds" class="tabpane"><div class="codebox"><button class="copy">copy</button><pre><code>declare void @trap() noreturn
+
+define i32 @safe_load(ptr %base, i64 %len, i64 %idx) {
+entry:
+  %ok = icmp ult i64 %idx, %len
+  br i1 %ok, label %load, label %bad
+load:
+  %p = getelementptr inbounds i32, ptr %base, i64 %idx
+  %v = load i32, ptr %p, align 4
+  ret i32 %v
+bad:
+  call void @trap()
+  unreachable
+}
+</code></pre></div></div></section>
+<section class="searchable" id="debugging"><h2>20. Debugging and verifier discipline</h2><table><tr><th>Symptom</th><th>Likely cause</th><th>Move</th></tr><tr><td>Verifier: instruction does not dominate all uses</td><td>Value defined in block not guaranteed to execute before use.</td><td>Move definition, add <code>phi</code>, or restructure CFG.</td></tr><tr><td>Verifier: basic block lacks terminator</td><td>Fallthrough assumption from assembly/source habits.</td><td>Add <code>br</code>, <code>ret</code>, <code>switch</code>, etc.</td></tr><tr><td>Verifier: PHI node entries mismatch predecessors</td><td>Incoming blocks do not exactly match CFG predecessors.</td><td>Update <code>phi</code> when changing CFG.</td></tr><tr><td>Miscompile after adding attrs</td><td>Attribute was stronger than source semantics.</td><td>Remove attrs; re-add only proven facts.</td></tr><tr><td>GEP type confusion</td><td>Forgot opaque pointer model; wrong source element type.</td><td>Make GEP element type match actual object layout.</td></tr></table><div class="codebox"><button class="copy">copy</button><pre><code># Bisect pipeline impact
+opt -passes='verify' -S bad.ll -o /dev/null
+opt -passes='instcombine,verify' -S bad.ll -o /dev/null
+opt -debug-pass-manager -O2 -S bad.ll -o /dev/null
+
+# Reduce failing IR
+llvm-reduce --test=./repro.sh bad.ll -o reduced.ll
+</code></pre></div></section>
+<section class="searchable" id="quiz"><h2>21. Interactive checks</h2><div class="quiz card"><p><b>Q1.</b> What does <code>getelementptr</code> do?</p><button data-good="0">Loads a field</button><button data-good="1">Computes an address</button><button data-good="0">Allocates memory</button><p class="result"></p></div><div class="quiz card"><p><b>Q2.</b> In modern LLVM IR, what is the usual textual pointer type?</p><button data-good="1"><code>ptr</code></button><button data-good="0"><code>i8*</code></button><button data-good="0"><code>void*</code></button><p class="result"></p></div><div class="quiz card"><p><b>Q3.</b> What pass promotes simple stack slots to SSA?</p><button data-good="0"><code>llc</code></button><button data-good="1"><code>mem2reg</code></button><button data-good="0"><code>FileCheck</code></button><p class="result"></p></div></section>
+<section class="searchable" id="checklist"><h2>22. A-to-Z practical checklist</h2><div class="grid"><div class="card"><b>A. Author</b><p class="mini">Start with simple, verifiable IR. Prefer clarity over cleverness.</p></div><div class="card"><b>B. Bind semantics</b><p class="mini">Document overflow, nullability, aliasing, exceptions, lifetime, concurrency.</p></div><div class="card"><b>C. Canonicalize</b><p class="mini">Run <code>mem2reg</code>, <code>sroa</code>, <code>instcombine</code>, <code>simplifycfg</code>.</p></div><div class="card"><b>D. Debug</b><p class="mini">Use verifier, reduced test cases, pass-by-pass bisection.</p></div><div class="card"><b>E. Emit attributes cautiously</b><p class="mini">Attributes are contracts, not comments.</p></div><div class="card"><b>F. Fit target</b><p class="mini">Triple, data layout, address spaces, ABI attributes.</p></div><div class="card"><b>G. Guard memory</b><p class="mini">Align honestly. Avoid invalid inbounds GEP. Preserve lifetimes.</p></div><div class="card"><b>H. Harden tests</b><p class="mini">Use <code>FileCheck</code>, verifier, negative tests, reduced examples.</p></div></div></section>
+<section class="searchable" id="references"><h2>23. Primary references used</h2><ul><li>LLVM Language Reference Manual: SSA-based representation, type safety, operations, module/function syntax.</li><li>LLVM Opaque Pointers documentation: modern <code>ptr</code> representation and migration model.</li><li>The Often Misunderstood GEP Instruction: GEP address computation model.</li><li>LLVM Command Guide: official tool descriptions.</li><li>Using the New Pass Manager and Writing an LLVM New PM Pass: pass architecture.</li><li>LLVM Programmer’s Manual: APIs for analysis/transformation work.</li></ul><p class="mini">This HTML is a dense operational learning guide, not a replacement for the official LangRef when exact legality matters.</p></section>
+<div class="foot">Generated as a standalone local HTML artifact. No external JavaScript required.</div>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('main section')];const toc=document.getElementById('toc');sections.forEach(s=>{const h=s.querySelector('h1,h2');if(!h)return;const a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent;toc.appendChild(a)});const links=[...toc.querySelectorAll('a')];function mark(){let cur=sections[0].id;for(const s of sections){if(s.getBoundingClientRect().top<120)cur=s.id}links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur))}addEventListener('scroll',mark);mark();document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();sections.forEach(s=>{s.style.display=!q||s.textContent.toLowerCase().includes(q)?'block':'none'})});document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const code=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(code);b.textContent='copied';setTimeout(()=>b.textContent='copy',900)}));document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.tab).classList.add('on')}));document.querySelectorAll('.quiz').forEach(q=>q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const r=q.querySelector('.result');if(b.dataset.good==='1'){r.textContent='Correct.';r.style.color='var(--ok)'}else{r.textContent='Not quite.';r.style.color='var(--bad)'}})));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

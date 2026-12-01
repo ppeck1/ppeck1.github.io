@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDScript A-to-Z · Interactive Godot 4.6 Guide</title>
+<meta name="description" content="A dense, interactive GDScript guide from first script to architecture, performance, persistence, multiplayer boundaries, and production patterns.">
+<style>
+:root { --bg:#071018; --panel:#0d1822; --panel2:#122230; --text:#e7f0f5; --muted:#9fb4c2; --line:#26404f; --accent:#66d9c6; --accent2:#8bc7ff; --warn:#f2c879; --danger:#ff8c8c; --good:#93df9b; --shadow:0 16px 42px rgba(0,0,0,.28); --radius:18px; }
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:linear-gradient(145deg,#061019,#091721 55%,#071018);color:var(--text);font:16px/1.62 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} a{color:var(--accent2)} code,kbd{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace} code{color:#b9f4e8} kbd{padding:.1rem .38rem;border:1px solid #426070;border-bottom-width:2px;border-radius:5px;background:#101d27;color:#d8e9f2} h1,h2,h3,h4{line-height:1.16;margin-top:0} h1{font-size:clamp(2.2rem,5vw,4.5rem);letter-spacing:-.06em;margin:.25rem 0 .65rem} h2{font-size:clamp(1.65rem,3vw,2.45rem);letter-spacing:-.035em} h3{font-size:1.08rem;margin-bottom:.55rem} p{margin:.4rem 0 1rem} ul,ol{margin:.4rem 0 1rem} .app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh} .sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:1rem;border-right:1px solid var(--line);background:rgba(5,14,21,.92);backdrop-filter:blur(15px)} .brand{display:flex;gap:.7rem;align-items:center;margin:.2rem 0 1rem} .brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),#2b8b9b);color:#05202a;font-weight:900} .brand strong{display:block} .brand small{color:var(--muted)} .search{width:100%;padding:.72rem .8rem;border:1px solid var(--line);border-radius:10px;background:#0b1721;color:var(--text);outline:none;margin-bottom:.7rem} .search:focus{border-color:var(--accent)} .progress-box{border:1px solid var(--line);border-radius:12px;padding:.7rem;margin-bottom:.7rem;background:#0a151e} .progress-row{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.82rem} .progress-track{height:7px;border-radius:99px;background:#1a2b37;margin-top:.45rem;overflow:hidden} .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s} nav{display:grid;gap:.14rem} nav a{padding:.42rem .55rem;border-radius:8px;color:var(--muted);text-decoration:none;font-size:.83rem;line-height:1.2} nav a:hover,nav a.active{background:#122531;color:var(--text)} .content{min-width:0} .hero{padding:4.5rem clamp(1.2rem,5vw,5rem) 3.4rem;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 15%,rgba(102,217,198,.14),transparent 30%),radial-gradient(circle at 55% 105%,rgba(139,199,255,.12),transparent 35%)} .hero p{max-width:850px;color:#bfd0d9;font-size:1.08rem} .eyebrow,.chapter-kicker{text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-size:.73rem;font-weight:800} .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.2rem 0} .badge{display:inline-block;border:1px solid #315263;border-radius:999px;padding:.22rem .55rem;color:#c9dde5;background:#0d1b25;font-size:.78rem} .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;max-width:880px;margin-top:1.3rem} .hero-stat{border:1px solid var(--line);border-radius:14px;padding:.75rem;background:rgba(9,21,30,.72)} .hero-stat b{display:block;font-size:1.35rem;color:var(--accent)} .hero-stat span{color:var(--muted);font-size:.84rem} main{padding:0 clamp(1.2rem,5vw,5rem) 5rem} .chapter{max-width:1180px;padding:3.5rem 0;border-bottom:1px solid var(--line)} .chapter.hidden{display:none} .lede{max-width:940px;color:#bdd0d8;font-size:1.03rem;margin-bottom:1.3rem} .grid{display:grid;gap:.82rem;margin:1rem 0} .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))} .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))} .grid.four{grid-template-columns:repeat(4,minmax(0,1fr))} .card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:1rem;background:linear-gradient(150deg,rgba(18,34,48,.85),rgba(10,23,32,.84));box-shadow:0 8px 24px rgba(0,0,0,.12)} .card p:last-child{margin-bottom:0} .code-card{position:relative;border:1px solid #274352;border-radius:13px;background:#07131b;margin:.85rem 0;overflow:hidden;box-shadow:inset 0 1px rgba(255,255,255,.025)} .code-head{display:flex;justify-content:space-between;padding:.43rem .72rem;border-bottom:1px solid #203947;background:#0e1c26;color:#a9c0cc;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em} .code-lang{color:var(--accent)} pre{margin:0;padding:1rem;overflow:auto;color:#d8edf2;font-size:.84rem;line-height:1.55;tab-size:4} .copy-btn{position:absolute;right:.65rem;bottom:.65rem;border:1px solid #355565;border-radius:8px;background:#10232e;color:#cce0e7;padding:.26rem .5rem;font-size:.72rem;cursor:pointer} .copy-btn:hover{border-color:var(--accent);color:#fff} .callout{border-left:4px solid var(--accent2);border-radius:10px;padding:.8rem .9rem;background:#0d1d28;margin:1rem 0;color:#c9d9e0} .callout strong{display:block;color:#eaf5f8;margin-bottom:.2rem} .callout.tip{border-color:var(--good)} .callout.warn{border-color:var(--warn)} .callout.info{border-color:var(--accent2)} .steps{display:grid;gap:.55rem;margin:1rem 0} .steps div{display:flex;gap:.72rem;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:#0c1923} .steps b{display:grid;place-items:center;flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#193847;color:var(--accent)} .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;margin:1rem 0} table{width:100%;border-collapse:collapse;min-width:600px;background:#0b1922} th,td{padding:.7rem .82rem;border-bottom:1px solid #223947;text-align:left;vertical-align:top} th{background:#10232e;color:#d6e8ee;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em} td{color:#c3d3da} tr:last-child td{border-bottom:0} details{border:1px solid var(--line);border-radius:13px;margin:.85rem 0;background:#0b1821} summary{cursor:pointer;padding:.76rem .85rem;color:#dcf2f3;font-weight:700} .details-body{padding:0 .85rem .85rem} .checklist{display:grid;gap:.4rem;margin:1rem 0} .checklist label{padding:.48rem .62rem;border:1px solid #213a48;border-radius:9px;background:#0b1821;color:#c8d8df} input[type=checkbox]{accent-color:#54c9b8} .diagram-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 25% 0%,rgba(102,217,198,.08),transparent 35%),#091720;padding:.5rem;margin:1rem 0} svg{min-width:680px;width:100%;height:auto;color:#78aebb} .svg-box{fill:#102633;stroke:#3f6474;stroke-width:2} .svg-box.accent,.svg-node.accent{fill:#133c43;stroke:#66d9c6} .svg-box.soft{fill:#142736;stroke:#365664} .svg-line{fill:none;stroke:#78aebb;stroke-width:3} .svg-line.dashed{stroke-dasharray:7 7} .svg-node{fill:#102633;stroke:#3f6474;stroke-width:2} svg text{fill:#d7edf0;font-family:Inter,system-ui,sans-serif;font-size:17px} .svg-title{font-weight:800;font-size:19px} .svg-small{fill:#9fb9c5;font-size:13px} .timeline{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 .65rem} .timeline button,.quiz-options button{border:1px solid #31505e;border-radius:999px;padding:.46rem .72rem;background:#0d1b24;color:#c9dbe2;cursor:pointer} .timeline button:hover,.timeline button.active,.quiz-options button:hover{border-color:var(--accent);color:#fff;background:#13313b} .interactive-panel{border:1px solid var(--line);border-radius:14px;padding:.88rem;background:#0d1c26;margin-bottom:1rem} .interactive-panel p{margin-bottom:0} .quiz{display:grid;gap:.8rem} .quiz-item{border:1px solid var(--line);border-radius:15px;padding:1rem;background:#0d1c26} .quiz-options{display:flex;gap:.42rem;flex-wrap:wrap} .quiz-options button.correct{border-color:var(--good);background:#173d2b} .quiz-options button.wrong{border-color:var(--danger);background:#422129} .quiz-result{margin:.55rem 0 0;color:#c8d9df;min-height:1.4em} .dense{color:#c1d2da} .reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72rem} .ref-card{display:grid;gap:.22rem;border:1px solid var(--line);border-radius:13px;padding:.9rem;text-decoration:none;background:#0c1a24} .ref-card:hover{border-color:var(--accent)} .ref-card strong{color:#e8f4f6} .ref-card span{color:var(--muted);font-size:.9rem} .footer{padding:1.2rem clamp(1.2rem,5vw,5rem) 2.5rem;color:#8fa5af;font-size:.85rem} .no-results{display:none;padding:2rem 0;color:var(--muted)}
+@media(max-width:1050px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:none}.hero{padding-top:2.4rem}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.grid.two,.grid.three,.grid.four,.reference-grid,.hero-stats{grid-template-columns:1fr}main{padding-bottom:3rem}.chapter{padding:2.6rem 0}pre{font-size:.78rem}}
+@media print{.sidebar,.copy-btn,.quiz,.timeline{display:none!important}.app{display:block}body{background:#fff;color:#111}.hero,.card,.chapter,.callout,.code-card,.table-wrap,.interactive-panel,details{background:#fff;color:#111;box-shadow:none}p,td,.lede,.dense{color:#222}code{color:#064}main,.hero{padding-left:0;padding-right:0}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="gdscript">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="gdscript" data-library-root="../../">
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">GD</div><div><strong>GDScript A→Z</strong><small>Interactive Godot 4.6 guide</small></div></div>
+ <input id="search" class="search" type="search" placeholder="Search chapters…" aria-label="Search chapters">
+ <div class="progress-box"><div class="progress-row"><span>Checklist progress</span><span id="progress-label">0%</span></div><div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div></div>
+ <nav id="nav"><a href="#start">What GDScript is and where it fits</a>
+<a href="#setup">Install, create a project, attach a script, run a scene</a>
+<a href="#mental-model">Think in scenes, nodes, resources, and signals</a>
+<a href="#syntax">Syntax, variables, flow control, functions, and expressions</a>
+<a href="#types">Gradual typing, Variant, inference, typed collections, enums</a>
+<a href="#collections">Arrays, dictionaries, packed arrays, iteration, and data modeling</a>
+<a href="#functions">Design reusable behavior and pass actions safely</a>
+<a href="#classes">Build scripts, inner classes, Resources, RefCounted objects, and inheritance</a>
+<a href="#lifecycle">Work with the scene tree without fighting it</a>
+<a href="#exports">Expose safe controls to designers and to your future self</a>
+<a href="#signals">Decouple emitters from listeners</a>
+<a href="#input">Write responsive 2D movement correctly</a>
+<a href="#async">Coordinate actions across time without blocking the main thread</a>
+<a href="#state-machines">Make behavior transitions explicit</a>
+<a href="#architecture">Compose systems that remain understandable as the project grows</a>
+<a href="#persistence">Save only the state that must survive</a>
+<a href="#debugging">Make failures local, visible, and reproducible</a>
+<a href="#performance">Optimize measured bottlenecks, not imagined ones</a>
+<a href="#advanced">Static members, documentation, tool scripts, RPCs, threads, and native escape hatches</a>
+<a href="#mini-project">Build a small reusable interaction loop</a>
+<a href="#style">Keep code legible under pressure</a>
+<a href="#quiz">Test whether the concepts are operational</a>
+<a href="#cheatsheet">Compact GDScript cheat sheet</a>
+<a href="#references">Primary-source links and next steps</a></nav>
+</aside>
+<div class="content">
+<header class="hero">
+ <div class="eyebrow">Godot Engine · GDScript · A-to-Z field guide</div>
+ <h1>Write game logic<br>that stays legible.</h1>
+ <p>A dense, self-contained GDScript reference from first script to typed architecture, node lifecycles, signals, Resources, persistence, profiling, async behavior, multiplayer boundaries, and a complete mini-project.</p>
+ <div class="chips"><span class="badge">Godot 4.6.x</span><span class="badge">Single HTML file</span><span class="badge">Inline visuals</span><span class="badge">Copyable examples</span><span class="badge">Interactive quiz</span></div>
+ <div class="hero-stats"><div class="hero-stat"><b>24</b><span>chapters</span></div><div class="hero-stat"><b>60+</b><span>code examples</span></div><div class="hero-stat"><b>5</b><span>visual systems</span></div><div class="hero-stat"><b>1</b><span>complete mini-project</span></div></div>
+</header>
+<main>
+<div id="no-results" class="no-results">No matching chapters. Try a broader search term.</div>
+<section id="start" class="chapter searchable" data-title="What GDScript is and where it fits" data-tags="orientation godot 4 gdscript baseline">
+      <div class="chapter-kicker">00 · Orientation</div>
+      <h2>What GDScript is and where it fits</h2>
+      <p class="lede">GDScript is Godot’s tightly integrated scripting language: high-level, object-oriented, imperative, indentation-based, and gradually typed. It resembles Python visually, but it is a separate language designed around Godot’s object model, scene tree, resources, editor, and runtime.</p>
+      
+<div class="grid three">
+  <article class="card"><h3>Use GDScript when</h3><p>You are building gameplay logic, tools, UI behavior, scene orchestration, data resources, prototypes, or most project-specific systems.</p></article>
+  <article class="card"><h3>Escalate selectively</h3><p>Use C#, C++, or GDExtension when a measured bottleneck, ecosystem requirement, or native integration justifies extra complexity.</p></article>
+  <article class="card"><h3>Target baseline</h3><p>This guide targets the stable Godot 4.6.x generation and uses Godot 4 syntax: annotations such as <code>@export</code>, <code>await</code>, typed arrays, and <code>PackedScene.instantiate()</code>.</p></article>
+</div>
+<div class="diagram-wrap">
+<svg viewBox="0 0 900 280" role="img" aria-label="Godot stack diagram">
+ <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+ <rect x="35" y="35" width="220" height="64" rx="16" class="svg-box accent"/><text x="145" y="73" text-anchor="middle">Your GDScript</text>
+ <rect x="340" y="35" width="220" height="64" rx="16" class="svg-box"/><text x="450" y="73" text-anchor="middle">Godot API</text>
+ <rect x="645" y="35" width="220" height="64" rx="16" class="svg-box"/><text x="755" y="73" text-anchor="middle">Engine Systems</text>
+ <path d="M255 67 H330" class="svg-line" marker-end="url(#arrow)"/><path d="M560 67 H635" class="svg-line" marker-end="url(#arrow)"/>
+ <rect x="130" y="170" width="180" height="58" rx="15" class="svg-box soft"/><text x="220" y="205" text-anchor="middle">Scenes + Nodes</text>
+ <rect x="360" y="170" width="180" height="58" rx="15" class="svg-box soft"/><text x="450" y="205" text-anchor="middle">Resources + Data</text>
+ <rect x="590" y="170" width="180" height="58" rx="15" class="svg-box soft"/><text x="680" y="205" text-anchor="middle">Signals + Events</text>
+ <path d="M450 100 V148" class="svg-line" marker-end="url(#arrow)"/><path d="M450 148 H220 V160" class="svg-line" marker-end="url(#arrow)"/><path d="M450 148 V160" class="svg-line" marker-end="url(#arrow)"/><path d="M450 148 H680 V160" class="svg-line" marker-end="url(#arrow)"/>
+</svg></div>
+<aside class="callout info"><strong>Reading strategy</strong><div>Read Chapters 01–07 in order if you are new. Then follow the architecture, production, and advanced chapters as reference modules.</div></aside>
+<div class="checklist">
+<label><input type="checkbox" data-progress> I understand that GDScript is not Python.</label>
+<label><input type="checkbox" data-progress> I will use Godot 4 syntax rather than outdated Godot 3 examples.</label>
+<label><input type="checkbox" data-progress> I will profile before moving code into a lower-level language.</label>
+</div>
+
+    </section>
+<section id="setup" class="chapter searchable" data-title="Install, create a project, attach a script, run a scene" data-tags="install setup project first script editor">
+      <div class="chapter-kicker">01 · First run</div>
+      <h2>Install, create a project, attach a script, run a scene</h2>
+      <p class="lede">The shortest useful loop is: create a project, create a root node, attach a script, save the scene, mark it as the main scene, and run it. Godot scripts use the <code>.gd</code> extension.</p>
+      
+<div class="steps">
+ <div><b>1</b><span>Download the current stable Godot editor. The standard build is sufficient for GDScript.</span></div>
+ <div><b>2</b><span>Create a project and a <code>Node2D</code> root named <code>Main</code>.</span></div>
+ <div><b>3</b><span>Attach <code>main.gd</code>, save the scene as <code>main.tscn</code>, and run it.</span></div>
+ <div><b>4</b><span>Open the Output panel and verify the message.</span></div>
+</div>
+<div class="code-card"><div class="code-head"><span>main.gd</span><span class="code-lang">gdscript</span></div><pre><code>extends Node2D
+
+func _ready() -&gt; void:
+    print(&quot;Hello from GDScript&quot;)</code></pre></div>
+<div class="grid two">
+<article class="card"><h3>Editor loop</h3><p><kbd>F6</kbd> runs the current scene. <kbd>F5</kbd> runs the configured project main scene. Use the Remote scene tree while the game runs to inspect live nodes.</p></article>
+<article class="card"><h3>Recommended folders</h3><div class="code-card"><div class="code-head"><span>Project skeleton</span><span class="code-lang">text</span></div><pre><code>res://
+  scenes/
+  scripts/
+  resources/
+  ui/
+  art/
+  audio/
+  autoload/
+  tests/</code></pre></div></article>
+</div>
+<aside class="callout warn"><strong>Version control</strong><div>Initialize Git early. Commit scenes, scripts, project settings, and imported source assets. Avoid treating the generated .godot cache as source.</div></aside>
+<div class="checklist"><label><input type="checkbox" data-progress> I ran a scene and saw output.</label><label><input type="checkbox" data-progress> I know the difference between F5 and F6.</label></div>
+
+    </section>
+<section id="mental-model" class="chapter searchable" data-title="Think in scenes, nodes, resources, and signals" data-tags="scene tree nodes resources signals composition">
+      <div class="chapter-kicker">02 · Core model</div>
+      <h2>Think in scenes, nodes, resources, and signals</h2>
+      <p class="lede">A Godot project is not primarily a pile of scripts. It is a graph of runtime objects. Scenes package node trees. Nodes handle behavior and composition. Resources store reusable data. Signals communicate events without forcing every participant to know every other participant.</p>
+      
+<div class="diagram-wrap">
+<svg viewBox="0 0 920 430" role="img" aria-label="Scene tree diagram">
+ <text x="34" y="36" class="svg-title">Scene tree: Player.tscn</text>
+ <rect x="52" y="70" width="230" height="58" rx="14" class="svg-box accent"/><text x="167" y="105" text-anchor="middle">CharacterBody2D · Player</text>
+ <rect x="95" y="174" width="190" height="54" rx="14" class="svg-box"/><text x="190" y="207" text-anchor="middle">Sprite2D · Skin</text>
+ <rect x="95" y="263" width="190" height="54" rx="14" class="svg-box"/><text x="190" y="296" text-anchor="middle">CollisionShape2D</text>
+ <rect x="95" y="352" width="190" height="54" rx="14" class="svg-box"/><text x="190" y="385" text-anchor="middle">Camera2D</text>
+ <path d="M82 128 V379 H94 M82 201 H94 M82 290 H94" class="svg-line"/>
+ <rect x="420" y="110" width="215" height="58" rx="14" class="svg-box soft"/><text x="528" y="145" text-anchor="middle">player.gd behavior</text>
+ <rect x="420" y="236" width="215" height="58" rx="14" class="svg-box soft"/><text x="528" y="271" text-anchor="middle">PlayerStats resource</text>
+ <rect x="690" y="173" width="190" height="58" rx="14" class="svg-box soft"/><text x="785" y="208" text-anchor="middle">HUD listens</text>
+ <path d="M282 99 H410" class="svg-line" marker-end="url(#arrow)"/><path d="M528 168 V226" class="svg-line" marker-end="url(#arrow)"/><path d="M635 139 H785 V163" class="svg-line dashed" marker-end="url(#arrow)"/>
+ <text x="649" y="133" class="svg-small">signal health_changed</text>
+</svg></div>
+<div class="grid four">
+ <article class="card"><h3>Node</h3><p>A runtime object placed in a scene tree. Nodes can process frames, receive input, own children, and emit signals.</p></article>
+ <article class="card"><h3>Scene</h3><p>A reusable node-tree template stored as <code>.tscn</code>. Instantiate it to create a live node branch.</p></article>
+ <article class="card"><h3>Resource</h3><p>A reusable data container, often saved as <code>.tres</code>. Good for stats, configuration, items, abilities, and content.</p></article>
+ <article class="card"><h3>Signal</h3><p>An event channel. Emitters announce; listeners decide what to do. This limits hard coupling.</p></article>
+</div>
+<div class="code-card"><div class="code-head"><span>A node script in context</span><span class="code-lang">gdscript</span></div><pre><code>extends CharacterBody2D
+
+signal health_changed(current: int, maximum: int)
+
+@export var stats: PlayerStats
+@onready var skin: Sprite2D = $Skin
+
+func take_damage(amount: int) -&gt; void:
+    stats.health = maxi(stats.health - amount, 0)
+    health_changed.emit(stats.health, stats.max_health)</code></pre></div>
+<aside class="callout tip"><strong>Composition first</strong><div>Favor small scenes and focused scripts. Inheritance is useful for stable shared contracts, but composition keeps feature combinations easier to reason about.</div></aside>
+
+    </section>
+<section id="syntax" class="chapter searchable" data-title="Syntax, variables, flow control, functions, and expressions" data-tags="syntax variables functions loops match operators">
+      <div class="chapter-kicker">03 · Language essentials</div>
+      <h2>Syntax, variables, flow control, functions, and expressions</h2>
+      <p class="lede">GDScript uses indentation to define blocks. Use four spaces consistently. A script file is a class, optionally registered globally with <code>class_name</code>, and normally extends a Godot engine class or one of your own classes.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Core declarations</h3><div class="code-card"><div class="code-head"><span>Declarations</span><span class="code-lang">gdscript</span></div><pre><code>extends Node
+class_name ScoreKeeper
+
+const STARTING_LIVES: int = 3
+var score: int = 0
+var player_name := &quot;Ada&quot;
+
+func add_points(amount: int = 1) -&gt; void:
+    score += amount</code></pre></div></article>
+<article class="card"><h3>Control flow</h3><div class="code-card"><div class="code-head"><span>Branches and loops</span><span class="code-lang">gdscript</span></div><pre><code>func describe_health(health: int) -&gt; String:
+    if health &lt;= 0:
+        return &quot;defeated&quot;
+    elif health &lt; 25:
+        return &quot;critical&quot;
+    else:
+        return &quot;stable&quot;
+
+func print_inventory(items: Array[String]) -&gt; void:
+    for item in items:
+        print(item)</code></pre></div></article>
+</div>
+<h3>Operators worth memorizing</h3>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Operators</th><th>Use</th></tr></thead><tbody>
+<tr><td>Arithmetic</td><td><code>+ - * / % **</code></td><td>Math, remainder, exponentiation</td></tr>
+<tr><td>Comparison</td><td><code>== != &lt; &lt;= &gt; &gt;=</code></td><td>Boolean tests</td></tr>
+<tr><td>Boolean</td><td><code>and or not</code></td><td>Readable logical composition</td></tr>
+<tr><td>Assignment</td><td><code>= += -= *= /=</code></td><td>Mutation</td></tr>
+<tr><td>Type and membership</td><td><code>is as in</code></td><td>Type checks, casts, containment, Object member lookup</td></tr>
+<tr><td>Null fallback</td><td><code>value if condition else fallback</code></td><td>Ternary expression</td></tr>
+</tbody></table></div>
+<h3><code>match</code>: structural branching</h3>
+<div class="code-card"><div class="code-head"><span>Pattern matching</span><span class="code-lang">gdscript</span></div><pre><code>func describe_input(event: InputEvent) -&gt; String:
+    match event:
+        var input when input is InputEventKey:
+            return &quot;key&quot;
+        var input when input is InputEventMouseButton:
+            return &quot;mouse button&quot;
+        _:
+            return &quot;other&quot;
+
+func classify(value: int) -&gt; String:
+    match value:
+        0:
+            return &quot;zero&quot;
+        1, 2, 3:
+            return &quot;small&quot;
+        var n when n &lt; 0:
+            return &quot;negative&quot;
+        _:
+            return &quot;other&quot;</code></pre></div>
+<details ><summary>Less obvious syntax</summary><div class="details-body">
+<div class="grid two">
+<article class="card"><h4>StringName and NodePath literals</h4><div class="code-card"><div class="code-head"><span>Special literals</span><span class="code-lang">gdscript</span></div><pre><code>var group_name: StringName = &amp;&quot;enemies&quot;
+var target_path: NodePath = ^&quot;../Target&quot;</code></pre></div></article>
+<article class="card"><h4>Code regions and documentation comments</h4><div class="code-card"><div class="code-head"><span>Editor-friendly comments</span><span class="code-lang">gdscript</span></div><pre><code>## Applies damage and emits [signal health_changed].
+#region Combat
+func take_damage(amount: int) -&gt; void:
+    pass
+#endregion</code></pre></div></article>
+</div></div></details>
+<div class="checklist"><label><input type="checkbox" data-progress> I can read a typed function signature.</label><label><input type="checkbox" data-progress> I know when <code>match</code> is cleaner than a long <code>if</code> chain.</label></div>
+
+    </section>
+<section id="types" class="chapter searchable" data-title="Gradual typing, Variant, inference, typed collections, enums" data-tags="types variant typing arrays dictionary enums casts">
+      <div class="chapter-kicker">04 · Types and values</div>
+      <h2>Gradual typing, Variant, inference, typed collections, enums</h2>
+      <p class="lede">GDScript is gradually typed. You can write dynamic code, typed code, or a mixture. For maintainable production code, use explicit types at public boundaries and inference where the initializer makes the type obvious.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Dynamic</h3><div class="code-card"><div class="code-head"><span>Dynamic variable</span><span class="code-lang">gdscript</span></div><pre><code>var health = 100
+health = &quot;one hundred&quot; # Allowed dynamically</code></pre></div><p>Fast for experiments, but weaker editor assistance and more runtime failure risk.</p></article>
+<article class="card"><h3>Typed</h3><div class="code-card"><div class="code-head"><span>Typed and inferred</span><span class="code-lang">gdscript</span></div><pre><code>var health: int = 100
+var speed := 240.0
+
+func heal(amount: int) -&gt; void:
+    health += amount</code></pre></div><p>Better completion, clearer contracts, and earlier error detection.</p></article>
+</div>
+<h3>Common built-in value families</h3>
+<div class="table-wrap"><table><thead><tr><th>Family</th><th>Examples</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Scalars</td><td><code>bool int float String StringName</code></td><td>Use <code>StringName</code> for frequently compared identifiers such as action or group names.</td></tr>
+<tr><td>Math</td><td><code>Vector2 Vector3 Vector2i Vector3i Transform2D Transform3D Quaternion Basis</code></td><td>Engine-native structures for movement and geometry.</td></tr>
+<tr><td>Containers</td><td><code>Array Dictionary PackedStringArray PackedVector2Array</code></td><td>Typed arrays reduce accidental content drift.</td></tr>
+<tr><td>Engine objects</td><td><code>Object RefCounted Resource Node</code></td><td>Lifetime rules differ. Nodes belong to the tree; Resources are reusable data objects.</td></tr>
+<tr><td>Paths and callables</td><td><code>NodePath Callable Signal</code></td><td>Use these to refer to tree locations, executable targets, and event channels.</td></tr>
+</tbody></table></div>
+<div class="grid two">
+<article class="card"><h3>Typed containers</h3><div class="code-card"><div class="code-head"><span>Collections with contracts</span><span class="code-lang">gdscript</span></div><pre><code>var names: Array[String] = [&quot;Ada&quot;, &quot;Lin&quot;]
+var enemies: Array[Enemy] = []
+var stats: Dictionary[StringName, int] = {
+    &amp;&quot;health&quot;: 100,
+    &amp;&quot;armor&quot;: 12,
+}</code></pre></div></article>
+<article class="card"><h3>Enums</h3><div class="code-card"><div class="code-head"><span>State enum</span><span class="code-lang">gdscript</span></div><pre><code>enum State { IDLE, RUN, JUMP, FALL }
+
+var state: State = State.IDLE
+
+func set_state(next: State) -&gt; void:
+    state = next</code></pre></div></article>
+</div>
+<aside class="callout tip"><strong>Boundary rule</strong><div>Annotate exported fields, signal payloads, function parameters, and returns. Let short local variables use <code>:=</code> when the type is evident.</div></aside>
+<details ><summary>Safe casts and narrowing</summary><div class="details-body"><div class="code-card"><div class="code-head"><span>Check before casting</span><span class="code-lang">gdscript</span></div><pre><code>func activate(candidate: Node) -&gt; void:
+    if candidate is Enemy:
+        var enemy := candidate as Enemy
+        enemy.activate()
+
+func require_player(candidate: Node) -&gt; Player:
+    assert(candidate is Player)
+    return candidate as Player</code></pre></div></div></details>
+
+    </section>
+<section id="collections" class="chapter searchable" data-title="Arrays, dictionaries, packed arrays, iteration, and data modeling" data-tags="arrays dictionaries resources data modeling containers">
+      <div class="chapter-kicker">05 · Data structures</div>
+      <h2>Arrays, dictionaries, packed arrays, iteration, and data modeling</h2>
+      <p class="lede">Choose structures by access pattern. Arrays preserve order. Dictionaries map keys to values. Packed arrays store particular primitive or engine value types compactly. Resources model reusable authored data better than large anonymous dictionaries.</p>
+      
+<div class="grid three">
+<article class="card"><h3>Array</h3><p>Ordered sequence. Use for inventories, paths, queues, and lists.</p><div class="code-card"><div class="code-head"><span>Queue-like array</span><span class="code-lang">gdscript</span></div><pre><code>var queue: Array[String] = []
+queue.push_back(&quot;spawn&quot;)
+queue.push_back(&quot;score&quot;)
+var next := queue.pop_front()</code></pre></div></article>
+<article class="card"><h3>Dictionary</h3><p>Key-value lookup. Use for indices, settings, sparse state, and JSON-like payloads.</p><div class="code-card"><div class="code-head"><span>Lookup index</span><span class="code-lang">gdscript</span></div><pre><code>var by_id: Dictionary[StringName, ItemData] = {}
+by_id[item.id] = item
+var found := by_id.get(&amp;&quot;potion&quot;)</code></pre></div></article>
+<article class="card"><h3>Resource</h3><p>Inspector-friendly, reusable data object with a schema and optional behavior.</p><div class="code-card"><div class="code-head"><span>Authored data resource</span><span class="code-lang">gdscript</span></div><pre><code>class_name ItemData
+extends Resource
+
+@export var id: StringName
+@export var display_name: String
+@export var stack_limit: int = 1</code></pre></div></article>
+</div>
+<h3>Iteration patterns</h3>
+<div class="code-card"><div class="code-head"><span>Transform and search</span><span class="code-lang">gdscript</span></div><pre><code>func summarize(items: Array[ItemData]) -&gt; Dictionary[StringName, int]:
+    var counts: Dictionary[StringName, int] = {}
+    for item in items:
+        counts[item.id] = counts.get(item.id, 0) + 1
+    return counts
+
+func first_healing_item(items: Array[ItemData]) -&gt; ItemData:
+    for item in items:
+        if item.tags.has(&amp;&quot;healing&quot;):
+            return item
+    return null</code></pre></div>
+<div class="grid two">
+<article class="card"><h3>Prefer explicit domain models</h3><p>A dictionary is useful at boundaries such as JSON parsing. Inside the game, migrate important concepts into typed Resources or RefCounted classes.</p></article>
+<article class="card"><h3>Watch mutation semantics</h3><p>Arrays and dictionaries are reference-like containers. A helper that mutates a passed container may alter the caller’s state. Duplicate intentionally when isolation matters.</p></article>
+</div>
+<div class="code-card"><div class="code-head"><span>Container sharing</span><span class="code-lang">gdscript</span></div><pre><code>var original: Array[int] = [1, 2, 3]
+var shared := original
+shared.append(4) # original now also contains 4
+
+var isolated := original.duplicate()
+isolated.append(5) # original is unchanged by this append</code></pre></div>
+
+    </section>
+<section id="functions" class="chapter searchable" data-title="Design reusable behavior and pass actions safely" data-tags="functions callable lambda deferred callbacks">
+      <div class="chapter-kicker">06 · Functions, callables, lambdas</div>
+      <h2>Design reusable behavior and pass actions safely</h2>
+      <p class="lede">Functions are the first unit of behavior. Callables let you pass methods or lambdas as values, which is useful for callbacks, filtering, deferred work, and lightweight strategy injection.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Typed functions</h3><div class="code-card"><div class="code-head"><span>Clear contracts</span><span class="code-lang">gdscript</span></div><pre><code>func clamp_health(value: int, maximum: int) -&gt; int:
+    return clampi(value, 0, maximum)
+
+func move_toward_target(
+    current: Vector2,
+    target: Vector2,
+    speed: float,
+    delta: float,
+) -&gt; Vector2:
+    return current.move_toward(target, speed * delta)</code></pre></div></article>
+<article class="card"><h3>Callable and lambda</h3><div class="code-card"><div class="code-head"><span>Behavior as data</span><span class="code-lang">gdscript</span></div><pre><code>var announce: Callable = func(message: String) -&gt; void:
+    print(&quot;NOTICE: %s&quot; % message)
+
+func run_action(action: Callable) -&gt; void:
+    if action.is_valid():
+        action.call()
+
+run_action(func(): announce.call(&quot;ready&quot;))</code></pre></div></article>
+</div>
+<h3>Deferred calls</h3>
+<div class="code-card"><div class="code-head"><span>Avoid unsafe tree mutation timing</span><span class="code-lang">gdscript</span></div><pre><code>func spawn_child_later(scene: PackedScene) -&gt; void:
+    var child := scene.instantiate()
+    add_child.call_deferred(child)
+
+func remove_safely(node: Node) -&gt; void:
+    node.queue_free()</code></pre></div>
+<aside class="callout info"><strong>Use deferred work deliberately</strong><div>Godot may forbid certain scene-tree mutations during callbacks such as physics processing or signal handling. Deferred calls move an operation to a safer point in the frame.</div></aside>
+<details ><summary>Function design heuristics</summary><div class="details-body"><ul class="dense"><li>Keep functions small enough to name precisely.</li><li>Prefer return values over hidden mutation when practical.</li><li>Make side effects obvious in names such as <code>save_game</code>, <code>spawn_enemy</code>, and <code>apply_damage</code>.</li><li>Use private helpers with a leading underscore for implementation details.</li><li>Do not turn every one-line operation into a helper. Extract meaningful behavior, not ceremony.</li></ul></div></details>
+
+    </section>
+<section id="classes" class="chapter searchable" data-title="Build scripts, inner classes, Resources, RefCounted objects, and inheritance" data-tags="classes resources refcounted inheritance class_name">
+      <div class="chapter-kicker">07 · Classes and resources</div>
+      <h2>Build scripts, inner classes, Resources, RefCounted objects, and inheritance</h2>
+      <p class="lede">Every GDScript file defines a class. Use <code>class_name</code> to register important types globally. Extend <code>Resource</code> for reusable authored data, <code>RefCounted</code> for lightweight non-node objects, and a Node subtype when the object belongs in the scene tree.</p>
+      
+<div class="grid three">
+<article class="card"><h3>Node script</h3><div class="code-card"><div class="code-head"><span>door.gd</span><span class="code-lang">gdscript</span></div><pre><code>class_name Door
+extends Node2D
+
+@export var locked := false
+
+func open() -&gt; void:
+    if not locked:
+        visible = false</code></pre></div></article>
+<article class="card"><h3>Resource schema</h3><div class="code-card"><div class="code-head"><span>weapon_data.gd</span><span class="code-lang">gdscript</span></div><pre><code>class_name WeaponData
+extends Resource
+
+@export var damage: int = 10
+@export var cooldown: float = 0.4
+@export var icon: Texture2D</code></pre></div></article>
+<article class="card"><h3>RefCounted service object</h3><div class="code-card"><div class="code-head"><span>damage_formula.gd</span><span class="code-lang">gdscript</span></div><pre><code>class_name DamageFormula
+extends RefCounted
+
+func calculate(base: int, armor: int) -&gt; int:
+    return maxi(base - armor, 1)</code></pre></div></article>
+</div>
+<h3>Inheritance: use for stable “is-a” relationships</h3>
+<div class="code-card"><div class="code-head"><span>Shared actor contract</span><span class="code-lang">gdscript</span></div><pre><code>class_name Actor
+extends CharacterBody2D
+
+@export var speed := 180.0
+
+func apply_movement(direction: Vector2) -&gt; void:
+    velocity = direction * speed
+    move_and_slide()
+
+# enemy.gd
+class_name Enemy
+extends Actor
+
+func chase(target: Node2D) -&gt; void:
+    apply_movement(global_position.direction_to(target.global_position))</code></pre></div>
+<aside class="callout warn"><strong>Avoid deep inheritance trees</strong><div>When classes stack many assumptions, feature changes become fragile. Prefer shallow inheritance plus child nodes, Resources, and small helper objects.</div></aside>
+<h3>Inner classes</h3>
+<div class="code-card"><div class="code-head"><span>Local domain type</span><span class="code-lang">gdscript</span></div><pre><code>extends Node
+
+class HitResult:
+    var damage: int
+    var critical: bool
+
+    func _init(p_damage: int, p_critical: bool) -&gt; void:
+        damage = p_damage
+        critical = p_critical
+
+func make_result() -&gt; HitResult:
+    return HitResult.new(12, true)</code></pre></div>
+
+    </section>
+<section id="lifecycle" class="chapter searchable" data-title="Work with the scene tree without fighting it" data-tags="nodes scenes lifecycle ready process physics_process instantiate queue_free">
+      <div class="chapter-kicker">08 · Nodes, scenes, lifecycle</div>
+      <h2>Work with the scene tree without fighting it</h2>
+      <p class="lede">Nodes become active when they enter the SceneTree. Understand when references are available and choose the correct callback: setup in <code>_ready()</code>, frame-driven visual logic in <code>_process()</code>, physics-driven movement in <code>_physics_process()</code>, and cleanup-sensitive behavior around tree exit.</p>
+      
+<div class="timeline">
+ <button class="life active" data-life="enter">_enter_tree()</button>
+ <button class="life" data-life="ready">_ready()</button>
+ <button class="life" data-life="process">_process(delta)</button>
+ <button class="life" data-life="physics">_physics_process(delta)</button>
+ <button class="life" data-life="exit">_exit_tree()</button>
+</div>
+<div id="life-panel" class="interactive-panel"><strong>_enter_tree()</strong><p>The node has entered the active tree. Children may not all be ready yet. Use for tree-registration work that must occur early.</p></div>
+<div class="grid two">
+<article class="card"><h3>Get child nodes safely</h3><div class="code-card"><div class="code-head"><span>@onready shorthand</span><span class="code-lang">gdscript</span></div><pre><code>extends Node2D
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var animation: AnimationPlayer = $AnimationPlayer
+
+func _ready() -&gt; void:
+    animation.play(&quot;idle&quot;)</code></pre></div></article>
+<article class="card"><h3>Instantiate a scene</h3><div class="code-card"><div class="code-head"><span>PackedScene.instantiate</span><span class="code-lang">gdscript</span></div><pre><code>const BULLET_SCENE := preload(&quot;res://scenes/bullet.tscn&quot;)
+
+func fire() -&gt; void:
+    var bullet := BULLET_SCENE.instantiate()
+    bullet.global_transform = global_transform
+    get_tree().current_scene.add_child(bullet)</code></pre></div></article>
+</div>
+<h3>Load, preload, instantiate, free</h3>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Meaning</th><th>Use</th></tr></thead><tbody>
+<tr><td><code>preload("res://...")</code></td><td>Load when the script is parsed</td><td>Known assets used routinely</td></tr>
+<tr><td><code>load("res://...")</code></td><td>Load at runtime</td><td>Dynamic paths or deferred loading</td></tr>
+<tr><td><code>packed_scene.instantiate()</code></td><td>Create a live node branch</td><td>Spawn reusable scene templates</td></tr>
+<tr><td><code>node.queue_free()</code></td><td>Delete safely at frame end</td><td>Preferred node removal path</td></tr>
+<tr><td><code>node.free()</code></td><td>Delete immediately</td><td>Use only when immediate destruction is safe</td></tr>
+</tbody></table></div>
+<aside class="callout tip"><strong>Tree ownership</strong><div>Adding a child does not automatically guarantee it saves into an edited scene. Runtime children are transient unless you deliberately serialize them or author them in the editor.</div></aside>
+
+    </section>
+<section id="exports" class="chapter searchable" data-title="Expose safe controls to designers and to your future self" data-tags="export annotations inspector onready tool getters setters">
+      <div class="chapter-kicker">09 · Inspector and annotations</div>
+      <h2>Expose safe controls to designers and to your future self</h2>
+      <p class="lede">Exported members are stored with the scene or Resource and appear in the Inspector. Annotations turn scripts into usable tools rather than hard-coded black boxes.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Practical exports</h3><div class="code-card"><div class="code-head"><span>Inspector-friendly configuration</span><span class="code-lang">gdscript</span></div><pre><code>extends CharacterBody2D
+
+## Horizontal movement speed in pixels per second.
+@export_range(0.0, 1000.0, 5.0) var speed := 240.0
+@export_group(&quot;Combat&quot;)
+@export_range(1, 500) var max_health := 100
+@export var weapon: WeaponData
+@export_subgroup(&quot;Feedback&quot;)
+@export var hit_sound: AudioStream
+@export var hit_flash: Gradient</code></pre></div></article>
+<article class="card"><h3>Frequently used annotations</h3><div class="table-wrap"><table><tbody>
+<tr><td><code>@export</code></td><td>Expose a stored property</td></tr>
+<tr><td><code>@export_range</code></td><td>Constrain numeric editing</td></tr>
+<tr><td><code>@export_group</code></td><td>Group fields in Inspector</td></tr>
+<tr><td><code>@onready</code></td><td>Initialize just before <code>_ready()</code></td></tr>
+<tr><td><code>@tool</code></td><td>Run a script in the editor</td></tr>
+<tr><td><code>@warning_ignore</code></td><td>Suppress a deliberate warning locally</td></tr>
+<tr><td><code>@rpc</code></td><td>Configure network-callable methods</td></tr>
+</tbody></table></div></article>
+</div>
+<h3>Getters and setters</h3>
+<div class="code-card"><div class="code-head"><span>Centralized invariant</span><span class="code-lang">gdscript</span></div><pre><code>@export var max_health: int = 100
+var health: int = 100:
+    set(value):
+        health = clampi(value, 0, max_health)
+        health_changed.emit(health, max_health)
+    get:
+        return health</code></pre></div>
+<aside class="callout warn"><strong>Setter recursion is handled specially</strong><div>Within a property setter, assigning the property name writes its backing value rather than recursively invoking the setter. Keep setters focused and avoid surprising side effects.</div></aside>
+<details ><summary>Tool script safety</summary><div class="details-body"><p><code>@tool</code> scripts run in the editor. They are useful for previews, procedural authoring, validation, and custom workflows, but they can mutate scenes while you edit them.</p><div class="code-card"><div class="code-head"><span>Editor preview tool</span><span class="code-lang">gdscript</span></div><pre><code>@tool
+extends Node2D
+
+@export var radius := 64.0:
+    set(value):
+        radius = maxf(value, 0.0)
+        queue_redraw()
+
+func _draw() -&gt; void:
+    draw_circle(Vector2.ZERO, radius, Color(0.3, 0.8, 1.0, 0.25))</code></pre></div>
+<p>Save work before experimenting with destructive editor-time automation.</p></div></details>
+
+    </section>
+<section id="signals" class="chapter searchable" data-title="Decouple emitters from listeners" data-tags="signals events connect emit await decoupling">
+      <div class="chapter-kicker">10 · Signals and event architecture</div>
+      <h2>Decouple emitters from listeners</h2>
+      <p class="lede">Signals are first-class event channels. A health component can announce a health change without knowing whether a HUD, sound controller, analytics recorder, or achievement system is listening.</p>
+      
+<div class="diagram-wrap">
+<svg viewBox="0 0 900 300" role="img" aria-label="Signal fan-out diagram">
+ <rect x="55" y="111" width="210" height="72" rx="18" class="svg-box accent"/><text x="160" y="143" text-anchor="middle">HealthComponent</text><text x="160" y="165" text-anchor="middle" class="svg-small">emits health_changed</text>
+ <rect x="625" y="30" width="205" height="56" rx="14" class="svg-box soft"/><text x="728" y="64" text-anchor="middle">HUD updates bar</text>
+ <rect x="625" y="122" width="205" height="56" rx="14" class="svg-box soft"/><text x="728" y="156" text-anchor="middle">Audio plays cue</text>
+ <rect x="625" y="214" width="205" height="56" rx="14" class="svg-box soft"/><text x="728" y="248" text-anchor="middle">Quest tracks event</text>
+ <circle cx="430" cy="147" r="42" class="svg-node"/><text x="430" y="142" text-anchor="middle">signal</text><text x="430" y="162" text-anchor="middle" class="svg-small">fan-out</text>
+ <path d="M265 147 H378" class="svg-line" marker-end="url(#arrow)"/><path d="M472 147 H540 V58 H615" class="svg-line" marker-end="url(#arrow)"/><path d="M472 147 H615" class="svg-line" marker-end="url(#arrow)"/><path d="M472 147 H540 V242 H615" class="svg-line" marker-end="url(#arrow)"/>
+</svg></div>
+<div class="grid two">
+<article class="card"><h3>Declare and emit</h3><div class="code-card"><div class="code-head"><span>Emitter</span><span class="code-lang">gdscript</span></div><pre><code>class_name HealthComponent
+extends Node
+
+signal changed(current: int, maximum: int)
+signal depleted
+
+@export var maximum := 100
+var current := maximum
+
+func damage(amount: int) -&gt; void:
+    current = clampi(current - amount, 0, maximum)
+    changed.emit(current, maximum)
+    if current == 0:
+        depleted.emit()</code></pre></div></article>
+<article class="card"><h3>Connect in code</h3><div class="code-card"><div class="code-head"><span>Listener</span><span class="code-lang">gdscript</span></div><pre><code>@onready var health: HealthComponent = $Health
+@onready var bar: ProgressBar = %HealthBar
+
+func _ready() -&gt; void:
+    health.changed.connect(_on_health_changed)
+    health.depleted.connect(_on_health_depleted)
+
+func _on_health_changed(current: int, maximum: int) -&gt; void:
+    bar.value = 100.0 * current / maximum
+
+func _on_health_depleted() -&gt; void:
+    queue_free()</code></pre></div></article>
+</div>
+<h3>Await a signal</h3>
+<div class="code-card"><div class="code-head"><span>Sequential asynchronous flow</span><span class="code-lang">gdscript</span></div><pre><code>func pause_briefly() -&gt; void:
+    await get_tree().create_timer(0.35).timeout
+    print(&quot;timer finished&quot;)
+
+func wait_for_animation(animation: AnimationPlayer) -&gt; void:
+    animation.play(&quot;open&quot;)
+    await animation.animation_finished
+    print(&quot;door opened&quot;)</code></pre></div>
+<aside class="callout tip"><strong>Signal naming</strong><div>Use past-tense names for events that announce something happened: <code>door_opened</code>, <code>score_changed</code>, <code>item_collected</code>. Use imperative method names for commands: <code>open_door()</code>, <code>add_score()</code>.</div></aside>
+
+    </section>
+<section id="input" class="chapter searchable" data-title="Write responsive 2D movement correctly" data-tags="input movement physics_process delta input map characterbody2d">
+      <div class="chapter-kicker">11 · Input, motion, and frame loops</div>
+      <h2>Write responsive 2D movement correctly</h2>
+      <p class="lede">Input is sampled through configured actions. Put kinematic movement into <code>_physics_process()</code>, multiply time-based changes by <code>delta</code>, and call the motion method appropriate to the node type.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Input Map</h3><p>In Project Settings → Input Map, define semantic actions such as <code>move_left</code>, <code>move_right</code>, <code>jump</code>, and <code>fire</code>. Bind keyboard, controller, or other devices without hard-coding device keys throughout gameplay code.</p></article>
+<article class="card"><h3>Delta</h3><p><code>delta</code> is elapsed time since the prior callback. Multiply rates by delta so behavior remains stable across frame rates.</p></article>
+</div>
+<div class="code-card"><div class="code-head"><span>Responsive top-down movement</span><span class="code-lang">gdscript</span></div><pre><code>class_name Player
+extends CharacterBody2D
+
+@export var speed := 260.0
+@export var acceleration := 1500.0
+@export var friction := 1800.0
+
+func _physics_process(delta: float) -&gt; void:
+    var direction := Input.get_vector(
+        &quot;move_left&quot;, &quot;move_right&quot;, &quot;move_up&quot;, &quot;move_down&quot;
+    )
+    var target_velocity := direction * speed
+    var rate := acceleration if direction != Vector2.ZERO else friction
+    velocity = velocity.move_toward(target_velocity, rate * delta)
+    move_and_slide()</code></pre></div>
+<h3>Input callbacks</h3>
+<div class="code-card"><div class="code-head"><span>Use callbacks for discrete events</span><span class="code-lang">gdscript</span></div><pre><code>func _unhandled_input(event: InputEvent) -&gt; void:
+    if event.is_action_pressed(&quot;pause&quot;):
+        get_tree().paused = not get_tree().paused
+        get_viewport().set_input_as_handled()
+
+func _input(event: InputEvent) -&gt; void:
+    if event is InputEventMouseMotion:
+        _update_aim(event.position)</code></pre></div>
+<aside class="callout info"><strong>Choose the narrowest callback</strong><div>Use action polling for continuous movement. Use input callbacks for discrete event handling. Prefer <code>_unhandled_input()</code> for gameplay actions that UI controls should be allowed to consume first.</div></aside>
+
+    </section>
+<section id="async" class="chapter searchable" data-title="Coordinate actions across time without blocking the main thread" data-tags="await timer tween async signals time">
+      <div class="chapter-kicker">12 · Time, await, timers, and tweens</div>
+      <h2>Coordinate actions across time without blocking the main thread</h2>
+      <p class="lede">Godot’s main loop must stay responsive. Use timers, signals, and tweens instead of sleeps or long blocking loops. <code>await</code> makes event-driven sequences readable without freezing the game.</p>
+      
+<div class="grid two">
+<article class="card"><h3>SceneTreeTimer</h3><div class="code-card"><div class="code-head"><span>One-shot wait</span><span class="code-lang">gdscript</span></div><pre><code>func flash_warning() -&gt; void:
+    warning_label.visible = true
+    await get_tree().create_timer(0.8).timeout
+    warning_label.visible = false</code></pre></div></article>
+<article class="card"><h3>Tween chain</h3><div class="code-card"><div class="code-head"><span>Animated cleanup</span><span class="code-lang">gdscript</span></div><pre><code>func fade_out(node: CanvasItem) -&gt; void:
+    var tween := create_tween()
+    tween.tween_property(node, &quot;modulate:a&quot;, 0.0, 0.35)
+    await tween.finished
+    node.queue_free()</code></pre></div></article>
+</div>
+<h3>Cancellation-aware pattern</h3>
+<div class="code-card"><div class="code-head"><span>Guard resumed work</span><span class="code-lang">gdscript</span></div><pre><code>var action_version := 0
+
+func play_charge_sequence() -&gt; void:
+    action_version += 1
+    var my_version := action_version
+    await get_tree().create_timer(0.6).timeout
+    if my_version != action_version or not is_inside_tree():
+        return
+    _release_charge()
+
+func cancel_charge() -&gt; void:
+    action_version += 1</code></pre></div>
+<aside class="callout warn"><strong>Await resumes later</strong><div>After <code>await</code>, state may have changed. The node could be exiting, a newer action could supersede the old one, or dependencies could be invalid. Re-check assumptions after resumption.</div></aside>
+
+    </section>
+<section id="state-machines" class="chapter searchable" data-title="Make behavior transitions explicit" data-tags="state machine fsm enum match architecture">
+      <div class="chapter-kicker">13 · State machines</div>
+      <h2>Make behavior transitions explicit</h2>
+      <p class="lede">When behavior depends on mode, represent the mode directly. State machines prevent a swarm of booleans from creating impossible combinations.</p>
+      
+<div class="diagram-wrap">
+<svg viewBox="0 0 900 310" role="img" aria-label="Player state machine diagram">
+ <circle cx="160" cy="155" r="66" class="svg-node accent"/><text x="160" y="161" text-anchor="middle">IDLE</text>
+ <circle cx="385" cy="155" r="66" class="svg-node"/><text x="385" y="161" text-anchor="middle">RUN</text>
+ <circle cx="610" cy="82" r="66" class="svg-node"/><text x="610" y="88" text-anchor="middle">JUMP</text>
+ <circle cx="610" cy="228" r="66" class="svg-node"/><text x="610" y="234" text-anchor="middle">FALL</text>
+ <path d="M226 134 H319" class="svg-line" marker-end="url(#arrow)"/><path d="M319 177 H226" class="svg-line" marker-end="url(#arrow)"/>
+ <path d="M438 115 L552 91" class="svg-line" marker-end="url(#arrow)"/><path d="M610 148 V158" class="svg-line" marker-end="url(#arrow)"/><path d="M555 218 L214 178" class="svg-line" marker-end="url(#arrow)"/>
+ <text x="270" y="124" class="svg-small">input</text><text x="267" y="202" class="svg-small">stop</text><text x="486" y="88" class="svg-small">jump</text><text x="625" y="157" class="svg-small">apex</text><text x="370" y="242" class="svg-small">land</text>
+</svg></div>
+<div class="code-card"><div class="code-head"><span>Enum-based finite state machine</span><span class="code-lang">gdscript</span></div><pre><code>enum State { IDLE, RUN, JUMP, FALL }
+var state: State = State.IDLE
+
+func _physics_process(delta: float) -&gt; void:
+    match state:
+        State.IDLE:
+            _tick_idle(delta)
+        State.RUN:
+            _tick_run(delta)
+        State.JUMP:
+            _tick_jump(delta)
+        State.FALL:
+            _tick_fall(delta)
+
+func transition(next: State) -&gt; void:
+    if next == state:
+        return
+    _exit_state(state)
+    state = next
+    _enter_state(state)</code></pre></div>
+<div class="grid two">
+<article class="card"><h3>Enum FSM</h3><p>Good for compact behavior with a small fixed state set.</p></article>
+<article class="card"><h3>Node-based FSM</h3><p>Use child state nodes when each state has substantial independent logic, dependencies, and tests.</p></article>
+</div>
+<aside class="callout tip"><strong>Transition discipline</strong><div>Route transitions through one function. That is the right place for logging, validation, animation triggers, and enter/exit hooks.</div></aside>
+
+    </section>
+<section id="architecture" class="chapter searchable" data-title="Compose systems that remain understandable as the project grows" data-tags="architecture components autoload groups signals resources">
+      <div class="chapter-kicker">14 · Architecture patterns</div>
+      <h2>Compose systems that remain understandable as the project grows</h2>
+      <p class="lede">Good Godot architecture keeps domain boundaries visible. Use scenes for composed entities, Resources for authored data, Autoloads for truly global services, signals for events, and groups for broad tags or fan-out operations.</p>
+      
+<div class="grid three">
+<article class="card"><h3>Component child node</h3><p>Attach reusable capability nodes such as <code>HealthComponent</code>, <code>Hurtbox</code>, <code>Interactor</code>, or <code>Inventory</code>.</p></article>
+<article class="card"><h3>Data-driven Resource</h3><p>Separate tuned content from behavior: weapon stats, item definitions, enemy archetypes, dialogue entries, and abilities.</p></article>
+<article class="card"><h3>Autoload service</h3><p>Use for narrow global facilities: save coordinator, audio routing, scene transition service, or event hub when justified.</p></article>
+</div>
+<h3>Component example</h3>
+<div class="code-card"><div class="code-head"><span>Composition over monoliths</span><span class="code-lang">gdscript</span></div><pre><code># health_component.gd
+class_name HealthComponent
+extends Node
+signal changed(current: int, maximum: int)
+signal depleted
+@export var maximum := 100
+var current := maximum
+
+func damage(amount: int) -&gt; void:
+    current = clampi(current - amount, 0, maximum)
+    changed.emit(current, maximum)
+    if current == 0:
+        depleted.emit()
+
+# enemy.gd
+extends CharacterBody2D
+@onready var health: HealthComponent = $HealthComponent
+
+func _ready() -&gt; void:
+    health.depleted.connect(queue_free)</code></pre></div>
+<h3>Groups for tag-like coordination</h3>
+<div class="code-card"><div class="code-head"><span>SceneTree groups</span><span class="code-lang">gdscript</span></div><pre><code>func _ready() -&gt; void:
+    add_to_group(&quot;enemies&quot;)
+
+func freeze_all_enemies() -&gt; void:
+    get_tree().call_group(&quot;enemies&quot;, &quot;set_physics_process&quot;, false)
+
+func enemy_count() -&gt; int:
+    return get_tree().get_nodes_in_group(&quot;enemies&quot;).size()</code></pre></div>
+<h3>Autoload boundary</h3>
+<div class="code-card"><div class="code-head"><span>Narrow global service</span><span class="code-lang">gdscript</span></div><pre><code># scene_router.gd — configured as an Autoload
+extends Node
+
+func go_to(path: String) -&gt; void:
+    get_tree().change_scene_to_file(path)
+
+# elsewhere
+SceneRouter.go_to(&quot;res://scenes/levels/level_02.tscn&quot;)</code></pre></div>
+<aside class="callout warn"><strong>Global state has a cost</strong><div>Autoloads are convenient but can become invisible dependency containers. Keep their responsibilities small, name them clearly, and avoid moving ordinary entity state into global singletons.</div></aside>
+
+    </section>
+<section id="persistence" class="chapter searchable" data-title="Save only the state that must survive" data-tags="save load json fileaccess user path persistence">
+      <div class="chapter-kicker">15 · Persistence and data loading</div>
+      <h2>Save only the state that must survive</h2>
+      <p class="lede">Persistence is a data-design problem. Decide what is canonical, serialize a small stable representation, validate on load, and keep runtime-only objects out of save files.</p>
+      
+<h3>JSON save file</h3>
+<div class="code-card"><div class="code-head"><span>Versioned JSON persistence</span><span class="code-lang">gdscript</span></div><pre><code>const SAVE_PATH := &quot;user://savegame.json&quot;
+
+func save_game(player: Player) -&gt; void:
+    var payload := {
+        &quot;version&quot;: 1,
+        &quot;player&quot;: {
+            &quot;position&quot;: [player.global_position.x, player.global_position.y],
+            &quot;health&quot;: player.health,
+        },
+    }
+    var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    file.store_string(JSON.stringify(payload, &quot;  &quot;))
+
+func load_game(player: Player) -&gt; void:
+    if not FileAccess.file_exists(SAVE_PATH):
+        return
+    var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+    var parsed = JSON.parse_string(file.get_as_text())
+    if typeof(parsed) != TYPE_DICTIONARY:
+        push_error(&quot;Invalid save data&quot;)
+        return
+    var data: Dictionary = parsed
+    var position: Array = data.get(&quot;player&quot;, {}).get(&quot;position&quot;, [0.0, 0.0])
+    player.global_position = Vector2(position[0], position[1])</code></pre></div>
+<div class="grid two">
+<article class="card"><h3><code>res://</code></h3><p>Project resources packaged with the game. Use for authored content and assets.</p></article>
+<article class="card"><h3><code>user://</code></h3><p>Writable per-user storage. Use for saves, settings, logs, and generated data.</p></article>
+</div>
+<aside class="callout tip"><strong>Add a version immediately</strong><div>A save schema version costs little and gives you a clean place to add migrations when the project evolves.</div></aside>
+<details ><summary>Resource-based persistence</summary><div class="details-body"><p>Custom Resources can be saved and loaded with <code>ResourceSaver</code> and <code>ResourceLoader</code>. They are useful for trusted local data and editor-authored content. For user-modifiable or externally exchanged data, explicit serialization and validation are easier to audit.</p></div></details>
+
+    </section>
+<section id="debugging" class="chapter searchable" data-title="Make failures local, visible, and reproducible" data-tags="debug warnings assert testing errors breakpoints">
+      <div class="chapter-kicker">16 · Debugging, warnings, and testing seams</div>
+      <h2>Make failures local, visible, and reproducible</h2>
+      <p class="lede">The GDScript warning system complements typing. Use warnings, assertions, clear errors, and small deterministic helpers to catch defects near their source.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Development checks</h3><div class="code-card"><div class="code-head"><span>Assertions and diagnostics</span><span class="code-lang">gdscript</span></div><pre><code>func spend(cost: int) -&gt; void:
+    assert(cost &gt;= 0, &quot;Cost must not be negative&quot;)
+    if cost &gt; credits:
+        push_warning(&quot;Insufficient credits&quot;)
+        return
+    credits -= cost
+
+func load_required_scene(path: String) -&gt; PackedScene:
+    var scene := load(path) as PackedScene
+    if scene == null:
+        push_error(&quot;Missing scene: %s&quot; % path)
+    return scene</code></pre></div></article>
+<article class="card"><h3>Pure helper seam</h3><div class="code-card"><div class="code-head"><span>Deterministic logic is easy to verify</span><span class="code-lang">gdscript</span></div><pre><code>class_name DamageFormula
+extends RefCounted
+
+static func calculate(base: int, armor: int) -&gt; int:
+    return maxi(base - armor, 1)
+
+func _ready() -&gt; void:
+    assert(DamageFormula.calculate(10, 3) == 7)
+    assert(DamageFormula.calculate(2, 99) == 1)</code></pre></div></article>
+</div>
+<h3>Debugging sequence</h3>
+<div class="steps">
+ <div><b>1</b><span>Reproduce the smallest failing behavior.</span></div>
+ <div><b>2</b><span>Read the debugger error and stack trace before editing.</span></div>
+ <div><b>3</b><span>Inspect the Remote tree, node state, and signal connections.</span></div>
+ <div><b>4</b><span>Add a targeted breakpoint, assertion, or diagnostic.</span></div>
+ <div><b>5</b><span>Fix the violated assumption, then remove noisy diagnostics.</span></div>
+</div>
+<aside class="callout info"><strong>Warnings are configurable</strong><div>Godot exposes GDScript warning settings in Project Settings. Treat warnings as design feedback, not decorative noise.</div></aside>
+
+    </section>
+<section id="performance" class="chapter searchable" data-title="Optimize measured bottlenecks, not imagined ones" data-tags="performance profiler memory optimization cache queue_free">
+      <div class="chapter-kicker">17 · Performance and memory</div>
+      <h2>Optimize measured bottlenecks, not imagined ones</h2>
+      <p class="lede">Most gameplay code belongs in GDScript. Problems usually come from doing too much work too often, allocating inside hot loops, traversing the tree repeatedly, or using an unnecessarily expensive algorithm.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Before</h3><div class="code-card"><div class="code-head"><span>Repeated discovery every frame</span><span class="code-lang">gdscript</span></div><pre><code>func _process(_delta: float) -&gt; void:
+    for enemy in get_tree().get_nodes_in_group(&quot;enemies&quot;):
+        if global_position.distance_to(enemy.global_position) &lt; 30.0:
+            enemy.damage(1)</code></pre></div></article>
+<article class="card"><h3>After</h3><div class="code-card"><div class="code-head"><span>Event-driven maintained set</span><span class="code-lang">gdscript</span></div><pre><code>var nearby: Array[Enemy] = []
+
+func _on_area_body_entered(body: Node) -&gt; void:
+    if body is Enemy:
+        nearby.append(body)
+
+func _on_area_body_exited(body: Node) -&gt; void:
+    nearby.erase(body)
+
+func apply_aura_tick() -&gt; void:
+    for enemy in nearby:
+        enemy.damage(1)</code></pre></div></article>
+</div>
+<h3>Optimization order</h3>
+<ol class="dense"><li>Use the profiler and debugger monitors.</li><li>Reduce frequency: event-driven updates, timers, dirty flags, spatial filtering.</li><li>Reduce amount of work: cache stable references, use appropriate data structures, avoid redundant tree searches.</li><li>Reduce allocations in hot paths.</li><li>Move only verified hot kernels to a lower-level boundary if needed.</li></ol>
+<div class="grid three">
+<article class="card"><h3>Node lifetime</h3><p>Use <code>queue_free()</code> for nodes. Be careful with references after deletion. Check <code>is_instance_valid()</code> when holding references that may outlive their targets.</p></article>
+<article class="card"><h3>Resource reuse</h3><p>Resources are reference-counted and shareable. Duplicate intentionally when each instance needs independent mutable data.</p></article>
+<article class="card"><h3>Object pooling</h3><p>Use pooling only after profiling identifies churn or allocation pressure. Pooling adds lifecycle complexity.</p></article>
+</div>
+
+    </section>
+<section id="advanced" class="chapter searchable" data-title="Static members, documentation, tool scripts, RPCs, threads, and native escape hatches" data-tags="advanced static documentation rpc multiplayer thread gdextension">
+      <div class="chapter-kicker">18 · Advanced language and engine boundaries</div>
+      <h2>Static members, documentation, tool scripts, RPCs, threads, and native escape hatches</h2>
+      <p class="lede">Advanced features are useful when they solve a specific problem. Add them deliberately and keep authority boundaries explicit.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Static members</h3><div class="code-card"><div class="code-head"><span>Class-level state and behavior</span><span class="code-lang">gdscript</span></div><pre><code>class_name Difficulty
+extends RefCounted
+
+static var multiplier := 1.0
+
+static func scale_damage(base: int) -&gt; int:
+    return roundi(base * multiplier)</code></pre></div></article>
+<article class="card"><h3>Documentation comments</h3><div class="code-card"><div class="code-head"><span>Editor-integrated documentation</span><span class="code-lang">gdscript</span></div><pre><code>## Inventory service for stackable [ItemData] resources.
+class_name Inventory
+extends Node
+
+## Emitted after an item quantity changes.
+signal quantity_changed(item_id: StringName, amount: int)
+
+## Adds [param amount] copies of [param item].
+func add(item: ItemData, amount: int = 1) -&gt; void:
+    pass</code></pre></div></article>
+</div>
+<h3>RPC sketch for multiplayer</h3>
+<div class="code-card"><div class="code-head"><span>Validate network-originated requests</span><span class="code-lang">gdscript</span></div><pre><code>@rpc(&quot;any_peer&quot;, &quot;call_local&quot;, &quot;reliable&quot;)
+func request_interaction(target_path: NodePath) -&gt; void:
+    var sender := multiplayer.get_remote_sender_id()
+    var target := get_node_or_null(target_path)
+    if not _is_valid_interaction(sender, target):
+        return
+    target.interact(sender)</code></pre></div>
+<aside class="callout warn"><strong>Never trust remote input</strong><div>RPC configuration controls who may call a method and how delivery behaves. Your method must still validate authority, object identity, timing, and game rules.</div></aside>
+<h3>Threads: narrow use only</h3>
+<div class="code-card"><div class="code-head"><span>Threaded pure work boundary</span><span class="code-lang">gdscript</span></div><pre><code>var worker := Thread.new()
+
+func start_generation() -&gt; void:
+    worker.start(_generate_data)
+
+func _generate_data() -&gt; Dictionary:
+    # Keep worker code away from ordinary scene-tree mutation.
+    return {&quot;result&quot;: _expensive_pure_calculation()}
+
+func _exit_tree() -&gt; void:
+    if worker.is_started():
+        worker.wait_to_finish()</code></pre></div>
+<div class="grid two">
+<article class="card"><h3>When to consider GDExtension</h3><p>Measured CPU-bound kernels, native library integration, platform interfaces, or reusable engine-level modules.</p></article>
+<article class="card"><h3>When not to</h3><p>Ordinary gameplay, premature optimization, avoiding basic architecture work, or because native code appears more serious.</p></article>
+</div>
+
+    </section>
+<section id="mini-project" class="chapter searchable" data-title="Build a small reusable interaction loop" data-tags="project tutorial health hud signals composition input">
+      <div class="chapter-kicker">19 · Complete mini-project</div>
+      <h2>Build a small reusable interaction loop</h2>
+      <p class="lede">This compact example ties together typed scripts, Resources, exported properties, signals, composition, input handling, scene references, and UI updates. It is deliberately small enough to reconstruct from scratch.</p>
+      
+<h3>Scene tree</h3>
+<div class="code-card"><div class="code-head"><span>Mini-project tree</span><span class="code-lang">text</span></div><pre><code>Main (Node2D)
+├── Player (CharacterBody2D) [player.gd]
+│   ├── Sprite2D
+│   ├── CollisionShape2D
+│   └── Health (Node) [health_component.gd]
+├── DamageZone (Area2D) [damage_zone.gd]
+│   └── CollisionShape2D
+└── HUD (CanvasLayer) [hud.gd]
+    └── MarginContainer
+        └── HealthBar (ProgressBar)</code></pre></div>
+<div class="grid two">
+<article class="card"><h3>health_component.gd</h3><div class="code-card"><div class="code-head"><span>Reusable health component</span><span class="code-lang">gdscript</span></div><pre><code>class_name HealthComponent
+extends Node
+
+signal changed(current: int, maximum: int)
+signal depleted
+
+@export_range(1, 500) var maximum := 100
+@onready var current := maximum
+
+func damage(amount: int) -&gt; void:
+    if amount &lt;= 0 or current == 0:
+        return
+    current = clampi(current - amount, 0, maximum)
+    changed.emit(current, maximum)
+    if current == 0:
+        depleted.emit()</code></pre></div></article>
+<article class="card"><h3>player.gd</h3><div class="code-card"><div class="code-head"><span>Player movement and reaction</span><span class="code-lang">gdscript</span></div><pre><code>class_name Player
+extends CharacterBody2D
+
+@export var speed := 240.0
+@onready var health: HealthComponent = $Health
+
+func _ready() -&gt; void:
+    health.depleted.connect(_on_depleted)
+
+func _physics_process(_delta: float) -&gt; void:
+    var direction := Input.get_vector(
+        &quot;move_left&quot;, &quot;move_right&quot;, &quot;move_up&quot;, &quot;move_down&quot;
+    )
+    velocity = direction * speed
+    move_and_slide()
+
+func _on_depleted() -&gt; void:
+    set_physics_process(false)
+    hide()</code></pre></div></article>
+<article class="card"><h3>damage_zone.gd</h3><div class="code-card"><div class="code-head"><span>Hazard area</span><span class="code-lang">gdscript</span></div><pre><code>extends Area2D
+
+@export_range(1, 100) var damage := 10
+@export var cooldown := 0.5
+var ready_to_damage := true
+
+func _on_body_entered(body: Node) -&gt; void:
+    if not ready_to_damage or not body is Player:
+        return
+    ready_to_damage = false
+    var player := body as Player
+    player.health.damage(damage)
+    await get_tree().create_timer(cooldown).timeout
+    ready_to_damage = true</code></pre></div></article>
+<article class="card"><h3>hud.gd</h3><div class="code-card"><div class="code-head"><span>Signal-driven HUD</span><span class="code-lang">gdscript</span></div><pre><code>extends CanvasLayer
+
+@export var player: Player
+@onready var bar: ProgressBar = %HealthBar
+
+func _ready() -&gt; void:
+    player.health.changed.connect(_on_health_changed)
+    _on_health_changed(player.health.current, player.health.maximum)
+
+func _on_health_changed(current: int, maximum: int) -&gt; void:
+    bar.value = 100.0 * current / maximum</code></pre></div></article>
+</div>
+<h3>Build checklist</h3>
+<div class="checklist">
+<label><input type="checkbox" data-progress> Define the four Input Map actions.</label>
+<label><input type="checkbox" data-progress> Attach scripts to the matching nodes.</label>
+<label><input type="checkbox" data-progress> Connect <code>DamageZone.body_entered</code> to <code>_on_body_entered</code>.</label>
+<label><input type="checkbox" data-progress> Drag Player into HUD’s exported player field.</label>
+<label><input type="checkbox" data-progress> Run, enter the damage zone, and verify the HUD changes.</label>
+</div>
+
+    </section>
+<section id="style" class="chapter searchable" data-title="Keep code legible under pressure" data-tags="style guide naming review conventions quality">
+      <div class="chapter-kicker">20 · Style guide and review checklist</div>
+      <h2>Keep code legible under pressure</h2>
+      <p class="lede">Style is not cosmetic. Consistent names and file structure reduce search cost, improve reviews, and make errors easier to spot.</p>
+      
+<div class="table-wrap"><table><thead><tr><th>Thing</th><th>Convention</th><th>Example</th></tr></thead><tbody>
+<tr><td>Files</td><td>snake_case</td><td><code>health_component.gd</code></td></tr>
+<tr><td>Variables and functions</td><td>snake_case</td><td><code>current_health</code>, <code>take_damage()</code></td></tr>
+<tr><td>Classes and node names</td><td>PascalCase</td><td><code>HealthComponent</code>, <code>DamageZone</code></td></tr>
+<tr><td>Constants</td><td>CONSTANT_CASE</td><td><code>MAX_RETRIES</code></td></tr>
+<tr><td>Signals</td><td>past tense</td><td><code>health_changed</code>, <code>door_opened</code></td></tr>
+<tr><td>Private helpers</td><td>leading underscore</td><td><code>_recalculate_path()</code></td></tr>
+</tbody></table></div>
+<h3>Suggested script order</h3>
+<div class="code-card"><div class="code-head"><span>Readable member order</span><span class="code-lang">gdscript</span></div><pre><code>@tool
+class_name Example
+extends Node
+
+signal changed
+
+enum State { IDLE, ACTIVE }
+
+const MAX_COUNT := 10
+
+@export var label := &quot;Example&quot;
+var state := State.IDLE
+@onready var child: Node = $Child
+
+func _ready() -&gt; void:
+    pass
+
+func activate() -&gt; void:
+    pass
+
+func _private_helper() -&gt; void:
+    pass</code></pre></div>
+<div class="checklist">
+<label><input type="checkbox" data-progress> Public behavior has typed parameters and returns.</label>
+<label><input type="checkbox" data-progress> Signal names describe completed events.</label>
+<label><input type="checkbox" data-progress> Exported properties have safe defaults and useful ranges.</label>
+<label><input type="checkbox" data-progress> Hot-loop work is justified and measured.</label>
+<label><input type="checkbox" data-progress> Global state is narrow and intentional.</label>
+<label><input type="checkbox" data-progress> Save data is versioned and validated.</label>
+</div>
+
+    </section>
+<section id="quiz" class="chapter searchable" data-title="Test whether the concepts are operational" data-tags="quiz knowledge check review">
+      <div class="chapter-kicker">21 · Knowledge check</div>
+      <h2>Test whether the concepts are operational</h2>
+      <p class="lede">Use the questions below after working through the mini-project. Each answer includes the design reason, not merely the syntax.</p>
+      
+<div class="quiz" data-quiz>
+ <article class="quiz-item"><h3>1. Which callback should normally drive CharacterBody2D motion?</h3><div class="quiz-options"><button data-correct="false">_ready()</button><button data-correct="true">_physics_process(delta)</button><button data-correct="false">_exit_tree()</button></div><p class="quiz-result"></p></article>
+ <article class="quiz-item"><h3>2. What is the preferred routine removal path for a node?</h3><div class="quiz-options"><button data-correct="false">Delete the variable</button><button data-correct="true">queue_free()</button><button data-correct="false">Set visible = false</button></div><p class="quiz-result"></p></article>
+ <article class="quiz-item"><h3>3. Which construct best exposes tunable authored data in the Inspector?</h3><div class="quiz-options"><button data-correct="true">An exported property or Resource field</button><button data-correct="false">A comment-only constant</button><button data-correct="false">A hidden local variable</button></div><p class="quiz-result"></p></article>
+ <article class="quiz-item"><h3>4. Why re-check state after await?</h3><div class="quiz-options"><button data-correct="false">await restarts the engine</button><button data-correct="true">Execution resumes later and assumptions may no longer hold</button><button data-correct="false">await converts every variable to String</button></div><p class="quiz-result"></p></article>
+ <article class="quiz-item"><h3>5. What is the first performance action?</h3><div class="quiz-options"><button data-correct="false">Rewrite gameplay in C++</button><button data-correct="true">Profile and identify the actual bottleneck</button><button data-correct="false">Pool every node</button></div><p class="quiz-result"></p></article>
+</div>
+
+    </section>
+<section id="cheatsheet" class="chapter searchable" data-title="Compact GDScript cheat sheet" data-tags="cheat sheet reference quick lookup">
+      <div class="chapter-kicker">22 · Desk reference</div>
+      <h2>Compact GDScript cheat sheet</h2>
+      <p class="lede">Use this as a quick lookup after completing the learning path.</p>
+      
+<div class="grid two">
+<article class="card"><h3>Script skeleton</h3><div class="code-card"><div class="code-head"><span>Skeleton</span><span class="code-lang">gdscript</span></div><pre><code>class_name MyNode
+extends Node
+
+signal completed(result: int)
+@export var count := 1
+@onready var child: Node = $Child
+
+func _ready() -&gt; void:
+    pass</code></pre></div></article>
+<article class="card"><h3>Scene operations</h3><div class="code-card"><div class="code-head"><span>Nodes and scenes</span><span class="code-lang">gdscript</span></div><pre><code>const SCENE := preload(&quot;res://thing.tscn&quot;)
+var thing := SCENE.instantiate()
+add_child(thing)
+thing.queue_free()
+var node := get_node_or_null(&quot;Path/To/Node&quot;)</code></pre></div></article>
+<article class="card"><h3>Signal operations</h3><div class="code-card"><div class="code-head"><span>Signals</span><span class="code-lang">gdscript</span></div><pre><code>signal changed(value: int)
+changed.emit(3)
+changed.connect(_on_changed)
+await changed
+
+func _on_changed(value: int) -&gt; void:
+    print(value)</code></pre></div></article>
+<article class="card"><h3>Containers</h3><div class="code-card"><div class="code-head"><span>Arrays and dictionaries</span><span class="code-lang">gdscript</span></div><pre><code>var items: Array[ItemData] = []
+items.append(item)
+items.erase(item)
+
+var by_id: Dictionary[StringName, ItemData] = {}
+by_id[item.id] = item
+var found := by_id.get(&amp;&quot;potion&quot;)</code></pre></div></article>
+<article class="card"><h3>Diagnostics</h3><div class="code-card"><div class="code-head"><span>Debug output</span><span class="code-lang">gdscript</span></div><pre><code>assert(amount &gt;= 0)
+push_warning(&quot;Unexpected but survivable&quot;)
+push_error(&quot;Operation failed&quot;)
+print_debug(&quot;value = &quot;, value)
+print_stack()</code></pre></div></article>
+<article class="card"><h3>Files and JSON</h3><div class="code-card"><div class="code-head"><span>Persistence boundary</span><span class="code-lang">gdscript</span></div><pre><code>var file := FileAccess.open(&quot;user://data.json&quot;, FileAccess.WRITE)
+file.store_string(JSON.stringify(payload))
+
+var parsed = JSON.parse_string(text)
+if typeof(parsed) == TYPE_DICTIONARY:
+    var data: Dictionary = parsed</code></pre></div></article>
+</div>
+
+    </section>
+<section id="references" class="chapter searchable" data-title="Primary-source links and next steps" data-tags="references official docs links godot">
+      <div class="chapter-kicker">23 · Official references</div>
+      <h2>Primary-source links and next steps</h2>
+      <p class="lede">This guide is a map, not a replacement for the engine documentation. Use the official stable documentation when you need exhaustive API details or when a minor release changes behavior.</p>
+      
+<div class="reference-grid">
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html" target="_blank" rel="noopener"><strong>GDScript reference</strong><span>Syntax, annotations, keywords, operators, literals, classes</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html" target="_blank" rel="noopener"><strong>Static typing</strong><span>Typed variables, functions, containers, safety trade-offs</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_exports.html" target="_blank" rel="noopener"><strong>Exported properties</strong><span>Inspector-visible data and annotations</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html" target="_blank" rel="noopener"><strong>Style guide</strong><span>Formatting, naming, ordering, and conventions</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/warning_system.html" target="_blank" rel="noopener"><strong>Warning system</strong><span>Configuration and static-analysis feedback</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/nodes_and_scene_instances.html" target="_blank" rel="noopener"><strong>Nodes and scene instances</strong><span>Tree references, creation, instantiation, and deletion</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html" target="_blank" rel="noopener"><strong>Resources</strong><span>Reusable data objects and custom Resources</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/scripting/groups.html" target="_blank" rel="noopener"><strong>Groups</strong><span>Tag-like scene-tree coordination</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/tutorials/best_practices/index.html" target="_blank" rel="noopener"><strong>Best practices</strong><span>Scene organization, object design, data, logic, and global state</span></a>
+<a class="ref-card" href="https://docs.godotengine.org/en/stable/engine_details/file_formats/gdscript_grammar.html" target="_blank" rel="noopener"><strong>Formal grammar</strong><span>EBNF reference for tooling and language details</span></a>
+</div>
+
+    </section>
+</main>
+<footer class="footer">Built as a self-contained study file. Technical baseline: official Godot stable documentation for the Godot 4.6 generation. Use the linked official references for exhaustive API coverage.</footer>
+</div>
+</div>
+<script>
+(() => {
+ const qs=(s,r=document)=>r.querySelector(s), qsa=(s,r=document)=>[...r.querySelectorAll(s)];
+ // Copy buttons
+ qsa('.code-card').forEach(card=>{ const b=document.createElement('button'); b.className='copy-btn'; b.textContent='Copy'; b.addEventListener('click',async()=>{ const text=qs('code',card).innerText; try{ await navigator.clipboard.writeText(text); }catch(e){ const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1200); }); card.appendChild(b); });
+ // Search
+ const search=qs('#search'), chapters=qsa('.searchable'), noResults=qs('#no-results');
+ search.addEventListener('input',()=>{ const term=search.value.trim().toLowerCase(); let shown=0; chapters.forEach(ch=>{ const text=(ch.dataset.title+' '+ch.dataset.tags+' '+ch.innerText).toLowerCase(); const ok=!term||text.includes(term); ch.classList.toggle('hidden',!ok); if(ok) shown++; }); noResults.style.display=shown?'none':'block'; });
+ // Persistent checklist progress
+ const checks=qsa('[data-progress]'), fill=qs('#progress-fill'), label=qs('#progress-label');
+ function updateProgress(){ const done=checks.filter(c=>c.checked).length; const pct=checks.length?Math.round(100*done/checks.length):0; fill.style.width=pct+'%'; label.textContent=pct+'%'; try{ localStorage.setItem('gdscript-guide-progress',JSON.stringify(checks.map(c=>c.checked))); }catch(e){} }
+ try{ const saved=JSON.parse(localStorage.getItem('gdscript-guide-progress')||'[]'); checks.forEach((c,i)=>c.checked=!!saved[i]); }catch(e){}
+ checks.forEach(c=>c.addEventListener('change',updateProgress)); updateProgress();
+ // Lifecycle explorer
+ const lifeText={ enter:['_enter_tree()','The node has entered the active tree. Children may not all be ready yet. Use for tree-registration work that must occur early.'], ready:['_ready()','The node and its children are ready. Resolve child references with @onready and start ordinary setup here.'], process:['_process(delta)','Runs on rendered frames when processing is enabled. Use for visual updates and frame-rate-independent non-physics behavior.'], physics:['_physics_process(delta)','Runs on the fixed physics cadence. Use for CharacterBody motion and physics-sensitive logic.'], exit:['_exit_tree()','Runs as the node leaves the tree. Disconnect external relationships and finish cleanup-sensitive work here.'] };
+ qsa('.life').forEach(b=>b.addEventListener('click',()=>{ qsa('.life').forEach(x=>x.classList.remove('active')); b.classList.add('active'); const [h,p]=lifeText[b.dataset.life]; qs('#life-panel').innerHTML='<strong>'+h+'</strong><p>'+p+'</p>'; }));
+ // Quiz
+ qsa('.quiz-options button').forEach(b=>b.addEventListener('click',()=>{ const item=b.closest('.quiz-item'); qsa('button',item).forEach(x=>x.classList.remove('correct','wrong')); const correct=b.dataset.correct==='true'; b.classList.add(correct?'correct':'wrong'); qs('.quiz-result',item).textContent=correct?'Correct.':'Not quite. Review the related chapter and try again.'; }));
+ // Active nav chapter
+ const links=qsa('#nav a'); const byId=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+ const observer=new IntersectionObserver(entries=>{ entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio).slice(0,1).forEach(e=>{ links.forEach(a=>a.classList.remove('active')); const a=byId.get(e.target.id); if(a) a.classList.add('active'); }); },{rootMargin:'-20% 0px -65% 0px',threshold:[0,.1,.5]});
+ chapters.forEach(ch=>observer.observe(ch));
+})();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lua A-to-Z — Interactive Field Guide</title>
+<style>
+:root{
+  --bg:#08111d; --panel:#0d1a2a; --panel2:#10223a; --ink:#e7eff9; --muted:#9fb1c8;
+  --line:#24415f; --a:#68d5ff; --b:#b7f36b; --c:#ffcf70; --danger:#ff8893; --purple:#c9a4ff;
+  --code:#07101b; --shadow:0 16px 40px rgba(0,0,0,.3); --radius:16px;
+}
+:root.light{--bg:#eef5fb;--panel:#ffffff;--panel2:#f3f8fc;--ink:#10233a;--muted:#50657c;--line:#cbd9e6;--a:#006ea5;--b:#317600;--c:#8a5700;--danger:#a32035;--purple:#673ab7;--code:#f3f7fb;--shadow:0 14px 30px rgba(40,70,100,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,var(--bg),#091627 54%,var(--bg));color:var(--ink);font:15px/1.58 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:var(--a)}
+#progress{position:fixed;z-index:20;left:0;top:0;height:4px;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--c))}
+header{padding:46px 28px 24px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 10% 0,rgba(104,213,255,.18),transparent 34%),radial-gradient(circle at 80% 10%,rgba(183,243,107,.09),transparent 28%)}
+.wrap{max-width:1500px;margin:auto}.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:center}.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--b);font-size:12px;font-weight:800}.hero h1{font-size:clamp(38px,6vw,76px);line-height:.95;margin:10px 0 14px}.lede{max-width:900px;font-size:18px;color:var(--muted)}
+.moon{width:260px;height:260px;border-radius:50%;margin:auto;background:radial-gradient(circle at 35% 30%,#d9f6ff 0 9%,#87daf5 15%,#3289ba 55%,#113b66 78%,#061321 100%);box-shadow:0 0 70px rgba(104,213,255,.28);position:relative;overflow:hidden}.moon:before,.moon:after{content:"";position:absolute;border-radius:50%;background:rgba(6,19,33,.18)}.moon:before{width:88px;height:88px;left:32px;top:84px}.moon:after{width:52px;height:52px;right:40px;top:36px}
+.controls{position:sticky;top:4px;z-index:12;background:rgba(8,17,29,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}:root.light .controls{background:rgba(238,245,251,.93)}.controlbar{max-width:1500px;margin:auto;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.search{min-width:280px;flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 16px}.btn,.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit}.btn:hover,.chip:hover,.chip.active{border-color:var(--a);box-shadow:0 0 0 2px rgba(104,213,255,.14)}
+.layout{max-width:1500px;margin:auto;padding:24px 20px 56px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px}nav{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 9px;border-radius:9px;font-size:13px}nav a:hover,nav a.current{color:var(--ink);background:var(--panel2)}nav .group{padding:10px 8px 3px;color:var(--b);font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+main{min-width:0}.section{scroll-margin-top:85px;background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}.section h2{font-size:28px;line-height:1.1;margin:0 0 8px}.section h3{margin:22px 0 7px;color:var(--a);font-size:19px}.section h4{margin:16px 0 5px;color:var(--b)}.section p{margin:7px 0}.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;color:var(--c);font-size:11px;padding:2px 7px;margin:2px}.v55{color:var(--b)}.warning{border-left:4px solid var(--c);background:rgba(255,207,112,.08);padding:10px 12px;border-radius:8px}.danger{border-left:4px solid var(--danger);background:rgba(255,136,147,.08);padding:10px 12px;border-radius:8px}.note{border-left:4px solid var(--a);background:rgba(104,213,255,.07);padding:10px 12px;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{border:1px solid var(--line);background:rgba(0,0,0,.09);padding:14px;border-radius:12px}.card h4{margin:0 0 5px}.card p{font-size:14px}.kpi{font-size:25px;font-weight:800;color:var(--a)}
+pre{position:relative;overflow:auto;background:var(--code);border:1px solid var(--line);padding:14px;border-radius:11px;color:#dbeaff;line-height:1.5} :root.light pre{color:#17334f}code{font-family:"Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}.inline{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px}.copy{position:absolute;right:8px;top:8px;font-size:11px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:7px;padding:4px 7px;cursor:pointer}.out{white-space:pre-wrap;background:rgba(183,243,107,.06);border:1px dashed var(--b);border-radius:9px;padding:10px;font-family:ui-monospace,monospace;color:var(--b);min-height:42px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.scroll{overflow:auto}.matrix{width:100%;border-collapse:collapse;font-size:13px}.matrix th,.matrix td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.matrix th{background:rgba(104,213,255,.08);color:var(--a)}
+details{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0;background:rgba(0,0,0,.07)}summary{cursor:pointer;color:var(--a);font-weight:700}.diagram{overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(0,0,0,.08)}svg{max-width:100%;height:auto}.node{fill:var(--panel2);stroke:var(--a);stroke-width:2}.node2{fill:var(--panel2);stroke:var(--b);stroke-width:2}.line{stroke:var(--muted);stroke-width:2;marker-end:url(#arrow)}.svgtext{fill:var(--ink);font:14px system-ui}.svgsub{fill:var(--muted);font:12px system-ui}
+.play{border:1px solid var(--line);border-radius:12px;padding:13px;background:rgba(0,0,0,.08)}textarea,input,select{width:100%;border:1px solid var(--line);background:var(--code);color:var(--ink);border-radius:8px;padding:9px;font:13px ui-monospace,monospace}input[type=range]{padding:0}.play .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.play .row>*{width:auto}.stack{display:flex;gap:6px;flex-wrap:wrap;min-height:68px;align-items:flex-end;padding:8px;background:var(--code);border:1px solid var(--line);border-radius:9px}.stack span{border:1px solid var(--a);padding:8px;border-radius:8px;background:rgba(104,213,255,.1);min-width:72px;text-align:center}.timeline{display:flex;gap:8px;flex-wrap:wrap}.timeline .step{border:1px solid var(--line);padding:8px 11px;border-radius:999px;color:var(--muted)}.timeline .step.on{border-color:var(--b);color:var(--b);background:rgba(183,243,107,.07)}
+.quiz label{display:block;margin:5px 0}.score{font-size:22px;color:var(--b);font-weight:800}.foot{max-width:1500px;margin:auto;padding:0 20px 50px;color:var(--muted)}.hide{display:none!important}.checklist label{display:block;padding:4px}.checklist input{width:auto;margin-right:7px}.small{font-size:13px}.two{columns:2;column-gap:24px}.two li{break-inside:avoid}.pill{display:inline-block;background:rgba(104,213,255,.09);border:1px solid var(--line);padding:2px 7px;border-radius:20px;font-size:12px}.kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 5px}
+@media(max-width:930px){.hero{grid-template-columns:1fr}.moon{display:none}.layout{grid-template-columns:1fr}nav{position:relative;top:0;max-height:none}.cols{grid-template-columns:1fr}.two{columns:1}.section{padding:17px}.controlbar{padding:8px 12px}}
+@media print{.controls,nav,.copy,.btn,.chip{display:none!important}.layout{display:block}.section{box-shadow:none;break-inside:avoid;background:#fff;color:#000}.section p,.muted{color:#333}body{background:#fff}.out{color:#184d00}.inline,pre{border:1px solid #bbb;background:#f6f6f6;color:#111}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="lua">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="lua" data-library-root="../../">
+<div id="progress"></div>
+<header><div class="wrap hero"><div><div class="eyebrow">Interactive field guide · Lua 5.5 baseline</div><h1>Lua<br>A-to-Z</h1><p class="lede">A dense, staged route from first expression to embedding, metaprogramming, coroutine-driven systems, performance reasoning, and production design. The guide emphasizes Lua’s small semantic core: functions, tables, lexical scope, environments, metatables, and the host boundary.</p><div><span class="tag">Beginner → advanced</span><span class="tag">Offline-capable</span><span class="tag">Interactive visuals</span><span class="tag">Lua 5.5</span><span class="tag">5.4 + LuaJIT notes</span></div></div><div class="moon" aria-label="stylized moon"></div></div></header>
+<div class="controls"><div class="controlbar"><input id="search" class="search" placeholder="Filter sections… try: coroutine, metatable, C API, closure" aria-label="Filter guide"/><button class="btn" id="theme">Toggle theme</button><button class="btn" id="expand">Open details</button><button class="btn" id="reset">Reset progress</button><span class="muted small" id="match"></span></div></div>
+<div class="layout">
+<nav id="toc" aria-label="Table of contents">
+<div class="group">Orientation</div><a href="#map">0. Map of the language</a><a href="#setup">1. Install and run</a><a href="#syntax">2. Syntax and chunks</a>
+<div class="group">Core semantics</div><a href="#values">3. Values and types</a><a href="#control">4. Operators and control</a><a href="#functions">5. Functions and returns</a><a href="#tables">6. Tables</a><a href="#scope">7. Scope, closures, environments</a>
+<div class="group">Composition</div><a href="#modules">8. Modules and packages</a><a href="#errors">9. Errors and cleanup</a><a href="#meta">10. Metatables</a><a href="#objects">11. Object patterns</a><a href="#coroutines">12. Coroutines</a>
+<div class="group">Systems</div><a href="#io">13. Files, OS, strings</a><a href="#debug">14. Debugging and tests</a><a href="#performance">15. Performance and GC</a><a href="#embedding">16. C API and embedding</a><a href="#compat">17. Compatibility</a><a href="#architecture">18. Design patterns</a>
+<div class="group">Reference</div><a href="#cookbook">19. Cookbook</a><a href="#pitfalls">20. Pitfalls</a><a href="#exercises">21. Exercises</a><a href="#reference">22. Compact reference</a><a href="#sources">23. Sources</a>
+</nav>
+<main id="content">
+<section class="section" id="map"><h2>0. Map of the language</h2><p>Lua is deliberately compact. It is dynamically typed, garbage-collected, multi-paradigm, and designed both as a stand-alone language and as an embeddable extension language. Its implementation uses a register-based virtual machine. The simplest mental model is: <strong>values flow through functions; structured state lives in tables; behavior can be redirected through metatables; the host decides the outer world.</strong></p>
+<div class="grid"><div class="card"><div class="kpi">8</div><h4>Everyday value types</h4><p><code>nil</code>, boolean, number, string, function, table, userdata, thread. C API work also distinguishes light userdata.</p></div><div class="card"><div class="kpi">1</div><h4>Universal container</h4><p>The table is an associative array. It can act as a list, map, record, namespace, graph node, prototype, cache, or dispatch table.</p></div><div class="card"><div class="kpi">3</div><h4>Primary composition tools</h4><p>Functions, closures, and tables. Classes, iterators, modules, and data models are patterns built from them.</p></div><div class="card"><div class="kpi">2</div><h4>Execution contexts</h4><p>Run Lua directly with the interpreter or embed the library in a host application.</p></div></div>
+<h3>Visual: semantic center of gravity</h3><div class="diagram"><svg viewBox="0 0 920 330" role="img" aria-label="Lua concepts diagram"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs><path class="line" d="M220 170 L380 95"/><path class="line" d="M220 170 L380 245"/><path class="line" d="M540 95 L700 170"/><path class="line" d="M540 245 L700 170"/><path class="line" d="M460 120 L460 220"/><rect class="node" x="40" y="125" width="180" height="90" rx="16"/><text class="svgtext" x="95" y="165">Lua chunk</text><text class="svgsub" x="65" y="190">compiled, then executed</text><rect class="node2" x="380" y="50" width="160" height="80" rx="16"/><text class="svgtext" x="425" y="86">Functions</text><text class="svgsub" x="409" y="108">behavior + closures</text><rect class="node2" x="380" y="205" width="160" height="80" rx="16"/><text class="svgtext" x="430" y="242">Tables</text><text class="svgsub" x="399" y="263">state + structure</text><rect class="node" x="700" y="125" width="180" height="90" rx="16"/><text class="svgtext" x="741" y="165">Host boundary</text><text class="svgsub" x="727" y="190">libraries, C API, app</text></svg></div>
+<div class="note"><strong>Version orientation.</strong> This guide uses Lua 5.5 as its baseline. Lua 5.5 adds explicit declarations for globals, named vararg tables, read-only for-loop variables, <code>table.create</code>, and incremental major collections. Compatibility notes identify common differences in 5.4 and LuaJIT’s 5.1-oriented world.</div></section>
+<section class="section" id="setup"><h2>1. Install, run, and form a tight loop</h2><h3>Direct execution</h3><pre><code># confirm interpreter
+lua -v
+
+# interactive REPL
+lua
+&gt; print("hello, moon")
+
+# run a file
+lua hello.lua
+
+# compile a chunk to bytecode
+luac -o hello.luac hello.lua
+
+# list VM instructions
+luac -l hello.lua</code></pre><h3>Your first file</h3><pre><code>-- hello.lua
+local subject = "Lua"
+local features = { "small core", "tables", "closures", "embedding" }
+
+print("Hello, " .. subject)
+for i, feature in ipairs(features) do
+  print(i, feature)
+end</code></pre><div class="out">Hello, Lua
+1    small core
+2    tables
+3    closures
+4    embedding</div>
+<h3>A practical project skeleton</h3><pre><code>moon_app/
+├── app.lua              -- entry chunk
+├── moon/
+│   ├── init.lua         -- require("moon")
+│   ├── parser.lua       -- require("moon.parser")
+│   └── model.lua
+├── spec/                -- tests
+└── moon_app-dev-1.rockspec</code></pre><p><code>require("moon.parser")</code> searches package paths and normally resolves a module such as <code>moon/parser.lua</code>. Keep modules cohesive. Avoid turning the global environment into an implicit dependency graph.</p><h3>Package manager</h3><p>LuaRocks installs Lua modules as packages called rocks. A package declaration is typically written in a <code>.rockspec</code> file.</p><pre><code>luarocks search luasocket
+luarocks install luasocket
+luarocks list
+luarocks path</code></pre></section>
+<section class="section" id="syntax"><h2>2. Syntax, lexical conventions, and chunks</h2><p>A Lua program is organized into chunks. A chunk is a sequence of statements and behaves like the body of an anonymous function: it can contain local variables and return values.</p><div class="cols"><div><h3>Comments and strings</h3><pre><code>-- one-line comment
+
+--[[
+  multiline comment
+]]
+
+local a = "double quoted"
+local b = 'single quoted'
+local c = [[
+raw multiline string
+]]
+local d = [=[
+can contain ]] safely
+]=]</code></pre></div><div><h3>Names and keywords</h3><p>Identifiers are case-sensitive. Conventional style uses <code>snake_case</code> for variables and functions, <code>UPPER_CASE</code> for constants, and a leading underscore for intentionally unused values.</p><pre><code>and break do else elseif end false
+for function global goto if in local
+nil not or repeat return then true
+until while</code></pre><p class="muted small">The <code>global</code> keyword is new in Lua 5.5.</p></div></div><h3>Statements</h3><pre><code>local x = 4                 -- local declaration
+x = x + 1                   -- assignment
+local a, b = 10, 20         -- parallel assignment
+a, b = b, a                 -- swap
+
+if x &gt; 3 then print(x) end  -- call as statement
+
+do                           -- explicit scope block
+  local temporary = "gone after end"
+end</code></pre><div class="warning"><strong>Default discipline:</strong> declare variables with <code>local</code>. In Lua 5.5, use <code>global</code> when you intentionally declare a global. Accidental globals make code harder to reason about and test.</div></section>
+<section class="section" id="values"><h2>3. Values, types, numbers, strings, and identity</h2><h3>Type overview</h3><div class="scroll"><table class="matrix"><thead><tr><th>Type</th><th>Purpose</th><th>Key behavior</th><th>Example</th></tr></thead><tbody><tr><td><code>nil</code></td><td>absence</td><td>removes table keys; false in conditions</td><td><code>local x = nil</code></td></tr><tr><td>boolean</td><td>logic</td><td>only <code>false</code> and <code>nil</code> are falsey</td><td><code>true</code></td></tr><tr><td>number</td><td>numeric values</td><td>integer and float subtypes in standard Lua</td><td><code>42</code>, <code>3.14</code></td></tr><tr><td>string</td><td>immutable byte sequences</td><td>internally managed; binary-safe</td><td><code>"moon"</code></td></tr><tr><td>function</td><td>callable behavior</td><td>first-class; closes over lexical variables</td><td><code>function(x) return x*2 end</code></td></tr><tr><td>table</td><td>associative array</td><td>reference identity; mutable</td><td><code>{name="Luna"}</code></td></tr><tr><td>userdata</td><td>host-defined data</td><td>C-managed opaque value</td><td>provided by a host/library</td></tr><tr><td>thread</td><td>coroutine</td><td>cooperative execution state</td><td><code>coroutine.create(f)</code></td></tr></tbody></table></div>
+<h3>Truthiness</h3><pre><code>if 0 then print("0 is truthy") end
+if "" then print("empty strings are truthy") end
+if {} then print("tables are truthy") end
+if not nil then print("nil is falsey") end
+if not false then print("false is falsey") end</code></pre><div class="out">0 is truthy
+empty strings are truthy
+tables are truthy
+nil is falsey
+false is falsey</div>
+<h3>Numbers</h3><pre><code>local integer = 42
+local float = 42.0
+local hex = 0xff
+local scientific = 1.2e3
+
+print(math.type(integer))   -- integer
+print(math.type(float))     -- float
+print(7 // 3)               -- floor division: 2
+print(7 % 3)                -- modulo: 1
+print(2 ^ 8)                -- exponent: 256.0</code></pre>
+<h3>Strings</h3><pre><code>local name = "Luna"
+print("hello, " .. name)
+print(#name)                       -- byte length
+print(string.upper(name))
+print(("x=%d y=%.2f"):format(4, 3.14159))
+
+for pos, codepoint in utf8.codes("☾ Lua") do
+  print(pos, codepoint)
+end</code></pre><div class="note"><strong>Unicode model:</strong> Lua strings are byte sequences. Use the <code>utf8</code> library when code-point-aware operations are needed. Byte length and displayed character count are not equivalent.</div></section>
+<section class="section" id="control"><h2>4. Operators and control flow</h2><h3>Operator families</h3><div class="grid"><div class="card"><h4>Arithmetic</h4><p><code>+ - * / // % ^</code></p></div><div class="card"><h4>Comparison</h4><p><code>== ~= &lt; &gt; &lt;= &gt;=</code></p></div><div class="card"><h4>Logical</h4><p><code>and or not</code></p></div><div class="card"><h4>Bitwise</h4><p><code>&amp; | ~ &gt;&gt; &lt;&lt;</code>, with unary <code>~</code></p></div><div class="card"><h4>Structural</h4><p><code>..</code> concat, <code>#</code> length</p></div></div>
+<h3>Useful expression idioms</h3><pre><code>local label = supplied_label or "default"
+local enabled = config.enabled ~= false
+local value = ready and compute() or fallback()</code></pre><div class="warning"><strong>Boolean-selection trap:</strong> <code>cond and a or b</code> fails as a ternary substitute when <code>a</code> can be <code>false</code> or <code>nil</code>. Use an explicit <code>if</code> when that matters.</div>
+<h3>Branches and loops</h3><pre><code>if score &gt;= 90 then
+  grade = "A"
+elseif score &gt;= 80 then
+  grade = "B"
+else
+  grade = "C or below"
+end
+
+for i = 1, 5 do print(i) end
+for i = 10, 1, -2 do print(i) end
+
+for key, value in pairs(record) do
+  print(key, value)
+end
+
+while queue_has_items() do
+  process(next_item())
+end
+
+repeat
+  attempt = attempt + 1
+until success or attempt &gt;= limit</code></pre><h3><code>goto</code>: narrow use only</h3><pre><code>for _, item in ipairs(items) do
+  if not item.enabled then goto continue end
+  process(item)
+  ::continue::
+end</code></pre><p>Use <code>goto</code> sparingly for local control-flow simplification. Do not use it to emulate broad, non-local jumps.</p></section>
+<section class="section" id="functions"><h2>5. Functions, first-class behavior, varargs, and multiple returns</h2><h3>Functions are values</h3><pre><code>local function add(a, b)
+  return a + b
+end
+
+local ops = {
+  add = add,
+  multiply = function(a, b) return a * b end,
+}
+
+print(ops.multiply(6, 7))</code></pre><div class="out">42</div><h3>Multiple returns</h3><pre><code>local function divide(a, b)
+  if b == 0 then return nil, "division by zero" end
+  return a / b, nil
+end
+
+local result, err = divide(9, 3)
+if not result then error(err) end
+print(result)</code></pre><p>Lua adjusts expression lists by context. A final function call can contribute multiple values. Parentheses collapse a call to one value.</p><pre><code>local function values() return "a", "b", "c" end
+local x, y, z = values()       -- a b c
+local x2, y2 = (values())      -- a nil
+print(values())                -- print receives a b c
+print((values()))              -- print receives a</code></pre>
+<h3>Varargs and Lua 5.5 named vararg tables</h3><pre><code>local function old_style(...)
+  local args = {...}
+  return args[1], select("#", ...)
+end
+
+-- Lua 5.5: named vararg table
+local function summarize(... args)
+  return args[1], #args
+end</code></pre><div class="note"><strong>Compatibility note:</strong> use conventional <code>...</code> and <code>select</code> when writing code that must run on Lua 5.4 or LuaJIT. Treat the named table syntax as a 5.5-specific convenience.</div>
+<h3>Higher-order functions</h3><pre><code>local function map(items, fn)
+  local out = {}
+  for i, item in ipairs(items) do
+    out[i] = fn(item)
+  end
+  return out
+end
+
+local squares = map({1, 2, 3, 4}, function(n) return n * n end)</code></pre></section>
+<section class="section" id="tables"><h2>6. Tables: lists, records, maps, sets, graphs, and sparse structures</h2><p>A Lua table maps keys to values. Keys may be any Lua value except <code>nil</code> and NaN. Table values can be anything; assigning <code>nil</code> removes a key.</p><h3>Constructor forms</h3><pre><code>local list = { "Mercury", "Venus", "Earth" }
+local record = { name = "Luna", phase = "waxing" }
+local mixed = { "first", name = "Luna", [10] = "tenth" }
+local map = { ["night sky"] = true, [42] = "answer" }
+local set = { red = true, green = true, blue = true }</code></pre>
+<h3>Sequence caution</h3><p>A sequence is a table with integer keys from <code>1</code> through <code>n</code> without holes. The length operator is most predictable on sequences. Avoid assuming that <code>#t</code> gives a meaningful count for sparse arrays or general maps.</p><pre><code>local t = { "a", "b", "c" }
+t[2] = nil
+print(#t) -- do not rely on this for sparse tables</code></pre>
+<h3>Interactive table explorer</h3><div class="play"><p class="muted small">Enter comma-separated assignments. Bare numeric keys model array positions. Text keys model named fields.</p><input id="tableInput" value="1=moon, 2=stars, name=Luna, phase=waxing"/><div class="row" style="margin-top:8px"><button class="btn" onclick="renderTable()">Render table</button><button class="btn" onclick="document.getElementById('tableInput').value='1=a, 3=c, mode=sparse';renderTable()">Load sparse example</button></div><div id="tableViz" class="scroll" style="margin-top:10px"></div></div>
+<h3>Iteration tools</h3><pre><code>for i, value in ipairs(sequence) do
+  print(i, value)          -- integer sequence traversal
+end
+
+for key, value in pairs(any_table) do
+  print(key, value)        -- unspecified key order
+end
+
+for value in string.gmatch("a,b,c", "[^,]+") do
+  print(value)
+end</code></pre><div class="warning"><strong>Order:</strong> general table traversal order is not a stable contract. Sort keys explicitly when deterministic presentation or serialization is required.</div>
+<h3>Table library</h3><pre><code>local xs = table.create(100, 0)   -- Lua 5.5 capacity hint
+xs[1], xs[2], xs[3] = 10, 20, 30
+
+table.insert(xs, 40)
+local last = table.remove(xs)
+table.sort(xs)
+print(table.concat(xs, ", "))</code></pre></section>
+<section class="section" id="scope"><h2>7. Lexical scope, closures, upvalues, and environments</h2><h3>Lexical scope</h3><pre><code>local outer = "visible"
+do
+  local inner = "only inside"
+  print(outer, inner)
+end
+-- print(inner) -- nil/global lookup, not the local above</code></pre><h3>Closures retain variables</h3><pre><code>local function make_counter(start)
+  local value = start or 0
+  return function(delta)
+    value = value + (delta or 1)
+    return value
+  end
+end
+
+local next_id = make_counter(100)
+print(next_id())
+print(next_id(5))</code></pre><div class="out">101
+106</div>
+<h3>Visual: closure capture</h3><div class="diagram"><svg viewBox="0 0 900 280"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs><rect class="node" x="45" y="80" width="230" height="110" rx="16"/><text class="svgtext" x="82" y="120">make_counter(100)</text><text class="svgsub" x="85" y="150">creates local value = 100</text><path class="line" d="M275 135 L410 135"/><rect class="node2" x="410" y="80" width="190" height="110" rx="16"/><text class="svgtext" x="454" y="120">upvalue cell</text><text class="svgsub" x="465" y="150">value = 106</text><path class="line" d="M600 135 L730 135"/><rect class="node" x="730" y="80" width="140" height="110" rx="16"/><text class="svgtext" x="763" y="120">closure</text><text class="svgsub" x="749" y="150">next_id(delta)</text></svg></div>
+<h3>Globals are environment lookups</h3><p>A global name is resolved through the visible <code>_ENV</code>. This makes sandboxing and dependency control possible.</p><pre><code>local safe_env = {
+  print = print,
+  math = math,
+}
+
+local chunk = assert(load([[ 
+  print(math.sqrt(81))
+  -- os.execute("...") -- unavailable in this environment
+]], "sandbox", "t", safe_env))
+
+chunk()</code></pre><div class="out">9.0</div><div class="danger"><strong>Security boundary:</strong> sandboxing untrusted code requires more than removing obvious globals. Carefully control libraries, userdata, metatables, resource budgets, error paths, and host callbacks. Treat a sandbox as a security design problem, not a table trick.</div></section>
+<section class="section" id="modules"><h2>8. Modules, <code>require</code>, and package paths</h2><p>Modules should return an explicit table or callable value. Prefer local dependencies and local module state.</p><pre><code>-- moon/mathx.lua
+local M = {}
+
+function M.clamp(value, low, high)
+  return math.max(low, math.min(value, high))
+end
+
+return M</code></pre><pre><code>-- app.lua
+local mathx = require("moon.mathx")
+print(mathx.clamp(120, 0, 100))</code></pre><div class="out">100</div><h3>How <code>require</code> behaves</h3><div class="diagram"><svg viewBox="0 0 980 220"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs><rect class="node" x="24" y="70" width="160" height="80" rx="15"/><text class="svgtext" x="54" y="105">require(name)</text><path class="line" d="M184 110 L250 110"/><rect class="node2" x="250" y="55" width="180" height="110" rx="15"/><text class="svgtext" x="279" y="95">package.loaded?</text><text class="svgsub" x="281" y="126">return cached value</text><path class="line" d="M430 110 L500 110"/><rect class="node2" x="500" y="55" width="190" height="110" rx="15"/><text class="svgtext" x="537" y="95">search loaders</text><text class="svgsub" x="538" y="126">Lua or C module</text><path class="line" d="M690 110 L760 110"/><rect class="node" x="760" y="55" width="190" height="110" rx="15"/><text class="svgtext" x="791" y="95">cache + return</text><text class="svgsub" x="800" y="126">module result</text></svg></div>
+<h3>Paths</h3><pre><code>print(package.path)   -- Lua source templates
+print(package.cpath)  -- compiled C module templates</code></pre><div class="warning"><strong>Module anti-pattern:</strong> avoid mutating globals from module files. It creates implicit coupling, complicates reload behavior, and makes tests order-dependent.</div></section>
+<section class="section" id="errors"><h2>9. Errors, protected calls, tracebacks, and deterministic cleanup</h2><h3>Raise and catch</h3><pre><code>local function parse_positive(text)
+  local n = tonumber(text)
+  if not n or n &lt;= 0 then
+    error("expected positive number", 2)
+  end
+  return n
+end
+
+local ok, result = pcall(parse_positive, "-4")
+print(ok, result)</code></pre><h3>Tracebacks with <code>xpcall</code></h3><pre><code>local ok, result = xpcall(
+  function() error("broken") end,
+  debug.traceback
+)
+
+if not ok then
+  io.stderr:write(result, "\n")
+end</code></pre><h3>To-be-closed variables</h3><p>Lua 5.4+ supports the <code>&lt;close&gt;</code> local attribute. A to-be-closed value uses a <code>__close</code> metamethod when scope exits, including exits caused by errors.</p><pre><code>local function resource(name)
+  return setmetatable({ name = name }, {
+    __close = function(self, err)
+      print("closing", self.name, err and "after error" or "normally")
+    end
+  })
+end
+
+do
+  local handle &lt;close&gt; = resource("demo")
+  print("using", handle.name)
+end</code></pre><div class="out">using    demo
+closing  demo    normally</div><div class="note">Use deterministic cleanup for files, locks, transactions, temporary state, and host-managed resources when the lifetime should follow lexical scope.</div></section>
+<section class="section" id="meta"><h2>10. Metatables and metamethod dispatch</h2><p>A metatable modifies how a value responds to selected operations. For tables, common metamethods include <code>__index</code>, <code>__newindex</code>, <code>__call</code>, arithmetic hooks, comparison hooks, <code>__len</code>, <code>__tostring</code>, <code>__pairs</code>, <code>__gc</code>, and <code>__close</code>.</p><h3>Fallback lookup with <code>__index</code></h3><pre><code>local defaults = { color = "blue", speed = 10 }
+local config = setmetatable({ speed = 20 }, { __index = defaults })
+
+print(config.speed)  -- direct hit
+print(config.color)  -- fallback</code></pre><div class="out">20
+blue</div>
+<h3>Interactive lookup simulator</h3><div class="play"><div class="row"><label>Lookup key <input id="lookupKey" value="color" style="width:160px"/></label><button class="btn" onclick="lookupMeta()">Trace lookup</button></div><div id="metaTrace" class="out" style="margin-top:9px"></div></div>
+<h3>Callable tables</h3><pre><code>local multiplier = setmetatable({ factor = 3 }, {
+  __call = function(self, value)
+    return self.factor * value
+  end
+})
+
+print(multiplier(14))</code></pre><div class="out">42</div>
+<h3>Vector example</h3><pre><code>local Vector = {}
+Vector.__index = Vector
+
+function Vector.new(x, y)
+  return setmetatable({ x = x, y = y }, Vector)
+end
+
+function Vector:__add(other)
+  return Vector.new(self.x + other.x, self.y + other.y)
+end
+
+function Vector:__tostring()
+  return ("(%g, %g)"):format(self.x, self.y)
+end
+
+print(Vector.new(2, 4) + Vector.new(3, 5))</code></pre><div class="out">(5, 9)</div><div class="warning"><strong>Use metatables deliberately.</strong> They are powerful for clear protocols, prototypes, wrappers, and host bindings. Excessive operator overloading or hidden fallback chains can make local code difficult to inspect.</div></section>
+<section class="section" id="objects"><h2>11. Object-oriented patterns without built-in classes</h2><p>Lua has no built-in class construct. Object systems are conventions. A common pattern uses a method table as its own <code>__index</code>.</p><pre><code>local Account = {}
+Account.__index = Account
+
+function Account.new(owner, opening_balance)
+  return setmetatable({
+    owner = owner,
+    balance = opening_balance or 0,
+  }, Account)
+end
+
+function Account:deposit(amount)
+  assert(amount &gt; 0, "amount must be positive")
+  self.balance = self.balance + amount
+end
+
+function Account:describe()
+  return ("%s: %.2f"):format(self.owner, self.balance)
+end
+
+local account = Account.new("Luna", 10)
+account:deposit(32)
+print(account:describe())</code></pre><div class="out">Luna: 42.00</div><h3>Colon syntax</h3><pre><code>account:deposit(32)
+-- equivalent to:
+account.deposit(account, 32)</code></pre><h3>Composition often beats inheritance</h3><pre><code>local function with_logging(component, log)
+  return setmetatable({}, {
+    __index = function(_, key)
+      local value = component[key]
+      if type(value) ~= "function" then return value end
+      return function(_, ...)
+        log("call", key)
+        return value(component, ...)
+      end
+    end
+  })
+end</code></pre><p>Use plain tables and explicit collaborating components when inheritance does not clarify the model.</p></section>
+<section class="section" id="coroutines"><h2>12. Coroutines: cooperative suspension and resumption</h2><p>A coroutine is a resumable execution state. It does not create parallel CPU execution by itself. It is useful for generators, parsers, schedulers, game scripting, pipelines, and asynchronous orchestration implemented by a host or framework.</p><pre><code>local co = coroutine.create(function()
+  for i = 1, 3 do
+    coroutine.yield("phase", i)
+  end
+  return "done"
+end)
+
+print(coroutine.resume(co))
+print(coroutine.resume(co))
+print(coroutine.resume(co))
+print(coroutine.resume(co))</code></pre><div class="out">true    phase    1
+true    phase    2
+true    phase    3
+true    done</div>
+<h3>Interactive timeline</h3><div class="play"><div class="timeline" id="coTimeline"><span class="step on">created</span><span class="step">yield 1</span><span class="step">yield 2</span><span class="step">yield 3</span><span class="step">returned</span><span class="step">dead</span></div><div class="row" style="margin-top:10px"><button class="btn" onclick="advanceCoroutine()">resume()</button><button class="btn" onclick="resetCoroutine()">reset</button></div><div class="out" id="coOut" style="margin-top:9px">status: suspended</div></div>
+<h3>Generator pattern</h3><pre><code>local function words(text)
+  return coroutine.wrap(function()
+    for word in text:gmatch("%S+") do
+      coroutine.yield(word)
+    end
+  end)
+end
+
+for word in words("small language deep leverage") do
+  print(word)
+end</code></pre><h3>Scheduler shape</h3><pre><code>-- conceptual scheduler
+while #ready &gt; 0 do
+  local task = table.remove(ready, 1)
+  local ok, event = coroutine.resume(task.co)
+  if not ok then report_failure(event)
+  elseif coroutine.status(task.co) ~= "dead" then
+    route_wait(task, event)
+  end
+end</code></pre><div class="note"><strong>Design rule:</strong> a coroutine scheduler must define ownership for wake-up events, cancellation, timeouts, error propagation, and cleanup. Suspension is easy; lifecycle governance is the real work.</div></section>
+<section class="section" id="io"><h2>13. Standard libraries: files, OS services, strings, patterns, and data boundaries</h2><h3>File I/O</h3><pre><code>local file &lt;close&gt; = assert(io.open("notes.txt", "w"))
+file:write("moon\n")
+file:write("stars\n")
+
+for line in io.lines("notes.txt") do
+  print(line)
+end</code></pre><h3>Patterns are not full regular expressions</h3><pre><code>local text = "user: luna, score: 42"
+local user, score = text:match("user:%s*(%a+),%s*score:%s*(%d+)")
+print(user, tonumber(score))</code></pre><div class="out">luna    42</div><h3>Core library map</h3><div class="scroll"><table class="matrix"><thead><tr><th>Library</th><th>Use it for</th><th>Typical functions</th></tr></thead><tbody><tr><td>basic</td><td>core runtime operations</td><td><code>assert</code>, <code>error</code>, <code>ipairs</code>, <code>pairs</code>, <code>pcall</code>, <code>print</code>, <code>require</code>, <code>type</code></td></tr><tr><td><code>string</code></td><td>byte-string manipulation and patterns</td><td><code>find</code>, <code>format</code>, <code>gmatch</code>, <code>gsub</code>, <code>match</code>, <code>sub</code></td></tr><tr><td><code>table</code></td><td>sequence utilities</td><td><code>concat</code>, <code>insert</code>, <code>move</code>, <code>remove</code>, <code>sort</code>, <code>create</code> in 5.5</td></tr><tr><td><code>math</code></td><td>numeric helpers</td><td><code>abs</code>, <code>floor</code>, <code>max</code>, <code>min</code>, <code>random</code>, <code>sqrt</code>, <code>type</code></td></tr><tr><td><code>io</code></td><td>files and standard streams</td><td><code>open</code>, <code>lines</code>, <code>read</code>, <code>write</code></td></tr><tr><td><code>os</code></td><td>time, environment, filesystem bridge, shell bridge</td><td><code>clock</code>, <code>date</code>, <code>execute</code>, <code>getenv</code>, <code>remove</code>, <code>rename</code>, <code>time</code></td></tr><tr><td><code>utf8</code></td><td>UTF-8-aware traversal</td><td><code>char</code>, <code>codes</code>, <code>len</code>, <code>offset</code></td></tr><tr><td><code>coroutine</code></td><td>cooperative execution</td><td><code>create</code>, <code>resume</code>, <code>status</code>, <code>wrap</code>, <code>yield</code></td></tr><tr><td><code>debug</code></td><td>introspection and diagnostic hooks</td><td><code>getinfo</code>, <code>getupvalue</code>, <code>sethook</code>, <code>traceback</code></td></tr></tbody></table></div><div class="danger"><strong>Boundary rule:</strong> <code>os.execute</code>, filesystem access, debug facilities, dynamic loading, and host callbacks can be sensitive. Expose only what a script needs.</div></section>
+<section class="section" id="debug"><h2>14. Debugging, assertions, observability, and testable design</h2><h3>Assertions and formatted context</h3><pre><code>local function transfer(from, to, amount)
+  assert(type(amount) == "number", "amount must be numeric")
+  assert(amount &gt; 0, "amount must be positive")
+  assert(from.balance &gt;= amount,
+    ("insufficient funds: have=%s need=%s"):format(from.balance, amount))
+  from.balance = from.balance - amount
+  to.balance = to.balance + amount
+end</code></pre><h3>Trace function boundaries</h3><pre><code>local function traced(name, fn, log)
+  return function(...)
+    log("enter", name)
+    local results = table.pack(pcall(fn, ...))
+    log(results[1] and "exit" or "error", name)
+    if not results[1] then error(results[2], 0) end
+    return table.unpack(results, 2, results.n)
+  end
+end</code></pre><h3>Dependency injection</h3><pre><code>local function make_service(deps)
+  return {
+    save = function(item)
+      deps.log("saving", item.id)
+      return deps.store:put(item)
+    end
+  }
+end</code></pre><p>Passing dependencies explicitly makes modules easier to substitute, trace, and test. This is especially useful for clocks, randomness, I/O, network clients, host callbacks, and persistent stores.</p><h3>Minimal test harness</h3><pre><code>local function eq(actual, expected)
+  assert(actual == expected,
+    ("expected %s, got %s"):format(tostring(expected), tostring(actual)))
+end
+
+local tests = {}
+function tests.clamp_caps_upper_bound()
+  eq(math.min(120, 100), 100)
+end
+
+for name, test in pairs(tests) do
+  local ok, err = pcall(test)
+  print(ok and "PASS" or "FAIL", name, err or "")
+end</code></pre></section>
+<section class="section" id="performance"><h2>15. Performance, memory, and garbage collection</h2><p>Measure real workloads before optimizing. Lua’s simplicity can make architecture-level improvements more valuable than micro-tuning.</p><h3>Priority ladder</h3><ol><li>Choose the right data shape and algorithm.</li><li>Reduce unnecessary allocations in hot loops.</li><li>Keep frequently accessed functions local when profiling shows lookup overhead matters.</li><li>Batch boundary crossings between Lua and the host.</li><li>Pre-size tables with <code>table.create</code> in Lua 5.5 when capacity is known and measurement justifies it.</li><li>Use GC configuration only after observing memory and latency behavior.</li></ol><h3>Micro-benchmark shell</h3><pre><code>local function benchmark(label, iterations, fn)
+  collectgarbage("collect")
+  local start = os.clock()
+  for _ = 1, iterations do fn() end
+  local elapsed = os.clock() - start
+  print(label, elapsed)
+end
+
+benchmark("construct records", 100000, function()
+  local t = { x = 1, y = 2, z = 3 }
+end)</code></pre><h3>Garbage collection controls</h3><pre><code>collectgarbage("collect")
+collectgarbage("count")
+collectgarbage("stop")
+collectgarbage("restart")
+collectgarbage("incremental")
+collectgarbage("generational")</code></pre><div class="note"><strong>Lua 5.5 GC change:</strong> major garbage collections are performed incrementally. The practical aim is to improve latency behavior. Profile under your workload rather than assuming a universally optimal mode.</div><h3>Performance anti-patterns</h3><ul><li>Building strings with repeated concatenation inside large loops instead of accumulating parts and using <code>table.concat</code>.</li><li>Using sparse arrays as if they were dense sequences.</li><li>Performing repeated Lua ↔ host crossings for tiny operations that can be batched.</li><li>Prematurely replacing clear table designs with opaque cleverness.</li></ul></section>
+<section class="section" id="embedding"><h2>16. Embedding Lua and reasoning about the C API stack</h2><p>Lua is implemented as a library. A host can create a state, load standard libraries selectively, load chunks, push values, call functions, inspect results, and register host functions.</p><h3>Minimal host outline in C</h3><pre><code>#include &lt;stdio.h&gt;
+#include &lt;lua.h&gt;
+#include &lt;lauxlib.h&gt;
+#include &lt;lualib.h&gt;
+
+int main(void) {
+  lua_State *L = luaL_newstate();
+  if (!L) return 1;
+
+  luaL_openlibs(L);
+
+  if (luaL_dostring(L, "print('hello from embedded Lua')") != LUA_OK) {
+    const char *message = lua_tostring(L, -1);
+    fprintf(stderr, "%s\n", message);
+    lua_pop(L, 1);
+  }
+
+  lua_close(L);
+  return 0;
+}</code></pre>
+<h3>The virtual stack</h3><p>The C API exchanges values through a stack. Positive indices count upward from the bottom; negative indices count downward from the top. Maintain stack discipline at every boundary.</p><div class="play"><div class="stack" id="stackViz"><span>1<br><small>"moon"</small></span><span>2<br><small>42</small></span></div><div class="row" style="margin-top:9px"><button class="btn" onclick="stackPush()">lua_pushstring</button><button class="btn" onclick="stackPop()">lua_pop</button><button class="btn" onclick="stackReset()">reset</button></div><div class="out" id="stackOut" style="margin-top:9px">top = 2 · negative indices: -2, -1</div></div>
+<h3>Register a C function</h3><pre><code>static int host_add(lua_State *L) {
+  lua_Number a = luaL_checknumber(L, 1);
+  lua_Number b = luaL_checknumber(L, 2);
+  lua_pushnumber(L, a + b);
+  return 1; // number of returned stack values
+}
+
+// during initialization
+lua_pushcfunction(L, host_add);
+lua_setglobal(L, "host_add");</code></pre><h3>Host-governed architecture</h3><div class="diagram"><svg viewBox="0 0 1000 330"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs><rect class="node" x="38" y="120" width="210" height="90" rx="16"/><text class="svgtext" x="88" y="158">Host program</text><text class="svgsub" x="71" y="184">authority + resources</text><path class="line" d="M248 165 L390 165"/><rect class="node2" x="390" y="80" width="220" height="170" rx="16"/><text class="svgtext" x="448" y="120">Lua state</text><text class="svgsub" x="432" y="151">globals / registry</text><text class="svgsub" x="432" y="177">loaded chunks</text><text class="svgsub" x="432" y="203">C API stack</text><path class="line" d="M610 165 L752 165"/><rect class="node" x="752" y="120" width="210" height="90" rx="16"/><text class="svgtext" x="789" y="158">Lua scripts</text><text class="svgsub" x="779" y="184">policy + extension</text></svg></div><div class="warning"><strong>Embedding checklist:</strong> define allowed libraries, memory strategy, instruction/time budget, cancellation, error translation, userdata ownership, finalization behavior, state lifetime, module loading policy, and observability before exposing scripting to users.</div></section>
+<section class="section" id="compat"><h2>17. Compatibility map: Lua 5.5, 5.4, and LuaJIT</h2><div class="scroll"><table class="matrix"><thead><tr><th>Topic</th><th>Lua 5.5</th><th>Lua 5.4</th><th>LuaJIT 2.1 context</th></tr></thead><tbody><tr><td>Baseline</td><td>current standard release line</td><td>previous standard line</td><td>JIT implementation with Lua 5.1-oriented language/API compatibility plus extensions</td></tr><tr><td>Explicit global declaration</td><td><code>global</code> declaration added</td><td>not available</td><td>not available as standard syntax</td></tr><tr><td>Named vararg table</td><td>available</td><td>not available</td><td>not available as standard syntax</td></tr><tr><td>For-loop control variables</td><td>read only</td><td>older behavior</td><td>5.1-oriented behavior</td></tr><tr><td><code>table.create</code></td><td>standard library</td><td>not standard</td><td>not assume portable</td></tr><tr><td><code>&lt;const&gt;</code>, <code>&lt;close&gt;</code></td><td>available</td><td>available</td><td>do not assume available</td></tr><tr><td>Bitwise syntax</td><td>available</td><td>available</td><td>commonly use built-in <code>bit</code> module</td></tr><tr><td>FFI</td><td>not a standard Lua feature</td><td>not a standard Lua feature</td><td>LuaJIT extension</td></tr></tbody></table></div><h3>Portability strategy</h3><ol><li>Choose the runtime first: standard Lua 5.5, standard Lua 5.4, LuaJIT, or an application-specific embedded runtime.</li><li>Write a compatibility policy and test matrix before depending on newer syntax or runtime-specific libraries.</li><li>Isolate runtime-specific code behind small modules.</li><li>Avoid interpreting “Lua” as a single undifferentiated target when distributing libraries.</li></ol><div class="note"><strong>Practical default:</strong> use Lua 5.5 for new stand-alone learning and new systems where you control the runtime. Use a narrower subset when targeting established applications, game engines, Neovim ecosystems, OpenResty deployments, or LuaJIT-heavy environments.</div></section>
+<section class="section" id="architecture"><h2>18. Architecture patterns for durable Lua systems</h2><h3>Functional core, imperative shell</h3><pre><code>-- pure transformation
+local function calculate_total(lines)
+  local total = 0
+  for _, line in ipairs(lines) do
+    total = total + line.price * line.quantity
+  end
+  return total
+end
+
+-- boundary shell
+local function execute_order(deps, order)
+  local total = calculate_total(order.lines)
+  deps.store:save({ id = order.id, total = total })
+  deps.log("saved", order.id, total)
+end</code></pre><h3>Dispatch table instead of branch sprawl</h3><pre><code>local handlers = {
+  ping = function(_) return { type = "pong" } end,
+  add = function(msg) return { value = msg.a + msg.b } end,
+}
+
+local function dispatch(message)
+  local handler = assert(handlers[message.type], "unsupported message")
+  return handler(message)
+end</code></pre><h3>Explicit state machine</h3><pre><code>local transitions = {
+  idle = { start = "running" },
+  running = { finish = "done", fail = "failed" },
+  done = {}, failed = {},
+}
+
+local function transition(model, event)
+  local next_state = transitions[model.state][event]
+  assert(next_state, "invalid transition")
+  model.state = next_state
+end</code></pre><h3>Configuration as data</h3><pre><code>return {
+  name = "moon-service",
+  retry = { attempts = 3, backoff_seconds = 2 },
+  features = { caching = true, tracing = false },
+}</code></pre><h3>Boundary ownership questions</h3><div class="grid"><div class="card"><h4>Authority</h4><p>Which layer may mutate state? Which layer may call external services?</p></div><div class="card"><h4>Lifecycle</h4><p>Who creates, closes, retries, cancels, and observes each resource?</p></div><div class="card"><h4>Representation</h4><p>Which tables are records, sequences, maps, or protocol messages?</p></div><div class="card"><h4>Compatibility</h4><p>Which runtime versions are supported? Which host APIs are stable?</p></div></div></section>
+<section class="section" id="cookbook"><h2>19. Cookbook: reusable fragments</h2><details open><summary>Shallow copy</summary><pre><code>local function shallow_copy(source)
+  local out = {}
+  for key, value in pairs(source) do out[key] = value end
+  return out
+end</code></pre></details><details><summary>Deep copy with cycle handling</summary><pre><code>local function deep_copy(value, seen)
+  if type(value) ~= "table" then return value end
+  seen = seen or {}
+  if seen[value] then return seen[value] end
+
+  local out = {}
+  seen[value] = out
+  for key, item in pairs(value) do
+    out[deep_copy(key, seen)] = deep_copy(item, seen)
+  end
+  return setmetatable(out, getmetatable(value))
+end</code></pre></details><details><summary>Memoization</summary><pre><code>local function memoize(fn)
+  local cache = {}
+  return function(key)
+    local cached = cache[key]
+    if cached ~= nil then return cached end
+    local value = fn(key)
+    cache[key] = value
+    return value
+  end
+end</code></pre></details><details><summary>Stable sorted keys</summary><pre><code>local function sorted_keys(t)
+  local keys = {}
+  for key in pairs(t) do keys[#keys + 1] = key end
+  table.sort(keys)
+  return keys
+end</code></pre></details><details><summary>Read-only proxy</summary><pre><code>local function read_only(source)
+  return setmetatable({}, {
+    __index = source,
+    __newindex = function(_, key)
+      error("attempt to update read-only key: " .. tostring(key), 2)
+    end,
+    __pairs = function() return pairs(source) end,
+  })
+end</code></pre></details><details><summary>Queue with head index</summary><pre><code>local function new_queue()
+  return { first = 1, last = 0 }
+end
+
+local function push(q, value)
+  q.last = q.last + 1
+  q[q.last] = value
+end
+
+local function pop(q)
+  if q.first &gt; q.last then return nil end
+  local value = q[q.first]
+  q[q.first] = nil
+  q.first = q.first + 1
+  return value
+end</code></pre></details><details><summary>Iterator factory</summary><pre><code>local function range(first, last, step)
+  step = step or 1
+  local current = first - step
+  return function()
+    current = current + step
+    if (step &gt; 0 and current &lt;= last) or (step &lt; 0 and current &gt;= last) then
+      return current
+    end
+  end
+end
+
+for n in range(2, 10, 2) do print(n) end</code></pre></details><details><summary>Result tuple convention</summary><pre><code>local function find_user(store, id)
+  local user = store[id]
+  if not user then return nil, "not found" end
+  return user
+end</code></pre></details></section>
+<section class="section" id="pitfalls"><h2>20. Common pitfalls and the corrective model</h2><div class="scroll"><table class="matrix"><thead><tr><th>Pitfall</th><th>Why it fails</th><th>Corrective habit</th></tr></thead><tbody><tr><td>Accidental globals</td><td>Typos become hidden state</td><td>Use <code>local</code>; use explicit <code>global</code> only intentionally in 5.5</td></tr><tr><td>Assuming zero-based arrays</td><td>Lua sequence conventions start at 1</td><td>Use <code>1..#t</code> for dense sequences</td></tr><tr><td>Relying on <code>#t</code> for sparse tables</td><td>Border semantics are not a map count</td><td>Track count explicitly or iterate keys</td></tr><tr><td>Relying on <code>pairs</code> order</td><td>Order is not a presentation contract</td><td>Sort keys explicitly</td></tr><tr><td>Confusing <code>.</code> and <code>:</code></td><td>Colon passes <code>self</code></td><td>Use colon for methods consistently</td></tr><tr><td>Using <code>cond and a or b</code> blindly</td><td>Fails if <code>a</code> is falsey</td><td>Use explicit <code>if</code> for nullable/boolean results</td></tr><tr><td>Capturing loop state carelessly</td><td>Closures may observe different state than intended</td><td>Understand lexical cells and create deliberate locals</td></tr><tr><td>Mutating module globals</td><td>Implicit coupling and test order sensitivity</td><td>Return explicit modules and inject dependencies</td></tr><tr><td>Overusing metatables</td><td>Behavior becomes non-local</td><td>Use them for clear protocols, not novelty</td></tr><tr><td>Treating coroutines as threads</td><td>They are cooperative, not parallel by themselves</td><td>Design scheduler ownership explicitly</td></tr><tr><td>Ignoring host ownership</td><td>Leaks, unsafe callbacks, inconsistent cleanup</td><td>Define state and resource lifetimes at the boundary</td></tr><tr><td>Assuming all Lua runtimes match</td><td>5.5, 5.4, 5.1, and LuaJIT differ</td><td>Write a runtime compatibility policy</td></tr></tbody></table></div></section>
+<section class="section" id="exercises"><h2>21. Staged exercises and mastery checklist</h2><h3>Build sequence</h3><ol><li><strong>Syntax:</strong> write a CLI that reads a name and prints a formatted greeting.</li><li><strong>Tables:</strong> model an inventory with list, map, and set views.</li><li><strong>Functions:</strong> implement <code>map</code>, <code>filter</code>, and <code>reduce</code>.</li><li><strong>Closures:</strong> build a rate limiter that retains count and reset time.</li><li><strong>Modules:</strong> split a small app into parser, model, and renderer modules.</li><li><strong>Metatables:</strong> implement an immutable configuration overlay using <code>__index</code> and <code>__newindex</code>.</li><li><strong>Coroutines:</strong> write a cooperative pipeline that yields parsed tokens one at a time.</li><li><strong>Embedding:</strong> expose a host function to Lua and define an allowlisted environment.</li><li><strong>Production:</strong> add tests, logs, timeouts, cleanup paths, and compatibility notes.</li></ol>
+<h3>Interactive self-check</h3><div class="quiz"><label><input type="checkbox" class="master"/> I can explain why tables are more than arrays.</label><label><input type="checkbox" class="master"/> I can predict multiple-return adjustment.</label><label><input type="checkbox" class="master"/> I can describe closure capture and <code>_ENV</code>.</label><label><input type="checkbox" class="master"/> I can distinguish <code>.</code> from <code>:</code>.</label><label><input type="checkbox" class="master"/> I can trace <code>__index</code> fallback.</label><label><input type="checkbox" class="master"/> I can explain why coroutines are cooperative.</label><label><input type="checkbox" class="master"/> I can outline a safe host boundary.</label><label><input type="checkbox" class="master"/> I can state my runtime compatibility target.</label><p class="score" id="masterScore">0 / 8</p></div>
+<h3>Quiz</h3><div class="play"><p><strong>1.</strong> Which values are falsey in Lua?</p><label><input type="radio" name="q1" value="bad"/> <code>nil</code>, <code>false</code>, <code>0</code>, and empty strings</label><label><input type="radio" name="q1" value="ok"/> Only <code>nil</code> and <code>false</code></label><p><strong>2.</strong> What is the safest assumption about <code>pairs(t)</code> iteration order?</p><label><input type="radio" name="q2" value="ok"/> It is unspecified for application-level ordering</label><label><input type="radio" name="q2" value="bad"/> It follows insertion order</label><p><strong>3.</strong> What does <code>obj:run(x)</code> mean?</p><label><input type="radio" name="q3" value="bad"/> It bypasses <code>self</code></label><label><input type="radio" name="q3" value="ok"/> It is sugar for <code>obj.run(obj, x)</code></label><p><strong>4.</strong> Is a coroutine automatically a parallel OS thread?</p><label><input type="radio" name="q4" value="bad"/> Yes</label><label><input type="radio" name="q4" value="ok"/> No</label><button class="btn" onclick="gradeQuiz()">Grade quiz</button><span id="quizScore" class="score"></span></div></section>
+<section class="section" id="reference"><h2>22. Compact syntax and API reference</h2><h3>Syntax sheet</h3><div class="cols"><pre><code>-- variables
+local x = 10
+global app_name = "moon" -- Lua 5.5
+local CONST &lt;const&gt; = 42
+local file &lt;close&gt; = assert(io.open("x", "r"))
+
+-- branch
+if a then
+elseif b then
+else
+end
+
+-- loops
+while condition do end
+repeat until condition
+for i = 1, 10, 2 do end
+for k, v in pairs(t) do end
+
+-- functions
+local function f(a, b) return a + b end
+local g = function(...) return ... end
+
+-- tables
+local t = { 10, 20, name = "moon", [99] = true }
+t.name = "luna"
+t[1] = nil</code></pre><pre><code>-- methods
+function M:run(x) self.value = x end
+M:run(10)
+
+-- module
+local M = {}
+return M
+
+-- errors
+assert(condition, "message")
+error("message")
+local ok, result = pcall(fn, arg)
+
+-- metatable
+setmetatable(t, { __index = fallback })
+
+-- coroutine
+local co = coroutine.create(fn)
+local ok, value = coroutine.resume(co)
+coroutine.yield(value)
+
+-- loading
+local fn = assert(load(source, name, "t", env))
+fn()</code></pre></div><h3>Metamethod index</h3><div class="two"><ul><li><code>__index</code>: missing reads</li><li><code>__newindex</code>: selected writes</li><li><code>__call</code>: callable value</li><li><code>__tostring</code>: string representation</li><li><code>__len</code>: length</li><li><code>__pairs</code>: custom <code>pairs</code></li><li><code>__close</code>: lexical cleanup</li><li><code>__gc</code>: finalization</li><li><code>__add</code>, <code>__sub</code>, <code>__mul</code>, <code>__div</code>, <code>__idiv</code>, <code>__mod</code>, <code>__pow</code></li><li><code>__band</code>, <code>__bor</code>, <code>__bxor</code>, <code>__shl</code>, <code>__shr</code></li><li><code>__concat</code>, <code>__eq</code>, <code>__lt</code>, <code>__le</code></li></ul></div><h3>Terminology</h3><div class="grid"><div class="card"><h4>Chunk</h4><p>A loaded unit of Lua code.</p></div><div class="card"><h4>Upvalue</h4><p>An external local variable used by a closure.</p></div><div class="card"><h4>Environment</h4><p>A table used as the value of <code>_ENV</code> for global-name resolution.</p></div><div class="card"><h4>Metatable</h4><p>A table that defines selected behavior for another value.</p></div><div class="card"><h4>Sequence</h4><p>A table with contiguous integer keys from 1 through a boundary.</p></div><div class="card"><h4>Userdata</h4><p>A host-provided value used to represent C-managed data.</p></div><div class="card"><h4>Coroutine</h4><p>A resumable thread of execution with cooperative suspension.</p></div><div class="card"><h4>Registry</h4><p>A C API table for host and library state associated with a Lua state.</p></div></div></section>
+<section class="section" id="sources"><h2>23. Official sources and next references</h2><p>This guide is a structured teaching artifact, not a substitute for the language specification. Use the current reference manual for exact semantics and the version history when choosing a compatibility target.</p><ul><li><a href="https://www.lua.org/manual/5.5/manual.html">Lua 5.5 Reference Manual</a></li><li><a href="https://www.lua.org/manual/5.5/readme.html">Lua 5.5 README and changes since 5.4</a></li><li><a href="https://www.lua.org/versions.html">Lua version history</a></li><li><a href="https://www.lua.org/start.html">Lua getting started</a></li><li><a href="https://www.lua.org/pil/contents.html">Programming in Lua, online first edition</a></li><li><a href="https://luarocks.org/">LuaRocks package manager</a></li><li><a href="https://luajit.org/extensions.html">LuaJIT extensions and 5.1 compatibility notes</a></li></ul><p class="muted small">Artifact baseline: Lua 5.5. Compatibility notes are intentionally selective. Verify runtime-specific details against the host application and its selected interpreter.</p></section>
+</main></div>
+<footer class="foot"><p><strong>Lua A-to-Z.</strong> Built as a self-contained interactive reference. Search, theme state, section position, and mastery checks work locally in the browser.</p></footer>
+<script>
+const $ = (q, root=document) => root.querySelector(q);
+const $$ = (q, root=document) => [...root.querySelectorAll(q)];
+function save(){localStorage.setItem('lua-guide-state', JSON.stringify({theme:document.documentElement.classList.contains('light'),checks:$$('.master').map(x=>x.checked)}))}
+function restore(){try{const s=JSON.parse(localStorage.getItem('lua-guide-state')||'{}');if(s.theme)document.documentElement.classList.add('light'); $$('.master').forEach((x,i)=>x.checked=!!(s.checks||[])[i]);scoreMaster()}catch(e){}}
+$('#theme').onclick=()=>{document.documentElement.classList.toggle('light');save()};
+$('#expand').onclick=()=>{const open=!$$('details').every(d=>d.open);$$('details').forEach(d=>d.open=open);$('#expand').textContent=open?'Close details':'Open details'};
+$('#reset').onclick=()=>{localStorage.removeItem('lua-guide-state');$$('.master').forEach(x=>x.checked=false);scoreMaster();resetCoroutine();stackReset();$('#search').value='';filterSections()};
+$$('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=async()=>{const text=pre.innerText.replace(/^copy\n/,'');try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text)}else{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove()}b.textContent='copied'}catch(e){b.textContent='select manually'}setTimeout(()=>b.textContent='copy',1200)};pre.prepend(b)});
+function filterSections(){const q=$('#search').value.trim().toLowerCase();let n=0;$$('.section').forEach(s=>{const show=!q||s.innerText.toLowerCase().includes(q);s.classList.toggle('hide',!show);if(show)n++});$('#match').textContent=q?`${n} matching sections`:''}
+$('#search').addEventListener('input',filterSections);
+function progress(){const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;$('#progress').style.width=(isFinite(p)?p:0)+'%'}window.addEventListener('scroll',progress);
+const sections=$$('.section');const navlinks=$$('#toc a');const observer=new IntersectionObserver(entries=>{entries.filter(e=>e.isIntersecting).forEach(e=>{navlinks.forEach(a=>a.classList.toggle('current',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-20% 0px -70%'});sections.forEach(s=>observer.observe(s));
+function renderTable(){const raw=$('#tableInput').value.split(',').map(x=>x.trim()).filter(Boolean);let rows=[];raw.forEach(part=>{let [k,...rest]=part.split('=');let v=rest.join('=').trim();k=k.trim();const num=Number(k);rows.push({key:Number.isNaN(num)?k:num,value:v,kind:Number.isNaN(num)?'named field':'integer key'})});rows.sort((a,b)=>String(a.key).localeCompare(String(b.key),undefined,{numeric:true}));let html='<table class="matrix"><thead><tr><th>key</th><th>value</th><th>shape</th></tr></thead><tbody>';rows.forEach(r=>html+=`<tr><td><code>${r.key}</code></td><td>${r.value}</td><td>${r.kind}</td></tr>`);html+='</tbody></table>';const ints=rows.filter(r=>Number.isInteger(r.key)&&r.key>0).map(r=>r.key).sort((a,b)=>a-b);const dense=ints.length>0&&ints.every((v,i)=>v===i+1);html+=`<p class="muted small">Positive integer keys: ${ints.join(', ')||'none'} · Dense 1-based prefix: <strong>${dense?'yes':'no'}</strong></p>`;$('#tableViz').innerHTML=html}renderTable();
+function lookupMeta(){const key=$('#lookupKey').value.trim();const direct={speed:'20'};const fallback={color:'blue',speed:'10'};let out=`lookup config["${key}"]\n1. check direct table → `;if(Object.prototype.hasOwnProperty.call(direct,key)){out+=`hit: ${direct[key]}\n2. return direct value`; }else{out+='miss\n2. resolve metatable.__index → defaults table\n3. check defaults["'+key+'"] → '+(Object.prototype.hasOwnProperty.call(fallback,key)?'hit: '+fallback[key]:'miss → nil')}$('#metaTrace').textContent=out}lookupMeta();
+let co=0;function advanceCoroutine(){const steps=$$('#coTimeline .step');if(co<steps.length-1)co++;steps.forEach((s,i)=>s.classList.toggle('on',i===co));const vals=['status: suspended','resume → true, "phase", 1 · status: suspended','resume → true, "phase", 2 · status: suspended','resume → true, "phase", 3 · status: suspended','resume → true, "done" · status: dead','resume → false, "cannot resume dead coroutine"'];$('#coOut').textContent=vals[co]}function resetCoroutine(){co=0;$$('#coTimeline .step').forEach((s,i)=>s.classList.toggle('on',i===0));$('#coOut').textContent='status: suspended'}
+let stack=['"moon"','42'];function drawStack(){const box=$('#stackViz');box.innerHTML='';stack.forEach((v,i)=>{const s=document.createElement('span');s.innerHTML=`${i+1}<br><small>${v}</small>`;box.append(s)});$('#stackOut').textContent=`top = ${stack.length} · negative indices: ${stack.map((_,i)=>-(stack.length-i)).join(', ')||'none'}`}function stackPush(){stack.push('"host"');drawStack()}function stackPop(){stack.pop();drawStack()}function stackReset(){stack=['"moon"','42'];drawStack()}drawStack();
+function scoreMaster(){const done=$$('.master').filter(x=>x.checked).length;$('#masterScore').textContent=`${done} / ${$$('.master').length}`;save()}$$('.master').forEach(x=>x.addEventListener('change',scoreMaster));
+function gradeQuiz(){let score=0;['q1','q2','q3','q4'].forEach(q=>{const x=$(`input[name=${q}]:checked`);if(x&&x.value==='ok')score++});$('#quizScore').textContent=` ${score} / 4`}
+restore();progress();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

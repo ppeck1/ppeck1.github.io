@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roc Programming Language — Interactive A-to-Z Guide</title>
+<meta name="description" content="A dense, interactive, visual A-to-Z guide to the Roc programming language, from first install through functional design, platforms, error handling, testing, and host interop.">
+<style>
+:root{
+  --bg:#0c1020;--bg2:#12182c;--panel:#171f36;--panel2:#1d2844;--ink:#edf1ff;--muted:#aeb9d8;
+  --line:#344467;--accent:#b286ff;--accent2:#63d7c5;--hot:#ffbe6b;--warn:#ffdd89;--bad:#ff8e9c;
+  --ok:#8ee6b4;--code:#0a0f1d;--shadow:0 18px 40px rgba(0,0,0,.25);--radius:16px;
+}
+[data-theme="light"]{
+  --bg:#f4f6fb;--bg2:#e8edf7;--panel:#fff;--panel2:#f6f8fd;--ink:#17203a;--muted:#53617c;
+  --line:#cbd4e4;--accent:#7248cb;--accent2:#087e78;--hot:#9b5c00;--warn:#7e5b00;--bad:#b92b45;
+  --ok:#117949;--code:#101728;--shadow:0 12px 30px rgba(54,67,100,.13);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(150deg,var(--bg),var(--bg2));color:var(--ink);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.58}
+a{color:var(--accent2);text-decoration-thickness:1px;text-underline-offset:3px}
+button,input{font:inherit}
+#progress{position:fixed;z-index:200;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:18px;background:rgba(7,11,23,.84);backdrop-filter:blur(18px);border-right:1px solid var(--line);z-index:50}
+[data-theme="light"] .sidebar{background:rgba(244,246,251,.92)}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.logo{width:46px;height:46px;filter:drop-shadow(0 4px 10px rgba(178,134,255,.28))}
+.brand strong{font-size:1.05rem;display:block}.brand span{display:block;color:var(--muted);font-size:.78rem}
+.search{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 13px}
+.btn,.chip,.tab-btn,.diagram-btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px}
+.btn:hover,.chip:hover,.tab-btn:hover,.diagram-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.small{font-size:.78rem;padding:6px 8px}
+.nav-title{margin:16px 0 6px;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.13em}
+.nav{list-style:none;margin:0;padding:0}.nav li{margin:1px 0}
+.nav a{display:block;color:var(--muted);padding:6px 8px;border-radius:8px;text-decoration:none;font-size:.86rem}
+.nav a:hover,.nav a.active{color:var(--ink);background:var(--panel2)}
+.main{min-width:0}
+.hero{padding:62px clamp(22px,5vw,80px) 34px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:440px;height:440px;right:-130px;top:-160px;border-radius:50%;
+background:radial-gradient(circle,rgba(178,134,255,.2),transparent 66%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:28px;align-items:center;max-width:1320px;margin:auto}
+.kicker{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:5px 10px;color:var(--accent2);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(3rem,7vw,6rem);line-height:.92;margin:16px 0 13px;letter-spacing:-.075em}
+.hero h1 span{color:var(--accent)}
+.lede{font-size:1.13rem;color:var(--muted);max-width:820px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.hero-card{border:1px solid var(--line);background:rgba(23,31,54,.82);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+[data-theme="light"] .hero-card{background:rgba(255,255,255,.86)}
+.hero-card h3{margin:0 0 8px}.hero-card p{margin:6px 0;color:var(--muted);font-size:.9rem}
+.status{display:flex;gap:9px;align-items:flex-start;padding:11px;border-radius:12px;background:rgba(255,190,107,.09);border:1px solid rgba(255,190,107,.35);color:var(--warn);font-size:.88rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--hot);margin-top:6px;flex:0 0 auto;box-shadow:0 0 14px var(--hot)}
+.content{max-width:1320px;margin:auto;padding:28px clamp(22px,5vw,80px) 90px}
+section{scroll-margin-top:20px;margin:0 0 42px}
+.section-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--accent);border:1px solid var(--line);padding:2px 7px;border-radius:7px;font-size:.82rem;margin-top:7px}
+h2{font-size:clamp(1.65rem,3vw,2.5rem);letter-spacing:-.045em;line-height:1.08;margin:0}
+h3{letter-spacing:-.02em}h4{margin-bottom:6px}
+p{margin:8px 0 13px}
+.muted{color:var(--muted)}.tiny{font-size:.78rem}.small{font-size:.9rem}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card h3,.card h4{margin-top:0}.card p:last-child{margin-bottom:0}
+.badge{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:999px;padding:3px 8px;font-size:.72rem;margin:2px}
+.badge.current{color:var(--ok);border-color:rgba(142,230,180,.45)}.badge.legacy{color:var(--hot);border-color:rgba(255,190,107,.45)}
+.callout{border-left:4px solid var(--accent);background:rgba(178,134,255,.08);padding:13px 15px;border-radius:0 12px 12px 0;margin:14px 0}
+.callout.warn{border-color:var(--hot);background:rgba(255,190,107,.08)}
+.callout.ok{border-color:var(--accent2);background:rgba(99,215,197,.08)}
+pre{position:relative;background:var(--code);color:#e8edff;border:1px solid #263654;border-radius:12px;padding:15px;overflow:auto;line-height:1.5;font-size:.84rem;margin:11px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace}
+:not(pre)>code{background:rgba(99,215,197,.11);color:var(--accent2);padding:1px 5px;border-radius:5px}
+.copy{position:absolute;top:7px;right:7px;color:#b8c7e9;background:#18233b;border:1px solid #344467;border-radius:7px;padding:4px 7px;font-size:.7rem;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0 16px}
+th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:rgba(178,134,255,.1)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:9px 0;padding:10px 12px}
+summary{cursor:pointer;font-weight:720;color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.tab-btn.active{border-color:var(--accent);color:var(--accent)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.visual{background:radial-gradient(circle at 50% 20%,rgba(178,134,255,.14),transparent 55%),var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;overflow:hidden}
+svg{max-width:100%;height:auto}.diagram-node{cursor:pointer;transition:.2s}.diagram-node:hover{filter:brightness(1.14)}
+.diagram-copy{min-height:74px;padding:9px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.12);font-size:.9rem;color:var(--muted)}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.flow>div{flex:1;min-width:145px;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--panel)}
+.arrow{display:flex;align-items:center;color:var(--accent);font-size:1.4rem}
+.roadmap{display:grid;gap:8px}.roadstep{display:grid;grid-template-columns:38px 1fr;gap:9px;align-items:start}
+.roadstep .bubble{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(178,134,255,.14);border:1px solid var(--accent);color:var(--accent)}
+.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.chip.active{border-color:var(--accent2);color:var(--accent2)}
+.glossary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.term{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:11px}.term b{color:var(--accent2)}
+.quiz-q{border-top:1px solid var(--line);padding:12px 0}.quiz-q:first-child{border-top:0}.quiz-q label{display:block;padding:4px 0;color:var(--muted)}
+.result{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;display:none}
+.matrix td:first-child,.matrix th:first-child{font-weight:750}
+kbd{border:1px solid var(--line);background:var(--panel2);padding:1px 5px;border-radius:4px}
+.footer{padding:30px clamp(22px,5vw,80px);border-top:1px solid var(--line);color:var(--muted);font-size:.83rem}
+.lane-hide{display:none!important}
+.anchor-link{text-decoration:none;color:inherit}.anchor-link:hover{color:var(--accent)}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.nav-wrap{display:none}.sidebar.open .nav-wrap{display:block}.sidebar .controls{grid-template-columns:repeat(4,1fr)}.hero-grid,.split{grid-template-columns:1fr}}
+@media(max-width:760px){.g2,.g3,.g4,.glossary{grid-template-columns:1fr}.sidebar .controls{grid-template-columns:1fr 1fr}.hero{padding-top:36px}.arrow{display:none}}
+@media print{.sidebar,#progress,.copy,.hero-actions,.quiz{display:none!important}.layout{display:block}.content,.hero{padding:20px}.card,.visual,details{box-shadow:none;break-inside:avoid}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="roc">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="roc" data-library-root="../../">
+<div id="progress"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" aria-label="abstract origami bird">
+      <polygon points="7,51 41,15 45,45" fill="#a77bff"/><polygon points="41,15 91,30 45,45" fill="#7b55d9"/>
+      <polygon points="45,45 91,30 69,58" fill="#c09dff"/><polygon points="45,45 69,58 45,91" fill="#8f67e8"/>
+      <polygon points="45,45 45,91 24,63" fill="#6540bb"/><polygon points="7,51 45,45 24,63" fill="#d0b6ff"/>
+    </svg>
+    <div><strong>Roc A-to-Z</strong><span>interactive field guide</span></div>
+  </div>
+  <input id="topicSearch" class="search" type="search" placeholder="Filter navigation…" aria-label="Filter navigation">
+  <div class="controls">
+    <button class="btn small" id="menuToggle">Contents</button>
+    <button class="btn small" id="themeToggle">Theme</button>
+    <button class="btn small lane-btn active" data-lane="all">All lanes</button>
+    <button class="btn small lane-btn" data-lane="current">Current</button>
+  </div>
+  <div class="nav-wrap">
+  <div class="nav-title">Guide map</div>
+  <ul class="nav" id="nav">
+    <li><a href="#orientation">00 · Orientation</a></li>
+    <li><a href="#placement">01 · Where Roc fits</a></li>
+    <li><a href="#architecture">02 · Platform architecture</a></li>
+    <li><a href="#install">03 · Install and tools</a></li>
+    <li><a href="#first-program">04 · First program</a></li>
+    <li><a href="#syntax">05 · Syntax essentials</a></li>
+    <li><a href="#data">06 · Data modeling</a></li>
+    <li><a href="#functions">07 · Functions and pipelines</a></li>
+    <li><a href="#errors">08 · Errors without exceptions</a></li>
+    <li><a href="#mutation">09 · Immutability and opt-in mutation</a></li>
+    <li><a href="#effects">10 · Effects and I/O</a></li>
+    <li><a href="#modules">11 · Modules and packages</a></li>
+    <li><a href="#testing">12 · Testing and diagnostics</a></li>
+    <li><a href="#performance">13 · Performance model</a></li>
+    <li><a href="#platform-author">14 · Platform authorship</a></li>
+    <li><a href="#use-cases">15 · Practical use cases</a></li>
+    <li><a href="#legacy">16 · alpha4 compatibility bridge</a></li>
+    <li><a href="#roadmap">17 · Learning roadmap</a></li>
+    <li><a href="#glossary">18 · Glossary</a></li>
+    <li><a href="#quiz">19 · Knowledge check</a></li>
+    <li><a href="#sources">20 · Primary sources</a></li>
+  </ul>
+  </div>
+</aside>
+
+<main class="main">
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker">Functional systems language · visual field guide</div>
+      <h1><span>Roc</span><br>A to Z</h1>
+      <p class="lede">A dense, current-state guide to Roc: its syntax, functional core, type model, opt-in mutation, explicit effect naming, platform boundary, domain-specific memory strategies, tooling, compatibility hazards, and realistic learning path.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#install">Start with installation</a>
+        <a class="btn" href="#architecture">Understand platforms</a>
+        <a class="btn" href="#legacy">See version split</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>Read this first</h3>
+      <div class="status"><span class="dot"></span><div><strong>Roc is actively evolving.</strong><br>The official site is being migrated toward the rewritten Zig-based compiler. The new compiler is currently suitable mainly for experimentation and programming puzzles; many older examples remain alpha4-specific.</div></div>
+      <p><span class="badge current">Primary lane</span> Current compiler syntax and mental models.</p>
+      <p><span class="badge legacy">Compatibility lane</span> alpha4 examples and ecosystem notes where still relevant.</p>
+    </div>
+  </div>
+</header>
+
+<div class="content">
+
+<section id="orientation">
+  <div class="section-head"><span class="num">00</span><div><h2><a class="anchor-link" href="#orientation">Orientation: what Roc is</a></h2><p class="muted">A fast, friendly, functional language with a distinctive application/platform split.</p></div></div>
+  <div class="grid g4">
+    <article class="card"><h3>Functional core</h3><p>Values are semantically immutable by default. Functions and data transformations are the normal unit of design.</p></article>
+    <article class="card"><h3>Machine code and WASM</h3><p>Roc is designed to compile to native machine code or WebAssembly rather than run as a dynamic language.</p></article>
+    <article class="card"><h3>Complete type inference</h3><p>The compiler infers types across your code. Annotations remain useful as documentation and design contracts.</p></article>
+    <article class="card"><h3>Platforms own I/O</h3><p>An application chooses one platform. That platform supplies the effectful primitives, host integration, and memory hooks.</p></article>
+  </div>
+  <div class="callout warn"><strong>Status boundary.</strong> Roc is not yet a general-purpose production default. Treat the current compiler as a learning, experimentation, and contribution target. Treat platform design as the most important architectural idea to understand.</div>
+</section>
+
+<section id="placement">
+  <div class="section-head"><span class="num">01</span><div><h2><a class="anchor-link" href="#placement">Where Roc fits</a></h2><p class="muted">Roc is not “Elm for the backend,” “Rust without borrowing,” or “Haskell with nicer syntax.” Those analogies help only briefly.</p></div></div>
+  <div class="split">
+    <div class="card">
+      <h3>Language-family placement</h3>
+      <table>
+        <tr><th>Axis</th><th>Roc position</th></tr>
+        <tr><td>Paradigm</td><td>Single-paradigm functional language with pragmatic opt-in mutable variables.</td></tr>
+        <tr><td>Types</td><td>Static, inferred, structural. Tags and records carry much of the modeling load.</td></tr>
+        <tr><td>Runtime posture</td><td>Memory-safe automatic management; platform-specific allocation strategies are possible.</td></tr>
+        <tr><td>Effects</td><td>Effectful operations are supplied by platforms. Current syntax convention marks effectful functions with a trailing <code>!</code>.</td></tr>
+        <tr><td>Deployment</td><td>Native binaries or WebAssembly, depending on compiler/platform path.</td></tr>
+      </table>
+    </div>
+    <div class="visual">
+      <svg viewBox="0 0 720 390" role="img" aria-label="Roc placement map">
+        <defs><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect x="10" y="10" width="700" height="370" rx="20" fill="#111a30" stroke="#344467"/>
+        <text x="38" y="54" fill="#aeb9d8" font-size="18">Dynamic ← runtime checks</text>
+        <text x="500" y="54" fill="#aeb9d8" font-size="18">compile-time guarantees →</text>
+        <line x1="65" y1="92" x2="655" y2="92" stroke="#53698d" stroke-width="3"/>
+        <line x1="360" y1="92" x2="360" y2="340" stroke="#53698d" stroke-width="3"/>
+        <text x="30" y="328" fill="#aeb9d8" font-size="18">application runtime owns environment</text>
+        <text x="390" y="328" fill="#aeb9d8" font-size="18">platform boundary owns environment</text>
+        <circle cx="173" cy="182" r="38" fill="#243251" stroke="#63d7c5"/><text x="149" y="188" fill="#edf1ff" font-size="18">JS</text>
+        <circle cx="271" cy="235" r="38" fill="#243251" stroke="#63d7c5"/><text x="245" y="241" fill="#edf1ff" font-size="18">Elm</text>
+        <circle cx="501" cy="175" r="48" fill="#6d49bb" stroke="#d0b6ff" stroke-width="3" filter="url(#glow)"/><text x="472" y="182" fill="#fff" font-size="24" font-weight="700">Roc</text>
+        <circle cx="608" cy="125" r="38" fill="#243251" stroke="#ffbe6b"/><text x="582" y="131" fill="#edf1ff" font-size="18">Rust</text>
+        <circle cx="412" cy="248" r="38" fill="#243251" stroke="#63d7c5"/><text x="383" y="254" fill="#edf1ff" font-size="18">OCaml</text>
+        <text x="430" y="288" fill="#b286ff" font-size="15">not a ranking · a mental map</text>
+      </svg>
+    </div>
+  </div>
+  <div class="grid g3">
+    <article class="card"><h3>Learn Roc when…</h3><p>You want to understand a clean functional model, inferred structural types, explicit effects, and a strong host/application boundary.</p></article>
+    <article class="card"><h3>Delay Roc when…</h3><p>You need a broad production ecosystem, stable syntax, a mature package story, or conventional deployment recipes immediately.</p></article>
+    <article class="card"><h3>Study Roc even if…</h3><p>You never ship it. Its platform model is a useful systems-architecture lens for sandboxing, embedded logic, and controlled authority boundaries.</p></article>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="section-head"><span class="num">02</span><div><h2><a class="anchor-link" href="#architecture">The central idea: applications run on platforms</a></h2><p class="muted">This is the concept that makes Roc structurally different from most language introductions.</p></div></div>
+  <div class="split">
+    <div>
+      <div class="callout ok"><strong>Core rule.</strong> Every Roc application specifies exactly one platform. The platform supplies all I/O primitives. Roc’s standard library itself provides no I/O operations.</div>
+      <div class="flow">
+        <div><strong>Roc application</strong><br><span class="muted small">Pure domain logic, records, tags, transforms, entrypoints expected by the platform.</span></div>
+        <span class="arrow">→</span>
+        <div><strong>Roc platform API</strong><br><span class="muted small">The functions application authors can call: stdout, stdin, file access, HTTP, graphics, robot controls, or a narrow embedded interface.</span></div>
+        <span class="arrow">→</span>
+        <div><strong>Host implementation</strong><br><span class="muted small">A lower-level host written in Zig, Rust, Go, .NET, C++, or another suitable language.</span></div>
+      </div>
+      <p class="small muted">The host starts first, provides allocation/deallocation behavior, implements I/O primitives, and calls into compiled Roc code.</p>
+      <div class="filterbar">
+        <button class="diagram-btn" data-node="app">Application</button>
+        <button class="diagram-btn" data-node="api">Platform API</button>
+        <button class="diagram-btn" data-node="host">Host</button>
+        <button class="diagram-btn" data-node="os">Environment</button>
+      </div>
+      <div id="diagramCopy" class="diagram-copy">Select a layer in the diagram. The platform boundary is the authority boundary: the application can only perform effects made available by its chosen platform.</div>
+    </div>
+    <div class="visual">
+      <svg viewBox="0 0 760 470" role="img" aria-label="Roc platform architecture diagram">
+        <defs>
+          <linearGradient id="a" x1="0" x2="1"><stop stop-color="#6d49bb"/><stop offset="1" stop-color="#a77bff"/></linearGradient>
+          <linearGradient id="b" x1="0" x2="1"><stop stop-color="#087e78"/><stop offset="1" stop-color="#63d7c5"/></linearGradient>
+        </defs>
+        <rect x="18" y="18" width="724" height="434" rx="22" fill="#111a30" stroke="#344467"/>
+        <g class="diagram-node" data-node="app"><rect x="215" y="55" width="330" height="84" rx="18" fill="url(#a)"/><text x="288" y="91" fill="white" font-size="23" font-weight="700">Roc application</text><text x="267" y="118" fill="#f1eaff" font-size="15">domain logic · records · tags · functions</text></g>
+        <path d="M380 139 L380 184" stroke="#b286ff" stroke-width="4" marker-end="url(#none)"/>
+        <g class="diagram-node" data-node="api"><rect x="154" y="181" width="452" height="88" rx="18" fill="url(#b)"/><text x="282" y="216" fill="white" font-size="23" font-weight="700">Platform API</text><text x="217" y="244" fill="#eafffb" font-size="15">the only effectful capabilities visible to the application</text></g>
+        <path d="M380 269 L380 311" stroke="#63d7c5" stroke-width="4"/>
+        <g class="diagram-node" data-node="host"><rect x="192" y="311" width="376" height="74" rx="18" fill="#273757" stroke="#ffbe6b" stroke-width="2"/><text x="302" y="342" fill="white" font-size="22" font-weight="700">Host runtime</text><text x="243" y="368" fill="#edf1ff" font-size="14">I/O implementation · startup · malloc/free hooks</text></g>
+        <path d="M380 385 L380 414" stroke="#ffbe6b" stroke-width="4"/>
+        <g class="diagram-node" data-node="os"><rect x="115" y="414" width="530" height="24" rx="12" fill="#4a5875"/><text x="290" y="432" fill="#fff" font-size="14">operating system · browser · device · service</text></g>
+        <text x="32" y="42" fill="#aeb9d8" font-size="14">click a layer</text>
+      </svg>
+    </div>
+  </div>
+  <details>
+    <summary>Why the platform boundary matters for security</summary>
+    <p>If a scripting platform exposes only a restricted set of operations, the Roc application has no ordinary escape hatch around that interface. A host can require prompts, isolate paths, disallow foreign calls, or implement a narrowly governed capability set.</p>
+  </details>
+  <details>
+    <summary>Why the platform boundary matters for performance</summary>
+    <p>A CLI platform can use a memory strategy suited to a short-lived process. A request/response server platform can use request-local arena allocation and reset an arena after the response. Long-lived stateful software can choose a different strategy. The application code can retain a high-level memory-safe model while the host chooses domain-specific allocation behavior.</p>
+  </details>
+  <details>
+    <summary>Why the platform boundary matters for embedding</summary>
+    <p>The mental model is not merely “Roc produces an executable.” A compiled Roc application can act like a library called by a host. That makes small embedded Roc logic inside an existing non-Roc system a first-class architectural option.</p>
+  </details>
+</section>
+
+<section id="install">
+  <div class="section-head"><span class="num">03</span><div><h2><a class="anchor-link" href="#install">Install, verify, run, format, test</a></h2><p class="muted">The official installer paths target the current compiler. Use the OS tabs.</p></div></div>
+  <div class="card">
+    <div class="tabs" data-tabs="install">
+      <button class="tab-btn active" data-target="win">Windows PowerShell</button>
+      <button class="tab-btn" data-target="unix">Linux / macOS</button>
+      <button class="tab-btn" data-target="other">Other systems</button>
+      <button class="tab-btn" data-target="daily">Daily commands</button>
+    </div>
+    <div class="tab-panel active" data-panel="win">
+      <p>Open PowerShell, run the installer, restart the terminal so the updated PATH is loaded, then run the official hello-world file.</p>
+<pre><code>irm https://roc-lang.org/install_roc.ps1 | iex
+
+# open a new PowerShell window, then:
+curl.exe -OL https://raw.githubusercontent.com/roc-lang/roc/refs/heads/main/test/echo/hello.roc
+roc hello.roc</code></pre>
+      <p class="small muted">When script execution is blocked, the official Windows instructions show starting PowerShell with an execution-policy bypass for the install step.</p>
+    </div>
+    <div class="tab-panel" data-panel="unix">
+<pre><code>curl --proto '=https' --tlsv1.2 -sSf https://roc-lang.org/install_roc.sh | sh
+
+# open a new terminal, then:
+curl --proto '=https' --tlsv1.2 -OL https://raw.githubusercontent.com/roc-lang/roc/refs/heads/main/test/echo/hello.roc
+roc hello.roc</code></pre>
+    </div>
+    <div class="tab-panel" data-panel="other">
+      <p>For systems outside the tested installer paths, build Roc from source. The official page notes that this path may work where Zig works, but those systems are not tested.</p>
+<pre><code># After building from source:
+./zig-out/bin/roc main.roc</code></pre>
+    </div>
+    <div class="tab-panel" data-panel="daily">
+<pre><code>roc version        # confirm which compiler build is active
+roc repl           # explore expressions interactively
+roc main.roc       # run a file
+roc                # defaults to main.roc when present
+roc build main.roc # build a standalone executable where supported
+roc test           # run top-level expects
+roc fmt            # apply the standard formatter
+roc repl --no-color</code></pre>
+    </div>
+  </div>
+  <div class="callout warn"><strong>Version hygiene.</strong> Keep the compiler source, tutorial, and platform template aligned. Current compiler work and older alpha4 platforms are not interchangeable by default.</div>
+</section>
+
+<section id="first-program">
+  <div class="section-head"><span class="num">04</span><div><h2><a class="anchor-link" href="#first-program">Your first current-compiler program</a></h2><p class="muted">Start with the smallest observable effect, then separate pure and effectful work.</p></div></div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Hello, world</h3>
+<pre><code>main! = |_args| {
+    echo!("Hello, World!")
+    Ok({})
+}</code></pre>
+      <p><code>main!</code> is an effectful entrypoint. The trailing <code>!</code> visually marks a function that can perform effects. The function accepts an argument list placeholder and returns <code>Ok({})</code>.</p>
+    </article>
+    <article class="card">
+      <h3>Separate pure calculation from output</h3>
+<pre><code>greeting = |name| "Hello, ${name}!"
+
+main! = |_args| {
+    message = greeting("Rocco")
+    echo!(message)
+    Ok({})
+}</code></pre>
+      <p><code>greeting</code> is pure: it computes a string. <code>main!</code> owns the observable output.</p>
+    </article>
+  </div>
+  <div class="callout"><strong>Reading habit.</strong> Every time you see a trailing <code>!</code>, ask: “Which platform capability or observable effect is being invoked?” Every time it is absent, ask: “Can I reason about this as a deterministic transformation?”</div>
+</section>
+
+<section id="syntax">
+  <div class="section-head"><span class="num">05</span><div><h2><a class="anchor-link" href="#syntax">Syntax essentials</a></h2><p class="muted">Use the tabs as a compact syntax atlas.</p></div></div>
+  <div class="card">
+    <div class="tabs" data-tabs="syntax">
+      <button class="tab-btn active" data-target="values">Values</button>
+      <button class="tab-btn" data-target="funcs">Functions</button>
+      <button class="tab-btn" data-target="control">Control flow</button>
+      <button class="tab-btn" data-target="patterns">Patterns</button>
+      <button class="tab-btn" data-target="types">Types</button>
+    </div>
+    <div class="tab-panel active" data-panel="values">
+<pre><code>name = "Rocco"
+count = 3
+enabled = True
+animals = ["roc", "heron", "owl"]
+point = { x: 4, y: 9 }
+message = "Count: ${count.to_str()}"</code></pre>
+      <p>Constants use <code>=</code>. Records are structural. Lists hold compatible element types. Interpolation requires a string expression.</p>
+    </div>
+    <div class="tab-panel" data-panel="funcs">
+<pre><code>add = |a, b| a + b
+
+square = |n| n * n
+
+describe = |name, score| {
+    doubled = score * 2
+    "${name}: ${doubled.to_str()}"
+}</code></pre>
+      <p>Functions are ordinary values. A function can be a single expression or a block whose final expression becomes the return value.</p>
+    </div>
+    <div class="tab-panel" data-panel="control">
+<pre><code>label = if score >= 90 {
+    "high"
+} else if score >= 60 {
+    "medium"
+} else {
+    "low"
+}
+
+for animal in animals {
+    echo!(animal)
+}</code></pre>
+      <p>The current compiler supports block expressions and an imperative-style <code>for</code> loop where that style is clearer.</p>
+    </div>
+    <div class="tab-panel" data-panel="patterns">
+<pre><code>answer = match outcome {
+    Ok(value) => value
+    Err(BadInput) => 0
+    Err(NotFound) => -1
+}
+
+head = match items {
+    [] => None
+    [first, ..] => Some(first)
+}</code></pre>
+      <p>Pattern matching makes the shape of your decision explicit. Prefer exhaustive handling over catch-all branches when the compiler path supports exhaustiveness checks.</p>
+    </div>
+    <div class="tab-panel" data-panel="types">
+<pre><code>name : Str
+name = "Sam"
+
+strings : List(Str)
+strings = ["a", "b", "c"]
+
+average : Dec, Dec -> Dec
+average = |a, b| (a + b) / 2
+
+read_str! : Path => Try(Str, ReadFileErr)</code></pre>
+      <p>Pure function types use <code>-&gt;</code>. Effectful function types use <code>=&gt;</code>. Type annotations are optional but useful at boundaries.</p>
+    </div>
+  </div>
+  <details>
+    <summary>Method-call syntax is a readable translation</summary>
+    <p><code>animals.len()</code> is a convenient method form for a module-associated function such as <code>List.len(animals)</code>. Type inference connects the receiver to the appropriate type/module behavior.</p>
+  </details>
+</section>
+
+<section id="data">
+  <div class="section-head"><span class="num">06</span><div><h2><a class="anchor-link" href="#data">Data modeling: records, tags, lists, and structural types</a></h2><p class="muted">Roc modeling becomes clearer when you resist class-first thinking.</p></div></div>
+  <div class="grid g3">
+    <article class="card"><h3>Records</h3><pre><code>user = {
+    id: 42,
+    name: "Mina",
+    active: True,
+}</code></pre><p>Use records for named fields. Structural typing lets a function work with the fields it needs.</p></article>
+    <article class="card"><h3>Tags</h3><pre><code>state = Loading
+state = Ready({ items })
+state = Failed(NetworkDown)</code></pre><p>Tags represent alternatives. A tag can carry payload data.</p></article>
+    <article class="card"><h3>Lists</h3><pre><code>scores = [91, 85, 77]
+total = scores.fold(0, |sum, n| sum + n)</code></pre><p>Lists are transformed with functions such as <code>map</code>, <code>fold</code>, and related operations.</p></article>
+  </div>
+  <h3>Model illegal states out of the normal path</h3>
+  <div class="split">
+    <div class="card">
+      <h4>Weakly modeled</h4>
+<pre><code>job = {
+    status: "done",
+    result: None,
+    error: None,
+}</code></pre>
+      <p class="muted small">A string status and optional fields allow contradictory combinations.</p>
+    </div>
+    <div class="card">
+      <h4>Tag-modeled</h4>
+<pre><code>job =
+    Pending
+    | Running({ started_at })
+    | Succeeded({ result })
+    | Failed({ reason })</code></pre>
+      <p class="muted small">Each state carries only the data that makes sense for that state.</p>
+    </div>
+  </div>
+  <div class="callout"><strong>Design principle.</strong> Start by naming the possible states. Then define which payload belongs to each state. Pattern matching becomes your audit surface.</div>
+</section>
+
+<section id="functions">
+  <div class="section-head"><span class="num">07</span><div><h2><a class="anchor-link" href="#functions">Functions, transformations, and pipelines</a></h2><p class="muted">The language reads best when a transformation has a visible direction.</p></div></div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Small pure functions</h3>
+<pre><code>is_even = |n| n % 2 == 0
+double = |n| n * 2
+
+result =
+    numbers
+    |> List.keep_if(is_even)
+    |> List.map(double)</code></pre>
+      <p>The pipeline operator makes a dataflow legible from top to bottom.</p>
+    </article>
+    <article class="card">
+      <h3>Fold as explicit accumulation</h3>
+<pre><code>digits_to_num = |digits|
+    digits.fold(0, |num, digit|
+        (num * 10) + digit
+    )</code></pre>
+      <p>A fold makes the accumulator visible. This is the functional counterpart to a loop with mutable state.</p>
+    </article>
+  </div>
+  <details>
+    <summary>When to prefer a named intermediate value</summary>
+    <p>Extract an intermediate value when a pipeline becomes hard to scan, error context needs a name, or the transformed representation is conceptually important. Dense functional code is not automatically better code.</p>
+  </details>
+  <details>
+    <summary>When to prefer a block</summary>
+    <p>Use a block when a function has multiple meaningful intermediate values, statements such as <code>for</code> or <code>expect</code>, early <code>return</code>, or effect sequencing.</p>
+  </details>
+</section>
+
+<section id="errors">
+  <div class="section-head"><span class="num">08</span><div><h2><a class="anchor-link" href="#errors">Errors without exception-driven control flow</a></h2><p class="muted">Recoverable failures should be ordinary typed values.</p></div></div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Match explicitly</h3>
+<pre><code>parse_or_zero = |text|
+    match I64.from_str(text) {
+        Ok(value) => value
+        Err(BadNumStr) => 0
+    }</code></pre>
+      <p>A typed result keeps the failure visible at the call site.</p>
+    </article>
+    <article class="card">
+      <h3>Use <code>?</code> to return early</h3>
+<pre><code>increment_first = |strings| {
+    first_str = strings.first()?
+    first_num = I64.from_str(first_str)?
+
+    Ok(first_num + 1)
+}</code></pre>
+      <p>The postfix <code>?</code> unwraps <code>Ok</code> or immediately returns the <code>Err</code>.</p>
+    </article>
+  </div>
+  <div class="grid g3">
+    <article class="card"><h3><code>?</code></h3><p>Unwrap success; early-return the error.</p></article>
+    <article class="card"><h3><code>??</code></h3><p>Use a fallback value when an operation returns an error. The default is calculated lazily where supported by the current syntax.</p></article>
+    <article class="card"><h3><code>crash</code></h3><p>Reserve for unreachable conditions or situations where graceful recovery is infeasible. It is not the normal error-handling tool.</p></article>
+  </div>
+  <details>
+    <summary>Desugaring the postfix <code>?</code> operator</summary>
+<pre><code>first_str = match strings.first() {
+    Ok(value) => value
+    Err(err) => return Err(err)
+}</code></pre>
+  </details>
+</section>
+
+<section id="mutation">
+  <div class="section-head"><span class="num">09</span><div><h2><a class="anchor-link" href="#mutation">Immutable by default, mutation when it clarifies the algorithm</a></h2><p class="muted">Roc’s current design is not “mutation forbidden.” It is “mutation visually marked and opt-in.”</p></div></div>
+  <div class="split">
+    <article class="card">
+      <h3>Functional fold style</h3>
+<pre><code>digits_to_num = |digits|
+    digits.fold(0, |num, digit|
+        (num * 10) + digit
+    )</code></pre>
+      <p>Compact, composable, and naturally expression-oriented.</p>
+    </article>
+    <article class="card">
+      <h3>Imperative <code>for</code> style</h3>
+<pre><code>digits_to_num = |digits| {
+    var $num = 0
+
+    for digit in digits {
+        $num = ($num * 10) + digit
+    }
+
+    $num
+}</code></pre>
+      <p>The <code>$</code> prefix makes potential reassignment visible wherever the variable appears.</p>
+    </article>
+  </div>
+  <div class="callout ok"><strong>Useful constraint.</strong> A mutable variable can only be reassigned inside the function where it was declared. This prevents hidden outer-scope mutation through a nested function.</div>
+</section>
+
+<section id="effects">
+  <div class="section-head"><span class="num">10</span><div><h2><a class="anchor-link" href="#effects">Effects, I/O, and the meaning of <code>!</code></a></h2><p class="muted">The application’s effect surface is a platform-defined capability surface.</p></div></div>
+  <div class="split">
+    <div class="card">
+      <h3>Pure lane</h3>
+<pre><code>format_user = |user|
+    "${user.name} (${user.id.to_str()})"</code></pre>
+      <p>No file access, network request, terminal write, or platform action occurs.</p>
+    </div>
+    <div class="card">
+      <h3>Effectful lane</h3>
+<pre><code>main! = |_args| {
+    echo!("Starting…")
+    Ok({})
+}</code></pre>
+      <p>The trailing <code>!</code> is a naming convention that immediately signals side effects in current compiler syntax.</p>
+    </div>
+  </div>
+  <h3>Reason about effects as authority</h3>
+  <div class="flow">
+    <div><strong>Need</strong><br><span class="muted small">“This app must write a report.”</span></div><span class="arrow">→</span>
+    <div><strong>Capability</strong><br><span class="muted small">The platform exposes a narrow write operation.</span></div><span class="arrow">→</span>
+    <div><strong>Policy</strong><br><span class="muted small">The host enforces location, prompts, quotas, logging, or denial.</span></div><span class="arrow">→</span>
+    <div><strong>Audit</strong><br><span class="muted small">Effects remain visible in the architecture and call graph.</span></div>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="section-head"><span class="num">11</span><div><h2><a class="anchor-link" href="#modules">Modules, packages, and platform imports</a></h2><p class="muted">Keep origin visible. Avoid import ambiguity.</p></div></div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Module-oriented calls</h3>
+<pre><code>import pf.Stdout
+import pf.File
+
+main! = |_args| {
+    text = File.read_utf8!("./notes.txt")?
+    Stdout.line!(text)
+}</code></pre>
+      <p><code>pf</code> is a platform alias in this example. Effectful primitives arrive through the platform.</p>
+    </article>
+    <article class="card">
+      <h3>Static readability</h3>
+      <p>Roc’s design favors obvious origin: module names are capitalized; names such as <code>Email.is_valid</code> refer to exports from a module; record field access remains field access rather than dynamic proxy behavior.</p>
+      <p>The FAQ explains that Roc deliberately avoids an “import everything this module exposes” feature, partly so name resolution can remain parallelizable across modules.</p>
+    </article>
+  </div>
+  <div class="callout warn"><strong>Ecosystem reality.</strong> Many published packages and platform examples remain alpha4-oriented. Validate compiler compatibility before treating an example repository as a drop-in dependency.</div>
+</section>
+
+<section id="testing">
+  <div class="section-head"><span class="num">12</span><div><h2><a class="anchor-link" href="#testing">Testing, expectations, diagnostics, and formatting</a></h2><p class="muted">Roc’s tools aim to shorten the feedback loop.</p></div></div>
+  <div class="grid g3">
+    <article class="card">
+      <h3>Top-level test</h3>
+<pre><code>## One plus one should equal two.
+expect 1 + 1 == 2</code></pre>
+      <p>Run with <code>roc test</code>.</p>
+    </article>
+    <article class="card">
+      <h3>Inline assumption</h3>
+<pre><code>average = |items| {
+    expect !items.is_empty()
+    # continue with assumption visible
+}</code></pre>
+      <p>Use inline expectations to surface assumptions during development and tests.</p>
+    </article>
+    <article class="card">
+      <h3>Formatter</h3>
+<pre><code>roc fmt</code></pre>
+      <p>The formatter intentionally avoids configuration options.</p>
+    </article>
+  </div>
+  <details>
+    <summary><code>--allow-errors</code> as an experimentation tool</summary>
+    <p>The compiler’s friendly-design material describes an <code>--allow-errors</code> mode intended to permit partial experimentation. If execution reaches an unresolved compile-time error at runtime, the program crashes. The official material also notes that this feature is incomplete.</p>
+  </details>
+</section>
+
+<section id="performance">
+  <div class="section-head"><span class="num">13</span><div><h2><a class="anchor-link" href="#performance">Performance model: realistic claims and important tradeoffs</a></h2><p class="muted">Roc is designed for a high ceiling without pretending automatic memory management is free.</p></div></div>
+  <div class="grid g3">
+    <article class="card"><h3>Memory-safe automatic management</h3><p>Roc’s design accepts runtime overhead compared with languages that permit memory unsafety or direct manual management.</p></article>
+    <article class="card"><h3>Compile-time types</h3><p>Roc avoids runtime dynamic-type tracking for ordinary language constructs. The project aims to outperform mainstream automatically managed dynamic or garbage-collected language baselines in typical optimized cases.</p></article>
+    <article class="card"><h3>Domain-specific allocation</h3><p>The platform host can select allocation behavior suited to a CLI, request/response server, long-lived process, embedded domain, or another execution model.</p></article>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 1000 270" role="img" aria-label="Performance tradeoff diagram">
+      <rect x="18" y="18" width="964" height="234" rx="18" fill="#111a30" stroke="#344467"/>
+      <line x1="75" y1="157" x2="925" y2="157" stroke="#53698d" stroke-width="5"/>
+      <circle cx="185" cy="157" r="18" fill="#63d7c5"/><text x="115" y="117" fill="#edf1ff" font-size="19">dynamic / gradual</text><text x="109" y="195" fill="#aeb9d8" font-size="14">more runtime type overhead</text>
+      <circle cx="515" cy="157" r="25" fill="#b286ff"/><text x="488" y="111" fill="#fff" font-size="25" font-weight="700">Roc</text><text x="420" y="205" fill="#d0b6ff" font-size="15">memory-safe · inferred static types</text>
+      <circle cx="826" cy="157" r="18" fill="#ffbe6b"/><text x="740" y="117" fill="#edf1ff" font-size="19">unsafe/manual ceiling</text><text x="738" y="195" fill="#aeb9d8" font-size="14">C · C++ · Zig · unsafe Rust paths</text>
+    </svg>
+  </div>
+  <div class="callout"><strong>Correct interpretation.</strong> The project positions Roc above many mainstream automatically managed languages as a performance goal, while explicitly treating C, C++, Zig, and Rust paths with memory unsafety/manual control as a higher possible ceiling. That is a design target, not a blanket benchmark guarantee.</div>
+</section>
+
+<section id="platform-author">
+  <div class="section-head"><span class="num">14</span><div><h2><a class="anchor-link" href="#platform-author">Advanced: become a platform author</a></h2><p class="muted">Application authors consume a capability surface. Platform authors define it.</p></div></div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Responsibilities</h3>
+      <ul>
+        <li>Define the public Roc API used by applications.</li>
+        <li>Implement hosted functions in Zig, Rust, or another host language.</li>
+        <li>Own process startup and the call into compiled Roc entrypoints.</li>
+        <li>Supply allocation and deallocation hooks.</li>
+        <li>Bundle prebuilt host artifacts for supported target architectures.</li>
+        <li>Choose capability, scheduling, and sandboxing policy.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Current Zig template path</h3>
+<pre><code># run an example through the interpreter
+roc examples/&lt;name&gt;.roc
+
+# build a standalone executable
+roc build examples/&lt;name&gt;.roc
+
+# test the template
+zig build test
+
+# build supported targets
+zig build -Doptimize=ReleaseSafe
+
+# create a distributable bundle
+./bundle.sh</code></pre>
+      <p class="small muted">The referenced Zig template documents glue regeneration and cross-target host libraries. Pin your compiler/template versions.</p>
+    </article>
+  </div>
+  <h3>Platform design worksheet</h3>
+  <table>
+    <tr><th>Question</th><th>Why it matters</th><th>Example answer</th></tr>
+    <tr><td>What effects exist?</td><td>Defines the application’s authority surface.</td><td>Read one configuration file, emit structured stdout, no arbitrary network.</td></tr>
+    <tr><td>Who starts?</td><td>The host owns lifecycle and callback timing.</td><td>A server host calls Roc once per request.</td></tr>
+    <tr><td>What memory lifetime dominates?</td><td>Guides allocator strategy.</td><td>Reset request-local arenas after response completion.</td></tr>
+    <tr><td>What is denied?</td><td>Security is partly defined by absent powers.</td><td>No shell execution; no writes outside workspace.</td></tr>
+    <tr><td>Which targets ship?</td><td>Bundles contain host artifacts by OS/architecture.</td><td>x64 Windows, x64 musl Linux, arm64 macOS.</td></tr>
+  </table>
+</section>
+
+<section id="use-cases">
+  <div class="section-head"><span class="num">15</span><div><h2><a class="anchor-link" href="#use-cases">Practical use cases: current, plausible, and premature</a></h2><p class="muted">Separate architectural potential from present-day readiness.</p></div></div>
+  <table class="matrix">
+    <tr><th>Use case</th><th>Fit</th><th>Why</th><th>Present caution</th></tr>
+    <tr><td>Programming puzzles and language study</td><td><span class="badge current">Good current fit</span></td><td>Small programs reveal the type model, functional style, REPL, tests, and current syntax.</td><td>Expect compiler gaps and documentation migration.</td></tr>
+    <tr><td>Restricted scripting platform</td><td><span class="badge current">Strong architectural fit</span></td><td>A platform can expose a deliberately narrow set of effects and enforce policy in the host.</td><td>Building a polished platform still requires platform-author work.</td></tr>
+    <tr><td>Embedded business logic inside an existing host</td><td><span class="badge current">Strong conceptual fit</span></td><td>The host/application split supports small Roc logic called from a larger non-Roc system.</td><td>Interop and template maturity vary by compiler lane.</td></tr>
+    <tr><td>Production web service today</td><td><span class="badge legacy">Premature default</span></td><td>The platform model is promising for server workloads and memory arenas.</td><td>The current compiler site explicitly limits practical readiness; older webserver examples are alpha4-oriented.</td></tr>
+    <tr><td>Large package-dependent product today</td><td><span class="badge legacy">Premature default</span></td><td>Roc’s language design is compelling.</td><td>Ecosystem compatibility and compiler stability remain moving targets.</td></tr>
+  </table>
+</section>
+
+<section id="legacy" data-lane-section="legacy">
+  <div class="section-head"><span class="num">16</span><div><h2><a class="anchor-link" href="#legacy">alpha4 compatibility bridge</a></h2><p class="muted">Older Roc examples remain valuable, but you must recognize the syntax lane.</p></div></div>
+  <div class="callout warn"><strong>Do not blend lanes accidentally.</strong> The official examples page still marks its examples as alpha4 and warns that some syntax is deprecated for the new Zig compiler. The current official homepage points learners toward the rewritten compiler tutorial.</div>
+  <table>
+    <tr><th>Concern</th><th>Older alpha4 style you may encounter</th><th>Current syntax direction</th></tr>
+    <tr><td>Function call</td><td><code>List.len items</code></td><td><code>List.len(items)</code> or method form such as <code>items.len()</code></td></tr>
+    <tr><td>Function literal</td><td><code>\item -&gt; ...</code></td><td><code>|item| ...</code></td></tr>
+    <tr><td>Naming</td><td><code>camelCase</code></td><td><code>snake_case</code></td></tr>
+    <tr><td>Effect model</td><td><code>Task</code>-oriented APIs in many examples</td><td>Effectful functions marked with trailing <code>!</code></td></tr>
+    <tr><td>String interpolation</td><td><code>$(name)</code></td><td><code>${name}</code></td></tr>
+    <tr><td>Boolean operators</td><td><code>&amp;&amp;</code>, <code>||</code></td><td><code>and</code>, <code>or</code></td></tr>
+    <tr><td>Error propagation</td><td>Result combinators and earlier forms</td><td>Postfix <code>?</code>, mapping form, and <code>??</code> fallback syntax</td></tr>
+  </table>
+  <details>
+    <summary>How to read an older repository safely</summary>
+    <ol>
+      <li>Identify the compiler version or release tag expected by the repository.</li>
+      <li>Check whether the platform itself targets alpha4 or the new Zig-based compiler.</li>
+      <li>Read the syntax before copying it. Translate function calls, literals, names, effects, and interpolation deliberately.</li>
+      <li>Treat package compatibility as a verified fact, not an assumption.</li>
+      <li>Prefer a pinned compiler for any reproducible experiment.</li>
+    </ol>
+  </details>
+</section>
+
+<section id="roadmap">
+  <div class="section-head"><span class="num">17</span><div><h2><a class="anchor-link" href="#roadmap">A disciplined Roc learning roadmap</a></h2><p class="muted">Learn the architecture and language together. Do not postpone the platform model until the end.</p></div></div>
+  <div class="roadmap">
+    <div class="roadstep"><span class="bubble">1</span><div class="card"><h3>Install and verify</h3><p>Run the official hello-world path, <code>roc version</code>, <code>roc repl</code>, <code>roc fmt</code>, and <code>roc test</code>.</p></div></div>
+    <div class="roadstep"><span class="bubble">2</span><div class="card"><h3>Write ten pure transforms</h3><p>Practice strings, numbers, lists, records, small functions, <code>map</code>, <code>fold</code>, and pipelines.</p></div></div>
+    <div class="roadstep"><span class="bubble">3</span><div class="card"><h3>Model state with tags</h3><p>Replace stringly status fields and loosely related optionals with tag unions and payloads.</p></div></div>
+    <div class="roadstep"><span class="bubble">4</span><div class="card"><h3>Use typed errors</h3><p>Practice <code>Ok</code>, <code>Err</code>, explicit <code>match</code>, postfix <code>?</code>, and fallback <code>??</code>.</p></div></div>
+    <div class="roadstep"><span class="bubble">5</span><div class="card"><h3>Compare fold and <code>for</code></h3><p>Implement the same algorithm twice. Learn when <code>var $name</code> improves clarity rather than merely imitating imperative habits.</p></div></div>
+    <div class="roadstep"><span class="bubble">6</span><div class="card"><h3>Draw the platform boundary</h3><p>For every effect, identify the capability, authority holder, implementation host, lifecycle, and memory behavior.</p></div></div>
+    <div class="roadstep"><span class="bubble">7</span><div class="card"><h3>Inspect a platform template</h3><p>Read the current Zig or Rust template. Trace an exposed Roc function into the host implementation and bundling pipeline.</p></div></div>
+    <div class="roadstep"><span class="bubble">8</span><div class="card"><h3>Build one narrow governed experiment</h3><p>A restricted file transformer, puzzle runner, CLI formatter, or embedded decision function is more appropriate than a large application.</p></div></div>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="section-head"><span class="num">18</span><div><h2><a class="anchor-link" href="#glossary">Searchable glossary</a></h2><p class="muted">Filter the terms while reading or reviewing.</p></div></div>
+  <input id="glossarySearch" class="search" type="search" placeholder="Filter glossary…" aria-label="Filter glossary">
+  <div class="glossary" id="glossaryGrid">
+    <div class="term"><b>Application</b><p>A Roc program that chooses one platform and supplies one or more expected entrypoints.</p></div>
+    <div class="term"><b>Platform</b><p>The domain-specific foundation that provides all I/O primitives and coordinates host behavior.</p></div>
+    <div class="term"><b>Host</b><p>The non-Roc runtime implementation that starts first, implements effects, supplies allocation hooks, and calls Roc code.</p></div>
+    <div class="term"><b>Platform API</b><p>The Roc-facing surface exposed by a platform to application authors.</p></div>
+    <div class="term"><b>Pure function</b><p>A deterministic transformation without observable side effects.</p></div>
+    <div class="term"><b>Effectful function</b><p>A function that may perform observable effects; current naming convention ends it with <code>!</code>.</p></div>
+    <div class="term"><b>Structural type</b><p>A type relationship based on shape rather than nominal class identity.</p></div>
+    <div class="term"><b>Record</b><p>A group of named fields such as <code>{ name, id }</code>.</p></div>
+    <div class="term"><b>Tag</b><p>A named alternative, optionally carrying payload data, used to model state and variants.</p></div>
+    <div class="term"><b>Try</b><p>A common current-compiler success/failure shape using <code>Ok</code> and <code>Err</code>.</p></div>
+    <div class="term"><b>Pattern match</b><p>A branching construct that inspects data shape and extracts payloads.</p></div>
+    <div class="term"><b>Pipeline</b><p>A left-to-right or top-to-bottom dataflow expressed with <code>|&gt;</code>.</p></div>
+    <div class="term"><b>Fold</b><p>A list reduction that carries an explicit accumulator.</p></div>
+    <div class="term"><b><code>var $name</code></b><p>Opt-in visually marked mutable state constrained to the declaring function.</p></div>
+    <div class="term"><b><code>expect</code></b><p>A lightweight test or inline development-time assumption check.</p></div>
+    <div class="term"><b><code>crash</code></b><p>An intentional abort for unreachable or non-recoverable situations, not ordinary recoverable error flow.</p></div>
+    <div class="term"><b>Arena allocation</b><p>A host strategy that groups allocations for cheap bulk reclamation, useful in request-local lifecycles.</p></div>
+    <div class="term"><b>alpha4</b><p>The older compiler lane still used by many published examples and platforms.</p></div>
+    <div class="term"><b>Zig compiler rewrite</b><p>The actively developed compiler lane toward which the official site is being migrated.</p></div>
+  </div>
+</section>
+
+<section id="quiz" class="quiz">
+  <div class="section-head"><span class="num">19</span><div><h2><a class="anchor-link" href="#quiz">Knowledge check</a></h2><p class="muted">Use this to test the mental model, not syntax trivia alone.</p></div></div>
+  <div class="card">
+    <div class="quiz-q"><strong>1. Who supplies Roc application I/O primitives?</strong>
+      <label><input type="radio" name="q1" value="a"> The standard library alone</label>
+      <label><input type="radio" name="q1" value="b"> The chosen platform</label>
+      <label><input type="radio" name="q1" value="c"> Any imported package automatically</label>
+    </div>
+    <div class="quiz-q"><strong>2. What does a trailing <code>!</code> signal in current syntax?</strong>
+      <label><input type="radio" name="q2" value="a"> A macro expansion</label>
+      <label><input type="radio" name="q2" value="b"> A mutable constant</label>
+      <label><input type="radio" name="q2" value="c"> A function that may perform effects</label>
+    </div>
+    <div class="quiz-q"><strong>3. What is the normal treatment for recoverable failures?</strong>
+      <label><input type="radio" name="q3" value="a"> Typed values such as <code>Ok</code> and <code>Err</code></label>
+      <label><input type="radio" name="q3" value="b"> Always call <code>crash</code></label>
+      <label><input type="radio" name="q3" value="c"> Ignore them under <code>--allow-errors</code></label>
+    </div>
+    <div class="quiz-q"><strong>4. What is the purpose of <code>var $count</code>?</strong>
+      <label><input type="radio" name="q4" value="a"> A globally shared mutable reference</label>
+      <label><input type="radio" name="q4" value="b"> An opt-in, visually marked mutable variable</label>
+      <label><input type="radio" name="q4" value="c"> A platform import alias</label>
+    </div>
+    <div class="quiz-q"><strong>5. Which statement is the safest current interpretation?</strong>
+      <label><input type="radio" name="q5" value="a"> Every alpha4 example can be pasted into the new compiler unchanged</label>
+      <label><input type="radio" name="q5" value="b"> Roc is already a stable default for production systems</label>
+      <label><input type="radio" name="q5" value="c"> Compiler lane and platform compatibility must be checked explicitly</label>
+    </div>
+    <button class="btn" id="gradeQuiz">Grade knowledge check</button>
+    <div class="result" id="quizResult"></div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="section-head"><span class="num">20</span><div><h2><a class="anchor-link" href="#sources">Primary sources and live references</a></h2><p class="muted">Use these to re-check the moving parts. Roc is evolving quickly enough that version verification is part of normal practice.</p></div></div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Current official material</h3>
+      <ul>
+        <li><a href="https://www.roc-lang.org/" target="_blank" rel="noreferrer">Roc homepage</a></li>
+        <li><a href="https://github.com/roc-lang/roc/blob/main/docs/mini-tutorial-new-compiler.md" target="_blank" rel="noreferrer">Mini tutorial for Roc’s new compiler</a></li>
+        <li><a href="https://www.roc-lang.org/install/" target="_blank" rel="noreferrer">Official install index</a></li>
+        <li><a href="https://www.roc-lang.org/install/windows" target="_blank" rel="noreferrer">Windows install instructions</a></li>
+        <li><a href="https://www.roc-lang.org/install/unix" target="_blank" rel="noreferrer">Linux / macOS install instructions</a></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Architecture and design</h3>
+      <ul>
+        <li><a href="https://www.roc-lang.org/platforms" target="_blank" rel="noreferrer">Platforms and applications</a></li>
+        <li><a href="https://www.roc-lang.org/functional" target="_blank" rel="noreferrer">Functional design</a></li>
+        <li><a href="https://www.roc-lang.org/friendly" target="_blank" rel="noreferrer">Friendly design and tooling</a></li>
+        <li><a href="https://www.roc-lang.org/fast" target="_blank" rel="noreferrer">Performance model</a></li>
+        <li><a href="https://www.roc-lang.org/faq.html" target="_blank" rel="noreferrer">FAQ</a></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Repositories</h3>
+      <ul>
+        <li><a href="https://github.com/roc-lang/roc" target="_blank" rel="noreferrer">roc-lang/roc compiler repository</a></li>
+        <li><a href="https://github.com/lukewilliamboswell/roc-platform-template-zig" target="_blank" rel="noreferrer">Current Zig platform template</a></li>
+        <li><a href="https://github.com/lukewilliamboswell/roc-platform-template-rust" target="_blank" rel="noreferrer">Current Rust platform template</a></li>
+        <li><a href="https://github.com/roc-lang/examples" target="_blank" rel="noreferrer">Examples repository (many alpha4 examples)</a></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>How to use this guide responsibly</h3>
+      <ol>
+        <li>Re-check the official tutorial before copying syntax into a real experiment.</li>
+        <li>Pin the compiler build and platform template for reproducibility.</li>
+        <li>Label alpha4 material as legacy-compatible reference rather than current syntax.</li>
+        <li>Use small projects until the compiler and target platform meet your stability needs.</li>
+      </ol>
+    </article>
+  </div>
+  <div class="callout ok"><strong>Conclusion.</strong> Roc is most valuable today as a language-design study, a platform-boundary architecture study, and a narrow experimental implementation target. Its platform model is the enduring concept: application logic remains high-level while the host owns authority, I/O, lifecycle, and domain-specific runtime policy.</div>
+</section>
+
+</div>
+<footer class="footer">
+  Roc A-to-Z interactive guide · self-contained HTML · built around current official material and explicitly separated alpha4 compatibility notes.
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  const body=document.body;
+  const progress=document.getElementById('progress');
+  const navLinks=[...document.querySelectorAll('.nav a')];
+  const sections=[...document.querySelectorAll('section')];
+
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    progress.style.width=(h?window.scrollY/h*100:0)+'%';
+    let current='';
+    sections.forEach(s=>{if(s.getBoundingClientRect().top<120) current=s.id});
+    navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));
+  },{passive:true});
+
+  const safeStorage = {
+    get(key){ try { return window.localStorage.getItem(key); } catch(e) { return null; } },
+    set(key,val){ try { window.localStorage.setItem(key,val); } catch(e) {} }
+  };
+  document.getElementById('themeToggle').addEventListener('click',()=>{
+    body.dataset.theme=body.dataset.theme==='light'?'dark':'light';
+    safeStorage.set('rocGuideTheme',body.dataset.theme);
+  });
+  body.dataset.theme=safeStorage.get('rocGuideTheme')||'dark';
+
+  document.getElementById('menuToggle').addEventListener('click',()=>{
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  document.getElementById('topicSearch').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    navLinks.forEach(a=>a.parentElement.style.display=a.textContent.toLowerCase().includes(q)?'':'none');
+  });
+
+  document.querySelectorAll('[data-tabs]').forEach(group=>{
+    const card=group.parentElement;
+    group.querySelectorAll('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        group.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+        card.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+        btn.classList.add('active');
+        card.querySelector('[data-panel="'+btn.dataset.target+'"]').classList.add('active');
+      });
+    });
+  });
+
+  document.querySelectorAll('pre').forEach(pre=>{
+    const b=document.createElement('button');
+    b.className='copy'; b.textContent='copy';
+    b.addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(pre.innerText.replace(/^copy\s*/,'').trim());b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)}
+      catch(e){b.textContent='select text';setTimeout(()=>b.textContent='copy',1200)}
+    });
+    pre.appendChild(b);
+  });
+
+  const explanations={
+    app:'The Roc application contains domain logic and the entrypoints required by its chosen platform. It does not receive ambient I/O powers.',
+    api:'The platform API is the visible capability surface. It defines which effects an application can request.',
+    host:'The host is implemented outside Roc. It starts first, implements effects, controls lifecycle, and supplies allocation/deallocation behavior.',
+    os:'The environment may be an operating system, browser, device, service, game engine, robot, or a narrow embedded runtime.'
+  };
+  document.querySelectorAll('[data-node]').forEach(n=>n.addEventListener('click',()=>{
+    document.getElementById('diagramCopy').textContent=explanations[n.dataset.node];
+  }));
+
+  document.getElementById('glossarySearch').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    document.querySelectorAll('.term').forEach(t=>t.style.display=t.innerText.toLowerCase().includes(q)?'':'none');
+  });
+
+  document.querySelectorAll('.lane-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.lane-btn').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    const lane=btn.dataset.lane;
+    document.querySelectorAll('[data-lane-section="legacy"]').forEach(el=>el.classList.toggle('lane-hide',lane==='current'));
+  }));
+
+  document.getElementById('gradeQuiz').addEventListener('click',()=>{
+    const answer={q1:'b',q2:'c',q3:'a',q4:'b',q5:'c'};
+    let score=0;
+    Object.keys(answer).forEach(q=>{
+      const picked=document.querySelector('input[name="'+q+'"]:checked');
+      if(picked&&picked.value===answer[q]) score++;
+    });
+    const out=document.getElementById('quizResult');
+    out.style.display='block';
+    out.innerHTML='<strong>'+score+'/5 correct.</strong> '+(score===5?'The core mental model is intact.':score>=3?'Review the platform boundary and compatibility split once more.':'Re-read sections 02, 08, 09, and 16 before moving into platform experiments.');
+  });
+})();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

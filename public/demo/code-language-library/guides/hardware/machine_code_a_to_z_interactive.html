@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Machine Code: An Interactive A-to-Z Field Guide</title>
+<style>
+:root{
+  --bg:#071019; --panel:#0d1824; --panel2:#111f2d; --ink:#e8f1f5; --muted:#9eb1bd;
+  --line:#203649; --cyan:#62d4e8; --green:#8ed081; --amber:#f3bf72; --rose:#ec8b9a;
+  --purple:#bba5ff; --blue:#7fb3ff; --shadow:0 12px 34px rgba(0,0,0,.28);
+  --radius:16px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,#050b12 0%,#071019 45%,#09131e 100%);color:var(--ink);font-family:var(--sans);line-height:1.62}
+a{color:var(--cyan)}code,kbd,pre,.mono{font-family:var(--mono)}
+header{padding:42px 24px 28px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 84% 20%,rgba(98,212,232,.15),transparent 30%),radial-gradient(circle at 20% 10%,rgba(187,165,255,.1),transparent 28%)}
+.hero{max-width:1380px;margin:auto}.eyebrow{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:800}.hero h1{font-size:clamp(2.4rem,6vw,5.7rem);line-height:.98;margin:12px 0 14px;letter-spacing:-.06em}.hero p{max-width:900px;color:#c4d3db;font-size:1.08rem}.hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;align-items:end}.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.badge{padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:#bed2dc;background:rgba(255,255,255,.025);font-size:.78rem}.hero-meter{background:rgba(13,24,36,.72);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.layout{max-width:1520px;margin:auto;display:grid;grid-template-columns:286px minmax(0,1fr);gap:24px;padding:22px}.sidebar{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:14px 6px 18px}.sidebar h3{font-size:.74rem;color:var(--muted);letter-spacing:.17em;text-transform:uppercase;margin:8px 8px 6px}.sidebar a{display:block;text-decoration:none;color:#b8cad3;padding:7px 9px;border-radius:9px;font-size:.88rem;border-left:2px solid transparent}.sidebar a:hover,.sidebar a.active{background:#10202e;color:white;border-left-color:var(--cyan)}
+main{min-width:0}.section{scroll-margin-top:18px;margin-bottom:26px;padding:22px;border:1px solid var(--line);background:rgba(13,24,36,.87);border-radius:var(--radius);box-shadow:var(--shadow)}.section h2{font-size:1.65rem;letter-spacing:-.025em;margin:0 0 6px}.section h3{margin:23px 0 7px;color:#d7e9f0}.section h4{margin:16px 0 5px;color:#cbdde5}.lede{color:#b5c7cf;margin-top:2px}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-7{grid-column:span 7}.col-6{grid-column:span 6}.col-5{grid-column:span 5}.col-4{grid-column:span 4}.col-3{grid-column:span 3}
+.card{background:rgba(17,31,45,.83);border:1px solid var(--line);padding:15px;border-radius:13px}.card h3,.card h4{margin-top:0}.callout{border-left:4px solid var(--cyan);background:rgba(98,212,232,.065);padding:12px 14px;border-radius:0 11px 11px 0;margin:12px 0}.warning{border-left-color:var(--amber);background:rgba(243,191,114,.07)}.danger{border-left-color:var(--rose);background:rgba(236,139,154,.07)}.success{border-left-color:var(--green);background:rgba(142,208,129,.07)}
+pre{overflow:auto;background:#07111b;border:1px solid #1e3446;border-radius:11px;padding:13px;color:#dcebf1;font-size:.84rem;line-height:1.52;white-space:pre}.code-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--muted);font-size:.76rem}.copy{cursor:pointer;color:var(--cyan);background:#0b1722;border:1px solid #244056;border-radius:7px;padding:4px 7px}.copy:hover{background:#122638}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:9px 0}th,td{border-bottom:1px solid #22384a;text-align:left;padding:8px;vertical-align:top}th{color:#cce1e9;font-size:.76rem;text-transform:uppercase;letter-spacing:.07em}td{color:#bdcdd5}
+.term{color:var(--cyan);font-weight:700}.subtle{color:var(--muted)}.tiny{font-size:.76rem}.pill{display:inline-flex;align-items:center;padding:3px 7px;border:1px solid var(--line);border-radius:999px;color:#c8d8de;background:#10202e;font-size:.73rem;gap:5px;margin:2px}.dot{height:7px;width:7px;border-radius:50%;display:inline-block;background:var(--cyan)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.flow .node{min-width:112px;padding:10px 11px;text-align:center;border-radius:10px;background:#122332;border:1px solid #284257}.arrow{color:var(--cyan);font-weight:800}.byte-row{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.byte{font-family:var(--mono);display:inline-flex;flex-direction:column;align-items:center;min-width:50px;padding:7px;border-radius:9px;background:#081520;border:1px solid #29455c;color:#e1eff3;cursor:pointer;transition:.15s}.byte:hover,.byte.selected{transform:translateY(-2px);background:#153349;border-color:var(--cyan)}.byte small{font-family:var(--sans);color:var(--muted);font-size:.58rem;margin-top:2px}.bits{display:flex;gap:3px;flex-wrap:wrap}.bit{font-family:var(--mono);padding:4px 6px;border-radius:5px;background:#081520;border:1px solid #29455c;min-width:27px;text-align:center}.bit.on{background:#214154;color:#fff;border-color:#4da8bb}
+button,select,input{font:inherit}button{cursor:pointer;border:1px solid #2a485e;background:#122737;color:#e2eff3;padding:8px 10px;border-radius:9px}button:hover{background:#18384b;border-color:#4f91a5}.btn-primary{background:#17485a;border-color:#34889b}.btn-primary:hover{background:#1f5b6f}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.input{background:#07131e;border:1px solid #2a465a;color:#e4f0f3;border-radius:8px;padding:8px 10px;min-width:0}.wide{width:100%}
+.tabbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.tab{padding:7px 10px}.tab.active{background:#1b4d60;border-color:#62d4e8}.tab-panel{display:none}.tab-panel.active{display:block}.diagram{background:#091722;border:1px solid #223e52;border-radius:12px;padding:12px;overflow:auto}.diagram svg{min-width:620px;width:100%;height:auto}.diagram text{font-family:var(--sans);fill:#ddecf1}.diagram .label{fill:#9eb1bd;font-size:12px}.diagram .box{fill:#102432;stroke:#35647b;stroke-width:1.5}.diagram .hot{fill:#153d4a;stroke:#62d4e8}.diagram .warm{fill:#463620;stroke:#f3bf72}.diagram .purple{fill:#2c2540;stroke:#bba5ff}.diagram .green{fill:#1e3729;stroke:#8ed081}.diagram line,.diagram path{stroke:#69a8b8;stroke-width:2}.diagram marker path{fill:#69a8b8}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0}.step{padding:10px;border-radius:10px;background:#10202e;border:1px solid #29465a;color:#aabdc6}.step.active{background:#163a49;border-color:var(--cyan);color:#efffff}.stack{display:flex;flex-direction:column-reverse;gap:5px;max-width:420px}.stack-item{padding:7px 10px;background:#112433;border:1px solid #2b4a5f;border-radius:7px;font-family:var(--mono)}.stack-item.top{border-color:var(--cyan);background:#19394a}.reg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px}.reg{border:1px solid #274354;border-radius:8px;padding:6px 8px;background:#0a1824}.reg b{display:block;color:var(--cyan);font-family:var(--mono);font-size:.8rem}.reg span{font-family:var(--mono);font-size:.75rem;color:#bfd0d7}
+.quiz-option{display:block;width:100%;text-align:left;margin:6px 0}.quiz-option.correct{border-color:var(--green);background:#1c3929}.quiz-option.wrong{border-color:var(--rose);background:#47242b}.glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.gloss{padding:10px;border-radius:10px;border:1px solid #233d50;background:#0d1c28}.gloss b{color:#d8eef4}.source-list li{margin:7px 0}.anchor{opacity:.55;text-decoration:none;color:var(--cyan);font-size:.8em}.progressbar{height:6px;border-radius:20px;background:#182b39;overflow:hidden}.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0%}.kicker{font-size:.8rem;color:var(--amber);font-weight:800;letter-spacing:.11em;text-transform:uppercase}.footer{max-width:1520px;margin:auto;padding:4px 24px 38px;color:#92a6af;font-size:.82rem}.hidden{display:none!important}.status{color:var(--cyan);font-family:var(--mono);font-size:.84rem}.architectures{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.architectures .card{height:100%}.checklist label{display:block;padding:4px 0;color:#c0d0d7}.checklist input{accent-color:#62d4e8}.meter{height:8px;background:#162a38;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;background:linear-gradient(90deg,#62d4e8,#bba5ff)}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.sidebar{position:relative;max-height:none;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.sidebar h3{grid-column:1/-1}.hero-grid{grid-template-columns:1fr}.architectures{grid-template-columns:1fr}.col-8,.col-7,.col-6,.col-5,.col-4,.col-3{grid-column:span 12}}
+@media(max-width:700px){.layout{padding:10px}.section{padding:16px}.sidebar{grid-template-columns:repeat(2,1fr)}.stepper{grid-template-columns:1fr 1fr}.hero{padding:0 2px}.hero h1{font-size:3.15rem}.byte{min-width:42px}}
+@media print{.sidebar,.controls,.copy,.quiz-option,button{display:none!important}body{background:white;color:#111}.section,.card{box-shadow:none;background:white;color:#111;border-color:#bbb}.subtle,.lede,td{color:#333}pre{color:#111;background:#f4f4f4}.diagram{background:#fff}.hero{color:#111}.hero p{color:#333}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="machine-code">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="machine-code" data-library-root="../../">
+<header>
+<div class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Interactive systems field guide</div>
+      <h1>Machine Code<br><span style="color:var(--cyan)">from first byte to full binary</span></h1>
+      <p>A dense, architecture-aware guide to the instructions a processor actually consumes. Move from binary representation and CPU execution to instruction decoding, calling conventions, executable formats, compiler output, reverse-reading workflows, optimization, and microarchitectural consequences.</p>
+      <div class="hero-badges"><span class="badge">x86-64</span><span class="badge">AArch64</span><span class="badge">RISC-V</span><span class="badge">ELF / PE / Mach-O</span><span class="badge">interactive labs</span><span class="badge">local-first analysis</span></div>
+    </div>
+    <div class="hero-meter">
+      <div class="tiny subtle">Reading progress</div>
+      <div class="progressbar"><i id="readingProgress"></i></div>
+      <p class="tiny">Use the left index as a course outline. Interactive blocks are marked <span class="pill"><span class="dot"></span> LAB</span>. Every example is designed for learning, debugging, compiler inspection, and authorized binary analysis.</p>
+    </div>
+  </div>
+</div>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h3>Foundation</h3>
+  <a href="#orientation">00 · Orientation</a><a href="#mental-model">01 · Mental model</a><a href="#numbers">02 · Bits, bytes, hex</a><a href="#execution">03 · Fetch, decode, execute</a>
+  <h3>Instruction encoding</h3>
+  <a href="#isa">04 · ISA and architecture</a><a href="#x86">05 · x86-64 encoding</a><a href="#arm">06 · AArch64 encoding</a><a href="#riscv">07 · RISC-V encoding</a><a href="#compare">08 · Compare architectures</a>
+  <h3>Program structure</h3>
+  <a href="#registers">09 · Registers and state</a><a href="#memory">10 · Memory addressing</a><a href="#stack">11 · Stack, calls, ABI</a><a href="#control">12 · Branches and loops</a><a href="#data">13 · Data representations</a>
+  <h3>Binary artifacts</h3>
+  <a href="#pipeline">14 · Toolchain pipeline</a><a href="#formats">15 · ELF, PE, Mach-O</a><a href="#linking">16 · Linking and relocation</a><a href="#disassembly">17 · Disassembly workflow</a>
+  <h3>Advanced</h3>
+  <a href="#optimization">18 · Optimization reading</a><a href="#microarchitecture">19 · Microarchitecture</a><a href="#security">20 · Safety boundaries</a><a href="#practice">21 · Practice path</a><a href="#quiz">22 · Knowledge check</a><a href="#glossary">23 · Glossary</a><a href="#sources">24 · Source shelf</a>
+</nav>
+<main>
+<section class="section" id="orientation">
+  <div class="kicker">00 · Orientation</div>
+  <h2>What machine code is <a class="anchor" href="#orientation">#</a></h2>
+  <p class="lede">Machine code is an encoded instruction stream for a particular instruction set architecture. It is usually represented as bytes in hexadecimal because raw binary is visually expensive.</p>
+  <div class="grid">
+    <div class="col-7 card">
+      <h3>Keep four layers separate</h3>
+      <table><thead><tr><th>Layer</th><th>What it is</th><th>Example</th></tr></thead><tbody>
+        <tr><td><span class="term">Source language</span></td><td>Human-oriented program description</td><td><code>return a + b;</code></td></tr>
+        <tr><td><span class="term">Assembly</span></td><td>Mnemonic notation for an ISA</td><td><code>add eax, ebx</code></td></tr>
+        <tr><td><span class="term">Machine code</span></td><td>Instruction bytes decoded by the processor</td><td><code>01 D8</code></td></tr>
+        <tr><td><span class="term">Executable container</span></td><td>File structure containing code, data, metadata, and loader instructions</td><td>ELF, PE/COFF, Mach-O</td></tr>
+      </tbody></table>
+      <div class="callout">A hexadecimal dump is not automatically a program. Bytes become instructions only under an architecture, an execution mode, a start address, and a control-flow path.</div>
+    </div>
+    <div class="col-5 card">
+      <h3>A compact example</h3>
+      <div class="code-head"><span>x86-64 / little-endian bytes</span><button class="copy" data-copy="b8 2a 00 00 00 c3">copy</button></div>
+      <pre>B8 2A 00 00 00   mov eax, 42
+C3               ret</pre>
+      <p class="tiny subtle">The first opcode embeds the destination register in the opcode family. The immediate value <code>42</code> is stored as <code>2A 00 00 00</code> because the integer occupies four bytes in little-endian order.</p>
+    </div>
+  </div>
+  <h3>What this guide is for</h3>
+  <p>Use it to understand compiler output, inspect your own executables, debug native programs, reason about embedded firmware, read crash dumps, and build a precise mental bridge between high-level intent and processor-visible state. It does not attempt to replace a vendor instruction manual. It teaches how to read one.</p>
+</section>
+
+<section class="section" id="mental-model">
+  <div class="kicker">01 · Mental model</div>
+  <h2>The machine is a state-transition engine <a class="anchor" href="#mental-model">#</a></h2>
+  <p class="lede">An instruction consumes the current architectural state and produces a next state. The full machine is not “reading English-like commands.” It is matching bit patterns against decoding rules.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 980 210" aria-label="State transition diagram">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+    <rect class="box" x="30" y="50" rx="14" width="225" height="115"/><text x="52" y="82">Architectural state Sₙ</text><text class="label" x="52" y="108">registers · flags · PC</text><text class="label" x="52" y="130">visible memory effects</text><text class="label" x="52" y="152">privilege / mode</text>
+    <line x1="260" y1="108" x2="365" y2="108" marker-end="url(#arr)"/><text class="label" x="282" y="88">instruction bytes</text>
+    <rect class="hot" x="380" y="50" rx="14" width="225" height="115"/><text x="406" y="82">ISA-defined transform</text><text class="label" x="406" y="108">decode encoding</text><text class="label" x="406" y="130">read operands</text><text class="label" x="406" y="152">commit defined effects</text>
+    <line x1="610" y1="108" x2="715" y2="108" marker-end="url(#arr)"/><text class="label" x="633" y="88">transition</text>
+    <rect class="green" x="730" y="50" rx="14" width="220" height="115"/><text x="753" y="82">Architectural state Sₙ₊₁</text><text class="label" x="753" y="108">changed registers</text><text class="label" x="753" y="130">new PC</text><text class="label" x="753" y="152">memory / flags if defined</text>
+  </svg>
+  </div>
+  <div class="grid" style="margin-top:13px">
+    <div class="col-4 card"><h4>Architecture</h4><p>The contract visible to software: registers, instructions, exceptions, memory rules, and privilege states.</p></div>
+    <div class="col-4 card"><h4>Microarchitecture</h4><p>The implementation strategy: pipelines, caches, reorder buffers, decoders, branch predictors, execution units, and internal micro-operations.</p></div>
+    <div class="col-4 card"><h4>Binary interface</h4><p>The system-level contract around code: calling convention, object format, symbol naming, relocation rules, loader behavior, and OS services.</p></div>
+  </div>
+</section>
+
+<section class="section" id="numbers">
+  <div class="kicker">02 · Bits, bytes, hex</div>
+  <h2>Read hexadecimal as compressed binary <a class="anchor" href="#numbers">#</a></h2>
+  <p class="lede">One hexadecimal digit represents four bits. Two hexadecimal digits represent one byte. Hexadecimal is a viewing notation; the stored object remains bits.</p>
+  <div class="grid">
+    <div class="col-6 card">
+      <h3><span class="pill"><span class="dot"></span> LAB</span> Byte inspector</h3>
+      <label class="tiny subtle">Enter one byte in hexadecimal</label>
+      <div class="controls"><input id="byteInput" class="input" value="D8" maxlength="2" /><button id="inspectByte" class="btn-primary">Inspect</button></div>
+      <div class="bits" id="byteBits"></div>
+      <p id="byteMath" class="status"></p>
+      <p class="tiny subtle">Bit positions are shown from 7 down to 0. In instruction formats, slices of these bits can select registers, operand modes, conditions, or opcode families.</p>
+    </div>
+    <div class="col-6 card">
+      <h3><span class="pill"><span class="dot"></span> LAB</span> Endian visualizer</h3>
+      <label class="tiny subtle">Enter an unsigned integer, decimal or <code>0x...</code></label>
+      <div class="controls"><input id="endianInput" class="input" value="0x12345678" /><select id="endianWidth" class="input"><option value="4">32-bit</option><option value="8">64-bit</option><option value="2">16-bit</option></select><button id="showEndian" class="btn-primary">Render bytes</button></div>
+      <div><b>Little-endian memory order</b><div class="byte-row" id="littleEndian"></div></div>
+      <div><b>Big-endian memory order</b><div class="byte-row" id="bigEndian"></div></div>
+      <p class="tiny subtle">Endianness describes byte order for multi-byte values in memory. It does not mean the bits inside each byte are visually reversed.</p>
+    </div>
+  </div>
+  <h3>Core numeric patterns</h3>
+  <table><thead><tr><th>Pattern</th><th>Interpretation</th><th>Use</th></tr></thead><tbody>
+    <tr><td><code>0x00</code> to <code>0xFF</code></td><td>One byte, 0–255 unsigned</td><td>Raw dump units</td></tr>
+    <tr><td><code>0b11011000</code></td><td>Eight visible bits</td><td>Bitfield decoding</td></tr>
+    <tr><td>Two's complement</td><td>Common signed-integer representation</td><td>Negative immediates and arithmetic</td></tr>
+    <tr><td>Alignment</td><td>Address divisible by a size or boundary</td><td>Instruction fetch, stack rules, data access, ABI constraints</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="execution">
+  <div class="kicker">03 · Fetch, decode, execute</div>
+  <h2>Walk through the CPU-facing loop <a class="anchor" href="#execution">#</a></h2>
+  <p class="lede">A simplified teaching model is fetch → decode → execute → retire. Real processors may overlap many instructions and execute internally out of order while preserving architectural results.</p>
+  <div class="card">
+    <h3><span class="pill"><span class="dot"></span> LAB</span> Instruction-cycle stepper</h3>
+    <div class="stepper" id="cycleSteps"><div class="step active"><b>1 · Fetch</b><br><span class="tiny">Read bytes near the program counter.</span></div><div class="step"><b>2 · Decode</b><br><span class="tiny">Recognize encoding and operands.</span></div><div class="step"><b>3 · Execute</b><br><span class="tiny">Perform arithmetic, address calculation, branch evaluation, or other work.</span></div><div class="step"><b>4 · Retire</b><br><span class="tiny">Commit architectural effects in program order.</span></div></div>
+    <div class="controls"><button id="prevCycle">← previous</button><button id="nextCycle" class="btn-primary">next →</button><button id="resetCycle">reset</button></div>
+    <p class="status" id="cycleStatus">PC = 0x401000 · candidate bytes = 48 83 C0 01 · preparing instruction fetch</p>
+  </div>
+  <div class="callout warning"><b>Important abstraction boundary:</b> architectural machine code is not a literal description of every internal transistor-level action. A complex x86 instruction may be translated into internal micro-operations. A fixed-width RISC instruction may still interact with speculation, caching, and pipeline machinery.</div>
+</section>
+<section class="section" id="isa">
+  <div class="kicker">04 · ISA and architecture</div>
+  <h2>The decoding contract is architecture-specific <a class="anchor" href="#isa">#</a></h2>
+  <p class="lede">A byte sequence has no universal meaning. Instruction set architecture, execution mode, enabled extensions, privilege, and the current instruction boundary determine how bytes can be decoded.</p>
+  <div class="architectures">
+    <div class="card"><h3>x86-64</h3><p>Historically layered, variable-length instruction encoding. Prefixes, opcode bytes, ModR/M, optional SIB, displacement, and immediate fields can combine into instructions of different lengths.</p><div class="meter"><span style="width:92%"></span></div><p class="tiny subtle">Encoding density: high · decoder complexity: high</p></div>
+    <div class="card"><h3>AArch64</h3><p>A64 instructions are 32 bits wide. Encodings commonly allocate visible bitfields for operation class, registers, immediates, shifts, and conditions.</p><div class="meter"><span style="width:64%"></span></div><p class="tiny subtle">Encoding regularity: high · instruction width: fixed</p></div>
+    <div class="card"><h3>RISC-V</h3><p>Base integer instructions use regular 32-bit formats. Optional compressed encodings add common 16-bit forms, allowing a simpler base design with a code-density path.</p><div class="meter"><span style="width:76%"></span></div><p class="tiny subtle">Modularity: explicit · base formats: regular</p></div>
+  </div>
+  <h3>Terms that are frequently collapsed incorrectly</h3>
+  <table><thead><tr><th>Term</th><th>Precision</th><th>Why it matters</th></tr></thead><tbody>
+    <tr><td>ISA</td><td>Software-visible instruction contract</td><td>A decoder and compiler must target a specific ISA and extension set.</td></tr>
+    <tr><td>Architecture family</td><td>Related ISA variants and profiles</td><td>“Arm” is not one encoding. “x86” spans modes and extensions.</td></tr>
+    <tr><td>ABI</td><td>Binary-level interoperability rules</td><td>Register roles, stack alignment, argument passing, and symbol conventions are not fully determined by the ISA alone.</td></tr>
+    <tr><td>Microarchitecture</td><td>Concrete CPU implementation</td><td>Two CPUs can run the same bytes with different performance characteristics.</td></tr>
+    <tr><td>Bytecode</td><td>Instruction stream for a virtual machine</td><td>JVM bytecode and WebAssembly are not generally the native instruction stream directly decoded by a host CPU.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="x86">
+  <div class="kicker">05 · x86-64 encoding</div>
+  <h2>Variable-length encoding: read left to right <a class="anchor" href="#x86">#</a></h2>
+  <p class="lede">An x86-64 instruction can contain legacy prefixes, a REX prefix, opcode bytes, a ModR/M byte, an optional SIB byte, a displacement, and an immediate. Not every instruction uses every field.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 1060 210" aria-label="x86-64 variable length encoding">
+    <rect class="purple" x="25" y="54" rx="9" width="145" height="72"/><text x="47" y="84">Prefixes</text><text class="label" x="47" y="106">legacy / REX</text>
+    <rect class="hot" x="180" y="54" rx="9" width="145" height="72"/><text x="207" y="84">Opcode</text><text class="label" x="207" y="106">1+ bytes</text>
+    <rect class="green" x="335" y="54" rx="9" width="145" height="72"/><text x="365" y="84">ModR/M</text><text class="label" x="365" y="106">optional</text>
+    <rect class="warm" x="490" y="54" rx="9" width="145" height="72"/><text x="535" y="84">SIB</text><text class="label" x="516" y="106">optional</text>
+    <rect class="box" x="645" y="54" rx="9" width="175" height="72"/><text x="678" y="84">Displacement</text><text class="label" x="683" y="106">optional address offset</text>
+    <rect class="box" x="830" y="54" rx="9" width="190" height="72"/><text x="882" y="84">Immediate</text><text class="label" x="860" y="106">optional literal operand</text>
+    <text class="label" x="29" y="157">Variable width. Field presence depends on opcode family, addressing mode, operand size, and mode.</text>
+  </svg>
+  </div>
+  <div class="grid" style="margin-top:13px">
+    <div class="col-7 card">
+      <h3><span class="pill"><span class="dot"></span> LAB</span> Decode curated x86-64 examples</h3>
+      <select id="x86Select" class="input wide">
+        <option value="mov">B8 2A 00 00 00 · mov eax, 42</option>
+        <option value="add">01 D8 · add eax, ebx</option>
+        <option value="subrsp">48 83 EC 08 · sub rsp, 8</option>
+        <option value="load">48 8B 44 8B 10 · mov rax, [rbx + rcx*4 + 0x10]</option>
+        <option value="ret">C3 · ret</option>
+      </select>
+      <div class="byte-row" id="x86Bytes"></div>
+      <div id="x86Detail" class="callout"></div>
+    </div>
+    <div class="col-5 card">
+      <h3>ModR/M anatomy</h3>
+      <p class="tiny subtle">For <code>01 D8</code>, opcode <code>01 /r</code> means add a 32-bit register into a 32-bit register-or-memory destination. The byte <code>D8</code> supplies operand selections.</p>
+      <div class="bits"><span class="bit on">1</span><span class="bit on">1</span><span class="bit on">0</span><span class="bit on">1</span><span class="bit on">1</span><span class="bit">0</span><span class="bit">0</span><span class="bit">0</span></div>
+      <table><thead><tr><th>Slice</th><th>Bits</th><th>Meaning</th></tr></thead><tbody><tr><td>mod</td><td><code>11</code></td><td>register-direct operands</td></tr><tr><td>reg</td><td><code>011</code></td><td><code>ebx</code></td></tr><tr><td>r/m</td><td><code>000</code></td><td><code>eax</code></td></tr></tbody></table>
+    </div>
+  </div>
+  <h3>Worked examples</h3>
+  <table><thead><tr><th>Bytes</th><th>Assembly</th><th>Interpretive notes</th></tr></thead><tbody>
+    <tr><td><code>B8 2A 00 00 00</code></td><td><code>mov eax, 42</code></td><td><code>B8+rd</code> opcode family; immediate <code>0x0000002A</code> follows in little-endian byte order.</td></tr>
+    <tr><td><code>01 D8</code></td><td><code>add eax, ebx</code></td><td>Opcode plus ModR/M. The second byte selects both operands.</td></tr>
+    <tr><td><code>48 83 EC 08</code></td><td><code>sub rsp, 8</code></td><td><code>48</code> is a REX prefix indicating a 64-bit operand width; <code>83</code> is an immediate arithmetic family; ModR/M extends the opcode; <code>08</code> is the immediate.</td></tr>
+    <tr><td><code>48 8B 44 8B 10</code></td><td><code>mov rax, [rbx + rcx*4 + 0x10]</code></td><td>REX + opcode + ModR/M + SIB + displacement. This is a compact example of address synthesis inside the instruction.</td></tr>
+  </tbody></table>
+  <div class="callout warning">Do not decode arbitrary x86 bytes by guessing one byte at a time. Instruction boundaries matter. Beginning one byte late can produce a different, superficially valid instruction stream.</div>
+</section>
+
+<section class="section" id="arm">
+  <div class="kicker">06 · AArch64 encoding</div>
+  <h2>Fixed-width instructions expose regular fields <a class="anchor" href="#arm">#</a></h2>
+  <p class="lede">AArch64 A64 instructions occupy 32 bits. The encoding space contains multiple instruction classes. Registers and immediates are often represented as explicit bit slices.</p>
+  <div class="grid">
+    <div class="col-7 card">
+      <h3><span class="pill"><span class="dot"></span> LAB</span> Inspect A64 examples</h3>
+      <select id="armSelect" class="input wide">
+        <option value="mov">40 05 80 52 · mov w0, #42</option>
+        <option value="add">20 00 02 8B · add x0, x1, x2</option>
+        <option value="ret">C0 03 5F D6 · ret</option>
+      </select>
+      <div class="byte-row" id="armBytes"></div>
+      <div id="armDetail" class="callout"></div>
+    </div>
+    <div class="col-5 card">
+      <h3>Word and memory order</h3>
+      <p>For <code>mov w0, #42</code>, the instruction word is commonly written as <code>0x52800540</code>. In little-endian memory it appears byte-by-byte as:</p>
+      <div class="byte-row"><span class="byte">40<small>lowest address</small></span><span class="byte">05</span><span class="byte">80</span><span class="byte">52<small>highest address</small></span></div>
+      <p class="tiny subtle">Human-readable instruction words and memory dumps can therefore look reversed by byte groups without reversing the bits inside each byte.</p>
+    </div>
+  </div>
+  <h3>A64 reading strategy</h3>
+  <ol>
+    <li>Normalize four bytes into a 32-bit instruction word using the target byte order.</li>
+    <li>Identify the major instruction class from high-order encoding bits.</li>
+    <li>Extract named fields such as destination register, source registers, immediate, shift, condition, or addressing-mode bits.</li>
+    <li>Apply architectural alias rules. A disassembler may print a friendlier alias rather than the underlying base encoding name.</li>
+  </ol>
+  <div class="callout">A disassembler may print <code>mov</code> while the encoding corresponds to a more general instruction form such as move-wide with zero. Assembly text is a readable projection, not necessarily a one-to-one encoding label.</div>
+</section>
+
+<section class="section" id="riscv">
+  <div class="kicker">07 · RISC-V encoding</div>
+  <h2>Regular formats make field extraction visible <a class="anchor" href="#riscv">#</a></h2>
+  <p class="lede">Base RISC-V integer instructions use 32-bit encodings with recurring field locations. Optional compressed instructions supply shorter 16-bit encodings for common operations.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 1060 275" aria-label="RISC-V R-type and I-type formats">
+    <text x="24" y="36">R-type · register-register arithmetic</text>
+    <rect class="purple" x="24" y="56" width="170" height="58"/><text x="79" y="89">funct7</text><text class="label" x="79" y="108">31..25</text>
+    <rect class="warm" x="194" y="56" width="120" height="58"/><text x="231" y="89">rs2</text><text class="label" x="234" y="108">24..20</text>
+    <rect class="green" x="314" y="56" width="120" height="58"/><text x="351" y="89">rs1</text><text class="label" x="354" y="108">19..15</text>
+    <rect class="box" x="434" y="56" width="100" height="58"/><text x="461" y="89">f3</text><text class="label" x="462" y="108">14..12</text>
+    <rect class="hot" x="534" y="56" width="120" height="58"/><text x="574" y="89">rd</text><text class="label" x="576" y="108">11..7</text>
+    <rect class="box" x="654" y="56" width="180" height="58"/><text x="711" y="89">opcode</text><text class="label" x="722" y="108">6..0</text>
+    <text x="24" y="164">I-type · immediate arithmetic and loads</text>
+    <rect class="purple" x="24" y="184" width="290" height="58"/><text x="133" y="217">imm[11:0]</text><text class="label" x="145" y="236">31..20</text>
+    <rect class="green" x="314" y="184" width="120" height="58"/><text x="351" y="217">rs1</text><text class="label" x="354" y="236">19..15</text>
+    <rect class="box" x="434" y="184" width="100" height="58"/><text x="461" y="217">f3</text><text class="label" x="462" y="236">14..12</text>
+    <rect class="hot" x="534" y="184" width="120" height="58"/><text x="574" y="217">rd</text><text class="label" x="576" y="236">11..7</text>
+    <rect class="box" x="654" y="184" width="180" height="58"/><text x="711" y="217">opcode</text><text class="label" x="722" y="236">6..0</text>
+  </svg>
+  </div>
+  <div class="grid" style="margin-top:13px">
+    <div class="col-7 card">
+      <h3><span class="pill"><span class="dot"></span> LAB</span> Inspect RV64 examples</h3>
+      <select id="riscvSelect" class="input wide">
+        <option value="addi">13 05 A0 02 · addi x10, x0, 42</option>
+        <option value="add">33 85 C5 00 · add x10, x11, x12</option>
+        <option value="ret">67 80 00 00 · ret (jalr x0, x1, 0)</option>
+      </select>
+      <div class="byte-row" id="riscvBytes"></div>
+      <div id="riscvDetail" class="callout"></div>
+    </div>
+    <div class="col-5 card">
+      <h3>Aliases and conventions</h3>
+      <p><code>x10</code> is conventionally named <code>a0</code> in the standard calling convention. A disassembler may display either register naming style.</p>
+      <p><code>ret</code> is a pseudoinstruction for <code>jalr x0, x1, 0</code>. The underlying encoding performs an indirect control transfer without writing a return address.</p>
+    </div>
+  </div>
+  <h3>Recurring base formats</h3>
+  <table><thead><tr><th>Format</th><th>Typical use</th><th>Fields to notice</th></tr></thead><tbody>
+    <tr><td>R-type</td><td>Register-register arithmetic</td><td><code>funct7</code>, <code>rs2</code>, <code>rs1</code>, <code>funct3</code>, <code>rd</code>, <code>opcode</code></td></tr>
+    <tr><td>I-type</td><td>Immediate arithmetic, loads, indirect jumps</td><td>12-bit immediate, source register, destination register</td></tr>
+    <tr><td>S-type</td><td>Stores</td><td>Immediate split across two slices</td></tr>
+    <tr><td>B-type</td><td>Conditional branches</td><td>Branch displacement assembled from distributed bits</td></tr>
+    <tr><td>U-type</td><td>Upper-immediate operations</td><td>Large immediate field</td></tr>
+    <tr><td>J-type</td><td>Direct jump-and-link</td><td>Jump displacement assembled from distributed bits</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="compare">
+  <div class="kicker">08 · Compare architectures</div>
+  <h2>One intent, different encodings <a class="anchor" href="#compare">#</a></h2>
+  <p class="lede">Equivalent source-level work is expressed through architecture-specific registers, encodings, and ABI conventions.</p>
+  <div class="tabbar"><button class="tab active" data-tabgroup="compare" data-tab="compare-return">Return 42</button><button class="tab" data-tabgroup="compare" data-tab="compare-add">Add arguments</button><button class="tab" data-tabgroup="compare" data-tab="compare-ret">Return instruction</button></div>
+  <div class="tab-panel active" data-tabpanel="compare-return">
+    <table><thead><tr><th>Architecture</th><th>Assembly-like view</th><th>Bytes in little-endian memory</th><th>Observation</th></tr></thead><tbody>
+      <tr><td>x86-64</td><td><code>mov eax, 42</code></td><td><code>B8 2A 00 00 00</code></td><td>Variable-length opcode family embeds a destination register and carries a 32-bit immediate.</td></tr>
+      <tr><td>AArch64</td><td><code>mov w0, #42</code></td><td><code>40 05 80 52</code></td><td>Fixed 32-bit encoding, commonly printed using a readable alias.</td></tr>
+      <tr><td>RISC-V</td><td><code>addi a0, zero, 42</code></td><td><code>13 05 A0 02</code></td><td>I-type immediate addition against the zero register.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="tab-panel" data-tabpanel="compare-add">
+    <table><thead><tr><th>Architecture</th><th>Representative instruction</th><th>Concept</th></tr></thead><tbody>
+      <tr><td>x86-64</td><td><code>lea eax, [rdi + rsi]</code> or <code>mov eax, edi; add eax, esi</code></td><td>Compiler choice depends on surrounding constraints and optimization.</td></tr>
+      <tr><td>AArch64</td><td><code>add w0, w0, w1</code></td><td>Return register can overlap the first argument register.</td></tr>
+      <tr><td>RISC-V</td><td><code>add a0, a0, a1</code></td><td>Regular register-register arithmetic.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="tab-panel" data-tabpanel="compare-ret">
+    <table><thead><tr><th>Architecture</th><th>Assembly</th><th>Bytes</th><th>Mechanism</th></tr></thead><tbody>
+      <tr><td>x86-64</td><td><code>ret</code></td><td><code>C3</code></td><td>Pops a return address from the stack into the instruction pointer.</td></tr>
+      <tr><td>AArch64</td><td><code>ret</code></td><td><code>C0 03 5F D6</code></td><td>Branches to the link register by convention.</td></tr>
+      <tr><td>RISC-V</td><td><code>ret</code></td><td><code>67 80 00 00</code></td><td>Pseudoinstruction for an indirect jump via the return-address register.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+<section class="section" id="registers">
+  <div class="kicker">09 · Registers and state</div>
+  <h2>Registers are the processor-visible working set <a class="anchor" href="#registers">#</a></h2>
+  <p class="lede">Registers are small, named storage locations exposed by an ISA. They hold operands, addresses, return values, stack state, control state, and temporary values. Their exact roles are partly architectural and partly conventional.</p>
+  <div class="grid">
+    <div class="col-7 card">
+      <h3>Common categories</h3>
+      <table><thead><tr><th>Category</th><th>Purpose</th><th>Examples</th></tr></thead><tbody>
+        <tr><td>General-purpose</td><td>Integers, addresses, intermediates</td><td>x86-64 <code>rax</code>; AArch64 <code>x0</code>; RISC-V <code>x10</code>/<code>a0</code></td></tr>
+        <tr><td>Program counter</td><td>Location of the next architectural instruction</td><td>x86-64 <code>rip</code>; AArch64 <code>pc</code>; RISC-V <code>pc</code></td></tr>
+        <tr><td>Stack pointer</td><td>Tracks current stack position</td><td>x86-64 <code>rsp</code>; AArch64 <code>sp</code>; RISC-V <code>sp</code>/<code>x2</code></td></tr>
+        <tr><td>Flags / condition state</td><td>Records arithmetic and control conditions where defined</td><td>x86-64 <code>RFLAGS</code>; AArch64 <code>NZCV</code></td></tr>
+        <tr><td>Vector / floating point</td><td>SIMD lanes and floating-point operations</td><td>x86 <code>xmm</code>/<code>ymm</code>/<code>zmm</code>; AArch64 <code>v0</code>…; RISC-V extension-dependent</td></tr>
+        <tr><td>System / control</td><td>Privilege, translation, exception, or implementation controls</td><td>Architecture- and privilege-specific</td></tr>
+      </tbody></table>
+    </div>
+    <div class="col-5 card">
+      <h3>Aliasing matters</h3>
+      <p>On x86-64, names can refer to overlapping slices of a physical architectural register. Writing <code>eax</code> updates the low 32 bits and clears the upper half of <code>rax</code>.</p>
+      <pre>RAX  63 ............................................. 0
+     [                upper 32               ][ EAX ]
+                                              [ AX  ]
+                                              [AH][AL]</pre>
+      <p class="tiny subtle">The exact update rule depends on which subregister is written. Similar-looking names are not interchangeable.</p>
+    </div>
+  </div>
+  <h3>Calling convention is not the ISA</h3>
+  <p>The ISA defines usable registers. An ABI assigns stable social roles: where arguments arrive, where return values go, which registers a callee must preserve, stack alignment expectations, and how functions coordinate across separately compiled modules.</p>
+  <div class="callout">When reading compiler output, first identify the platform ABI. The same x86-64 ISA can use different calling conventions on different operating systems.</div>
+</section>
+
+<section class="section" id="memory">
+  <div class="kicker">10 · Memory addressing</div>
+  <h2>Instructions name data directly, indirectly, or relatively <a class="anchor" href="#memory">#</a></h2>
+  <p class="lede">A memory operand is an address calculation plus an access width. The same numeric address can be interpreted as one byte, a word, a pointer, a structure field, or part of a vector depending on the instruction and program context.</p>
+  <div class="grid">
+    <div class="col-6 card">
+      <h3>x86-64 effective address model</h3>
+      <pre>effective_address = base + index × scale + displacement
+scale ∈ {1, 2, 4, 8}</pre>
+      <p>Example:</p>
+      <pre>48 8B 44 8B 10
+mov rax, [rbx + rcx*4 + 0x10]</pre>
+      <p class="tiny subtle">A SIB byte can compactly describe scaled-index addressing. This is useful for arrays, structures, and table lookups.</p>
+    </div>
+    <div class="col-6 card">
+      <h3>Load/store emphasis in RISC designs</h3>
+      <pre>// Conceptual AArch64
+ldr x0, [x1, #16]
+add x2, x2, x0
+str x2, [x1, #24]
+
+// Conceptual RISC-V
+ld   a0, 16(a1)
+add  a2, a2, a0
+sd   a2, 24(a1)</pre>
+      <p class="tiny subtle">Arithmetic primarily works on registers. Separate instructions move values between registers and memory.</p>
+    </div>
+  </div>
+  <h3>Address concepts to keep separate</h3>
+  <table><thead><tr><th>Concept</th><th>Meaning</th><th>Typical context</th></tr></thead><tbody>
+    <tr><td>File offset</td><td>Position inside an on-disk artifact</td><td>Hex editor, section table</td></tr>
+    <tr><td>Virtual address</td><td>Address visible inside a process address space</td><td>Debugger, loader, disassembly</td></tr>
+    <tr><td>Physical address</td><td>Hardware-facing memory location or bus address</td><td>Kernel, firmware, devices</td></tr>
+    <tr><td>Relative address</td><td>Offset computed from a nearby base, often the program counter</td><td>Branches, position-independent code</td></tr>
+    <tr><td>Symbol</td><td>Human-usable name mapped to an address or relocatable entity</td><td>Linking, debugging</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="stack">
+  <div class="kicker">11 · Stack, calls, ABI</div>
+  <h2>Function calls are coordinated state transfers <a class="anchor" href="#stack">#</a></h2>
+  <p class="lede">A call normally transfers control while preserving enough information to return. The mechanism differs by ISA and ABI: x86 commonly stores a return address on the stack; AArch64 and RISC-V commonly use link registers, spilling when necessary.</p>
+  <div class="grid">
+    <div class="col-6 card">
+      <h3><span class="pill"><span class="dot"></span> LAB</span> Stack simulator</h3>
+      <div class="controls"><button data-stack="push">push value</button><button data-stack="call" class="btn-primary">call fn</button><button data-stack="ret">ret</button><button data-stack="pop">pop</button><button data-stack="reset">reset</button></div>
+      <div class="stack" id="stackView"></div>
+      <p class="status" id="stackStatus"></p>
+    </div>
+    <div class="col-6 card">
+      <h3>Conceptual x86-64 sequence</h3>
+      <pre>caller:
+    mov  edi, 7        ; first integer argument in SysV x86-64
+    call square        ; pushes return address
+    ; eax receives result
+
+square:
+    imul eax, edi
+    ret                ; pops return address into RIP</pre>
+      <p class="tiny subtle">Details vary with ABI, platform, function shape, optimization level, and whether a frame pointer is retained.</p>
+    </div>
+  </div>
+  <h3>Stack frame reading checklist</h3>
+  <div class="checklist card">
+    <label><input type="checkbox"> Locate the current instruction pointer and function entry.</label>
+    <label><input type="checkbox"> Determine whether a frame pointer exists or was omitted.</label>
+    <label><input type="checkbox"> Track stack-pointer adjustments in bytes.</label>
+    <label><input type="checkbox"> Mark saved registers and return-address storage.</label>
+    <label><input type="checkbox"> Identify local storage, outgoing arguments, spills, and alignment padding.</label>
+    <label><input type="checkbox"> Distinguish compiler scaffolding from the source-level algorithm.</label>
+  </div>
+</section>
+
+<section class="section" id="control">
+  <div class="kicker">12 · Branches and loops</div>
+  <h2>Control flow shapes interpretation <a class="anchor" href="#control">#</a></h2>
+  <p class="lede">Sequential bytes are not the same thing as executed instructions. Branches, calls, returns, exceptions, and indirect jumps define reachable paths through an instruction stream.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 980 310" aria-label="Control flow graph">
+    <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+    <rect class="hot" x="350" y="22" width="270" height="62" rx="12"/><text x="382" y="49">Block A · compare input</text><text class="label" x="382" y="70">cmp / conditional branch</text>
+    <path d="M425 84 C350 125 280 140 235 158" fill="none" marker-end="url(#arr2)"/><text class="label" x="270" y="124">condition true</text>
+    <path d="M545 84 C620 125 690 140 740 158" fill="none" marker-end="url(#arr2)"/><text class="label" x="615" y="124">condition false</text>
+    <rect class="green" x="110" y="162" width="270" height="62" rx="12"/><text x="143" y="190">Block B · transform</text><text class="label" x="143" y="211">arithmetic / memory</text>
+    <rect class="warm" x="600" y="162" width="270" height="62" rx="12"/><text x="633" y="190">Block C · alternate path</text><text class="label" x="633" y="211">different arithmetic</text>
+    <path d="M245 224 C280 265 355 274 420 274" fill="none" marker-end="url(#arr2)"/><path d="M735 224 C700 265 620 274 555 274" fill="none" marker-end="url(#arr2)"/>
+    <rect class="purple" x="420" y="246" width="135" height="52" rx="12"/><text x="449" y="278">Block D · return</text>
+  </svg>
+  </div>
+  <h3>Static versus dynamic meaning</h3>
+  <div class="grid"><div class="col-6 card"><h4>Static disassembly</h4><p>Attempts to infer instructions and control-flow relationships from a binary artifact without executing it. Symbols, relocations, section metadata, and recursive traversal improve accuracy.</p></div><div class="col-6 card"><h4>Dynamic observation</h4><p>Records behavior during actual execution under a debugger, emulator, tracer, or profiler. It observes one or more paths, not every possible path.</p></div></div>
+  <div class="callout warning"><b>Code/data ambiguity:</b> executable sections can contain embedded constants, jump tables, alignment padding, and unreachable sequences. Linear byte-by-byte decoding is not sufficient for every binary.</div>
+</section>
+
+<section class="section" id="data">
+  <div class="kicker">13 · Data representations</div>
+  <h2>Bytes do not carry their own type labels <a class="anchor" href="#data">#</a></h2>
+  <p class="lede">Machine code and data share the same storage substrate. Interpretation depends on context, instruction semantics, metadata, and program invariants.</p>
+  <div class="grid">
+    <div class="col-8 card">
+      <h3>One sequence, multiple readings</h3>
+      <div class="byte-row"><span class="byte">41</span><span class="byte">42</span><span class="byte">43</span><span class="byte">00</span></div>
+      <table><thead><tr><th>Lens</th><th>Reading</th></tr></thead><tbody>
+        <tr><td>ASCII string</td><td><code>"ABC\0"</code></td></tr>
+        <tr><td>Unsigned 32-bit little-endian integer</td><td><code>0x00434241</code></td></tr>
+        <tr><td>Four independent bytes</td><td><code>65, 66, 67, 0</code></td></tr>
+        <tr><td>Potential instruction bytes</td><td>Architecture- and boundary-dependent; not inherently meaningful as code</td></tr>
+      </tbody></table>
+    </div>
+    <div class="col-4 card"><h3>Common widths</h3><table><tbody><tr><td>byte</td><td>8 bits</td></tr><tr><td>halfword</td><td>16 bits</td></tr><tr><td>word</td><td>often 32 bits, architecture-contextual</td></tr><tr><td>doubleword</td><td>often 64 bits</td></tr><tr><td>pointer</td><td>ABI / execution-model dependent</td></tr></tbody></table></div>
+  </div>
+  <h3>Signed integers: two's-complement intuition</h3>
+  <p>For a fixed width <code>n</code>, bit patterns with the high bit set commonly represent negative integers by subtracting <code>2ⁿ</code> from the unsigned interpretation. For one byte, <code>0xFF</code> is 255 unsigned but −1 signed; <code>0x80</code> is 128 unsigned but −128 signed.</p>
+</section>
+
+<section class="section" id="pipeline">
+  <div class="kicker">14 · Toolchain pipeline</div>
+  <h2>Follow the artifact transformations <a class="anchor" href="#pipeline">#</a></h2>
+  <p class="lede">A native build is a chain of translations and combinations. Understanding which stage produced an artifact prevents confusion between assembly text, relocatable object code, linked executables, and loaded process memory.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 1110 280" aria-label="Compiler toolchain pipeline">
+    <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+    <rect class="purple" x="22" y="74" rx="12" width="155" height="84"/><text x="54" y="105">source</text><text class="label" x="54" y="129">hello.c</text>
+    <line x1="177" y1="116" x2="260" y2="116" marker-end="url(#arr3)"/><text class="label" x="192" y="97">compiler</text>
+    <rect class="hot" x="276" y="74" rx="12" width="155" height="84"/><text x="309" y="105">assembly</text><text class="label" x="309" y="129">hello.s</text>
+    <line x1="431" y1="116" x2="514" y2="116" marker-end="url(#arr3)"/><text class="label" x="446" y="97">assembler</text>
+    <rect class="green" x="530" y="74" rx="12" width="155" height="84"/><text x="563" y="105">object file</text><text class="label" x="563" y="129">hello.o</text>
+    <line x1="685" y1="116" x2="768" y2="116" marker-end="url(#arr3)"/><text class="label" x="713" y="97">linker</text>
+    <rect class="warm" x="784" y="74" rx="12" width="155" height="84"/><text x="817" y="105">executable</text><text class="label" x="817" y="129">a.out / app</text>
+    <line x1="939" y1="116" x2="1012" y2="116" marker-end="url(#arr3)"/><text class="label" x="958" y="97">loader</text>
+    <rect class="box" x="944" y="193" rx="12" width="145" height="65"/><text x="977" y="222">process</text><text class="label" x="971" y="243">mapped memory</text>
+    <path d="M1014 158 L1014 190" fill="none" marker-end="url(#arr3)"/>
+    <text class="label" x="22" y="210">Libraries, startup code, relocations, symbol resolution, dynamic loader rules, and platform ABI constraints participate across the later stages.</text>
+  </svg>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div class="col-6 card">
+      <div class="code-head"><span>Minimal C input</span><button class="copy" data-copy="int add(int a, int b) { return a + b; }">copy</button></div>
+      <pre>int add(int a, int b) {
+    return a + b;
+}</pre>
+    </div>
+    <div class="col-6 card">
+      <div class="code-head"><span>Local inspection commands</span><button class="copy" data-copy="cc -O0 -g -c add.c -o add.o\nobjdump -d add.o\nllvm-objdump -d --source add.o">copy</button></div>
+      <pre>cc -O0 -g -c add.c -o add.o
+objdump -d add.o
+llvm-objdump -d --source add.o</pre>
+    </div>
+  </div>
+  <div class="callout success">Compile the same function at <code>-O0</code>, <code>-O1</code>, <code>-O2</code>, and <code>-Os</code>. Treat the differences as a guided lesson in compiler reasoning rather than as noise.</div>
+</section>
+<section class="section" id="formats">
+  <div class="kicker">15 · ELF, PE, Mach-O</div>
+  <h2>An executable is a structured container, not a naked byte stream <a class="anchor" href="#formats">#</a></h2>
+  <p class="lede">Operating systems need metadata around code: architecture, entry point, loadable ranges, permissions, imports, exports, relocations, dynamic-loader information, debug material, resources, and other platform-specific structures.</p>
+  <div class="tabbar"><button class="tab active" data-tabgroup="format" data-tab="fmt-elf">ELF</button><button class="tab" data-tabgroup="format" data-tab="fmt-pe">PE / COFF</button><button class="tab" data-tabgroup="format" data-tab="fmt-macho">Mach-O</button><button class="tab" data-tabgroup="format" data-tab="fmt-flat">Flat binary</button></div>
+  <div class="tab-panel active" data-tabpanel="fmt-elf">
+    <div class="grid"><div class="col-7 card"><h3>ELF: linking view and execution view</h3><p>The ELF header identifies the artifact and points to tables. Section headers support the linking-oriented view; program headers describe segments relevant to loading and execution.</p><div class="flow"><span class="node">ELF header</span><span class="arrow">→</span><span class="node">program headers</span><span class="arrow">→</span><span class="node">loadable segments</span></div><div class="flow" style="margin-top:8px"><span class="node">ELF header</span><span class="arrow">→</span><span class="node">section headers</span><span class="arrow">→</span><span class="node">.text · .data · .rodata · .symtab…</span></div></div><div class="col-5 card"><h3>Common tools</h3><pre>file ./app
+readelf -h ./app
+readelf -S ./app
+readelf -l ./app
+objdump -d ./app</pre></div></div>
+  </div>
+  <div class="tab-panel" data-tabpanel="fmt-pe">
+    <div class="grid"><div class="col-7 card"><h3>PE/COFF: Windows images and object files</h3><p>Portable Executable and COFF structures describe image files and object files in the Windows ecosystem. Headers and section tables organize code, data, imports, exports, resources, relocations, and platform metadata.</p><div class="flow"><span class="node">DOS stub / MZ</span><span class="arrow">→</span><span class="node">PE signature</span><span class="arrow">→</span><span class="node">COFF + optional header</span><span class="arrow">→</span><span class="node">sections</span></div></div><div class="col-5 card"><h3>Typical sections</h3><table><tbody><tr><td><code>.text</code></td><td>code</td></tr><tr><td><code>.rdata</code></td><td>read-only data</td></tr><tr><td><code>.data</code></td><td>initialized writable data</td></tr><tr><td><code>.pdata</code></td><td>exception-related information on relevant targets</td></tr><tr><td><code>.reloc</code></td><td>base relocations</td></tr></tbody></table></div></div>
+  </div>
+  <div class="tab-panel" data-tabpanel="fmt-macho">
+    <div class="grid"><div class="col-7 card"><h3>Mach-O: Apple native binary container</h3><p>Mach-O places a header first, followed by load commands and segment/section content. Load commands tell the system how to map and interpret the image.</p><div class="flow"><span class="node">Mach header</span><span class="arrow">→</span><span class="node">load commands</span><span class="arrow">→</span><span class="node">segments</span><span class="arrow">→</span><span class="node">sections</span></div></div><div class="col-5 card"><h3>Inspection commands</h3><pre>file ./app
+otool -hv ./app
+otool -l ./app
+otool -tvV ./app</pre></div></div>
+  </div>
+  <div class="tab-panel" data-tabpanel="fmt-flat">
+    <div class="card"><h3>Flat binary: fewer clues</h3><p>A flat binary may contain raw bytes without standardized headers describing architecture, load address, symbols, or section boundaries. Firmware and boot-stage work often require external knowledge: target architecture, memory map, entry point, byte order, and hardware context.</p><div class="callout warning">Raw bytes are underdetermined. Do not treat a plausible disassembly as proof that the assumed architecture, mode, or starting boundary is correct.</div></div>
+  </div>
+  <h3>Container versus mapped process</h3>
+  <p>On-disk layout and in-memory layout are related but not identical. A loader maps selected ranges, applies required relocations, resolves dynamic dependencies as appropriate, establishes process state, and transfers control to an entry path. Debuggers observe the loaded process view.</p>
+</section>
+
+<section class="section" id="linking">
+  <div class="kicker">16 · Linking and relocation</div>
+  <h2>Addresses become concrete in stages <a class="anchor" href="#linking">#</a></h2>
+  <p class="lede">Separate compilation allows one file to refer to code or data defined elsewhere. Relocations describe places that need adjustment when final locations become known.</p>
+  <div class="grid">
+    <div class="col-7 card">
+      <h3>A conceptual relocation</h3>
+      <pre>// file a.c
+extern int shared;
+int read_shared(void) { return shared; }
+
+// object file perspective
+load value from [address not final yet]
+                 ^ relocation record identifies patch site</pre>
+      <p>The assembler can emit an object file even when a final address is unavailable. The linker or dynamic loader later resolves the relationship according to object-format and ABI rules.</p>
+    </div>
+    <div class="col-5 card">
+      <h3>Vocabulary</h3>
+      <table><tbody><tr><td>symbol</td><td>named entity such as a function or object</td></tr><tr><td>relocation</td><td>record describing an address-dependent adjustment</td></tr><tr><td>static link</td><td>combines object code before execution</td></tr><tr><td>dynamic link</td><td>resolves shared-library relationships at load or run time</td></tr><tr><td>position-independent code</td><td>code designed to function across varying load addresses</td></tr></tbody></table>
+    </div>
+  </div>
+  <h3>Why relative addressing appears frequently</h3>
+  <p>Relative references can remain valid when code is moved as a unit. They reduce some relocation pressure and support shared libraries, address-space layout randomization, and position-independent executables. The exact encoding and loader behavior remain platform-specific.</p>
+</section>
+
+<section class="section" id="disassembly">
+  <div class="kicker">17 · Disassembly workflow</div>
+  <h2>Inspect binaries methodically <a class="anchor" href="#disassembly">#</a></h2>
+  <p class="lede">Disassembly transforms instruction bytes into readable mnemonics under a selected architecture. It is a reconstruction aid, not a perfect recovery of original source code.</p>
+  <div class="grid">
+    <div class="col-7 card">
+      <h3>Progressive workflow</h3>
+      <ol>
+        <li><b>Identify the artifact.</b> Determine file format, target architecture, bitness, byte order, and whether symbols or debug information exist.</li>
+        <li><b>Start with known code regions.</b> Use executable sections, symbol boundaries, entry points, or a function selected in a debugger.</li>
+        <li><b>Inspect headers and symbols.</b> Understand sections, segments, imports, exports, relocations, and dynamic dependencies before reading raw instructions.</li>
+        <li><b>Compare source and output.</b> Build small local examples at multiple optimization levels and inspect their object files.</li>
+        <li><b>Trace state.</b> Annotate registers, stack adjustments, effective addresses, branch conditions, and calling-convention obligations.</li>
+        <li><b>Use dynamic observation carefully.</b> Step through authorized programs to validate assumptions about reachable control flow and runtime values.</li>
+      </ol>
+    </div>
+    <div class="col-5 card">
+      <h3>Tool shelf</h3>
+      <table><tbody>
+        <tr><td><code>objdump</code></td><td>GNU object-file inspection and disassembly</td></tr>
+        <tr><td><code>llvm-objdump</code></td><td>LLVM object-file dumper and disassembler</td></tr>
+        <tr><td><code>readelf</code></td><td>ELF structure inspection</td></tr>
+        <tr><td><code>nm</code></td><td>symbol listing</td></tr>
+        <tr><td><code>gdb</code></td><td>debugging, register and memory examination, instruction stepping</td></tr>
+        <tr><td><code>lldb</code></td><td>debugger often used in LLVM and Apple ecosystems</td></tr>
+        <tr><td><code>otool</code></td><td>Mach-O inspection in Apple tooling</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <h3>Minimal local laboratory</h3>
+  <div class="grid"><div class="col-6 card"><div class="code-head"><span>Write a tiny file</span><button class="copy" data-copy="cat > demo.c <<'SRC'\nint twice(int x) { return x * 2; }\nint main(void) { return twice(21); }\nSRC">copy</button></div><pre>cat &gt; demo.c &lt;&lt;'SRC'
+int twice(int x) { return x * 2; }
+int main(void) { return twice(21); }
+SRC</pre></div><div class="col-6 card"><div class="code-head"><span>Compile and compare</span><button class="copy" data-copy="cc -O0 -g demo.c -o demo-O0\ncc -O2 -g demo.c -o demo-O2\nobjdump -d demo-O0 > demo-O0.asm\nobjdump -d demo-O2 > demo-O2.asm\ndiff -u demo-O0.asm demo-O2.asm | less">copy</button></div><pre>cc -O0 -g demo.c -o demo-O0
+cc -O2 -g demo.c -o demo-O2
+objdump -d demo-O0 &gt; demo-O0.asm
+objdump -d demo-O2 &gt; demo-O2.asm
+diff -u demo-O0.asm demo-O2.asm | less</pre></div></div>
+  <div class="callout success"><b>Best learning loop:</b> write a five-line function, predict the assembly shape, compile it, disassemble it, then explain each byte-bearing instruction and each ABI-driven detail.</div>
+</section>
+
+<section class="section" id="optimization">
+  <div class="kicker">18 · Optimization reading</div>
+  <h2>Optimized machine code preserves semantics, not source shape <a class="anchor" href="#optimization">#</a></h2>
+  <p class="lede">A compiler can inline, fold constants, remove unreachable work, reuse registers, omit stack frames, vectorize loops, change branch structure, and replace arithmetic with cheaper equivalent forms.</p>
+  <div class="grid">
+    <div class="col-6 card">
+      <h3>Source</h3>
+      <pre>int answer(void) {
+    int x = 20;
+    int y = 22;
+    return x + y;
+}</pre>
+      <p class="tiny subtle">At low optimization, a compiler may preserve more scaffolding for easier debugging. This is not guaranteed instruction-for-instruction source fidelity.</p>
+    </div>
+    <div class="col-6 card">
+      <h3>Likely optimized idea</h3>
+      <pre>mov eax, 42
+ret</pre>
+      <p class="tiny subtle">The compiler can compute the result during compilation. The local variables need not exist at runtime.</p>
+    </div>
+  </div>
+  <h3>Patterns to recognize</h3>
+  <table><thead><tr><th>Pattern</th><th>What you may observe</th><th>Interpretation discipline</th></tr></thead><tbody>
+    <tr><td>Constant folding</td><td>Literal value replaces calculations</td><td>Ask whether all operands were compile-time constants.</td></tr>
+    <tr><td>Dead-code elimination</td><td>Source statements disappear</td><td>Check whether their results affect observable behavior.</td></tr>
+    <tr><td>Inlining</td><td>Call site contains callee logic; function may vanish</td><td>Do not assume each source function maps to a call instruction.</td></tr>
+    <tr><td>Strength reduction</td><td>Cheaper operation replaces a more expensive form</td><td>Confirm equivalence under the language's rules.</td></tr>
+    <tr><td>Loop transformations</td><td>Unrolling, vectorization, changed branch structure</td><td>Track induction variables and memory stride rather than line numbers alone.</td></tr>
+    <tr><td>Frame-pointer omission</td><td>Less obvious stack-frame structure</td><td>Rely on stack-pointer changes, unwind data, and ABI knowledge.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="microarchitecture">
+  <div class="kicker">19 · Microarchitecture</div>
+  <h2>The same instruction stream can run differently on different CPUs <a class="anchor" href="#microarchitecture">#</a></h2>
+  <p class="lede">ISA correctness answers “what result is required?” Microarchitecture answers “how does this implementation try to produce it efficiently?”</p>
+  <div class="diagram">
+  <svg viewBox="0 0 1080 310" aria-label="Simplified out-of-order processor diagram">
+    <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+    <rect class="purple" x="25" y="105" rx="12" width="130" height="72"/><text x="68" y="135">fetch</text><text class="label" x="47" y="158">I-cache · predict</text>
+    <line x1="155" y1="141" x2="220" y2="141" marker-end="url(#arr4)"/>
+    <rect class="hot" x="235" y="105" rx="12" width="140" height="72"/><text x="279" y="135">decode</text><text class="label" x="263" y="158">instructions → ops</text>
+    <line x1="375" y1="141" x2="440" y2="141" marker-end="url(#arr4)"/>
+    <rect class="box" x="455" y="105" rx="12" width="150" height="72"/><text x="490" y="135">schedule</text><text class="label" x="479" y="158">dependencies · queues</text>
+    <line x1="605" y1="141" x2="670" y2="141" marker-end="url(#arr4)"/>
+    <rect class="green" x="685" y="22" rx="12" width="160" height="62"/><text x="727" y="52">integer ALUs</text>
+    <rect class="green" x="685" y="106" rx="12" width="160" height="62"/><text x="726" y="136">load / store</text>
+    <rect class="green" x="685" y="190" rx="12" width="160" height="62"/><text x="722" y="220">vector / FP</text>
+    <line x1="845" y1="54" x2="908" y2="112" marker-end="url(#arr4)"/><line x1="845" y1="137" x2="908" y2="137" marker-end="url(#arr4)"/><line x1="845" y1="221" x2="908" y2="163" marker-end="url(#arr4)"/>
+    <rect class="warm" x="923" y="105" rx="12" width="130" height="72"/><text x="962" y="135">retire</text><text class="label" x="944" y="158">architectural order</text>
+    <text class="label" x="25" y="290">Teaching model only. Real implementations vary substantially across vendors, products, and generations.</text>
+  </svg>
+  </div>
+  <h3>Advanced concepts</h3>
+  <div class="grid">
+    <div class="col-4 card"><h4>Pipelining</h4><p>Different stages work on different instructions concurrently. Latency and throughput are distinct performance measures.</p></div>
+    <div class="col-4 card"><h4>Out-of-order execution</h4><p>Independent work may execute when operands and units are ready, then retire in an order that preserves architectural behavior.</p></div>
+    <div class="col-4 card"><h4>Speculation</h4><p>A processor predicts likely control flow and may perform work before branch outcomes are final. Incorrect paths are architecturally discarded.</p></div>
+    <div class="col-4 card"><h4>Caches</h4><p>Memory access cost depends heavily on hierarchy behavior. Similar instruction counts can produce different runtimes.</p></div>
+    <div class="col-4 card"><h4>Micro-operations</h4><p>Some implementations translate architectural instructions into internal operations. These are implementation details, not portable program encodings.</p></div>
+    <div class="col-4 card"><h4>SIMD / vector execution</h4><p>One architectural instruction can apply a related operation across multiple lanes, subject to ISA extension and implementation details.</p></div>
+  </div>
+  <div class="callout warning">Avoid “one instruction equals one cycle.” Instruction latency, issue width, dependency chains, front-end bandwidth, cache misses, branch prediction, and execution-unit contention all matter.</div>
+</section>
+<section class="section" id="security">
+  <div class="kicker">20 · Safety, privilege, and interpretation boundaries</div>
+  <h2>Low-level literacy requires disciplined boundaries <a class="anchor" href="#security">#</a></h2>
+  <p class="lede">Machine code knowledge is foundational for debugging, compiler work, operating systems, embedded engineering, performance analysis, and defensive security. The same substrate can be misused. Keep experiments local, authorized, and reproducible.</p>
+  <div class="grid">
+    <div class="col-6 card">
+      <h3>Privilege transitions</h3>
+      <p>User programs do not normally manipulate hardware or protected memory directly. They request operating-system services through architecture- and OS-specific interfaces. A system call is a controlled transition, not merely a normal function call.</p>
+      <div class="flow"><span class="node">user-mode code</span><span class="arrow">→</span><span class="node">defined transition</span><span class="arrow">→</span><span class="node">kernel handler</span><span class="arrow">→</span><span class="node">return</span></div>
+    </div>
+    <div class="col-6 card">
+      <h3>Concurrency and atomics</h3>
+      <p>Multiple cores, devices, compilers, and caches complicate the idea of “the next memory operation.” Atomic instructions, fences, acquire/release rules, and architecture memory models coordinate visibility and ordering.</p>
+      <div class="callout warning">Do not infer multithreaded correctness from a single-core trace. ISA memory-ordering rules and language-level atomic semantics must both be considered.</div>
+    </div>
+  </div>
+  <h3>Authorized-analysis rules</h3>
+  <table><thead><tr><th>Good laboratory target</th><th>Avoid</th></tr></thead><tbody>
+    <tr><td>Programs you wrote and compiled locally</td><td>Deploying unknown byte sequences on real systems</td></tr>
+    <tr><td>Open-source binaries with a clear license</td><td>Analyzing software where authorization is absent or ambiguous</td></tr>
+    <tr><td>Disposable virtual machines and emulators</td><td>Testing on production devices or networks</td></tr>
+    <tr><td>Compiler-output comparison and crash debugging</td><td>Turning educational examples into stealth, persistence, or access-bypass mechanisms</td></tr>
+  </tbody></table>
+  <h3>Interpretation limits</h3>
+  <div class="grid">
+    <div class="col-4 card"><h4>Stripped symbols</h4><p>Function and variable names may be missing. You can recover behavior patterns, but original names and comments are not encoded automatically.</p></div>
+    <div class="col-4 card"><h4>Indirect control flow</h4><p>Virtual calls, jump tables, callbacks, and computed targets can obscure reachable paths until runtime context is known.</p></div>
+    <div class="col-4 card"><h4>Generated or transformed code</h4><p>JIT compilation, packing, encryption, and self-modifying behavior can make a static snapshot incomplete. Treat these as specialized domains with strict authorization requirements.</p></div>
+  </div>
+</section>
+
+<section class="section" id="practice">
+  <div class="kicker">21 · Practice path</div>
+  <h2>Build fluency in layers <a class="anchor" href="#practice">#</a></h2>
+  <p class="lede">Do not begin by memorizing an instruction encyclopedia. Learn to locate context, recognize recurring structures, and verify assumptions with small controlled experiments.</p>
+  <div class="grid">
+    <div class="col-4 card"><h3>Level 1 · Representation</h3><ol><li>Convert hex bytes to binary.</li><li>Explain little-endian storage.</li><li>Distinguish code from data.</li><li>Identify registers, immediates, and memory operands in assembly text.</li></ol></div>
+    <div class="col-4 card"><h3>Level 2 · Native artifacts</h3><ol><li>Compile a tiny C function.</li><li>Inspect object and executable headers.</li><li>Disassemble at multiple optimization levels.</li><li>Annotate calls, returns, stack adjustments, and branches.</li></ol></div>
+    <div class="col-4 card"><h3>Level 3 · Encoding</h3><ol><li>Decode curated x86 ModR/M examples.</li><li>Extract A64 fields from 32-bit words.</li><li>Extract RISC-V R-type and I-type fields.</li><li>Compare equivalent operations across ISAs.</li></ol></div>
+    <div class="col-4 card"><h3>Level 4 · Systems</h3><ol><li>Trace symbols and relocations.</li><li>Understand dynamic-library references.</li><li>Map file offsets to virtual addresses.</li><li>Read ABI documents alongside disassembly.</li></ol></div>
+    <div class="col-4 card"><h3>Level 5 · Performance</h3><ol><li>Separate instruction count from runtime.</li><li>Inspect generated vector instructions.</li><li>Profile before explaining bottlenecks.</li><li>Reason about dependencies, memory traffic, and branches.</li></ol></div>
+    <div class="col-4 card"><h3>Level 6 · Specialization</h3><ol><li>Embedded firmware and memory maps.</li><li>Operating-system internals.</li><li>Compiler back ends.</li><li>Defensive binary analysis and incident response.</li></ol></div>
+  </div>
+  <h3>Seven controlled exercises</h3>
+  <table><thead><tr><th>#</th><th>Exercise</th><th>Expected insight</th></tr></thead><tbody>
+    <tr><td>1</td><td>Render <code>0x12345678</code> in little- and big-endian byte order using the lab above.</td><td>Separate value notation from memory order.</td></tr>
+    <tr><td>2</td><td>Decode <code>01 D8</code> using the x86 ModR/M table.</td><td>Understand operand selection via compact bitfields.</td></tr>
+    <tr><td>3</td><td>Compile <code>return 42;</code> and inspect the object file.</td><td>Connect source intent to architecture-specific return register and encoding.</td></tr>
+    <tr><td>4</td><td>Compare <code>-O0</code> and <code>-O2</code> output for a function with local constants.</td><td>Observe constant folding and scaffolding removal.</td></tr>
+    <tr><td>5</td><td>Inspect ELF headers, sections, and program headers for a local executable.</td><td>Separate linking view from loading view.</td></tr>
+    <tr><td>6</td><td>Step through a call and return in a debugger while watching the instruction pointer and stack pointer.</td><td>Observe ABI and ISA mechanisms together.</td></tr>
+    <tr><td>7</td><td>Cross-compile a small pure function for x86-64, AArch64, and RISC-V, then compare disassembly.</td><td>See stable semantics expressed through distinct ISA contracts.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="quiz">
+  <div class="kicker">22 · Knowledge check</div>
+  <h2>Test the mental model <a class="anchor" href="#quiz">#</a></h2>
+  <p class="lede">Choose an answer for each item. The score updates immediately.</p>
+  <div class="grid" id="quizGrid"></div>
+  <div class="callout" id="quizScore">Score: 0 / 0 answered correctly</div>
+</section>
+
+<section class="section" id="glossary">
+  <div class="kicker">23 · Glossary</div>
+  <h2>Search the low-level vocabulary <a class="anchor" href="#glossary">#</a></h2>
+  <div class="controls"><input id="glossarySearch" class="input wide" placeholder="Filter glossary: opcode, relocation, ABI, endian…" /></div>
+  <div class="glossary" id="glossaryGrid">
+    <div class="gloss" data-terms="abi application binary interface"><b>ABI</b><br><span class="tiny subtle">Binary-level conventions that let separately built code cooperate: calling convention, register preservation, stack rules, object format relationships, and more.</span></div>
+    <div class="gloss" data-terms="alignment boundary"><b>Alignment</b><br><span class="tiny subtle">Placement at an address divisible by a required or preferred boundary.</span></div>
+    <div class="gloss" data-terms="assembler assembly"><b>Assembler</b><br><span class="tiny subtle">Tool that translates assembly notation into object code and metadata.</span></div>
+    <div class="gloss" data-terms="bytecode virtual machine vm"><b>Bytecode</b><br><span class="tiny subtle">Instruction-like encoding for a virtual machine rather than the host CPU's native decoder.</span></div>
+    <div class="gloss" data-terms="calling convention arguments stack return preserved registers"><b>Calling convention</b><br><span class="tiny subtle">Rules governing arguments, returns, stack use, register ownership, and function interoperability.</span></div>
+    <div class="gloss" data-terms="disassembler disassembly"><b>Disassembler</b><br><span class="tiny subtle">Tool that renders machine-code bytes as architecture-specific assembly-like text.</span></div>
+    <div class="gloss" data-terms="displacement offset address"><b>Displacement</b><br><span class="tiny subtle">Encoded offset used in an address calculation or control-flow target computation.</span></div>
+    <div class="gloss" data-terms="endianness little big endian byte order"><b>Endianness</b><br><span class="tiny subtle">Byte order used for multi-byte values in memory or serialized form.</span></div>
+    <div class="gloss" data-terms="executable binary container"><b>Executable</b><br><span class="tiny subtle">Structured binary image intended for loading and execution under a platform contract.</span></div>
+    <div class="gloss" data-terms="immediate literal constant operand"><b>Immediate</b><br><span class="tiny subtle">Literal operand encoded within an instruction.</span></div>
+    <div class="gloss" data-terms="instruction set architecture isa"><b>ISA</b><br><span class="tiny subtle">Software-visible contract defining instructions, registers, and architectural behavior.</span></div>
+    <div class="gloss" data-terms="linker link linking"><b>Linker</b><br><span class="tiny subtle">Tool that combines object files and resolves relationships to create a linked image or library.</span></div>
+    <div class="gloss" data-terms="loader load loading"><b>Loader</b><br><span class="tiny subtle">System component that maps an image into process memory, applies required setup, and begins an execution path.</span></div>
+    <div class="gloss" data-terms="machine code bytes native"><b>Machine code</b><br><span class="tiny subtle">Encoded instruction stream consumed according to a target ISA.</span></div>
+    <div class="gloss" data-terms="microarchitecture pipeline cache decode cpu implementation"><b>Microarchitecture</b><br><span class="tiny subtle">A particular implementation strategy for an architectural contract.</span></div>
+    <div class="gloss" data-terms="modrm mod r m x86"><b>ModR/M</b><br><span class="tiny subtle">x86 encoding byte that can select operand modes and registers, and can extend an opcode family.</span></div>
+    <div class="gloss" data-terms="object file relocatable object"><b>Object file</b><br><span class="tiny subtle">Intermediate binary artifact containing code, data, symbols, and relocation information suitable for linking.</span></div>
+    <div class="gloss" data-terms="opcode operation code instruction"><b>Opcode</b><br><span class="tiny subtle">Encoding portion that selects an operation or operation family.</span></div>
+    <div class="gloss" data-terms="program counter pc rip instruction pointer"><b>Program counter</b><br><span class="tiny subtle">Architectural state identifying the next instruction location or current execution position according to ISA semantics.</span></div>
+    <div class="gloss" data-terms="register cpu storage"><b>Register</b><br><span class="tiny subtle">Named storage location exposed by an ISA.</span></div>
+    <div class="gloss" data-terms="relocation reloc address patch"><b>Relocation</b><br><span class="tiny subtle">Metadata describing a location-dependent adjustment needed when addresses are resolved.</span></div>
+    <div class="gloss" data-terms="retire retirement commit"><b>Retirement</b><br><span class="tiny subtle">Microarchitectural point at which instruction effects become architecturally committed.</span></div>
+    <div class="gloss" data-terms="sib scale index base x86"><b>SIB</b><br><span class="tiny subtle">x86 scale-index-base byte supporting compact effective-address construction.</span></div>
+    <div class="gloss" data-terms="stack pointer call return frame"><b>Stack</b><br><span class="tiny subtle">Memory region managed in a last-in-first-out style for call coordination, local storage, spills, and other ABI-defined needs.</span></div>
+    <div class="gloss" data-terms="symbol name function variable"><b>Symbol</b><br><span class="tiny subtle">Named program entity represented in object, executable, or debug metadata.</span></div>
+    <div class="gloss" data-terms="two complement signed negative integer"><b>Two's complement</b><br><span class="tiny subtle">Common fixed-width signed-integer representation enabling negative values through modular arithmetic.</span></div>
+  </div>
+</section>
+
+<section class="section" id="sources">
+  <div class="kicker">24 · Source shelf</div>
+  <h2>Use primary references for exact behavior <a class="anchor" href="#sources">#</a></h2>
+  <p class="lede">This guide is a map. For authoritative encoding details, consult the relevant vendor or standards documentation for the target architecture, profile, extension set, and platform.</p>
+  <ul class="source-list">
+    <li><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html" target="_blank" rel="noopener">Intel® 64 and IA-32 Architectures Software Developer's Manuals</a> · basic architecture, instruction reference, and system programming.</li>
+    <li><a href="https://developer.arm.com/documentation/ddi0602/latest/" target="_blank" rel="noopener">Arm A-profile A64 Instruction Set Architecture</a> · A64 instruction descriptions and encodings.</li>
+    <li><a href="https://riscv.org/specifications/ratified/" target="_blank" rel="noopener">RISC-V International ratified specifications</a> · ISA specifications and extensions.</li>
+    <li><a href="https://sourceware.org/binutils/docs/binutils/objdump.html" target="_blank" rel="noopener">GNU Binary Utilities: objdump</a> · object inspection and disassembly options.</li>
+    <li><a href="https://llvm.org/docs/CommandGuide/llvm-objdump.html" target="_blank" rel="noopener">LLVM llvm-objdump command guide</a> · LLVM object-file dumper options.</li>
+    <li><a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Machine-Code.html" target="_blank" rel="noopener">GDB documentation: machine code</a> · disassembly and instruction examination.</li>
+    <li><a href="https://gabi.xinuos.com/elf/" target="_blank" rel="noopener">System V ABI: ELF object file format</a> · ELF structures and loading/linking concepts.</li>
+    <li><a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format" target="_blank" rel="noopener">Microsoft PE format specification</a> · PE and COFF image/object structure.</li>
+    <li><a href="https://developer.apple.com/library/archive/documentation/Performance/Conceptual/CodeFootprint/Articles/MachOOverview.html" target="_blank" rel="noopener">Apple: Overview of the Mach-O Executable Format</a> · Mach-O overview.</li>
+  </ul>
+  <div class="callout">Reference discipline: confirm the exact architecture revision, execution mode, ABI, operating system, and tool version before treating an encoding or command-line assumption as universal.</div>
+</section>
+</main>
+</div>
+<footer class="footer">Machine Code: An Interactive A-to-Z Field Guide · standalone HTML reference · generated for local study and authorized analysis.</footer>
+<script>
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// Progress + active navigation
+function updateProgress(){
+  const d=document.documentElement; const max=d.scrollHeight-innerHeight;
+  const pct=max>0?(scrollY/max)*100:0; $('#readingProgress').style.width=pct+'%';
+  let current='orientation'; $$('.section').forEach(s=>{if(s.getBoundingClientRect().top<=130)current=s.id});
+  $$('#sidebar a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));
+}
+addEventListener('scroll',updateProgress,{passive:true}); addEventListener('load',updateProgress);
+
+// copy buttons
+$$('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.copy); const old=b.textContent;b.textContent='copied';setTimeout(()=>b.textContent=old,900)}
+  catch{b.textContent='select text manually';setTimeout(()=>b.textContent='copy',1300)}
+}));
+
+// byte inspector
+function renderByte(){
+  let raw=$('#byteInput').value.trim().replace(/^0x/i,''); if(!/^[0-9a-fA-F]{1,2}$/.test(raw))raw='00';
+  const n=parseInt(raw,16); $('#byteInput').value=n.toString(16).toUpperCase().padStart(2,'0');
+  $('#byteBits').innerHTML=[7,6,5,4,3,2,1,0].map(p=>`<span class="bit ${(n>>p)&1?'on':''}">${(n>>p)&1}<small style="display:block;font-size:.55rem;color:#9eb1bd">b${p}</small></span>`).join('');
+  $('#byteMath').textContent=`0x${n.toString(16).toUpperCase().padStart(2,'0')} = ${n} unsigned = ${n>=128?n-256:n} signed 8-bit`;
+}
+$('#inspectByte').addEventListener('click',renderByte); $('#byteInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderByte()});renderByte();
+
+// endian renderer
+function toBigIntSafe(v){try{return BigInt(v.trim())}catch{return 0n}}
+function byteChip(v,label=''){return `<span class="byte">${v}${label?`<small>${label}</small>`:''}</span>`}
+function renderEndian(){
+  const width=Number($('#endianWidth').value), n=BigInt.asUintN(width*8,toBigIntSafe($('#endianInput').value));
+  let bytes=[];for(let i=0;i<width;i++)bytes.push(Number((n>>BigInt(i*8))&255n).toString(16).toUpperCase().padStart(2,'0'));
+  $('#littleEndian').innerHTML=bytes.map((b,i)=>byteChip(b,i===0?'lowest addr':i===bytes.length-1?'highest addr':'')).join('');
+  $('#bigEndian').innerHTML=[...bytes].reverse().map((b,i)=>byteChip(b,i===0?'lowest addr':i===bytes.length-1?'highest addr':'')).join('');
+}
+$('#showEndian').addEventListener('click',renderEndian);renderEndian();
+
+// cycle stepper
+const cycleMessages=[
+  'PC = 0x401000 · fetch candidate bytes 48 83 C0 01 from the instruction stream',
+  'Decoder recognizes 48 as REX.W, 83 as an immediate arithmetic family, C0 as ModR/M, and 01 as the immediate',
+  'Execution computes RAX ← RAX + 1 while tracking defined status-flag effects',
+  'Architectural result commits; the next instruction location becomes visible as execution proceeds'
+];let cycle=0;
+function renderCycle(){$$('#cycleSteps .step').forEach((s,i)=>s.classList.toggle('active',i===cycle));$('#cycleStatus').textContent=cycleMessages[cycle]}
+$('#nextCycle').addEventListener('click',()=>{cycle=(cycle+1)%4;renderCycle()});$('#prevCycle').addEventListener('click',()=>{cycle=(cycle+3)%4;renderCycle()});$('#resetCycle').addEventListener('click',()=>{cycle=0;renderCycle()});
+
+// Generic instruction example renderer
+const examples={
+ x86:{
+  mov:{bytes:['B8','2A','00','00','00'],labels:['opcode','imm','imm','imm','imm'],detail:'<b>mov eax, 42</b><br><code>B8+rd</code> selects a move-immediate form. The four following bytes encode <code>0x0000002A</code> in little-endian order.'},
+  add:{bytes:['01','D8'],labels:['opcode','ModR/M'],detail:'<b>add eax, ebx</b><br><code>01 /r</code> adds a 32-bit register source to a register-or-memory destination. <code>D8 = 11 011 000₂</code>: register-direct mode, source <code>ebx</code>, destination <code>eax</code>.'},
+  subrsp:{bytes:['48','83','EC','08'],labels:['REX.W','opcode','ModR/M','imm8'],detail:'<b>sub rsp, 8</b><br><code>48</code> requests 64-bit operand width. <code>83</code> selects an immediate arithmetic family; ModR/M extends the opcode and selects <code>rsp</code>; <code>08</code> is the literal.'},
+  load:{bytes:['48','8B','44','8B','10'],labels:['REX.W','opcode','ModR/M','SIB','disp8'],detail:'<b>mov rax, [rbx + rcx*4 + 0x10]</b><br>This instruction demonstrates a SIB byte: scale, index, and base combine with an 8-bit displacement to form the effective address.'},
+  ret:{bytes:['C3'],labels:['opcode'],detail:'<b>ret</b><br>A compact near return encoding. Under the normal call/return convention it transfers control to a return address recovered from the stack.'}
+ },
+ arm:{
+  mov:{bytes:['40','05','80','52'],labels:['byte 0','byte 1','byte 2','byte 3'],detail:'<b>mov w0, #42</b><br>Little-endian bytes form instruction word <code>0x52800540</code>. A disassembler prints the readable <code>mov</code> alias.'},
+  add:{bytes:['20','00','02','8B'],labels:['byte 0','byte 1','byte 2','byte 3'],detail:'<b>add x0, x1, x2</b><br>Little-endian bytes form <code>0x8B020020</code>. Fixed-width encoding carries operation-class and register-selection fields.'},
+  ret:{bytes:['C0','03','5F','D6'],labels:['byte 0','byte 1','byte 2','byte 3'],detail:'<b>ret</b><br>Little-endian bytes form <code>0xD65F03C0</code>. By convention this returns through the link register unless an operand specifies another register.'}
+ },
+ riscv:{
+  addi:{bytes:['13','05','A0','02'],labels:['byte 0','byte 1','byte 2','byte 3'],detail:'<b>addi x10, x0, 42</b><br>Little-endian bytes form <code>0x02A00513</code>. I-type fields select destination <code>x10</code>, source <code>x0</code>, immediate <code>42</code>, and the immediate-arithmetic opcode.'},
+  add:{bytes:['33','85','C5','00'],labels:['byte 0','byte 1','byte 2','byte 3'],detail:'<b>add x10, x11, x12</b><br>Little-endian bytes form <code>0x00C58533</code>. R-type fields identify two sources, one destination, opcode, and function bits.'},
+  ret:{bytes:['67','80','00','00'],labels:['byte 0','byte 1','byte 2','byte 3'],detail:'<b>ret</b><br>Pseudoinstruction for <code>jalr x0, x1, 0</code>. Little-endian bytes form <code>0x00008067</code>.'}
+ }
+};
+function renderExample(kind){const sel=$(`#${kind}Select`), ex=examples[kind][sel.value];$(`#${kind}Bytes`).innerHTML=ex.bytes.map((b,i)=>byteChip(b,ex.labels[i])).join('');$(`#${kind}Detail`).innerHTML=ex.detail}
+['x86','arm','riscv'].forEach(k=>{$(`#${k}Select`).addEventListener('change',()=>renderExample(k));renderExample(k)});
+
+// tabs
+$$('.tab').forEach(t=>t.addEventListener('click',()=>{const g=t.dataset.tabgroup;$$(`.tab[data-tabgroup="${g}"]`).forEach(x=>x.classList.remove('active'));t.classList.add('active');const target=t.dataset.tab;let panels=[];if(g==='compare')panels=$$('[data-tabpanel^="compare-"]');else if(g==='format')panels=$$('[data-tabpanel^="fmt-"]');panels.forEach(p=>p.classList.toggle('active',p.dataset.tabpanel===target))}));
+
+// stack simulator
+let stack=[],seq=1;
+function renderStack(msg='stack reset'){$('#stackView').innerHTML=stack.length?stack.map((v,i)=>`<div class="stack-item ${i===stack.length-1?'top':''}">${esc(v)}</div>`).join(''):'<div class="stack-item top">— empty stack —</div>';$('#stackStatus').textContent=msg+` · depth=${stack.length}`}
+$$('[data-stack]').forEach(b=>b.addEventListener('click',()=>{const op=b.dataset.stack;if(op==='push'){stack.push(`value_${seq++}`);renderStack('pushed a local value')}if(op==='call'){stack.push(`return_address_0x${(0x401000+seq++*16).toString(16)}`);renderStack('conceptual x86-style call pushed a return address')}if(op==='ret'){if(stack.length){const v=stack.pop();renderStack(`ret consumed top item: ${v}`)}else renderStack('ret attempted on empty stack')}if(op==='pop'){if(stack.length){const v=stack.pop();renderStack(`popped ${v}`)}else renderStack('pop attempted on empty stack')}if(op==='reset'){stack=[];seq=1;renderStack()}}));renderStack();
+
+// quiz
+const quiz=[
+ {q:'Which layer directly contains instruction bytes for a target ISA?',a:['Source language','Machine code','Comments','A flowchart'],ok:1,why:'Machine code is the encoded instruction stream consumed under an ISA contract.'},
+ {q:'What does little-endian storage change?',a:['The meaning of every opcode','The byte order of multi-byte values in memory','The number of registers','The operating-system privilege level'],ok:1,why:'Little-endian order places the least-significant byte at the lowest address.'},
+ {q:'Why can x86 decoding fail when started one byte late?',a:['x86 bytes are encrypted','x86 instructions are variable-length and boundaries matter','x86 has no opcodes','The stack pointer always changes'],ok:1,why:'A shifted starting boundary may yield a different plausible sequence.'},
+ {q:'What does an ABI add beyond an ISA?',a:['Only source-code formatting','Calling conventions and binary interoperability rules','A new CPU cache','A replacement for hexadecimal'],ok:1,why:'The ABI coordinates separately built components at the binary interface.'},
+ {q:'Which artifact commonly contains relocations before final linking?',a:['Object file','Plain text comment','CPU register','Branch predictor'],ok:0,why:'Relocatable object files retain metadata for unresolved location-dependent adjustments.'},
+ {q:'What is the safest conclusion from a plausible disassembly of a flat binary?',a:['The assumed architecture is proven','The bytes must be malware','It is a hypothesis that still needs external context and validation','Symbols have been restored exactly'],ok:2,why:'Raw binaries often lack enough metadata to prove architecture, load address, or boundaries.'},
+ {q:'What is the correct relationship between ISA and microarchitecture?',a:['They are synonyms','Microarchitecture is one implementation strategy for an ISA contract','ISA is an optimization level','Microarchitecture is a file format'],ok:1,why:'Multiple processor designs can implement the same software-visible ISA.'},
+ {q:'Why might optimized machine code not resemble source line structure?',a:['Optimization preserves semantics rather than textual shape','The processor reads comments','Linkers delete every function','Hexadecimal is approximate'],ok:0,why:'Compilers transform code while preserving required observable behavior.'}
+];
+let answers={};function renderQuiz(){
+ $('#quizGrid').innerHTML=quiz.map((item,qi)=>`<div class="col-6 card"><h3>${qi+1}. ${esc(item.q)}</h3>${item.a.map((v,ai)=>`<button class="quiz-option ${answers[qi]===ai?(ai===item.ok?'correct':'wrong'):''}" data-q="${qi}" data-a="${ai}">${esc(v)}</button>`).join('')}<p class="tiny subtle">${answers[qi]!==undefined?esc(item.why):'Select one answer.'}</p></div>`).join('');
+ $$('.quiz-option').forEach(b=>b.addEventListener('click',()=>{answers[Number(b.dataset.q)]=Number(b.dataset.a);renderQuiz()}));
+ const answered=Object.keys(answers).length,score=Object.entries(answers).filter(([q,a])=>quiz[Number(q)].ok===a).length;$('#quizScore').textContent=`Score: ${score} / ${answered} answered correctly · ${quiz.length-answered} unanswered`;
+}renderQuiz();
+
+// glossary search
+$('#glossarySearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();$$('#glossaryGrid .gloss').forEach(g=>g.classList.toggle('hidden',q&&!(`${g.textContent} ${g.dataset.terms}`).toLowerCase().includes(q)))});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GitHub A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a32;--panel2:#17213f;--ink:#eef3ff;--muted:#aebbe0;--line:#304063;--accent:#7dd3fc;--accent2:#c084fc;--good:#86efac;--warn:#fde68a;--bad:#fca5a5;--code:#08111f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#1d2a55,#0b1020 38%,#070b14);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,Arial,sans-serif}a{color:var(--accent)}code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}header{padding:42px 26px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#111a34,#0b1020)}h1{font-size:clamp(32px,5vw,62px);line-height:1;margin:0 0 12px}.sub{max-width:1050px;color:var(--muted);font-size:18px}.layout{display:grid;grid-template-columns:285px 1fr;gap:0}.side{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:rgba(10,15,30,.9);padding:18px}.side input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#09101e;color:var(--ink);margin-bottom:14px}.side a{display:block;padding:8px 10px;margin:3px 0;border-radius:8px;text-decoration:none;color:#dbe7ff}.side a:hover{background:#1b2748}.main{padding:22px;max-width:1380px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.card,section{background:linear-gradient(180deg,rgba(23,33,63,.92),rgba(14,21,42,.92));border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 18px;box-shadow:0 12px 30px rgba(0,0,0,.22)}section h2{font-size:30px;margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{margin:18px 0 8px;color:#dbeafe}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;margin:3px;background:#0e1830;color:#d9e8ff;font-size:12px}.tag{color:#0b1020;background:var(--accent);border-radius:7px;padding:2px 6px;font-weight:700}.warn{border-left:4px solid var(--warn)}.good{border-left:4px solid var(--good)}.bad{border-left:4px solid var(--bad)}pre{white-space:pre-wrap;overflow:auto;background:var(--code);border:1px solid #233457;border-radius:14px;padding:14px;color:#dff7ff}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}.tabs button,.copy,.mode{border:1px solid var(--line);background:#0f1a34;color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer}.tabs button.active,.mode.active{background:#263a70;border-color:#7dd3fc}.tab{display:none}.tab.active{display:block}.matrix{width:100%;border-collapse:collapse;font-size:14px}.matrix th,.matrix td{border:1px solid var(--line);padding:8px;vertical-align:top}.matrix th{background:#101b35}.diagram{width:100%;min-height:200px;border:1px solid var(--line);border-radius:14px;background:#08111f;margin:12px 0}.kbd{border:1px solid var(--line);background:#08111f;padding:1px 5px;border-radius:5px}.progress{height:10px;background:#0b1328;border-radius:20px;overflow:hidden;border:1px solid var(--line)}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.25s}.checklist label{display:block;margin:7px 0}.repo{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}.small{font-size:13px;color:var(--muted)}.callout{padding:12px;border-radius:12px;background:#0d1730;border:1px dashed #50618c;margin:10px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:relative;height:auto}.two{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="github">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="github" data-library-root="../../">
+<header><h1>GitHub A-to-Z Interactive Guide</h1><p class="sub">A dense practical map of GitHub: account setup, Git foundations, repository architecture, branches, pull requests, Issues, Projects, Actions CI/CD, releases, packages, Pages, Codespaces, security, governance, GitHub CLI, APIs, teams, automation, templates, and real repository patterns.</p><p><span class="pill">Beginner → Advanced</span><span class="pill">Command-line first</span><span class="pill">Visual diagrams</span><span class="pill">Copyable configs</span><span class="pill">Repository references</span></p></header>
+<div class="layout"><nav class="side"><input id="search" placeholder="Filter sections..." /><a href="#map">0. Mental model</a><a href="#setup">1. Setup</a><a href="#git">2. Git substrate</a><a href="#repo">3. Repository anatomy</a><a href="#workflow">4. Daily workflow</a><a href="#branches">5. Branching models</a><a href="#prs">6. Pull requests</a><a href="#issues">7. Issues and Projects</a><a href="#actions">8. GitHub Actions</a><a href="#security">9. Security</a><a href="#packages">10. Packages and releases</a><a href="#pages">11. Pages and docs</a><a href="#codespaces">12. Codespaces and Dev Containers</a><a href="#orgs">13. Orgs, teams, governance</a><a href="#cliapi">14. CLI, API, automation</a><a href="#patterns">15. Advanced patterns</a><a href="#repos">16. Good repositories</a><a href="#checklists">17. Checklists</a><a href="#refs">18. Source links</a></nav><main class="main">
+<section id="map" data-title="mental model"><h2>0. GitHub mental model</h2><p>GitHub is not just “cloud Git.” Treat it as a collaboration operating layer around Git objects. Git stores snapshots and history. GitHub adds identity, review, automation, security, release distribution, project tracking, hosted development environments, discussions, pages, package registries, and organizational policy.</p><div class="diagram"><svg viewBox="0 0 900 260" width="100%" height="260" role="img"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><rect x="30" y="35" width="160" height="60" rx="14" fill="#102044" stroke="#7dd3fc"/><text x="110" y="70" text-anchor="middle" fill="#eef3ff">Local Git</text><path d="M190 65 C250 65 250 65 310 65" stroke="url(#g)" stroke-width="4" fill="none" marker-end="url(#a)"/><rect x="310" y="35" width="170" height="60" rx="14" fill="#102044" stroke="#c084fc"/><text x="395" y="70" text-anchor="middle" fill="#eef3ff">GitHub Repo</text><rect x="580" y="20" width="250" height="220" rx="18" fill="#101a35" stroke="#304063"/><text x="705" y="48" text-anchor="middle" fill="#eef3ff">GitHub Collaboration Layer</text><text x="620" y="85" fill="#aebbe0">• Pull requests</text><text x="620" y="112" fill="#aebbe0">• Issues / Projects</text><text x="620" y="139" fill="#aebbe0">• Actions CI/CD</text><text x="620" y="166" fill="#aebbe0">• Security scanning</text><text x="620" y="193" fill="#aebbe0">• Releases / Packages</text><text x="620" y="220" fill="#aebbe0">• Pages / Docs / Codespaces</text><path d="M480 65 C535 65 535 65 580 65" stroke="url(#g)" stroke-width="4" fill="none"/></svg></div><div class="grid"><div class="card"><b>Core object</b><p>Repository: files, commits, branches, tags, settings, permissions, automation, and history.</p></div><div class="card"><b>Core social unit</b><p>Pull request: proposed change + review + automated evidence + merge decision.</p></div><div class="card"><b>Core governance unit</b><p>Branch protection and rulesets: who can change what, under which checks.</p></div><div class="card"><b>Core automation unit</b><p>Workflow: YAML file under <code>.github/workflows/</code> triggered by repository events.</p></div></div></section>
+<section id="setup" data-title="setup account ssh gh cli token"><h2>1. Setup from zero</h2><div class="tabs"><button class="active" data-tab="setup-ui">Account</button><button data-tab="setup-ssh">SSH</button><button data-tab="setup-gh">GitHub CLI</button><button data-tab="setup-editor">Editor</button></div><div id="setup-ui" class="tab active"><ol><li>Create account. Use a professional username if public work matters.</li><li>Enable 2FA immediately.</li><li>Add recovery codes and passkeys.</li><li>Set profile README only if you want a public landing page.</li><li>Configure notifications: watching everything is how inboxes die.</li></ol></div><div id="setup-ssh" class="tab"><pre><button class="copy">Copy</button><code># Generate a modern SSH key
+ssh-keygen -t ed25519 -C "you@example.com"
+
+# Start agent and add key
+ssh-add ~/.ssh/id_ed25519
+
+# Print public key, then paste into GitHub → Settings → SSH keys
+cat ~/.ssh/id_ed25519.pub
+
+# Test
+ssh -T git@github.com</code></pre><p class="small">Use HTTPS + credential manager if SSH is blocked by workplace policy. Use SSH for daily development when possible.</p></div><div id="setup-gh" class="tab"><pre><button class="copy">Copy</button><code># Install gh from https://cli.github.com/
+gh auth login
+gh auth status
+
+# Create a repository from local folder
+git init
+git add .
+git commit -m "Initial commit"
+gh repo create my-project --public --source=. --remote=origin --push</code></pre></div><div id="setup-editor" class="tab"><pre><button class="copy">Copy</button><code># Recommended global Git identity
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global pull.rebase false
+git config --global core.autocrlf input
+
+# Safer history display
+git config --global alias.lg "log --oneline --graph --decorate --all"</code></pre></div><div class="callout good"><b>Baseline setup stack:</b> Git + GitHub account + 2FA + SSH key + GitHub CLI + VS Code or JetBrains + a credential strategy.</div></section>
+<section id="git" data-title="git commits branches remotes rebase merge stash tag"><h2>2. Git substrate: what GitHub is built on</h2><p>Git is a content-addressed snapshot database. Every commit points to a tree, parent commit(s), author, committer, message, and hash. Branches are movable labels. Tags are named fixed labels. Remotes are named URLs. GitHub hosts a remote and adds collaboration services around it.</p><div class="two"><div><h3>Essential commands</h3><pre><button class="copy">Copy</button><code>git status
+git add path/file
+git commit -m "Explain why, not just what"
+git pull --ff-only
+git push origin main
+git switch -c feature/name
+git fetch --prune
+git diff
+git restore file
+git stash push -m "wip before switching"
+git tag v1.0.0</code></pre></div><div><h3>Repair commands</h3><pre><button class="copy">Copy</button><code># Undo last commit but keep changes staged
+git reset --soft HEAD~1
+
+# Undo local unstaged change
+git restore path/file
+
+# Find lost work
+git reflog
+
+# Revert a pushed commit safely
+git revert COMMIT_SHA
+
+# Never force blindly; lease checks remote first
+git push --force-with-lease</code></pre></div></div><table class="matrix"><tr><th>Concept</th><th>What it really means</th><th>Failure mode</th></tr><tr><td>Commit</td><td>Immutable snapshot plus metadata.</td><td>Huge commits hide risk.</td></tr><tr><td>Branch</td><td>Pointer to a commit.</td><td>Long-lived branches drift from main.</td></tr><tr><td>Merge</td><td>Combines histories, often with merge commit.</td><td>Conflict resolution can silently alter intent.</td></tr><tr><td>Rebase</td><td>Replays commits onto another base.</td><td>Rewriting shared history breaks collaborators.</td></tr><tr><td>Tag</td><td>Named release marker.</td><td>Moving tags undermines release trust.</td></tr></table></section>
+<section id="repo" data-title="repository structure readme license contributing codeowners templates"><h2>3. Repository anatomy</h2><p>A strong repository teaches a stranger how to understand, run, test, change, secure, and release the project.</p><pre><button class="copy">Copy</button><code>my-repo/
+  README.md                  # what it is, why it exists, how to run it
+  LICENSE                    # legal permissions
+  CONTRIBUTING.md            # contribution workflow
+  CODE_OF_CONDUCT.md          # community behavior standard
+  SECURITY.md                # vulnerability reporting
+  CHANGELOG.md               # human-readable changes
+  .gitignore                 # ignore generated/local files
+  .editorconfig              # formatting basics
+  .github/
+    CODEOWNERS               # required reviewers by path
+    PULL_REQUEST_TEMPLATE.md
+    ISSUE_TEMPLATE/
+    workflows/
+      ci.yml
+    dependabot.yml
+  docs/
+  src/
+  tests/
+  scripts/</code></pre><div class="grid"><div class="card"><b>README minimum</b><p>Purpose, screenshots, install, quickstart, config, tests, architecture, license, contribution path.</p></div><div class="card"><b>SECURITY.md minimum</b><p>Supported versions, reporting channel, expected response time, disclosure policy.</p></div><div class="card"><b>CODEOWNERS minimum</b><p>Critical paths mapped to accountable reviewers.</p></div><div class="card"><b>Templates minimum</b><p>Bug report, feature request, PR checklist, security bug path.</p></div></div></section>
+<section id="workflow" data-title="daily workflow clone fork commit push pull request"><h2>4. Daily GitHub workflow</h2><div class="diagram"><svg viewBox="0 0 1000 230" width="100%" height="230"><g fill="#102044" stroke="#7dd3fc"><rect x="30" y="75" width="120" height="60" rx="12"/><rect x="190" y="75" width="120" height="60" rx="12"/><rect x="350" y="75" width="120" height="60" rx="12"/><rect x="510" y="75" width="120" height="60" rx="12"/><rect x="670" y="75" width="120" height="60" rx="12"/><rect x="830" y="75" width="120" height="60" rx="12"/></g><g fill="#eef3ff" text-anchor="middle"><text x="90" y="110">Clone</text><text x="250" y="110">Branch</text><text x="410" y="110">Commit</text><text x="570" y="110">Push</text><text x="730" y="110">PR</text><text x="890" y="110">Merge</text></g><g stroke="#c084fc" stroke-width="4"><path d="M150 105 H190"/><path d="M310 105 H350"/><path d="M470 105 H510"/><path d="M630 105 H670"/><path d="M790 105 H830"/></g></svg></div><pre><button class="copy">Copy</button><code>gh repo clone OWNER/REPO
+cd REPO
+git switch -c feature/small-clear-name
+# edit files
+git add .
+git commit -m "Add clear behavior"
+git push -u origin feature/small-clear-name
+gh pr create --fill --base main --head feature/small-clear-name
+gh pr checks --watch
+gh pr view --web</code></pre><div class="callout warn"><b>Rule:</b> keep PRs small enough that a reviewer can understand the risk. A 150-line PR with tests often beats a 2,000-line “finished” feature.</div></section>
+<section id="branches" data-title="branching models trunk gitflow release hotfix"><h2>5. Branching models</h2><table class="matrix"><tr><th>Model</th><th>Use when</th><th>Avoid when</th><th>Pattern</th></tr><tr><td>Trunk-based</td><td>Fast teams, good CI, feature flags.</td><td>No automated tests.</td><td>short branches → PR → main</td></tr><tr><td>GitHub Flow</td><td>Most web/product repos.</td><td>Highly regulated release trains.</td><td>main always deployable</td></tr><tr><td>Git Flow</td><td>Versioned products with scheduled releases.</td><td>Small teams; creates ceremony.</td><td>develop, release, hotfix branches</td></tr><tr><td>Release branches</td><td>Need patch support per version.</td><td>Single deployed service.</td><td>main + release/x.y</td></tr></table><pre><button class="copy">Copy</button><code># Create a release branch and tag
+git switch main
+git pull --ff-only
+git switch -c release/1.4
+git push -u origin release/1.4
+git tag -a v1.4.0 -m "Release v1.4.0"
+git push origin v1.4.0</code></pre></section>
+<section id="prs" data-title="pull requests review merge conflict codeowners rulesets"><h2>6. Pull requests as governance</h2><p>A pull request is a decision record: proposed change, discussion, tests, review, ownership, and merge event.</p><div class="grid"><div class="card"><b>PR body</b><pre><code>## What changed
+
+## Why
+
+## Test evidence
+- [ ] Unit tests
+- [ ] Manual path
+- [ ] Screenshots/logs
+
+## Risk
+
+## Rollback</code></pre></div><div class="card"><b>Review levels</b><p><span class="pill">Correctness</span><span class="pill">Security</span><span class="pill">Performance</span><span class="pill">UX</span><span class="pill">Maintainability</span><span class="pill">Operational risk</span></p></div></div><h3>CODEOWNERS example</h3><pre><button class="copy">Copy</button><code># .github/CODEOWNERS
+* @org/core-maintainers
+/security/ @org/security
+/.github/workflows/ @org/platform
+/src/payments/ @org/payments-reviewers
+/docs/ @org/docs-team</code></pre><h3>Branch protection defaults</h3><ul><li>Require pull request before merge.</li><li>Require at least one approving review; two for critical paths.</li><li>Require status checks to pass.</li><li>Require conversation resolution.</li><li>Block force pushes to protected branches.</li><li>Require signed commits only where provenance matters enough to justify friction.</li></ul></section>
+<section id="issues" data-title="issues projects labels milestones discussions"><h2>7. Issues, labels, milestones, discussions, Projects</h2><p>Issues are work objects. Labels are classification. Milestones are target buckets. Projects are planning surfaces. Discussions are durable conversation spaces that should not become hidden requirements.</p><table class="matrix"><tr><th>Artifact</th><th>Best use</th><th>Bad use</th></tr><tr><td>Issue</td><td>Bug, task, feature slice, decision request.</td><td>Unbounded brainstorm.</td></tr><tr><td>Label</td><td>Type, priority, area, status.</td><td>Dozens of decorative tags.</td></tr><tr><td>Milestone</td><td>Release or delivery target.</td><td>Permanent category.</td></tr><tr><td>Project</td><td>Cross-issue planning board/table.</td><td>Replacement for clear issues.</td></tr><tr><td>Discussion</td><td>Q&A, proposals, community support.</td><td>Binding specs without issue conversion.</td></tr></table><pre><button class="copy">Copy</button><code>gh issue create --title "Fix login redirect loop" \
+  --body "Observed / expected / reproduction / logs" \
+  --label bug,auth,P1
+
+gh issue list --label bug --state open
+gh issue develop 123 --checkout</code></pre></section>
+<section id="actions" data-title="github actions ci cd workflow yaml runners cache artifacts matrix reusable"><h2>8. GitHub Actions: automation substrate</h2><p>GitHub Actions workflows live in <code>.github/workflows/*.yml</code>. They run on triggers such as push, pull request, schedule, workflow dispatch, release, or repository events. Actions can build, test, lint, package, deploy, label, comment, scan, or publish.</p><div class="tabs"><button class="active" data-tab="ci-basic">Basic CI</button><button data-tab="ci-matrix">Matrix</button><button data-tab="ci-release">Release</button><button data-tab="ci-secure">Hardening</button></div><div id="ci-basic" class="tab active"><pre><button class="copy">Copy</button><code>name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint</code></pre></div><div id="ci-matrix" class="tab"><pre><button class="copy">Copy</button><code>name: Matrix Tests
+on: [pull_request]
+permissions: { contents: read }
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ matrix.node }}', cache: npm }
+      - run: npm ci
+      - run: npm test</code></pre></div><div id="ci-release" class="tab"><pre><button class="copy">Copy</button><code>name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/build.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*</code></pre></div><div id="ci-secure" class="tab"><pre><button class="copy">Copy</button><code># Safer workflow defaults
+permissions:
+  contents: read
+
+# Pin third-party actions by SHA for high-risk repos
+# uses: vendor/action@<full_commit_sha>
+
+# Use environments for production deploy approvals
+environment: production
+
+# Avoid pull_request_target unless you fully understand the privilege boundary.</code></pre></div><h3>Actions concepts</h3><table class="matrix"><tr><th>Term</th><th>Meaning</th></tr><tr><td>Workflow</td><td>YAML automation file.</td></tr><tr><td>Event</td><td>Trigger that starts workflow.</td></tr><tr><td>Job</td><td>Set of steps running on one runner.</td></tr><tr><td>Step</td><td>Shell command or action call.</td></tr><tr><td>Runner</td><td>Machine executing the job.</td></tr><tr><td>Artifact</td><td>File output retained from a run.</td></tr><tr><td>Cache</td><td>Reusable dependency/build data.</td></tr><tr><td>Reusable workflow</td><td>Workflow called by another workflow.</td></tr></table></section>
+<section id="security" data-title="security dependabot secret scanning code scanning rulesets supply chain"><h2>9. Security: minimum responsible GitHub setup</h2><p>GitHub security is layered: account security, repository permissions, branch policy, dependency visibility, secret detection, code scanning, workflow hardening, and release provenance.</p><div class="grid"><div class="card good"><b>Turn on</b><p>2FA, Dependabot alerts, Dependabot security updates, secret scanning where available, branch protection, required checks, least-privilege workflow permissions.</p></div><div class="card warn"><b>Watch</b><p>Public forks, <code>pull_request_target</code>, secrets in logs, long-lived tokens, broad PAT scopes, self-hosted runner exposure.</p></div><div class="card bad"><b>Never</b><p>Commit API keys, deploy from unreviewed PR code, give write tokens to untrusted workflows, force-push protected branches casually.</p></div></div><h3>Dependabot version updates</h3><pre><button class="copy">Copy</button><code># .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"</code></pre><h3>CodeQL starter</h3><pre><button class="copy">Copy</button><code>name: CodeQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '21 3 * * 1'
+permissions:
+  security-events: write
+  packages: read
+  actions: read
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/analyze@v3</code></pre></section>
+<section id="packages" data-title="packages releases tags semantic versioning changelog ghcr npm"><h2>10. Releases, tags, packages</h2><p>Use tags to mark exact source states. Use releases to attach notes and artifacts. Use GitHub Packages for container images and package registries when GitHub should be part of the distribution path.</p><pre><button class="copy">Copy</button><code># Semantic version release
+git tag -a v1.2.0 -m "v1.2.0"
+git push origin v1.2.0
+gh release create v1.2.0 ./dist/* --generate-notes
+
+# Container image to GitHub Container Registry
+docker build -t ghcr.io/OWNER/IMAGE:1.2.0 .
+echo $GITHUB_TOKEN | docker login ghcr.io -u USERNAME --password-stdin
+docker push ghcr.io/OWNER/IMAGE:1.2.0</code></pre><table class="matrix"><tr><th>Version type</th><th>Meaning</th></tr><tr><td>MAJOR</td><td>Breaking change.</td></tr><tr><td>MINOR</td><td>Backward-compatible feature.</td></tr><tr><td>PATCH</td><td>Backward-compatible fix.</td></tr></table></section>
+<section id="pages" data-title="github pages docs markdown wiki readme screenshots"><h2>11. GitHub Pages and documentation</h2><p>GitHub Pages can publish static sites from a branch or Actions workflow. Use it for project docs, demos, API references, and design anchors. For serious docs, prefer a docs folder and static generator over a loose wiki.</p><pre><button class="copy">Copy</button><code># Minimal docs layout
+docs/
+  index.md
+  getting-started.md
+  architecture.md
+  api.md
+  operations.md
+  images/
+
+# Common static docs tools
+# MkDocs Material, Docusaurus, VitePress, Jekyll, Astro</code></pre><div class="callout">Picture references: keep screenshots under <code>docs/images/</code>, use stable filenames, annotate UI screenshots, and include alt text. Example: <code>![Pull request review panel](docs/images/pr-review-panel.png)</code>.</div></section>
+<section id="codespaces" data-title="codespaces devcontainer docker cloud ide"><h2>12. Codespaces and Dev Containers</h2><p>Codespaces gives a cloud development environment. Dev Containers make the environment reproducible locally and in Codespaces.</p><pre><button class="copy">Copy</button><code>// .devcontainer/devcontainer.json
+{
+  "name": "Project Dev",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": ["GitHub.vscode-pull-request-github"]
+    }
+  }
+}</code></pre><p>Use dev containers when onboarding cost matters, toolchains are fragile, or contributors use different operating systems.</p></section>
+<section id="orgs" data-title="organizations teams permissions rulesets governance enterprise"><h2>13. Organizations, teams, permissions, governance</h2><p>For one person, repositories are enough. For durable work, use an organization with teams, role boundaries, protected defaults, and documented ownership.</p><table class="matrix"><tr><th>Layer</th><th>Governance decision</th></tr><tr><td>Organization</td><td>Who can create repos, invite members, manage billing, enforce 2FA.</td></tr><tr><td>Team</td><td>Who owns a domain of code or operations.</td></tr><tr><td>Repository</td><td>Visibility, default branch, merge policy, features enabled.</td></tr><tr><td>Branch/ruleset</td><td>Required checks, reviews, signed commits, deployment controls.</td></tr><tr><td>Environment</td><td>Deploy approvals, secrets, protected targets.</td></tr></table><pre><button class="copy">Copy</button><code># Organization naming pattern
+platform-admins
+security-reviewers
+docs-maintainers
+frontend-maintainers
+backend-maintainers
+release-managers</code></pre></section>
+<section id="cliapi" data-title="github cli api graphql rest webhooks apps tokens"><h2>14. CLI, API, webhooks, GitHub Apps</h2><p>Use the GitHub CLI for human automation. Use REST/GraphQL APIs for scripts. Use webhooks for event delivery. Use GitHub Apps for durable integrations with narrow permissions. Prefer fine-grained tokens over classic PATs.</p><div class="two"><div><h3>Useful gh commands</h3><pre><button class="copy">Copy</button><code>gh repo view --web
+gh pr list
+gh pr checkout 42
+gh pr review --approve
+gh run list
+gh run watch
+gh workflow run ci.yml
+gh issue list --assignee @me
+gh api repos/OWNER/REPO</code></pre></div><div><h3>REST call with gh</h3><pre><button class="copy">Copy</button><code>gh api \
+  -H "Accept: application/vnd.github+json" \
+  /repos/OWNER/REPO/issues
+
+# GraphQL
+gh api graphql -f query='
+query { viewer { login } }
+'</code></pre></div></div><table class="matrix"><tr><th>Integration</th><th>Use when</th></tr><tr><td>GitHub CLI</td><td>You are operating from terminal or scripts as yourself.</td></tr><tr><td>REST API</td><td>You need straightforward resource operations.</td></tr><tr><td>GraphQL API</td><td>You need precise nested data in fewer calls.</td></tr><tr><td>Webhook</td><td>External service reacts to GitHub events.</td></tr><tr><td>GitHub App</td><td>Production integration with scoped installation permissions.</td></tr></table></section>
+<section id="patterns" data-title="advanced patterns monorepo submodules templates forks actions security"><h2>15. Advanced patterns and uncommon uses</h2><div class="grid"><div class="card"><b>Template repositories</b><p>Create starter projects with standard structure, workflows, issue templates, and docs.</p></div><div class="card"><b>Monorepo</b><p>Multiple packages in one repo. Needs path filters, codeowners, workspace tooling, and selective CI.</p></div><div class="card"><b>Submodules</b><p>Pin another repo inside a repo. Useful but sharp-edged; consider package managers first.</p></div><div class="card"><b>Reusable workflows</b><p>Centralize CI logic across repos while preserving local inputs.</p></div><div class="card"><b>Repository as database</b><p>Issues, JSON files, Pages, and Actions can form a lightweight operational system. Good for static and auditable workflows, poor for high-write systems.</p></div><div class="card"><b>Docs-as-product</b><p>Use PR review, CODEOWNERS, screenshots, and Pages to govern documentation as a first-class artifact.</p></div></div><h3>Path-filtered CI for monorepo</h3><pre><button class="copy">Copy</button><code>on:
+  pull_request:
+    paths:
+      - 'packages/api/**'
+      - '.github/workflows/api-ci.yml'</code></pre><h3>Reusable workflow caller</h3><pre><button class="copy">Copy</button><code>jobs:
+  call-ci:
+    uses: org/.github/.github/workflows/node-ci.yml@main
+    with:
+      node-version: 22
+    secrets: inherit</code></pre></section>
+<section id="repos" data-title="good repositories examples references"><h2>16. Good repositories to study</h2><div class="grid"><div class="card repo"><div><b>github/docs</b><p>Public repository for docs.github.com. Study docs architecture, contribution process, CI, and content structure.</p></div><a href="https://github.com/github/docs" target="_blank">Open</a></div><div class="card repo"><div><b>cli/cli</b><p>Official GitHub CLI. Study mature Go project structure, release discipline, issues, PRs, and docs.</p></div><a href="https://github.com/cli/cli" target="_blank">Open</a></div><div class="card repo"><div><b>actions/starter-workflows</b><p>Official starter workflows used to help users create GitHub Actions workflows.</p></div><a href="https://github.com/actions/starter-workflows" target="_blank">Open</a></div><div class="card repo"><div><b>actions/toolkit</b><p>Toolkit for building JavaScript/TypeScript GitHub Actions.</p></div><a href="https://github.com/actions/toolkit" target="_blank">Open</a></div><div class="card repo"><div><b>sdras/awesome-actions</b><p>Large curated list of GitHub Actions examples and ecosystem tools.</p></div><a href="https://github.com/sdras/awesome-actions" target="_blank">Open</a></div><div class="card repo"><div><b>johnbillion/awesome-github-actions-security</b><p>Curated security references for GitHub Actions supply-chain hardening.</p></div><a href="https://github.com/johnbillion/awesome-github-actions-security" target="_blank">Open</a></div><div class="card repo"><div><b>skills/github-pages</b><p>GitHub Skills training repo pattern for learning by doing.</p></div><a href="https://github.com/skills/github-pages" target="_blank">Open</a></div><div class="card repo"><div><b>github/super-linter</b><p>Action that shows composite linting, configuration, docs, and workflow use.</p></div><a href="https://github.com/github/super-linter" target="_blank">Open</a></div></div></section>
+<section id="checklists" data-title="checklists progress"><h2>17. Interactive setup checklists</h2><div class="progress"><div class="bar" id="bar"></div></div><p class="small"><span id="count">0</span> completed.</p><div class="grid checklist"><div class="card"><h3>Personal setup</h3><label><input type="checkbox"> Git installed</label><label><input type="checkbox"> GitHub account created</label><label><input type="checkbox"> 2FA enabled</label><label><input type="checkbox"> SSH key added</label><label><input type="checkbox"> GitHub CLI authenticated</label></div><div class="card"><h3>Repository setup</h3><label><input type="checkbox"> README</label><label><input type="checkbox"> LICENSE</label><label><input type="checkbox"> .gitignore</label><label><input type="checkbox"> CONTRIBUTING</label><label><input type="checkbox"> SECURITY</label><label><input type="checkbox"> CODEOWNERS</label></div><div class="card"><h3>Automation</h3><label><input type="checkbox"> CI workflow</label><label><input type="checkbox"> Tests required before merge</label><label><input type="checkbox"> Release workflow</label><label><input type="checkbox"> Dependabot config</label><label><input type="checkbox"> Code scanning</label></div><div class="card"><h3>Governance</h3><label><input type="checkbox"> Branch protection</label><label><input type="checkbox"> Required reviews</label><label><input type="checkbox"> Required checks</label><label><input type="checkbox"> Environment protections</label><label><input type="checkbox"> Secret policy</label></div></div></section>
+<section id="refs" data-title="source links official documentation"><h2>18. Primary source links and picture references</h2><p>Use official docs as the source of truth for changing product behavior.</p><ul><li><a href="https://docs.github.com/" target="_blank">GitHub Docs</a></li><li><a href="https://docs.github.com/en/get-started" target="_blank">Get started with GitHub</a></li><li><a href="https://docs.github.com/en/repositories" target="_blank">Repositories documentation</a></li><li><a href="https://docs.github.com/actions" target="_blank">GitHub Actions documentation</a></li><li><a href="https://docs.github.com/en/actions/get-started/quickstart" target="_blank">GitHub Actions quickstart with UI references</a></li><li><a href="https://cli.github.com/manual/" target="_blank">GitHub CLI manual</a></li><li><a href="https://docs.github.com/en/github-cli" target="_blank">GitHub CLI docs</a></li><li><a href="https://docs.github.com/code-security/secret-scanning/about-secret-scanning" target="_blank">Secret scanning</a></li><li><a href="https://docs.github.com/code-security/dependabot/dependabot-alerts/about-dependabot-alerts" target="_blank">Dependabot alerts</a></li><li><a href="https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/dependabot-quickstart-guide" target="_blank">Dependabot quickstart</a></li><li><a href="https://skills.github.com/" target="_blank">GitHub Skills hands-on courses</a></li><li><a href="https://github.com/features/actions" target="_blank">GitHub Actions feature page with screenshots</a></li></ul></section>
+</main></div><script>
+const $=(q,c=document)=>c.querySelector(q), $$=(q,c=document)=>[...c.querySelectorAll(q)];
+$$('.tabs').forEach(group=>group.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return; const id=e.target.dataset.tab; $$('.tabs button',group).forEach(b=>b.classList.remove('active')); e.target.classList.add('active'); const sec=group.closest('section'); $$('.tab',sec).forEach(t=>t.classList.toggle('active',t.id===id));}));
+$$('.copy').forEach(btn=>btn.addEventListener('click',()=>{const code=btn.parentElement.innerText.replace('Copy','').trim(); navigator.clipboard.writeText(code); btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy',900)}));
+const inputs=$$('input[type=checkbox]'), bar=$('#bar'), count=$('#count'); function upd(){let n=inputs.filter(i=>i.checked).length; count.textContent=`${n}/${inputs.length}`; bar.style.width=(n/inputs.length*100)+'%'} inputs.forEach(i=>i.addEventListener('change',upd)); upd();
+$('#search').addEventListener('input',e=>{const v=e.target.value.toLowerCase(); $$('main section').forEach(s=>{s.style.display=(s.dataset.title+s.innerText).toLowerCase().includes(v)?'block':'none'});});
+</script>
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

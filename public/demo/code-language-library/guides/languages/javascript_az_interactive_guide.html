@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JavaScript A-Z Interactive Field Guide</title>
+<style>
+:root{--bg:#0b0d12;--panel:#121722;--panel2:#182132;--ink:#e9eef7;--muted:#a9b5c7;--line:#2b354a;--accent:#ffd166;--accent2:#7dd3fc;--bad:#ff6b6b;--good:#85efac;--warn:#fbbf24;--code:#070a10;--purple:#c084fc;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top left,#1e293b 0,#0b0d12 35%,#07080d 100%);color:var(--ink);line-height:1.55}a{color:var(--accent2)}code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}header{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.wrap{max-width:1320px;margin:auto;padding:18px}.hero{padding:36px 18px 18px}.hero h1{font-size:clamp(2rem,5vw,4.8rem);line-height:.95;margin:0 0 14px;letter-spacing:-.06em}.hero p{max-width:970px;color:var(--muted);font-size:1.08rem}.grid{display:grid;grid-template-columns:300px 1fr;gap:18px;max-width:1320px;margin:auto;padding:18px}.toc{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 95px);overflow:auto;background:linear-gradient(180deg,var(--panel),#0e131e);border:1px solid var(--line);border-radius:18px;padding:14px}.toc input{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#090d15;color:var(--ink);margin-bottom:10px}.toc a{display:block;text-decoration:none;color:var(--muted);padding:7px 8px;border-radius:9px;font-size:.92rem}.toc a:hover{background:var(--panel2);color:var(--ink)}main{min-width:0}.section{background:linear-gradient(180deg,rgba(18,23,34,.98),rgba(12,17,27,.98));border:1px solid var(--line);border-radius:22px;margin-bottom:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.2)}h2{font-size:1.55rem;margin:0 0 8px;letter-spacing:-.02em}h3{margin:20px 0 8px;color:#fff}h4{margin:14px 0 6px;color:var(--accent)}.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{border:1px solid var(--line);background:#101827;color:var(--muted);padding:5px 9px;border-radius:999px;font-size:.8rem}.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.card{background:rgba(24,33,50,.75);border:1px solid var(--line);border-radius:16px;padding:14px}.card b{color:#fff}.callout{border-left:4px solid var(--accent);background:#111827;padding:12px;border-radius:12px;margin:12px 0}.danger{border-left-color:var(--bad)}.good{border-left-color:var(--good)}.warn{border-left-color:var(--warn)}pre{background:var(--code);border:1px solid #1e293b;border-radius:14px;padding:14px;overflow:auto;position:relative}pre button.copy{position:absolute;top:8px;right:8px;background:#1f2937;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer}pre code{white-space:pre}.tag{color:#fca5a5}.kw{color:#93c5fd}.str{color:#fde68a}.fn{color:#c4b5fd}.cm{color:#64748b}.num{color:#f9a8d4}.op{color:#a7f3d0}table{border-collapse:collapse;width:100%;margin:10px 0;overflow:hidden;border-radius:12px}th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:#111827;color:#fff}td{color:#d7deea}.runner{display:grid;grid-template-columns:1fr 1fr;gap:12px}.runner textarea{width:100%;min-height:260px;background:#05070c;color:#e5e7eb;border:1px solid var(--line);border-radius:14px;padding:12px;font-family:ui-monospace,monospace}.runner iframe{width:100%;min-height:260px;border:1px solid var(--line);border-radius:14px;background:white}.btn{background:linear-gradient(180deg,#26324a,#172033);color:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:12px;cursor:pointer}.btn:hover{filter:brightness(1.1)}details{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#0c111c;margin:8px 0}summary{cursor:pointer;color:#fff;font-weight:700}.columns{columns:2 320px;column-gap:24px}.ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.step{background:#101827;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:.86rem}.viz{height:220px;border:1px solid var(--line);border-radius:16px;background:conic-gradient(from 90deg,#1d4ed8,#7c3aed,#be123c,#ca8a04,#15803d,#1d4ed8);display:grid;place-items:center;margin:12px 0}.viz span{background:rgba(0,0,0,.72);padding:16px;border-radius:16px;border:1px solid var(--line);max-width:520px;text-align:center}.small{font-size:.9rem;color:var(--muted)}.kbd{background:#020617;border:1px solid var(--line);border-radius:6px;padding:2px 5px}@media(max-width:900px){.grid{grid-template-columns:1fr}.toc{position:relative;top:0}.runner{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="javascript">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="javascript" data-library-root="../../">
+<header><div class="wrap"><strong>JavaScript A-Z Interactive Field Guide</strong> <span class="small">language, runtime, browser, Node, patterns, pitfalls, architecture</span></div></header>
+<section class="hero wrap"><h1>JavaScript from simple syntax to runtime architecture.</h1><p>This is a dense, practical guide to modern JavaScript as code. It starts with the smallest pieces, then climbs into closures, prototypes, data structures, recursion, async scheduling, modules, browser APIs, Node.js, metaprogramming, performance, testing, security, and architectural patterns. It treats JavaScript as a substrate language: ECMAScript core plus host environments.</p><div class="pillrow"><span class="pill">Beginner to advanced</span><span class="pill">Executable examples</span><span class="pill">Data structures</span><span class="pill">Recursion</span><span class="pill">Async/event loop</span><span class="pill">Browser + Node</span><span class="pill">Underrated patterns</span></div></section>
+<div class="grid">
+<nav class="toc"><input id="filter" placeholder="Filter sections..."/><div id="toclinks"></div></nav>
+<main>
+<section class="section" id="runner"><h2>0. Interactive scratchpad</h2><p>Run small browser-safe snippets here. Console output is captured. For DOM examples, use <code>document.body.innerHTML</code>. This runner intentionally avoids network access and external libraries.</p><div class="runner"><div><textarea id="code">// Try: closures, arrays, promises, recursion, DOM
+const makeCounter = () => {
+  let n = 0;
+  return () => ++n;
+};
+const count = makeCounter();
+console.log(count(), count(), count());
+
+function fib(n, memo = new Map()) {
+  if (n < 2) return n;
+  if (memo.has(n)) return memo.get(n);
+  const v = fib(n - 1, memo) + fib(n - 2, memo);
+  memo.set(n, v);
+  return v;
+}
+console.log('fib(20)=', fib(20));</textarea><p><button class="btn" onclick="runCode()">Run code</button> <button class="btn" onclick="loadExample('async')">Load async example</button> <button class="btn" onclick="loadExample('dom')">Load DOM example</button> <button class="btn" onclick="loadExample('proxy')">Load Proxy example</button></p></div><iframe id="out" sandbox="allow-scripts"></iframe></div></section>
+<section class="section" id="map"><h2>1. The JavaScript map</h2><div class="viz"><span><b>ECMAScript</b> is the language core: syntax, values, objects, functions, modules, promises, memory model. <b>Hosts</b> provide I/O: browser DOM, fetch, timers, workers, storage, Node files, streams, processes, network.</span></div><div class="cardgrid"><div class="card"><b>ECMAScript</b><p>Variables, objects, functions, classes, modules, promises, iterators, typed arrays, regex, internationalization, shared memory primitives.</p></div><div class="card"><b>Browser host</b><p>DOM, events, CSSOM, fetch, Web Workers, Web APIs, IndexedDB, Storage, Canvas, Web Components, service workers.</p></div><div class="card"><b>Node host</b><p>File system, HTTP servers, streams, buffers, workers, async context, diagnostics, process model, package loading.</p></div><div class="card"><b>Build layer</b><p>npm, package managers, bundlers, transpilers, TypeScript, linters, test runners, deployment targets.</p></div></div><div class="callout"><b>Core rule:</b> JavaScript itself does not define the browser DOM or Node file access. It defines the language machinery that hosts embed.</div></section>
+<section class="section" id="syntax"><h2>2. Syntax, values, and evaluation</h2><p>JavaScript is dynamically typed, lexically scoped, prototype-based, garbage-collected, and usually JIT-compiled. The most important early distinction is between a value, a binding, an object property, and a reference to a binding or property.</p><pre><button class="copy">copy</button><code>let x = 1;            // binding: x -> value 1
+const obj = { x: 1 }; // binding: obj -> object; property: obj.x -> value 1
+obj.x = 2;            // const protects the binding, not the object's internals
+
+// primitive values
+undefined; null; true; 42; 42n; "text"; Symbol("id");
+
+// objects
+{}; []; /x+/; new Date(); new Map(); function f() {}</code></pre><table><tr><th>Construct</th><th>Use</th><th>Trap</th></tr><tr><td><code>let</code></td><td>Block-scoped mutable binding.</td><td>Temporal dead zone before declaration.</td></tr><tr><td><code>const</code></td><td>Block-scoped immutable binding.</td><td>Does not freeze object contents.</td></tr><tr><td><code>var</code></td><td>Function-scoped legacy binding.</td><td>Hoisting, accidental globals, loop closure bugs.</td></tr><tr><td><code>===</code></td><td>Strict equality.</td><td><code>NaN !== NaN</code>; use <code>Object.is</code> when needed.</td></tr><tr><td><code>??</code></td><td>Default only on <code>null</code>/<code>undefined</code>.</td><td>Different from <code>||</code>, which treats <code>0</code>, <code>""</code>, and <code>false</code> as absent.</td></tr></table></section>
+<section class="section" id="types"><h2>3. Types and coercion</h2><p>Primitive values are immutable. Objects are mutable reference values. Coercion is not inherently bad, but implicit coercion must be localized and intentional.</p><pre><button class="copy">copy</button><code>Number("42")       // 42
+String(42)         // "42"
+Boolean("")        // false
+Boolean([])        // true
+[] == false        // true, due to coercion chain
+[] === false       // false, no coercion
+Object.is(NaN, NaN) // true</code></pre><div class="callout warn"><b>Practical rule:</b> Use explicit conversion at system boundaries: form inputs, URL params, JSON, environment variables, database rows, CLI args.</div></section>
+<section class="section" id="control"><h2>4. Control flow</h2><p>JavaScript has familiar imperative control flow, but advanced code often becomes clearer when you separate branching, mapping, filtering, reducing, and error boundaries.</p><pre><button class="copy">copy</button><code>for (const item of items) { /* values */ }
+for (const key in object) { /* enumerable keys, including inherited */ }
+
+const result = status === "ok" ? value : fallback;
+
+switch (kind) {
+  case "circle": return Math.PI * shape.r ** 2;
+  case "rect": return shape.w * shape.h;
+  default: throw new Error(`Unknown shape: ${kind}`);
+}</code></pre><div class="cardgrid"><div class="card"><b>Use loops when</b><p>You need early exit, mutation, streaming, side effects, or complex control.</p></div><div class="card"><b>Use array methods when</b><p>You are transforming finite collections declaratively.</p></div><div class="card"><b>Use generators when</b><p>You want lazy sequence construction, pipelines, parsers, or backpressure-like pull behavior.</p></div></div></section>
+<section class="section" id="functions"><h2>5. Functions, closures, and scope</h2><p>Functions are first-class values. Closures retain access to lexical environments after the outer function returns. This is the basis of factories, module privacy, callbacks, memoization, partial application, dependency injection, and many state machines.</p><pre><button class="copy">copy</button><code>function makeRateLimiter(limit) {
+  let used = 0;
+  return function allow() {
+    if (used >= limit) return false;
+    used += 1;
+    return true;
+  };
+}
+
+const allow3 = makeRateLimiter(3);
+console.log([allow3(), allow3(), allow3(), allow3()]);</code></pre><details><summary>Function forms</summary><table><tr><th>Form</th><th>Traits</th></tr><tr><td><code>function f(){}</code></td><td>Hoisted declaration, own <code>this</code>, usable as constructor unless arrow or method-specific constraints apply.</td></tr><tr><td><code>const f = function(){}</code></td><td>Expression, useful for conditional creation and explicit assignment.</td></tr><tr><td><code>const f = () => {}</code></td><td>Lexical <code>this</code>, no own <code>arguments</code>, not a constructor.</td></tr><tr><td><code>async function f(){}</code></td><td>Always returns a Promise; <code>await</code> pauses within the function.</td></tr><tr><td><code>function* g(){}</code></td><td>Generator; returns an iterator with resumable execution.</td></tr></table></details></section>
+<section class="section" id="objects"><h2>6. Objects, descriptors, prototypes</h2><p>JavaScript objects are property bags linked to prototypes. Classes are syntax over prototype-based construction. Property descriptors control writability, enumerability, configurability, getters, and setters.</p><pre><button class="copy">copy</button><code>const proto = {
+  describe() { return `${this.name}:${this.role}`; }
+};
+
+const node = Object.create(proto);
+Object.defineProperties(node, {
+  name: { value: "A", enumerable: true },
+  role: { value: "worker", enumerable: true, writable: true }
+});
+
+console.log(node.describe());
+console.log(Object.getPrototypeOf(node) === proto);</code></pre><div class="callout"><b>Underused:</b> <code>Object.create(null)</code> creates a dictionary without inherited keys like <code>toString</code>. It is useful for raw key-value tables when <code>Map</code> is not suitable.</div><pre><button class="copy">copy</button><code>const dict = Object.create(null);
+dict["__proto__"] = "safe key, not prototype mutation";</code></pre></section>
+<section class="section" id="classes"><h2>7. Classes without mythology</h2><p>Classes improve readability for object construction and inheritance, but JavaScript remains prototype-based. Prefer composition unless a class genuinely models stable identity plus behavior.</p><pre><button class="copy">copy</button><code>class Store {
+  #data = new Map();
+  constructor(name) { this.name = name; }
+  set(key, value) { this.#data.set(key, value); return this; }
+  get(key) { return this.#data.get(key); }
+  static fromEntries(name, entries) {
+    const s = new Store(name);
+    for (const [k, v] of entries) s.set(k, v);
+    return s;
+  }
+}</code></pre><div class="cardgrid"><div class="card"><b>Good class use</b><p>Domain object, adapter, parser, stateful service, resource wrapper, custom error.</p></div><div class="card"><b>Poor class use</b><p>Namespace for stateless helpers, deep inheritance tree, mutable god object.</p></div><div class="card"><b>Alternative</b><p>Plain functions plus closed-over state, object literals, modules, factories.</p></div></div></section>
+<section class="section" id="data"><h2>8. Data structures in JavaScript</h2><p>JavaScript gives arrays, objects, maps, sets, typed arrays, ArrayBuffers, WeakMaps, and WeakSets. You can build stacks, queues, graphs, trees, tries, priority queues, LRU caches, and persistent-ish immutable structures on top of these.</p><table><tr><th>Need</th><th>Use</th><th>Reason</th></tr><tr><td>Ordered list</td><td><code>Array</code></td><td>Indexed, iterable, rich methods.</td></tr><tr><td>String/symbol keys, JSON-like</td><td><code>Object</code></td><td>Simple records and API payloads.</td></tr><tr><td>Any value as key</td><td><code>Map</code></td><td>Preserves insertion order, clean key semantics.</td></tr><tr><td>Uniqueness</td><td><code>Set</code></td><td>Membership and deduplication.</td></tr><tr><td>Private metadata keyed by object</td><td><code>WeakMap</code></td><td>Does not prevent garbage collection.</td></tr><tr><td>Binary data</td><td><code>ArrayBuffer</code>, <code>TypedArray</code>, <code>DataView</code></td><td>Files, network protocols, WASM, image/audio processing.</td></tr></table><h3>Stack and queue</h3><pre><button class="copy">copy</button><code>class Stack {
+  #items = [];
+  push(x) { this.#items.push(x); }
+  pop() { return this.#items.pop(); }
+  get size() { return this.#items.length; }
+}
+
+class Queue {
+  #items = [];
+  #head = 0;
+  enqueue(x) { this.#items.push(x); }
+  dequeue() {
+    if (this.#head >= this.#items.length) return undefined;
+    const x = this.#items[this.#head++];
+    if (this.#head > 1024 && this.#head * 2 > this.#items.length) {
+      this.#items = this.#items.slice(this.#head);
+      this.#head = 0;
+    }
+    return x;
+  }
+}</code></pre><h3>Graph adjacency list</h3><pre><button class="copy">copy</button><code>class Graph {
+  #edges = new Map();
+  addNode(n) { if (!this.#edges.has(n)) this.#edges.set(n, new Set()); }
+  addEdge(a, b) { this.addNode(a); this.addNode(b); this.#edges.get(a).add(b); }
+  neighbors(n) { return this.#edges.get(n) ?? new Set(); }
+  *bfs(start) {
+    const seen = new Set([start]);
+    const q = [start];
+    for (let i = 0; i < q.length; i++) {
+      const node = q[i];
+      yield node;
+      for (const next of this.neighbors(node)) {
+        if (!seen.has(next)) { seen.add(next); q.push(next); }
+      }
+    }
+  }
+}</code></pre><h3>Trie for prefix search</h3><pre><button class="copy">copy</button><code>function makeTrie() {
+  const root = { end: false, next: new Map() };
+  return {
+    add(word) {
+      let node = root;
+      for (const ch of word) {
+        if (!node.next.has(ch)) node.next.set(ch, { end: false, next: new Map() });
+        node = node.next.get(ch);
+      }
+      node.end = true;
+    },
+    has(word) {
+      let node = root;
+      for (const ch of word) {
+        node = node.next.get(ch);
+        if (!node) return false;
+      }
+      return node.end;
+    }
+  };
+}</code></pre></section>
+<section class="section" id="recursion"><h2>9. Recursion, mutual recursion, trampolines</h2><p>Recursion is a function calling itself or a cycle of functions calling one another. It is natural for trees, graphs, parsers, search, combinatorics, fractals, retries, and decomposition. JavaScript engines have finite call stacks, so production recursion often needs iterative conversion, memoization, explicit stacks, generators, or trampolines.</p><pre><button class="copy">copy</button><code>// Tree traversal
+function walk(node, visit) {
+  visit(node);
+  for (const child of node.children ?? []) walk(child, visit);
+}
+
+// Memoized recursion
+function factorial(n, memo = new Map([[0, 1n], [1, 1n]])) {
+  if (memo.has(n)) return memo.get(n);
+  const v = BigInt(n) * factorial(n - 1, memo);
+  memo.set(n, v);
+  return v;
+}</code></pre><h3>Trampoline: recursion without growing the stack</h3><pre><button class="copy">copy</button><code>const done = value => ({ done: true, value });
+const more = thunk => ({ done: false, thunk });
+
+function trampoline(step) {
+  while (!step.done) step = step.thunk();
+  return step.value;
+}
+
+function sumTo(n, acc = 0) {
+  return n === 0 ? done(acc) : more(() => sumTo(n - 1, acc + n));
+}
+
+console.log(trampoline(sumTo(100000)));</code></pre><div class="callout good"><b>Best production heuristic:</b> recursive description, iterative implementation when depth is untrusted.</div></section>
+<section class="section" id="arrays"><h2>10. Arrays, iteration, generators</h2><p>Arrays are objects optimized for indexed elements. Prefer <code>for...of</code> for readable iteration, array methods for declarative transforms, and generators for lazy pipelines.</p><pre><button class="copy">copy</button><code>const users = [
+  { id: 1, active: true, score: 9 },
+  { id: 2, active: false, score: 4 },
+  { id: 3, active: true, score: 7 },
+];
+
+const total = users
+  .filter(u => u.active)
+  .map(u => u.score)
+  .reduce((a, b) => a + b, 0);
+
+function* take(n, iterable) {
+  let i = 0;
+  for (const value of iterable) {
+    if (i++ >= n) return;
+    yield value;
+  }
+}
+
+function* naturals() { for (let i = 0; ; i++) yield i; }
+console.log([...take(5, naturals())]);</code></pre></section>
+<section class="section" id="modules"><h2>11. Modules and dependency boundaries</h2><p>Modern JavaScript uses ES modules with <code>import</code> and <code>export</code>. Modules create explicit dependency boundaries and avoid global namespace pollution.</p><pre><button class="copy">copy</button><code>// math.js
+export const tau = Math.PI * 2;
+export function area(r) { return Math.PI * r ** 2; }
+export default class Circle { constructor(r) { this.r = r; } }
+
+// app.js
+import Circle, { area, tau as TAU } from "./math.js";
+console.log(area(new Circle(3).r), TAU);</code></pre><div class="callout"><b>Architecture rule:</b> Keep I/O at edges. Core modules should accept data and return data. Browser, network, file system, and database code should be adapters.</div></section>
+<section class="section" id="async"><h2>12. Async JavaScript and the event loop</h2><p>Promises represent eventual completion or failure. <code>async</code>/<code>await</code> is syntax over promises. The event loop is host behavior, not the ECMAScript language core. Browsers and Node schedule tasks, microtasks, timers, I/O, rendering, and workers differently.</p><pre><button class="copy">copy</button><code>console.log("A sync");
+setTimeout(() => console.log("D task/timer"), 0);
+Promise.resolve().then(() => console.log("C microtask"));
+console.log("B sync");
+// Typical browser order: A, B, C, D</code></pre><h3>Promise composition</h3><pre><button class="copy">copy</button><code>const urls = ["/a.json", "/b.json", "/c.json"];
+
+const all = await Promise.all(urls.map(u => fetch(u).then(r => r.json())));
+const settled = await Promise.allSettled(urls.map(u => fetch(u)));
+const first = await Promise.race(urls.map(u => fetch(u)));
+const firstSuccess = await Promise.any(urls.map(u => fetch(u)));</code></pre><h3>Abortable async</h3><pre><button class="copy">copy</button><code>async function getJson(url, { timeout = 5000 } = {}) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeout);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(id);
+  }
+}</code></pre><div class="callout warn"><b>Common error:</b> <code>Array.prototype.forEach</code> does not await async callbacks. Use <code>for...of</code> for sequential work or <code>Promise.all</code> for parallel work.</div><pre><button class="copy">copy</button><code>// sequential
+for (const item of items) await save(item);
+
+// parallel
+await Promise.all(items.map(item => save(item)));</code></pre></section>
+<section class="section" id="errors"><h2>13. Errors, results, and failure design</h2><p>Exceptions are good for unexpected failure and boundary collapse. Result objects are good for expected domain outcomes. Do not mix them randomly.</p><pre><button class="copy">copy</button><code>class ValidationError extends Error {
+  constructor(message, issues) {
+    super(message);
+    this.name = "ValidationError";
+    this.issues = issues;
+  }
+}
+
+function parseUser(input) {
+  const issues = [];
+  if (typeof input.name !== "string") issues.push("name required");
+  if (issues.length) return { ok: false, error: issues };
+  return { ok: true, value: { name: input.name.trim() } };
+}</code></pre><div class="cardgrid"><div class="card"><b>Throw</b><p>Broken invariant, unavailable dependency, impossible state, failed I/O boundary.</p></div><div class="card"><b>Return result</b><p>Validation, authorization decision, search miss, domain refusal.</p></div><div class="card"><b>Always include</b><p>Message, cause, code/category, recoverability, useful context without leaking secrets.</p></div></div></section>
+<section class="section" id="dom"><h2>14. Browser JavaScript</h2><p>The browser gives JavaScript a document tree, event system, rendering pipeline, storage, network APIs, security model, and background workers.</p><pre><button class="copy">copy</button><code>const button = document.querySelector("button.save");
+button?.addEventListener("click", async event => {
+  event.preventDefault();
+  button.disabled = true;
+  try { await saveForm(new FormData(event.currentTarget.form)); }
+  finally { button.disabled = false; }
+});</code></pre><h3>Event delegation</h3><pre><button class="copy">copy</button><code>document.addEventListener("click", event => {
+  const action = event.target.closest("[data-action]");
+  if (!action) return;
+  switch (action.dataset.action) {
+    case "delete": return deleteItem(action.dataset.id);
+    case "edit": return editItem(action.dataset.id);
+  }
+});</code></pre><h3>Custom elements</h3><pre><button class="copy">copy</button><code>class XCounter extends HTMLElement {
+  connectedCallback() {
+    let n = 0;
+    this.innerHTML = `<button>Count: 0</button>`;
+    this.querySelector("button").onclick = e => e.currentTarget.textContent = `Count: ${++n}`;
+  }
+}
+customElements.define("x-counter", XCounter);</code></pre></section>
+<section class="section" id="node"><h2>15. Node.js JavaScript</h2><p>Node turns JavaScript into a server, CLI, build, automation, and systems language. Its substrate includes modules, streams, buffers, workers, child processes, HTTP, file system APIs, diagnostics, test runner, and async context propagation.</p><pre><button class="copy">copy</button><code>// Minimal ESM HTTP server
+import { createServer } from "node:http";
+
+createServer((req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ ok: true, url: req.url }));
+}).listen(3000);</code></pre><h3>Streams: underrated substrate</h3><pre><button class="copy">copy</button><code>import { createReadStream, createWriteStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+
+await pipeline(
+  createReadStream("input.log"),
+  createGzip(),
+  createWriteStream("input.log.gz")
+);</code></pre><h3>AsyncLocalStorage: request context without parameter drilling</h3><pre><button class="copy">copy</button><code>import { AsyncLocalStorage } from "node:async_hooks";
+const ctx = new AsyncLocalStorage();
+
+function log(message) {
+  console.log({ requestId: ctx.getStore()?.requestId, message });
+}
+
+function handle(req, res) {
+  ctx.run({ requestId: crypto.randomUUID() }, () => {
+    log("start");
+    res.end("ok");
+  });
+}</code></pre></section>
+<section class="section" id="meta"><h2>16. Metaprogramming: Symbols, Reflect, Proxy</h2><p>JavaScript exposes object behavior hooks. Use these cautiously for membranes, validation, lazy loading, observability, DSLs, and compatibility layers.</p><pre><button class="copy">copy</button><code>const state = new Proxy({}, {
+  set(target, key, value) {
+    console.log(`set ${String(key)} =`, value);
+    target[key] = value;
+    return true;
+  },
+  get(target, key, receiver) {
+    if (!(key in target)) console.warn(`missing ${String(key)}`);
+    return Reflect.get(target, key, receiver);
+  }
+});
+
+state.name = "Metis";
+console.log(state.role);</code></pre><div class="callout danger"><b>Proxy warning:</b> Proxies are powerful but can break expectations, performance assumptions, equality reasoning, and library internals. Use at boundaries, not everywhere.</div></section>
+<section class="section" id="functional"><h2>17. Functional patterns that actually help</h2><p>JavaScript works well with higher-order functions, immutability-by-convention, reducers, transducers, function composition, and pure-core/impure-shell architecture.</p><pre><button class="copy">copy</button><code>const pipe = (...fns) => x => fns.reduce((v, f) => f(v), x);
+const trim = s => s.trim();
+const lower = s => s.toLowerCase();
+const slug = s => s.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const makeSlug = pipe(trim, lower, slug);
+console.log(makeSlug("  Hello, JavaScript World!  "));</code></pre><h3>Reducer as state machine</h3><pre><button class="copy">copy</button><code>function reducer(state, event) {
+  switch (event.type) {
+    case "load": return { ...state, status: "loading" };
+    case "success": return { ...state, status: "ready", data: event.data };
+    case "fail": return { ...state, status: "error", error: event.error };
+    default: return state;
+  }
+}</code></pre></section>
+<section class="section" id="patterns"><h2>18. Design patterns in idiomatic JavaScript</h2><div class="cardgrid"><div class="card"><b>Factory</b><p>Create configured objects/functions without exposing construction details.</p><pre><code>const makeRepo = db => ({ find: id => db.get(id) });</code></pre></div><div class="card"><b>Strategy</b><p>Swap algorithms without branching everywhere.</p><pre><code>const render = { html, json, csv }[format];</code></pre></div><div class="card"><b>Adapter</b><p>Wrap host APIs so the core stays stable.</p><pre><code>const clock = { now: () => Date.now() };</code></pre></div><div class="card"><b>Command</b><p>Represent actions as data, useful for queues and undo.</p><pre><code>{ type:"rename", id, name }</code></pre></div><div class="card"><b>Observer</b><p>Events, streams, subscriptions, DOM listeners.</p><pre><code>target.addEventListener("x", fn)</code></pre></div><div class="card"><b>Memoization</b><p>Cache expensive pure calls.</p><pre><code>const cache = new Map()</code></pre></div></div></section>
+<section class="section" id="weird"><h2>19. Things people miss</h2><div class="columns"><p><b>1. Modules are singletons per resolved module identity.</b> Re-importing does not create a new module instance in normal module graphs.</p><p><b>2. Object keys are strings or symbols.</b> In plain objects, numeric keys are property names. Use <code>Map</code> for real arbitrary keys.</p><p><b>3. <code>this</code> is call-site dependent.</b> Arrow functions close over lexical <code>this</code>.</p><p><b>4. Promises start immediately.</b> A Promise constructor runs synchronously.</p><p><b>5. <code>await</code> yields to the microtask machinery.</b> It does not block the thread.</p><p><b>6. JSON is not JavaScript.</b> No comments, no functions, no undefined, no BigInt, no Map, no Set.</p><p><b>7. <code>structuredClone</code> is not JSON cloning.</b> It supports richer cloneable data and handles cycles in supported structures.</p><p><b>8. <code>WeakMap</code> is not iterable by design.</b> If it were iterable, it would expose garbage collection reachability.</p><p><b>9. <code>Array.prototype.sort</code> sorts as strings by default.</b> Use a comparator for numbers.</p><p><b>10. Date/time is hazardous.</b> Prefer explicit UTC, time zones, and a date library or Temporal when available for serious systems.</p><p><b>11. Regex can be a parser until it suddenly cannot.</b> Use proper parsers for nested grammars.</p><p><b>12. Deep equality is not built in.</b> Define equality per domain.</p></div></section>
+<section class="section" id="performance"><h2>20. Performance and memory</h2><p>JavaScript performance is usually dominated by algorithmic complexity, DOM layout, network, serialization, allocation churn, and accidental sync work. Micro-optimizations are secondary until measured.</p><table><tr><th>Problem</th><th>Diagnosis</th><th>Fix</th></tr><tr><td>Slow UI</td><td>Long tasks, layout thrashing, heavy loops on main thread.</td><td>Batch DOM writes, virtualize lists, use workers, debounce.</td></tr><tr><td>Memory leaks</td><td>Detached DOM nodes, retained closures, global caches.</td><td>Remove listeners, use WeakMap, bound cache size, lifecycle cleanup.</td></tr><tr><td>Slow search</td><td>Repeated scans.</td><td>Index with Map, Set, trie, inverted index.</td></tr><tr><td>Slow data processing</td><td>Copying large arrays, JSON churn.</td><td>Streams, generators, typed arrays, incremental parsing.</td></tr></table><pre><button class="copy">copy</button><code>// LRU cache sketch
+class LRU {
+  #max; #map = new Map();
+  constructor(max = 100) { this.#max = max; }
+  get(k) {
+    if (!this.#map.has(k)) return undefined;
+    const v = this.#map.get(k);
+    this.#map.delete(k); this.#map.set(k, v);
+    return v;
+  }
+  set(k, v) {
+    if (this.#map.has(k)) this.#map.delete(k);
+    this.#map.set(k, v);
+    if (this.#map.size > this.#max) this.#map.delete(this.#map.keys().next().value);
+  }
+}</code></pre></section>
+<section class="section" id="security"><h2>21. Security</h2><p>JavaScript security is mostly boundary discipline: input validation, output encoding, dependency hygiene, permission minimization, secrets handling, CSP, trusted origins, and avoiding dynamic code execution.</p><div class="cardgrid"><div class="card"><b>XSS</b><p>Do not place untrusted strings into <code>innerHTML</code>. Use text nodes or sanitize with a trusted sanitizer.</p></div><div class="card"><b>Prototype pollution</b><p>Do not blindly merge user objects into plain objects. Block <code>__proto__</code>, <code>constructor</code>, <code>prototype</code>, or use safer schemas.</p></div><div class="card"><b>Supply chain</b><p>Lock versions, audit dependencies, minimize packages, prefer small trusted modules.</p></div><div class="card"><b>Secrets</b><p>Anything shipped to the browser is public. Keep secrets server-side.</p></div></div><pre><button class="copy">copy</button><code>// Safe text insertion
+const el = document.querySelector("#message");
+el.textContent = userControlledString;
+
+// Dangerous unless sanitized
+// el.innerHTML = userControlledString;</code></pre></section>
+<section class="section" id="testing"><h2>22. Testing, debugging, observability</h2><p>Test pure logic directly. Test integration boundaries with controlled fakes. Test browser behavior with real browser automation when layout and events matter.</p><pre><button class="copy">copy</button><code>// node:test example
+import test from "node:test";
+import assert from "node:assert/strict";
+
+function add(a, b) { return a + b; }
+
+test("add", () => {
+  assert.equal(add(2, 3), 5);
+});</code></pre><div class="cardgrid"><div class="card"><b>Unit tests</b><p>Pure functions, reducers, validators, parsers.</p></div><div class="card"><b>Integration tests</b><p>Database, network adapters, file system, API routes.</p></div><div class="card"><b>End-to-end</b><p>User flows in browser or real runtime.</p></div><div class="card"><b>Property tests</b><p>Generate many inputs to find invariant breaks.</p></div></div></section>
+<section class="section" id="architecture"><h2>23. Architecture: how JavaScript should be used more often</h2><p>The strongest JavaScript systems use the language as a composition substrate, not a pile of callbacks.</p><div class="ladder"><div class="step">1. Pure core</div><div class="step">2. Explicit data contracts</div><div class="step">3. Adapter edges</div><div class="step">4. Async queues</div><div class="step">5. Observability</div><div class="step">6. Test harness</div></div><h3>Pure-core / impure-shell</h3><pre><button class="copy">copy</button><code>// core.js
+export function decideNext(state, event) {
+  if (event.type === "submit" && state.valid) return { effect: "save", payload: state.form };
+  return { effect: "none" };
+}
+
+// shell.js
+import { decideNext } from "./core.js";
+const decision = decideNext(readUiState(), event);
+if (decision.effect === "save") await api.save(decision.payload);</code></pre><h3>Command bus</h3><pre><button class="copy">copy</button><code>const handlers = {
+  "user.create": async (cmd, deps) => deps.users.create(cmd.payload),
+  "email.send": async (cmd, deps) => deps.mail.send(cmd.payload)
+};
+
+async function dispatch(command, deps) {
+  const handler = handlers[command.type];
+  if (!handler) throw new Error(`No handler for ${command.type}`);
+  return handler(command, deps);
+}</code></pre><h3>State as data, effects as edges</h3><p>This style makes JavaScript unusually good for governed systems, simulation harnesses, UIs, plugins, scripts, and orchestration layers. The trick is to keep mutation and I/O visible.</p></section>
+<section class="section" id="advanced"><h2>24. Advanced runtime concepts</h2><details open><summary>Realms and globals</summary><p>Each realm has its own global object and intrinsic objects. Browser iframes, workers, and some VM contexts create separate identity spaces. An array from another realm may fail <code>instanceof Array</code>; <code>Array.isArray</code> is safer.</p></details><details><summary>Shared memory</summary><p><code>SharedArrayBuffer</code> and <code>Atomics</code> enable shared memory between agents. Use only when you understand synchronization. Most apps should use workers with message passing first.</p></details><details><summary>Garbage collection</summary><p>GC is nondeterministic. <code>WeakRef</code> and <code>FinalizationRegistry</code> exist for niche cases, not ordinary lifecycle management. Prefer explicit cleanup.</p></details><details><summary>Workers</summary><p>Workers let CPU-heavy work run off the main browser thread or in Node worker threads. Use for parsing, image/audio transforms, compression, simulation, search indexing, and heavy math.</p></details></section>
+<section class="section" id="roadmap"><h2>25. Learning roadmap</h2><table><tr><th>Stage</th><th>Master</th><th>Build</th></tr><tr><td>Foundation</td><td>Values, variables, functions, arrays, objects, control flow.</td><td>Calculator, form validator, CLI script.</td></tr><tr><td>Intermediate</td><td>Closures, modules, classes, errors, async/await, DOM events.</td><td>Todo app, API client, small browser widget.</td></tr><tr><td>Data</td><td>Map, Set, graphs, queues, recursion, memoization, generators.</td><td>Search index, dependency graph visualizer, parser.</td></tr><tr><td>Runtime</td><td>Event loop, workers, streams, Node APIs, browser storage.</td><td>File processor, web worker simulation, streaming API.</td></tr><tr><td>Architecture</td><td>Ports/adapters, command bus, reducers, state machines, testing.</td><td>Small governed app with audit log and replay.</td></tr><tr><td>Advanced</td><td>Proxy, Reflect, symbols, typed arrays, shared memory, performance profiling.</td><td>Plugin system, binary parser, observable state layer.</td></tr></table></section>
+<section class="section" id="reference"><h2>26. Reference anchors</h2><ul><li>MDN JavaScript Guide and reference for practical language coverage.</li><li>TC39 ECMAScript specification for exact language semantics.</li><li>WHATWG HTML Standard for browser event-loop and web app APIs.</li><li>Node.js API docs for server/runtime APIs, streams, workers, diagnostics, async context.</li><li>Use compatibility tables before relying on new features in production.</li></ul></section>
+</main></div>
+<script>
+const sections = [...document.querySelectorAll('main .section')];
+const links = document.getElementById('toclinks');
+function buildToc(q=''){
+  links.innerHTML='';
+  sections.forEach(s=>{
+    const title=s.querySelector('h2').textContent;
+    const hit=(title+' '+s.textContent).toLowerCase().includes(q.toLowerCase());
+    s.style.display=hit?'block':'none';
+    if(hit){const a=document.createElement('a');a.href='#'+s.id;a.textContent=title;links.appendChild(a)}
+  });
+}
+buildToc();document.getElementById('filter').addEventListener('input',e=>buildToc(e.target.value));
+document.querySelectorAll('pre button.copy').forEach(btn=>btn.addEventListener('click',()=>{navigator.clipboard.writeText(btn.parentElement.querySelector('code').innerText);btn.textContent='copied';setTimeout(()=>btn.textContent='copy',900)}));
+function escapeHtml(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function runCode(){const src=document.getElementById('code').value;const html=`<!doctype html><meta charset="utf-8"><body><pre id="log" style="white-space:pre-wrap;font:14px ui-monospace,monospace"></pre><script>const log=document.getElementById('log');const print=(...x)=>log.textContent+=x.map(v=>{try{return typeof v==='string'?v:JSON.stringify(v,null,2)}catch(e){return String(v)}}).join(' ')+'\\n';console.log=print;console.warn=(...x)=>print('WARN:',...x);console.error=(...x)=>print('ERROR:',...x);window.onerror=(m)=>print('ERROR:',m);(async()=>{try{${src}\n}catch(e){print('THROWN:',e.stack||e.message)}})();<\/script>
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>`;document.getElementById('out').srcdoc=html}
+function loadExample(name){const examples={async:`console.log('sync A');\nsetTimeout(() => console.log('timer task'), 0);\nqueueMicrotask(() => console.log('microtask'));\nPromise.resolve().then(() => console.log('promise microtask'));\nconsole.log('sync B');`,dom:`document.body.innerHTML = '<button id="b">click me</button><p id="p">0</p>';\nlet n = 0;\ndocument.getElementById('b').addEventListener('click', () => {\n  document.getElementById('p').textContent = ++n;\n});\nconsole.log('DOM ready. Click the button.');`,proxy:`const target = { count: 0 };\nconst state = new Proxy(target, {\n  set(obj, key, value) {\n    console.log('set', key, value);\n    obj[key] = value;\n    return true;\n  }\n});\nstate.count += 1;\nstate.name = 'proxy demo';\nconsole.log(state);`};document.getElementById('code').value=examples[name];runCode()}
+runCode();
+</script>
+</body>
+</html>

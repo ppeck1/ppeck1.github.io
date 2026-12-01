@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Move Blockchain Programming Language — A-to-Z Interactive Guide</title>
+<style>
+:root { --bg:#0d1117; --panel:#151b23; --panel2:#1f2937; --text:#e6edf3; --muted:#9fb0c3; --line:#303b4a; --accent:#71e6c7; --accent2:#8ab4ff; --warn:#ffd166; --bad:#ff7b72; --good:#3fb950; --code:#0b1020; }
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at top left,#1a2b3f 0,#0d1117 34%,#080b10 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent2)} h1,h2,h3{line-height:1.12} h1{font-size:clamp(2rem,5vw,4.7rem);margin:.2rem 0} h2{font-size:clamp(1.7rem,3vw,2.5rem);margin-top:3.2rem;border-top:1px solid var(--line);padding-top:2rem} h3{font-size:1.25rem;color:#dbeafe;margin-top:1.6rem} p,li{color:#d9e2ee} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#101827;color:#d7fbe8;border:1px solid #233044;border-radius:.35rem;padding:.12rem .35rem} pre{background:linear-gradient(180deg,#0b1020,#0a0f1a);border:1px solid #2b3647;border-radius:16px;padding:1rem;overflow:auto;box-shadow:0 14px 40px #0006} pre code{background:transparent;border:0;padding:0;color:#e6edf3;white-space:pre}
+.hero{padding:4rem 1.2rem 2rem;max-width:1280px;margin:auto} .subtitle{font-size:1.2rem;color:var(--muted);max-width:900px} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem} .card{background:linear-gradient(180deg,rgba(31,41,55,.88),rgba(21,27,35,.92));border:1px solid var(--line);border-radius:18px;padding:1rem;box-shadow:0 10px 32px #0004} .pill{display:inline-flex;gap:.4rem;align-items:center;border:1px solid #395066;border-radius:999px;padding:.28rem .7rem;margin:.18rem;background:#111a28;color:#cfe4ff;font-size:.86rem} .layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:1.3rem;max-width:1280px;margin:auto;padding:0 1.2rem 5rem} nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:#0f1622cc;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:1rem} nav a{display:block;text-decoration:none;padding:.42rem .55rem;border-radius:10px;color:#c8d7e8;font-size:.93rem} nav a:hover{background:#1d2a3c;color:white} main{min-width:0} .callout{border-left:4px solid var(--accent);background:#10201d;border-radius:12px;padding:1rem;margin:1rem 0} .warn{border-left-color:var(--warn);background:#221b0b} .bad{border-left-color:var(--bad);background:#251215} .good{border-left-color:var(--good);background:#0f2017} .cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem} .mini{font-size:.93rem;color:var(--muted)} .diagram{background:#0c1320;border:1px solid #2d3a4e;border-radius:18px;padding:1rem;margin:1rem 0;overflow:auto} svg text{fill:#e6edf3;font-family:ui-sans-serif,system-ui;font-size:14px} svg .box{fill:#172033;stroke:#60708a;stroke-width:1.5} svg .green{fill:#123328;stroke:#71e6c7} svg .blue{fill:#14294a;stroke:#8ab4ff} svg .red{fill:#3a1720;stroke:#ff7b72} table{width:100%;border-collapse:collapse;margin:1rem 0;background:#111827;border-radius:14px;overflow:hidden} th,td{border:1px solid #2e3a4b;padding:.7rem;text-align:left;vertical-align:top} th{background:#182235;color:#dbeafe} .tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0} .tabbtn,.copy,.quiz button,.toggle{background:#172033;color:#dce8f8;border:1px solid #34445a;border-radius:999px;padding:.5rem .85rem;cursor:pointer} .tabbtn.active,.toggle.active{background:#16372f;border-color:#71e6c7;color:#dfffee} .tabpanel{display:none} .tabpanel.active{display:block} .progress{height:10px;background:#192233;border-radius:999px;overflow:hidden;position:sticky;top:0;z-index:4} .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))} .flash{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem} .flip{min-height:145px;perspective:1000px;cursor:pointer} .flip-inner{height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative} .flip.flipped .flip-inner{transform:rotateY(180deg)} .face{position:absolute;inset:0;backface-visibility:hidden;background:#121b2b;border:1px solid #314057;border-radius:16px;padding:1rem} .back{transform:rotateY(180deg);background:#10251f} .quiz{background:#101827;border:1px solid #2c3a4d;border-radius:16px;padding:1rem;margin:1rem 0} .answer{display:none;margin-top:.7rem;padding:.7rem;border-radius:10px;background:#10251f} .kbd{border:1px solid #536174;border-bottom-width:3px;border-radius:6px;padding:.1rem .35rem;background:#111827;color:#fff} footer{max-width:1280px;margin:auto;padding:3rem 1.2rem;color:var(--muted)} @media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;max-height:none}.cols{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="move-blockchain-programming-language">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="move-blockchain-programming-language" data-library-root="../../">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<header class="hero">
+  <span class="pill">Move</span><span class="pill">Aptos Move</span><span class="pill">Sui Move</span><span class="pill">Resources</span><span class="pill">Objects</span><span class="pill">Formal verification</span>
+  <h1>Move, from zero to production-grade blockchain programs</h1>
+  <p class="subtitle">A dense, self-contained guide to Move as a resource-oriented smart contract language: syntax, modules, abilities, storage, assets, Sui objects, Aptos account resources, package layout, testing, security, design patterns, and advanced reasoning.</p>
+  <div class="grid">
+    <div class="card"><b>Core mental model</b><p>Move is built around values that cannot be accidentally copied, duplicated, discarded, or stored unless their type explicitly permits it.</p></div>
+    <div class="card"><b>Runtime split</b><p>Aptos-style Move uses account-addressed global resources. Sui Move uses object-centric storage with unique object IDs.</p></div>
+    <div class="card"><b>Safety axis</b><p>The language, bytecode verifier, ability system, resource rules, tests, and optional prover all push asset logic toward explicit invariants.</p></div>
+  </div>
+</header>
+<div class="layout">
+<nav>
+  <b>Contents</b>
+  <a href="#map">1. Map of Move</a><a href="#why">2. Why Move exists</a><a href="#install">3. Tooling setup</a><a href="#syntax">4. Syntax basics</a><a href="#modules">5. Modules and packages</a><a href="#types">6. Types and abilities</a><a href="#resources">7. Resources and ownership</a><a href="#storage">8. Storage models</a><a href="#functions">9. Functions and visibility</a><a href="#errors">10. Errors and aborts</a><a href="#assets">11. Asset design</a><a href="#sui">12. Sui Move</a><a href="#aptos">13. Aptos Move</a><a href="#patterns">14. Patterns</a><a href="#testing">15. Testing and proving</a><a href="#security">16. Security checklist</a><a href="#advanced">17. Advanced topics</a><a href="#project">18. Capstone project</a><a href="#quiz">19. Interactive drills</a><a href="#refs">20. References</a>
+</nav>
+<main>
+<section id="map"><h2>1. Map of Move</h2>
+<p>Move is best understood as a language for <b>controlled state transition</b>. A transaction calls an entry function. That function consumes, borrows, creates, mutates, or transfers values. The type system prevents many asset failures before execution.</p>
+<div class="diagram"><svg width="940" height="250" viewBox="0 0 940 250" role="img" aria-label="Move execution pipeline"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#8ab4ff"/></marker></defs><rect class="box" x="20" y="80" width="130" height="70" rx="14"/><text x="44" y="112">Transaction</text><text x="43" y="134">payload</text><line x1="150" y1="115" x2="235" y2="115" stroke="#8ab4ff" stroke-width="2" marker-end="url(#arrow)"/><rect class="blue" x="235" y="65" width="150" height="100" rx="14"/><text x="270" y="102">Entry</text><text x="260" y="124">function</text><text x="260" y="146">boundary</text><line x1="385" y1="115" x2="470" y2="115" stroke="#8ab4ff" stroke-width="2" marker-end="url(#arrow)"/><rect class="green" x="470" y="45" width="160" height="140" rx="14"/><text x="500" y="82">Move VM</text><text x="492" y="108">type checks</text><text x="492" y="132">borrow rules</text><text x="492" y="156">resource rules</text><line x1="630" y1="115" x2="715" y2="115" stroke="#8ab4ff" stroke-width="2" marker-end="url(#arrow)"/><rect class="box" x="715" y="45" width="185" height="140" rx="14"/><text x="755" y="82">Storage</text><text x="738" y="108">Aptos: accounts</text><text x="738" y="132">Sui: objects</text><text x="738" y="156">events, effects</text></svg></div>
+<div class="callout"><b>One-sentence model:</b> Solidity asks “what contract owns this map?” Move asks “what typed asset exists, who may touch it, and what operations are legally possible on this value?”</div>
+</section>
+<section id="why"><h2>2. Why Move exists</h2>
+<p>Move was originally created for Diem and later continued across ecosystems. Its premise is that money-like and asset-like values should be represented by types whose duplication, deletion, and storage behavior are statically controlled. The Aptos Move Book describes Move as a secure, sandboxed, formally verified programming environment for managing and transferring assets, while Sui documentation describes Move as a platform-agnostic language adapted to different blockchain data models.</p>
+<div class="grid"><div class="card"><h3>Asset safety</h3><p>No accidental clone of a coin-like value unless the type has <code>copy</code>. No accidental discard unless it has <code>drop</code>.</p></div><div class="card"><h3>Explicit storage</h3><p>Persistent state is gated through resources, objects, capabilities, and framework APIs rather than arbitrary raw writes.</p></div><div class="card"><h3>Verification path</h3><p>Move has unit tests and a specification/prover culture for stating invariants around asset conservation and access control.</p></div></div>
+</section>
+<section id="install"><h2>3. Tooling setup</h2>
+<p>There is no single universal Move developer workflow. Choose the runtime first.</p>
+<table><tr><th>Goal</th><th>Use</th><th>Typical commands</th></tr><tr><td>Build on Aptos</td><td>Aptos CLI, Aptos Framework, Move on Aptos</td><td><code>aptos move init</code>, <code>aptos move test</code>, <code>aptos move publish</code></td></tr><tr><td>Build on Sui</td><td>Sui CLI, Sui Framework, Sui Move</td><td><code>sui move new</code>, <code>sui move test</code>, <code>sui client publish</code></td></tr><tr><td>Study core language</td><td>Move Book, Move reference, package manager</td><td>Read modules, compile small packages, inspect bytecode/errors</td></tr></table>
+<div class="tabs"><button class="tabbtn active" data-tab="aptosSetup">Aptos skeleton</button><button class="tabbtn" data-tab="suiSetup">Sui skeleton</button><button class="tabbtn" data-tab="editorSetup">Editor habits</button></div>
+<div id="aptosSetup" class="tabpanel active"><p>Aptos packages generally depend on Aptos framework packages and publish modules under named addresses.</p><pre><code>[package]
+name = &quot;demo&quot;
+version = &quot;1.0.0&quot;
+
+[addresses]
+demo = &quot;0xCAFE&quot;
+
+[dependencies]
+AptosFramework = { git = &quot;https://github.com/aptos-labs/aptos-core.git&quot;, subdir = &quot;aptos-move/framework/aptos-framework&quot;, rev = &quot;main&quot; }</code></pre></div>
+<div id="suiSetup" class="tabpanel"><p>Sui packages depend on the Sui framework and usually model state as objects with <code>UID</code> fields.</p><pre><code>[package]
+name = &quot;demo&quot;
+edition = &quot;2024.beta&quot;
+
+[addresses]
+demo = &quot;0x0&quot;
+
+[dependencies]
+Sui = { git = &quot;https://github.com/MystenLabs/sui.git&quot;, subdir = &quot;crates/sui-framework/packages/sui-framework&quot;, rev = &quot;mainnet&quot; }</code></pre></div>
+<div id="editorSetup" class="tabpanel"><ul><li>Enable Move syntax highlighting and analyzer support.</li><li>Keep one package per conceptual protocol until interfaces stabilize.</li><li>Run tests after every storage-shape change.</li><li>Use small modules: asset type, capability type, registry, policy, and entry facade can be separate.</li></ul></div>
+</section>
+<section id="syntax"><h2>4. Syntax basics</h2><p>Move syntax resembles Rust/C-family languages, but its semantics are stricter around value movement. Variables bind values, references borrow values, and linear resources must end each path in a valid state.</p><pre><code>module hello::message {
+    use std::string::{Self, String};
+
+    public fun greeting(): String {
+        string::utf8(b&quot;Hello, Move&quot;)
+    }
+}</code></pre>
+<table><tr><th>Construct</th><th>Meaning</th></tr><tr><td><code>module addr::name { }</code></td><td>Defines reusable code and types under an address/module namespace.</td></tr><tr><td><code>use x::y;</code></td><td>Imports module names or members.</td></tr><tr><td><code>fun</code></td><td>Function definition.</td></tr><tr><td><code>public</code>, <code>public(package)</code>, <code>entry</code></td><td>Visibility and transaction-callability controls.</td></tr><tr><td><code>let</code></td><td>Local binding.</td></tr><tr><td><code>&T</code>, <code>&mut T</code></td><td>Immutable and mutable references.</td></tr></table></section>
+<section id="modules"><h2>5. Modules and packages</h2><p>A module is the trust and encapsulation boundary. The module that defines a type controls construction and destruction unless it deliberately exposes functions that do so. This is the foundation of capability design.</p>
+<div class="diagram"><svg width="860" height="220" viewBox="0 0 860 220"><rect class="blue" x="30" y="35" width="230" height="150" rx="14"/><text x="75" y="70">Module A</text><text x="55" y="102">defines Coin</text><text x="55" y="127">private fields</text><text x="55" y="152">mint/burn rules</text><rect class="box" x="315" y="35" width="230" height="150" rx="14"/><text x="360" y="70">Module B</text><text x="338" y="102">can hold Coin</text><text x="338" y="127">can call public API</text><text x="338" y="152">cannot forge fields</text><rect class="red" x="600" y="35" width="230" height="150" rx="14"/><text x="642" y="70">Attacker</text><text x="625" y="102">cannot construct</text><text x="625" y="127">private asset</text><text x="625" y="152">without exposed API</text></svg></div>
+<p>Package boundaries matter for upgrade governance, address assignment, dependency versioning, and test organization.</p></section>
+<section id="types"><h2>6. Types and abilities</h2><p>Move abilities are explicit permissions granted to types. They are not comments. They alter what programs can legally do with values.</p><pre><code>struct Plain { value: u64 }                // no implicit copy/drop/store/key
+struct Receipt has drop { id: u64 }       // can be discarded
+struct Balance has store { amount: u64 }  // can live inside another storable value
+struct Coin has key, store { value: u64 } // can be top-level global resource
+struct Tag has copy, drop, store { id: u64 }</code></pre>
+<table><tr><th>Ability</th><th>Permission</th><th>Asset implication</th></tr><tr><td><code>copy</code></td><td>Value can be duplicated.</td><td>Usually forbidden for scarce assets.</td></tr><tr><td><code>drop</code></td><td>Value can be discarded.</td><td>Usually forbidden for coins unless burning is controlled.</td></tr><tr><td><code>store</code></td><td>Value can be stored inside global-storage-capable values.</td><td>Needed for nested asset/container designs.</td></tr><tr><td><code>key</code></td><td>Value can appear as top-level storage/object resource.</td><td>Marks persistent resource/object roots.</td></tr></table>
+<div class="warn"><b>Design rule:</b> add the fewest abilities possible. Every ability expands the reachable state space of your protocol.</div></section>
+<section id="resources"><h2>7. Resources and ownership</h2><p>A resource is a typed value with constrained lifecycle. In classic Move, resources live under account addresses. In Sui Move, objects are first-class state units with IDs. In both cases, resource thinking means an asset must be intentionally created, moved, borrowed, stored, transferred, or destroyed.</p><pre><code>module demo::vault {
+    struct Vault has key {
+        coins: u64
+    }
+
+    public entry fun create(account: &amp;signer) {
+        move_to(account, Vault { coins: 0 });
+    }
+
+    public entry fun deposit(account: &amp;signer, amount: u64) acquires Vault {
+        let addr = signer::address_of(account);
+        let v = borrow_global_mut&lt;Vault&gt;(addr);
+        v.coins = v.coins + amount;
+    }
+}</code></pre>
+<div class="callout"><b>Borrowing vs moving:</b> passing <code>Coin</code> consumes the coin; passing <code>&Coin</code> reads it; passing <code>&mut Coin</code> mutates it without transferring ownership.</div></section>
+<section id="storage"><h2>8. Storage models: Aptos-style resources vs Sui objects</h2><p>This is the most important ecosystem distinction.</p><table><tr><th>Dimension</th><th>Aptos Move</th><th>Sui Move</th></tr><tr><td>Persistent unit</td><td>Resources under account addresses</td><td>Objects with globally unique IDs</td></tr><tr><td>Access model</td><td><code>borrow_global</code>, <code>move_to</code>, <code>move_from</code>, framework APIs</td><td>Objects are transaction inputs; ownership can be address-owned, shared, immutable, wrapped</td></tr><tr><td>Parallelism implication</td><td>Account/global-resource access can create contention depending on design</td><td>Explicit object inputs help schedule non-overlapping transactions in parallel</td></tr><tr><td>Beginner trap</td><td>Treating resources like normal structs</td><td>Treating objects like account storage maps</td></tr></table>
+<div class="diagram"><svg width="940" height="300" viewBox="0 0 940 300"><rect class="blue" x="40" y="40" width="360" height="210" rx="18"/><text x="155" y="75">Aptos-style</text><rect class="box" x="80" y="105" width="120" height="100" rx="12"/><text x="112" y="137">0xA</text><text x="98" y="165">Vault</text><text x="95" y="188">Balance</text><rect class="box" x="240" y="105" width="120" height="100" rx="12"/><text x="272" y="137">0xB</text><text x="258" y="165">Profile</text><text x="258" y="188">Coin</text><rect class="green" x="540" y="40" width="360" height="210" rx="18"/><text x="670" y="75">Sui-style</text><circle cx="625" cy="145" r="48" fill="#14294a" stroke="#8ab4ff"/><text x="600" y="143">Obj</text><text x="594" y="164">0x123</text><circle cx="755" cy="125" r="48" fill="#14294a" stroke="#8ab4ff"/><text x="730" y="123">Obj</text><text x="724" y="144">0x456</text><circle cx="755" cy="205" r="38" fill="#14294a" stroke="#8ab4ff"/><text x="733" y="205">Obj</text></svg></div>
+</section>
+<section id="functions"><h2>9. Functions, visibility, and API shape</h2><p>Use function visibility as protocol architecture. Keep constructors, destructors, and privileged mutation private or capability-gated. Use <code>entry</code> for transaction-facing calls, and expose narrow internal APIs for composable modules.</p><table><tr><th>Form</th><th>Use</th></tr><tr><td><code>fun private_helper()</code></td><td>Only inside module.</td></tr><tr><td><code>public fun view_or_library()</code></td><td>Callable by other modules.</td></tr><tr><td><code>public entry fun user_action()</code></td><td>Callable as transaction entry point where runtime allows.</td></tr><tr><td><code>public(package)</code></td><td>Shared within package without becoming global API.</td></tr></table></section>
+<section id="errors"><h2>10. Errors, aborts, and defensive condition design</h2><p>Move uses abort codes and assertions. Treat abort constants as part of the public diagnostic surface of your module.</p><pre><code>const E_NOT_AUTHORIZED: u64 = 1;
+const E_ZERO_AMOUNT: u64 = 2;
+
+public entry fun withdraw(cap: &WithdrawCap, amount: u64) {
+    assert!(amount > 0, E_ZERO_AMOUNT);
+    // continue after preconditions are established
+}</code></pre><div class="good"><b>Practice:</b> check authority first, amount bounds second, object/resource state third, then perform mutation last.</div></section>
+<section id="assets"><h2>11. Asset design from first principles</h2><p>For any Move asset, define five lifecycle operations explicitly: mint, hold, transfer, split/merge, and burn. If any operation should not exist, do not encode a shortcut that accidentally permits it.</p><div class="grid"><div class="card"><h3>Coin-like</h3><p>Conserved quantity, split/merge support, strict mint/burn authority.</p></div><div class="card"><h3>NFT-like</h3><p>Unique identity, metadata, transfer rules, optional royalty or kiosk policy.</p></div><div class="card"><h3>Capability</h3><p>A resource/object whose possession authorizes an action. This is Move’s natural access-control unit.</p></div><div class="card"><h3>Registry</h3><p>A top-level resource/object that maps identities to policy or state.</p></div></div></section>
+<section id="sui"><h2>12. Sui Move: object-first programming</h2><p>Sui adapts Move around objects. A Sui object with <code>key</code> must include a first <code>id: UID</code> field, and object IDs are globally unique. Design starts by asking: which objects are owned, which are shared, which are immutable, and which are wrapped inside other objects?</p><pre><code>module demo::badge {
+    use sui::object::{Self, UID};
+    use sui::tx_context::{Self, TxContext};
+    use sui::transfer;
+
+    public struct Badge has key, store {
+        id: UID,
+        level: u64
+    }
+
+    public entry fun mint(level: u64, recipient: address, ctx: &amp;mut TxContext) {
+        let badge = Badge { id: object::new(ctx), level };
+        transfer::public_transfer(badge, recipient);
+    }
+}</code></pre>
+<table><tr><th>Object type</th><th>Meaning</th><th>Use</th></tr><tr><td>Address-owned</td><td>Owned by one address</td><td>Badges, personal inventory, wallets</td></tr><tr><td>Shared</td><td>Accessible through shared-object transaction semantics</td><td>AMMs, registries, games, auctions</td></tr><tr><td>Immutable</td><td>Read-only after creation</td><td>Config snapshots, package metadata, constants</td></tr><tr><td>Wrapped</td><td>Stored inside another object</td><td>Nested inventory, escrow, object composition</td></tr></table></section>
+<section id="aptos"><h2>13. Aptos Move: account resources and framework integration</h2><p>Aptos Move continues the account-resource model. Modules publish under addresses, resources are stored under accounts, and framework modules provide coins, accounts, events, objects, and other chain-native capabilities. Think in terms of account-scoped state plus framework-mediated asset standards.</p><div class="warn"><b>Portability warning:</b> code that uses <code>move_to</code> and <code>borrow_global</code> is not directly portable to Sui object storage. Code that depends on Sui <code>UID</code>, <code>TxContext</code>, and transfer APIs is not directly portable to Aptos.</div></section>
+<section id="patterns"><h2>14. Production patterns</h2><table><tr><th>Pattern</th><th>Shape</th><th>Failure prevented</th></tr><tr><td>Capability</td><td>Only holders of <code>AdminCap</code> can call privileged functions.</td><td>Address-list drift, weak sender checks.</td></tr><tr><td>Witness</td><td>One-time or type-level proof value authorizes initialization.</td><td>Duplicate initialization.</td></tr><tr><td>Registry</td><td>Central object/resource stores protocol config.</td><td>Scattered mutable policy.</td></tr><tr><td>Escrow</td><td>Assets move into a controlled holding object/resource.</td><td>Unenforced promises.</td></tr><tr><td>Hot-potato</td><td>Value lacking <code>drop</code> must be resolved before transaction end.</td><td>Unfinished obligation paths.</td></tr><tr><td>Versioned config</td><td>Config has version field and migration function.</td><td>Opaque upgrades.</td></tr></table></section>
+<section id="testing"><h2>15. Testing, debugging, and proving</h2><p>Tests are for examples and regressions. Specifications are for invariants. The Move Prover style becomes valuable when you need conservation, authorization, or state-transition guarantees.</p><pre><code>#[test(account = @0xA)]
+public fun test_create_and_deposit(account: signer) acquires Vault {
+    create(&amp;account);
+    deposit(&amp;account, 10);
+    assert!(balance_of(@0xA) == 10, 1);
+}</code></pre><pre><code>spec deposit {
+    aborts_if amount == 0;
+    ensures global&lt;Vault&gt;(signer::address_of(account)).coins
+        == old(global&lt;Vault&gt;(signer::address_of(account)).coins) + amount;
+}</code></pre><div class="grid"><div class="card"><b>Unit test</b><p>Proves a concrete path works.</p></div><div class="card"><b>Negative test</b><p>Proves bad input aborts as expected.</p></div><div class="card"><b>Property/spec</b><p>States what must remain true across all allowed paths.</p></div></div></section>
+<section id="security"><h2>16. Security checklist</h2><div class="grid"><div class="card"><h3>Authority</h3><ul><li>No privileged path without a capability or strong signer/object check.</li><li>No “temporary admin” forgotten after initialization.</li><li>No public constructor for sensitive types.</li></ul></div><div class="card"><h3>Asset conservation</h3><ul><li>No copy/drop on scarce assets.</li><li>Burn and mint are explicit and logged.</li><li>Split/merge cannot overflow or underflow.</li></ul></div><div class="card"><h3>State machine</h3><ul><li>Every state transition has preconditions.</li><li>Abort codes are stable and documented.</li><li>Upgrade/migration paths preserve invariants.</li></ul></div><div class="card"><h3>Composability</h3><ul><li>Public functions cannot be chained into invalid states.</li><li>Shared objects are minimized.</li><li>Events expose audit-relevant changes.</li></ul></div></div></section>
+<section id="advanced"><h2>17. Advanced topics</h2><h3>Generics</h3><p>Generic types allow reusable containers and typed capabilities, but they also expand the protocol surface. Ask whether the type parameter should be phantom, stored, or constrained by abilities.</p><pre><code>struct Vault&lt;phantom T&gt; has key { balance: u64 }</code></pre><h3>Events</h3><p>Events are not authority. They are audit output. Emit events for mint, burn, transfer, config change, migration, and emergency action.</p><h3>Upgrades</h3><p>Design storage layout and version fields before mainnet. Upgrade policy is governance, not merely deployment mechanics.</p><h3>Cross-chain thinking</h3><p>Do not write “generic Move” and assume it will run everywhere. Keep core arithmetic and state-machine reasoning portable, but isolate framework calls behind runtime-specific modules.</p></section>
+<section id="project"><h2>18. Capstone project: governed badge protocol</h2><p>Build a badge system that teaches most of Move:</p><ol><li>Define a <code>Badge</code> resource/object with minimal abilities.</li><li>Define an <code>AdminCap</code>.</li><li>Allow admin mint only.</li><li>Allow holder transfer unless frozen.</li><li>Add events for mint/freeze/unfreeze/transfer.</li><li>Add tests for unauthorized mint, zero-level badge, transfer, and freeze.</li><li>Add spec assertions: total minted increases only through mint; frozen badges cannot transfer.</li></ol><div class="callout"><b>Architecture target:</b> one module for asset type, one for policy/capability, one entry facade, one test module. Keep runtime-specific transfer/storage calls isolated.</div></section>
+<section id="quiz"><h2>19. Interactive drills</h2><div class="flash"><div class="flip"><div class="flip-inner"><div class="face"><b>Question</b><p>Why should a coin not have <code>copy</code>?</p></div><div class="face back"><b>Answer</b><p>Because copying would duplicate value without mint authority.</p></div></div></div><div class="flip"><div class="flip-inner"><div class="face"><b>Question</b><p>What does <code>drop</code> allow?</p></div><div class="face back"><b>Answer</b><p>Discarding a value without explicitly consuming it through a destructor/burn path.</p></div></div></div><div class="flip"><div class="flip-inner"><div class="face"><b>Question</b><p>Main Sui storage unit?</p></div><div class="face back"><b>Answer</b><p>Objects with unique IDs, not account-addressed global resources.</p></div></div></div></div>
+<div class="quiz"><b>Check: Which design best protects mint authority?</b><p><button data-answer="wrong">Check tx sender address inside every function</button> <button data-answer="right">Require an AdminCap reference/value</button> <button data-answer="wrong">Emit a Mint event</button></p><div class="answer">Capability-gated authority is usually stronger and more composable than scattered address checks. Events are audit output, not access control.</div></div>
+<div class="quiz"><b>Check: A scarce NFT should usually have which abilities?</b><p><button data-answer="right">key, store</button> <button data-answer="wrong">copy, drop, store</button> <button data-answer="wrong">copy only</button></p><div class="answer">A persistent unique asset usually needs storage abilities, but not copy/drop unless the design intentionally allows duplication or discard.</div></div></section>
+<section id="refs"><h2>20. References and source map</h2><ul><li>Aptos Move Book: secure, sandboxed, formally verified programming for assets; suitable for developers learning the language and tools.</li><li>Sui Move Concepts: Move as platform-agnostic, with Sui-specific object-centric storage, object IDs, and <code>UID</code> requirements.</li><li>Sui Move References: framework/reference docs and release-regenerated summaries.</li><li>Move on Aptos GitHub mirror: VM, bytecode verifier, compiler, prover, and package manager components.</li><li>Original Move Book: resource types, move semantics, modules, global storage, unit tests, abilities.</li></ul><p class="mini">This guide intentionally separates core Move semantics from chain-specific runtime APIs. Treat official chain docs as authoritative for CLI flags, framework modules, and deployment commands.</p></section>
+</main>
+</div>
+<footer>Generated as a self-contained interactive HTML guide. Save locally and open in a browser. No external JavaScript required.</footer>
+<script>
+const bar=document.getElementById('bar'); window.addEventListener('scroll',()=>{const h=document.documentElement; bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+document.querySelectorAll('.tabbtn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active');}));
+document.querySelectorAll('.flip').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('flipped')));
+document.querySelectorAll('.quiz button').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.quiz');const ans=box.querySelector('.answer');ans.style.display='block';ans.style.border='1px solid '+(b.dataset.answer==='right'?'#3fb950':'#ff7b72');}));
+document.querySelectorAll('pre').forEach(pre=>{const btn=document.createElement('button');btn.className='copy';btn.textContent='Copy code';btn.style.marginBottom='.5rem';btn.onclick=()=>navigator.clipboard.writeText(pre.innerText.replace('Copy code','').trim());pre.parentNode.insertBefore(btn,pre);});
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

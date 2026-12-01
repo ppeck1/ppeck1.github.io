@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clojure A-to-Z Interactive Guide</title>
+<style>
+:root{--bg:#0f172a;--panel:#111827;--panel2:#1f2937;--text:#e5e7eb;--muted:#9ca3af;--accent:#60a5fa;--accent2:#34d399;--warn:#f59e0b;--bad:#fb7185;--code:#020617;--border:#334155;--shadow:0 16px 40px rgba(0,0,0,.35)}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(140deg,#0f172a,#111827 45%,#07111f);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif} a{color:#93c5fd} code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} header{position:sticky;top:0;z-index:5;background:rgba(15,23,42,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)} .top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 18px}.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--accent2)} .search{width:min(480px,45vw);padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#020617;color:var(--text)} .wrap{display:grid;grid-template-columns:290px 1fr;gap:20px;max-width:1500px;margin:auto;padding:18px} nav{position:sticky;top:65px;height:calc(100vh - 84px);overflow:auto;background:rgba(17,24,39,.82);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)} nav a{display:block;padding:7px 10px;border-radius:10px;text-decoration:none;color:var(--text);font-size:14px} nav a:hover{background:var(--panel2)} main{min-width:0}.hero{padding:28px;border:1px solid var(--border);border-radius:24px;background:radial-gradient(circle at 20% 0%,rgba(96,165,250,.22),transparent 35%),linear-gradient(135deg,rgba(31,41,55,.94),rgba(2,6,23,.9));box-shadow:var(--shadow)} h1{font-size:clamp(34px,5vw,64px);line-height:1;margin:0 0 12px} h2{font-size:30px;margin:44px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px} h3{font-size:22px;margin:28px 0 8px} h4{font-size:18px;margin:18px 0 4px;color:#bfdbfe}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{background:rgba(17,24,39,.9);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 8px 26px rgba(0,0,0,.2)}.mini{font-size:14px;color:var(--muted)} .pill{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:3px 9px;margin:3px;background:#0b1220;color:#cbd5e1;font-size:12px}.callout{border-left:4px solid var(--accent2);background:rgba(16,185,129,.09);padding:12px 14px;border-radius:12px;margin:12px 0}.warn{border-left-color:var(--warn);background:rgba(245,158,11,.09)}.bad{border-left-color:var(--bad);background:rgba(251,113,133,.09)}pre{background:var(--code);border:1px solid var(--border);border-radius:16px;padding:14px;overflow:auto;position:relative}button.copy{position:absolute;right:8px;top:8px;border:1px solid var(--border);background:#111827;color:#e5e7eb;border-radius:8px;padding:3px 7px;cursor:pointer}.diagram{background:#020617;border:1px solid var(--border);border-radius:18px;padding:14px;margin:12px 0}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.node{border:1px solid var(--border);background:#111827;border-radius:14px;padding:10px 12px}.arrow{color:var(--accent2);font-weight:800}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabbtn{border:1px solid var(--border);background:#111827;color:#e5e7eb;border-radius:999px;padding:8px 12px;cursor:pointer}.tabbtn.active{background:#1d4ed8}.tab{display:none}.tab.active{display:block}.quiz label{display:block;margin:8px 0;padding:8px;border:1px solid var(--border);border-radius:10px;background:#0b1220}.result{font-weight:700;margin-top:8px}.play textarea{width:100%;min-height:170px;background:#020617;color:#d1fae5;border:1px solid var(--border);border-radius:14px;padding:12px;font-family:ui-monospace,monospace}.out{white-space:pre-wrap;background:#020617;border:1px solid var(--border);border-radius:14px;padding:12px;min-height:70px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kbd{border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;padding:1px 6px;background:#111827}.checklist li{margin:5px 0}.timeline{border-left:2px solid var(--border);padding-left:18px}.timeline div{margin:16px 0}.ref{font-size:13px;color:#cbd5e1}.foot{margin:50px 0 20px;color:var(--muted);font-size:13px}@media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:relative;top:0;height:auto}.search{width:100%}.top{flex-direction:column;align-items:stretch}.two{grid-template-columns:1fr}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="clojure">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="clojure" data-library-root="../../">
+<header><div class="top"><div class="brand">Clojure <span>A→Z</span> Interactive Guide</div><input id="search" class="search" placeholder="Filter sections: transducers, atoms, deps.edn, macros…" /></div></header>
+<div class="wrap">
+<nav id="toc"></nav>
+<main>
+<section class="hero searchable" id="overview"><h1>Clojure, from first form to production system</h1><p>Clojure is a hosted Lisp for building systems from immutable values, small pure functions, runtime-polymorphic abstractions, and explicit state transitions. It runs primarily on the JVM, also has ClojureScript for JavaScript targets, and emphasizes interactive development through the REPL.</p><div class="grid"><div class="card"><b>Core idea</b><p>Represent more of the program as data. Transform data with functions. Isolate effects at the boundary.</p></div><div class="card"><b>Learning path</b><p>Syntax → collections → functions → sequence model → state model → namespaces → interop → macros → concurrency → production.</p></div><div class="card"><b>What this file includes</b><p>Visual maps, examples, drills, quizzes, design heuristics, and production patterns. No network required after download.</p></div></div></section>
+
+<section class="searchable" id="mental-model"><h2>1. Mental model</h2><div class="diagram"><div class="flow"><span class="node">EDN data</span><span class="arrow">→</span><span class="node">forms</span><span class="arrow">→</span><span class="node">reader</span><span class="arrow">→</span><span class="node">compiler</span><span class="arrow">→</span><span class="node">JVM bytecode</span><span class="arrow">→</span><span class="node">running program</span></div></div><p>Clojure source is made of <b>forms</b>. A form may be a literal, symbol, list, vector, map, set, special form, macro call, or function call. The reader parses textual forms into Clojure data; the evaluator compiles/evaluates them.</p><div class="callout"><b>Central compression:</b> Clojure code is Clojure data. This enables macros, structural editing, REPL-driven development, and configuration formats such as EDN.</div><h3>Evaluation rules</h3><div class="grid"><div class="card"><b>Literals evaluate to themselves</b><pre><code>42
+"hello"
+:status/ok
+[1 2 3]
+{:id 1 :name "Ada"}</code></pre></div><div class="card"><b>Symbols resolve</b><pre><code>x        ; local or Var lookup
+map      ; clojure.core/map
+user/id  ; namespaced symbol</code></pre></div><div class="card"><b>Lists call</b><pre><code>(+ 1 2 3)
+(map inc [1 2 3])
+(if ready? :go :wait)</code></pre></div></div></section>
+
+<section class="searchable" id="setup"><h2>2. Setup: JVM, Clojure CLI, editors, projects</h2><p>Modern Clojure commonly uses the official Clojure CLI and <code>deps.edn</code>. The CLI runs Clojure programs on the JVM and uses <code>deps.edn</code> to configure dependencies and classpaths. The <code>deps.edn</code> file describes paths, dependencies, aliases, and repositories.</p><h3>Install checklist</h3><ol class="checklist"><li>Install a current JDK. Long-term support versions are common for production.</li><li>Install the Clojure CLI tools for your OS.</li><li>Choose an editor with REPL integration: Calva for VS Code, Cursive for IntelliJ, Emacs CIDER, Vim/Neovim Conjure.</li><li>Create <code>deps.edn</code>, <code>src/</code>, <code>test/</code>.</li></ol><div class="two"><div><h4>Minimal project</h4><pre><code>my-app/
+  deps.edn
+  src/my_app/core.clj
+  test/my_app/core_test.clj</code></pre></div><div><h4>deps.edn</h4><pre><code>{:paths ["src" "resources"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.4"}}
+ :aliases
+ {:test {:extra-paths ["test"]
+         :extra-deps {io.github.cognitect-labs/test-runner
+                      {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+         :main-opts ["-m" "cognitect.test-runner"]}}}</code></pre></div></div><h3>Common CLI moves</h3><pre><code>clj                         ; start REPL
+clj -M -m my-app.core       ; run -main
+clj -X:some/alias           ; run function invocation aliases
+clj -M:test                 ; run tests if alias configured
+clj -Spath                  ; print classpath
+clj -Stree                  ; inspect dependency tree</code></pre></section>
+
+<section class="searchable" id="syntax"><h2>3. Syntax essentials</h2><table class="card" style="width:100%;border-collapse:collapse"><tr><th align="left">Thing</th><th align="left">Example</th><th align="left">Meaning</th></tr><tr><td>List</td><td><code>(f a b)</code></td><td>Function/macro/special-form call</td></tr><tr><td>Vector</td><td><code>[1 2 3]</code></td><td>Indexed collection, function of index</td></tr><tr><td>Map</td><td><code>{:a 1 :b 2}</code></td><td>Associative collection, function of key</td></tr><tr><td>Set</td><td><code>#{:a :b}</code></td><td>Membership collection, function of element</td></tr><tr><td>Keyword</td><td><code>:user/id</code></td><td>Self-evaluating name, often used as map key</td></tr><tr><td>Symbol</td><td><code>user/name</code></td><td>Resolvable name</td></tr><tr><td>Quote</td><td><code>'(+ 1 2)</code></td><td>Do not evaluate</td></tr><tr><td>Anonymous fn</td><td><code>#(+ % 10)</code></td><td>Reader shorthand for function</td></tr></table><h3>Prefix notation</h3><pre><code>(+ 1 2 3 4)       ; 10
+(* (+ 1 2) 10)    ; 30
+(str "id-" 42)    ; "id-42"</code></pre><div class="warn callout"><b>Beginner trap:</b> commas are whitespace. <code>[1, 2, 3]</code> reads like <code>[1 2 3]</code>. Use commas only if they improve readability.</div></section>
+
+<section class="searchable" id="collections"><h2>4. Immutable collections</h2><p>Clojure’s default collections are persistent immutable data structures. “Changing” a collection returns a new value that shares structure with the old value.</p><div class="diagram"><svg viewBox="0 0 760 160" width="100%" height="160" role="img"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#34d399"/></marker></defs><rect x="20" y="50" width="130" height="50" rx="12" fill="#111827" stroke="#334155"/><text x="45" y="80" fill="#e5e7eb">old vector</text><rect x="235" y="20" width="120" height="45" rx="10" fill="#111827" stroke="#334155"/><text x="255" y="48" fill="#e5e7eb">shared tree</text><rect x="235" y="95" width="120" height="45" rx="10" fill="#111827" stroke="#334155"/><text x="255" y="123" fill="#e5e7eb">new branch</text><rect x="460" y="50" width="130" height="50" rx="12" fill="#111827" stroke="#334155"/><text x="485" y="80" fill="#e5e7eb">new vector</text><line x1="150" y1="75" x2="235" y2="42" stroke="#34d399" marker-end="url(#arr)"/><line x1="150" y1="75" x2="235" y2="117" stroke="#34d399" marker-end="url(#arr)"/><line x1="355" y1="42" x2="460" y2="75" stroke="#34d399" marker-end="url(#arr)"/><line x1="355" y1="117" x2="460" y2="75" stroke="#34d399" marker-end="url(#arr)"/></svg></div><div class="grid"><div class="card"><h4>Vector</h4><pre><code>(def xs [10 20 30])
+(get xs 1)    ; 20
+(xs 2)        ; 30
+(conj xs 40)  ; [10 20 30 40]
+(assoc xs 0 9); [9 20 30]</code></pre></div><div class="card"><h4>Map</h4><pre><code>(def user {:id 1 :name "Ada"})
+(:name user)              ; "Ada"
+(get user :missing :n/a)  ; :n/a
+(assoc user :role :admin)
+(update user :name str " Lovelace")</code></pre></div><div class="card"><h4>Set</h4><pre><code>(def roles #{:admin :editor})
+(roles :admin)      ; :admin truthy
+(contains? roles :x); false
+(conj roles :user)
+(disj roles :editor)</code></pre></div><div class="card"><h4>List</h4><pre><code>(def xs '(1 2 3))
+(first xs) ; 1
+(rest xs)  ; (2 3)
+(conj xs 0); (0 1 2 3)</code></pre></div></div><h3>Nested updates</h3><pre><code>(def db {:users {1 {:name "Ada" :visits 0}}})
+
+(get-in db [:users 1 :name])
+(assoc-in db [:users 1 :active?] true)
+(update-in db [:users 1 :visits] inc)</code></pre></section>
+
+<section class="searchable" id="functions"><h2>5. Functions and control flow</h2><pre><code>(defn greet
+  "Return a greeting."
+  [name]
+  (str "Hello, " name))
+
+(fn [x] (* x x))
+#(* % %)              ; shorthand anonymous fn</code></pre><h3>Arity and destructuring</h3><pre><code>(defn area
+  ([r] (* Math/PI r r))
+  ([w h] (* w h)))
+
+(defn describe-user
+  [{:keys [id name role] :or {role :guest}}]
+  {:id id :label (str name " / " role)})
+
+(defn first-two [[a b & more]]
+  {:a a :b b :remaining more})</code></pre><h3>Conditionals</h3><pre><code>(if paid? :ship :hold)
+
+(when error?
+  (log error)
+  :logged)
+
+(cond
+  (< score 60) :fail
+  (< score 90) :pass
+  :else       :excellent)
+
+(case status
+  :new :queue
+  :done :archive
+  :unknown)</code></pre></section>
+
+<section class="searchable" id="seqs"><h2>6. Sequences, laziness, reducers, transducers</h2><p>The sequence abstraction gives one vocabulary over lists, vectors, sets, maps, strings, files, and generated streams. Laziness can be powerful but must be controlled near effects and resource lifetimes.</p><div class="tabs"><button class="tabbtn active" data-tab="seq-basic">Sequence pipeline</button><button class="tabbtn" data-tab="lazy">Laziness</button><button class="tabbtn" data-tab="trans">Transducers</button></div><div id="seq-basic" class="tab active"><pre><code>(->> users
+     (filter :active?)
+     (map :email)
+     (remove nil?)
+     (sort)
+     (take 100))</code></pre></div><div id="lazy" class="tab"><pre><code>(def numbers (range))      ; infinite lazy seq
+(take 5 numbers)           ; (0 1 2 3 4)
+(doall (map println [1 2])) ; force side effects now</code></pre><div class="warn callout">Do not return lazy sequences over closed files or DB cursors. Realize them inside the resource boundary with <code>doall</code>, <code>into</code>, or explicit reduction.</div></div><div id="trans" class="tab"><p>Transducers are composable transformations independent of input and output source. They avoid intermediate collections and can be reused with collections, channels, streams, and reductions.</p><pre><code>(def xf
+  (comp
+    (filter :active?)
+    (map :email)
+    (remove nil?)))
+
+(into [] xf users)
+(transduce xf conj [] users)</code></pre></div><h3>Visual pipeline</h3><div class="diagram"><div class="flow"><span class="node">source</span><span class="arrow">→</span><span class="node">filter</span><span class="arrow">→</span><span class="node">map</span><span class="arrow">→</span><span class="node">reduce / into / channel</span></div></div></section>
+
+<section class="searchable" id="state"><h2>7. State, identity, and time</h2><p>Clojure separates <b>value</b>, <b>identity</b>, and <b>state</b>. A value is immutable. An identity is a stable logical thing. State is the current value associated with an identity.</p><div class="grid"><div class="card"><h4>Atom</h4><p>Independent synchronous state.</p><pre><code>(def counter (atom 0))
+@counter
+(swap! counter inc)
+(reset! counter 0)</code></pre></div><div class="card"><h4>Ref</h4><p>Coordinated synchronous state using STM.</p><pre><code>(def a (ref 10))
+(def b (ref 0))
+(dosync
+  (alter a - 5)
+  (alter b + 5))</code></pre></div><div class="card"><h4>Agent</h4><p>Independent asynchronous state transitions.</p><pre><code>(def log-state (agent []))
+(send log-state conj :event)
+@log-state</code></pre></div><div class="card"><h4>Var</h4><p>Named root binding, dynamic binding when marked dynamic.</p><pre><code>(def ^:dynamic *tenant* nil)
+(binding [*tenant* :acme]
+  (work))</code></pre></div></div><div class="callout">Use plain values and pure functions by default. Reach for atoms/refs/agents only when you need identity over time.</div></section>
+
+<section class="searchable" id="namespaces"><h2>8. Namespaces, files, and API shape</h2><p>Namespaces organize Vars and map to files. Hyphens in namespace segments become underscores in file paths.</p><pre><code>;; file: src/my_app/core.clj
+(ns my-app.core
+  (:require [clojure.string :as str]
+            [my-app.db :as db])
+  (:import [java.time Instant]))
+
+(defn normalize [s]
+  (-> s str/trim str/lower-case))</code></pre><h3>Public vs private</h3><pre><code>(defn- internal-helper [x] ...)
+(defn public-api [request] ...)</code></pre><p>Prefer small public namespaces with stable data contracts. Keep implementation helpers private or in implementation namespaces.</p></section>
+
+<section class="searchable" id="repl"><h2>9. REPL-driven development</h2><p>The REPL is not just a console. It is a running process you can inspect, modify, and query while developing.</p><div class="diagram"><div class="flow"><span class="node">write small fn</span><span class="arrow">→</span><span class="node">evaluate form</span><span class="arrow">→</span><span class="node">call with real data</span><span class="arrow">→</span><span class="node">inspect result</span><span class="arrow">→</span><span class="node">tighten tests</span></div></div><h3>REPL workflow</h3><pre><code>(comment
+  ;; scratchpad forms; evaluated manually by editor
+  (require '[my-app.core :as core] :reload)
+  (core/normalize "  ADA  ")
+  )</code></pre><div class="callout">Put exploratory forms in <code>(comment ...)</code> blocks. They remain near the code but do not run during normal loading.</div></section>
+
+<section class="searchable" id="java"><h2>10. Java interop</h2><p>Clojure is hosted on the JVM. It can call Java constructors, methods, static fields, interfaces, records, classes, and libraries directly.</p><pre><code>(import '[java.time Instant Duration])
+
+(Instant/now)                       ; static method
+(.toString (Instant/now))           ; instance method
+(Duration/ofMinutes 5)
+
+(doto (java.util.ArrayList.)
+  (.add "a")
+  (.add "b"))</code></pre><h3>Type hints for reflection hot spots</h3><pre><code>(set! *warn-on-reflection* true)
+
+(defn length-of [^String s]
+  (.length s))</code></pre><p>Interop is a strength, but uncontrolled reflection can hurt performance. Enable reflection warnings in development.</p></section>
+
+<section class="searchable" id="polymorphism"><h2>11. Multimethods, protocols, records, reify</h2><h3>Multimethods</h3><pre><code>(defmulti render :type)
+
+(defmethod render :user [x]
+  (str "User: " (:name x)))
+
+(defmethod render :order [x]
+  (str "Order: " (:id x)))
+
+(render {:type :user :name "Ada"})</code></pre><h3>Protocols and records</h3><pre><code>(defprotocol Store
+  (fetch [this id])
+  (save! [this entity]))
+
+(defrecord MemoryStore [state]
+  Store
+  (fetch [_ id] (get @state id))
+  (save! [_ entity] (swap! state assoc (:id entity) entity)))
+
+(def store (->MemoryStore (atom {})))</code></pre><div class="callout">Use protocols when you need fast named operations over multiple concrete implementations. Use multimethods when dispatch logic is data-driven and may involve more than type.</div></section>
+
+<section class="searchable" id="macros"><h2>12. Macros and code-as-data</h2><p>Macros transform forms before evaluation. They are for extending syntax, not ordinary abstraction. Use functions first.</p><pre><code>(defmacro unless [condition & body]
+  `(if (not ~condition)
+     (do ~@body)))
+
+(unless false
+  (println "runs"))</code></pre><h3>Syntax quote tools</h3><table class="card" style="width:100%;border-collapse:collapse"><tr><th align="left">Tool</th><th align="left">Meaning</th></tr><tr><td><code>`</code></td><td>syntax quote, namespace qualifies symbols</td></tr><tr><td><code>~</code></td><td>unquote: insert evaluated expression</td></tr><tr><td><code>~@</code></td><td>splice sequence into surrounding form</td></tr><tr><td><code>gensym</code> / <code>x#</code></td><td>generate unique symbol to avoid capture</td></tr></table><div class="bad callout"><b>Macro smell:</b> using a macro only to avoid typing a function call. Macros are harder to compose, test, and debug.</div></section>
+
+<section class="searchable" id="spec"><h2>13. Data validation: predicates, clojure.spec, Malli, schemas</h2><p>Clojure culture tends to validate data at boundaries and keep internal transformations simple. Options include hand-written predicates, <code>clojure.spec</code>, Malli, and schema libraries.</p><pre><code>(require '[clojure.spec.alpha :as s])
+
+(s/def :user/id int?)
+(s/def :user/name string?)
+(s/def :user/user (s/keys :req [:user/id :user/name]))
+
+(s/valid? :user/user {:user/id 1 :user/name "Ada"})</code></pre><h3>Boundary rule</h3><div class="diagram"><div class="flow"><span class="node">untrusted input</span><span class="arrow">→</span><span class="node">parse</span><span class="arrow">→</span><span class="node">validate</span><span class="arrow">→</span><span class="node">domain data</span><span class="arrow">→</span><span class="node">pure logic</span><span class="arrow">→</span><span class="node">effect adapter</span></div></div></section>
+
+<section class="searchable" id="errors"><h2>14. Errors, exceptions, nil, and result data</h2><h3>Nil handling</h3><pre><code>(some-> request :user :email clojure.string/lower-case)
+(some->> users (filter :active?) seq)
+(or maybe-value default-value)</code></pre><h3>Exceptions at boundaries</h3><pre><code>(try
+  (dangerous-io)
+  (catch java.io.IOException e
+    {:error/type :io
+     :message (.getMessage e)}))</code></pre><h3>Result maps</h3><pre><code>{:ok? true :value user}
+{:ok? false :error/type :not-found :error/message "No user"}</code></pre><p>Use exceptions for exceptional control crossing Java/IO boundaries. Use explicit result data when errors are expected business outcomes.</p></section>
+
+<section class="searchable" id="concurrency"><h2>15. Concurrency and async</h2><p>Clojure offers futures, promises, delays, atoms, refs, agents, Java executors, virtual-thread-friendly Java APIs, and libraries such as core.async.</p><div class="grid"><div class="card"><h4>future</h4><pre><code>(def f (future (expensive)))
+@f</code></pre></div><div class="card"><h4>promise</h4><pre><code>(def p (promise))
+(deliver p 42)
+@p</code></pre></div><div class="card"><h4>delay</h4><pre><code>(def config (delay (load-config)))
+@config</code></pre></div><div class="card"><h4>core.async</h4><pre><code>(require '[clojure.core.async :as a])
+(def ch (a/chan 10))
+(a/>!! ch :job)
+(a/<!! ch)</code></pre></div></div><h3>core.async shape</h3><pre><code>(require '[clojure.core.async :as a :refer [go <! >! chan]])
+
+(let [in  (chan 10)
+      out (chan 10)]
+  (go
+    (loop []
+      (when-let [x (<! in)]
+        (>! out (inc x))
+        (recur)))))</code></pre><p>Use channels when communication topology is clearer than shared state. Use plain functions for transformation logic so the async layer remains thin.</p></section>
+
+<section class="searchable" id="io"><h2>16. Files, HTTP, DBs, and effects</h2><p>Keep side effects in thin adapter layers. Convert external data into plain maps, run pure domain logic, then perform output effects.</p><pre><code>(require '[clojure.java.io :as io]
+         '[clojure.edn :as edn])
+
+(defn read-config [path]
+  (with-open [r (io/reader path)]
+    (edn/read {:eof nil} r)))</code></pre><h3>Effect boundary architecture</h3><div class="diagram"><div class="flow"><span class="node">HTTP/DB/File</span><span class="arrow">→</span><span class="node">adapter</span><span class="arrow">→</span><span class="node">plain map</span><span class="arrow">→</span><span class="node">domain fn</span><span class="arrow">→</span><span class="node">command data</span><span class="arrow">→</span><span class="node">adapter</span></div></div></section>
+
+<section class="searchable" id="web"><h2>17. Web services</h2><p>The common Clojure web stack is composable: Ring for HTTP abstraction, middleware for request/response transformation, routers such as Reitit/Compojure, Jetty/HttpKit/Aleph for servers, and JSON/Transit/EDN encoders.</p><pre><code>(defn handler [request]
+  {:status 200
+   :headers {"content-type" "text/plain"}
+   :body "Hello"})</code></pre><h3>Ring request/response model</h3><pre><code>;; request map
+{:request-method :get
+ :uri "/users/1"
+ :headers {"accept" "application/json"}
+ :params {:id "1"}}
+
+;; response map
+{:status 200
+ :headers {"content-type" "application/json"}
+ :body "{...}"}</code></pre></section>
+
+<section class="searchable" id="testing"><h2>18. Testing</h2><pre><code>(ns my-app.core-test
+  (:require [clojure.test :refer [deftest is testing]]
+            [my-app.core :as core]))
+
+(deftest normalize-test
+  (testing "trims and lowercases"
+    (is (= "ada" (core/normalize " ADA ")))))</code></pre><h3>Test categories</h3><div class="grid"><div class="card"><b>Unit</b><p>Pure functions, deterministic input/output.</p></div><div class="card"><b>Integration</b><p>DB, HTTP, files, queues, external adapters.</p></div><div class="card"><b>Property</b><p>Generated inputs validate invariants.</p></div><div class="card"><b>REPL probes</b><p>Fast exploratory checks, later promoted to tests.</p></div></div></section>
+
+<section class="searchable" id="performance"><h2>19. Performance and production tuning</h2><ul class="checklist"><li>Turn on reflection warnings during development.</li><li>Avoid accidental full realization of large lazy sequences.</li><li>Use transducers or reduce for large pipelines.</li><li>Prefer primitive math/type hints in tight loops.</li><li>Use profiling before optimizing.</li><li>Know when Java arrays, transients, or mutable builders are justified locally.</li></ul><pre><code>(defn sum-long ^long [xs]
+  (reduce (fn [^long acc ^long x]
+            (+ acc x))
+          0
+          xs))
+
+(defn build-fast [xs]
+  (persistent!
+    (reduce conj! (transient []) xs)))</code></pre><div class="callout">Clojure’s default is correctness and clarity through immutable values. Local controlled mutation is acceptable in hot paths when measured.</div></section>
+
+<section class="searchable" id="cljs"><h2>20. ClojureScript</h2><p>ClojureScript compiles Clojure-like code to JavaScript and targets browsers, Node, and JS runtimes. Current docs list ClojureScript 1.12.x as the active release line.</p><pre><code>(ns app.core
+  (:require [clojure.string :as str]))
+
+(defn ^:export main []
+  (js/console.log (str/upper-case "hello from cljs")))</code></pre><h3>Differences to remember</h3><ul><li>Runtime is JavaScript, not JVM.</li><li>Interop uses <code>js/</code>, property access, and JS module tooling.</li><li>Some JVM-specific libraries do not apply.</li><li>Shared files can use <code>.cljc</code> with reader conditionals.</li></ul><pre><code>#?(:clj  (java.time.Instant/now)
+   :cljs (js/Date.))</code></pre></section>
+
+<section class="searchable" id="architecture"><h2>21. Architecture: data-oriented systems</h2><h3>Recommended service shape</h3><div class="diagram"><div class="flow"><span class="node">routes</span><span class="arrow">→</span><span class="node">controller</span><span class="arrow">→</span><span class="node">domain fns</span><span class="arrow">→</span><span class="node">ports</span><span class="arrow">→</span><span class="node">adapters</span></div></div><pre><code>(defn decide-order [state command]
+  (case (:command/type command)
+    :order/place
+    (if (seq (:items command))
+      {:events [{:event/type :order/placed
+                 :order/id (:order/id command)}]}
+      {:error/type :empty-order})
+
+    {:error/type :unknown-command}))</code></pre><p>Domain functions should often accept maps and return maps: events, commands, errors, next state, or decisions. This keeps testing and auditing straightforward.</p></section>
+
+<section class="searchable" id="advanced"><h2>22. Advanced topics</h2><div class="grid"><div class="card"><b>Reducers</b><p>Reduction-first collection processing; useful for performance and parallelizable operations in specific contexts.</p></div><div class="card"><b>Transients</b><p>Local mutable views of persistent collections for efficient construction.</p></div><div class="card"><b>Metadata</b><p>Attach non-semantic info to symbols/collections: docs, privacy, type hints, tags.</p></div><div class="card"><b>Dynamic vars</b><p>Thread-local-ish dynamic binding for controlled contextual values.</p></div><div class="card"><b>Reader conditionals</b><p>Platform-specific code inside <code>.cljc</code> files.</p></div><div class="card"><b>Datalevin/Datomic-style thinking</b><p>Facts over time, immutable database values, query as data.</p></div></div><pre><code>(with-meta [1 2 3] {:source :import})
+(meta (with-meta [1] {:a 1}))
+
+(def ^:private cache (atom {}))</code></pre></section>
+
+<section class="searchable" id="style"><h2>23. Style guide and idioms</h2><ul class="checklist"><li>Use kebab-case for names: <code>parse-user</code>, <code>order-id</code>.</li><li>Use namespaced keywords for domain data: <code>:user/id</code>, <code>:order/status</code>.</li><li>Prefer <code>-></code> for object/map threading, <code>->></code> for sequence-last pipelines.</li><li>Keep functions small, pure, and data-shaped.</li><li>Avoid macro use until function abstraction is insufficient.</li><li>Use <code>comment</code> blocks for REPL forms.</li><li>Keep effects at the edges.</li></ul><pre><code>(-> user
+    (assoc :user/active? true)
+    (update :user/name str/trim))
+
+(->> users
+     (filter :user/active?)
+     (map :user/email)
+     (remove nil?)
+     vec)</code></pre></section>
+
+<section class="searchable" id="playground"><h2>24. Mini interactive form explainer</h2><p>This is a lightweight teaching widget, not a real Clojure evaluator. Paste a form and it classifies visible structures.</p><div class="play"><textarea id="codeInput">(->> users
+     (filter :active?)
+     (map :email)
+     (remove nil?)
+     vec)</textarea><p><button class="tabbtn" onclick="analyzeCode()">Analyze form</button></p><div id="analysisOut" class="out"></div></div></section>
+
+<section class="searchable" id="quiz"><h2>25. Knowledge checks</h2><div class="quiz card" data-answer="b"><b>1. Which structure is usually best for independent synchronous state?</b><label><input type="radio" name="q1" value="a"> Ref</label><label><input type="radio" name="q1" value="b"> Atom</label><label><input type="radio" name="q1" value="c"> Macro</label><div class="result"></div></div><div class="quiz card" data-answer="c"><b>2. What does a transducer describe?</b><label><input type="radio" name="q2" value="a"> A JVM thread pool</label><label><input type="radio" name="q2" value="b"> A namespace import rule</label><label><input type="radio" name="q2" value="c"> A composable transformation independent of source/sink</label><div class="result"></div></div><div class="quiz card" data-answer="a"><b>3. Which is the safest default abstraction?</b><label><input type="radio" name="q3" value="a"> A pure function over immutable data</label><label><input type="radio" name="q3" value="b"> A macro</label><label><input type="radio" name="q3" value="c"> A global atom</label><div class="result"></div></div><p><button class="tabbtn" onclick="gradeQuiz()">Grade quiz</button></p></section>
+
+<section class="searchable" id="roadmap"><h2>26. A-to-Z learning roadmap</h2><div class="timeline"><div><b>Stage 1: Read forms.</b> Literals, symbols, lists, vectors, maps, sets, evaluation rules.</div><div><b>Stage 2: Transform data.</b> <code>map</code>, <code>filter</code>, <code>reduce</code>, threading macros, destructuring.</div><div><b>Stage 3: Build small programs.</b> Namespaces, tests, deps.edn, CLI, REPL workflow.</div><div><b>Stage 4: Handle time.</b> Atoms, refs, agents, controlled effects, watches.</div><div><b>Stage 5: Integrate.</b> Java interop, files, DBs, HTTP, validation, exceptions.</div><div><b>Stage 6: Abstract.</b> Protocols, multimethods, records, macros only when needed.</div><div><b>Stage 7: Scale.</b> Transducers, async, architecture, profiling, deployment.</div></div></section>
+
+<section class="searchable" id="references"><h2>27. References used</h2><p class="ref">Official Clojure references consulted: deps.edn reference; Clojure CLI reference; transducers reference; agents reference; clojure.core API documentation; core.async repository/API; ClojureScript documentation and current release notes. See the citation summary in the chat message that delivered this file.</p></section>
+
+<div class="foot">Generated as a standalone learning artifact. Save locally and open in a browser. Interactive features are implemented with inline JavaScript.</div>
+</main></div>
+<script>
+const sections=[...document.querySelectorAll('main section')];
+const toc=document.getElementById('toc');
+toc.innerHTML='<b style="display:block;margin:4px 8px 10px">Contents</b>'+sections.map(s=>`<a href="#${s.id}">${s.querySelector('h1,h2').textContent}</a>`).join('');
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=()=>navigator.clipboard.writeText(pre.innerText).then(()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',900)});pre.appendChild(b)});
+document.querySelectorAll('.tabbtn[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tabbtn[data-tab]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')});
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();sections.forEach(s=>{s.style.display=!q||s.innerText.toLowerCase().includes(q)?'block':'none'})});
+function analyzeCode(){const txt=document.getElementById('codeInput').value;const counts={lists:(txt.match(/\(/g)||[]).length,vectors:(txt.match(/\[/g)||[]).length,maps:(txt.match(/\{/g)||[]).length,keywords:(txt.match(/:[\w!*+?\-\/]+/g)||[]).length,threading:(txt.match(/->>|->/g)||[]).length,anonymous:(txt.match(/#\(/g)||[]).length};let notes=[];if(counts.threading)notes.push('Threading macro detected: likely a pipeline. ->> usually threads as last argument; -> usually as second argument.');if(/filter/.test(txt))notes.push('filter detected: keeps elements matching a predicate.');if(/map/.test(txt))notes.push('map detected: transforms each element.');if(/reduce/.test(txt))notes.push('reduce detected: collapses a collection into one result.');if(/swap!|reset!|atom/.test(txt))notes.push('State operation detected: check whether identity over time is required.');if(/defmacro/.test(txt))notes.push('Macro definition detected: verify a function cannot solve the same problem.');document.getElementById('analysisOut').textContent=`Visible structures\n${JSON.stringify(counts,null,2)}\n\nNotes\n- ${notes.join('\n- ')||'No special patterns detected.'}`}
+function gradeQuiz(){document.querySelectorAll('.quiz').forEach((q,i)=>{const picked=q.querySelector('input:checked');const res=q.querySelector('.result');if(!picked){res.textContent='No answer selected.';res.style.color='#f59e0b';return}const ok=picked.value===q.dataset.answer;res.textContent=ok?'Correct.':'Incorrect.';res.style.color=ok?'#34d399':'#fb7185'})}
+analyzeCode();
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body></html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Compiler Pipeline Bridge | Interactive A-to-Z Field Guide</title>
+<style>
+:root{
+  --bg:#071017; --panel:#0c1822; --panel2:#10212d; --ink:#e6f0f2; --muted:#95abb4;
+  --line:#233b47; --cyan:#5ad5d8; --green:#8fd694; --gold:#f5c06b; --rose:#ef8e9a;
+  --purple:#b99cff; --blue:#7fb5ff; --shadow:0 18px 55px rgba(0,0,0,.3);
+  --radius:18px; --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 70% 0%,rgba(90,213,216,.09),transparent 28rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.58}
+a{color:var(--cyan)} code,pre{font-family:var(--mono)}
+.layout{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:18px 14px;border-right:1px solid var(--line);background:rgba(5,14,20,.92);backdrop-filter:blur(18px);overflow:auto}
+.brand{padding:12px 10px 14px}.eyebrow{color:var(--cyan);font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;font-weight:800}.brand h1{font-size:1.05rem;margin:.25rem 0 .25rem}.brand p{color:var(--muted);font-size:.78rem;margin:0}
+.nav-search{width:100%;border:1px solid var(--line);background:#09151d;color:var(--ink);padding:10px 11px;border-radius:11px;margin:4px 0 12px;outline:none}.nav-search:focus{border-color:var(--cyan)}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 9px;border-radius:9px;font-size:.82rem;margin:2px 0} nav a:hover,nav a.active{color:var(--ink);background:#132631} nav .group{color:var(--gold);font-size:.69rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:14px 9px 4px}
+main{max-width:1500px;width:100%;padding:28px 38px 70px}.hero{padding:42px 40px 34px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(18,44,57,.95),rgba(8,19,27,.88));box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:270px;height:270px;right:-75px;top:-80px;border:1px solid rgba(90,213,216,.25);border-radius:50%;box-shadow:0 0 0 30px rgba(90,213,216,.025),0 0 0 70px rgba(90,213,216,.02)}
+h1{font-size:clamp(2.2rem,4vw,4.7rem);line-height:.98;letter-spacing:-.055em;margin:.4rem 0 1rem;max-width:980px}.hero p{max-width:860px;color:#bdd0d5;font-size:1.03rem}.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px;max-width:960px}.stat{border:1px solid rgba(90,213,216,.18);background:rgba(4,14,20,.5);padding:13px;border-radius:13px}.stat b{display:block;color:var(--cyan);font-size:1.12rem}.stat span{font-size:.78rem;color:var(--muted)}
+section{scroll-margin-top:22px;margin:28px 0;padding:25px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(12,24,34,.92);box-shadow:0 10px 30px rgba(0,0,0,.12)} h2{font-size:1.7rem;line-height:1.12;letter-spacing:-.035em;margin:0 0 10px} h3{font-size:1.08rem;margin:1.2rem 0 .45rem;color:#d8ebee} h4{margin:.9rem 0 .3rem;color:var(--gold)} p{margin:.55rem 0;color:#bed0d5}.lede{color:#dbe9eb;max-width:1050px}.small{font-size:.82rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.card{border:1px solid var(--line);background:rgba(15,33,44,.72);border-radius:14px;padding:15px}.card h3,.card h4{margin-top:0}.card p:last-child{margin-bottom:0}.chip{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.72rem;color:#bfd2d6;margin:2px;background:#0a1a23}.chip.cyan{color:var(--cyan);border-color:rgba(90,213,216,.4)}.chip.gold{color:var(--gold);border-color:rgba(245,192,107,.4)}.chip.rose{color:var(--rose);border-color:rgba(239,142,154,.4)}.chip.purple{color:var(--purple);border-color:rgba(185,156,255,.4)}
+.note{border-left:3px solid var(--cyan);padding:10px 12px;margin:12px 0;background:rgba(90,213,216,.06);border-radius:0 10px 10px 0}.warn{border-left-color:var(--gold);background:rgba(245,192,107,.07)}.critical{border-left-color:var(--rose);background:rgba(239,142,154,.07)}
+.pipeline-wrap{overflow-x:auto;padding:10px 2px 7px}.pipeline{min-width:1220px;display:flex;align-items:stretch;gap:7px}.pipe-node{flex:1;min-width:104px;border:1px solid var(--line);border-radius:13px;padding:11px 9px;background:#10232e;cursor:pointer;transition:.18s}.pipe-node:hover,.pipe-node.selected{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 8px 25px rgba(0,0,0,.22)}.pipe-node b{display:block;color:#ecf5f5;font-size:.86rem}.pipe-node span{display:block;font-size:.7rem;color:var(--muted);margin-top:3px}.arrow{align-self:center;color:var(--cyan);font-size:1.35rem}.detail{margin-top:14px;border:1px solid rgba(90,213,216,.3);background:#0b1b24;border-radius:14px;padding:15px}.detail h3{margin-top:0;color:var(--cyan)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:11px 0}.btn{cursor:pointer;border:1px solid var(--line);background:#122a36;color:#dcebed;border-radius:9px;padding:8px 11px;font:inherit;font-size:.81rem}.btn:hover,.btn.active{border-color:var(--cyan);background:#183744}.btn.gold:hover,.btn.gold.active{border-color:var(--gold)}
+textarea,input,select{border:1px solid var(--line);background:#07151d;color:#dcebed;border-radius:9px;padding:10px;font-family:var(--mono);font-size:.82rem;outline:none} textarea{width:100%;min-height:128px;resize:vertical} input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;background:#07151d;border:1px solid var(--line);padding:13px;border-radius:11px;color:#d9e9eb;min-height:80px;font-size:.79rem;overflow:auto}.output-label{font-size:.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin:10px 0 6px}.tokens{display:flex;flex-wrap:wrap;gap:6px;min-height:65px;padding:10px;background:#07151d;border:1px solid var(--line);border-radius:11px}.token{font-family:var(--mono);font-size:.78rem;border-radius:8px;padding:5px 7px;border:1px solid var(--line)}.token.kw{color:var(--purple)}.token.id{color:var(--cyan)}.token.num{color:var(--gold)}.token.op{color:var(--rose)}.token.punc{color:#bdcbd0}
+.trace-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:4px}.trace-tab{white-space:nowrap}.trace-output{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px;margin-top:10px}.trace-meta{background:#07151d;border:1px solid var(--line);border-radius:11px;padding:12px}.trace-meta b{color:var(--gold)}
+.tree{min-height:330px;border:1px solid var(--line);border-radius:12px;background:#07151d;display:flex;justify-content:center;align-items:center;overflow:auto}.tree svg{min-width:640px}.node circle{fill:#102b36;stroke:#5ad5d8;stroke-width:2}.node text{fill:#e6f0f2;font-family:var(--mono);font-size:12px}.edge{stroke:#55747e;stroke-width:2}
+.table-wrap{overflow:auto} table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:620px} th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--gold);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em} td{color:#bfd0d4} td code{color:var(--cyan)}
+.stagebar{display:flex;gap:5px;margin:11px 0;overflow:auto}.stage-dot{min-width:128px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#10212d;cursor:pointer}.stage-dot.active{border-color:var(--cyan);background:#17323e}.stage-dot b{font-size:.79rem;display:block}.stage-dot span{font-size:.67rem;color:var(--muted)}
+.flow-svg{width:100%;min-height:250px;border:1px solid var(--line);border-radius:12px;background:#07151d}.flow-svg text{font-family:var(--mono);fill:#dcebed;font-size:13px}.flow-svg .box{fill:#102b36;stroke:#5ad5d8;stroke-width:1.5}.flow-svg .edge{stroke:#708b95;stroke-width:2;marker-end:url(#arr)}.flow-svg .muted{fill:#94aab3;font-size:11px}
+.checkbox-grid{display:flex;flex-wrap:wrap;gap:9px}.toggle{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#0b1b24;font-size:.78rem;color:#bfd0d4}.toggle input{accent-color:var(--cyan)}
+.reg-grid{display:grid;grid-template-columns:repeat(4,minmax(90px,1fr));gap:8px;margin-top:10px}.reg{border:1px solid var(--line);padding:10px;border-radius:10px;background:#07151d}.reg b{display:block;color:var(--cyan);font-family:var(--mono)}.reg span{font-size:.75rem;color:var(--muted)}
+.timeline{display:grid;grid-template-columns:130px 1fr;gap:2px 12px}.timeline .t{color:var(--gold);font-family:var(--mono);font-size:.8rem}.timeline .d{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:8px;color:#bdd0d4}
+.glossary-controls{display:flex;gap:9px}.glossary-controls input{width:100%;font-family:var(--sans)}.glossary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}.term{border:1px solid var(--line);border-radius:11px;padding:11px;background:#0c1d27}.term b{color:var(--cyan);font-family:var(--mono);font-size:.86rem}.term p{font-size:.78rem;margin:.35rem 0 0}.term.hide{display:none}
+.quiz-q{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#0c1d27}.quiz-q b{display:block;margin-bottom:7px}.quiz-q label{display:block;font-size:.84rem;color:#c4d4d8;margin:4px 0}.quiz-result{font-size:.84rem;padding:7px 0}.correct{color:var(--green)}.incorrect{color:var(--rose)}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 5px;font-size:.73rem;background:#10212d}.source-list li{margin:.38rem 0;color:#bfd0d4}.footer{font-size:.78rem;color:var(--muted);padding:15px 5px}.hide-section{display:none}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:none}main{padding:18px}.hero{padding:30px 22px}.hero-grid,.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.trace-output{grid-template-columns:1fr}.glossary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){main{padding:10px}.hero{border-radius:17px}.hero-grid,.grid2,.grid3,.grid4{grid-template-columns:1fr}section{padding:17px;margin:17px 0}.glossary{grid-template-columns:1fr}.reg-grid{grid-template-columns:repeat(2,1fr)}h2{font-size:1.42rem}}
+</style>
+
+<!-- CLL_SHARED_NAV_START -->
+<link rel="stylesheet" href="../../assets/library-nav.css">
+<meta name="library-guide-id" content="compiler-pipeline">
+<!-- CLL_SHARED_NAV_END -->
+</head>
+<body data-library-guide-id="compiler-pipeline" data-library-root="../../">
+<div class="layout">
+<aside>
+  <div class="brand">
+    <div class="eyebrow">Systems bridge • field guide</div>
+    <h1>Compiler Pipeline Bridge</h1>
+    <p>Source language to running process. A map of the translation substrate.</p>
+  </div>
+  <input id="navSearch" class="nav-search" placeholder="Filter sections…" aria-label="Filter sections" />
+  <nav id="sideNav">
+    <div class="group">Orient</div>
+    <a href="#mental-model">01 • The core mental model</a>
+    <a href="#driver-map">02 • Driver vs compiler vs toolchain</a>
+    <a href="#pipeline-explorer">03 • Clickable pipeline explorer</a>
+    <a href="#trace">04 • One expression, end to end</a>
+    <div class="group">Front end</div>
+    <a href="#front-end">05 • Front-end anatomy</a>
+    <a href="#lexer-lab">06 • Lexer lab</a>
+    <a href="#ast-lab">07 • AST visual lab</a>
+    <a href="#semantic">08 • Semantic analysis</a>
+    <div class="group">Middle end</div>
+    <a href="#ir">09 • Intermediate representations</a>
+    <a href="#ssa-lab">10 • SSA lab</a>
+    <a href="#opt-lab">11 • Optimization lab</a>
+    <a href="#analysis">12 • Analysis substrate</a>
+    <div class="group">Back end</div>
+    <a href="#backend">13 • Back-end anatomy</a>
+    <a href="#register-lab">14 • Register allocation lab</a>
+    <a href="#linker-lab">15 • Linker and relocation lab</a>
+    <a href="#loader">16 • Loader and runtime</a>
+    <div class="group">Advanced bridge</div>
+    <a href="#families">17 • Compiler families</a>
+    <a href="#build-boundary">18 • Build-system boundary</a>
+    <a href="#advanced">19 • LTO, PGO, JIT, ABI, debug</a>
+    <a href="#debug-playbook">20 • Inspect the pipeline</a>
+    <a href="#glossary">21 • Glossary</a>
+    <a href="#quiz">22 • Knowledge check</a>
+    <a href="#references">23 • Primary references</a>
+  </nav>
+</aside>
+<main>
+<header class="hero">
+  <div class="eyebrow">Interactive A-to-Z guide • language infrastructure</div>
+  <h1>The bridge between code you write and the machine that runs it.</h1>
+  <p>A compiler is not a single translator. It is a sequence of representations, contracts, analyses, transformations, and tool boundaries. This guide maps that sequence from source text to process execution, then exposes the places where different language ecosystems diverge.</p>
+  <div class="hero-grid">
+    <div class="stat"><b>4 layers</b><span>driver, front end, middle end, back end</span></div>
+    <div class="stat"><b>15 stages</b><span>text through load-time binding</span></div>
+    <div class="stat"><b>6 labs</b><span>tokens, AST, trace, SSA, passes, registers, links</span></div>
+    <div class="stat"><b>1 bridge</b><span>language semantics to physical execution</span></div>
+  </div>
+</header>
+
+<section id="mental-model" data-title="core mental model compiler representations semantic distance">
+  <div class="eyebrow">01 • Orientation</div>
+  <h2>A compiler is a controlled loss-of-abstraction pipeline</h2>
+  <p class="lede">Each stage removes some source-level freedom while making machine-level obligations more explicit. The pipeline is not merely changing syntax. It is preserving program meaning while gradually replacing human-oriented structures with target-oriented structures.</p>
+  <div class="grid4">
+    <div class="card"><h3>Source world</h3><p>Names, modules, expressions, classes, lifetimes, pattern matches, macros, generic types, domain rules.</p><span class="chip purple">human intent</span></div>
+    <div class="card"><h3>Semantic world</h3><p>Resolved names, verified types, scopes, control-flow facts, ownership rules, effect constraints, diagnostics.</p><span class="chip cyan">meaning checked</span></div>
+    <div class="card"><h3>IR world</h3><p>Basic blocks, explicit branches, typed operations, values, memory effects, dataflow, target-neutral optimization opportunities.</p><span class="chip gold">transformable form</span></div>
+    <div class="card"><h3>Machine world</h3><p>Instructions, registers, stack frames, calling conventions, sections, symbols, relocation records, executable segments.</p><span class="chip rose">physical obligations</span></div>
+  </div>
+  <div class="note"><b>The key invariant:</b> lowering should reduce abstraction without changing observable behavior under the language’s rules. Optimization is legal only when that invariant is preserved.</div>
+  <h3>Three questions to ask at every stage</h3>
+  <div class="grid3">
+    <div class="card"><b>What information exists here?</b><p class="small">Types? scopes? symbolic names? control-flow edges? physical registers? relocation placeholders?</p></div>
+    <div class="card"><b>What information has been erased?</b><p class="small">Comments, formatting, variable names, high-level types, source order, or abstraction boundaries may already be gone.</p></div>
+    <div class="card"><b>What decisions become possible?</b><p class="small">Diagnostics, inlining, vectorization, register assignment, instruction encoding, address patching, runtime binding.</p></div>
+  </div>
+</section>
+
+<section id="driver-map" data-title="driver compiler assembler linker loader clang gcc preprocessing toolchain">
+  <div class="eyebrow">02 • Toolchain boundary map</div>
+  <h2>The command called “the compiler” is often a driver orchestrating multiple tools</h2>
+  <p>The shell command <code>clang hello.c -O2 -o hello</code> looks singular. Conceptually, it requests a compilation graph. A driver chooses actions, tool invocations, target options, temporary files, library paths, and the final link step. The Clang driver can expose this action graph with <code>-ccc-print-phases</code>.</p>
+  <svg class="flow-svg" viewBox="0 0 1160 260" role="img" aria-label="Driver toolchain flow">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#708b95"/></marker></defs>
+    <rect class="box" x="30" y="90" width="125" height="62" rx="10"/><text x="58" y="118">source.c</text><text class="muted" x="52" y="138">source input</text>
+    <rect class="box" x="205" y="90" width="138" height="62" rx="10"/><text x="228" y="118">preprocess</text><text class="muted" x="228" y="138">macros/includes</text>
+    <rect class="box" x="393" y="90" width="128" height="62" rx="10"/><text x="420" y="118">compile</text><text class="muted" x="409" y="138">front/mid/back</text>
+    <rect class="box" x="571" y="90" width="122" height="62" rx="10"/><text x="589" y="118">assemble</text><text class="muted" x="594" y="138">.s → .o</text>
+    <rect class="box" x="743" y="90" width="122" height="62" rx="10"/><text x="778" y="118">link</text><text class="muted" x="761" y="138">objects + libs</text>
+    <rect class="box" x="915" y="90" width="122" height="62" rx="10"/><text x="938" y="118">load/run</text><text class="muted" x="929" y="138">OS + runtime</text>
+    <line class="edge" x1="155" y1="121" x2="203" y2="121"/><line class="edge" x1="343" y1="121" x2="391" y2="121"/><line class="edge" x1="521" y1="121" x2="569" y2="121"/><line class="edge" x1="693" y1="121" x2="741" y2="121"/><line class="edge" x1="865" y1="121" x2="913" y2="121"/>
+    <text class="muted" x="205" y="48">driver constructs and dispatches an action graph</text><path d="M180 60 H880" stroke="#5ad5d8" stroke-width="2" stroke-dasharray="7 7"/><path d="M180 56 v9 M880 56 v9" stroke="#5ad5d8" stroke-width="2"/>
+    <text class="muted" x="487" y="205">tool boundaries vary: some compilers emit assembly; others emit object code directly</text>
+  </svg>
+  <div class="grid3">
+    <div class="card"><h3>Compiler proper</h3><p>Performs semantic translation: parse, analyze, lower, optimize, select instructions, emit assembly or object code.</p></div>
+    <div class="card"><h3>Assembler</h3><p>Converts assembly syntax into encoded machine instructions and object-file records. Unresolved addresses remain relocations.</p></div>
+    <div class="card"><h3>Linker</h3><p>Combines objects and archives, resolves symbols, applies relocations where possible, lays out output sections, and emits an executable or shared library.</p></div>
+  </div>
+  <div class="note warn"><b>Do not collapse build and compile.</b> A build system decides <em>what</em> needs to run and in what dependency order. A compiler decides how one translation unit, module, or compilation graph becomes lower-level artifacts.</div>
+</section>
+
+<section id="pipeline-explorer" data-title="clickable pipeline explorer stages source tokens AST semantic IR SSA optimization instruction selection register allocation assembly object linker loader runtime">
+  <div class="eyebrow">03 • Interactive overview</div>
+  <h2>Clickable pipeline explorer</h2>
+  <p>Click any stage. The detail panel states its input, output, purpose, and the common misconception attached to it.</p>
+  <div class="pipeline-wrap"><div class="pipeline" id="pipeline"></div></div>
+  <div id="pipelineDetail" class="detail"></div>
+</section>
+
+<section id="trace" data-title="trace one expression through every representation source token AST semantic SSA LLVM IR optimized assembly object relocation executable runtime">
+  <div class="eyebrow">04 • Representation trace</div>
+  <h2>One expression through the pipeline</h2>
+  <p>Track a deliberately small function through a simplified C-like route. Real compilers preserve more metadata and may use additional IR levels, but this trace exposes the changing shape of the program.</p>
+  <div class="trace-tabs" id="traceTabs"></div>
+  <div class="trace-output">
+    <pre id="traceCode"></pre>
+    <div class="trace-meta" id="traceMeta"></div>
+  </div>
+</section>
+
+<section id="front-end" data-title="front end lexer parser semantic analysis type checking macro expansion desugaring AST HIR">
+  <div class="eyebrow">05 • Front end</div>
+  <h2>The front end turns language-specific surface syntax into verified meaning</h2>
+  <p class="lede">The front end knows the source language deeply. It decides whether input is well-formed, attaches meaning to names and operations, and produces a structured representation that later stages can transform without repeatedly re-parsing the original text.</p>
+  <div class="grid4">
+    <div class="card"><h3>Preprocess / expand</h3><p>Handle includes, macros, conditional compilation, attributes, derives, or language-specific expansion mechanisms.</p></div>
+    <div class="card"><h3>Lex</h3><p>Group characters into tokens: identifiers, keywords, literals, operators, delimiters, and trivia.</p></div>
+    <div class="card"><h3>Parse</h3><p>Apply grammar rules to token sequences and construct syntax trees or AST nodes.</p></div>
+    <div class="card"><h3>Analyze</h3><p>Resolve names, scopes, overloads, types, traits, lifetimes, effects, visibility, and other semantic constraints.</p></div>
+  </div>
+  <h3>Syntax and semantics are not the same failure class</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Input</th><th>Failure class</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>return (x + ;</code></td><td>syntax error</td><td>The token sequence does not fit the grammar.</td></tr>
+      <tr><td><code>return missing + 1;</code></td><td>name-resolution error</td><td>The grammar is valid; the identifier cannot be bound.</td></tr>
+      <tr><td><code>return "text" + 1;</code></td><td>type / overload error</td><td>The structure is valid; the operation has no valid meaning under the language rules.</td></tr>
+      <tr><td><code>use_after_move(value);</code></td><td>ownership / lifetime error</td><td>In a language such as Rust, the program may violate semantic resource rules before code generation.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="lexer-lab" data-title="lexer tokenizer lab keywords identifiers literals punctuation operators comments">
+  <div class="eyebrow">06 • Lab</div>
+  <h2>Lexer lab: characters become token classes</h2>
+  <p>This educational tokenizer recognizes a compact C-like subset. Its purpose is to show the boundary between raw text and a parser-ready token stream.</p>
+  <div class="grid2">
+    <div><textarea id="lexerInput">int scale(int x) {
+  // preserve meaning, erase trivia
+  return x * 2 + 3;
+}</textarea><div class="toolbar"><button class="btn" onclick="runLexer()">Tokenize</button><button class="btn" onclick="lexerInput.value='float area(float r) { return 3.14 * r * r; }';runLexer()">Load alternate</button></div></div>
+    <div><div class="output-label">Token stream</div><div id="tokenOutput" class="tokens"></div></div>
+  </div>
+  <div class="note"><b>What usually disappears early:</b> whitespace and comments, except where languages retain them for tooling, formatting, documentation, macros, source mapping, or diagnostics.</div>
+</section>
+
+<section id="ast-lab" data-title="AST abstract syntax tree visual parser precedence expression tree">
+  <div class="eyebrow">07 • Lab</div>
+  <h2>AST visual lab: structure replaces punctuation</h2>
+  <p>The tree below models <code>return x * 2 + 3;</code>. Precedence is no longer implied by textual ordering. It is encoded directly in the hierarchy.</p>
+  <div class="tree">
+    <svg viewBox="0 0 690 330" role="img" aria-label="AST for return x times two plus three">
+      <line class="edge" x1="345" y1="55" x2="345" y2="107"/><line class="edge" x1="345" y1="145" x2="245" y2="203"/><line class="edge" x1="345" y1="145" x2="445" y2="203"/><line class="edge" x1="245" y1="241" x2="180" y2="287"/><line class="edge" x1="245" y1="241" x2="300" y2="287"/>
+      <g class="node"><circle cx="345" cy="35" r="29"/><text x="325" y="39">Return</text></g>
+      <g class="node"><circle cx="345" cy="125" r="29"/><text x="337" y="129">+</text></g>
+      <g class="node"><circle cx="245" cy="222" r="29"/><text x="237" y="226">*</text></g>
+      <g class="node"><circle cx="445" cy="222" r="29"/><text x="438" y="226">3</text></g>
+      <g class="node"><circle cx="180" cy="302" r="24"/><text x="176" y="306">x</text></g>
+      <g class="node"><circle cx="300" cy="302" r="24"/><text x="296" y="306">2</text></g>
+    </svg>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Concrete syntax tree</h3><p>May retain grammar productions, delimiters, and punctuation. Good for source-aware tooling.</p></div>
+    <div class="card"><h3>Abstract syntax tree</h3><p>Keeps language constructs while removing grammar scaffolding that later stages do not need.</p></div>
+    <div class="card"><h3>HIR / typed tree</h3><p>Some compilers lower into a cleaner high-level IR after resolution and desugaring. Rust, for example, uses HIR and a typed THIR before MIR construction.</p></div>
+  </div>
+</section>
+
+<section id="semantic" data-title="semantic analysis name resolution symbol table scope overload generic monomorphization type checking borrow checker diagnostics">
+  <div class="eyebrow">08 • Front-end depth</div>
+  <h2>Semantic analysis is where text becomes a program</h2>
+  <p>Parsing can show that <code>f(x)</code> has the shape of a call. Semantic analysis determines which <code>f</code>, whether it is visible, whether <code>x</code> has an acceptable type, which generic instantiation is required, whether effects or lifetimes are valid, and what diagnostics should be reported.</p>
+  <div class="grid3">
+    <div class="card"><h3>Symbol environment</h3><p>Scopes, declarations, imports, namespaces, modules, visibility, shadowing, and binding identity.</p></div>
+    <div class="card"><h3>Type environment</h3><p>Inference, explicit annotations, coercions, overload selection, traits/interfaces, generics, and layout-affecting constraints.</p></div>
+    <div class="card"><h3>Control constraints</h3><p>Definite assignment, reachability, exhaustiveness, return paths, lifetime validity, borrow rules, exception rules, and effects.</p></div>
+  </div>
+  <div class="note warn"><b>Important:</b> “type checking” is not one universal pass. In real compilers it may be intertwined with name resolution, inference, trait solving, template instantiation, borrow checking, constant evaluation, queries, and incremental caches.</div>
+</section>
+
+<section id="ir" data-title="IR intermediate representation SSA basic blocks CFG lowering LLVM GIMPLE RTL MIR MLIR bytecode">
+  <div class="eyebrow">09 • Middle end</div>
+  <h2>IR is the translation hinge</h2>
+  <p class="lede">An intermediate representation is neither merely a hidden syntax nor merely assembly with different spelling. It is an engineered language whose abstractions make analyses and transformations tractable. Different IR levels preserve different kinds of information.</p>
+  <div class="grid3">
+    <div class="card"><h3>High-level IR</h3><p>Preserves source concepts after desugaring: typed expressions, structured control, language-specific operations, ownership or effect information.</p><span class="chip purple">HIR</span><span class="chip purple">THIR</span><span class="chip purple">MLIR dialects</span></div>
+    <div class="card"><h3>Mid-level IR</h3><p>Exposes control flow and dataflow: basic blocks, explicit branches, temporary values, SSA form, memory operations, calls.</p><span class="chip cyan">LLVM IR</span><span class="chip cyan">GIMPLE</span><span class="chip cyan">MIR</span></div>
+    <div class="card"><h3>Low-level IR</h3><p>Moves toward target constraints: machine instructions, register classes, scheduling, legal operand forms, calling convention details.</p><span class="chip gold">RTL</span><span class="chip gold">Machine IR</span><span class="chip gold">DAG / GlobalISel forms</span></div>
+  </div>
+  <h3>Basic blocks and control-flow graphs</h3>
+  <p>A <b>basic block</b> is a straight-line region with one entry and a terminating control transfer. A <b>control-flow graph</b> connects those blocks. Once branches are explicit, analyses can reason about reachability, dominators, loops, liveness, dataflow, and transformation safety.</p>
+  <svg class="flow-svg" viewBox="0 0 900 300" role="img" aria-label="Control flow graph">
+    <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#708b95"/></marker></defs>
+    <rect class="box" x="350" y="25" width="200" height="55" rx="10"/><text x="389" y="49">entry: compare x</text><text class="muted" x="400" y="68">branch x &gt; 0</text>
+    <rect class="box" x="120" y="145" width="200" height="55" rx="10"/><text x="166" y="170">then: y = x</text><text class="muted" x="175" y="189">jump merge</text>
+    <rect class="box" x="580" y="145" width="200" height="55" rx="10"/><text x="624" y="170">else: y = -x</text><text class="muted" x="637" y="189">jump merge</text>
+    <rect class="box" x="350" y="235" width="200" height="45" rx="10"/><text x="389" y="263">merge: return y</text>
+    <line x1="405" y1="80" x2="270" y2="143" stroke="#708b95" stroke-width="2" marker-end="url(#arr2)"/><line x1="495" y1="80" x2="630" y2="143" stroke="#708b95" stroke-width="2" marker-end="url(#arr2)"/><line x1="270" y1="200" x2="405" y2="233" stroke="#708b95" stroke-width="2" marker-end="url(#arr2)"/><line x1="630" y1="200" x2="495" y2="233" stroke="#708b95" stroke-width="2" marker-end="url(#arr2)"/>
+    <text class="muted" x="313" y="120">true</text><text class="muted" x="560" y="120">false</text>
+  </svg>
+</section>
+
+<section id="ssa-lab" data-title="SSA static single assignment phi function lab versions dominance dataflow">
+  <div class="eyebrow">10 • Lab</div>
+  <h2>SSA lab: one conceptual variable becomes versioned values</h2>
+  <p>Static Single Assignment form gives each SSA value one definition. When control-flow paths rejoin, a <code>phi</code> node selects the incoming version associated with the predecessor block.</p>
+  <div class="grid2">
+    <div>
+      <div class="output-label">Mutable-style input</div>
+      <pre>entry:
+  if x &gt; 0 goto positive else negative
+positive:
+  y = x
+  goto merge
+negative:
+  y = 0 - x
+  goto merge
+merge:
+  return y</pre>
+    </div>
+    <div>
+      <div class="output-label">SSA-style output</div>
+      <pre>entry:
+  br (x &gt; 0), positive, negative
+positive:
+  y.1 = x
+  br merge
+negative:
+  y.2 = sub 0, x
+  br merge
+merge:
+  y.3 = phi [y.1, positive], [y.2, negative]
+  ret y.3</pre>
+    </div>
+  </div>
+  <div class="note"><b>Why SSA matters:</b> definitions and uses become easier to connect. Constant propagation, dead-code elimination, value numbering, and many dataflow transformations become more direct.</div>
+</section>
+
+<section id="opt-lab" data-title="optimization lab constant folding algebraic simplification dead code elimination common subexpression inlining vectorization legality">
+  <div class="eyebrow">11 • Lab</div>
+  <h2>Optimization lab: transformations are staged and conditional</h2>
+  <p>Toggle educational passes. This mini-pipeline intentionally uses transparent string transforms rather than a full parser. It demonstrates the shape of pass composition: each pass receives an IR-like program and may return a semantically equivalent one.</p>
+  <div class="checkbox-grid">
+    <label class="toggle"><input id="pFold" type="checkbox" checked onchange="runOptimizer()">constant folding</label>
+    <label class="toggle"><input id="pAlg" type="checkbox" checked onchange="runOptimizer()">algebraic simplification</label>
+    <label class="toggle"><input id="pCse" type="checkbox" checked onchange="runOptimizer()">common subexpression elimination</label>
+    <label class="toggle"><input id="pDce" type="checkbox" checked onchange="runOptimizer()">dead-code elimination</label>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+    <div><div class="output-label">Input pseudo-IR</div><pre id="optBefore">t1 = add 2, 3
+t2 = mul x, 1
+t3 = add x, 0
+t4 = mul t1, t2
+t5 = mul t1, t2
+dead = add 10, 20
+return t5</pre></div>
+    <div><div class="output-label">Transformed pseudo-IR</div><pre id="optAfter"></pre></div>
+  </div>
+  <div class="note critical"><b>Optimization is constrained by semantics.</b> Floating-point rules, integer overflow behavior, aliasing, volatile or atomic operations, observable I/O, exceptions, concurrency, and undefined behavior all affect whether a rewrite is legal.</div>
+</section>
+
+<section id="analysis" data-title="compiler analyses alias analysis dominators liveness dataflow loops call graph escape analysis range analysis pass manager">
+  <div class="eyebrow">12 • Middle-end depth</div>
+  <h2>Transformation passes depend on analysis facts</h2>
+  <p>Optimizers need evidence. A rewrite is not safe merely because it appears plausible in one example. Compilers compute reusable facts and invalidate or recompute them when transformations change the program.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Analysis</th><th>Question answered</th><th>Enables or constrains</th></tr></thead>
+    <tbody>
+      <tr><td>control-flow graph</td><td>Which blocks can execute after which blocks?</td><td>reachability, loop recognition, branch simplification</td></tr>
+      <tr><td>dominance</td><td>Must block A execute before block B on every path?</td><td>SSA construction, code motion, placement decisions</td></tr>
+      <tr><td>liveness</td><td>Which values may still be used after this point?</td><td>register allocation, dead-code elimination</td></tr>
+      <tr><td>alias analysis</td><td>Can two memory references point to overlapping storage?</td><td>load/store motion, vectorization, redundancy removal</td></tr>
+      <tr><td>loop analysis</td><td>What is the loop structure and trip behavior?</td><td>unrolling, invariant motion, vectorization</td></tr>
+      <tr><td>call graph / effects</td><td>What can a call read, write, throw, allocate, or escape?</td><td>inlining, interprocedural optimization, purity reasoning</td></tr>
+      <tr><td>range analysis</td><td>What numeric ranges can values occupy?</td><td>bounds-check removal, branch folding, overflow reasoning</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="backend" data-title="backend code generation instruction selection scheduling register allocation prologue epilogue emission target architecture ABI">
+  <div class="eyebrow">13 • Back end</div>
+  <h2>The back end turns target-neutral operations into target-valid machine behavior</h2>
+  <p class="lede">The back end knows the target: instruction set, register classes, operand constraints, costs, calling convention, stack layout rules, alignment, feature flags, object format, and emission details.</p>
+  <div class="grid4">
+    <div class="card"><h3>Legalize</h3><p>Replace unsupported types or operations with forms the target can implement.</p></div>
+    <div class="card"><h3>Select</h3><p>Choose target instructions or instruction patterns for lower-level operations.</p></div>
+    <div class="card"><h3>Schedule</h3><p>Order instructions with attention to dependencies, latency, throughput, and target constraints.</p></div>
+    <div class="card"><h3>Allocate</h3><p>Map virtual values to physical registers. Spill values to stack slots when register pressure exceeds capacity.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:13px">
+    <div class="card"><h3>Frame lowering</h3><p>Create stack-frame setup and teardown, saved-register handling, alignment adjustments, and call-related bookkeeping.</p></div>
+    <div class="card"><h3>Late machine passes</h3><p>Peephole rewrites, branch relaxation, copy removal, instruction compression, hazard resolution, or architecture-specific cleanup.</p></div>
+    <div class="card"><h3>Emission</h3><p>Write assembly or machine bytes plus sections, symbols, relocations, unwind records, and optional debug metadata.</p></div>
+  </div>
+</section>
+
+<section id="register-lab" data-title="register allocation lab virtual registers physical registers spill liveness interference graph">
+  <div class="eyebrow">14 • Lab</div>
+  <h2>Register allocation lab: finite physical storage forces tradeoffs</h2>
+  <p>Change the number of available registers. The simplified allocator assigns virtual temporaries in sequence and spills overflow values to stack slots. Real allocators use liveness and interference information so non-overlapping values can reuse registers.</p>
+  <div class="toolbar"><label class="small">available registers <select id="regCount" onchange="allocateRegs()"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div>
+  <div class="grid2">
+    <div><div class="output-label">Virtual values</div><pre>v1 = load a
+v2 = load b
+v3 = mul v1, v2
+v4 = load c
+v5 = add v3, v4
+v6 = call normalize(v5)
+return v6</pre></div>
+    <div><div class="output-label">Simplified assignment</div><pre id="regOutput"></pre></div>
+  </div>
+  <div class="reg-grid" id="regGrid"></div>
+  <div class="note warn"><b>Register pressure is dynamic.</b> The relevant number is not how many temporaries a function contains. It is how many values must remain live at the same time, under the register classes and calling-convention constraints of the target.</div>
+</section>
+
+<section id="linker-lab" data-title="linker relocation symbol table object file sections static dynamic linking GOT PLT lab">
+  <div class="eyebrow">15 • Lab</div>
+  <h2>Linker lab: symbols and relocation records bridge separate object files</h2>
+  <p>Object code can contain instructions whose final addresses are not yet known. A relocation record says, in effect: “when layout is known, patch this location using that symbol and this relocation rule.”</p>
+  <div class="grid2">
+    <div class="card">
+      <h3><code>main.o</code></h3>
+      <pre>.text
+0000: CALL [????]      ; relocation → scale
+0005: RET
+
+.symtab
+main  defined .text+0
+scale undefined
+
+.rela.text
+at .text+1: patch PC-relative reference to scale</pre>
+    </div>
+    <div class="card">
+      <h3><code>math.o</code></h3>
+      <pre>.text
+0000: LEA eax, [rdi+rdi*2]
+0004: RET
+
+.symtab
+scale defined .text+0</pre>
+    </div>
+  </div>
+  <div class="toolbar"><button class="btn" onclick="linkObjects()">Resolve and patch</button><button class="btn" onclick="resetLink()">Reset relocation</button></div>
+  <pre id="linkOutput">output layout not yet computed
+main.o .text @ 0x1000
+math.o .text @ 0x1010
+CALL relocation remains [????]</pre>
+  <div class="grid3" style="margin-top:13px">
+    <div class="card"><h3>Static link</h3><p>Resolve and combine selected code into the final artifact ahead of execution. Libraries may be copied in from archives as needed.</p></div>
+    <div class="card"><h3>Dynamic link</h3><p>Leave some dependencies to shared libraries and the runtime dynamic linker. Binding may happen at load time or lazily.</p></div>
+    <div class="card"><h3>Relocatable link</h3><p>Combine objects into another object file while preserving enough relocation information for a later final link.</p></div>
+  </div>
+</section>
+
+<section id="loader" data-title="loader operating system executable segments dynamic linker runtime startup stack heap main crt ABI process">
+  <div class="eyebrow">16 • Execution boundary</div>
+  <h2>An executable file is not yet a running process</h2>
+  <p>The operating system loader maps executable segments into a process address space, establishes memory protections, prepares the initial execution context, and transfers control through platform-specific startup machinery. Dynamic linking may map shared objects and resolve additional symbols. Language runtimes may initialize garbage collectors, schedulers, metadata, exception machinery, or managed heaps before user code runs.</p>
+  <div class="timeline">
+    <div class="t">01 • read image</div><div class="d">Validate executable format and identify loadable segments, interpreter requirements, entry point, and metadata.</div>
+    <div class="t">02 • map memory</div><div class="d">Map code, read-only data, writable data, zero-initialized storage, stack, and other process regions with appropriate permissions.</div>
+    <div class="t">03 • bind runtime</div><div class="d">Load shared libraries as required and apply dynamic relocations or establish lazy-binding mechanisms.</div>
+    <div class="t">04 • initialize</div><div class="d">Run platform and language startup paths: constructors, TLS setup, runtime initialization, managed VM bootstrap, or scheduler startup.</div>
+    <div class="t">05 • enter user code</div><div class="d">Call or reach the language-level entry point, often after more machinery than the source file reveals.</div>
+  </div>
+  <div class="note"><b>Bridge insight:</b> compilation ends at an artifact boundary; execution begins at a loader/runtime boundary. Static binaries, shared-library binaries, managed bytecode, JIT systems, and embedded firmware cross that boundary differently.</div>
+</section>
+
+<section id="families" data-title="compiler families LLVM GCC rustc MLIR JVM .NET bytecode JIT transpiler interpreter ahead of time compare">
+  <div class="eyebrow">17 • Architecture comparison</div>
+  <h2>There is no single canonical compiler pipeline</h2>
+  <p>The common shape is useful, but real systems rearrange it. Use the model as a bridge, not as a cage.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Family</th><th>Characteristic route</th><th>What to notice</th></tr></thead>
+    <tbody>
+      <tr><td>LLVM-style native</td><td>language front end → LLVM IR → optimization pipeline → target code generator → object → linker</td><td>LLVM IR is SSA-based and designed as a common code representation; target codegen includes instruction selection, scheduling, register allocation, prolog/epilog insertion, late optimization, and emission.</td></tr>
+      <tr><td>GCC-style native</td><td>front end → GENERIC → GIMPLE / Tree SSA → RTL → assembly/object → linker</td><td>Multiple internal levels expose different optimization and machine-dependent concerns. GIMPLE is a compact three-address representation.</td></tr>
+      <tr><td>rustc</td><td>tokens / AST → HIR → type analysis → THIR → MIR → codegen IR, commonly LLVM IR → native object</td><td>Ownership and lifetime semantics are substantial front/mid-pipeline concerns. rustc also uses a demand-driven query architecture.</td></tr>
+      <tr><td>MLIR-based</td><td>domain dialects → progressive dialect lowering → LLVM dialect or other targets → codegen</td><td>Instead of collapsing quickly to one IR level, MLIR deliberately supports reusable multi-level representations and partial lowering.</td></tr>
+      <tr><td>VM / bytecode</td><td>source → semantic IR → bytecode → verifier/runtime → interpreter and/or JIT</td><td>The “machine” initially targeted may be virtual. Hot paths can later be compiled again using runtime evidence.</td></tr>
+      <tr><td>Transpiler</td><td>source language A → source language B → downstream compiler or runtime</td><td>The output preserves a higher abstraction level. The downstream toolchain still performs the final lowering.</td></tr>
+      <tr><td>Interpreter</td><td>source or bytecode → direct evaluation</td><td>Evaluation can occur without emitting a durable native binary. Many interpreters still parse, analyze, and lower internally.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="build-boundary" data-title="build system make cmake cargo dependency graph compilation unit incremental caching preprocessing link boundary">
+  <div class="eyebrow">18 • Adjacent system</div>
+  <h2>Build systems wrap the pipeline in a dependency graph</h2>
+  <p>A compiler pipeline maps code to artifacts. A build system maps project state to required actions. It decides which source files, generated files, schemas, assets, libraries, and targets are stale; which commands must execute; and which outputs can be reused.</p>
+  <div class="grid3">
+    <div class="card"><h3>Build graph</h3><p>Nodes are files, modules, generated artifacts, commands, or abstract targets. Edges represent prerequisites.</p></div>
+    <div class="card"><h3>Compilation graph</h3><p>Inside one invoked compiler, nodes may be phases, modules, queries, IR units, passes, codegen units, or target-specific jobs.</p></div>
+    <div class="card"><h3>Runtime graph</h3><p>At execution, nodes become loaded images, shared objects, runtime services, threads, modules, plugins, and dynamically compiled fragments.</p></div>
+  </div>
+  <div class="note warn"><b>Makefile bridge:</b> <code>make</code> generally does not understand C semantics, LLVM IR, or relocation types. It understands dependency relationships and recipes. It invokes tools that understand those deeper layers.</div>
+</section>
+
+<section id="advanced" data-title="advanced LTO link time optimization PGO profile guided optimization JIT AOT ABI debug DWARF cross compilation reproducibility incremental compiler cache undefined behavior">
+  <div class="eyebrow">19 • Advanced concepts</div>
+  <h2>Advanced features move information across ordinary boundaries</h2>
+  <div class="grid3">
+    <div class="card"><h3>LTO</h3><p><b>Link-time optimization</b> preserves or reconstructs compiler-visible IR across object boundaries so interprocedural optimization can occur closer to link time.</p></div>
+    <div class="card"><h3>PGO</h3><p><b>Profile-guided optimization</b> uses execution evidence such as hot paths or branch frequencies to guide layout, inlining, specialization, and codegen decisions.</p></div>
+    <div class="card"><h3>JIT</h3><p><b>Just-in-time compilation</b> moves some code generation into runtime, permitting specialization from observed types, behavior, or target state.</p></div>
+    <div class="card"><h3>ABI</h3><p>The <b>application binary interface</b> defines cross-object and cross-language contracts: calling convention, symbol naming, object format, data layout, exception and runtime conventions.</p></div>
+    <div class="card"><h3>Debug metadata</h3><p>Source-level debugging requires a reverse bridge from machine state back to source concepts: line mappings, variable locations, scopes, types, unwind data, and more.</p></div>
+    <div class="card"><h3>Cross compilation</h3><p>Build host, compiler host, and target machine can differ. Target triple, sysroot, headers, libraries, assembler, linker, and runtime must align.</p></div>
+    <div class="card"><h3>Incrementality</h3><p>Modern compilers cache or query partial results so unchanged portions do not require full recomputation. The unit of reuse varies by compiler.</p></div>
+    <div class="card"><h3>Reproducibility</h3><p>Stable output requires controlling inputs beyond source text: tool versions, environment, timestamps, file paths, library selection, flags, generators, and link ordering.</p></div>
+    <div class="card"><h3>Undefined behavior</h3><p>Some language rules permit compilers to assume certain invalid states never occur. That assumption can unlock transformations that surprise programmers reading only the source.</p></div>
+  </div>
+</section>
+
+<section id="debug-playbook" data-title="inspect compiler phases clang commands gcc dump llvm opt llc objdump readelf nm debugging playbook">
+  <div class="eyebrow">20 • Practical inspection</div>
+  <h2>Inspect the pipeline instead of treating it as invisible</h2>
+  <p>These commands are a practical native-toolchain bridge. Exact output and installed tool names vary by platform and version.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Question</th><th>Typical command</th><th>What it reveals</th></tr></thead>
+    <tbody>
+      <tr><td>What actions will Clang orchestrate?</td><td><code>clang -ccc-print-phases hello.c</code></td><td>driver action graph: input, preprocessing, compilation, assembly, link</td></tr>
+      <tr><td>What subprocess commands will run?</td><td><code>clang -### hello.c</code></td><td>expanded tool invocations, arguments, search paths, target details</td></tr>
+      <tr><td>What does preprocessing produce?</td><td><code>clang -E hello.c -o hello.i</code></td><td>expanded includes and macros</td></tr>
+      <tr><td>What LLVM IR is emitted?</td><td><code>clang -S -emit-llvm hello.c -o hello.ll</code></td><td>typed SSA-oriented IR before final native emission</td></tr>
+      <tr><td>What assembly is emitted?</td><td><code>clang -S -O2 hello.c -o hello.s</code></td><td>target assembly selected after optimization and code generation</td></tr>
+      <tr><td>Can I stop at object code?</td><td><code>clang -c hello.c -o hello.o</code></td><td>relocatable object artifact before final link</td></tr>
+      <tr><td>What symbols exist?</td><td><code>nm -C hello.o</code></td><td>defined, undefined, local, global, and mangled symbols</td></tr>
+      <tr><td>What sections and relocations exist?</td><td><code>readelf -S -r -s hello.o</code></td><td>ELF sections, relocation records, symbol table</td></tr>
+      <tr><td>What machine instructions were encoded?</td><td><code>objdump -d hello.o</code></td><td>disassembly of object or executable text sections</td></tr>
+      <tr><td>How does optimization change code?</td><td><code>clang -S -emit-llvm -O0 hello.c -o o0.ll</code><br><code>clang -S -emit-llvm -O2 hello.c -o o2.ll</code></td><td>compare representation changes across optimization levels</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>Suggested exercise:</b> create a function with an obviously constant expression, a dead branch, and one external function call. Inspect preprocessed text, unoptimized IR, optimized IR, assembly, object symbols, relocations, and executable disassembly in that order.</div>
+</section>
+
+<section id="glossary" data-title="glossary compiler vocabulary search terms">
+  <div class="eyebrow">21 • Reference</div>
+  <h2>Searchable glossary</h2>
+  <div class="glossary-controls"><input id="glossSearch" placeholder="Search terms or definitions…" oninput="filterGlossary()"></div>
+  <div class="glossary" id="glossaryGrid"></div>
+</section>
+
+<section id="quiz" data-title="quiz knowledge check compiler pipeline">
+  <div class="eyebrow">22 • Checkpoint</div>
+  <h2>Knowledge check</h2>
+  <div id="quizGrid"></div>
+  <button class="btn gold" onclick="gradeQuiz()">Grade answers</button>
+  <div id="quizScore" class="quiz-result"></div>
+</section>
+
+<section id="references" data-title="primary references official documentation LLVM Clang GCC Rust rustc MLIR ELF binutils sources">
+  <div class="eyebrow">23 • Primary-source reading map</div>
+  <h2>Official documentation used as the factual spine</h2>
+  <p>This guide is a conceptual bridge, not a reimplementation of any one compiler. The following primary sources are the recommended next layer when a stage needs implementation-level depth.</p>
+  <ol class="source-list">
+    <li><a href="https://clang.llvm.org/docs/DriverInternals.html" target="_blank" rel="noopener">Clang Driver Design & Internals</a> — driver action graphs and <code>-ccc-print-phases</code>.</li>
+    <li><a href="https://clang.llvm.org/docs/UsersManual.html" target="_blank" rel="noopener">Clang Compiler User’s Manual</a> — lexer, parser, semantic analysis, and AST-oriented front-end description.</li>
+    <li><a href="https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html" target="_blank" rel="noopener">LLVM Kaleidoscope Tutorial</a> — lexer, parser, AST, IR generation, optimization, JIT, object emission, and debug-info walkthrough.</li>
+    <li><a href="https://llvm.org/docs/LangRef.html" target="_blank" rel="noopener">LLVM Language Reference Manual</a> — SSA-based LLVM IR.</li>
+    <li><a href="https://llvm.org/docs/NewPassManager.html" target="_blank" rel="noopener">LLVM New Pass Manager</a> — optimization pipeline pass-manager status.</li>
+    <li><a href="https://llvm.org/docs/CodeGenerator.html" target="_blank" rel="noopener">LLVM Target-Independent Code Generator</a> — target code generation stages.</li>
+    <li><a href="https://gcc.gnu.org/onlinedocs/gccint/" target="_blank" rel="noopener">GCC Internals</a> — GENERIC, GIMPLE, Tree SSA, RTL, CFG, loops, passes, machine descriptions.</li>
+    <li><a href="https://rustc-dev-guide.rust-lang.org/overview.html" target="_blank" rel="noopener">Rust Compiler Development Guide: Overview</a> — rustc pipeline and demand-driven organization.</li>
+    <li><a href="https://rustc-dev-guide.rust-lang.org/thir.html" target="_blank" rel="noopener">rustc THIR</a>, <a href="https://rustc-dev-guide.rust-lang.org/mir/construction.html" target="_blank" rel="noopener">MIR construction</a>, and <a href="https://rustc-dev-guide.rust-lang.org/backend/lowering-mir.html" target="_blank" rel="noopener">lowering MIR to codegen IR</a>.</li>
+    <li><a href="https://mlir.llvm.org/" target="_blank" rel="noopener">MLIR overview</a> and <a href="https://mlir.llvm.org/getting_started/Glossary/" target="_blank" rel="noopener">MLIR glossary</a> — progressive lowering and reusable multi-level compiler infrastructure.</li>
+    <li><a href="https://sourceware.org/binutils/docs/as/" target="_blank" rel="noopener">GNU assembler documentation</a> and <a href="https://sourceware.org/binutils/docs/ld/" target="_blank" rel="noopener">GNU linker documentation</a>.</li>
+    <li><a href="https://refspecs.linuxfoundation.org/elf/gabi4+/contents.html" target="_blank" rel="noopener">System V ABI ELF contents</a> — object files, sections, symbols, relocations, loading, and dynamic linking.</li>
+  </ol>
+</section>
+<div class="footer">Standalone interactive guide. No external libraries required. Open locally in a modern browser.</div>
+</main>
+</div>
+<script>
+const stages=[
+ {n:'Source',s:'text + intent',input:'Human-written files, generated source, macros, configuration.',output:'Characters and source locations.',purpose:'Express the program in a language designed for humans and domain constraints.',myth:'The source file is not the executable and is not yet a verified program.'},
+ {n:'Expand',s:'macros/includes',input:'Source text plus environment, imports, macros, conditional flags.',output:'Expanded token/text stream or expanded syntax structures.',purpose:'Make implicit source-generation rules explicit enough for later stages.',myth:'Not every language has a C-style preprocessor. Expansion may happen on syntax trees or through language-specific mechanisms.'},
+ {n:'Lex',s:'characters → tokens',input:'Character stream.',output:'Identifiers, keywords, literals, operators, punctuation, trivia metadata.',purpose:'Replace raw character sequences with token categories a grammar can consume.',myth:'A lexer does not usually decide the complete grammatical meaning of a token sequence.'},
+ {n:'Parse',s:'tokens → AST',input:'Token stream.',output:'Parse tree, concrete syntax tree, or AST.',purpose:'Establish grammatical structure and precedence.',myth:'A parser can accept code that still fails semantic checks.'},
+ {n:'Analyze',s:'meaning checks',input:'Structured syntax plus symbol/type environments.',output:'Resolved, typed, checked, and often desugared representation plus diagnostics.',purpose:'Determine whether constructs mean something valid under language rules.',myth:'Semantic analysis is more than type checking.'},
+ {n:'Lower',s:'AST/HIR → IR',input:'Verified source-oriented representation.',output:'One or more intermediate representations.',purpose:'Expose dataflow, control flow, operations, and constraints in transformable forms.',myth:'Lowering reduces abstraction; it should not silently change observable behavior.'},
+ {n:'Optimize',s:'IR transforms',input:'IR plus analysis facts and target context.',output:'Semantically equivalent IR with different cost characteristics.',purpose:'Remove redundancy, simplify operations, improve locality, expose parallelism, or reduce runtime cost.',myth:'Optimization is not just making code shorter.'},
+ {n:'Select',s:'IR → instructions',input:'Lower-level IR.',output:'Target instruction forms or machine IR.',purpose:'Choose operations that the target architecture can execute.',myth:'One IR operation does not always become one instruction.'},
+ {n:'Allocate',s:'virtual → physical',input:'Machine-level operations with virtual values.',output:'Physical register assignments and spills.',purpose:'Fit computation into finite target register resources.',myth:'Spills are not errors; they are a cost tradeoff.'},
+ {n:'Emit',s:'assembly/object',input:'Final machine-level representation.',output:'Assembly text or encoded object-file sections, symbols, relocations, metadata.',purpose:'Materialize a relocatable native artifact.',myth:'An object file can contain machine code without containing final addresses.'},
+ {n:'Assemble',s:'.s → .o',input:'Assembly syntax, directives, symbols.',output:'Object file with encoded instructions and records.',purpose:'Encode instructions and preserve unresolved symbolic obligations as relocations.',myth:'Some compilers emit object code directly, so a textual assembly file may be skipped.'},
+ {n:'Link',s:'objects → image',input:'Object files, archives, shared-library references, linker scripts, ABI rules.',output:'Executable, shared library, or combined relocatable object.',purpose:'Resolve symbols, apply relocations, lay out sections, and define the output image.',myth:'Linking is not the same as loading.'},
+ {n:'Load',s:'image → process',input:'Executable image, shared objects, OS policies, runtime requirements.',output:'Mapped process image and initial execution context.',purpose:'Create a runnable address space and transfer control through startup paths.',myth:'The language-level main function is rarely the first instruction executed.'},
+ {n:'Run',s:'behavior',input:'Loaded process state, runtime services, external inputs.',output:'Observable behavior.',purpose:'Execute the machine-level realization of the source program.',myth:'Runtime behavior may still include JIT compilation, dynamic loading, GC, reflection, or interpretation.'}
+];
+const pipe=document.getElementById('pipeline');
+stages.forEach((x,i)=>{let node=document.createElement('div');node.className='pipe-node'+(i===0?' selected':'');node.innerHTML=`<b>${x.n}</b><span>${x.s}</span>`;node.onclick=()=>showStage(i);pipe.appendChild(node);if(i<stages.length-1){let a=document.createElement('div');a.className='arrow';a.textContent='›';pipe.appendChild(a)}});
+function showStage(i){document.querySelectorAll('.pipe-node').forEach(n=>n.classList.remove('selected'));document.querySelectorAll('.pipe-node')[i].classList.add('selected');let x=stages[i];document.getElementById('pipelineDetail').innerHTML=`<h3>${String(i+1).padStart(2,'0')} • ${x.n}</h3><div class="grid3"><div><b>Input</b><p class="small">${x.input}</p></div><div><b>Output</b><p class="small">${x.output}</p></div><div><b>Purpose</b><p class="small">${x.purpose}</p></div></div><div class="note warn"><b>Boundary correction:</b> ${x.myth}</div>`} showStage(0);
+const trace=[
+ ['Source',`int scale(int x) {\n  return x * 2 + 3;\n}`, 'Human-oriented form','The source preserves names, type spelling, punctuation, and expression syntax.'],
+ ['Tokens',`KW(int) ID(scale) PUNC(() KW(int) ID(x) PUNC()) PUNC({)\nKW(return) ID(x) OP(*) NUM(2) OP(+) NUM(3) PUNC(;) PUNC(})`, 'Lexer output','Whitespace and comments are no longer needed for grammar recognition.'],
+ ['AST',`Function scale(param x:int) -> int\n└─ Return\n   └─ Add\n      ├─ Multiply\n      │  ├─ Name(x)\n      │  └─ Integer(2)\n      └─ Integer(3)`, 'Structured syntax','Precedence is represented structurally: multiplication is nested below addition.'],
+ ['Typed AST',`Function scale(x: i32) -> i32\n└─ Return : i32\n   └─ Add<i32>\n      ├─ Multiply<i32>\n      │  ├─ LocalRef(x : i32)\n      │  └─ Literal(2 : i32)\n      └─ Literal(3 : i32)`, 'Verified meaning','Names are bound; operations are attached to types; invalid combinations would be rejected or transformed according to language rules.'],
+ ['SSA-like IR',`define i32 @scale(i32 %x) {\nentry:\n  %t1 = mul i32 %x, 2\n  %t2 = add i32 %t1, 3\n  ret i32 %t2\n}`, 'Optimization hinge','Values are explicit and each temporary has one definition. This small example needs only one basic block.'],
+ ['Optimized IR',`define i32 @scale(i32 %x) {\nentry:\n  %t1 = mul i32 %x, 2\n  %t2 = add i32 %t1, 3\n  ret i32 %t2\n}`, 'Semantically equivalent IR','Not every expression changes. A target-aware backend may later select a fused addressing-style instruction pattern.'],
+ ['x86-64-like asm',`scale:\n  lea eax, [rdi + rdi + 3]\n  ret`, 'Selected native form','Under a common x86-64 calling convention, the input may arrive in a register such as edi/rdi and the return value in eax/rax. Exact output depends on ABI, target, compiler, and flags.'],
+ ['Object file',`.text section:\n  8d 44 3f 03    ; encoded LEA-like bytes\n  c3             ; RET\n\n.symtab:\n  scale defined at .text + 0`, 'Relocatable native artifact','The object records encoded code, section membership, symbols, and metadata. Calls to external functions would typically create relocation records.'],
+ ['Executable image',`ELF / PE / Mach-O image\n  loadable code segment\n  symbol and relocation decisions\n  entry-point metadata\n  runtime dependencies`, 'Linked image','The linker composes the final file layout and resolves or preserves obligations according to static or dynamic linking rules.'],
+ ['Loaded process',`virtual address space\n  executable code mapped RX\n  data mapped with appropriate permissions\n  runtime initialized\n  instruction pointer reaches scale when called`, 'Running machine state','The file has crossed the loader boundary and become mapped process state.']
+];
+const traceTabs=document.getElementById('traceTabs');trace.forEach((x,i)=>{let b=document.createElement('button');b.className='btn trace-tab'+(i===0?' active':'');b.textContent=`${i+1}. ${x[0]}`;b.onclick=()=>showTrace(i);traceTabs.appendChild(b)});
+function showTrace(i){document.querySelectorAll('.trace-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.trace-tab')[i].classList.add('active');document.getElementById('traceCode').textContent=trace[i][1];document.getElementById('traceMeta').innerHTML=`<b>${trace[i][2]}</b><p class="small">${trace[i][3]}</p><p class="small">Representation ${i+1} of ${trace.length}</p>`}showTrace(0);
+function runLexer(){const src=document.getElementById('lexerInput').value;const out=document.getElementById('tokenOutput');out.innerHTML='';const re=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|\b(?:int|float|double|return|if|else|while|for|void|struct)\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|==|!=|<=|>=|&&|\|\||[+\-*\/%=<>!]|[(){};,\[\]]/g;let m;while((m=re.exec(src))){let v=m[0];if(v.startsWith('//')||v.startsWith('/*'))continue;let c=/^(int|float|double|return|if|else|while|for|void|struct)$/.test(v)?'kw':/^\d/.test(v)?'num':/^[A-Za-z_]/.test(v)?'id':/^[+\-*\/%=<>!&|]/.test(v)?'op':'punc';let el=document.createElement('span');el.className='token '+c;el.textContent=`${c.toUpperCase()}(${v})`;out.appendChild(el)}}runLexer();
+function runOptimizer(){let lines=['t1 = add 2, 3','t2 = mul x, 1','t3 = add x, 0','t4 = mul t1, t2','t5 = mul t1, t2','dead = add 10, 20','return t5'];if(pFold.checked)lines=lines.map(x=>x==='t1 = add 2, 3'?'t1 = const 5':x==='dead = add 10, 20'?'dead = const 30':x);if(pAlg.checked)lines=lines.map(x=>x==='t2 = mul x, 1'?'t2 = copy x':x==='t3 = add x, 0'?'t3 = copy x':x);if(pCse.checked)lines=lines.map(x=>x==='t5 = mul t1, t2'?'t5 = copy t4    ; reused common expression':x);if(pDce.checked)lines=lines.filter(x=>!x.startsWith('t3 =')&&!x.startsWith('dead ='));document.getElementById('optAfter').textContent=lines.join('\n')}runOptimizer();
+function allocateRegs(){let n=+document.getElementById('regCount').value, vals=['v1','v2','v3','v4','v5','v6'],out=[],slots=[];vals.forEach((v,i)=>{if(i<n)out.push(`${v.padEnd(3)} → R${i+1}`);else{let s=i-n;out.push(`${v.padEnd(3)} → [stack spill_${s}]`);slots.push(`spill_${s}`)}});document.getElementById('regOutput').textContent=out.join('\n');let g=document.getElementById('regGrid');g.innerHTML='';for(let i=0;i<n;i++){g.innerHTML+=`<div class="reg"><b>R${i+1}</b><span>${vals[i]||'available'}</span></div>`}slots.forEach(s=>g.innerHTML+=`<div class="reg"><b>[${s}]</b><span>stack slot</span></div>`)}allocateRegs();
+function linkObjects(){document.getElementById('linkOutput').textContent=`output layout computed\nmain.o .text @ 0x1000\nmath.o .text @ 0x1010\n\nCALL site after opcode @ 0x1001\nnext instruction address   = 0x1005\nscale address              = 0x1010\nPC-relative displacement   = 0x1010 - 0x1005 = 0x000B\n\npatched CALL relocation: [0B 00 00 00]\nsymbol scale resolved to output .text + 0x10`};function resetLink(){document.getElementById('linkOutput').textContent='output layout not yet computed\nmain.o .text @ 0x1000\nmath.o .text @ 0x1010\nCALL relocation remains [????]'}
+const terms=[
+ ['ABI','Binary-level contract among compiled components: calling conventions, data layout, object format, runtime rules, and related interoperability constraints.'],['AST','Abstract Syntax Tree: structured source representation that models language constructs more directly than raw grammar scaffolding.'],['basic block','Straight-line instruction sequence with one entry and a terminating control-flow instruction.'],['bytecode','Instruction format for a virtual machine or runtime rather than directly for a physical CPU.'],['calling convention','Rules for passing arguments, returning values, preserving registers, stack usage, and call-related obligations.'],['CFG','Control-Flow Graph: basic blocks connected by possible execution edges.'],['codegen','Code generation: lowering toward instructions and emitting target artifacts.'],['constant folding','Evaluate compile-time-known expressions during compilation, subject to language rules.'],['CSE','Common Subexpression Elimination: reuse a previously computed equivalent value when safe.'],['dead-code elimination','Remove computations whose results and side effects cannot affect observable behavior.'],['desugaring','Replace convenient surface syntax with simpler core constructs while preserving meaning.'],['dominance','Block A dominates block B when every path to B passes through A.'],['DWARF','Common debug-information format used to map machine state back toward source-level concepts.'],['ELF','Executable and Linking Format: common Unix-like object, executable, and shared-library format.'],['front end','Language-aware compiler region: expansion, lexing, parsing, semantic analysis, and source-oriented lowering.'],['GIMPLE','GCC three-address representation derived from GENERIC and used with Tree SSA optimizers.'],['HIR','High-level Intermediate Representation: a lowered but still source-near representation; exact meaning varies by compiler.'],['IR','Intermediate Representation: engineered program form used between source syntax and target code.'],['ISA','Instruction Set Architecture: machine-visible operations, registers, encoding behavior, and related CPU contract.'],['JIT','Just-In-Time compiler: performs some compilation during execution.'],['legalization','Transform unsupported operations or types into target-supported forms.'],['linker','Combines objects/libraries, resolves symbols, applies relocations where possible, and lays out an output image.'],['loader','Maps an executable image into process memory and establishes initial execution context.'],['lowering','Transform a higher-level representation into a lower-level semantically equivalent representation.'],['LTO','Link-Time Optimization: carry optimization-visible information across ordinary object/link boundaries.'],['MIR','Mid-level or machine-oriented IR depending on compiler context; in rustc, MIR is a control-flow-oriented mid-level representation.'],['MLIR','Multi-Level Intermediate Representation infrastructure supporting reusable dialects and progressive lowering.'],['monomorphization','Generate specialized code for concrete generic/type instantiations in systems that use this strategy.'],['object file','Relocatable artifact containing sections, encoded code/data, symbols, relocation records, and metadata.'],['pass','Analysis or transformation applied to an IR unit, module, function, loop, machine function, or related compilation scope.'],['PGO','Profile-Guided Optimization: use execution measurements to guide compile-time choices.'],['phi node','SSA merge operation selecting an incoming value based on the predecessor control-flow edge.'],['register allocation','Map virtual values to finite physical registers, spilling values when required.'],['relocation','Record describing how to patch an address-dependent field when symbol placement becomes known.'],['RTL','Register Transfer Language: GCC low-level machine-dependent intermediate representation.'],['semantic analysis','Determine whether parsed constructs have valid meaning under language rules.'],['SSA','Static Single Assignment: representation style in which each SSA value has one definition.'],['symbol table','Mapping and metadata for named entities such as functions, variables, sections, or unresolved references.'],['target triple','Compact target descriptor commonly encoding architecture, vendor, operating system, and environment.'],['translation unit','Source unit processed as an input compilation unit under the language and build model.'],['undefined behavior','Program behavior outside the language contract, allowing the compiler to assume such invalid states do not occur.'],['virtual register','Compiler-level temporary register-like value not yet assigned to a physical hardware register.']
+];
+const glossary=document.getElementById('glossaryGrid');terms.forEach(([a,b])=>{let d=document.createElement('div');d.className='term';d.dataset.text=(a+' '+b).toLowerCase();d.innerHTML=`<b>${a}</b><p>${b}</p>`;glossary.appendChild(d)});function filterGlossary(){let q=document.getElementById('glossSearch').value.toLowerCase();document.querySelectorAll('.term').forEach(x=>x.classList.toggle('hide',!x.dataset.text.includes(q)))}
+const quiz=[
+ ['Which stage primarily establishes grammatical structure?',['register allocation','parsing','linking'],'parsing'],
+ ['Why can an object file contain machine code but still require linking?',['machine code cannot be encoded before runtime','addresses and symbols may remain unresolved','the parser must run again'],'addresses and symbols may remain unresolved'],
+ ['What does SSA make explicit?',['each value has one definition','each source file has one function','each instruction has one byte'],'each value has one definition'],
+ ['Which concept most directly constrains how separately compiled functions call each other?',['ABI','lexer trivia','AST indentation'],'ABI'],
+ ['What is the build-system/compiler distinction?',['build systems schedule required actions; compilers translate program representations','build systems allocate registers; compilers download libraries','there is no distinction'],'build systems schedule required actions; compilers translate program representations'],
+ ['What is lowering?',['deleting source comments only','transforming to a lower-level semantically equivalent representation','loading a program into RAM'],'transforming to a lower-level semantically equivalent representation']
+];
+const qg=document.getElementById('quizGrid');quiz.forEach((q,i)=>{let d=document.createElement('div');d.className='quiz-q';d.innerHTML=`<b>${i+1}. ${q[0]}</b>`+q[1].map(a=>`<label><input type="radio" name="q${i}" value="${a}"> ${a}</label>`).join('')+`<div id="qr${i}"></div>`;qg.appendChild(d)});function gradeQuiz(){let score=0;quiz.forEach((q,i)=>{let a=document.querySelector(`input[name=q${i}]:checked`),r=document.getElementById(`qr${i}`);if(a&&a.value===q[2]){score++;r.innerHTML='<span class="correct">Correct.</span>'}else r.innerHTML=`<span class="incorrect">Correct answer: ${q[2]}.</span>`});document.getElementById('quizScore').innerHTML=`<b>${score}/${quiz.length}</b> correct.`}
+const sections=[...document.querySelectorAll('main section')];document.getElementById('navSearch').addEventListener('input',e=>{let q=e.target.value.toLowerCase();sections.forEach(s=>s.classList.toggle('hide-section',q&&!s.dataset.title.toLowerCase().includes(q)));document.querySelectorAll('#sideNav a').forEach(a=>{let id=a.getAttribute('href').slice(1),s=document.getElementById(id);a.style.display=s&&s.classList.contains('hide-section')?'none':'block'})});
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));let a=document.querySelector(`nav a[href="#${e.target.id}"]`);if(a)a.classList.add('active')}}),{rootMargin:'-35% 0px -55% 0px'});sections.forEach(s=>observer.observe(s));
+</script>
+
+<!-- CLL_SHARED_NAV_START -->
+<noscript><p class="cll-nav__noscript"><a href="../../index.html">Return to Code Language Library</a></p></noscript>
+<script defer src="../../assets/library-manifest.js"></script>
+<script defer src="../../assets/library-nav.js"></script>
+<!-- CLL_SHARED_NAV_END -->
+</body>
+</html>
