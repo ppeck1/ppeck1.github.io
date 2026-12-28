@@ -32,9 +32,9 @@ function setup({ storage = new Map(), reducedMotion = false, state = null, width
     pause() { this.paused = true; },
   };
   const camera = {
-    ...target(),
+    ...target(), clientWidth: width, clientHeight: height,
     style: { setProperty(name, value) { this[name] = value; } },
-    getBoundingClientRect: () => ({ width, height }),
+    getBoundingClientRect() { return { width: this.clientWidth, height: this.clientHeight, left: 0, top: 0 }; },
   };
   const room = { style: {} };
   const glass = {
@@ -204,12 +204,45 @@ test('the final frame covers the entire viewport and zooms toward the aperture c
   }
 });
 
-test('rotating the phone cancels a stale zoom but leaves standby available', () => {
-  const { open, window, dialog, power, tone, timers } = setup();
+test('phone toolbar movement preserves the QRS, zoom and skip control during startup', () => {
+  const storage = new Map();
+  const { open, window, dialog, power, tone, timers, camera, glass, room, skip, document } =
+    setup({ width: 390, height: 844, storage });
   open();
+  power.send('click');
+  camera.clientHeight = 843;
+  window.send('resize');
+  assert.equal(dialog.dataset.phase, 'starting');
+  // A larger toolbar change while the camera is already zoomed and panned.
+  // The aperture before the transform occupies (30, 150) to (360, 390).
+  camera.clientHeight = 780;
+  camera.getBoundingClientRect = () => ({ left: -195, top: -60, width: 780, height: 1560 });
+  glass.getBoundingClientRect = () => ({ left: -135, top: 240, right: 525, bottom: 720 });
+  window.send('resize');
+  assert.equal(camera.style['--pan-y'], '120px');
+  assert.equal(camera.style['--pan-x'], '0px');
+  assert.equal(Number(camera.style['--zoom']), 780 / 240 * 1.08);
+  assert.match(room.style.clipPath, /30px 150px, 360px 150px, 360px 390px/);
+  assert.equal(tone.plays, 1);
+  assert.equal(tone.paused, false);
+  assert.equal(timers.size, 1);
+  assert.equal(storage.size, 0);
+  assert.equal(document.activeElement, skip);
+  camera.send('animationend');
+  assert.equal(dialog.open, false);
+  assert.equal(storage.size, 1);
+});
+
+test('rotating the phone cancels a stale zoom but leaves standby available', () => {
+  const { open, window, dialog, power, tone, timers, camera } = setup({ width: 844, height: 390 });
+  open();
+  camera.clientWidth = 390;
+  camera.clientHeight = 844;
   window.send('resize');
   assert.equal(dialog.open, true);
   power.send('click');
+  camera.clientWidth = 844;
+  camera.clientHeight = 390;
   window.send('resize');
   assert.equal(dialog.open, false);
   assert.equal(tone.paused, true);

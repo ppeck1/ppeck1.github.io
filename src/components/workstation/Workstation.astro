@@ -60,6 +60,9 @@ const tabs = [
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h14v12H1zm2 3v7h10V5z" /></svg>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M4 1h11v10h-3v4H1V5h3zm2 3v1h6v4h1V4zm-3 4v5h7V8z" /></svg>
         </button>
+        <button type="button" class="ws-bevel" id="ws-close" aria-label="Close chart" title="Close chart">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 4 2-2 4 4 4-4 2 2-4 4 4 4-2 2-4-4-4 4-2-2 4-4z"/></svg>
+        </button>
       </div>
       <div class="ws-paper">
         <header class="ws-profile">
@@ -112,7 +115,7 @@ const tabs = [
       <svg aria-hidden="true"><use href="#epc" /></svg>E-MyR
     </button>
     <nav id="ws-launcher" aria-label="Workstation menu" hidden>
-      <div><svg aria-hidden="true"><use href="#epc" /></svg> E-MyR <small>v3.0</small></div>
+      <div><svg aria-hidden="true"><use href="#epc" /></svg> E-MyR <small>v3.1</small></div>
       {shortcuts.map(([id, label, icon]) => (
         <a href={url(id)}>
           <svg aria-hidden="true"><use href={`#${icon}`} /></svg>{label}

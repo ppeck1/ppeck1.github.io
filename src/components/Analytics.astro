@@ -3,6 +3,7 @@ const id = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
 if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web measurement ID');
 ---
 {id && <aside id="usage-choice" data-stream={id} aria-label="Optional analytics" hidden>
+  <button type="button" class="dismiss" aria-label="Close analytics preferences" title="Close without changing preferences">×</button>
   <p>Allow Google Analytics cookies to measure visits, demo opens and résumé clicks? You can change this in the E-MyR menu.</p>
   <div>
     <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses data</a>
@@ -66,20 +67,40 @@ if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web me
       });
     }
     if (privacy) return;
+    const close = panel.querySelector<HTMLButtonElement>('.dismiss')!;
+    let dismissed = false;
+    function hidePanel() {
+      const wasRequested = panel.hasAttribute('data-requested');
+      const hadFocus = panel.contains(document.activeElement);
+      panel.hidden = true;
+      delete panel.dataset.requested;
+      if (wasRequested) document.getElementById('ws-start')?.focus();
+      else if (hadFocus) document.getElementById('chart-content')?.focus({ preventScroll: true });
+    }
+    function dismiss() {
+      // Dismiss only this prompt. No consent or cookie changes.
+      dismissed = true;
+      hidePanel();
+    }
+    close.addEventListener('click', dismiss);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !panel.getClientRects().length) return;
+      event.preventDefault();
+      dismiss();
+    }, true);
     menu.hidden = false;
     menu.onclick = () => {
       // Explicit preferences stay available even over an active app.
       panel.dataset.requested = 'true';
       panel.hidden = false;
-      requestAnimationFrame(() => panel.querySelector('button')!.focus());
+      requestAnimationFrame(() => close.focus());
     };
     panel.addEventListener('click', e => {
       const value = (e.target as HTMLElement).closest('button')?.dataset.choice;
       if (!value) return;
       choice = value;
       try { localStorage.setItem(key, value); } catch {}
-      panel.hidden = true;
-      delete panel.dataset.requested;
+      hidePanel();
       if (value === 'yes') start();
       else if (started) {
         tag('consent', 'update', { analytics_storage: 'denied' });
@@ -93,7 +114,7 @@ if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web me
     else if (!choice) {
       // Keep the power-on sequence and full-screen demos unobstructed.
       const offer = () => {
-        if (!choice && !ws.classList.contains('game-active') && !ws.classList.contains('is-min')) panel.hidden = false;
+        if (!dismissed && !choice && !ws.classList.contains('game-active') && !ws.classList.contains('is-min')) panel.hidden = false;
       };
       window.addEventListener('chart:navigate', () => requestAnimationFrame(offer));
       requestAnimationFrame(offer);
@@ -103,7 +124,14 @@ if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web me
   if (panel) setup(panel);
 </script>
 <style>
-  #usage-choice { position: fixed; z-index: 6; right: .65rem; bottom: 3.7rem; width: min(390px, calc(100% - 1.3rem)); background: var(--ws-paper); color: var(--ws-ink); border: 1px solid var(--ws-rim); box-shadow: 0 3px 16px #001b3044; padding: .85rem; font-size: .9rem; line-height: 1.4; }
+  #usage-choice {
+    position: fixed; z-index: 6; right: .65rem; bottom: calc(3.7rem + env(safe-area-inset-bottom));
+    width: min(390px, calc(100% - 1.3rem)); max-height: calc(100dvh - 5rem - env(safe-area-inset-bottom)); overflow: auto;
+    background: var(--ws-paper); color: var(--ws-ink); border: 1px solid var(--ws-rim); box-shadow: 0 3px 16px #001b3044;
+    padding: .85rem; font-size: .9rem; line-height: 1.4;
+  }
+  #usage-choice .dismiss { float: right; width: 44px; height: 44px; margin: -.45rem -.45rem 0 .25rem; font-size: 1.4rem; line-height: 1; }
+  #usage-choice .dismiss:hover { background: var(--ws-hover); }
   #usage-choice p { margin: 0 0 .5rem; }
   #usage-choice div { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
   #usage-choice a { margin-right: auto; text-decoration: underline; color: var(--ws-accent); }

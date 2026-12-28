@@ -1,3 +1,4 @@
+import { parentKey, returnToParent, sameView, windowHash, windowStart, type WindowStep, type WindowView } from './window-history';
 import { positionable } from './window-position';
 import { mountDesktopWindows } from './game-windows';
 import { mountWallpapers } from './wallpapers';
@@ -9,7 +10,7 @@ function setupWorkstation() {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const frame = get('.ws-window');
   const desktop = get('.ws-desktop');
-  const windows = mountDesktopWindows(root);
+  const windows = mountDesktopWindows(root, { launch, up, dismiss });
   const scroller = get('.ws-scroll');
   const launcher = get('#ws-launcher');
   const start = get('#ws-start');
@@ -91,31 +92,27 @@ function setupWorkstation() {
   launcher.addEventListener('click', () => showMenu(false));
   get('#dock-restart').addEventListener('click', () => {
     showMenu(false);
-    if (home && location.hash && location.hash !== '#desktop') {
-      location.hash = 'startup';
-      return;
-    }
-    windows.toChart();
-    minimize(true, false);
+    if (!home) return location.assign('/#startup');
+    if (!frame.hidden || windows.visible()) goChart('desktop');
     startup.open();
   });
 
-  function minimize(hidden: boolean, focus = true) {
+  function minimize(hidden: boolean) {
     root.classList.toggle('is-min', hidden);
     frame.hidden = hidden;
     task.setAttribute('aria-expanded', String(!hidden));
-    task.title = hidden ? 'Restore chart' : 'Minimize chart';
-    if (focus) (hidden ? task : scroller).focus({ preventScroll: true });
+    task.title = hidden ? (page.resume ? 'Restore chart' : 'Open chart') : 'Minimize chart';
   }
-  get('#ws-min').addEventListener('click', () => minimize(true));
+  get('#ws-min').addEventListener('click', () => hideChart(false));
+  get('#ws-close').addEventListener('click', () => hideChart(true));
   task.addEventListener('click', () => {
-    if (home && frame.hidden && (!location.hash || location.hash === '#desktop')) {
-      shortcut.click();
-      return;
+    if (windows.visible()) {
+      if (!frame.hidden) return dismiss(false);
+      return goChart(page.resume?.base ?? 'summary', page.resume?.sheet);
     }
-    const hide = !windows.visible() && !frame.hidden;
-    windows.toChart();
-    minimize(hide);
+    if (!frame.hidden) return hideChart(false);
+    if (!page.resume) return shortcut.click();
+    goChart(page.resume.base, page.resume.sheet);
   });
 
   function expand(full: boolean) {
@@ -133,7 +130,6 @@ function setupWorkstation() {
     if (windows.visible()) return windows.center();
     if (frame.hidden) return;
     expand(false);
-    minimize(false);
     centerChart();
   });
   try {
@@ -163,102 +159,225 @@ function setupWorkstation() {
     status();
   });
 
-  function navigate(initial = false) {
-    windows.toChart();
-    if (!home) return;
-    const focus = !initial;
-    // Keep previously shared clinical exercise links pointing at the same
-    // full apps as the chart and the Projects directory.
-    const hash = location.hash.slice(1).replace(/^example-(smartphrase-builder|preflight-review)$/, 'project-$1');
-    if (hash && location.hash !== '#' + hash) history.replaceState(history.state, '', '#' + hash);
-    const landing = !hash || hash === 'desktop' || hash === 'startup';
-    const opening = !landing && frame.hidden;
-    minimize(landing, false);
-    startup.enter(hash, initial);
-    if (hash === 'chart-content' && focus) {
-      scroller.focus();
-      return;
+  type Sheet = {
+    top: number;
+    link?: string | null;
+    query?: string;
+    expanded?: string[];
+    demos?: ReturnType<typeof snapshotDemos>;
+    docPage?: number;
+  };
+  type Page = {
+    base: string;
+    trail: WindowStep[];
+    sheet?: Sheet;
+    resume?: { base: string; sheet?: Sheet };
+    desktop?: { parentKey?: string; distance: number };
+  };
+  let page: Page;
+  let lastURL = '';
+  let returningDesktop: Page | undefined;
+  const openers = new Map<string, HTMLElement>();
+  let focusOnReturn: HTMLElement | undefined;
+  const current = () => page.trail[page.trail.length - 1];
+
+  function snapshot(source?: Element): Sheet {
+    const panel = home ? scroller.querySelector<HTMLElement>('[data-panel]:not([hidden])') : scroller;
+    const link = source?.closest('a') ?? (document.activeElement?.closest('a'));
+    const sheet: Sheet = { top: scroller.scrollTop };
+    if (link && panel?.contains(link)) sheet.link = link.getAttribute('href');
+    if (home && root.dataset.view === 'projects') {
+      sheet.query = panel?.querySelector<HTMLInputElement>('input[type=search]')?.value;
+      sheet.expanded = Array.from(panel?.querySelectorAll('details[open][id]') ?? [], item => item.id);
     }
-    // In-chart launches keep the current tab behind the app. Shared project
-    // links without an opener start over the Projects directory.
-    const opener = /^(project|example)-/.test(hash) ? history.state?.demoView : undefined;
-    const view =
-      views.has(opener)
-        ? opener
-        : hash === 'diagnosis' || /^(project|group)-/.test(hash)
-          ? 'projects'
-          : hash === 'meds' || hash === 'labs'
-            ? 'history'
-            : views.has(hash) ? hash : 'summary';
-    const changed = root.dataset.view !== view;
-    root.dataset.view = view;
-    get('#ws-title').textContent = views.get(view)!;
-    for (const panel of panels) panel.hidden = panel.id !== view;
-    for (const tab of tabs) {
-      if (tab.dataset.tab === view) tab.setAttribute('aria-current', 'page');
-      else tab.removeAttribute('aria-current');
-    }
-    if (!opener || changed) scroller.scrollTop = 0;
-    status();
-    window.dispatchEvent(new CustomEvent('chart:navigate', { detail: { view, hash } }));
-    if (landing) {
-      if (focus && hash !== 'startup') shortcut.focus({ preventScroll: true });
-      return;
-    }
-    if (focus && (opening || changed || !document.activeElement?.getClientRects().length))
-      scroller.focus({ preventScroll: true });
-    if (history.state?.chartReturn) return;
-    // Let the workstation finish mounting before a deep link creates its iframe.
-    if (initial && hash.startsWith('project-')) {
-      requestAnimationFrame(() => {
-        if (location.hash === '#' + hash) windows.fromHash(hash);
-      });
-    } else windows.fromHash(hash);
+    if (home && root.dataset.view === 'documents') sheet.docPage = resumePage;
+    return sheet;
   }
 
-  // Native links still work as section jumps when scripts are disabled.
-  root.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const link = (e.target as Element).closest<HTMLAnchorElement>('a');
-    if (!link || link.hasAttribute('data-open-game') || link.target || link.hasAttribute('download')) return;
+  function save(source?: Element, leaving = false) {
+    if (!frame.hidden && !current()) page.sheet = snapshot(source);
+    if (leaving && home && page.sheet) page.sheet.demos = snapshotDemos();
+    history.replaceState({ ...history.state, workstation: page }, '');
+  }
+
+  function write(next: Page, hash: string, replace = false) {
+    const url = location.pathname + location.search + (hash ? '#' + hash : '');
+    if (replace) history.replaceState({ workstation: next }, '', url);
+    else history.pushState({ workstation: next }, '', url);
+    page = next;
+    lastURL = location.href;
+  }
+
+  function appHash(app: WindowView) {
+    if (app.key === 'folder' && document.getElementById('window-' + app.slug)?.dataset.demo &&
+        windows.resolve('project-' + app.slug)?.key !== 'folder') return 'project-' + app.slug + '/overview';
+    return windowHash(app);
+  }
+
+  function launch(app: WindowView, source?: HTMLElement) {
+    if (sameView(current(), app)) return;
+    if (source && !source.closest('.game-window')) openers.set(app.slug, source);
+    save(source);
+    const step = { ...app, parentKey: parentKey() };
+    write({ ...page, trail: [...page.trail, step] }, appHash(app));
+    windows.present(app);
+  }
+
+  // The folder arrow moves up a level. Only traverse when that is the actual predecessor.
+  function up(app: WindowView) {
+    const prior = page.trail[page.trail.length - 2];
+    if (prior && sameView(prior, app)) return returnToParent(current(), 1, () => launch(app));
+    launch(app);
+  }
+
+  function dismiss(close: boolean, toDirectory = false) {
+    if (!current()) return;
+    const start = toDirectory ? 0 : windowStart(page.trail);
+    const step = page.trail[start];
+    const remaining = page.trail.slice(0, start);
+    focusOnReturn = openers.get(step.slug);
+    if (close) windows.close();
+    else windows.toChart();
+    returnToParent(step, page.trail.length - start, () => {
+      const next = { ...page, trail: remaining };
+      write(next, remaining.length ? appHash(remaining[remaining.length - 1]) : page.base, true);
+      render();
+    });
+  }
+
+  function goChart(hash: string, sheet?: Sheet, replace = false) {
+    if (!home && hash === 'summary') return location.assign('/#summary');
+    if (!replace) save();
+    const replacing = replace || (!current() && page.base === hash);
+    // Count chart steps only for a visit that actually started at this desktop.
+    // A direct chart link has no known in-site parent.
+    let desktop = page.desktop;
+    if (hash === 'desktop' || current()) desktop = undefined;
+    else if (!replacing && page.base === 'desktop') desktop = { parentKey: parentKey(), distance: 1 };
+    else if (!replacing && desktop) desktop = { ...desktop, distance: desktop.distance + 1 };
+    write({ base: hash, trail: [], sheet, desktop }, hash, replacing);
+    render();
+  }
+
+  function hideChart(close: boolean) {
+    if (close && !home) return location.replace('/#desktop');
+    const resume = close ? undefined : { base: page.base, sheet: snapshot() };
+    if (close) {
+      window.dispatchEvent(new Event('chart:close'));
+      expand(false);
+      centerChart();
+    }
+    const next: Page = { base: 'desktop', trail: [], resume };
+    const replace = () => {
+      returningDesktop = undefined;
+      write(next, 'desktop', true);
+      render();
+      if (!close) task.focus();
+    };
+    if (!page.desktop || current()) return replace();
+    returningDesktop = next;
+    returnToParent(page.desktop, page.desktop.distance, replace);
+  }
+
+  function readPage(hash: string): Page {
+    const saved = history.state?.workstation as Page | undefined;
+    if (saved) return saved;
+    const app = windows.resolve(hash);
+    if (app) {
+      const game = document.getElementById('window-' + app.slug)?.hasAttribute('data-game');
+      return { base: home ? (game ? 'desktop' : 'projects') : '', trail: [{ ...app, direct: true }] };
+    }
+    return { base: home && (!hash || hash === 'startup') ? 'desktop' : hash, trail: [] };
+  }
+
+  function render(initial = false) {
+    const { base, sheet } = page;
+    const app = current();
+    const landing = base === 'desktop';
+    if (!app) windows.toChart();
+    minimize(landing);
+    if (home && !landing) {
+      const view = base === 'diagnosis' || /^(project|example|group)-/.test(base) ? 'projects'
+        : base === 'meds' || base === 'labs' ? 'history'
+        : views.has(base) ? base : 'summary';
+      root.dataset.view = view;
+      get('#ws-title').textContent = views.get(view)!;
+      for (const panel of panels) panel.hidden = panel.id !== view;
+      for (const tab of tabs) {
+        if (tab.dataset.tab === view) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      }
+      status();
+      scroller.scrollTop = 0;
+      window.dispatchEvent(new CustomEvent('chart:navigate', { detail: { view, hash: base, sheet } }));
+      if (sheet?.docPage && sheet.docPage !== resumePage)
+        scroller.querySelector<HTMLButtonElement>('[data-next]')?.click();
+      if (sheet?.demos) restoreDemos(sheet.demos);
+    }
+    if (sheet && !landing) scroller.scrollTop = sheet.top;
+    if (app) {
+      windows.present(app);
+    } else if (!initial || sheet) {
+      const link = sheet?.link && Array.from(scroller.querySelectorAll('a')).find(a =>
+        a.getAttribute('href') === sheet.link && a.getClientRects().length);
+      const target = focusOnReturn?.getClientRects().length && !focusOnReturn.closest('.ws-tasks') ? focusOnReturn :
+        landing ? (page.resume ? task : shortcut) : link || scroller;
+      if (home || sheet || landing) target.focus({ preventScroll: true });
+    }
+    focusOnReturn = undefined;
+  }
+
+  function navigate(initial = false) {
+    // Older exercise links still lead straight to the two full clinical demos.
+    const hash = location.hash.slice(1).replace(/^example-(smartphrase-builder|preflight-review)$/, 'project-$1');
+    if (hash && location.hash !== '#' + hash) history.replaceState(history.state, '', '#' + hash);
+    const previous = page?.trail.at(-1);
+    page = readPage(hash);
+    if (returningDesktop) {
+      if (page.base === 'desktop' && !current()) {
+        page = returningDesktop;
+        history.replaceState({ workstation: page }, '');
+      }
+      returningDesktop = undefined;
+    }
+    if (previous && !current()) focusOnReturn = openers.get(previous.slug);
+    if (home) startup.enter(hash, initial);
+    lastURL = location.href;
+    render(initial);
+  }
+
+  // Browser Back may restore a same-hash app entry. Render it once even when
+  // the browser also sends hashchange. Leave native article anchors alone.
+  window.addEventListener('popstate', () => navigate());
+  window.addEventListener('hashchange', () => {
+    if (location.href !== lastURL) navigate();
+  });
+
+  root.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a');
+    if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
     if (link.classList.contains('ws-skip')) {
-      e.preventDefault();
-      if (frame.hidden) minimize(false);
+      event.preventDefault();
+      if (current()) windows.toChart();
+      if (frame.hidden) goChart(page.resume?.base ?? 'summary', page.resume?.sheet);
+      else if (current()) goChart(page.base, page.sheet, true);
       scroller.focus();
       return;
     }
-    if (!home || link.origin !== location.origin) return;
-    if (link.pathname !== '/') {
-      // Returning from an article should reopen a filtered list at the same row.
-      const query = scroller.querySelector<HTMLInputElement>('[data-panel]:not([hidden]) input[type=search]');
-      const row = link.closest('details');
-      history.replaceState(
-        {
-          ...history.state,
-          chartReturn: {
-            top: scroller.scrollTop,
-            link: link.getAttribute('href'),
-            game: link.closest<HTMLElement>('[data-game]')?.dataset.game,
-            demo: windows.currentDemo(),
-            query: query?.value,
-            open: !!row?.open,
-            demos: snapshotDemos(),
-          },
-        },
-        '',
-      );
-      try {
-        sessionStorage.setItem('ws-last-article', link.pathname.replace(/\/$/, ''));
-      } catch {}
+    if (link.pathname !== location.pathname) {
+      save(link, true);
+      rememberReturn(link);
       return;
     }
-    if (!link.hash) return;
-    e.preventDefault();
-    if (link.hash !== location.hash) {
-      const state = /^#(example|project)-/.test(link.hash) ? { demoView: root.dataset.view } : null;
-      history.pushState(state, '', link.hash);
-    }
-    navigate();
+    if (!home || !link.hash) return;
+    event.preventDefault();
+    if (current() && link.closest('.case-nav') && root.dataset.view === 'projects')
+      return dismiss(false, true);
+    const hash = link.hash.slice(1);
+    const app = windows.resolve(hash);
+    if (app) launch(app, link);
+    else goChart(hash);
   });
 
   get('.ws-tabs').addEventListener('keydown', (event) => {
@@ -284,59 +403,63 @@ function setupWorkstation() {
     else if (!frame.hidden && root.classList.contains('is-max')) expand(false);
   });
 
-  function restoreList() {
-    const saved = history.state?.chartReturn;
-    if (!home || !saved) return;
-    const panel = get('[data-panel]:not([hidden])');
-    const input = panel.querySelector<HTMLInputElement>('input[type=search]');
-    if (input && saved.query) {
-      input.value = saved.query;
-      input.dispatchEvent(new Event('input'));
-    }
-    const link = Array.from(panel.querySelectorAll('a')).find((a) => a.getAttribute('href') === saved.link);
-    const row = link?.closest('details');
-    if (row && saved.open) row.open = true;
-    restoreDemos(saved.demos);
-    scroller.scrollTop = saved.top;
-    // Project notes can be opened from a game over any chart section.
-    // Restore its folder instead of moving focus to the matching directory row.
-    if (saved.game) windows.fromHash('project-' + saved.game);
-    else if (saved.demo) {
-      const quick = saved.demo.key === 'folder' && location.hash === '#example-' + saved.demo.slug;
-      windows.fromHash((quick ? 'example-' : 'project-') + saved.demo.slug, saved.demo.key);
-    }
-    else link?.focus({ preventScroll: true });
-    const { chartReturn, ...rest } = history.state;
-    history.replaceState(rest, '');
+  // A named return link always reaches its named destination. Use the saved
+  // chart entry only if it actually matches, never an arbitrary history.back().
+  function rememberReturn(link: HTMLAnchorElement) {
+    if (!home) return;
+    const back = { path: link.pathname, base: page.base, app: current()?.slug, key: parentKey(),
+      directory: root.dataset.view === 'projects' && !frame.hidden ? page.trail[0]?.parentKey : undefined };
+    try { sessionStorage.setItem('ws-return', JSON.stringify(back)); } catch {}
+  }
+  function wireReturn() {
+    const back = root.querySelector<HTMLAnchorElement>('.back-link');
+    if (!back || !document.referrer) return;
+    const from = new URL(document.referrer);
+    if (from.origin !== location.origin || from.pathname !== '/') return;
+    try {
+      const ref = JSON.parse(sessionStorage.getItem('ws-return') ?? 'null');
+      if (ref?.path !== location.pathname) return;
+      // No key means the browser cannot identify the originating entry.
+      // Follow the real href in that case, including after section jumps.
+      function pointTo(link: HTMLAnchorElement, key?: string) {
+        if (!key || !parentKey()) return;
+        link.addEventListener('click', event => {
+          if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          returnToParent({ parentKey: key }, 1, () => location.assign(link.href));
+        });
+      }
+      if (ref.app && typeof ref.app === 'string' && /^[\w-]+$/.test(ref.app)) {
+        const link = document.createElement('a');
+        link.href = '/#project-' + ref.app;
+        link.className = 'back-link';
+        link.style.marginInlineStart = '1rem';
+        link.textContent = document.getElementById('window-' + ref.app) ? 'Back to game' : 'Back to demo';
+        back.after(link);
+        pointTo(link, ref.key);
+        if (back.hash === '#projects') pointTo(back, ref.directory);
+      } else if (back.hash === '#' + ref.base || (back.hash === '#projects' && ref.base === 'group-archive')) {
+        pointTo(back, ref.key);
+      }
+    } catch { /* Native named destinations are always available. */ }
   }
 
-  document.documentElement.classList.add('ws-ready');
-  navigate(true);
-  if (home) {
-    window.addEventListener('hashchange', () => navigate());
-    window.addEventListener('pageshow', () => requestAnimationFrame(restoreList));
-  } else {
-    const back = root.querySelector<HTMLAnchorElement>('.back-link');
-    back?.addEventListener('click', (event) => {
-      if (
-        !document.referrer ||
-        event.button ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-      const from = new URL(document.referrer);
-      if (from.origin !== location.origin || from.pathname !== '/' || history.length < 2) return;
-      try {
-        if (sessionStorage.getItem('ws-last-article') !== location.pathname.replace(/\/$/, '')) return;
-      } catch {
-        return;
-      }
-      event.preventDefault();
-      history.back();
-    });
+  // A desktop click behind an app should resume the chart. Compact and
+  // maximized apps make the covered chart inert until they are dismissed.
+  function foregroundChart() {
+    if (!windows.visible() || frame.inert) return;
+    windows.toChart();
+    write({ ...page, trail: [] }, page.base, true);
   }
+  frame.addEventListener('pointerdown', foregroundChart, true);
+  frame.addEventListener('focusin', foregroundChart);
+
+  document.documentElement.classList.add('ws-ready');
+  if (!home) wireReturn();
+  navigate(true);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) navigate();
+    else if (page.sheet && !frame.hidden) scroller.scrollTop = page.sheet.top;
+  });
 }
 setupWorkstation();

@@ -45,8 +45,9 @@
   gap: 5px; color: #fff; user-select: none;
 }
 .ws-bar > svg { width: 22px; height: 22px; }
-.ws-bar b { font: 700 1rem var(--ws-mono); letter-spacing: -.03em; margin: 0 5px; }
+.ws-bar b { font: 700 1rem var(--ws-mono); letter-spacing: -.03em; margin: 0 5px; white-space: nowrap; }
 #ws-title, .game-title { flex: 1; font-size: .9rem; border-left: 1px solid #96cebc; padding-left: 11px; line-height: 1.25; }
+#ws-title { min-width: 0; overflow-wrap: anywhere; }
 .ws-bevel {
   background: var(--ws-chrome); color: var(--ws-ink); border: 1px solid var(--ws-rim);
   box-shadow: inset 1px 1px var(--ws-edge),inset -1px -1px var(--ws-rim);
@@ -55,7 +56,8 @@
 .ws-bevel:active, #ws-start[aria-expanded=true], #ws-task[aria-expanded=true] {
   background:var(--ws-tint); box-shadow: inset 1px 1px var(--ws-rim),inset -1px -1px var(--ws-edge);
 }
-.ws-bar .ws-bevel { width: 31px; height: 27px; display: grid; place-items: center; }
+.ws-bar .ws-bevel { flex: none; width: 31px; height: 27px; display: grid; place-items: center; }
+.ws-bar :is(#ws-close,.game-close):hover { background: #943828; color: white; }
 .ws-bar button svg { width: 15px; height: 15px; fill: currentColor; }
 .is-max #ws-max svg:first-child, #workstation:not(.is-max) #ws-max svg:last-child { display: none; }
 @media (min-width: 881px) and (pointer: fine) {
@@ -113,7 +115,7 @@
 #ws-launcher, #ws-backgrounds {
   position: absolute; bottom: calc(100% - 2px); width: min(270px,100% - 10px); padding: 4px;
   background: var(--ws-chrome); border: 1px solid var(--ws-rim); box-shadow: inset 1px 1px var(--ws-edge), 2px -3px 18px #03283655;
-  font-size: .95rem; max-height: calc(100dvh - 65px); overflow: auto;
+  font-size: .95rem; max-height: calc(100dvh - 65px - env(safe-area-inset-bottom)); overflow: auto;
 }
 #ws-launcher { left: 5px; }
 #ws-launcher > div, #ws-backgrounds header { background: #075954; color: white; padding: .55rem .7rem; display:flex; gap:.5rem; align-items:center; font: 700 1rem var(--ws-mono); }
@@ -175,8 +177,8 @@ html:not(.ws-ready) .ws-scroll > section { border-bottom: 2px solid var(--ws-lin
 @media(max-width:430px) {
   :root { --ws-pad: 14px; }
   .ws-bar > svg, #ws-task svg { display: none; }
-  .ws-bar { padding-left:5px; }
-  .ws-bar b { font-size:.9rem; }
+  .ws-bar { padding-inline: 4px; gap: 3px; }
+  .ws-bar b { font-size:.9rem; margin-inline: 3px; }
   .ws-taskbar .ws-bevel { padding-inline: 5px; }
   .ws-status { font-size:.65rem; }
   .ws-tabs a { font-size: .76rem; }
@@ -188,12 +190,6 @@ html:not(.ws-ready) .ws-scroll > section { border-bottom: 2px solid var(--ws-lin
   .ws-status i { display: none; }
   #ws-title { padding-left: 5px; font-size: .75rem; }
 }
-@media(pointer:coarse) {
-  .ws-bar button.ws-bevel, .ws-tray > button, .ws-taskbar button.ws-bevel, .ws-tray { min-width:44px; min-height:44px; }
-  @media (max-width: 430px) { .ws-tray { gap: 0; } }
-  @media (max-width: 390px) { #ws-clock { display: none; } }
-  .ws-profile > div a { padding-block: 8px; }
-}
 @media(max-height:620px){
   .ws-icons { top: 5px; gap: 1px; max-height: calc(100% - 10px); overflow: hidden auto; }
   .ws-icons :is(a,button) { gap: 3px; padding-block: 4px; }
@@ -201,9 +197,18 @@ html:not(.ws-ready) .ws-scroll > section { border-bottom: 2px solid var(--ws-lin
   .ws-window { max-height:calc(100% - 10px); }
   .ws-profile, .ws-status { display:none; }
   .ws-tabs a { min-height:35px; padding-block:4px; }
-  .ws-taskbar { padding-block:3px; }
+  .ws-taskbar { padding-top: 3px; padding-bottom: max(3px, env(safe-area-inset-bottom)); }
   .ws-bar { padding-block:2px; }
-  .ws-bar button.ws-bevel, .ws-taskbar button.ws-bevel, .ws-tray, .ws-tray > button { min-height:30px; height:32px; }
+  .ws-bar button.ws-bevel, .ws-taskbar button.ws-bevel, .ws-tray, .ws-tray > button { height:32px; }
+}
+/* Preserve the hit area even when compacting the chrome in landscape. */
+@media (pointer:coarse), (max-width:700px), (max-height:520px) {
+  .ws-bar button.ws-bevel, .ws-tray > button, .ws-taskbar button.ws-bevel, .ws-tray,
+  #ws-backgrounds header button { min-width:44px; min-height:44px; }
+  .ws-tabs a, #ws-launcher a, #ws-launcher button { min-height:44px; }
+  .ws-profile > div a { padding-block: 8px; }
+  @media (max-width: 430px) { .ws-tray { gap: 0; } }
+  @media (max-width: 390px) { #ws-clock { display: none; } }
 }
 @media(max-height:430px) {
   /* Keep all five shortcuts in reach on a phone held sideways. */

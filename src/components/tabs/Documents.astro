@@ -14,7 +14,8 @@ const pages = [
       <h2>Résumé</h2>
       <div class="controls" hidden>
         <span role="status" aria-atomic="true">Page 1 of 2</span>
-        <button class="ws-btn" type="button" aria-controls="resume-pages">Page 2 →</button>
+        <button class="ws-btn" type="button" aria-controls="resume-pages" data-next>Page 2 →</button>
+        <button class="ws-btn" type="button" aria-controls="resume-pages" data-zoom>Zoom in</button>
       </div>
     </div>
     <div class="actions">
@@ -50,7 +51,7 @@ const pages = [
           height="1100"
           loading="lazy"
           decoding="async"
-          alt={'Open résumé PDF on page ' + (index + 1) + ' · ' + label}
+          alt={'Résumé page ' + (index + 1) + ' · ' + label}
         />
       </a>
     ))}
@@ -59,14 +60,68 @@ const pages = [
 
 <script>
   const controls = document.querySelector<HTMLElement>('.documents .controls');
-  const pages = document.querySelectorAll<HTMLAnchorElement>('[data-resume-page]');
+  const reader = document.getElementById('resume-pages');
+  const scroller = reader?.closest<HTMLElement>('.ws-scroll');
   const counter = controls?.querySelector('[role="status"]');
-  const toggle = controls?.querySelector('button');
+  const toggle = controls?.querySelector<HTMLButtonElement>('[data-next]');
+  const zoom = controls?.querySelector<HTMLButtonElement>('[data-zoom]');
 
-  if (controls && counter && toggle && pages.length === 2) {
+  if (controls && reader && scroller && counter && toggle && zoom) {
+    // Without JavaScript both images remain links to their respective PDF pages.
+    const pages = Array.from(reader.querySelectorAll<HTMLAnchorElement>('[data-resume-page]'), link => {
+      const sheet = document.createElement('button');
+      sheet.type = 'button';
+      sheet.dataset.resumePage = link.dataset.resumePage;
+      sheet.append(...link.childNodes);
+      link.replaceWith(sheet);
+      return sheet;
+    });
     let page = 1;
+    const labelZoom = () => {
+      const fit = reader.classList.contains('zoomed');
+      zoom.textContent = fit ? 'Fit width' : 'Zoom in';
+      pages.forEach(sheet => {
+        const name = sheet.querySelector('img')!.alt;
+        sheet.setAttribute('aria-label', name + (fit ? ' · Fit width' : ' · Zoom in'));
+      });
+    };
+
+    const resize = (tap?: MouseEvent) => {
+      const sheet = pages[page - 1];
+      const before = sheet.getBoundingClientRect();
+      // Hold the tapped line under the pointer, or keep the top visible line
+      // in place when using the toolbar or keyboard.
+      const pointer = tap && tap.detail > 0;
+      const top = pointer ? tap.clientY : Math.max(before.top, controls.getBoundingClientRect().bottom);
+      const y = Math.min(1, Math.max(0, (top - before.top) / before.height));
+      const x = pointer ? (tap.clientX - before.left) / before.width : 0;
+      reader.classList.toggle('zoomed');
+      labelZoom();
+      const after = sheet.getBoundingClientRect();
+      reader.scrollLeft = pointer ? reader.scrollLeft + after.left + x * after.width - tap.clientX : 0;
+      scroller.scrollTop += after.top + y * after.height - top;
+    };
+
+    zoom.addEventListener('click', () => resize());
+    pages.forEach(sheet => {
+      sheet.addEventListener('click', resize);
+      sheet.addEventListener('keydown', event => {
+        if (!reader.classList.contains('zoomed') || event.altKey || event.metaKey || event.ctrlKey) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          reader.scrollLeft += (event.key === 'ArrowLeft' ? -1 : 1) * reader.clientWidth / 3;
+        }
+      });
+    });
+    scroller.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !reader.classList.contains('zoomed') ||
+          !reader.getClientRects().length) return;
+      event.preventDefault();
+      resize();
+    });
     const showPage = () => {
       pages.forEach((sheet, index) => { sheet.hidden = index + 1 !== page; });
+      reader.scrollLeft = 0;
       counter.textContent = 'Page ' + page + ' of 2';
       toggle.textContent = page === 1 ? 'Page 2 →' : '← Page 1';
       window.dispatchEvent(new CustomEvent('resume:page', { detail: { page } }));
@@ -76,6 +131,13 @@ const pages = [
       showPage();
       toggle.closest('.ws-scroll')?.scrollTo({ top: 0 });
     });
+    window.addEventListener('chart:close', () => {
+      page = 1;
+      reader.classList.remove('zoomed');
+      labelZoom();
+      showPage();
+    });
+    labelZoom();
     showPage();
     controls.hidden = false;
   }
@@ -116,20 +178,32 @@ const pages = [
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ws-pad);
   }
-  [data-resume-page] {
+  #resume-pages :global([data-resume-page]) {
     width: min(100%, 44rem);
     min-width: 0;
     margin-inline: auto;
     border: 1px solid var(--ws-line);
     cursor: zoom-in;
   }
-  [data-resume-page]:hover { opacity: 1; border-color: var(--ws-accent); }
+  #resume-pages :global([data-resume-page]:hover) { border-color: var(--ws-accent); }
+  #resume-pages.zoomed { overflow-x: auto; }
+  #resume-pages.zoomed :global([data-resume-page]:focus-visible) { outline-offset: -4px; }
+  #resume-pages.zoomed :global([data-resume-page]) {
+    width: clamp(48rem, 145cqi, 72rem);
+    cursor: zoom-out;
+  }
   img { display: block; width: 100%; height: auto; }
 
-  @container (max-width: 560px) {
-    .pager, .actions { width: 100%; }
-    .pager { justify-content: space-between; }
-    .actions a { flex: 1; padding-inline: 5px; font-size: .87rem; }
+  @container (max-width: 720px) {
+    .toolbar { padding: .45rem .6rem; gap: .4rem; }
+    .ws-btn { padding-inline: .55rem; font-size: .87rem; min-height: 44px; }
+    .pager:has(.controls:not([hidden])) h2 { position: absolute; clip-path: inset(50%); }
+  }
+  @container (max-width: 540px) {
+    .pager, .actions, .controls { width: 100%; }
+    .controls:not([hidden]) { gap: .35rem; }
+    [role="status"] { margin-right: auto; }
+    .actions a { flex: 1; }
     #resume-pages { padding: 0.4rem; }
   }
   @media (max-height: 500px) {

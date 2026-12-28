@@ -3,8 +3,14 @@ const powerKey = 'emyr-powered-on-v1';
 // Aim at the actual opening in the bezel. The room moves with the machine,
 // but the live workstation behind the glass stays at its native resolution.
 function aimCamera(camera: HTMLElement, room: HTMLElement, glass: HTMLElement) {
-  const { width, height } = camera.getBoundingClientRect();
-  const { left, right, top, bottom } = glass.getBoundingClientRect();
+  // The address bar can move while the zoom is running. Measure the opening
+  // in the camera's own coordinates, undoing its current pan and scale.
+  const width = camera.clientWidth, height = camera.clientHeight;
+  const frame = camera.getBoundingClientRect();
+  const aperture = glass.getBoundingClientRect();
+  const scale = frame.width / width;
+  const left = (aperture.left - frame.left) / scale, right = (aperture.right - frame.left) / scale;
+  const top = (aperture.top - frame.top) / scale, bottom = (aperture.bottom - frame.top) / scale;
   const cx = (left + right) / 2, cy = (top + bottom) / 2;
   // Zoom past the rounded corners, even in portrait or on an ultrawide.
   const zoom = Math.max(width / (right - left), height / (bottom - top)) * 1.08;
@@ -26,6 +32,7 @@ export function mountStartup(shortcut: HTMLElement) {
   const glass = document.getElementById('boot-glass')!;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let timer: ReturnType<typeof setTimeout>;
+  let landscape: boolean;
 
   function close() {
     clearTimeout(timer);
@@ -72,6 +79,7 @@ export function mountStartup(shortcut: HTMLElement) {
   power.addEventListener('click', () => {
     if (!dialog.open || dialog.dataset.phase !== 'standby') return;
     if (motion.matches) return finish();
+    landscape = camera.clientWidth > camera.clientHeight;
     aimCamera(camera, room, glass);
     dialog.dataset.phase = 'starting';
     skip.focus({ preventScroll: true });
@@ -96,8 +104,14 @@ export function mountStartup(shortcut: HTMLElement) {
   motion.addEventListener('change', () => {
     if (motion.matches) finishIfMoving();
   });
-  // A rotated device invalidates the measured aperture.
-  window.addEventListener('resize', finishIfMoving);
+  window.addEventListener('resize', () => {
+    if (dialog.dataset.phase !== 'starting') return;
+    const { clientWidth, clientHeight } = camera;
+    // Finish on rotation. Reframing for a mobile toolbar must not restart
+    // the animation, silence the QRS or mark the intro as already seen.
+    if (!clientWidth || !clientHeight || (clientWidth > clientHeight) !== landscape) return finish();
+    aimCamera(camera, room, glass);
+  });
   window.addEventListener('pagehide', finishIfMoving);
 
   return { enter, open };

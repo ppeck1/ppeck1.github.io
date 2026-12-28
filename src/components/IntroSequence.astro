@@ -59,10 +59,15 @@ import { profile } from '../lib/profile';
   #boot-screen {
     position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
     overflow: hidden; background: transparent; border: 0; color: #edf9f6; font: inherit;
+    --skip-edge: calc(env(safe-area-inset-bottom, 0px) + max(6px, 1.25dvh));
+    --skip-space: calc(var(--skip-edge) + 44px);
   }
   #boot-screen::backdrop { background: transparent; }
   #boot-camera, #boot-room { position: absolute; inset: 0; }
-  #boot-camera { display: grid; place-items: center; padding: 0 0 6dvh; }
+  #boot-camera {
+    display: grid; place-items: center;
+    padding-block: env(safe-area-inset-top, 0px) max(6dvh, var(--skip-space));
+  }
   #boot-room {
     background:
       radial-gradient(circle, #88eadd17 .8px, transparent 1px) center / 19px 19px,
@@ -150,7 +155,7 @@ import { profile } from '../lib/profile';
     background: linear-gradient(#f5f1db, #b7b8ab); border-radius: 1cqw 1cqw 0 0;
   }
   .tower {
-    position: relative; height: 15cqw; padding: 2cqw 3.5cqw;
+    position: relative; height: 15cqw; min-height: 56px; padding: 2cqw 3.5cqw;
     display: grid; grid-template-columns: 24% 1fr 24%; gap: 3cqw; align-items: center;
     background: var(--plastic); border-radius: 1cqw; box-shadow: var(--case-shadow);
   }
@@ -161,7 +166,7 @@ import { profile } from '../lib/profile';
   #boot-power {
     display: flex; align-items: center; justify-content: center; gap: 1.2cqw; min-height: 44px; height: 8cqw;
     color: #062d32; background: linear-gradient(#9ff6da, #6ed4bd);
-    border-radius: 1cqw; font: 700 2.16cqw/1.1 "Segoe UI", system-ui, sans-serif;
+    border-radius: 1cqw; font: 700 max(13px, 2.16cqw)/1.1 "Segoe UI", system-ui, sans-serif;
     box-shadow: inset .3cqw .35cqw #d0ffeb, inset -.35cqw -.42cqw #45a999,
       0 .46cqw #255d5c, 0 .18cqw 0 .8cqw #293d43, 0 -.14cqw 0 1cqw #9a9e96, 0 .48cqw 0 1cqw #fffde5;
     animation: standby 2.6s ease-in-out infinite;
@@ -190,7 +195,7 @@ import { profile } from '../lib/profile';
   .slot i { position: absolute; width: 1cqw; height: .55cqw; bottom: .9cqw; left: 1.5cqw; background: #728578; }
   .vents { height: 2cqw; }
   #boot-skip {
-    position: absolute; bottom: max(1.25dvh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: var(--skip-edge); left: 50%; transform: translateX(-50%);
     min-height: 44px; padding: 0 .85rem; white-space: nowrap; color: #c1dbde; font-size: .9rem; text-shadow: 0 1px 4px #02151f;
   }
   #boot-skip:hover { text-decoration: underline; text-underline-offset: 4px; color: white; }
@@ -224,7 +229,7 @@ import { profile } from '../lib/profile';
   [data-phase=starting] .reflection { animation: reveal .52s 1.87s ease-in-out forwards; }
   [data-phase=starting] #boot-camera { animation: approach 2.15s .46s cubic-bezier(.54,.02,.36,1) both; }
   [data-phase=starting] #boot-skip {
-    animation: reveal .2s 2s forwards; color: white; background: #031823e6; border-radius: 5px;
+    color: white; background: #031823e6; border-radius: 5px;
   }
   [data-phase=starting] #boot-skip:focus-visible { outline: 1px solid #9ec5c6; }
   @keyframes standby { 50% { filter: brightness(1.09); } }
@@ -256,19 +261,32 @@ import { profile } from '../lib/profile';
     .nameplate { height: 15cqw; gap: 1cqw; }
     .nameplate strong { font-size: 4.7cqw; }
     .nameplate span { font-size: 2.95cqw; }
-    #boot-power { height: 12cqw; font-size: 3.33cqw; }
+    #boot-power { height: 12cqw; font-size: max(13px, 3.33cqw); }
     #boot-power svg { width: 4.8cqw; }
   }
   @media (max-height: 560px) and (orientation: landscape) {
-    #boot-camera { padding-bottom: 10dvh; }
-    .pc { width: 94dvh; }
+    /* Leave room for the controls, a 56px tower and 16px of clearance.
+       Monitor and pedestal together are 64.45% of the PC width. */
+    .pc {
+      width: min(94dvh, (100dvh - env(safe-area-inset-top, 0px) - var(--skip-space) - 72px) / .6445);
+    }
     .tower { height: 17cqw; grid-template-columns: 29% 1fr 21%; gap: 2.4cqw; padding: 1cqw 3cqw; }
-    #boot-power { min-height: 0; height: 11.5cqw; font-size: 2.9cqw; }
+    #boot-power { height: 11.5cqw; font-size: max(13px, 2.9cqw); }
     #boot-power svg { width: 4.4cqw; }
     .nameplate { height: 12.4cqw; }
     .nameplate strong { font-size: 3.7cqw; }
     .nameplate span { font-size: 2.28cqw; text-wrap: balance; }
-    #boot-skip { bottom: 0; font-size: .8rem; }
+  }
+  @container (max-width: 430px) {
+    .tower { grid-template-columns: max(100px, 33%) minmax(0, 1fr); padding: 1cqw 4cqw; gap: 4cqw; }
+    .drive { display: none; }
+    #boot-power svg { width: max(14px, 4.4cqw); }
+    .nameplate { min-height: 42px; }
+    .nameplate strong { font-size: max(13px, 4.5cqw); }
+    .nameplate span { font-size: max(10px, 2.8cqw); text-wrap: balance; }
+  }
+  @container (max-width: 250px) {
+    .nameplate span { display: none; }
   }
   @media (pointer:coarse) { kbd { display: none; } }
   @media print { #boot-screen[open], #boot-screen::backdrop { display: none; } }

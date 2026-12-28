@@ -38,7 +38,8 @@ export function mountWorklist(root: HTMLElement) {
   }
   const audience = new URLSearchParams(location.search).get('audience');
   let initial = true;
-  function display(hash: string) {
+  type SavedList = { query?: string; expanded?: string[] };
+  function display(hash: string, saved?: SavedList) {
     const target = document.getElementById(hash);
     // Honor old audience bookmarks only on entry. All projects must always get back to the directory.
     const category = hash.startsWith('group-') ? hash.slice(6) : initial && hash === 'projects' ? audience : null;
@@ -46,15 +47,20 @@ export function mountWorklist(root: HTMLElement) {
     const group = Array.from(directory.querySelectorAll<HTMLElement>('[data-category]'))
       .find(item => item.dataset.category === category);
     scroller.scrollTop = 0;
-    if (group && group.dataset.category !== 'operations') {
+    if (!saved && group && group.dataset.category !== 'operations') {
       const link = group.querySelector<HTMLAnchorElement>('a[data-example]');
       if (link) requestAnimationFrame(() => link.click());
     }
     const item = target?.closest('[data-keywords]');
     allProjects = !!target?.closest('#group-archive') ||
       (hash.startsWith('project-') && !!item && !item.querySelector('[data-featured]'));
-    search.value = '';
+    search.value = saved?.query ?? '';
     filter();
+    if (saved) {
+      for (const row of directory.querySelectorAll<HTMLDetailsElement>('details[id]'))
+        row.open = !!saved.expanded?.includes(row.id);
+      return;
+    }
     if (target && directory.contains(target) && hash !== 'group-archive') {
       if (target.querySelector('[data-demo-link]') || target.closest('[data-open-game]')) return;
       const row = target.closest('details');
@@ -77,13 +83,14 @@ export function mountWorklist(root: HTMLElement) {
     search.focus();
   });
   window.addEventListener('chart:navigate', (event) => {
-    const { view, hash } = (event as CustomEvent<{ view: string; hash: string }>).detail;
-    if (view === 'projects') display(hash);
+    const { view, hash, sheet } = (event as CustomEvent<{ view: string; hash: string; sheet?: SavedList }>).detail;
+    if (view === 'projects') display(hash, sheet);
   });
   root.dataset.ready = '';
   get('.directory-tools').hidden = false;
   selected.hidden = true;
-  const hash = location.hash.slice(1);
+  const page = history.state?.workstation;
+  const hash = page?.base ?? location.hash.slice(1);
   if (document.documentElement.classList.contains('ws-ready') &&
-      (['projects','diagnosis'].includes(hash) || /^(project|group)-/.test(hash))) display(hash);
+      (['projects','diagnosis'].includes(hash) || /^(project|example|group)-/.test(hash))) display(hash, page?.sheet);
 }
