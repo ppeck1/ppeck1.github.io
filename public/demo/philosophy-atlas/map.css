@@ -25,7 +25,7 @@ nav button[data-go="map"] svg{color:var(--gold)}
 .crossing{color:#ebcc89;display:grid;place-items:center;background:#182221;box-shadow:0 0 0 4px #1722229c,0 4px 14px #0b1518;border:1px solid #c5a46c;border-radius:50%;width:clamp(36px,5.4cqi,56px);aspect-ratio:1;z-index:2}
 .crossing:hover,.crossing.lit{background:#f1d493;color:#272317!important;box-shadow:0 0 0 4px #edc77c44}
 .zoom-name{left:50%;top:50%;font:400 5.4cqi/1.05 var(--book);white-space:nowrap;color:#fff6de;pointer-events:none;position:absolute}
-.summit{width:33%;height:28%;border-radius:30%;font:400 clamp(.95rem,3.25cqi,2.3rem)/1.05 var(--book);display:flex;align-items:center;justify-content:center;color:#fffaeb}
+.summit{width:34%;height:28%;border-radius:30%;font:400 clamp(.95rem,3.25cqi,2.3rem)/1.05 var(--book);display:flex;align-items:center;justify-content:center;color:#fffaeb}
 .summit>span{padding:.19em .38em .24em;position:relative;transform:translateY(95%);background:#121814de;border-radius:5px;white-space:nowrap;text-shadow:0 0 5px #000}
 .summit.reading>span,.summit:hover>span{color:#f4d592;box-shadow:inset 0 0 0 1px #dfbc7a}
 .summit.reading svg{position:absolute;left:50%;bottom:calc(100% + .93em);transform:translateX(-50%);filter:drop-shadow(0 1px 3px #171921)}
@@ -65,14 +65,14 @@ nav button[data-go="map"] svg{color:var(--gold)}
  .zoom-name{display:none}
  .summit .small-word{display:inline}
  .summit .wide-word{display:none}
- .summit{font-size:.855rem;height:32%;width:36%}
+ .summit{font-size:.855rem}
  .summit>span{transform:translateY(74%)}
  .summit.lower>span{transform:translateY(64%)}
  .summit.reading svg{bottom:calc(100% + .47rem)}
  .lake-name{top:49.6%}
 }
 @container (max-width:330px){
- .summit{font-size:.8rem}
+ .summit{font-size:clamp(.72rem,4.4cqi,.8rem)}
  .summit.lower>span{transform:translateY(60%)}
  .summit.upper>span{transform:translateY(67%)}
  .summit.reading svg{bottom:calc(100% + .38rem)}
@@ -227,4 +227,129 @@ details.future-list{border:0;border-bottom:1px solid var(--line);padding:0}
 @media(max-width:380px){
  .twin .chart-select{grid-template-columns:63px minmax(0,1fr)}
  .twin .chart-select select{padding-inline:9px 25px}
+}
+
+/* Use the chart's available width, including the smaller desktop split view. */
+.island-button:not(.shore) i{font-style:normal}
+.chart-frame.multi .lake-name{font-size:3cqi;pointer-events:none}
+.island-button b{display:none;font-weight:400}
+.chart-frame .island-button{grid-template-columns:minmax(0,1fr)}
+.island-button i,.hub .hub-name,.star span+span{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere
+}
+.hub-name{min-width:0}
+.star span+span{width:max-content;max-width:100%;padding-block:0}
+.chart-frame .star{width:27%}
+.chart-frame .star.primary{width:29%}
+.chart-frame .initial{font-size:clamp(1rem,4cqi,2rem)}
+.passage.active{stroke:#ffe1a1;stroke-width:5}
+.overflow-passages{border-top:1px solid var(--bronze);display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.overflow-passages .crossing{display:flex;gap:8px;width:auto;max-width:100%;overflow-wrap:anywhere;min-height:40px;aspect-ratio:auto;border-radius:5px;box-shadow:none;padding:5px 9px;font-size:.9rem}
+.atlas-panel,.overflow-passages{overflow-wrap:anywhere}
+.chart-frame .island-button.on-route small{color:#ffdf99}
+.chart-frame .island-button.on-route[data-context] small{color:#c5d8cf}
+@container(max-width:585px){
+ .chart-frame .island-button i{display:none}
+ .chart-frame .island-button b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+ .chart-frame .island-button.shore{font-size:clamp(.82rem,3.85cqi,1.17rem)}
+ .chart-frame .star span+span{font:400 clamp(.8rem,3.65cqi,1.2rem)/1 var(--book)}
+ .chart-frame.multi .island-button:not(.shore){font-size:clamp(.94rem,4.2cqi,1.4rem)}
+ .chart-frame .island-button small{font-size:clamp(.7rem,3.5cqi,.82rem)}
+ .hub .hub-name{font-size:clamp(.95rem,4.25cqi,1.25rem)}
+}
+
+/* An open center for the compass, with a single highlighted route at a time. */
+.chart-frame.ten .island-button:not(.shore){font-size:3.1cqi;line-height:1.02}
+.chart-frame.ten .island-button span{max-width:98%}
+.chart-frame.ten .lake-name{display:block;font-size:3.35cqi;letter-spacing:.04em}
+.ten .passage{opacity:0;transition:opacity .18s}
+.ten .passage.chosen,.ten .passage.active{opacity:1;stroke:#ffd782;stroke-width:3.2}
+.routeKey{border:0;border-top:1px solid #65573c;margin:0}
+.routeKey summary{display:flex;align-items:center;justify-content:flex-start;gap:10px;font:400 .94rem/1.3 var(--sans);color:var(--gold);padding:14px 20px;cursor:pointer}
+.routeKey summary:after{margin-left:auto}
+.routeKey .overflow-passages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));overflow-y:auto;max-height:340px}
+.routeKey .crossing{justify-content:flex-start;text-align:left}
+@container(max-width:635px){
+ .chart-frame.ten .island-button i{display:none}
+ .chart-frame.ten .island-button b{display:block;overflow-wrap:normal}
+ .chart-frame.ten .island-button:not(.shore){font-size:clamp(.93rem,4.45cqi,1.7rem)}
+ .chart-frame.ten .lake-name{font-size:3.95cqi}
+ .chart-frame.ten .island-button small{font-size:clamp(.65rem,3.25cqi,.85rem)}
+}
+@container(max-width:340px){
+ .chart-frame.ten .island-button:not(.shore){font-size:4.87cqi}
+ .chart-frame.ten .island-button span svg{width:11px;bottom:calc(100% - 1px)}
+ .chart-frame.ten .island-button small{font-size:.63rem}
+}
+
+/* Guided readings keep the lake in its familiar orientation. */
+.readingPath .map-sheet{grid-template-columns:minmax(0,1.55fr) minmax(375px,1fr);gap:clamp(26px,3.25vw,62px)}
+.readingPath .map-left{min-width:0}
+.pathMenu{display:block;position:relative;width:min(100%,305px);margin:0 0 8px}
+.pathMenu select.input{font-size:.93rem;padding:9px 36px 9px 13px;min-height:40px;text-overflow:ellipsis;color:var(--gold);background:#211f18;border-color:#857049;width:100%}
+.pathMenu svg{position:absolute;right:15px;pointer-events:none;top:50%;transform:translateY(-50%);color:var(--gold)}
+.guided .offPath{color:#aaa89c;opacity:.72}
+.guided .inPath strong{display:grid;place-items:center;position:absolute;left:50%;bottom:calc(100% + .8cqi);transform:translateX(-50%);width:4.5cqi;aspect-ratio:1;background:#161d1c;border:1px solid var(--gold);border-radius:100%;color:#f6d198;font:400 2.45cqi/1 var(--sans);text-shadow:none}
+.guided .inPath[aria-current=step] strong{color:#241a0a;background:#f3cc88;box-shadow:0 0 16px #e8ba765c}
+.guided .inPath[aria-current=step]{text-shadow:0 0 14px #eebe66;color:#fff8e8}
+.guided .inPath[aria-current=step]:before{content:'';position:absolute;inset:-6% -5%;border-radius:50%;border:1.5px dashed #f2cf90;background:#eec4770b}
+.stopTabs,.pathReader,.pathMove,.responseOptions{display:flex;align-items:center}
+.stopTabs{gap:10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.stopTabs button{flex:1;text-align:center;color:var(--soft);font-size:.9rem;line-height:1.35;padding:4px 0 10px;border-bottom:2px solid transparent}
+.stopTabs small{font-size:.8em;color:var(--gold);letter-spacing:.03em}
+.stopTabs [aria-current=step]{border-color:var(--gold);color:#f1c888}
+.pathPanel h2{scroll-margin-top:140px}
+.pathPanel h2:focus{outline:none}
+.pathPanel p{line-height:1.5;margin:9px 0 14px}
+.pathPanel .linkThought{color:#e5c68d;font:italic 1.34rem/1.25 var(--book)}
+.pathReader{display:flex;width:100%;gap:14px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.pathReader span+span{flex:1;font:400 1.65rem/1.13 var(--book)}
+.pathReader .portrait{width:62px;aspect-ratio:1;border-radius:50%;border:1px solid #937741;mask-image:none;mix-blend-mode:normal}
+.pathReader svg,.pathTools button:first-child{color:var(--gold)}
+.pathTools .linebtn{font-size:.96rem;line-height:1.38;padding-block:11px}
+.pathMove{gap:13px;margin:19px 0}
+.pathMove .btn{flex:1;color:#251d0f;background:#ebc785;text-align:center;min-height:45px}
+.pathMove .btn:hover{background:#ffdfa5}
+.reflection{border-block:1px solid #79603e;padding:16px 0 19px;margin:24px 0 9px}
+.reflection .smallcap{font-size:.78rem;margin-top:0}
+.reflection .closingPrompt{color:var(--ink);font:italic 1.4rem/1.25 var(--book);margin:18px 0 1px}
+.reflection .rethink:empty{display:none}
+.reflection .rethink{margin-bottom:0;color:var(--gold)}
+.responseOptions{align-items:stretch;gap:10px}
+.responseOptions button{border:1px solid #715c39;border-radius:5px;min-height:44px;flex:1;padding:8px 9px;text-align:center;font-size:.91rem}
+.responseOptions button:hover,.responseOptions button[aria-pressed=true]{color:#ffdfa4;background:#322919;border-color:var(--gold)}
+@container (max-width:635px){
+ .guided .inPath strong{width:5.9cqi;font-size:3.35cqi;bottom:calc(100% + .55cqi)}
+}
+@media(min-width:880px){.readingPath .map-left{position:sticky;top:93px}}
+@media(max-width:1030px){.layers{gap:14px}.layers button{font-size:.9rem;gap:6px}.pathMenu{width:min(100%,268px)}}
+@media(max-width:879px){
+ .readingPath .map-sheet{grid-template-columns:minmax(0,1fr);gap:16px}
+ .map-toolbar{flex-wrap:wrap;gap:10px}
+ .layers{justify-content:space-between;width:100%;border-bottom:1px solid var(--line)}
+ .pathMenu{width:100%;margin:0 0 4px}
+ .readingPath .map-key{display:none}
+ .stopTabs small{display:block}
+ .pathPanel .stopTabs{scroll-margin-top:85px}
+}
+@media(max-width:630px){
+ .map-toolbar .layers{gap:5px}
+ .map-toolbar .layers button{display:grid;justify-items:center;gap:5px;line-height:1.2;padding:6px 0 9px;font-size:clamp(.715rem,3.22vw,.93rem)}
+ .pathMenu select.input{font-size:1rem}
+ .readingPath .map-heading p{font-size:.9rem}
+ .readingPath .map-heading h1{font-size:clamp(1.86rem,8.3vw,2.34rem);text-wrap:balance}
+ .stopTabs button{font-size:clamp(.78rem,3.7vw,.94rem)}
+}
+
+/* The two readings meet in the harbor minutes. */
+.pathPanel .handover{color:var(--soft);margin:17px 0}
+.pathMove .btn{line-height:1.35;padding:11px 13px;text-wrap:balance}
+.responseOptions button{line-height:1.4}
+.minutes blockquote.scenario{padding:5px 0 6px 20px;border-left:2px solid var(--gold);color:var(--gold);margin:20px 0}
+.minutes .response{line-height:1.6;color:var(--ink)}
+.minutes .response:empty{display:none}
+.minutes .choices button{text-wrap:pretty}
+.minutes h4{padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:680px){
+ .readingPath .map-heading h1{padding-right:49px;min-height:42px;display:flex;align-items:center}
 }

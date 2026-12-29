@@ -1,13 +1,13 @@
 ---
 title: "Philosophy Atlas"
-description: "Explore 12 questions about change, the self and knowledge. Compare answers from 27 thinkers and trace the evidence behind their connections on an interactive map."
+description: "Explore 33 questions across ten regions of philosophy. Compare arguments from 67 thinkers or follow a reading path through three related cases."
 date: 2026-06-16
 tags: ["philosophy", "learning", "knowledge-architecture", "graph", "static-site", "javascript"]
 status: active
 demo: "/demo/philosophy-atlas/"
 demoLabel: "Open Philosophy Atlas"
 image: "/assets/project-shots/philosophy-atlas/question.jpg"
-imageAlt: "The river question in Philosophy Atlas, with three readings from Heraclitus, Parmenides and Zhuangzi."
+imageAlt: "A river at sunset above the opening question about change and the readings by Heraclitus and Parmenides."
 featured: true
 priority: 6
 portfolioGroup: tools
@@ -20,24 +20,26 @@ You come back to a river the next day. The water has moved on. What makes it the
 
 I built Philosophy Atlas so a reader could make that jump. You can start with a question, compare two answers side by side and follow an idea into a different debate. You can do all of that before you know which philosopher to look up.
 
-## A map of questions
+## What survives loss?
 
-[Open the map](/demo/philosophy-atlas/#map) and switch from **Problems** to **Concepts**. Choose [Substance](/demo/philosophy-atlas/#map/concepts/substance). Two islands light up. One asks what persists when a thing changes. The other asks what it means to be a self.
+A museum has a bronze horse melted down and recast as a bell. The foundry can account for every ounce. The museum records a loss. Both have a ledger to fill in. Which fact would you write down first?
 
-[![Three charted islands surrounded by seven faint, uncharted shores. The map has layers for Problems, Concepts, Thinkers and Lineages.](/assets/project-shots/philosophy-atlas/map.jpg)](/demo/philosophy-atlas/#map)
+[Follow the first path](/demo/philosophy-atlas/#map/paths/loss/1) from the foundry to an apprenticeship list and a missing sailor’s letter. Your first choice changes the questions you get along the way.
 
-Each peak is a question. Each contour represents an answer in the collection. The seven outlined shores show where I plan to expand. Select one to see a proposed question and related reading.
+[![The path from Change and Becoming through Suffering and Liberation to Death and Finitude, with Al-Kindī’s reading of the recast statue.](/assets/project-shots/philosophy-atlas/map.jpg)](/demo/philosophy-atlas/#map/paths/loss/1)
+
+Continue to [Who speaks for us?](/demo/philosophy-atlas/#map/paths/voice/1). Two crews in a fogbound harbor have to choose one person to signal a ferry. By the end, the bell is back. The sculptor supports the decision to recast the horse and objects to the words “We lost nothing” in the minutes. You get to try three ways of rewriting that line.
 
 ## What does a line between two people mean?
 
-I wanted readers to be able to compare ideas across traditions without mistaking a resemblance for evidence that one person influenced another.
+[Open David Hume’s connections](/demo/philosophy-atlas/#map/lineages/self/hume). The dotted line to the Buddha puts two questions side by side. What can Hume find when he looks for a lasting self? What does the Buddha ask us to let go of when we call something “mine”?
 
-[Explore David Hume’s connections](/demo/philosophy-atlas/#map/lineages/self/hume). The solid line to Kant marks a documented connection. The dotted line to the Buddha invites a comparison of their accounts of the self. Select either portrait to examine the arguments and source notes.
+[![David Hume at the center of a diagram connecting him to Zhuangzi, the Buddha, René Descartes and Immanuel Kant. The selected link to the Buddha is labeled as a parallel.](/assets/project-shots/philosophy-atlas/lineages.jpg)](/demo/philosophy-atlas/#map/lineages/self/hume)
 
-[![David Hume at the center of a lineage diagram. Solid, dashed and dotted lines distinguish documented connections, interpretations and parallels.](/assets/project-shots/philosophy-atlas/lineages.jpg)](/demo/philosophy-atlas/#map/lineages/self/hume)
+I wanted readers to see why two ideas might be worth comparing and what evidence we have for a connection. Open **Evidence for this link** to inspect the records behind the comparison. The Atlas makes no claim that Hume encountered the Buddha’s teachings.
 
 ## How I built it
 
-The reader, map and timeline draw from the same structured records. The map places questions and regions automatically as the collection grows. The [Thinkers layer](/demo/philosophy-atlas/#map/thinkers/nagarjuna) also shows when a person appears as historical context for a topic without a separate argument recorded there.
+The reader, [map](/demo/philosophy-atlas/#map) and timeline draw from the same structured records. That lets you follow [a concept across regions](/demo/philosophy-atlas/#map/concepts/substance) or [a thinker across questions](/demo/philosophy-atlas/#map/thinkers/wiredu/power) and return to the argument you started with.
 
-The current edition covers 34 concepts and 32 positions across 12 questions, with work from 27 thinkers. **Original readings** opens 35 topic-specific profiles with historical context, texts and source notes. **Save offline** downloads a single HTML file with the reader, map and readings. The expanded pages on ppeck.me and external references need a connection.
+The Atlas covers 33 questions, 123 arguments and 134 concepts across ten regions. Six guided paths offer a place to start. I used AI-generated illustrations for the landscapes and portraits. **Save offline** downloads the Atlas as one HTML file. External sources and the original pages on ppeck.me still need a connection.
