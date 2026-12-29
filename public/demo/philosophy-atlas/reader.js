@@ -80,26 +80,207 @@ const leads={
  weil:'Can you hear what someone needs before deciding how to help?',
  ambedkar:'Who can choose their work when birth already decides their place?'
 };
-const words=p=>p.card||(tail(p.id)==='lens_suffering'?leads[short(p.held_by)]:gloss[tail(p.id)])||p.label;
+const words=p=>p.id==="position.ibn_arabi.lens_change"?p.label+".":p.card||(tail(p.id)==='lens_suffering'?leads[short(p.held_by)]:gloss[tail(p.id)])||p.label;
 const resolveAnswers=q=>uni([...(q.answered_by||[]),...Object.values(P).filter(p=>p.answers_question===q.id).map(p=>p.id),...list('edges').filter(x=>x.type==='position_answers_question'&&x.target_id===q.id).map(x=>x.source_id)]).map(id=>P[id]).filter(Boolean);
 const answerIndex=new Map(Object.values(Q).map(q=>[q,resolveAnswers(q)]));
 const qAnswers=q=>answerIndex.get(q)||resolveAnswers(q);
 const questionsFor=pid=>Object.values(Q).filter(q=>qAnswers(q).some(p=>p.id===pid));
 const relations=[];
+const evidenceTypes={Documented:'documented',Reported:'report',Interpretation:'interpretation',Hypothesis:'inference'};
+const ideaLabel=kind=>kind[0].toUpperCase()+kind.slice(1);
+const basisLabel=h=>h.status==='no_check_recorded'?'History · No check recorded':
+ h.status==='checked_inconclusive'?'History checked · Inconclusive':
+ h.confidence===h.kind?h.kind:h.kind+' · '+h.confidence;
+function relatedTopic(id,i){
+ if(ATLAS[i]?.philosophers.some(p=>p.id===id))return i;
+ // A named text can lead to another region. One author may have several readings.
+ const target=ATLAS[i]?.positions.find(p=>p.textLink?.to===id)?.textLink.target;
+ return ATLAS.findIndex(s=>s.positions.some(p=>target?p.id===target:p.held_by===id));
+}
 ATLAS.forEach((s,topic)=>{
- for(const e of s.edges){
- if(e.lineage_kind==="structural")continue;
- const a=P[e.source_id]?.held_by||e.source_id,b=P[e.target_id]?.held_by||e.target_id;
- if(!F[a]||!F[b]||a===b)continue;
- const type=e.historicity.startsWith('documented')?'documented':e.lineage_kind.includes('parallel')?'parallel':e.historicity==='inferred'?'inference':e.historicity==='later_report'?'report':'interpretation';
- const pair=[a,b].sort().join('.');
- const existing=relations.find(r=>r.pair===pair&&r.type===type&&topic===r.topic);
- if(existing){existing.records.push(e);continue}
- const label=({opposition:'Opposition',critique:'Critique',reinterpretation:'Reframing',development:'Development',commentarial_transmission:'Commentary'})[e.lineage_kind]||(type==='parallel'?'Parallel':'Comparison');
- relations.push({topic,a,b,pair,type,label,e,records:[e],idx:relations.length});
+ const lookup=new Map(s.edges.map(e=>[e.id,e]));
+ for(const g of s.connections||[]){
+  const {a,b,history,ideas}=g;
+  if(!F[a]||!F[b])continue;
+  const records=g.recordIds.map(id=>lookup.get(id));
+  const pair=[a,b].sort().join('.'),label=ideaLabel(ideas[0].kind),type=history.status==='sourced'?evidenceTypes[history.confidence]:'comparison';
+  relations.push({...g,topic,pair,type,label,e:records[0],records,idx:relations.length});
  }
 });
-const here=()=>{ const key=location.hash.slice(1),id=key.startsWith('map')?key.split('?from=')[1]:key; const start=$('#main').dataset?.start;return Object.hasOwn(Q,id)?id:!key&&Object.hasOwn(Q,start)?start:first };
+
+// Only these public views have addresses. Private choices, searches and the
+// dialog's Back stack stay in memory, outside the URL and browser history.
+let panePage = null, expectedHash = null, landingPage = null;
+const pageHash = () => panePage?.hash ?? location.hash;
+function publicView(kind, region, slug) {
+ const r = regions.find(x => x.key === region);
+ if (kind === 'timeline') {
+  if ((!r && region !== 'all') || !['events','profiles'].includes(slug)) return;
+  const i = r?.i ?? 'all';
+  const dates = (r ? [ATLAS[i]] : ATLAS).flatMap(s => s.timeline);
+  const modes = ['events','profiles'].filter(k => dates.some(e => e.id.endsWith('.expanded_anchor') === (k === 'profiles')));
+  const mode = modes.includes(slug) ? slug : modes[0] || 'events';
+  return {hash:'#timeline/'+region+'/'+mode, path:'timeline:'+i+':'+mode,
+   start:r?.qs[0].id || first, title:(mode==='events'?'Works and events':'Profile dates')+' · '+(r?.land || 'All regions')};
+ }
+ if (!r || !['profile','dossier'].includes(kind)) return;
+ const id = r.thinkers.find(id => short(id) === slug);
+ if (!id || !Object.hasOwn(F,id)) return;
+ const start = r.qs.find(q => q.positions.some(p => p.held_by===id))?.id || r.qs[0].id;
+ return {hash:'#'+kind+'/'+r.key+'/'+short(id), start,
+  path:(kind==='profile'?'person:'+id+':@':'dossier:'+id+':')+r.i,
+  title:name(id)+' · '+(kind==='profile'?'Profile':'Full dossier')+' · '+r.land};
+}
+function readPublicView(hash) {
+ const part = hash.slice(1).split('/');
+ if (part.length === 3) return publicView(...part);
+}
+function viewForPath(path) {
+ const [kind,id,where] = path.split(':');
+ if (kind === 'timeline') {
+  const i = id ?? chartState().region?.i ?? topicIdx;
+  return publicView('timeline',i==='all'?'all':regions[i]?.key,where || 'events');
+ }
+ if (!['person','dossier'].includes(kind) || !Object.hasOwn(F,id)) return;
+ let i;
+ if (kind === 'dossier') i = where;
+ else if (where?.startsWith('@')) i = where.slice(1);
+ else {
+  const p = P[where] || pFor(id);
+  i = ATLAS.findIndex(s => p ? s.positions.some(v => v.id===p.id) : s.philosophers.some(f => f.id===id));
+ }
+ return publicView(kind==='person'?'profile':'dossier',regions[i]?.key,short(id));
+}
+// The background address is private to this history entry. A pasted link
+// instead opens over its own question, even on the single-file edition.
+function knownPage(hash) {
+ if (hash==='') return true;
+ if (typeof hash !== 'string' || !hash.startsWith('#')) return false;
+ if (Object.hasOwn(Q,hash.slice(1))) return true;
+ if (!/^#map(?:\/[a-zA-Z0-9_.-]+){0,4}(?:\?from=[a-z0-9_.-]+)?$/.test(hash)) return false;
+ const [page,from] = hash.split('?from=');
+ if (from && !Object.hasOwn(Q,from)) return false;
+ const [,base,id,more,num] = page.split('/');
+ if (!base) return true;
+ if (!id && (layerKeys.includes(base) || ['all','charted'].includes(base) ||
+  [...regions,...uncharted,...crossings].some(r => r.key===base))) return true;
+ if (base==='paths') return !num && readingPaths.has(id) && (!more || ['1','2','3'].includes(more));
+ if (base==='lineages') {
+  const r = regions.find(r => r.key===id);
+  if (!r || !more) return !!r;
+  const focus = lineageIds(r.i).find(v => short(v)===more);
+  return !!focus && (!num || peers(r.i,focus).some(e => String(e.idx)===num || e.e.id===num || e.records?.some(x=>x.id===num)));
+ }
+ if (base==='thinkers' || base==='concepts') {
+  return !num && Object.keys(base==='thinkers'?F:C).some(k => short(k)===id) &&
+   (!more || regions.some(r => r.key===more));
+ }
+ return !more && crossings.some(p => p.key===base && p.people.some(v => short(v)===id));
+}
+function setAddress(hash, push=false, state=null) {
+ if (hash===location.hash) return false;
+ try {
+  const h = window.history;
+  h[push?'pushState':'replaceState'](state,'',hash || location.href.split('#')[0]);
+  return push;
+ } catch {
+  // Sandboxed previews and some local files permit only fragment navigation.
+  try {
+   expectedHash=hash;
+   if (!push && typeof location.replace==='function') location.replace(hash || '#');
+   else location.hash=hash;
+  } catch {expectedHash=null}
+  return false;
+ }
+}
+function enterView(view, replace) {
+ if (!panePage) panePage = {hash:knownPage(location.hash)?location.hash:'#'+qid, title:document.title, depth:0};
+ if (!panePage.depth) panePage.bottom=location.hash;
+ const pushed = setAddress(view.hash,!replace,{atlasView:view.hash,atlasFrom:panePage.hash});
+ if (pushed) panePage.depth++;
+ document.title=view.title+' · Philosophy Atlas';
+ return pushed;
+}
+function returnToPage(steps,hash,state=null,landing=hash) {
+ // A pasted URL may itself be the bottom entry of a nested dialog.
+ // After traversing those views, close that original one as well.
+ if (steps>0 && location.hash!==landing) {
+  try {expectedHash=landing;landingPage=hash;window.history.go(-steps);return}
+  catch {expectedHash=landingPage=null}
+ }
+ setAddress(hash,false,state);
+}
+function leaveView(traverse) {
+ if (!panePage) return;
+ const {hash,title,depth,bottom}=panePage;
+ panePage=null;
+ document.title=title;
+ returnToPage(traverse?depth:0,hash,null,bottom);
+}
+function paneBack() {
+ if (stack.length<2) return closePane();
+ const old=stack.pop();
+ if (old.view) {
+  const parent=stack.findLast(e => e.view)?.view;
+  if (!parent) leaveView(true);
+  else {
+   const steps=old.pushed && panePage.depth>0 ? 1 : 0;
+   panePage.depth-=steps;
+   returnToPage(steps,parent.hash,{atlasView:parent.hash,atlasFrom:panePage.hash});
+   document.title=parent.title+' · Philosophy Atlas';
+  }
+ }
+ display(true);
+}
+function loadAddress(initial=false) {
+ const hash=location.hash, view=readPublicView(hash);
+ const skip=expectedHash===hash, destination=landingPage;
+ expectedHash=landingPage=null;
+ if (skip) {if (destination!==null) setAddress(destination);return}
+ if (dlg.open) dlg.close();
+ stack=[];panePage=null;
+ if (view) {
+  let from;
+  try {const state=window.history.state;if(state?.atlasView===hash && knownPage(state.atlasFrom))from=state.atlasFrom}catch{}
+  panePage={hash:from ?? '#'+view.start,depth:0};
+ } else if (/^#(profile|dossier|timeline)(?:[/?]|$)/.test(hash)) {
+  setAddress('#'+first);
+ }
+ render();
+ if (view) {
+  panePage.title=document.title;
+  navigate(view.path,true);
+ } else if (!initial) afterNavigation();
+}
+function copyAddress(view) {
+ // File paths can contain usernames. A portable fragment is enough to
+ // identify the same view in any copy of the standalone edition.
+ try {
+  const url=new URL(location.href);
+  if (url.protocol==='https:' || url.protocol==='http:') {
+   url.username=url.password=url.search='';url.hash=view.hash;
+   return url.href;
+  }
+ } catch {}
+ return view.hash;
+}
+async function copyView(button) {
+ const view=stack.at(-1)?.view;
+ if (!view) return;
+ const url=copyAddress(view), note=$('#linkStatus'), field=$('#manualLink');
+ const local=url.startsWith('#');
+ try {
+  await navigator.clipboard.writeText(url);
+  if (stack.at(-1)?.view!==view || !dlg.open) return;
+  field.hidden=true;button.textContent='Copied';
+  note.textContent=local?'Fragment copied. Append it to the address of your atlas file.':'Link copied.';
+ } catch {
+  if (stack.at(-1)?.view!==view || !dlg.open) return;
+  note.textContent=local?'Copy the selected fragment and append it to your atlas file address.':'Copy the selected link.';
+  field.value=url;field.hidden=false;field.focus();field.select();
+ }
+}
+const here=()=>{ const key=pageHash().slice(1),id=key.startsWith('map')?key.split('?from=')[1]:key; const start=$('#main').dataset?.start;return Object.hasOwn(Q,id)?id:!key&&Object.hasOwn(Q,start)?start:first };
 let qid,topicIdx,topic,answers;
 const dlg=$('#dialog'),pane=$('#pane');let stack=[],saved=[];
 try{saved=JSON.parse(localStorage.getItem('lake-reading-v1')||'[]').filter(k=>ALL[k])}catch{}
@@ -107,7 +288,7 @@ const count=()=>$('#count').textContent=saved.length?'('+saved.length+')':'';
 const pin=(id,full=false)=>`<button class="${full?'btn':'square'} bookmark" aria-pressed="${saved.includes(id)}" data-go="pin:${id}" aria-label="${saved.includes(id)?'Remove':'Save'} ${html(name(id))}" title="${saved.includes(id)?'Remove from reading list':'Save to reading list'}">${icon('saved',19,saved.includes(id))}${full?(saved.includes(id)?'Saved':'Save question'):''}</button>`;
 const line=(go,label,note='',cl='')=>`<button class="linebtn ${cl}" data-go="${go}"><span>${html(label)}${note?`<small>${html(note)}</small>`:''}</span>${icon(cl==='current'?'check':'right',16)}</button>`;
 const btn=(go,label)=>`<button class="btn" data-go="${go}">${html(label)}</button>`;
-const relRow=r=>`<button class="relation" data-go="pair:${r.idx}" aria-label="${html(name(r.a)+' and '+name(r.b)+', '+r.label+', '+r.type)}"><span>${html(name(r.a))}</span><span class="wire ${r.type}">${r.label}</span><span>${html(name(r.b))}</span></button>`;
+const relRow=r=>`<button class="relation" data-go="pair:${r.idx}" aria-label="${html(name(r.a)+' and '+name(r.b)+', '+r.label+', '+basisLabel(r.history))}"><span>${html(name(r.a))}</span><span class="wire ${r.type}">${r.label}</span><span>${html(name(r.b))}</span></button>`;
 const card=p=>`<button class="answer" data-go="person:${p.held_by}:${p.id}">${portrait(p.held_by)}<span class="name ${name(p.held_by).length>13?'wide':''}">${html(name(p.held_by))}</span><span class="when">${html(place(p.held_by))} · ${html(period(p.held_by))}</span><span class="thought">${html(words(p))}</span><span class="read">${icon('book',17)} Read argument</span></button>`;
 function render(){
  qid=here();const q=Q[qid];topicIdx=ATLAS.findIndex(s=>s.problem.id===q.parent_problem);topic=ATLAS[topicIdx];answers=qAnswers(q);
@@ -150,7 +331,7 @@ function originalLink(s,id){
  return !s.caseEdition&&s.originalPeople?.includes(id)?`<a href="https://ppeck.me/demo/philosophy-atlas/${s.slug}/people/${short(id)}.html" target="_blank" rel="noopener">Original topic dossier ↗</a>`:'';
 }
 const pFor=(id,idx=topicIdx)=>ATLAS[idx]?.positions.find(p=>p.held_by===id)||Object.values(P).find(p=>p.held_by===id);
-const fRow=(id,idx=topicIdx)=>`<button class="row" data-go="person:${id}:${ATLAS[idx]?.philosophers.some(f=>f.id===id)?'@'+idx:pFor(id,idx)?.id||''}">${portrait(id)}<span><span class="title">${html(name(id))}</span><small>${html(place(id))} · ${html(period(id))}</small></span>${icon('right',16)}</button>`;
+const fRow=(id,idx=topicIdx)=>`<button class="row" data-go="person:${id}:${ATLAS[idx]?.philosophers.some(f=>f.id===id)?'@'+idx:pFor(id,relatedTopic(id,idx))?.id||''}">${portrait(id)}<span><span class="title">${html(name(id))}</span><small>${html(place(id))} · ${html(period(id))}</small></span>${icon('right',16)}</button>`;
 const personList=(ids,idx)=>`<div class="people list">${wrap([...ids].sort((a,b)=>name(a).localeCompare(name(b))),id=>fRow(id,idx))}</div>`;
 function person(id,pid){
  const specific=pid?.startsWith('@')?ATLAS[+pid.slice(1)]:null;
@@ -202,11 +383,12 @@ function conceptRoute(q,id){
 // Sources for these notes concern a named author. The linked profile may
 // use a different work. The note identifies what can be inferred.
 const textualReadings=Object.values(P).filter(p=>p.textLink&&P[p.textLink.target]);
-function sourceTrail(id){
- return wrap(textualReadings.filter(p=>p.id===id||p.textLink.target===id),p=>{
+function sourceTrail(id,omit){
+ return wrap(textualReadings.filter(p=>p.id!==omit&&(p.id===id||p.textLink.target===id)),p=>{
   const ref=p.textLink,src=S[ref.source],next=p.id===id?P[ref.target]:p;
+  const r=relations.find(r=>r.textLink===p.id);
   return detail(ref.title,`<div class="category">${html(ref.kind)}</div><p>${html(ref.copy)}</p>
-  <p class="caption">${articleLink(src.url,ref.locator)}</p>${line(target(next.id),name(next.held_by),next.label)}`);
+  <p class="caption">${articleLink(src.url,ref.locator)}</p>${line(target(next.id),name(next.held_by),next.label)}${r?btn('chart:'+linePath(regions[r.topic],P[id].held_by,r),'See this link on the map'):''}`);
  });
 }
 function pathInvitation(q){
@@ -241,54 +423,18 @@ function concept(id){
  ${qs.length?`<h4>Questions</h4>${wrap(qs,q=>line('question:'+q.id,q.label,conceptRoute(q,id)))}`:''}
  <div class="box">${detail('All concepts',`<div class="controls">${wrap(Object.values(C).sort((a,b)=>a.label.localeCompare(b.label)),x=>btn('concept:'+x.id,x.label))}</div>`)}</div>`;
 }
-const dNames={parallel:'Comparison',interpretation:'Interpretation',documented:'Documented in the atlas',inference:'Inferred connection',report:'Later testimony'};
-const meanings={parallel:'The comparison draws out a resemblance. It gives us no evidence that either thinker encountered the other’s work.',interpretation:'This contrast is an interpretation of two arguments. It makes no claim of direct contact.',documented:'The atlas records a historical or textual connection. Check the works and source notes for each thinker to assess the extent of that link.',inference:'The atlas proposes a line of development. Direct transmission remains uncertain.',report:'This link comes from a later account. Its value depends on how faithfully that account preserves earlier teaching.'};
-const keyExamples={
- 'philosopher.buddha.philosopher.hume':'Hume looks within and finds particular perceptions. The Buddha asks whether any aggregate is fit to be claimed as “mine.” One inquiry concerns identity over time, the other the hold of attachment.',
- 'philosopher.aristotle.philosopher.heraclitus':'For Heraclitus, a river’s identity can depend on the replacement of its water. Aristotle asks what must remain for us to say something has changed.',
- 'philosopher.aristotle.philosopher.parmenides':'Parmenides rejects coming from nothing. Aristotle asks whether something can instead come from a capacity that was already there.',
- 'philosopher.mulla_sadra.philosopher.whitehead':'Mullā Ṣadrā describes motion in substance. Whitehead asks how successive occasions can form an enduring object. These accounts give a different role to continuity.',
- 'philosopher.laozi.philosopher.zhuangzi':'Consider the reversal of opposites in the Daodejing and the reversal of viewpoints in the butterfly dream. What does each reversal reveal?',
- 'philosopher.aristotle.philosopher.nagarjuna':'Aristotle asks what persists when a thing changes. Nāgārjuna asks whether dependence on conditions would even be possible for a thing with a nature entirely its own.',
- 'philosopher.hegel.philosopher.heraclitus':'A flowing river and the transition from being and nothing to becoming both challenge a static description. How far can an image of change explain a logical transition?',
- 'philosopher.buddha.philosopher.shankara':'The Buddha asks whether changing experiences can be claimed as a self. Śaṅkara asks what witnesses them. His argument about memory addresses later Buddhist thinkers.',
- 'philosopher.avicenna.philosopher.descartes':'Ibn Sīnā removes sensory contact in a thought experiment. Descartes calls his beliefs into doubt. Do these different tests establish the same thing about the thinker?',
- 'philosopher.hume.philosopher.zhuangzi':'Hume searches for a constant self among changing experiences. Zhuangzi asks which perspective could settle who is dreaming.',
- 'philosopher.aristotle.philosopher.descartes':'Aristotle asks what makes a body alive. Descartes asks what he can know of himself while doubting the existence of a body.',
- 'philosopher.dennett.philosopher.james':'James follows the felt continuity of experience. Dennett looks at how a story can make someone intelligible across time.',
- 'philosopher.al_ghazali.philosopher.descartes':'Al-Ghazālī describes a loss of trust in the sources of his knowledge. Descartes deliberately tests his beliefs by doubting them. What restores confidence in each account?',
- 'philosopher.gettier.philosopher.socrates':'Socrates presses a speaker to explain a claim to knowledge. Gettier asks how a belief might pass a test of justification yet owe its truth to luck.',
- 'philosopher.descartes.philosopher.sextus_empiricus':'Sextus describes a practice of leaving questions open when opposing reasons balance. Descartes uses doubt to find a claim that survives it.',
- 'philosopher.descartes.philosopher.hume':'What could the act of thinking establish by itself? Compare the certainty that I exist now with the claim that I have remained the same thinker over time.',
- 'philosopher.dignaga.philosopher.gettier':'Dignāga asks how cognition arises through perception and inference. Gettier asks how a justified belief can be true by accident. What must a reliable account of knowing exclude?',
- 'philosopher.popper.philosopher.sextus_empiricus':'A skeptic can withhold assent. Popper asks how a test could expose a theory to failure. Would the same evidence call for both responses?',
- 'philosopher.descartes.philosopher.popper':'Descartes seeks a starting point that survives every doubt. Popper asks how a conjecture can be tested even if certainty remains out of reach.',
- 'philosopher.aristotle.philosopher.mulla_sadra':'Aristotle asks what persists when a thing changes. Mullā Ṣadrā takes the question further. Could the very substance of a thing be in motion?',
- 'philosopher.aristotle.philosopher.hegel':'Aristotle describes change in terms of potentiality and actuality. Hegel places becoming at the center of the relation between being and nothing.',
- 'philosopher.chalmers.philosopher.dennett':'Would a complete account of what the brain does explain what an experience feels like? These two accounts disagree about what remains to be explained.',
- 'philosopher.dennett.philosopher.descartes':'Descartes begins with the thinking subject. Dennett questions the need for a single inner observer and asks how our stories give the self its unity.',
- 'philosopher.pyrrho.philosopher.sextus_empiricus':'Our access to Pyrrho is indirect. Sextus describes a later skeptical practice in which opposing arguments can lead to suspension of judgment.',
-
- 'philosopher.heraclitus.philosopher.parmenides':'Heraclitus asks how something can persist by changing. Parmenides asks whether what necessarily exists could ever change. Their answers turn on what it means to stay the same.',
- 'philosopher.heraclitus.philosopher.zhuangzi':'The river makes us ask how a pattern persists. The butterfly dream makes us ask who is judging the change. Both unsettle a fixed picture of identity, in different ways.',
- 'philosopher.parmenides.philosopher.zhuangzi':'Parmenides looks for what reason can establish independently of appearances. Zhuangzi asks what grounds we have for privileging one appearance over another.',
- 'philosopher.bergson.philosopher.whitehead':'Bergson starts from the continuity of lived time. Whitehead describes events coming into being. Both give process a central place.'};
-function connectionText(r){
- if(!r)return '';
- if(ATLAS[r.topic].caseEdition||r.e.id.startsWith('rel.path.'))return r.e.notes;
- if(r.pair==='philosopher.descartes.philosopher.hume'&&ATLAS[r.topic].problem.id==='problem.knowledge')return 'Descartes finds a certainty in the experience of doubting. Hume asks what sort of assurance a series of past observations can supply about tomorrow.';
- if(r.pair==='philosopher.hume.philosopher.kant')return ATLAS[r.topic].problem.id==='problem.self'?'Hume finds a succession of perceptions when he looks within. Kant asks what makes it possible to take those experiences as belonging to one mind.':'Hume asks what experience alone can tell us about causes. Kant asks which concepts must already be at work for experience to be possible.';
- return keyExamples[r.pair]||r.e.notes;
+function readingText(r){
+ return wrap(r.ideas,(idea,j)=>`${j?'<h4>'+ideaLabel(idea.kind)+'</h4>':''}<p>${html(idea.explanation)}</p>`);
 }
 function pairContent(a,b,r){
- const key=[a,b].sort().join('.'),note=r?connectionText(r):keyExamples[key];
- return `<div class="note"><span>${r?dNames[r.type]+' · '+r.label:'Reader comparison'}</span>${note?`<p>${html(note)}</p>`:''}<p class="caption">${r?meanings[r.type]:'These positions address the same question. No direct link between them is recorded here.'}</p></div>`;
+ if(!r)return '<div class="note"><span>Reader comparison</span><p>These positions address the same question. The Atlas has no separate connection recorded for this pair here.</p></div>';
+ return `<div class="note"><span>${r.label} · ${html(r.history.kind)}</span>${readingText(r)}</div>`;
 }
 function relationDetail(index){
  const r=relations[index],{a,b,topic:i}=r;
  return `<div class="smallcap">${html(ATLAS[i].problem.label)}</div><h3>${html(name(a))} &amp; ${html(name(b))}</h3>${pairContent(a,b,r)}${edgeEvidence(r)}
- ${wrap([a,b],id=>`${fRow(id,i)}<p>${html(words(pFor(id,i)))}</p><div class="box"></div>`)}
- ${detail('Source notes',wrap([a,b],id=>`<h4>${html(name(id))}</h4><p>${html(context(id,ATLAS[i]).texts_and_transmission)}</p>${sources(id,ATLAS[i])}`))}`;
+ ${wrap([a,b],id=>`${fRow(id,i)}<p>${html(words(pFor(id,relatedTopic(id,i))))}</p><div class="box"></div>`)}
+ ${detail('Source notes',wrap([a,b],id=>`<h4>${html(name(id))}</h4><p>${html(context(id,ATLAS[relatedTopic(id,i)])?.texts_and_transmission||'')}</p>${sources(id,ATLAS[relatedTopic(id,i)])}`))}`;
 }
 function compare(ai=0,bi=1,questionId=qid){
  const question=Q[questionId],topicIdx=ATLAS.findIndex(s=>s.problem.id===question.parent_problem),topic=ATLAS[topicIdx],answers=qAnswers(question);
@@ -300,15 +446,25 @@ function compare(ai=0,bi=1,questionId=qid){
  const ties=relations.filter(r=>r.topic===topicIdx&&r.pair===[...ids].sort().join('.'));
  const r=ties.find(t=>t.type==='documented')||ties[0];
  return `<h3>${html(question.label)}</h3><div class="half compare" data-question="${question.id}">${wrap(pair,side)}</div>${pairContent(...ids,r)}${r?edgeEvidence(r):''}
- ${wrap(ties.filter(v=>v!==r),v=>line('pair:'+v.idx,'Also in this region',dNames[v.type]+' · '+v.label))}
+
  ${detail('Compare the arguments',`<div class="tworeads">${wrap(pair,i=>`<section><h4>${html(name(answers[i].held_by))}</h4>${closeReading(answers[i],topic)}</section>`)}</div>`)}
  ${detail('Where readings differ',wrap(pair,i=>`<h4>${html(name(answers[i].held_by))}</h4><p>${html(argue(answers[i])[2])}</p>`))}`;
 }
 const topicTabs=(target,i,includeAll=false,mode='')=>ATLAS.length>4?`<label class="select topicSelect"><select class="input" aria-label="Region" data-region="${target}" data-mode="${mode}">${wrap([...(includeAll?[['all','All regions']]:[]),...ATLAS.map((s,j)=>[String(j),s.problem.label])],([v,label])=>`<option value="${v}" ${v===String(i)?'selected':''}>${html(label)}</option>`)}</select>${icon('down',14)}</label>`:`<div class="tabset">${wrap([...(includeAll?[['all','All topics']]:[]),...ATLAS.map((s,j)=>[String(j),s.problem.label])],([v,t])=>`<button aria-pressed="${v===String(i)}" data-go="change:${target}:${v}">${html(t)}</button>`)}</div>`;
-function links(i){
+function links(i,mode='all'){
  const items=relations.filter(r=>r.topic===+i);
- return `<div class="spread"><h3>Connections</h3></div><div class="controls">${btn('concept:'+(ATLAS[i].concepts[0]?.id||Object.keys(C)[0]),'Concept map')}${btn('net:'+i,'Concepts & schools')}${btn('matrix','By tradition')}</div>${topicTabs('links',i)}
- <p class="caption">Choose a pair to read why their ideas are linked.</p><div class="legend"><span>Documented or reported</span><span>Interpretation</span><span>Parallel</span></div>${wrap(items,relRow)}`;
+ const groups={
+  all:['All',()=>true],
+  disputes:['Disagreements',r=>r.ideas.some(v=>['tension','opposition','critique'].includes(v.kind))],
+  historical:['Historical evidence',r=>r.type!=='comparison'],
+  debates:['Competing readings',r=>r.history.debate]
+ };
+ if(!Object.hasOwn(groups,mode))mode='all';
+ const choices=Object.entries(groups).filter(([k,[label,f]])=>k===mode||items.some(f));
+ const shown=items.filter(groups[mode][1]);
+ return `<div class="spread"><h3>Connections</h3></div><div class="controls">${btn('concept:'+(ATLAS[i].concepts[0]?.id||Object.keys(C)[0]),'Concept map')}${btn('net:'+i,'Concepts & schools')}${btn('matrix','By tradition')}</div>${topicTabs('links',i,false,mode)}
+ <div class="controls by-kind">${wrap(choices,([k,[label,f]])=>`<button class="btn" aria-pressed="${k===mode}" data-go="links:${i}:${k}">${label} · ${items.filter(f).length}</button>`)}</div>
+ <p class="caption">${mode==='disputes'?'Opposition marks incompatible answers. Critique identifies an objection. Tension marks competing approaches to a question, even when the thinkers never debated each other.':'A label describes how the arguments fit together. Open the pair to see what the historical sources establish.'}</p>${wrap(shown,relRow)||'<p>No matches in this region.</p>'}`;
 }
 function matrix(){
  if(ATLAS.length>4)return `<h3>Across traditions</h3><p>Open a region to meet its thinkers. Numbers count the profiles in this collection only.</p>
@@ -381,20 +537,22 @@ function route(path){
  case 'concept':return ['Concept map',concept(a)];
  case 'pair':return ['Connection',relationDetail(a)];
  case 'compare':return ['Compare views',compare(a,b,c)];
- case 'timeline':return ['Timeline',timeline(a??topicIdx,b)];
- case 'links':return ['Relationship map',links(a??topicIdx)];
+ case 'timeline':return ['Timeline',timeline(a??chartState().region?.i??topicIdx,b)];
+ case 'links':return ['Relationship map',links(a??topicIdx,b)];
  case 'cell':return ['Across traditions',`<div class="smallcap">${html(ATLAS[b].problem.label)}</div><h3>${html(V[a].label)}</h3>${personList(ATLAS[b].philosophers.filter(f=>f.civilization===a).map(f=>f.id),b)}`];
  case 'matrix':return ['Coverage',matrix()];
  case 'search':return ['Search the atlas',`<input id="find" type="search" class="input" autocomplete="off" placeholder="Search the atlas" aria-label="Search the atlas"><div class="list" id="hits">${results('')}</div>`];
  case 'saved':return ['Your bookmarks',savedList()];
  case 'reset':return ['Clear reading list?',`<p>Remove all saved items from this browser?</p><div class="controls">${btn('back','Cancel') }${btn('confirm','Remove all')}</div>`];
- case 'about':return ['About & sources',`<h3>Philosophy Atlas</h3><p>Paul Peck’s Philosopher Lake asks how people across traditions have approached recurring questions. Each perspective is a reading of an argument. Open a profile to see its historical setting, textual sources and limits.</p><h4>About this edition</h4><p>Read the story behind the Atlas on <a href="https://ppeck.me/projects/philosophy-atlas/" target="_blank" rel="noopener">ppeck.me</a>. Ten regions share one map. Six reading paths connect three cases each. The paths are editorial comparisons, and the questions below each scenario are present-day applications. A reading path can draw connections without implying historical contact. The archive’s broad regional groupings are a starting point. For example, Amo’s education in Europe and his West African origins both matter. Seven regions follow three chapters of a fictional case. Choices are private to this page and reset when the page reloads. These cases are exercises in interpretation. The question prompts and summaries are editorial paraphrases. Each close reading names a passage or study. Links may lead to the text or to scholarly background. Objections and replies are reconstructions. The examples, connections across traditions and systems exercises are invitations to test an idea. The timeline uses the atlas’s approximate dates. Groupings reflect the collection’s coverage.</p><h4>Artwork</h4><p>The map groups questions by topic. Each contour represents one answer in the collection. Choose a crossing to see the arguments a thinker makes in two different regions. The Concepts and Thinkers layers show where an entry appears. Lineages labels the kind of evidence behind each link. The landscapes and portraits were generated with OpenAI image generation for this edition. The portraits are imaginative illustrations. They do not establish what anyone looked like.</p><h4>Further reading</h4>${wrap(Object.entries(readings),([k,v])=>`<p><a href="${v[3]}" target="_blank" rel="noopener">${html(name('philosopher.'+k))} · Stanford Encyclopedia of Philosophy</a></p>`)}<div class="controls">${btn('matrix','Explore coverage') }${btn('export','Export reader data')}</div>`];
+ case 'about':return ['About & sources',`<h3>Philosophy Atlas</h3><p>Paul Peck’s Philosopher Lake asks how people across traditions have approached recurring questions. Each perspective is a reading of an argument. Open a profile to see its historical setting, textual sources and limits.</p><h4>About this edition</h4><p>Read the story behind the Atlas on <a href="https://ppeck.me/projects/philosophy-atlas/" target="_blank" rel="noopener">ppeck.me</a>. Ten regions share one map. Six reading paths connect three cases each. The paths are editorial comparisons, and the questions below each scenario are present-day applications. A reading path can draw connections without implying historical contact. The archive’s broad regional groupings are a starting point. For example, Amo’s education in Europe and his West African origins both matter. Seven regions follow three chapters of a fictional case. Choices are private to this page and reset when the page reloads. These cases are exercises in interpretation. The question prompts and summaries are editorial paraphrases. Each close reading names a passage or study. Links may lead to the text or to scholarly background. Objections and replies are reconstructions. The examples, connections across traditions and systems exercises are invitations to test an idea. The timeline uses the atlas’s approximate dates. Groupings reflect the collection’s coverage.</p><h4>Reading the connections</h4><p>The relationship describes an editorial reading. Agreement can coexist with criticism on another point. A synthesis tries two ideas together. The line on the map tells you what kind of historical evidence is available. “Comparison only” leaves the history open. The evidence panel distinguishes an inconclusive check from a pair with no check recorded. Extension and complement describe ways to read two ideas together. Development requires a documented link. A documented reading or reply establishes engagement with a text, even when the interpretation remains contested.</p><h4>Editorial process</h4><p>AI assisted with drafting and revising the text, organizing records and writing code. AI proposed and cross-checked the labels for 187 original comparisons. These labels are editorial judgments. The review count covers AI checks and does not certify personal verification by Paul Peck. Automated checks trace answers to questions and citations to source records. They cannot decide whether a reading is convincing. Use the linked passages to test it.</p><h4>Artwork</h4><p>The map groups questions by topic. Each contour represents one answer in the collection. Choose a crossing to see the arguments a thinker makes in two different regions. The Concepts and Thinkers layers show where an entry appears. Lineages labels the kind of evidence behind each link. The landscapes and portraits were generated with OpenAI image generation for this edition. The portraits are imaginative illustrations. They do not establish what anyone looked like.</p><h4>Further reading</h4>${wrap(Object.entries(readings),([k,v])=>`<p><a href="${v[3]}" target="_blank" rel="noopener">${html(name('philosopher.'+k))} · Stanford Encyclopedia of Philosophy</a></p>`)}<div class="controls">${btn('matrix','Explore coverage') }${btn('export','Export reader data')}</div>`];
  }
  throw Error('Unknown route '+key);
 }
 function display(restore=false){
  const entry=stack.at(-1),[title,content]=route(entry.path);
- pane.innerHTML=`<div class="modalhead">${stack.length>1?`<button class="inline" data-go="back">${icon('left',15)}Back</button>`:''}<h2 id="dialogtitle" tabindex="-1">${html(title)}</h2><button class="square" data-go="close" aria-label="Close">${icon('close',20)}</button></div><div class="panecontent">${content}</div>`;
+ const share=entry.view?'<button type="button" class="inline copyLink" data-go="copyLink">Copy link</button>':'';
+ const feedback=entry.view?'<div id="linkStatus" class="caption" role="status"></div><input class="input" id="manualLink" aria-label="Link for copying" readonly hidden>':'';
+ pane.innerHTML=`<div class="modalhead">${stack.length>1?`<button class="inline" data-go="back">${icon('left',15)}Back</button>`:''}<h2 id="dialogtitle" tabindex="-1">${html(title)}</h2>${share}<button class="square" data-go="close" aria-label="Close">${icon('close',20)}</button></div><div class="panecontent">${feedback}${content}</div>`;
  if(restore&&entry.picks)for(const el of pane.querySelectorAll('[data-trad]')){
   el.value=entry.picks[+el.dataset.trad];
   for(const box of el.closest('section').querySelectorAll('[data-choice]'))box.hidden=box.dataset.choice!==el.value;
@@ -406,14 +564,15 @@ function display(restore=false){
  if(restore&&entry.focus)Array.from(pane.querySelectorAll('[data-go]')).find(n=>n.dataset.go===entry.focus)?.focus({preventScroll:true});
 }
 function navigate(path,replace=false){
- if(replace)stack.pop();
- else if(stack.length)Object.assign(stack.at(-1),{top:dlg.scrollTop,term:$('#find')?.value,focus:document.activeElement.dataset.go,details:Array.from(pane.querySelectorAll('details')).map(n=>n.open)});
- stack.push({path});display();
+ const old=replace?stack.pop():null, view=viewForPath(path);
+ if(!replace&&stack.length)Object.assign(stack.at(-1),{top:dlg.scrollTop,term:$('#find')?.value,focus:document.activeElement?.dataset?.go,details:Array.from(pane.querySelectorAll('details')).map(n=>n.open)});
+ const pushed=view && (enterView(view,replace) || old?.pushed);
+ stack.push({path:view?.path||path,view,pushed});display();
 }
-function closePane(){if(dlg.open)dlg.close();stack=[]}
+function closePane(leaving=false){if(dlg.open)dlg.close();stack=[];leaveView(!leaving)}
 document.querySelector(".skip").addEventListener("click",e=>{e.preventDefault();$("#main").focus()});
 function jump(id){
- closePane();
+ closePane(true);
  if(chartState().active||here()!==id)location.hash=id;
  else{window.scrollTo(0,0);$('#main').focus({preventScroll:true})}
 }
@@ -433,16 +592,16 @@ document.addEventListener('click',e=>{
  case 'reflect':return choosePerspective(id,+go.split(':')[2]);
  case 'respond':return chooseReading(Q[id],go.split(':')[2]);
  case 'restart':return navigate('case:'+restartCase(id),true);
- case 'back':if(stack.length<2)return closePane();stack.pop();return display(true);
+ case 'back':return paneBack();
+ case 'copyLink':return copyView(n);
  case 'close':return closePane();
  case 'home':return jump(first);
- case 'map':return goChart();
- case 'chart':return goChart(id);
+ case 'map':case 'chart':closePane(true);return goChart(id);
  case 'question':return jump(id);
  case 'pin':saved=saved.includes(id)?saved.filter(k=>k!==id):[...saved,id];persist();if(stack.at(-1)?.path==='saved')display();return;
  case 'confirm':saved=[];persist();stack.pop();return display();
  case 'change':return navigate(go.slice(7),true);
- case 'export':return download('Philosophy-Atlas-reader',{edition:'Philosophy Atlas · Harbor readings',basedOn:'https://ppeck.me/demo/philosophy-atlas/',topics:ATLAS,planned:uncharted.map(({id,land})=>({id,label:land})),prompts:questions,summaries:gloss,editorialReadings:readings});
+ case 'export':return download('Philosophy-Atlas-reader',{edition:'Philosophy Atlas · Connections and evidence',basedOn:'https://ppeck.me/demo/philosophy-atlas/',topics:ATLAS,planned:uncharted.map(({id,land})=>({id,label:land})),prompts:questions,summaries:gloss,editorialReadings:readings});
  case 'downloadSaved':return download('Philosophy-Atlas-reading-list',saved.map(id=>ALL[id]));
  case 'term':$('#find').value=id;$('#hits').innerHTML=results(id);$('#find').focus();return;
  default:return navigate(go);
@@ -456,12 +615,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!dlg.open&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate('search')}
  if(e.key==='Enter'&&e.target.id==='find')$('#hits button')?.click();
 });
-window.addEventListener('hashchange',()=>{closePane();render();afterNavigation()});
+window.addEventListener('hashchange',()=>loadAddress());
 
 
 // Source notes, cross-tradition comparisons and practical readings.
 const articleLink=(url,title)=>/^https:\/\//.test(url||'')?`<a target="_blank" rel="noopener noreferrer" href="${html(url)}">${html(title)} ↗</a>`:html(title);
-function cited(s,refs){
+function cited(s,refs,linked){
  const local=(a,k)=>a.find(x=>x.id===k);
  const find=k=>local(s.sources,k)||S[k];
  return wrap(uni(refs||[]),k=>{
@@ -469,7 +628,9 @@ function cited(s,refs){
   const refs=c?c.source_ids:[k];
   return `<div class="sourceItem">${c?`<p>${html(c.claim)}</p>`:''}${wrap(refs,key=>{
    const v=find(key);
-   return v?`<div>${v.type==='locator'?'':html(v.author)+' · '}${articleLink(v.url,v.title)}${v.year?' · '+html(v.year):''}</div>`:'<span>Source pending review</span>';
+   const repeat=linked&&v?.url&&linked.has(v.url);
+   if(linked&&v?.url)linked.add(v.url);
+   return v?`<div>${v.type==='locator'?'':html(v.author)+' · '}${repeat?html(v.title):articleLink(v.url,v.title)}${v.year?' · '+html(v.year):''}</div>`:'<span>Source pending review</span>';
   })}</div>`
  });
 }
@@ -479,8 +640,25 @@ function edgeNote(e,s){
  return `<section class="trace"><span class="smallcap">${label}</span>${e.reviewNote?`<p>${html(e.reviewNote)}</p>`:''}${cited(s,e.source_refs)||'<p>No source attached to this relationship. Treat the link as provisional.</p>'}</section>`;
 }
 function edgeEvidence(r){
- const s=ATLAS[r.topic], group=r.records||[r.e];
- return `<details class="basis"><summary>Evidence for this link${group.length>1?' · '+group.length+' records':''}</summary>${wrap(group,(e,j)=>`<div data-record="${html(e.id)}">${group.length>1?`<span class="recordNo">${j+1} / ${group.length} · ${html(e.type.replaceAll('_',' '))}</span>`:''}<b>${html(name(e.source_id))} → ${html(name(e.target_id))}</b>${edgeNote(e,s)}${group.length>1?`<small class="recordID">${html(e.id)}</small>`:''}</div>`)}</details>`;
+ const s=ATLAS[r.topic],h=r.history,d=h.debate;
+ const source=h.url?articleLink(h.url,h.title):'';
+ const readings=d?`<details class="debate"><summary>Competing readings</summary>
+ <h4>${html(d.question)}</h4>
+ <section><p>${html(d.first)}</p><div class="caption">${source}</div></section>
+ <section><p>${html(d.second)}</p><div class="caption">${articleLink(d.url,d.title)}</div></section>
+ <p class="try">${html(d.test)}</p></details>`:'';
+ // Keep each claim once, including claims behind records stored in both directions.
+ const seen=new Set([h.url,d?.url].filter(Boolean)),titles=new Set([h.title,d?.title]),refs=uni(r.records.flatMap(e=>e.source_refs)).filter(id=>{
+  const v=s.sources.find(x=>x.id===id);
+  if(!v?.url)return true;
+  if(titles.has(v.title))return false;
+  titles.add(v.title);return true;
+ });
+ const historical=`<section class="trace"><span class="smallcap">${html(basisLabel(h))}</span><p>${html(h.summary)}</p>${d?'<p class="caption">Open Competing readings above for both sources.</p>':source}</section>`;
+ const prompts=wrap(r.prompts||[],t=>`<p class="try">${html(t)}</p>`);
+ const markers=wrap(r.records,e=>`<span hidden data-record="${html(e.id)}"></span>`);
+ return `${readings}<details class="basis"><summary>Evidence for this link</summary>${markers}${historical}
+ ${refs.length?`<section class="trace"><span class="smallcap">Selected passages</span>${cited(s,refs,seen)}</section>`:''}${prompts}</details>`;
 }
 function network(i){
  const s=ATLAS[i];

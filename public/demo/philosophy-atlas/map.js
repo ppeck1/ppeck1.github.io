@@ -351,7 +351,7 @@ function lineageHome(k,preferred){
    ||matches.find(r=>peers(r.i,k).length)||matches[0];
 }
 function chartState(){
- const [key,slug,person,more,num]=location.hash.slice(1).split('?')[0].split('/');
+ const [key,slug,person,more,num]=pageHash().slice(1).split('?')[0].split('/');
  const state={active:key==='map',layer:layerKeys.includes(slug)?slug:'problems'};
  const {layer}=state;
  if(layer==='paths')return {...state,...pathState(person,more)};
@@ -359,7 +359,7 @@ function chartState(){
   const region=regions.find(r=>r.key===person)||regions[topicIdx]||regions[0];
   const ids=lineageIds(region.i),k=ids.find(id=>short(id)===more)||ids.sort((a,b)=>peers(region.i,b).length-peers(region.i,a).length)[0];
   const edges=peers(region.i,k),neighbors=uni(edges.map(e=>peer(e,k)));
-  const relation=edges.find(e=>e.e.id===num||e.records?.some(rec=>rec.id===num)||e.idx===Number(num))||edges.find(e=>e.type==='documented')||edges[0];
+  const relation=edges.find(e=>e.e.id===num||e.records?.some(rec=>rec.id===num)||e.idx===Number(num))||edges[0];
   return {...state,region,k,edges,neighbors,relation};
  }
  if(layer!=='problems'){
@@ -532,18 +532,18 @@ function tracePanel(state){
  ${wrap(match,r=>stopContent(layer,k,r))}`;
 }
 const evidence={
- documented:['Documented','#f0cc83',''],pending:['Documentation pending','#dfb7a7','5 6'],report:['Later testimony','#f0cc83','8 4'],
- interpretation:['Interpretation','#a4d3bd','12 6'], inference:['Inferred','#bcbce3','10 6 2 6'],parallel:['Parallel','#aad7ef','2 8']
+ documented:['Documented','#f0cc83',''],report:['Later testimony','#f0cc83','8 4'],
+ interpretation:['Scholarly reading','#a4d3bd','12 6'],inference:['Hypothesis','#d4b2ee','10 6 2 6'],comparison:['Comparison only','#aad7ef','2 8']
 };
-const evidenceKey=e=>e.type==='documented'&&!e.e.source_refs?.length?'pending':e.type;
-const description=e=>e.type==='parallel'?'Parallel · No contact assumed':html(e.label)+' · '+evidence[evidenceKey(e)][0];
+const evidenceKey=e=>e.type;
+const description=e=>html(e.label+' · '+e.history.kind);
 const linePath=(r,k,e)=>'lineages/'+r.key+'/'+short(k)+(e?'/'+(e.e.id||e.idx):'');
 function lineageChart({region:r,k,neighbors,relation,edges}){
  if(!k)return detailChart(r);
  const n=neighbors.length,dense=n>6,cy=dense?132:390,h=dense?335+285*Math.ceil(n/3):880;
  let art=`<g stroke="#cfb374" fill="none" opacity=".24"><circle cx="500" cy="${cy}" r="132"/><circle cx="500" cy="${cy}" r="142" stroke-dasharray="3 10"/><ellipse cx="500" cy="${cy}" rx="339" ry="282" stroke-dasharray="4 10"/></g>`;
  const node=(id,x,y,cl,go,aux)=>`<button class="star ${cl}" title="${html(name(id))}" data-go="${go}" style="${pos(x,y,h)}" aria-label="${html(name(id))} · ${html(aux)}">${portrait(id)}<span>${html(name(id))}</span></button>`;
- let buttons=node(k,500,cy,'primary','person:'+k+':@'+r.i,'Open profile');
+ let buttons=node(k,500,cy,'primary','person:'+k+':@'+relatedTopic(k,r.i),'Open profile');
  neighbors.forEach((id,j)=>{
   // A six-point orbit leaves room for a two-line caption at phone widths.
   // Larger families branch into rows instead of reducing the tap targets.
@@ -571,16 +571,15 @@ function lineagePanel({region:r,k,edges,relation:e}){
  const selectors=`<div class="twin">${filters}${focus}</div>`;
  const additional=`<button class="whole archive-link" data-go="net:${r.i}">${icon('idea')}Concept and school connections</button>
  <button class="whole archive-link" data-go="links:${r.i}">${icon('grid')}All relationships in this region</button>`;
- const contextOnly=k&&!r.people.includes(k)?`<p>Context only. No argument by ${html(name(k))} is recorded in this region.</p>`:'';
+ const contextOnly=k&&relatedTopic(k,r.i)!==r.i?`<p class="caption">${html(name(k))} appears here through a source note from another region.</p>`:k&&!r.people.includes(k)?`<p>Context only. No argument by ${html(name(k))} is recorded in this region.</p>`:'';
  if(!e)return selectors+(k?`<h2>${html(name(k))}</h2>${contextOnly}<p>No connections to other thinkers are charted for this profile in ${html(r.land)}.</p>${btn('person:'+k+':@'+r.i,'Read profile')}`:'<p>No thinkers have been charted here yet.</p>')+additional;
- const other=peer(e,k),common=e.type==='parallel'||e.label==='Opposition';
- const note=connectionText(e)||meanings[e.type];
+ const other=peer(e,k);
  return `${selectors}${contextOnly}
  <div class="category" style="--level:${evidence[evidenceKey(e)][1]}">${description(e)}</div>
- <h2>${html(name(e.a))} ${common?'&amp;':'and'} ${html(name(e.b))}</h2><p>${html(note)}</p>
- ${typeof edgeEvidence==='function'?edgeEvidence(e):''}
+ <h2>${html(name(e.a))} &amp; ${html(name(e.b))}</h2>${readingText(e)}
+ ${edgeEvidence(e)}
  <div class="controls">${btn('pair:'+e.idx,'Arguments and sources')}${btn('chart:'+linePath(r,other,e),'Follow '+name(other))}</div>
- ${sourceTrail(pFor(k,r.i)?.id)}
+ ${sourceTrail(pFor(k,relatedTopic(k,r.i))?.id,e.textLink)}
  <h3>Connections to ${html(name(k))}</h3>
  ${wrap(edges,edge=>`<button class="edge-row" data-go="chart:${linePath(r,k,edge)}" aria-pressed="${edge===e}">${portrait(peer(edge,k))}<span>${html(name(peer(edge,k)))}<small>${description(edge)}</small></span>${edge===e?icon('check',16):''}</button>`)}
  ${additional}`;
@@ -638,7 +637,7 @@ function mapPage(s){
   :s.guide?.exercise?'Part 2 of 2 · Follow three disputes, then decide what belongs in the harbor records.'
   :layer==='lineages'&&!s.edges.length?'Choose a region and a thinker to explore recorded connections.':layer!=='problems'?layers[layer][2]:region?'Choose a question to compare its answers.':plan?'An uncharted shore marks a planned topic.':pass?'Follow a thinker from one problem to the next.':layers.problems[2];
  const panel=layer==='paths'?pathPanel(s):s.match?tracePanel(s):layer==='lineages'?lineagePanel(s):region?regionPanel(region):plan?planPanel(plan):pass?passPanel(pass,k):overviewPanel();
- const from=location.hash.split('?from=')[1];
+ const from=pageHash().split('?from=')[1];
  const direct=s.guide&&!Object.hasOwn(Q,from);
  const back=direct?s.q:Q[qid],jumpLabel=direct?'Open question':'Resume reading';
  const global=layer==='problems'&&!region&&!pass&&!plan;
@@ -700,4 +699,4 @@ function markOnChart(node){
 for(const kind of ['pointerover','focusin'])document.addEventListener(kind,event=>markOnChart(event.target));
 for(const kind of ['pointerout','focusout'])document.addEventListener(kind,event=>markOnChart(event.relatedTarget));
 if($('#main').dataset?.openMap&&!location.hash)location.hash='#map/'+$('#main').dataset.openMap;
-render();
+loadAddress(true);

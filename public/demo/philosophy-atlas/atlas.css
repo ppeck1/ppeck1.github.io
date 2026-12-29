@@ -267,3 +267,19 @@ footer .offline{margin-left:22px;text-decoration:none}footer .offline:hover{text
 .pathInvite:hover>span,.pathReader:hover>span{color:var(--gold)}
 .extraLens{margin:22px 0;border-left:2px solid #b89863;padding:4px 0 1px 18px}
 .extraLens p{margin-top:6px}
+
+/* The line describes the available evidence. The words describe the argument. */
+.wire.comparison{--stroke:dotted}
+.by-kind .btn[aria-pressed=true]{background:var(--gold);color:#181912;border-color:var(--gold)}
+.debate,.debate *{min-width:0;overflow-wrap:anywhere}
+.debate summary,.debate a{color:var(--gold)}
+.debate section{margin:1em 0;padding:0 0 0 1em;border-left:2px solid #d5b478}
+.debate section+section{border-color:#a4d3bd}
+.debate section p{margin:0 0 .5em}
+.debate .caption,.basis .caption{line-height:1.6}
+.debate .try,.basis .try{font-style:italic;color:#eddbb7}
+.basis .sourceItem+.sourceItem{padding-top:12px}
+.basis .sourceItem div{font:400 .88rem/1.55 var(--sans)}
+.basis .trace>a{font:400 .9rem/1.55 var(--sans)}
+.basis .trace p,.debate p{font-size:1.15rem;line-height:1.46}
+@media(max-width:480px){.by-kind{gap:7px}.by-kind .btn{padding:9px 11px}.relation .wire{font-size:.77rem;gap:4px}.relation>span{min-width:0;overflow-wrap:anywhere}}
