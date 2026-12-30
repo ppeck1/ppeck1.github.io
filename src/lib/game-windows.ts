@@ -92,6 +92,7 @@ export function mountDesktopWindows(root: HTMLElement, navigation: Navigation) {
                 navigation.syncDemo(view);
               };
               child.addEventListener('hashchange', sync);
+              child.addEventListener('atlas:destination', sync);
             }
           });
         } else media.title = frame.getAttribute('aria-label') + (key === 'wiki' ? ' wiki' : practice ? ' practice garden' : ' game');
