@@ -7,8 +7,8 @@ test('directory entries go straight to their activity without redirecting author
   assert.equal(directoryDemo('/demo/smartphrase-builder/'), '/demo/smartphrase-builder/?example=follow-up');
   assert.equal(directoryDemo('/demo/preflight-review/'), '/demo/preflight-review/#emr');
   assert.equal(directoryDemo('/demo/preflight-review/#leo'), '/demo/preflight-review/#leo');
-  assert.equal(directoryDemo('https://ppeck.me/mathcards/?v=0.34.0&build=152f3303'),
-    '/demo/mathcards/index.html?v=0.34.0&build=152f3303#card/population-sample');
+  assert.equal(directoryDemo('https://ppeck.me/mathcards/?v=0.35.0&build=c7754700'),
+    '/demo/mathcards/index.html?v=0.35.0&build=c7754700#card/population-sample');
   assert.equal(directoryDemo('/demo/productivity-methods-atlas/'), '/demo/productivity-methods-atlas/#playground-value-stream-lean');
   assert.equal(directoryDemo('https://github.com/ppeck1/project-atlas/releases'), undefined);
   assert.equal(directoryDemo('https://bigpeckturestudio.com/'), 'https://bigpeckturestudio.com/');
@@ -29,7 +29,7 @@ test('local demos keep their entry point, query and fragment in the desktop', as
       assert.ok((await stat('public' + base + 'index.html')).isFile());
     }
   }
-  for (const suffix of ['?v=0.34.0&build=152f3303','#card/ratio-scale']) {
+  for (const suffix of ['?v=0.35.0&build=c7754700','#card/ratio-scale']) {
     const route = demoRoute('https://ppeck.me/mathcards/' + suffix);
     assert.equal(route.url, '/demo/mathcards/index.html' + suffix);
     assert.equal(route.slug, 'mathematical-expression-atlas');

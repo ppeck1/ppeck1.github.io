@@ -6,7 +6,7 @@ status: active
 draft: false
 github: https://github.com/ppeck1/mathcards
 repo: ppeck1/mathcards
-demo: https://ppeck.me/mathcards/?v=0.34.0&build=152f3303
+demo: https://ppeck.me/mathcards/?v=0.35.0&build=c7754700
 demoLabel: Open the atlas
 pinned: true
 featured: false
@@ -32,7 +32,7 @@ The result is a browser-based field notebook: short stories beside working calcu
 
 ## Try a lesson
 
-Open the 30-second lesson and change one input. Watch how the formula and diagram respond together.
+Four portions take 300 g of flour. If two more people come to dinner, how much more flour will you need? Open the 30-second lesson and move the slider from four to six. Watch what changes and what stays at 75 g per person.
 
 For a different kind of map, [explore the Code Language Library](/demo/code-language-library/) to see how programming languages, runtimes and tools fit together.
 
@@ -86,20 +86,22 @@ That modularity matters because the front-end design is still developing. I want
 
 ## Which version opens here?
 
-The workstation runs a snapshot of the Mathematical Expression Atlas, **v0.34.0** (build `152f3303`). The lesson and the full atlas use the same copy, so you can repeat the examples here even as the public repository changes.
+The workstation carries the **0.35.0 public beta** ([build c7754700](https://github.com/ppeck1/mathcards/tree/c7754700)). I keep a snapshot here so the examples are repeatable. The [live atlas](https://ppeck.me/mathcards/) follows the latest published version.
 
 ## Current state
 
-Version 0.34.0 contains 367 draft cards: 175 quantitative lessons and 192 guided introductions, with 1,839 worked examples and 3,613 searchable reference entries. These are bounded introductions, with room to deepen each subject.
+Six learning paths help you choose a first lesson. The collection includes 175 interactive models and 192 guided introductions, with 1,839 worked examples and 3,613 searchable reference entries.
 
-This remains a working learning prototype with an unfinished visual design. Automated checks cover model boundaries, connected calculations and representative browser interactions. Physical-phone and Safari testing, spoken screen-reader review, and independent mathematical and pedagogical review are still ahead.
+Try a prediction, compare the result with your guess, then save the experiment in Notebook. In the Workbench, link the two inputs and try x = 3. Applying the same functions in opposite orders gives 49 on one curve and 19 on the other.
 
-The design follows a discipline that also matters in clinical informatics and healthcare AI: declare the inputs, state the model's limits, and validate its behavior before publishing.
+The lessons are teaching drafts. Automated checks cover the calculations, keyboard navigation and saved experiments. I’m still gathering feedback from learners and mathematics reviewers and checking the experience on physical devices and with screen readers.
+
+The same discipline matters in clinical informatics and healthcare AI. I want to know which inputs a model uses, where its assumptions stop holding and how its results were checked.
 
 The purpose is personal and practical: make mathematics easier to explore as a language for describing what changes, what relates, and what can be inferred under stated conditions.
 
 ## Explore
 
 - [Source code on GitHub](https://github.com/ppeck1/mathcards)
-- [Build manifest](https://github.com/ppeck1/mathcards/blob/main/dist/build-manifest.json) and [v0.34.0 release record](https://github.com/ppeck1/mathcards/blob/main/docs/RELEASE_0_34_0.md)
+- [Build manifest](https://github.com/ppeck1/mathcards/blob/main/dist/build-manifest.json) and [0.35.0 beta release notes](https://github.com/ppeck1/mathcards/blob/main/docs/RELEASE_0_35_0.md)
 - [Read why I started building it](/blog/math-as-description/)
