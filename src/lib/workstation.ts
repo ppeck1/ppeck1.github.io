@@ -10,7 +10,7 @@ function setupWorkstation() {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const frame = get('.ws-window');
   const desktop = get('.ws-desktop');
-  const windows = mountDesktopWindows(root, { launch, up, dismiss });
+  const windows = mountDesktopWindows(root, { launch, syncDemo, up, dismiss });
   const scroller = get('.ws-scroll');
   const launcher = get('#ws-launcher');
   const start = get('#ws-start');
@@ -221,6 +221,15 @@ function setupWorkstation() {
     const step = { ...app, parentKey: parentKey() };
     write({ ...page, trail: [...page.trail, step] }, appHash(app));
     windows.present(app);
+  }
+
+  // The iframe already owns the history step. Only update the shareable URL and
+  // saved lesson here, retaining the parent key used by the window's Close button.
+  function syncDemo(app: WindowView) {
+    const step = current();
+    if (step?.slug !== app.slug || step.key === app.key) return;
+    step.key = app.key;
+    write(page, appHash(app), true);
   }
 
   // The folder arrow moves up a level. Only traverse when that is the actual predecessor.

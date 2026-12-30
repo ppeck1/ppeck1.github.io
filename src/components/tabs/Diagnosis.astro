@@ -37,7 +37,10 @@ const subjects = categories.map(({ key, title, items }) => ({
   key, title, rows: items.map(item => item.project),
 }));
 if (clinicalCases.length) subjects.splice(1, 0, { key: 'operations', title: 'Hospital operations', rows: clinicalCases });
-const featured = new Set([...selected.map(item => item.project.key), 'hospital-break-coverage']);
+// The Atlas already has a complete exercise in its standalone demo.
+const atlas = byKey.get('productivity-methods-atlas');
+if (atlas) subjects.find(group => group.key === 'workflow')?.rows.unshift(atlas);
+const featured = new Set([...selected.map(item => item.project.key), 'hospital-break-coverage', 'productivity-methods-atlas']);
 const groups = archiveGroups.map(({ id, title, keys }) => ({
   id, title, rows: keys.flatMap(key => byKey.get(key) ?? []),
 })).filter(group => group.rows.length);
@@ -80,17 +83,26 @@ const keywords = (id: string) => {
             {items.map(row => {
               const exercise = selected.find(item => item.project === row)?.example;
               const launch = directoryDemo(row.demoUrl);
+              const direct = !exercise && launch;
               const [name, prompt] = folderLabels[row.key] ?? [row.title, row.description];
               return (
-                <div class="project-entry" data-keywords={keywords(row.key)}>
-                  <a class="item" href={exercise ? '#project-' + row.key : row.writeupUrl}
-                    id={exercise ? undefined : 'project-' + row.key} data-example={exercise?.slug}
+                <div class="project-entry" data-keywords={keywords(row.key)} id={direct ? 'project-' + row.key : undefined}>
+                  <a class="item" href={exercise ? '#project-' + row.key : launch || row.writeupUrl}
+                    id={exercise || direct ? undefined : 'project-' + row.key} data-example={exercise?.slug}
                     data-demo-link={launch} data-featured={featured.has(row.key) ? '' : undefined}>
-                    <svg class="pixel" aria-hidden="true"><use href={exercise ? '#folder-demo' : '#efolder'} /></svg>
+                    <svg class="pixel" aria-hidden="true"><use href={exercise || direct ? '#folder-demo' : '#efolder'} /></svg>
                     <span><strong>{name}</strong><small>{prompt}</small></span>
                     <em>{launch ? 'Open demo' : exercise ? 'Try example' : 'Read case'}</em>
                   </a>
-                  {exercise && <a class="directory-case" href={row.writeupUrl} aria-label={`Full case for ${name}`}>Full case</a>}
+                  {(exercise || direct) && <a class="directory-case" href={row.writeupUrl} aria-label={`Full case for ${name}`}>Full case</a>}
+                  {direct && <div class="archive-body">
+                    <p>{row.description}</p>
+                    <div class="links">
+                      <a href={row.demoUrl} data-demo-launch>{row.demoLinkLabel}</a>
+                      <a href={row.writeupUrl} data-project-case>Full case</a>
+                      {row.githubUrl && <a href={row.githubUrl} target="_blank" rel="noopener">GitHub ↗</a>}
+                    </div>
+                  </div>}
                 </div>
               );
             })}

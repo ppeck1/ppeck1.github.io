@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { demoRoute, directoryDemo } from '../src/lib/demo-routes.mjs';
 
 const { outputText } = ts.transpileModule(
   readFileSync(new URL('../src/lib/window-history.ts', import.meta.url), 'utf8'),
@@ -28,6 +29,31 @@ test('workstation URLs preserve the public app link and distinguish each game vi
   for (const key of ['poster', 'play', 'trailer', 'wiki'])
     assert.equal(windowHash(media(key)), 'project-tilth/' + key);
   assert.equal(windowHash({ ...media('play'), practice: 'living' }), 'project-tilth/practice-living');
+});
+
+test('shared Atlas addresses restore the exact lesson without a saved workstation entry', () => {
+  const { windowHash, atlasView } = setup();
+  const slug = 'productivity-methods-atlas';
+  const path = '/demo/' + slug + '/';
+  for (const id of ['top', 'visual-cognitive-load-redesign', 'playground-cynefin-ooda',
+    'playground-value-stream-lean', 'case-time-blocking', 'map', 'gc_method_value-stream-mapping']) {
+    const url = path + (id === 'top' ? '' : '#' + id);
+    const hash = windowHash({ slug, key: demoRoute(url).url });
+    assert.equal(hash, 'project-' + slug + '/' + id);
+    const restored = atlasView(slug, hash.split('/')[1]);
+    assert.equal(restored.slug, slug);
+    assert.equal(restored.key, url);
+  }
+  assert.equal(atlasView(slug, 'playground-value-stream-lean').key, directoryDemo(path));
+  assert.equal(windowHash({ slug, key: 'folder' }), 'project-' + slug);
+});
+
+test('Atlas targets cannot change the demo path or capture other project views', () => {
+  const { atlasView } = setup();
+  for (const id of ['', 'overview', 'wiki', 'playground-../outside', 'case-foo?new=1',
+    'case-foo%2Fother', 'https://example.org', 'case-foo#other'])
+    assert.equal(atlasView('productivity-methods-atlas', id), undefined);
+  assert.equal(atlasView('tilth', 'playground-value-stream-lean'), undefined);
 });
 
 test('resuming the same view avoids duplicate steps while distinct lessons stay reachable', () => {

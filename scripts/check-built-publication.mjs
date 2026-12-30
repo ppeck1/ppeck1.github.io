@@ -203,7 +203,8 @@ assert.ok(pigeonCase.includes('/pigeon-eviction/privacy/') && !pigeonCase.includ
 assert.ok(caseLinks(archive).includes('bag_of_holding'), 'Keep the evidence workbench in the archive');
 const featured = [...directory.matchAll(/<a\b[^>]*\bdata-featured\b[^>]*>/g)].map(([a]) => a.match(/href="([^"]+)"/)[1]);
 assert.deepEqual(featured, ['#project-smartphrase-builder', '#project-preflight-review',
-  '/projects/hospital-break-coverage/', '#project-project-atlas', '#project-resume-tailor', '#project-mathematical-expression-atlas']);
+  '/projects/hospital-break-coverage/', '/demo/productivity-methods-atlas/#playground-value-stream-lean',
+  '#project-project-atlas', '#project-resume-tailor', '#project-mathematical-expression-atlas']);
 assert.ok(directory.includes('/projects/canon-hospital-los-application-project/'), 'Keep the hospital proposal available');
 assert.ok(archive.indexOf('id="group-games"') > archive.indexOf('id="group-tools"'));
 for (const link of caseLinks(home)) {
@@ -235,7 +236,7 @@ assert.ok(!selected.includes('data-project-audience'), 'The old ordering buttons
 const primaryLinks = [...directory.matchAll(/<a\b[^>]*\bdata-example="([^"]+)"[^>]*>/g)];
 assert.equal(primaryLinks.length, 5);
 const archivedDemos = [...archive.matchAll(/<a\b[^>]*\bdata-demo-link="([^"]+)"[^>]*>/g)];
-assert.equal(archivedDemos.length, 6, 'Keep all archive browser apps directly accessible');
+assert.equal(archivedDemos.length, 5, 'Keep all archive browser apps directly accessible');
 for (const [tag, url] of archivedDemos) {
   const route = demoRoute(url.replaceAll('&amp;', '&'));
   assert.ok(route && tag.includes('href="' + url + '"'), 'Check the archive demo link for ' + url);
@@ -261,6 +262,13 @@ const atlasDemoPath = '/demo/productivity-methods-atlas/';
 const atlasProject = await readFile(`dist${atlasProjectPath}index.html`, 'utf8');
 const atlasBlog = await readFile(`dist${atlasBlogPath}index.html`, 'utf8');
 const atlasDemo = await readFile(`dist${atlasDemoPath}index.html`, 'utf8');
+const atlasSource = 'https://github.com/ppeck1/productivity-methods-atlas';
+const workflow = directory.split('data-category="workflow"')[1].split('data-category=')[0];
+assert.ok(workflow.includes(`href="${atlasDemoPath}#playground-value-stream-lean"`) &&
+  workflow.includes(`href="${atlasProjectPath}"`), 'Keep the queue and full case together under Workflow tools');
+assert.ok(atlasProject.includes(`href="${atlasSource}"`) && atlasProject.includes(`"codeRepository":"${atlasSource}"`),
+  'Link the public Atlas source in the project and its structured data');
+const atlasCases = JSON.parse(atlasDemo.match(/<script id="atlas-data" type="application\/json">([\s\S]*?)<\/script>/)[1]).cases;
 assert.ok(atlasProject.includes(`href="${atlasBlogPath}"`), 'Atlas project must link to the field note');
 assert.ok(atlasBlog.includes(`href="${atlasProjectPath}"`), 'Atlas field note must link to the project');
 for (const page of [atlasProject, atlasBlog]) {
@@ -268,6 +276,9 @@ for (const page of [atlasProject, atlasBlog]) {
   for (const fragment of ['playground-cynefin-ooda', 'visual-cognitive-load-redesign', 'playground-value-stream-lean']) {
     assert.ok(page.includes(`href="${atlasDemoPath}#${fragment}"`), `Atlas writeup is missing ${fragment}`);
     assert.ok(atlasDemo.includes(`href="#${fragment}"`), `Atlas demo Overview is missing ${fragment}`);
+    const [kind, ...parts] = fragment.split('-');
+    const record = atlasCases.find(item => item.id === parts.join('-'));
+    assert.ok(record?.[kind === 'playground' ? 'model' : 'visual'], `Missing Atlas destination ${fragment}`);
   }
 }
 const preflightPath = '/projects/preflight-review/';

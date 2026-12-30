@@ -1,5 +1,5 @@
 import { bindDemoLinks, createDemoWindow, demoTarget } from './demo-windows';
-import type { WindowView } from './window-history';
+import { atlasView, type WindowView } from './window-history';
 import { demoName, demoRoute, directoryDemo } from './demo-routes.mjs';
 import { positionable } from './window-position';
 
@@ -8,6 +8,7 @@ type PracticeMode = 'cozy' | 'living';
 
 type Navigation = {
   launch(view: WindowView, source?: HTMLElement): void;
+  syncDemo(view: WindowView): void;
   up(view: WindowView): void;
   dismiss(close: boolean): void;
 };
@@ -76,6 +77,22 @@ export function mountDesktopWindows(root: HTMLElement, navigation: Navigation) {
             delete media.dataset.loading;
             if (loading && currentKey === key) loading.hidden = true;
             bindDemoLinks(media, (slug, url) => navigation.launch({ slug, key: url }));
+            const child = media.contentDocument?.defaultView;
+            if (demo === 'productivity-methods-atlas' && child) {
+              // Follow the exercise inside the same frame, including browser Back.
+              // Re-key the cache so reopening the original link cannot show another lesson.
+              const sync = () => {
+                if (frame.hidden || media.hidden || loaded.get(currentKey) !== media) return;
+                const view = atlasView(demo, child.location.hash.slice(1) || 'top');
+                if (!view || view.key === currentKey) return;
+                loaded.delete(currentKey);
+                loaded.get(view.key)?.remove();
+                loaded.set(view.key, media);
+                currentKey = view.key;
+                navigation.syncDemo(view);
+              };
+              child.addEventListener('hashchange', sync);
+            }
           });
         } else media.title = frame.getAttribute('aria-label') + (key === 'wiki' ? ' wiki' : practice ? ' practice garden' : ' game');
         media.addEventListener('load', () => {
@@ -272,6 +289,8 @@ export function mountDesktopWindows(root: HTMLElement, navigation: Navigation) {
         return { slug, key };
       }
       if (!demoName(slug)) return;
+      const lesson = prefix === 'project' && file && atlasView(slug, file);
+      if (lesson) return lesson;
       const target = document.getElementById('project-' + slug);
       const source = target?.matches('[data-project-key]') ? root.querySelector<HTMLElement>('.directory [data-example="' + slug + '"]')
         : target?.querySelector<HTMLElement>('a[data-demo-link]');

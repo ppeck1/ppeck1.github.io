@@ -8,7 +8,7 @@ export const folderLabels: Record<string, [string, string]> = {
   'resume-tailor': ['Resume Tailor', 'Match a job requirement to evidence from a résumé.'],
   'mathematical-expression-atlas': ['Math Atlas', 'Change one crate’s weight and compare two averages.'],
   'bag_of_holding': ['Bag of Holding', 'Trace a claim to a document version and its reviewer.'],
-  'productivity-methods-atlas': ['Productivity Methods Atlas', 'Compare time spent waiting with time spent working.'],
+  'productivity-methods-atlas': ['Productivity Methods Atlas', 'Shorten a review queue and see how turnaround changes.'],
   'pyportal-titano-weather-clock_project': ['PyPortal Titano', 'Restore a desk display’s agenda after a USB restart.'],
   'big-peckture-studio': ['Big Peckture Studio', 'Browse photographs and field notes from the shoots.'],
   'stillwell': ['Stillwell', 'Review a photo collection and decide which frames to keep.'],
@@ -30,7 +30,7 @@ export const folderLabels: Record<string, [string, string]> = {
 };
 
 export const archiveGroups = [
-  { id: 'additional', title: 'Evidence and workflow', keys: ['bag_of_holding', 'productivity-methods-atlas'] },
+  { id: 'additional', title: 'Evidence and workflow', keys: ['bag_of_holding'] },
   { id: 'education', title: 'Learning and gardening', keys: ['gardening-field-guide', 'philosophy-atlas', 'trade-craft-card-library'] },
   { id: 'creative', title: 'Photography and creative tools', keys: ['big-peckture-studio', 'stillwell', 'focal-loom', 'm8str0'] },
   { id: 'research', title: 'Research and prototypes', keys: ['canon-constraint-first-modeling-project', 'canon-explorer', 'metis-head', 'governed-robot-shell', 'tomo-system'] },

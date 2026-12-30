@@ -6,7 +6,21 @@ export type WindowStep = WindowView & {
   parentKey?: string;
 };
 
+const atlasSlug = 'productivity-methods-atlas';
+const atlasPath = '/demo/' + atlasSlug + '/';
+// Atlas destinations are document IDs. Never take a frame URL or path from the address bar.
+const atlasDestination = /^(?:top|map|chooser|cases|methods|failures|matrix|operating-model|sources|(?:(?:playground|visual|case|record|decision|lens)-|gc_(?:method|antipattern)_)[a-z0-9-]+)$/;
+
+export function atlasView(slug: string, destination: string): WindowView | undefined {
+  if (slug !== atlasSlug || !atlasDestination.test(destination)) return;
+  return { slug, key: atlasPath + (destination === 'top' ? '' : '#' + destination) };
+}
+
 export function windowHash({ slug, key, practice }: WindowView) {
+  if (slug === atlasSlug && (key === atlasPath || key.startsWith(atlasPath + '#'))) {
+    const id = key.slice(atlasPath.length + 1) || 'top';
+    if (atlasDestination.test(id)) return 'project-' + slug + '/' + id;
+  }
   const suffix = practice ? 'practice-' + practice :
     ['poster', 'trailer', 'play', 'wiki'].includes(key) ? key : '';
   return 'project-' + slug + (suffix ? '/' + suffix : '');

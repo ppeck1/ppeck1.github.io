@@ -2,7 +2,7 @@
 title: "Productivity Methods Atlas"
 description: "An interactive field guide for choosing a productivity method when work gets stuck."
 date: 2026-06-18
-tags: ["knowledge-architecture", "decision-systems", "workflow", "learning-design", "javascript"]
+tags: ["knowledge-architecture", "decision-systems", "workflow", "learning-design", "javascript", "python"]
 status: active
 demo: "/demo/productivity-methods-atlas/"
 demoLabel: "Open the Atlas"
@@ -13,8 +13,9 @@ priority: 8
 links:
   - label: "Read the field note"
     url: "/blog/building-the-productivity-methods-atlas/"
-portfolioGroup: tools
-sourceVisibility: none
+portfolioGroup: selected
+repo: ppeck1/productivity-methods-atlas
+sourceVisibility: public
 ---
 
 [Try the review queue](/demo/productivity-methods-atlas/#playground-value-stream-lean). Shorten the wait for a reviewer. The total time falls even though the person doing the work spends exactly as long on it.
@@ -33,4 +34,4 @@ The Atlas has 21 worked cases linked to 30 methods and 15 failure patterns. The 
 
 ## How it runs
 
-The Atlas keeps its data, styles and JavaScript in one HTML file that can run offline. Each case above opens directly in the workstation.
+Python checks the case data and links, then packages the guide into one HTML file that runs offline. JavaScript runs the simulations in your browser. Each exercise has its own link, so you can share the example you're looking at.

@@ -9,3 +9,4 @@ public/games/**/*.bin binary
 # Preserve the exact bytes checked by the Atlas build manifest.
 public/demo/mathcards/index.html binary
 public/demo/mathcards/build-manifest.json text eol=lf
+public/demo/productivity-methods-atlas/index.html text eol=lf
