@@ -11,10 +11,12 @@
   --paper: #f7f3e9;
   --surface: #fffcf6;
   --surface-soft: #f0ebdf;
-  --ink: #222c26;
-  --muted: #4c5b52;
+  --ink: #19362e;
+  --muted: #506056;
   --line: #d9d4c7;
-  --pine: #24453a;
+  --pine: #244e40;
+  --gold: #efce91;
+  --shadow: 0 10px 26px #493e2310;
   --pine-dark: #19362e;
   --pine-mist: #e0ebe0;
   --ochre: #76501e;
@@ -22,9 +24,9 @@
   --focus: #965327;
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --page-width: 1300px;
+  --page-width: 72rem;
   --gutter: clamp(16px, 4vw, 52px);
-  --radius: 16px;
+  --radius: 18px;
 }
 
 *, *::before, *::after {
@@ -33,6 +35,12 @@
 
 [hidden] {
   display: none;
+}
+
+/* A component's layout must never expose a collapsed answer or a local-only action.
+   Print styles deliberately expand some of the reference material. */
+@media screen {
+  [hidden] { display: none !important; }
 }
 
 html {
@@ -45,6 +53,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 
 button, input, select, textarea {
@@ -698,54 +707,106 @@ tbody tr:last-child > * {
   flex-wrap: wrap;
   align-items: end;
   gap: .35rem 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--line);
 }
 
+.case-library-heading h2 { font-size: clamp(2.15rem, 4vw, 3.4rem); letter-spacing: -.05em; }
 .case-library-tools .field { flex: 0 1 14rem; min-width: 0; }
 .case-library-tools .select { width: 100%; }
 .case-library-tools .result-count { margin: 0; padding-block: .35rem; }
 .case-filter-empty { margin: 0 0 1rem; }
 .case-filter-empty .btn { margin-top: .65rem; }
 
+.case-preview {
+  --preview-track: #dcccae;
+  --preview-mint: var(--pine);
+  --preview-gold: var(--ochre);
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  color: var(--pine-dark);
+  background: #f5ead2;
+  font: 650 12px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.case-preview[data-format="playground"] {
+  --preview-track: #345849;
+  --preview-mint: #b6e2c8;
+  --preview-gold: var(--gold);
+  color: var(--surface);
+  background: var(--pine-dark);
+}
+
+.case-preview[data-format="visual"] {
+  --preview-track: #c0d6c4;
+  --preview-gold: var(--rust);
+  background: var(--pine-mist);
+}
+
+@media (forced-colors: active) {
+  .case-preview { forced-color-adjust: none; }
+}
+
 .case-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.case-actions .btn { min-height: 44px; }
 
 .case-article {
+  container-type: inline-size;
   min-width: 0;
+  gap: clamp(1.55rem, 3vw, 2.65rem);
   scroll-margin-top: .5rem;
-  padding: clamp(1rem, 3.8vw, 3rem);
+  padding: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .case-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem 1.75rem;
   padding-bottom: clamp(1rem, 2vw, 1.5rem);
   border-bottom: 1px solid var(--line);
 }
 
-.case-intro {
-  min-width: 0;
-  flex: 1 1 27rem;
+.case-header .case-preview {
+  align-self: center;
+  max-height: 9.5rem;
+}
+
+@media screen {
+  @container (min-width: 44rem) {
+    .case-header:has(.case-preview) {
+      grid-template-columns: minmax(0, 1.75fr) minmax(17.75rem, 1fr);
+    }
+
+    .case-header .case-preview {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
 }
 
 .case-header h3 {
-  max-width: 22ch;
+  max-width: 26ch;
   color: var(--pine-dark);
   font-family: var(--serif);
-  font-size: clamp(1.7rem, 4vw, 3rem);
+  font-size: clamp(1.85rem, 5.2cqi, 3.1rem);
   line-height: 1.05;
-  letter-spacing: -.035em;
+  letter-spacing: -.045em;
+  text-wrap: balance;
 }
 
 .case-header p {
   max-width: 58ch;
   margin-top: .55rem;
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 .case-methods,
@@ -804,9 +865,15 @@ tbody tr:last-child > * {
   max-width: 74ch;
 }
 
+.case-context [data-case-decision] {
+  padding: .85rem 1rem;
+  border-radius: .65rem;
+  background: var(--surface-soft);
+}
+
 .case-steps {
   display: grid;
-  gap: .35rem;
+  gap: .65rem;
   max-width: 74ch;
   margin: 0;
   padding-left: 1.35rem;
@@ -823,7 +890,14 @@ tbody tr:last-child > * {
 
 .case-result {
   margin-top: 0;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: .75rem;
+  background: var(--pine-dark);
+  color: var(--surface);
 }
+
+.case-result strong { color: var(--gold); }
 
 .case-result strong,
 .case-context strong {
@@ -832,11 +906,11 @@ tbody tr:last-child > * {
 }
 
 .case-artifact {
-  max-width: 50rem;
+  max-width: 58rem;
   padding: clamp(.85rem, 2.5vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface-soft);
+  background: var(--paper);
   scroll-margin-top: .75rem;
 }
 
@@ -849,7 +923,7 @@ tbody tr:last-child > * {
   display: grid;
   grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
   gap: .2rem 1rem;
-  padding-block: .65rem;
+  padding-block: .8rem;
   border-top: 1px solid var(--line);
 }
 
@@ -989,9 +1063,13 @@ tbody tr:last-child > * {
 @media print {
   .case-article {
     padding: .75rem;
+    box-shadow: none;
   }
 
+  .case-result, .case-result strong { color: var(--ink); background: none; }
+
   .case-actions,
+  .case-preview,
   .case-footer {
     display: none;
   }
@@ -1002,14 +1080,31 @@ tbody tr:last-child > * {
 }
 
 .case-playground {
+  --experiment-padding: clamp(1.14rem, 3.4cqi, 2.2rem);
+  --experiment-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   display: grid;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5cqi, 1.6rem);
   min-width: 0;
-  padding: clamp(1rem, 3vw, 1.6rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-soft);
   scroll-margin-top: .75rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.case-playground-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.case-playground-art {
+  flex: none;
+  width: 19%;
+  min-width: 8rem;
+  max-width: 12rem;
+  margin-right: 1.2rem;
+  color: var(--pine);
 }
 
 .case-playground h4,
@@ -1019,17 +1114,40 @@ tbody tr:last-child > * {
 }
 
 .case-playground h4 {
-  font: 700 clamp(1.5rem, 2.7vw, 2.15rem)/1.05 var(--serif);
-  letter-spacing: -.03em;
+  margin: .58rem 0 .72rem;
+  font: 700 clamp(2rem, 5.8cqi, 3.85rem)/1.03 var(--serif);
+  letter-spacing: -.05em;
+  text-wrap: balance;
 }
 
-.case-playground h5 {
-  font-size: 1.1rem;
+.case-playground h5 { font-size: 1.1rem; }
+
+.case-playground .case-playground-eyebrow {
+  font: 750 .72rem/1.4 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ochre);
 }
 
 .case-playground-assumptions {
-  max-width: 73ch;
+  max-width: 57ch;
   color: var(--muted);
+  font-size: 1.04rem;
+  text-wrap: pretty;
+}
+
+.case-playground-pair,
+.value-stream-exercise {
+  border: 1px solid #cfc9b9;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.case-playground-pair {
+  display: grid;
+  grid-template-columns: var(--experiment-columns);
+  overflow: clip;
 }
 
 .case-playground-controls {
@@ -1039,13 +1157,164 @@ tbody tr:last-child > * {
   gap: .75rem;
 }
 
-.case-playground-controls .field {
-  flex: 0 1 14rem;
+.case-playground-pair > :first-child,
+.case-playground-result {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: var(--experiment-padding);
 }
 
-.case-playground-reset {
-  min-height: 44px;
+.case-playground-pair .field { gap: .18rem; }
+.case-playground-pair .field label { font-size: .96rem; }
+.case-playground-pair .select { min-width: 0; }
+
+.case-playground-range, .case-playground-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .1rem .55rem;
 }
+
+.case-playground-range > span {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.case-playground-ends {
+  font-size: .8rem;
+  color: var(--muted);
+  margin-top: -.25rem;
+}
+
+.case-playground-controls input[type="range"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--pine);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.case-playground input::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--pine) var(--fill), #d7d8ca var(--fill));
+}
+
+.case-playground input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--pine);
+  box-shadow: 0 0 0 1.5px var(--pine);
+  margin-top: -8.5px;
+}
+
+.case-playground input::-moz-range-track { height: 7px; border-radius: 4px; background: #d7d8ca; }
+.case-playground input::-moz-range-progress { height: 7px; border-radius: 4px; background: var(--pine); }
+.case-playground input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--pine);
+  box-shadow: 0 0 0 1.5px var(--pine);
+}
+
+.case-playground-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .52rem;
+  margin-top: .45rem;
+}
+
+.case-playground-presets button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .14rem .28rem;
+  min-height: 48px;
+  border: 1px solid #c7cabc;
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.2;
+  padding: .65rem .7rem;
+  font-size: .88rem;
+  font-weight: 680;
+  text-align: left;
+  cursor: pointer;
+}
+
+.case-playground-presets span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: .79rem;
+}
+
+@media (hover: hover) {
+  .case-playground-presets button:hover { background: #edf2e9; border-color: var(--pine); }
+  .case-playground summary:hover { color: #356f58; }
+}
+
+.case-playground-presets button[aria-pressed="true"] {
+  border-color: var(--pine);
+  background: var(--pine-mist);
+  box-shadow: 0 0 0 1px var(--pine) inset;
+}
+
+.case-playground-result {
+  background: var(--pine-dark);
+  color: var(--surface);
+}
+
+.case-playground-result .case-playground-eyebrow { color: #c1d6c6; }
+
+.case-playground-outcome {
+  margin: .25rem 0 .8rem;
+  color: var(--gold);
+  font: 700 clamp(2rem, 4.85cqi, 3.08rem)/1.1 var(--serif);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.case-playground-note { font-size: .96rem; text-wrap: pretty; }
+.case-playground-note:empty { display: none; }
+
+.case-playground details { padding-top: 0; margin: 0; }
+.case-playground summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  min-height: 54px;
+  font-size: .93rem;
+  font-weight: 680;
+  list-style: none;
+}
+
+.case-playground summary::-webkit-details-marker { display: none; }
+.case-playground summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  margin: -4px 5px 0 0;
+}
+.case-playground details[open] summary::after { transform: rotate(225deg); margin-top: 5px; }
 
 .case-playground-comparison {
   display: grid;
@@ -1165,22 +1434,67 @@ tbody tr:last-child > * {
   white-space: nowrap;
 }
 
-@media (max-width: 720px) {
-  .case-playground-comparison {
-    grid-template-columns: minmax(0, 1fr);
+@container (max-width: 54rem) {
+  .case-playground { --experiment-columns: repeat(2, minmax(0, 1fr)); }
+  .case-playground-art { margin: 0; }
+  .case-playground-presets button {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    padding: .55rem;
   }
 }
 
-@media (max-width: 440px) {
-  .case-playground-controls .field {
-    flex-basis: 100%;
+@container (max-width: 42rem) {
+  .case-playground {
+    --experiment-columns: minmax(0, 1fr);
+    --experiment-padding: 1.1rem;
   }
+  .case-playground-art { display: none; }
+  .case-playground h4 { margin: .42rem 0 .54rem; font-size: clamp(1.85rem, 8.5cqi, 2.46rem); }
+  .case-playground-assumptions { font-size: .91rem; line-height: 1.42; }
+  .case-playground .case-playground-eyebrow { font-size: .67rem; letter-spacing: .09em; }
+  .case-playground-comparison { grid-template-columns: minmax(0, 1fr); }
+  .case-playground-presets { margin-top: .1rem; gap: .38rem; }
+  .case-playground-presets button {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: .53rem;
+    font-size: .82rem;
+  }
+  .case-playground-presets span { font-size: .74rem; }
+  .case-playground-outcome { margin: .15rem 0 .65rem; font-size: 2rem; }
+  .case-playground-note { font-size: .9rem; }
+}
+
+@container (max-width: 25.6rem) {
+  .case-playground { --experiment-padding: .92rem; }
+  .case-playground-presets button {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    padding: .38rem .58rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .case-playground-controls input[type="range"] { appearance: auto; }
+  .case-playground-presets button[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .case-playground-presets button:focus-visible { outline: 3px dashed Highlight; }
+  .case-playground-result { border: 1px solid CanvasText; }
 }
 
 @media print {
-  .case-playground-controls {
-    display: none;
-  }
+  .case-playground { --experiment-padding: .8rem; gap: .65rem; }
+  .case-playground-art,
+  .case-playground-controls,
+  .case-playground-pair > .case-playground-controls { display: none; }
+  .case-playground h4 { font-size: 1.6rem; }
+  .case-playground-pair { display: block; box-shadow: none; break-inside: avoid; }
+  .case-playground-result { print-color-adjust: exact; }
+  .case-playground-outcome { font-size: 1.8rem; }
 
   .case-playground-run {
     break-inside: avoid;
@@ -1197,10 +1511,6 @@ tbody tr:last-child > * {
   --time-reply-fill: #c97636;
   --time-refocus-fill: repeating-linear-gradient(135deg, #f8e5c3 0 3px, #9a7437 3px 5px);
   --time-arrival-fill: var(--ink);
-}
-
-.time-blocking-controls .field:last-of-type {
-  flex-basis: 19rem;
 }
 
 .time-blocking-comparison {
@@ -1362,10 +1672,6 @@ tbody tr:last-child > * {
   overflow-wrap: anywhere;
 }
 
-.time-blocking-delays {
-  margin-top: -.35rem;
-}
-
 .time-blocking-delays table {
   min-width: 0;
   margin-top: .6rem;
@@ -1389,10 +1695,6 @@ tbody tr:last-child > * {
 }
 
 @media (max-width: 440px) {
-  .time-blocking-controls .field:last-of-type {
-    flex-basis: 100%;
-  }
-
   .time-blocking-metrics {
     column-gap: .3rem;
   }
@@ -1419,32 +1721,6 @@ tbody tr:last-child > * {
   --pdsa-median: var(--ink);
   --pdsa-dashed: var(--rust);
   --pdsa-solid: var(--pine);
-}
-
-.pdsa-controls .field {
-  flex-basis: 19rem;
-}
-
-.pdsa-control-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .2rem .6rem;
-}
-
-.pdsa-day-count {
-  color: var(--muted);
-  font-size: .82rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.pdsa-controls input[type="range"] {
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  accent-color: var(--pine);
-  cursor: pointer;
 }
 
 .pdsa-figure {
@@ -1589,10 +1865,6 @@ tbody tr:last-child > * {
   font-weight: 700;
 }
 
-.pdsa-observations {
-  margin-top: -.35rem;
-}
-
 .pdsa-observations table {
   min-width: 0;
   margin-top: .6rem;
@@ -1613,10 +1885,6 @@ tbody tr:last-child > * {
 }
 
 @media (max-width: 440px) {
-  .pdsa-controls .field {
-    flex-basis: 100%;
-  }
-
   .pdsa-observations table {
     font-size: .8rem;
   }
@@ -1627,32 +1895,6 @@ tbody tr:last-child > * {
     break-inside: avoid;
     print-color-adjust: exact;
   }
-}
-
-.state-capacity-controls .field {
-  flex: 1 1 15rem;
-  max-width: 31rem;
-}
-
-.state-capacity-control-label {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .25rem .6rem;
-}
-
-.state-capacity-current {
-  color: var(--muted);
-  font-size: .82rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.state-capacity-controls input[type="range"] {
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  accent-color: var(--pine);
 }
 
 .state-capacity-run {
@@ -1726,12 +1968,6 @@ tbody tr:last-child > * {
   content: "";
 }
 
-@media (max-width: 440px) {
-  .state-capacity-controls .field {
-    flex-basis: 100%;
-  }
-}
-
 @media print {
   .state-capacity-allocation,
   .state-capacity-totals dt::before {
@@ -1739,42 +1975,17 @@ tbody tr:last-child > * {
   }
 }
 
-.authority-controls .field {
-  flex: 1 1 14rem;
-  max-width: 21rem;
-}
-
-.authority-outcome {
-  display: grid;
-  gap: .4rem;
-  border-inline-start: 4px solid var(--pine);
-}
-
-.authority-outcome[data-authority-status="hold"] {
-  border-inline-start-color: var(--ochre);
-}
-
-.authority-destination {
-  color: var(--pine-dark);
-  font-family: var(--serif);
-  font-size: clamp(1.2rem, 2.1vw, 1.55rem);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.authority-reason {
-  max-width: 68ch;
-  color: var(--muted);
-  font-size: .94rem;
-}
+.authority-outcome[data-authority-status="hold"] .authority-destination { color: #ffc3a9; }
 
 .authority-roles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: .7rem 1.2rem;
-  margin: .55rem 0 0;
-  padding-top: .7rem;
-  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 1rem var(--experiment-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
 }
 
 .authority-roles dt {
@@ -1783,69 +1994,123 @@ tbody tr:last-child > * {
 }
 
 @media print {
-  .authority-outcome { break-inside: avoid; }
+  .authority-roles { break-inside: avoid; }
 }
 
-.value-stream-controls .field { flex: 1 1 15rem; max-width: 31rem; }
-
-.value-stream-controls input[type="range"] {
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  accent-color: var(--pine);
+.value-stream-exercise .case-playground-pair {
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 
-.value-stream-label {
+.value-stream-minutes b {
+  font: 700 clamp(1.8rem, 4cqi, 2.2rem)/1 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.value-stream-exercise .case-playground-outcome { margin-bottom: 1.3rem; }
+.value-stream-exercise [data-state="late"] .case-playground-outcome { color: #ffc3a9; }
+.value-stream-exercise [data-state="even"] .case-playground-outcome { color: #e3ecdf; }
+.value-stream-run + .value-stream-run { margin-top: .98rem; }
+
+.value-stream-bar-info {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
   justify-content: space-between;
-  gap: .25rem .6rem;
+  align-items: baseline;
+  margin-bottom: .28rem;
+  font-size: .93rem;
+  font-weight: 650;
+  gap: .5rem;
 }
 
-.value-stream-run[data-value-stream-run="proposed"] { border-color: var(--pine); }
-
-.value-stream-lead {
-  margin-top: .35rem;
-  color: var(--pine-dark);
-  font: 700 clamp(1.25rem, 3vw, 1.85rem)/1.2 var(--serif);
-  font-variant-numeric: tabular-nums;
-}
+.value-stream-bar-info small { color: #c9dbd0; font-size: .81rem; font-weight: 450; }
+.value-stream-lead { font-size: 1.1rem; white-space: nowrap; }
 
 .value-stream-bar {
   display: flex;
-  height: .7rem;
-  margin: .55rem 0 .4rem;
+  height: 15px;
+  background: #ffffff1c;
+  border-radius: 4px;
   overflow: hidden;
-  border-radius: 5px;
-  background: var(--surface-soft);
 }
 
-.value-stream-work { background: var(--pine); }
-.value-stream-wait { background: repeating-linear-gradient(135deg, var(--ochre) 0 2px, #eddbb9 2px 5px); }
+.value-stream-work { background: #b6e2c8; }
+.value-stream-wait { background: repeating-linear-gradient(130deg, var(--gold) 0 4px, #956b32 4px 6px); }
 
-.value-stream-stages { margin: .8rem 0 0; }
-
-.value-stream-stages > div {
+.value-stream-legend {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .1rem .6rem;
-  padding: .32rem 0;
-  border-top: 1px solid var(--line);
-  font-size: .84rem;
+  gap: .75rem 1.25rem;
+  margin-top: 1.1rem;
+  color: #e2eae4;
+  font-size: .8rem;
 }
 
-.value-stream-stages dd { margin: 0; font-weight: 550; }
-.value-stream-takeaway { margin: 0; }
+.value-stream-legend span { display: flex; align-items: center; gap: .45rem; }
+.value-stream-legend i { width: 1rem; height: .7rem; border-radius: 2px; flex: none; }
 
-@media (max-width: 440px) {
-  .value-stream-controls .field { flex-basis: 100%; }
+.value-stream-explain {
+  display: grid;
+  grid-template-columns: var(--experiment-columns);
+  border-top: 1px solid var(--line);
+}
+.value-stream-explain > div { padding: 1.3rem var(--experiment-padding); }
+.value-stream-explain > div + div { border-left: 1px solid var(--line); }
+.value-stream-explain h5 { font: 700 1.19rem/1.25 var(--serif); letter-spacing: -.015em; }
+.value-stream-explain p { color: var(--muted); font-size: .91rem; margin-top: .32rem; }
+.value-stream-explain b { color: var(--pine); }
+.value-stream-explain .value-stream-cost { color: var(--rust); }
+
+.value-stream-stages { padding-inline: var(--experiment-padding); }
+.value-stream-stages table {
+  min-width: 0;
+  font-size: .92rem;
+  table-layout: fixed;
+  margin-bottom: 1rem;
+}
+.value-stream-stages caption { text-align: left; color: var(--muted); padding-bottom: .75rem; font-size: .86rem; }
+.value-stream-stages :is(td, th) {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: .56rem .4rem;
+  text-align: right;
+  vertical-align: middle;
+  white-space: normal;
+}
+.value-stream-stages th:first-child { text-align: left; }
+.value-stream-stages thead th { font-size: .82rem; color: var(--muted); line-height: 1.25; background: var(--surface); }
+.value-stream-stages tbody th { font-weight: 550; }
+.value-stream-stages .value-stream-variable { background: var(--pine-mist); }
+.value-stream-stages tfoot { font-weight: 750; }
+
+@container (max-width: 42rem) {
+  .value-stream-exercise .case-playground-outcome { margin-bottom: .75rem; }
+  .value-stream-run + .value-stream-run { margin-top: .65rem; }
+  .value-stream-bar-info { font-size: .85rem; margin-bottom: .21rem; }
+  .value-stream-bar-info small { font-size: .77rem; }
+  .value-stream-lead { font-size: .95rem; }
+  .value-stream-bar { height: 12px; }
+  .value-stream-legend { margin-top: .85rem; gap: .4rem 1rem; font-size: .76rem; }
+  .value-stream-explain > div { padding-block: 1rem; }
+  .value-stream-explain > div + div { border: 0; padding-top: 0; }
+  .value-stream-explain h5 { font-size: 1.08rem; }
+  .value-stream-explain p { font-size: .86rem; }
+  .value-stream-stages table, .value-stream-stages thead th { font-size: .78rem; }
+  .value-stream-stages :is(td, th) { padding: .47rem .18rem; overflow-wrap: anywhere; }
+}
+
+@container (max-width: 25.6rem) {
+  .value-stream-bar-info small { display: block; }
+}
+
+@media (forced-colors: active) {
+  .value-stream-work, .value-stream-wait { forced-color-adjust: none; }
+  .value-stream-bar { border: 1px solid CanvasText; }
 }
 
 @media print {
-  .value-stream-bar { print-color-adjust: exact; }
+  .value-stream-exercise { box-shadow: none; }
+  .value-stream-explain, .value-stream-stages { break-inside: avoid; }
 }
 
 .cynefin-playground [hidden] {
@@ -1861,6 +2126,24 @@ tbody tr:last-child > * {
 .cynefin-stage h5 {
   width: fit-content;
 }
+
+.cynefin-stage[data-cynefin-stage="invite"] {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.cynefin-stage[data-cynefin-stage="invite"] > h5 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.cynefin-stage[data-cynefin-stage="invite"] > h5:focus {
+  position: static;
+  clip-path: none;
+}
+
+.cynefin-choice-form .btn { white-space: normal; }
 
 .cynefin-stage .btn,
 .cynefin-reset {
@@ -1966,18 +2249,14 @@ tbody tr:last-child > * {
   background: var(--pine);
 }
 
-.cynefin-desk-note,
-.cynefin-team-outcome {
+.cynefin-desk-note {
   padding: .7rem .8rem;
   border-inline-start: 3px solid var(--ochre);
   background: var(--surface-soft);
 }
 
 .cynefin-team-outcome {
-  display: grid;
-  gap: .3rem;
-  border-inline-start-color: var(--pine);
-  background: var(--pine-mist);
+  border-radius: var(--radius);
 }
 
 .cynefin-choice-result {
@@ -2012,28 +2291,34 @@ tbody tr:last-child > * {
 }
 
 .priority-budget {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .5rem 1.4rem;
   margin-bottom: .75rem;
-  color: var(--pine);
+  border-radius: var(--radius);
+  padding-block: 1.25rem;
   font-size: .9rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.priority-budget-over { color: var(--rust); }
+.priority-budget .case-playground-outcome { margin: 0; }
+.priority-budget-over .case-playground-outcome { color: #ffc3a9; }
 
 .priority-budget-bar {
+  grid-column: 1 / -1;
   height: .5rem;
-  margin-top: .35rem;
   overflow: hidden;
   border-radius: 6px;
-  background: var(--line);
+  background: #ffffff30;
 }
 
 .priority-budget-bar span {
   display: block;
   height: 100%;
-  background: currentColor;
+  background: var(--gold);
 }
 
+.priority-budget-over .priority-budget-bar span { background: #ffc3a9; }
 .priority-task-grid,
 .priority-goal-choices {
   display: grid;
@@ -2123,7 +2408,7 @@ tbody tr:last-child > * {
 
 .priority-observed { margin-top: 0; }
 
-@media (max-width: 660px) {
+@container (max-width: 42rem) {
   .priority-task-grid,
   .priority-goal-choices { grid-template-columns: minmax(0, 1fr); }
 
@@ -2131,9 +2416,13 @@ tbody tr:last-child > * {
     position: sticky;
     z-index: 1;
     top: var(--atlas-toolbar-height, 0px);
-    padding-block: .45rem;
-    background: var(--surface-soft);
+    grid-template-columns: minmax(0, 1fr);
+    gap: .2rem;
+    padding-block: .65rem;
+    font-size: .8rem;
   }
+  .priority-budget .case-playground-outcome { font-size: 1.5rem; }
+  .priority-task select { scroll-margin-top: 6rem; }
 }
 
 @media print {
@@ -2181,6 +2470,132 @@ tbody tr:last-child > * {
 }
 
 .case-visual-caption { padding-top: .65rem; border-top: 1px solid var(--line); }
+
+.visual-exercise {
+  display: grid;
+  min-width: 0;
+  border: 1px solid #cfc9b9;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 8px 20px #493e230d;
+  font-size: .93rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.visual-exercise-controls,
+.visual-exercise-result {
+  display: grid;
+  align-content: center;
+  gap: .75rem;
+  min-width: 0;
+  padding: clamp(.85rem, 3.8cqi, 1.7rem);
+}
+
+.visual-exercise-controls h6 {
+  font: 700 1.32rem/1.15 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.visual-exercise-controls > p { color: var(--muted); }
+.visual-exercise-fields { display: grid; gap: .85rem; margin: 0; min-width: 0; }
+.visual-exercise-fields label { font-size: .89rem; font-weight: 650; line-height: 1.45; }
+.visual-exercise-fields input,
+.visual-exercise-fields select { min-width: 0; font-size: 1rem; }
+.visual-exercise-fields [aria-invalid="true"] { border-color: var(--rust); }
+.visual-exercise-fields [aria-invalid="false"] { border-color: var(--pine); }
+.visual-exercise-feedback { font-size: .84rem; color: var(--pine); font-weight: 650; }
+.visual-exercise-fields [aria-invalid="true"] ~ .visual-exercise-feedback { color: var(--rust); }
+
+.visual-exercise-actions { display: flex; flex-wrap: wrap; gap: .48rem; }
+.visual-exercise-actions .btn,
+.visual-exercise-disclosure { min-height: 44px; min-width: 0; padding: .55rem .7rem; }
+@container (max-width: 22rem) {
+  .visual-exercise-actions { gap: .32rem; }
+  .visual-exercise-actions .btn { flex-grow: 1; padding-inline: .38rem; font-size: .8rem; }
+}
+.visual-exercise-actions .btn[aria-pressed="true"],
+.visual-exercise-actions .btn[aria-expanded="true"] {
+  border-color: var(--pine);
+  background: var(--pine-mist);
+  box-shadow: 0 0 0 1px var(--pine) inset;
+}
+
+.visual-exercise-row { display: flex; gap: .65rem; align-items: baseline; justify-content: space-between; font-weight: 700; }
+.visual-exercise-count { color: var(--pine); font: 700 1.85rem/1 var(--serif); }
+.visual-exercise-controls input[type="range"] {
+  margin: -.5rem 0;
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  accent-color: var(--pine);
+  cursor: pointer;
+}
+
+.visual-exercise-result {
+  gap: .6rem;
+  background: var(--pine-dark);
+  color: var(--surface);
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+}
+
+.visual-exercise-label {
+  color: #c1d6c6;
+  text-transform: uppercase;
+  font-size: .74rem;
+  letter-spacing: .09em;
+  font-weight: 700;
+}
+
+.visual-exercise-outcome {
+  color: #efce91;
+  font: 700 clamp(1.55rem, 5cqi, 2.6rem)/1.06 var(--serif);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.visual-exercise-meter { height: .8rem; border-radius: 4px; background: #ffffff24; overflow: hidden; }
+.visual-exercise-meter span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(130deg, #efce91 0 4px, #956b32 4px 6px);
+}
+
+.visual-exercise-disclosure {
+  justify-content: space-between;
+  gap: .75rem;
+  background: transparent;
+  text-align: left;
+}
+
+.visual-exercise-disclosure::after {
+  content: "";
+  flex: none;
+  width: .6rem;
+  height: .6rem;
+  margin-right: .3rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.visual-exercise-disclosure[aria-expanded="true"]::after { transform: rotate(225deg); }
+
+@media screen {
+  .visual-exercise-disclosure[aria-expanded="false"] + .case-visual-figure { display: none; }
+}
+
+@container (min-width: 39rem) {
+  .visual-exercise { grid-template-columns: 1.1fr 1fr; }
+  .visual-exercise-result { border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0; }
+}
+
+@media (forced-colors: active) {
+  .visual-exercise-actions .btn[aria-pressed="true"],
+  .visual-exercise-actions .btn[aria-expanded="true"] { outline: 2px solid Highlight; }
+  .visual-exercise-meter { border: 1px solid CanvasText; }
+  .visual-exercise-meter span { background: Highlight; }
+}
 
 .case-visual-loan-comparison,
 .case-visual-intake-routes {
@@ -2258,7 +2673,7 @@ tbody tr:last-child > * {
   font-weight: 650;
 }
 
-.case-visual-field-note {
+.case-visual-field-note:not([hidden]) {
   display: block;
   margin-top: .3rem;
   padding: .35rem .45rem;
@@ -2413,48 +2828,42 @@ tbody tr:last-child > * {
 }
 
 @media print {
+  .visual-exercise, .visual-exercise-disclosure { display: none; }
   .case-visual-loan-guide,
   .case-visual-rate,
   .case-visual-evidence-note { break-inside: avoid; }
 }
 
 :root {
-  --atlas-rail-width: clamp(13rem, 17vw, 15rem);
-  --atlas-toolbar-height: 4.2rem;
+  --atlas-toolbar-height: 4.5rem;
   --atlas-content-gutter: clamp(1rem, 3.6vw, 3.8rem);
   scroll-padding-top: calc(var(--atlas-toolbar-height) + .85rem);
 }
 
-.atlas-layout {
-  display: grid;
-  min-height: 100vh;
-  grid-template-columns: var(--atlas-rail-width) minmax(0, 1fr);
-}
-
-.atlas-layout[data-rail-collapsed="true"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.atlas-layout[data-rail-collapsed="true"] .atlas-sidebar {
-  display: none;
-}
-
 .atlas-sidebar {
-  position: sticky;
-  top: 0;
-  display: flex;
-  height: 100vh;
+  position: fixed;
+  z-index: 11;
+  inset: 0 0 0 auto;
+  display: none;
+  width: min(21rem, calc(100% - 2.75rem));
   height: 100dvh;
-  align-self: start;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1rem;
   overflow-y: auto;
-  padding: 1.2rem .9rem .85rem;
-  border-inline-end: 1px solid var(--line);
-  background: #f2eddf;
-  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1rem;
+  background: var(--paper);
 }
 
+.atlas-layout[data-drawer-open="true"] .atlas-sidebar { display: flex; }
+.atlas-menu-scrim:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgb(25 54 46 / .46);
+  touch-action: none;
+}
+.atlas-drawer-open { overflow: hidden; }
 .atlas-sidebar-head {
   display: flex;
   align-items: center;
@@ -2543,7 +2952,7 @@ tbody tr:last-child > * {
 .atlas-side-link {
   position: relative;
   display: flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   padding: .36rem .74rem;
   border-radius: 7px;
@@ -2619,15 +3028,15 @@ tbody tr:last-child > * {
   width: min(100%, var(--page-width));
   min-height: var(--atlas-toolbar-height);
   align-items: center;
-  gap: clamp(.57rem, 1.8vw, 1.3rem);
+  gap: clamp(.6rem, 1.9vw, 1.5rem);
   margin-inline: auto;
   padding: .53rem var(--atlas-content-gutter);
 }
 
 .atlas-toolbar-search {
   min-width: 0;
-  max-width: 42rem;
-  flex: 1 1 100%;
+  max-width: 24rem;
+  flex: 1 1 14rem;
 }
 
 .atlas-menu-toggle {
@@ -2650,358 +3059,47 @@ tbody tr:last-child > * {
   box-shadow: 0 -.28rem 0 currentColor, 0 .28rem 0 currentColor;
 }
 
-.atlas-toolbar-context {
-  min-width: max-content;
-  margin-inline-start: auto;
-  padding-inline-start: .25rem;
-  color: var(--muted);
-  font-size: .82rem;
+
+.toolbar-brand {
+  flex: none;
+  margin-inline-end: auto;
+  font-size: 1.16rem;
+}
+
+.toolbar-nav {
+  display: flex;
+  gap: clamp(.8rem, 2vw, 1.35rem);
   font-weight: 650;
+  font-size: .91rem;
+}
+.toolbar-nav a { display: grid; align-items: center; min-height: 44px; text-decoration: none; }
+.toolbar-nav a:is(:hover, [aria-current]) { text-decoration: underline 2px; text-underline-offset: .42em; }
+.skip-link { z-index: 12; }
+
+@media (max-width: 940px) {
+  .toolbar-nav { display: none; }
 }
 
-.atlas-menu-scrim {
-  display: none;
-}
-
-.skip-link {
-  z-index: 12;
-}
-
-.atlas-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, .9fr);
-  grid-template-areas:
-    "intro featured"
-    "stats featured";
-  grid-template-rows: 1fr auto;
-  gap: clamp(1.15rem, 2vw, 1.5rem) clamp(1.55rem, 4.75vw, 4.75rem);
-  padding-block: clamp(2.7rem, 9vh, 6.5rem) clamp(2.1rem, 6vh, 4.25rem);
-}
-
-.atlas-hero-main {
-  grid-area: intro;
-  align-self: end;
-}
-
-.atlas-hero h1 {
-  color: var(--pine-dark);
-  font-size: clamp(2.75rem, 5.7vw, 6rem);
-  letter-spacing: -.067em;
-  line-height: .96;
-}
-
-.atlas-hero-intro {
-  max-width: 35ch;
-  margin-top: 1.05rem;
-  color: var(--muted);
-  font-size: clamp(1.02rem, 1.6vw, 1.25rem);
-}
-
-.atlas-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .55rem;
-  margin-top: 1.45rem;
-}
-
-.atlas-hero-actions .btn {
-  min-height: 46px;
-}
-
-.atlas-hero-actions .btn span {
-  font-size: 1.08rem;
-  line-height: 1;
-}
-
-.atlas-hero-stats {
-  grid-area: stats;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .8rem clamp(.75rem, 2.6vw, 2.35rem);
-  margin: 0;
-  padding-top: .88rem;
-  border-top: 1px solid var(--line);
-}
-
-.atlas-hero-stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: .2rem;
-}
-
-.atlas-hero-stats dt {
-  color: var(--muted);
-  font-size: .76rem;
-  font-weight: 660;
-}
-
-.atlas-hero-stats dd {
-  margin: 0;
-  color: var(--pine);
-  font: 700 clamp(1.42rem, 2.7vw, 1.95rem)/1 var(--serif);
-  font-variant-numeric: lining-nums;
-}
-
-.atlas-featured {
-  grid-area: featured;
-  min-width: 0;
-  padding: clamp(1rem, 2.6vw, 1.8rem);
-  border: 1px solid var(--pine-dark);
-  border-top: 3px solid #b8a077;
-  border-radius: var(--radius);
-  background: var(--pine-dark);
-  color: #eaf1e6;
-}
-
-.atlas-featured h2 {
-  color: #fff9e9;
-  font-size: clamp(1.4rem, 2.25vw, 2.15rem);
-}
-
-.atlas-featured ol {
-  display: grid;
-  margin: .85rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.atlas-featured li + li {
-  border-top: 1px solid #597468;
-}
-
-.atlas-featured li:first-child {
-  margin-bottom: .45rem;
-}
-
-.atlas-featured-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title arrow"
-    "summary arrow";
-  align-content: center;
-  gap: .12rem .65rem;
-  min-height: 44px;
-  padding: .61rem .62rem;
-  color: #fff9e9;
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-.atlas-featured-link strong {
-  grid-area: title;
-  font-size: .95rem;
-}
-
-.atlas-featured-summary {
-  grid-area: summary;
-  color: #d6e5d8;
-  font-size: .83rem;
-}
-
-.atlas-featured-arrow {
-  grid-area: arrow;
-  align-self: center;
-  color: #f0d5a1;
-}
-
-.atlas-featured-lead {
-  border-radius: 7px;
-  background: #f0d5a1;
-  color: var(--pine-dark);
-}
-
-.atlas-featured-lead :is(.atlas-featured-summary, .atlas-featured-arrow) { color: inherit; }
-.atlas-featured-lead:hover { background: #ffe7b5; }
-
-.atlas-featured-link:hover strong {
-  text-decoration: underline;
-}
-
-.atlas-featured a:focus-visible {
-  outline-color: #e4c386;
-}
-
-.atlas-featured .atlas-featured-guide {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: .48rem;
-  padding-inline: .62rem;
-  border-top: 1px solid #597468;
-  color: #f0d5a1;
-  font-size: .84rem;
-  font-weight: 640;
-  text-decoration: none;
-}
-
-.atlas-featured .atlas-featured-guide:hover { text-decoration: underline; }
-
-@media (max-width: 1100px) {
-  .atlas-toolbar-context {
-    display: none;
-  }
-
-  .atlas-hero {
-    column-gap: clamp(1.4rem, 2.6vw, 2.7rem);
-  }
-}
-
-@media (max-width: 860px) {
-  :root {
-    --atlas-toolbar-height: 3.9rem;
-  }
-
-  .atlas-layout,
-  .atlas-layout[data-rail-collapsed="true"] {
-    display: block;
-  }
-
-  .atlas-sidebar,
-  .atlas-layout[data-rail-collapsed="true"] .atlas-sidebar {
+@media (max-width: 720px) {
+  :root { --atlas-toolbar-height: 3.95rem; }
+  .toolbar-brand > span:last-child { display: none; }
+  .atlas-menu-toggle { padding-inline: .65rem; }
+  .atlas-toolbar-search { max-width: none; }
+  .atlas-global-search .atlas-search-results {
     position: fixed;
-    z-index: 11;
-    inset: 0 auto 0 0;
-    display: none;
-    width: min(19rem, calc(100% - 2.75rem));
-    gap: 1.15rem;
-    padding-top: .95rem;
-    overscroll-behavior: contain;
-  }
-
-  .atlas-layout[data-drawer-open="true"] .atlas-sidebar {
-    display: flex;
-  }
-
-  .atlas-menu-scrim {
-    position: fixed;
-    z-index: 10;
-    inset: 0;
-    display: block;
-    background: rgb(25 54 46 / .46);
-    touch-action: none;
-  }
-
-  .atlas-menu-scrim[hidden] {
-    display: none;
-  }
-
-  .atlas-drawer-open {
-    overflow: hidden;
-  }
-
-  .atlas-menu-close {
-    width: 44px;
-    min-height: 44px;
-    flex-basis: 44px;
-  }
-
-  .atlas-side-link {
-    min-height: 44px;
-  }
-
-  .atlas-hero {
-    grid-template-areas:
-      "intro featured"
-      "stats stats";
-    grid-template-rows: auto;
-    padding-block-start: 2.6rem;
-  }
-
-  .atlas-hero-main { align-self: center; }
-}
-
-@media (max-width: 675px) {
-  .atlas-hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "intro"
-      "featured"
-      "stats";
-    grid-template-rows: auto;
-    padding-block-start: 1.7rem;
-  }
-
-  .atlas-hero h1 {
-    font-size: clamp(2.75rem, 10vw, 4.1rem);
-  }
-
-  .atlas-featured {
-    width: min(100%, 32rem);
+    inset: var(--atlas-toolbar-height) .7rem auto;
+    width: auto;
   }
 }
 
 @media (max-width: 420px) {
-  .atlas-menu-toggle {
-    gap: .3rem;
-    padding-inline: .5rem;
-  }
-
-  .atlas-menu-glyph {
-    width: .68rem;
-  }
-
-  .atlas-hero-actions .btn {
-    padding-inline: .65rem;
-    font-size: .83rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .atlas-hero { padding-block-start: 1.3rem; }
-  .atlas-hero-actions .btn { padding-inline: .55rem; }
-  .atlas-hero-actions .btn span { display: none; }
+  .atlas-menu-toggle { width: 44px; }
+  .atlas-menu-toggle span:last-child { display: none; }
 }
 
 @media print {
-  .atlas-layout,
-  .atlas-layout[data-rail-collapsed="true"] {
-    display: block;
-  }
-
-  .atlas-sidebar,
-  .atlas-toolbar,
-  .atlas-menu-scrim,
-  .atlas-hero-actions {
-    display: none !important;
-  }
-
-  .atlas-content .page {
-    min-height: 0;
-    padding-inline: 0;
-  }
-
-  .atlas-hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "intro"
-      "featured"
-      "stats";
-    grid-template-rows: auto;
-    gap: 1rem;
-    padding-block: 0 1.35rem;
-  }
-
-  .atlas-hero h1 {
-    font-size: 2.75rem;
-  }
-
-  .atlas-title-break {
-    display: none;
-  }
-
-  .atlas-featured {
-    break-inside: avoid;
-    background: white;
-  }
-
-  .atlas-featured :is(h2, a, span),
-  .atlas-featured .atlas-featured-guide {
-    color: var(--ink);
-  }
-
-  .atlas-featured-lead { background: none; }
+  .atlas-sidebar, .atlas-toolbar, .atlas-menu-scrim { display: none !important; }
+  .atlas-content .page { min-height: 0; padding-inline: 0; }
 }
 
 @media screen {
@@ -3026,48 +3124,90 @@ tbody tr:last-child > * {
 
 #case-index:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
   align-items: stretch;
   gap: 1rem;
 }
 
-.case-index .case-library-link {
-  display: grid;
+.case-library-card {
+  --inset: clamp(1rem, 1.8vw, 1.3rem);
+  display: flex;
+  flex-direction: column;
   position: relative;
   min-width: 0;
-  grid-template-rows: auto auto 1fr auto auto;
-  gap: .5rem;
-  padding: clamp(1rem, 2.4vw, 1.45rem);
+  gap: .55rem;
+  padding: 0 var(--inset) .65rem;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--pine);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
-  text-decoration: none;
+  box-shadow: var(--shadow);
 }
 
-.case-index .case-library-link:nth-child(2) { border-top-color: var(--ochre); }
-.case-index .case-library-link:nth-child(3) { border-top-color: var(--rust); }
-.case-index .case-library-link[hidden] { display: none; }
-.case-index .case-library-link:hover { background: var(--surface-soft); }
-.case-library-link:hover h3 { text-decoration: underline; text-underline-offset: .15em; }
-.case-library-link h3 { color: var(--ink); font-family: var(--serif); font-size: 1.4rem; }
-.case-library-link p { color: var(--muted); font-size: .91rem; }
-.case-library-link .case-library-methods { color: var(--pine); font-size: .8rem; font-weight: 700; line-height: 1.4; }
-.case-library-type {
-  border-top: 1px solid var(--line);
-  padding-top: .45rem;
-  color: var(--muted);
-  font-size: .82rem;
+.case-library-card[hidden] { display: none; }
+.case-library-card:is(:hover, :focus-within) { border-color: var(--pine); }
+.case-library-card .case-preview {
+  width: calc(100% + 2 * var(--inset));
+  max-height: 8.25rem;
+  margin-inline: calc(-1 * var(--inset));
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+.case-library-card h3 {
+  color: var(--ink);
+  font: 700 1.45rem/1.1 var(--serif);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.case-library-card p { color: var(--muted); font-size: .91rem; text-wrap: pretty; }
+.case-library-card .case-library-methods {
+  margin-top: auto;
+  padding-top: .25rem;
+  color: var(--pine);
+  font-size: .8rem;
+  font-weight: 650;
   line-height: 1.4;
 }
-.case-library-action { color: var(--pine); font-size: .85rem; font-weight: 730; }
-.case-library-action::after { content: " →" / ""; }
+.case-library-type {
+  margin-top: .5rem;
+  color: var(--ochre);
+  font-size: .78rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.case-library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .85rem;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: .3rem;
+}
+.case-library-actions a { min-height: 44px; font-size: .86rem; font-weight: 700; }
+.case-library-link { text-decoration: none; }
+.case-library-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.case-library-link:hover { text-decoration: underline; }
+.case-library-jump {
+  position: relative;
+  padding-inline: .75rem;
+  border-radius: 8px;
+  background: var(--pine-mist);
+  color: var(--pine-dark);
+  text-decoration: none;
+}
+.case-library-jump::after { content: "→" / ""; margin-inline-start: .4rem; }
+.case-library-jump:is(:hover, :focus-visible) {
+  background: var(--pine);
+  color: var(--surface);
+}
 
 @media (max-width: 620px) {
-  #case-index:not([hidden]) { gap: .65rem; }
-  .case-index .case-library-link { gap: .33rem; padding: .85rem .9rem; }
-  .case-library-link h3 { font-size: 1.25rem; }
-  .case-library-link p { font-size: .87rem; line-height: 1.42; }
+  .case-library-card { gap: .42rem; }
+  .case-library-card h3 { font-size: 1.35rem; }
+  .case-library-card p { font-size: .89rem; line-height: 1.45; }
 }
 
 @media (max-width: 26rem) {
@@ -3950,6 +4090,352 @@ tbody tr:last-child > * {
   }
 }
 
+/* The illustrated guide shares the exercises' paper, ink and chart colors. */
+.guide-kicker {
+  display: block;
+  color: var(--ochre);
+  font-size: .73rem;
+  font-weight: 760;
+  line-height: 1.4;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.guide-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: clamp(1.8rem, 4vw, 3.2rem) 0 clamp(1.45rem, 3vw, 2.25rem);
+}
+
+.guide-intro h1 {
+  margin: .5rem 0 .75rem;
+  font: 700 clamp(2.45rem, 5.3vw, 4.35rem)/.99 var(--serif);
+  letter-spacing: -.056em;
+}
+
+.guide-lede {
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: clamp(.97rem, 1.5vw, 1.1rem);
+  text-wrap: pretty;
+}
+
+.guide-desk {
+  width: min(34%, 19.5rem);
+  flex: none;
+  margin-inline-end: 4%;
+  color: var(--pine);
+}
+
+.atlas-featured, .diagnostic-map-workspace {
+  border: 1px solid #cfc9b9;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.atlas-featured {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  overflow: hidden;
+}
+
+.guide-picks, .guide-results {
+  display: grid;
+  padding: clamp(1.3rem, 3vw, 2.2rem);
+  align-content: center;
+  min-width: 0;
+}
+
+.guide-picks h2 { font-size: clamp(1.38rem, 2.4vw, 1.68rem); letter-spacing: -.035em; }
+.guide-options { display: grid; gap: .5rem; margin: 1.15rem 0 .6rem; }
+.guide-options button {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .7rem .95rem;
+  min-height: 54px;
+  border: 1px solid #c7cabc;
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: .94rem;
+  font-weight: 670;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.guide-options svg {
+  flex: none;
+  width: 1.45rem;
+  stroke: var(--pine);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.guide-options button::after {
+  content: "";
+  margin-left: auto;
+  flex: none;
+  width: .43rem;
+  height: .43rem;
+  border-top: 1.6px solid;
+  border-right: 1.6px solid;
+  transform: rotate(45deg);
+}
+.guide-options button:hover { border-color: var(--pine); }
+.guide-options button[aria-pressed="true"] {
+  background: var(--pine-mist);
+  border-color: var(--pine);
+  box-shadow: inset 0 0 0 1px var(--pine);
+}
+.guide-other {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  justify-self: start;
+  min-height: 40px;
+  font-size: .89rem;
+  font-weight: 660;
+}
+
+.guide-results { background: var(--ink); color: var(--surface); }
+.guide-results article:not([hidden]) { display: grid; gap: .85rem; }
+.guide-results .guide-kicker { color: #c1d6c6; }
+.guide-results h3 {
+  margin-top: -.37rem;
+  color: var(--gold);
+  font: 700 clamp(1.9rem, 3.5vw, 2.7rem)/1.04 var(--serif);
+  letter-spacing: -.043em;
+  text-wrap: balance;
+}
+.guide-results p:not(.guide-kicker) { font-size: .96rem; color: #edf2e9; max-width: 51ch; }
+.guide-results a {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: .8rem;
+  padding: .6rem 1rem;
+  min-height: 45px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 720;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: .91rem;
+}
+.guide-results a:hover { background: #ffe5b7; }
+.guide-results a:focus-visible, .diagnostic-map-details :focus-visible { outline-color: var(--gold); }
+.guide-comparison, .guide-form-sketch, .guide-invite-sketch { min-height: 5rem; margin: .1rem 0 .35rem; }
+.guide-bar-row {
+  display: grid;
+  align-items: center;
+  gap: .9rem;
+  grid-template-columns: 5rem 1fr auto;
+  margin-bottom: .42rem;
+  font-size: .87rem;
+  font-weight: 630;
+}
+.guide-track { display: flex; height: .82rem; border-radius: 4px; overflow: hidden; background: #ffffff1c; }
+.guide-track span:first-child { background: #b6e2c8; }
+.guide-track span + span { background: repeating-linear-gradient(130deg,#efce91 0 4px,#956b32 4px 6px); }
+.guide-results .guide-comparison p { font-size: .8rem; color: #c9dbd0; }
+.guide-form-sketch, .guide-invite-sketch { display: flex; gap: .75rem; align-items: center; }
+.guide-form-sketch span, .guide-invite-sketch span {
+  flex: 1;
+  color: #d8e7dc;
+  font-size: .82rem;
+  font-weight: 620;
+}
+.guide-form-sketch span::after {
+  content: "";
+  display: block;
+  margin-top: .35rem;
+  height: 1.9rem;
+  border-radius: 5px;
+  background: #ffffff12;
+  border: 1px solid #adc6b8;
+}
+.guide-invite-sketch span {
+  text-align: center;
+  border: 1px dashed #adc6b8;
+  padding: 1.2rem .4rem;
+  font: 700 1rem/1.2 var(--serif);
+}
+
+.guide-index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 1.65rem 0;
+}
+.guide-index a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 640;
+  text-decoration: none;
+}
+.guide-index a + a { border-left: 1px solid var(--line); }
+.guide-index a:hover { text-decoration: underline; }
+.guide-index b { font: 700 1.9rem/1 var(--serif); color: var(--pine); }
+
+@media screen and (min-width: 681px) and (max-height: 830px) {
+  .guide-intro { padding-block: 1.6rem 1.45rem; }
+  .guide-intro h1 { font-size: clamp(2.7rem, 4.9vw, 3.6rem); }
+  .guide-lede { max-width: 56ch; font-size: 1.02rem; }
+  .guide-picks, .guide-results { padding-block: 1.35rem; }
+  .guide-results h3 { font-size: clamp(1.82rem, 3.3vw, 2.38rem); }
+  .guide-index { margin: 1.1rem 0; }
+}
+
+/* Keep section headings paired with their illustrations without changing the routes. */
+@media screen {
+  #main-content[data-atlas-view] > .section { padding-top: clamp(1.65rem, 3.5vw, 2.75rem); }
+  .section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    max-width: none;
+    column-gap: 1rem;
+  }
+  .section-heading h2 { margin-top: .4rem; letter-spacing: -.048em; text-wrap: balance; }
+  .section-heading p { max-width: 65ch; text-wrap: pretty; }
+  .section-heading > :not(svg) { grid-column: 1; }
+  .guide-illustration {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: clamp(8rem, 16vw, 11rem);
+    margin-inline-end: 1rem;
+    fill: none;
+    stroke: var(--pine);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .diagnostic-map-heading { display: block; position: relative; }
+  .diagnostic-map-guide { margin-top: .3rem; }
+  .diagnostic-map-workspace { align-items: stretch; gap: 0; overflow: hidden; }
+  .diagnostic-map-tabs { align-content: center; padding: clamp(1rem, 2.5vw, 2rem); }
+  .diagnostic-lens-tab { min-height: 5.25rem; }
+  .diagnostic-lens-tab[aria-selected="true"] {
+    background: var(--pine-mist);
+    color: var(--pine-dark);
+    border-color: var(--pine);
+    box-shadow: inset 0 0 0 1px var(--pine);
+  }
+  .diagnostic-lens-tab[aria-selected="true"] .diagnostic-lens-label { color: var(--pine); }
+  .diagnostic-lens-panel {
+    height: 100%;
+    align-content: center;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--surface);
+    box-shadow: none;
+  }
+  .diagnostic-lens-panel:focus-visible { outline-offset: -5px; }
+  .diagnostic-lens-panel .diagnostic-lens-label { color: #c1d6c6; }
+  .diagnostic-lens-intro { border-color: #547166; }
+  .diagnostic-lens-intro h3, .diagnostic-lens-cues li::marker { color: var(--gold); }
+  .diagnostic-lens-description, .diagnostic-lens-cues { color: #dbe8df; }
+  .diagnostic-lens-methods a { color: var(--surface); background: transparent; border-color: #8caf9d; }
+  .diagnostic-lens-methods a:hover { border-color: var(--gold); }
+  .catalog-grid > article, .decision-card, .reference-matrix-card, .reference-source-card, .catalog-reference,
+  .evidence-card, .panel.card { box-shadow: var(--shadow); }
+  .catalog-grid h4, .decision-card h3, .reference-source-card h4, .reference-matrix-card h3 {
+    font: 700 1.4rem/1.14 var(--serif);
+    letter-spacing: -.028em;
+  }
+  .decision-options > div:first-child, .reference-matrix-notes > div:last-child {
+    padding: .85rem 1rem;
+    background: var(--pine-mist);
+    border-radius: .65rem;
+  }
+  .catalog-reference-cases, .callout.good { border-radius: .65rem; }
+  .catalog-reference-sidebar { background: var(--paper); }
+  .catalog-reference .catalog-reference-block .callout {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--gold);
+    border-radius: 0 .65rem .65rem 0;
+  }
+  .model-steps li::before { background: var(--ink); color: var(--gold); }
+  .model-steps strong, .model-grid dt { font: 700 1.22rem var(--serif); }
+  .reference-evidence-link:not([hidden]), .reference-evidence-return:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+  }
+  .reference-evidence-link:not([hidden]) {
+    background: var(--pine);
+    color: var(--surface);
+    margin-top: .9rem;
+    padding: .6rem 1rem;
+    border-radius: .55rem;
+    font-size: .9rem;
+    text-decoration: none;
+  }
+  .reference-evidence-link:hover { background: var(--ink); }
+}
+
+@media (max-width: 800px) {
+  .guide-desk { margin-right: 0; }
+  .guide-index a { flex-direction: column; line-height: 1.2; text-align: center; }
+  .guide-index b { font-size: 1.6rem; }
+  .guide-options button { font-size: .86rem; padding-inline: .68rem; gap: .55rem; }
+  .guide-form-sketch span { min-height: 5rem; }
+  .guide-results .guide-comparison p { font-size: .75rem; }
+}
+
+@media (max-width: 680px) {
+  .atlas-featured { grid-template-columns: minmax(0, 1fr); }
+  .guide-picks { padding: 1.15rem 1rem .5rem; }
+  .guide-results { padding: 1.1rem; }
+  .guide-results article:not([hidden]) { gap: .67rem; }
+  .guide-results p:not(.guide-kicker) { font-size: .89rem; }
+  .guide-comparison, .guide-form-sketch, .guide-invite-sketch { min-height: 0; margin-block: 0; }
+  .guide-form-sketch span { min-height: 0; }
+  .guide-results .guide-comparison p { font-size: .76rem; }
+  .guide-other { font-size: .825rem; }
+  .guide-options { gap: .38rem; margin: .8rem 0 .2rem; }
+  .guide-options button { min-height: 46px; padding-block: .55rem; }
+  .guide-options button::after { transform: rotate(135deg); }
+  .guide-intro { position: relative; padding-block: 1.55rem 1.2rem; }
+  .guide-intro h1 { font-size: clamp(2rem, 8vw, 2.9rem); }
+  .guide-desk { position: absolute; top: 2.9rem; right: 0; width: 30%; }
+  .guide-kicker { font-size: .66rem; }
+  .guide-lede { font-size: .94rem; }
+  .guide-index { gap: .5rem; }
+  .guide-index a { font-size: .76rem; }
+  .guide-illustration { width: 5.2rem; margin: 0; grid-row: 1 / span 2; }
+  .section-heading p { grid-column: 1 / -1; font-size: .94rem; }
+  .diagnostic-map-workspace { grid-template-columns: minmax(0, 1fr); }
+  .diagnostic-map-tabs { gap: .4rem; }
+  .diagnostic-lens-tab { min-height: 4rem; }
+}
+
+@media (max-width: 370px) {
+  .guide-desk, .guide-illustration { display: none; }
+  .guide-bar-row { gap: .45rem; grid-template-columns: 4.4rem 1fr auto; font-size: .8rem; }
+  .guide-index { grid-template-columns: 1fr 1fr; }
+  .guide-index a:nth-child(odd) { border: 0; }
+}
+
+@media print {
+  .guide-desk, .guide-illustration, .guide-picks, .guide-index, .guide-results, .reference-evidence-link { display: none; }
+  .atlas-featured { border: none; box-shadow: none; }
+  .guide-intro h1 { font-size: 2rem; }
+}
+
 @media print {
   :root {
     --paper: #fff;
@@ -4041,10 +4527,15 @@ tbody tr:last-child > * {
     <div class="atlas-content" id="atlas-content">
       <header class="atlas-toolbar">
         <div class="atlas-toolbar-inner">
-          <button class="atlas-menu-toggle" id="atlas-menu-toggle" type="button" aria-expanded="true" aria-controls="atlas-sidebar" aria-label="Toggle navigation">
-            <span class="atlas-menu-glyph" aria-hidden="true"></span>
-            <span>Menu</span>
-          </button>
+          <a class="atlas-brand toolbar-brand" href="#top" aria-label="Productivity Methods Atlas home">
+            <span class="atlas-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>Productivity Methods Atlas</span>
+          </a>
+          <nav class="toolbar-nav" aria-label="Quick links">
+            <a href="#map">Map</a>
+            <a href="#cases">Cases</a>
+            <a href="#methods">Methods</a>
+          </nav>
           <div class="atlas-toolbar-search">
 <div class="atlas-global-search" id="atlas-global-search">
   <form class="atlas-search-form" role="search" aria-label="Atlas search">
@@ -4073,52 +4564,96 @@ tbody tr:last-child > * {
   </section>
 </div>
           </div>
-          <span class="atlas-toolbar-context" id="atlas-toolbar-context" aria-hidden="true">Overview</span>
+          <button class="atlas-menu-toggle" id="atlas-menu-toggle" type="button" aria-expanded="false" aria-controls="atlas-sidebar" aria-label="Toggle navigation">
+            <span class="atlas-menu-glyph" aria-hidden="true"></span>
+            <span>Menu</span>
+          </button>
         </div>
       </header>
       <main id="main-content" class="page" tabindex="-1">
 <section id="top" class="atlas-hero" aria-labelledby="atlas-title">
-          <div class="atlas-hero-main">
-            <h1 id="atlas-title">Productivity<br class="atlas-title-break"> Methods Atlas</h1>
-            <p class="atlas-hero-intro">Find what’s getting in the way of your work, then choose a method that fits.</p>
-            <div class="atlas-hero-actions">
-              <a class="btn btn-primary" href="#map">Explore the map <span aria-hidden="true">→</span></a>
-              <a class="btn btn-outline" href="#cases">Browse worked cases</a>
-            </div>
-          </div>
-          <section class="atlas-featured" aria-labelledby="atlas-featured-heading">
-            <h2 id="atlas-featured-heading">Featured cases</h2>
-            <ol role="list">
-              <li>
-                <a class="atlas-featured-link atlas-featured-lead" href="#playground-cynefin-ooda">
-                  <strong>Cynefin + OODA</strong>
-                  <span class="atlas-featured-summary">Choose an invitation and see how people read it.</span>
-                  <span class="atlas-featured-arrow" aria-hidden="true">→</span>
-                </a>
-              </li>
-              <li>
-                <a class="atlas-featured-link" href="#visual-cognitive-load-redesign">
-                  <strong>Cognitive Load Theory</strong>
-                  <span class="atlas-featured-summary">See how moving instructions changes a form.</span>
-                  <span class="atlas-featured-arrow" aria-hidden="true">→</span>
-                </a>
-              </li>
-              <li>
-                <a class="atlas-featured-link" href="#playground-value-stream-lean">
-                  <strong>Value Stream Mapping</strong>
-                  <span class="atlas-featured-summary">Adjust the review wait and compare turnaround.</span>
-                  <span class="atlas-featured-arrow" aria-hidden="true">→</span>
-                </a>
-              </li>
-            </ol>
-            <a class="atlas-featured-guide" href="#chooser">See all symptoms <span aria-hidden="true">→</span></a>
-          </section>
-          <dl class="atlas-hero-stats" aria-label="Atlas coverage">
-            <div><dt>Methods</dt><dd>30</dd></div>
-            <div><dt>Failure patterns</dt><dd>15</dd></div>
-            <div><dt>Diagnostic lenses</dt><dd>8</dd></div>
-          </dl>
-        </section>
+  <div class="guide-intro">
+    <div>
+      <p class="guide-kicker">Interactive field guide</p>
+      <h1 id="atlas-title">What’s slowing<br>your work?</h1>
+      <p class="guide-lede">Start with a problem you recognize. Try a different approach and see what changes.</p>
+    </div>
+    <svg class="guide-desk" viewBox="0 0 312 175" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="172" cy="78" r="72" fill="#f3d9a7" stroke="none"/>
+      <path d="M12 153h286m-212 8h114m9 0h31m-186 0h15"/>
+      <path d="M60 132h149v20H60a10 10 0 0 1 0-20Z" fill="#b3d0b9"/>
+      <path d="M67 132a11 11 0 0 0 0 20m9-10h61m36-10v20m6-20v20"/>
+      <path d="M39 112h155a10 10 0 0 1 0 20H39Z" fill="#fffaf0"/>
+      <path d="M39 112h17v20H39Zm20 6h128m-125 7h111m8 0h7"/>
+      <g transform="rotate(-8 153 81)">
+        <rect x="112" y="17" width="76" height="100" rx="5" fill="#fffaf0"/>
+        <path d="M122 17v100m12-81h39m-39 8h24m-24 13h39m-39 8h39m-39 8h25"/>
+        <path d="m160 17 12 0v18l-6-4-6 4Z" fill="#b3d0b9"/>
+      </g>
+      <circle cx="83" cy="76" r="36" fill="#b3d0b9"/>
+      <path d="M82 39v-7m-6-1h13m-32 19-5-7m-5 3 10-7m51 10 6-8m-5-3 10 7"/>
+      <circle cx="83" cy="76" r="29" fill="#fffaf0"/>
+      <path d="M83 52v3m0 42v3m-24-24h3m42 0h3M70 64l13 12 10-16"/>
+      <circle cx="83" cy="76" r="2.4" fill="currentColor"/>
+      <path d="m220 117-14-55m19 55 13-76m-8 76 21-46"/>
+      <g fill="#86af91">
+        <path d="M213 91q-25-5-23-28 21 3 23 28Zm9 7q-13-9-5-28 12 12 5 28Zm13-36q-11-17 7-40 12 20-7 40Zm-3 22q1-24 24-32-3 23-24 32Zm5 20q12-20 33-17-6 18-33 17Z"/>
+      </g>
+      <path d="M204 115h49l-7 37h-35Z" fill="#fffaf0"/>
+      <rect x="200" y="108" width="57" height="9" rx="2" fill="#b3d0b9"/>
+      <path d="M211 124h36m-30 6 2 14m5-14 1 14M44 23v10m-5-5h10m220 23v12m-6-6h12" stroke-width="1.7"/>
+    </svg>
+  </div>
+  <section class="atlas-featured" aria-labelledby="atlas-featured-heading">
+    <div class="guide-picks">
+      <h2 id="atlas-featured-heading">Choose a situation</h2>
+      <div class="guide-options" role="group" aria-labelledby="atlas-featured-heading">
+        <button type="button" aria-pressed="true" aria-controls="guide-wait">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3h18M5 25h18M7 3c0 9 6 8 6 11s-6 2-6 11M21 3c0 9-6 8-6 11s6 2 6 11M9 8h10M10 22l4-4 4 4Z"/></svg>
+          <span>Reviews keep piling up</span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="guide-form">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="5" width="18" height="20" rx="2"/><rect x="10" y="2" width="8" height="5" rx="2" fill="var(--surface)"/><path d="m9 13 2 2 4-5m1 4h3M9 20h10"/></svg>
+          <span>People miss the same field</span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="guide-invite">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="17" rx="2"/><path d="m3 7 11 9L25 7M3 22l8-8m14 8-8-8"/></svg>
+          <span>My message gets misread</span>
+        </button>
+      </div>
+      <a href="#map" class="guide-other">Find a different problem <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="guide-results" aria-live="polite">
+      <article id="guide-wait">
+        <p class="guide-kicker">Value stream mapping · Museum</p>
+        <h3>Can the label arrive sooner?</h3>
+        <p>A museum needs a label printed. Change the review wait while keeping the work itself fixed.</p>
+        <div class="guide-comparison" id="guide-comparison"></div>
+        <a href="#playground-value-stream-lean">Try the review queue <span aria-hidden="true">→</span></a>
+      </article>
+      <article id="guide-form" hidden>
+        <p class="guide-kicker">Cognitive load theory · Arts center</p>
+        <h3>Where should the instructions go?</h3>
+        <p>Log a loan for a light stand. Try the two fields with a separate rule sheet, then put the rules beside the fields.</p>
+        <div class="guide-form-sketch" aria-hidden="true"><span>Return date</span><span>Confirmation code</span></div>
+        <a href="#visual-cognitive-load-redesign">Try the loan form <span aria-hidden="true">→</span></a>
+      </article>
+      <article id="guide-invite" hidden>
+        <p class="guide-kicker">Cynefin + OODA · Library</p>
+        <h3>Which invitation would you send?</h3>
+        <p>Invite neighbors to a repair demonstration. Check how they understood your offer before choosing what to change.</p>
+        <div class="guide-invite-sketch"><span>Watch a repair</span><span>Bring a question</span></div>
+        <a href="#playground-cynefin-ooda">Choose an invitation <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+  <nav class="guide-index" aria-label="Browse the Atlas">
+    <a href="#cases"><b>21</b> Worked cases</a>
+    <a href="#methods"><b>30</b> Methods</a>
+    <a href="#failures"><b>15</b> Failure patterns</a>
+    <a href="#map"><b>8</b> Diagnostic lenses</a>
+  </nav>
+</section>
 <section id="map" class="section diagnostic-map" aria-labelledby="map-heading">
     <div class="diagnostic-map-heading">
       <div class="section-heading">
@@ -4436,6 +4971,7 @@ tbody tr:last-child > * {
     </section>
   </section>
 <section id="boh-evidence" class="section" aria-labelledby="boh-heading" hidden>
+    <a id="boh-return" class="reference-evidence-return" hidden></a>
     <div class="section-heading">
       <h2 id="boh-heading">Find guidance in your sources</h2>
       <p id="boh-policy">Compare advice with its cautions. Project notes may still need review.</p>
@@ -4561,6 +5097,13 @@ function renderCatalogReference(article, {id, record, reference, cases}, methodL
   title.id = `${id}-title`;
   const tags = isMethod ? [record.domain, referenceEvidenceTypes[reference.evidence.type]] : [`${record.severity} severity`];
   header.append(back, cardTags(tags), title, element("p", isMethod ? record.core : record.looks));
+  // A connected local bridge can become ready after a bookmarked reference renders.
+  const evidence = catalogReferenceLink(isMethod ? "Find evidence for this method" : "Find evidence for this pattern", "boh-evidence");
+  evidence.className = "reference-evidence-link";
+  evidence.id = `evidence-for-${id}`;
+  evidence.dataset.evidenceTitle = record.name;
+  evidence.hidden = document.getElementById("boh-evidence").hidden;
+  header.append(evidence);
   const workedCases = element("nav", undefined, "catalog-reference-cases");
   const casesHeading = element("h3", "Worked cases");
   casesHeading.id = `${id}-cases`;
@@ -4981,7 +5524,14 @@ function mountEvidence() {
   const results = document.getElementById('boh-results');
   const question = document.getElementById('boh-question');
   const mode = document.getElementById('boh-mode');
+  const back = document.getElementById('boh-return');
   let ready = false;
+  let pending;
+  function setSearching(busy) {
+    button.disabled = busy || !ready;
+    question.disabled = busy;
+    mode.disabled = busy;
+  }
   function clearPrevious() {
     if (!ready) return;
     results.replaceChildren();
@@ -4989,6 +5539,20 @@ function mountEvidence() {
   }
   question.addEventListener('input', clearPrevious);
   mode.addEventListener('change', clearPrevious);
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('[data-evidence-title]');
+    if (!ready || !link || event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    // Editing the new question is a separate action from submitting it.
+    pending?.abort();
+    pending = undefined;
+    setSearching(false);
+    question.value = link.dataset.evidenceTitle;
+    clearPrevious();
+    back.href = '#' + link.closest('[data-reference-detail]').id;
+    back.textContent = '← Back to ' + link.dataset.evidenceTitle;
+    back.hidden = false;
+  });
   function text(tag, value, parent, className = '') {
     const element = document.createElement(tag);
     element.textContent = String(value ?? '');
@@ -5071,26 +5635,31 @@ function mountEvidence() {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!ready || button.disabled || !question.value.trim()) return;
-    button.disabled = true;
-    question.disabled = true;
-    mode.disabled = true;
+    const request = new AbortController();
+    pending = request;
+    const timeout = setTimeout(() => request.abort(), 45000);
+    setSearching(true);
     results.replaceChildren();
     status.textContent = 'Finding cited evidence…';
     try {
       const response = await fetch('/boh/evidence', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({query: question.value.trim(), mode: mode.value}),
-        signal: AbortSignal.timeout(45000)
+        signal: request.signal
       });
       if (!response.ok) throw new Error('unavailable');
-      render(await response.json());
+      const delivery = await response.json();
+      if (pending === request) render(delivery);
     } catch (_) {
+      if (pending !== request) return;
       results.replaceChildren();
       status.textContent = 'Evidence is unavailable. Check the local BOH connection and try again.';
     } finally {
-      button.disabled = !ready;
-      question.disabled = false;
-      mode.disabled = false;
+      clearTimeout(timeout);
+      if (pending === request) {
+        pending = undefined;
+        setSearching(false);
+      }
     }
   });
   fetch('/boh/status', {signal: AbortSignal.timeout(5000)}).then(response => {
@@ -5104,6 +5673,7 @@ function mountEvidence() {
     status.textContent = 'Ready to find evidence.';
     section.hidden = false;
     nav.hidden = false;
+    for (const link of document.querySelectorAll('[data-evidence-title]')) link.hidden = false;
     if (location.hash === '#boh-evidence') requestAnimationFrame(() => section.scrollIntoView());
   }).catch(() => {
     // The standalone Atlas stays usable if the optional bridge is unavailable.
@@ -5180,6 +5750,162 @@ function simulateKanbanFlow(fixture, controls) {
   };
 }
 
+// The eight playgrounds share an illustrated question and the same control and result layout.
+function playgroundIllustration(model) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 196 136");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "case-playground-art");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  function draw(d, fill = "none", offset = 0) {
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fill);
+    if (offset) path.setAttribute("transform", `translate(${offset} 0)`);
+    svg.append(path);
+    return path;
+  }
+  const paper = "var(--surface)";
+  const mint = "var(--pine-mist)";
+  draw("M71 57a53 53 0 1 0 106 0a53 53 0 1 0-106 0", "#efd8ab").setAttribute("stroke", "none");
+  draw("M10 122h177M28 129h78m6 0h9m9 0h32");
+  switch (model) {
+    case "value-stream":
+      draw("M21 113h147v9H21zM27 106h135v7H27z", "var(--paper)");
+      draw("M22 51v-8l72-32 73 32v8H22Z", paper);
+      draw("M40 43l54-24 55 24H40ZM27 51h135v8H27z", mint);
+      draw("M89 34a5 5 0 1 0 10 0a5 5 0 1 0-10 0", paper);
+      for (const x of [0, 35, 70, 105]) {
+        draw("M32 59h20v5h-3v37h3v5H32v-5h3V64h-3zM35 64h14m-14 37h14M41 69v28", paper, x);
+      }
+      draw("M58 81h3m-3 6h3m67-6h3m-3 6h3");
+      break;
+    case "kanban-flow":
+      draw("M49 105v17m98-17v17M23 25h150v80H23z", paper);
+      draw("M23 43h150M73 25v80m50-80v80M32 34h19m30 0h25m26 0h16");
+      draw("M32 52h32v15H32zM32 75h32v15H32zM82 52h32v15H82zM132 52h32v15h-32Z", mint);
+      draw("M40 59h12m-12 23h15m35-23h13m39 0 4 4 8-8");
+      break;
+    case "time-blocking":
+      draw("M38 70a52 52 0 1 0 104 0a52 52 0 1 0-104 0", paper);
+      draw("M90 29a41 41 0 0 1 41 41H90Z", mint);
+      draw("M90 29v6m41 35h-6M90 111v-6M49 70h6m14-22 21 22 19 10");
+      draw("M115 84h60v38h-60zM115 84l30 22 30-22", paper);
+      break;
+    case "pdsa-run-chart":
+      draw("M40 122h108m-54 0v-19M24 22h142v81H24z", paper);
+      draw("M36 34v56h118M36 62h118", mint).setAttribute("stroke-dasharray", "4 5");
+      draw("M37 55l15 13 15-26 17 19 15 15 18-7 17 9 18-6");
+      draw("M91 20v84M102 30h48m-48 7h25");
+      break;
+    case "state-capacity":
+      draw("M33 21h90l16 16v85H33zM123 21v16h16", paper);
+      draw("M48 44h40m-40 9h62m-62 15h66m-66 9h55m-55 9h62M48 104h27");
+      draw("M94 61h69v61H94z", mint);
+      draw("M105 76h36m-36 10h46m-46 10h28m3 13 4 4 12-12");
+      break;
+    case "authority-routing":
+      draw("M91 122V14h11v108z", paper);
+      draw("M36 26h117l18 15-18 15H36z", mint);
+      draw("M153 68H40L22 83l18 15h113z", paper);
+      draw("M56 41h20m7 0h49M56 83h45m8 0h14M66 122l5-10 6 10m49 0-2-8-5 8");
+      break;
+    case "eisenhower-smart":
+      draw("M37 18h114v104H37z", paper);
+      draw("M47 39h94v73H47zM94 39v73m-47-37h94");
+      draw("M47 39h47v36H47zM71 12h46v14H71z", mint);
+      draw("M59 56l7 8 15-15m27 9h20m-66 34h17m31-6 14 14m-14 0 14-14");
+      break;
+    case "cynefin-ooda":
+      draw("M25 36h104v86H25zM36 54h82m-82 11h48m-48 11h43M36 104h34", paper);
+      draw("M81 19h91v76h-48l-23 19V95H81z", mint);
+      draw("M112 44c0-19 30-19 30 0 0 12-15 11-15 22m0 10v2");
+      break;
+  }
+  return svg;
+}
+
+function playgroundIntro(slot, record, eyebrow, question, description) {
+  slot.classList.add("case-playground");
+  const intro = element("div", undefined, "case-playground-intro");
+  const copy = element("div");
+  const heading = element("h4", question);
+  heading.id = `${record.id}-playground-heading`;
+  slot.setAttribute("aria-labelledby", heading.id);
+  const hint = element("p", description, "case-playground-assumptions");
+  hint.id = `${record.id}-playground-hint`;
+  copy.append(element("p", eyebrow, "case-playground-eyebrow"), heading, hint);
+  intro.append(copy, playgroundIllustration(record.model));
+  return intro;
+}
+
+function playgroundResult(label) {
+  const panel = element("div", undefined, "case-playground-result");
+  const outcome = element("p", undefined, "case-playground-outcome");
+  const note = element("p", undefined, "case-playground-note");
+  panel.append(element("h5", label, "case-playground-eyebrow"), outcome, note);
+  return {panel, outcome, note};
+}
+
+function playgroundPair(controls, panel) {
+  const pair = element("div", undefined, "case-playground-pair");
+  pair.append(controls, panel);
+  return pair;
+}
+
+function playgroundRange(input, label, count) {
+  const field = element("div", undefined, "field");
+  const row = element("div", undefined, "case-playground-range");
+  const caption = element("label", label);
+  caption.htmlFor = input.id;
+  count.setAttribute("aria-hidden", "true");
+  row.append(caption, count);
+  const ends = element("div", undefined, "case-playground-ends");
+  ends.setAttribute("aria-hidden", "true");
+  const unit = input.name === "followUpDays" ? "" : " min";
+  ends.append(element("span", input.min + unit), element("span", input.max + unit));
+  field.append(row, input, ends);
+  return field;
+}
+
+// The first choice always restores the authored preset. Keep the selected state
+// in sync when a person changes a field directly or uses a shortcut.
+function playgroundPresets(inputs, choices, render, resetName = "Reset scenario") {
+  const group = element("div", undefined, "case-playground-presets");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Try a scenario");
+  const buttons = choices.map(([label, detail, ...values], index) => {
+    const button = element("button", label);
+    button.type = "button";
+    button.append(element("span", detail));
+    if (index === 0) {
+      button.classList.add("case-playground-reset");
+      button.setAttribute("aria-label", resetName);
+    }
+    button.addEventListener("click", () => {
+      inputs.forEach((input, i) => { input.value = String(values[i]); });
+      render(index === 0);
+    });
+    group.append(button);
+    return {button, values};
+  });
+  function sync() {
+    for (const {button, values} of buttons) {
+      const selected = inputs.every((input, i) => input.value === String(values[i]));
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    const [input] = inputs;
+    if (input.type === "range") {
+      const fraction = (input.value - input.min) / (input.max - input.min || 1);
+      input.style.setProperty("--fill", `${100 * fraction}%`);
+    }
+  }
+  return {group, reset: buttons[0].button, sync};
+}
+
 const playgroundStages = [
   ["finished", "Finished"],
   ["inProgress", "In progress"],
@@ -5238,16 +5964,9 @@ function renderPlaygroundRun(view, controls, result) {
 
 function mountCasePlayground(slot, record, simulate, baselineResult) {
   const {fixture, baseline, preset, controls} = record;
-  slot.classList.add("case-playground");
-  const heading = element("h4", "Compare workflow rules");
-  heading.id = `${record.id}-playground-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const assumptions = element("p", [
-    `Both simulations run for ${playgroundQuantity(fixture.days, "workday")} with the same fictional arrivals.`,
-    `Daily arrivals are ${playgroundQuantity(fixture.arrivalsPerDay, "request")} for the first ${playgroundQuantity(fixture.arrivalDays, "workday")}.`,
-    `Each day starts up to ${playgroundQuantity(fixture.draftCapacity, "draft")} before review frees active-work space.`,
-    "Drafts can be reviewed the next workday, oldest first.",
-  ].join(" "), "case-playground-assumptions");
+  const intro = playgroundIntro(slot, record, "Kanban · Fictional design team", "Can the team finish more requests?",
+    `${playgroundQuantity(fixture.arrivalsPerDay, "request")} arrive each day for ${playgroundQuantity(fixture.arrivalDays, "workday")}. Try limiting active work, then add a review slot.`);
+  const assumptions = element("p", `Each day the team starts up to ${playgroundQuantity(fixture.draftCapacity, "draft")} before reviews free up space. Reviewers take the oldest drafts first, starting the day after drafting.`, "mini");
   const fields = element("div", undefined, "case-playground-controls");
 
   function addControl(key, label, suffix = "") {
@@ -5271,9 +5990,14 @@ function mountCasePlayground(slot, record, simulate, baselineResult) {
 
   const wipLimit = addControl("wipLimit", "Active work limit");
   const reviewCapacity = addControl("reviewCapacity", "Review capacity", " per workday");
-  const reset = element("button", "Reset scenario", "btn case-playground-reset");
-  reset.type = "button";
-  fields.append(reset);
+  const presets = playgroundPresets([wipLimit, reviewCapacity], [
+    ["Reset", `Limit ${preset.wipLimit}`, preset.wipLimit, preset.reviewCapacity],
+    ["Baseline", `Limit ${baseline.wipLimit}`, baseline.wipLimit, baseline.reviewCapacity],
+    ["One at a time", "Limit 1", controls.wipLimit.min, preset.reviewCapacity],
+    ["Extra review", `Limit ${preset.wipLimit}`, preset.wipLimit, controls.reviewCapacity.max],
+  ], reset => updateScenario(reset ? "Scenario reset." : "Scenario updated."));
+  fields.append(presets.group);
+  const review = playgroundResult(`After ${playgroundQuantity(fixture.days, "workday")}`);
 
   const comparison = element("div", undefined, "case-playground-comparison");
   const baselineView = createPlaygroundRun("baseline", "Baseline");
@@ -5282,11 +6006,18 @@ function mountCasePlayground(slot, record, simulate, baselineResult) {
   const status = element("p", undefined, "case-playground-status");
   status.setAttribute("role", "status");
   status.setAttribute("aria-atomic", "true");
-  slot.append(heading, assumptions, fields, comparison, status);
+  slot.append(intro, playgroundPair(fields, review.panel), comparison, assumptions, status);
 
   function updateScenario(announcement = "Scenario updated.") {
     const settings = {wipLimit: Number(wipLimit.value), reviewCapacity: Number(reviewCapacity.value)};
     const result = simulate(fixture, settings);
+    presets.sync();
+    const count = fixture.arrivalDays * fixture.arrivalsPerDay;
+    const change = result.finished - baselineResult.finished;
+    review.outcome.textContent = `${result.finished} of ${count} finished`;
+    review.note.textContent = (change === 0 ? "The team finishes as many requests as before." :
+      `The team finishes ${Math.abs(change)} ${change > 0 ? "more" : "fewer"} than before.`) +
+      ` ${result.inProgress} in progress, ${result.waiting} waiting to start.`;
     renderPlaygroundRun(scenarioView, settings, result);
     if (announcement) {
       status.textContent = `${announcement} ${result.finished} finished, ${result.inProgress} in progress, ${result.waiting} waiting to start. ` +
@@ -5296,11 +6027,6 @@ function mountCasePlayground(slot, record, simulate, baselineResult) {
 
   wipLimit.addEventListener("change", () => updateScenario());
   reviewCapacity.addEventListener("change", () => updateScenario());
-  reset.addEventListener("click", () => {
-    wipLimit.value = String(preset.wipLimit);
-    reviewCapacity.value = String(preset.reviewCapacity);
-    updateScenario("Scenario reset.");
-  });
   renderPlaygroundRun(baselineView, baseline, baselineResult);
   updateScenario("");
 }
@@ -5545,15 +6271,9 @@ function renderTimeBlockingDetails(rows, immediate, batched) {
 
 function mountTimeBlockingPlayground(slot, record, simulate) {
   const {fixture, preset, controls} = record;
-  slot.classList.add("case-playground", "time-blocking-playground");
-  const heading = element("h4", "Compare reply schedules");
-  heading.id = `${record.id}-playground-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const assumptions = element("p", [
-    `Both runs use the same ${fixture.minutes}-minute block and ${fixture.arrivals.length} simulated requests.`,
-    `Each reply takes ${timeBlockingMinutes(fixture.replyMinutes)}.`,
-    "An immediate reply incurs one refocus period. A batch window handles the requests waiting when it opens, then incurs one refocus period.",
-  ].join(" "), "case-playground-assumptions");
+  slot.classList.add("time-blocking-playground");
+  const intro = playgroundIntro(slot, record, "Time blocking · Simulated inbox", "Can you protect focus and reply on time?",
+    `You have ${fixture.minutes} minutes to write and ${fixture.arrivals.length} messages to answer. Each reply takes ${fixture.replyMinutes} minutes. Try to answer every message within 30 minutes.`);
 
   const fields = element("div", undefined, "case-playground-controls time-blocking-controls");
   const refocusOptions = [];
@@ -5567,23 +6287,36 @@ function mountTimeBlockingPlayground(slot, record, simulate) {
     schedule.id, `${schedule.label} · min ${schedule.starts.join(", ")}`,
   ]);
   const schedule = createTimeBlockingControl(record.id, "scheduleId", "Batch reply windows", windowOptions, preset.scheduleId);
-  const reset = element("button", "Reset scenario", "btn case-playground-reset time-blocking-reset");
-  reset.type = "button";
-  fields.append(refocus.field, schedule.field, reset);
+  const presets = playgroundPresets([refocus.select, schedule.select], [
+    ["Reset", fixture.schedules.find(row => row.id === preset.scheduleId).label, preset.resumptionMinutes, preset.scheduleId],
+    ...fixture.schedules.filter(row => row.id !== preset.scheduleId).map(row =>
+      [row.label, `${preset.resumptionMinutes} min refocus`, preset.resumptionMinutes, row.id]),
+    ["Fast refocus", `${controls.resumptionMinutes.min} min`, controls.resumptionMinutes.min, preset.scheduleId],
+  ], reset => render(reset ? "Scenario reset." : "Scenario updated."));
+  presets.reset.classList.add("time-blocking-reset");
+  fields.append(refocus.field, schedule.field, presets.group);
+  const summary = playgroundResult("Batching compared with immediate replies");
 
   const immediateView = createTimeBlockingPolicy("immediate", "Reply right away");
   const batchedView = createTimeBlockingPolicy("batched", "Batch replies");
   const comparison = createTimeBlockingComparison(fixture, immediateView, batchedView);
-  const delayNote = element("p", "Reply delay runs from request arrival to completed reply. The delay summaries count replies finished during the block.", "mini");
+  const delayNote = element("p", "You refocus after each immediate reply or once after each batch. A batch includes messages waiting when its window opens. Delays run from arrival to a completed reply within this block.", "mini");
   const {details, rows} = createTimeBlockingDetails();
   const status = element("p", undefined, "case-playground-status");
   status.setAttribute("role", "status");
   status.setAttribute("aria-atomic", "true");
-  slot.append(heading, assumptions, fields, comparison, delayNote, details, status);
+  slot.append(intro, playgroundPair(fields, summary.panel), comparison, delayNote, details, status);
 
   function render(announcement) {
     const selected = {resumptionMinutes: Number(refocus.select.value), scheduleId: schedule.select.value};
     const {immediate, batched} = simulate(fixture, selected);
+    presets.sync();
+    const difference = batched.focusMinutes - immediate.focusMinutes;
+    summary.outcome.textContent = difference === 0 ? "Same focus time" :
+      `${Math.abs(difference)} min ${difference > 0 ? "more" : "less"} focus`;
+    const onTime = batched.responses.filter(({delay}) => delay !== null && delay <= 30).length;
+    const longest = batched.maxResponseDelay === null ? "" : ` The longest took ${batched.maxResponseDelay} minutes.`;
+    summary.note.textContent = `${onTime} of ${fixture.arrivals.length} batched replies met the 30-minute target.` + longest;
     renderTimeBlockingPolicy(immediateView, immediate, fixture.minutes);
     renderTimeBlockingPolicy(batchedView, batched, fixture.minutes);
     renderTimeBlockingDetails(rows, immediate, batched);
@@ -5594,18 +6327,13 @@ function mountTimeBlockingPlayground(slot, record, simulate) {
           ? `${focus} with no completed replies`
           : `${focus} and a median reply delay of ${timeBlockingMinutes(result.medianResponseDelay)}`;
       };
-      status.textContent = `${announcement} Replying right away gives ${describe(immediate)}. Batching gives ${describe(batched)}.`;
+      status.textContent = `${announcement} Replying right away gives ${describe(immediate)}. Batching gives ${describe(batched)}. ${summary.note.textContent}`;
     }
   }
 
   for (const control of [refocus.select, schedule.select]) {
     control.addEventListener("change", () => render("Scenario updated."));
   }
-  reset.addEventListener("click", () => {
-    refocus.select.value = String(preset.resumptionMinutes);
-    schedule.select.value = preset.scheduleId;
-    render("Scenario reset.");
-  });
   render();
 }
 
@@ -5851,14 +6579,11 @@ function pdsaCreateReadout(scenario, index) {
 
 function mountPdsaRunChartPlayground(slot, record, simulate) {
   const {fixture, preset, controls} = record;
-  slot.classList.add("case-playground", "pdsa-playground");
-  const heading = element("h4", "Compare rework over time");
-  heading.id = `${record.id}-playground-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const assumptions = element("p", "Both patterns use the same baseline. Reveal follow-up days to compare what happens after the checklist begins. All counts are simulated.", "case-playground-assumptions");
+  slot.classList.add("pdsa-playground");
+  const intro = playgroundIntro(slot, record, "PDSA · Simulated checklist trial", "Does the drop in rework last?",
+    "Start with one day after the checklist was introduced. Reveal more days to see when the two patterns tell different stories.");
 
   const fields = element("div", undefined, "case-playground-controls pdsa-controls");
-  const field = element("div", undefined, "field");
   const control = element("input");
   control.type = "range";
   control.id = `${record.id}-follow-up-days`;
@@ -5867,16 +6592,17 @@ function mountPdsaRunChartPlayground(slot, record, simulate) {
   control.min = min;
   control.max = max;
   control.value = preset.followUpDays;
-  const caption = element("label", label);
-  caption.htmlFor = control.id;
   const dayCount = element("span", undefined, "pdsa-day-count");
-  dayCount.setAttribute("aria-hidden", "true");
-  const controlLabel = element("div", undefined, "pdsa-control-label");
-  controlLabel.append(caption, dayCount);
-  field.append(controlLabel, control);
-  const reset = element("button", "Reset view", "btn case-playground-reset pdsa-reset");
-  reset.type = "button";
-  fields.append(field, reset);
+  const complete = simulate(fixture, {followUpDays: max});
+  const shift = complete.scenarios.find(row => row.shift)?.shift;
+  const shiftDay = shift ? shift.endDay - complete.interventionDay + 1 : null;
+  const choices = [["Reset", preset.followUpDays], ["First day", min]];
+  if (shiftDay && shiftDay > min + 1) choices.push(["Day before", shiftDay - 1], ["First shift", shiftDay]);
+  const presets = playgroundPresets([control], choices.map(([name, day]) => [name, `Day ${day}`, day]),
+    reset => render(reset ? "View reset." : "Follow-up updated."), "Reset view");
+  presets.reset.classList.add("pdsa-reset");
+  fields.append(playgroundRange(control, label, dayCount), presets.group);
+  const summary = playgroundResult("Evidence of a shift");
 
   const figure = element("figure", undefined, "pdsa-figure");
   const legend = element("ul", undefined, "pdsa-legend");
@@ -5900,7 +6626,7 @@ function mountPdsaRunChartPlayground(slot, record, simulate) {
   const status = element("p", undefined, "case-playground-status");
   status.setAttribute("role", "status");
   status.setAttribute("aria-atomic", "true");
-  slot.append(heading, assumptions, fields, figure, comparison, explanation, details, status);
+  slot.append(intro, playgroundPair(fields, summary.panel), figure, comparison, explanation, details, status);
 
   const observations = [...fixture.baseline, ...fixture.scenarios.flatMap(scenario => scenario.observations)];
   const highest = Math.max(...observations.map(point => point.reworked / point.reviewed * 100));
@@ -5919,6 +6645,13 @@ function mountPdsaRunChartPlayground(slot, record, simulate) {
   function render(announcement) {
     const followUpDays = Number(control.value);
     result = simulate(fixture, {followUpDays});
+    presets.sync();
+    const signals = result.scenarios.filter(row => row.shift);
+    const longest = Math.max(...result.scenarios.map(row => row.longestBelow));
+    summary.outcome.textContent = signals.length ? `${signals.length} of ${result.scenarios.length} patterns` : "No shift yet";
+    summary.note.textContent = signals.length
+      ? signals.map(row => `${row.label}. ${pdsaShiftText(row, result.interventionDay)}`).join(" ")
+      : `The longest run below the baseline median has ${playgroundQuantity(longest, "point")}. A shift takes ${fixture.shiftLength}.`;
     dayCount.textContent = `${followUpDays} of ${max}`;
     const daysText = `${followUpDays} follow-up ${followUpDays === 1 ? "day" : "days"}`;
     control.setAttribute("aria-valuetext", `${daysText} shown`);
@@ -5941,11 +6674,8 @@ function mountPdsaRunChartPlayground(slot, record, simulate) {
     }
   }
 
-  control.addEventListener("input", () => render("Follow-up updated."));
-  reset.addEventListener("click", () => {
-    control.value = preset.followUpDays;
-    render("View reset.");
-  });
+  control.addEventListener("input", () => render());
+  control.addEventListener("change", () => render("Follow-up updated."));
   render();
   new ResizeObserver(redraw).observe(chart);
 }
@@ -6034,15 +6764,11 @@ function stateCapacityRenderCard(view, plan, fixture, available) {
 function mountStateCapacityPlayground(slot, record, simulate) {
   const {fixture, controls, preset} = record;
   const settings = controls.focusMinutes;
-  slot.classList.add("case-playground", "state-capacity-playground");
-  const heading = element("h4", "Fit the plan to the work block");
-  heading.id = `${record.id}-capacity-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const assumptions = element("p", `Both plans use a ${fixture.workMinutes}-minute block. The full brief needs ${fixture.fullMinutes} minutes of demanding work and the smaller decision summary needs ${fixture.briefMinutes}. Routine work can use up to ${fixture.routineMinutes} of the remaining minutes.`, "case-playground-assumptions");
+  slot.classList.add("state-capacity-playground");
+  const intro = playgroundIntro(slot, record, "Capacity planning · Fictional afternoon", "What can you finish by check-in?",
+    `In a ${fixture.workMinutes}-minute block, the full brief needs ${fixture.fullMinutes} minutes of focus. The team will accept a ${fixture.briefMinutes}-minute summary. Set your available focus time.`);
 
   const toolbar = element("div", undefined, "case-playground-controls state-capacity-controls");
-  const field = element("div", undefined, "field");
-  const caption = element("div", undefined, "state-capacity-control-label");
   const focus = element("input");
   focus.type = "range";
   focus.id = `${record.id}-available-focus`;
@@ -6052,33 +6778,39 @@ function mountStateCapacityPlayground(slot, record, simulate) {
   focus.step = settings.step;
   focus.value = preset.focusMinutes;
   focus.dataset.stateFocus = "";
-  const label = element("label", settings.label);
-  label.htmlFor = focus.id;
   const amount = element("span", undefined, "state-capacity-current");
-  amount.setAttribute("aria-hidden", "true");
-  caption.append(label, amount);
-  field.append(caption, focus);
-  const reset = element("button", "Reset scenario", "btn case-playground-reset");
-  reset.type = "button";
-  reset.dataset.stateReset = "";
-  toolbar.append(field, reset);
+  const presets = playgroundPresets([focus], [
+    ["Reset", preset.focusMinutes], ["Short block", fixture.briefMinutes - settings.step],
+    ["Summary", fixture.briefMinutes], ["Full brief", fixture.fullMinutes],
+  ].filter(([, minutes]) => minutes >= settings.min && minutes <= settings.max && (minutes - settings.min) % settings.step === 0)
+    .map(([label, minutes]) => [label, `${minutes} min`, minutes]),
+    reset => render(reset ? "Scenario reset." : "Scenario updated."));
+  presets.reset.dataset.stateReset = "";
+  toolbar.append(playgroundRange(focus, settings.label, amount), presets.group);
+  const summary = playgroundResult("What fits in the adjusted plan");
 
-  const original = stateCapacityCard("Keep the original plan", "original");
-  const adjusted = stateCapacityCard("Adjust the plan", "adjusted");
+  const originalView = stateCapacityCard("Keep the original plan", "original");
+  const adjustedView = stateCapacityCard("Adjust the plan", "adjusted");
   const comparison = element("div", undefined, "case-playground-comparison");
-  comparison.append(original.card, adjusted.card);
+  comparison.append(originalView.card, adjustedView.card);
   const status = element("p", undefined, "case-playground-status");
   status.dataset.stateStatus = "";
   status.setAttribute("role", "status");
   status.setAttribute("aria-atomic", "true");
-  slot.append(heading, assumptions, toolbar, comparison, status);
+  slot.append(intro, playgroundPair(toolbar, summary.panel), comparison, status);
 
   function render(announcement) {
     const result = simulate(fixture, {focusMinutes: Number(focus.value)});
+    presets.sync();
     amount.textContent = `${result.focusMinutes} min`;
     focus.setAttribute("aria-valuetext", `${result.focusMinutes} minutes`);
-    stateCapacityRenderCard(original, result.original, fixture, result.focusMinutes);
-    stateCapacityRenderCard(adjusted, result.adjusted, fixture, result.focusMinutes);
+    const {adjusted} = result;
+    const queued = fixture.routineMinutes - adjusted.routineDone;
+    summary.outcome.textContent = {full: "Full brief", summary: "Decision summary", deferred: "Defer the brief"}[adjusted.deliverable];
+    summary.note.textContent = `${adjusted.routineDone} of ${fixture.routineMinutes} routine minutes fit. ` +
+      (queued ? `${queued} minutes of routine work carry over.` : `${adjusted.unallocated} minutes stay open.`);
+    stateCapacityRenderCard(originalView, result.original, fixture, result.focusMinutes);
+    stateCapacityRenderCard(adjustedView, result.adjusted, fixture, result.focusMinutes);
     if (announcement) {
       const describe = plan => `${stateCapacityDeliverables[plan.deliverable]}, ${plan.routineDone} minutes of routine work handled.`;
       status.textContent = `${announcement} ${result.focusMinutes} minutes available. Original plan. ${describe(result.original)} Adjusted plan. ${describe(result.adjusted)}`;
@@ -6087,10 +6819,6 @@ function mountStateCapacityPlayground(slot, record, simulate) {
 
   focus.addEventListener("input", () => render());
   focus.addEventListener("change", () => render("Scenario updated."));
-  reset.addEventListener("click", () => {
-    focus.value = preset.focusMinutes;
-    render("Scenario reset.");
-  });
   render();
 }
 
@@ -6140,11 +6868,9 @@ function authorityRoutingSelect(id, label, options) {
 
 function mountAuthorityRoutingPlayground(slot, record, simulate) {
   const {fixture, preset, controls} = record;
-  slot.classList.add("case-playground", "authority-playground");
-  const heading = element("h4", "Find the decision owner");
-  heading.id = `${record.id}-playground-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const assumptions = element("p", "Choose a request and see who can decide for this fictional team.", "case-playground-assumptions");
+  slot.classList.add("authority-playground");
+  const intro = playgroundIntro(slot, record, "Decision roles · Fictional delivery team", "Who can approve the change?",
+    "Pick a request, then try it while the approver is away. Check who has authority to decide and when the project lead needs to ask for help.");
 
   const fields = element("div", undefined, "case-playground-controls authority-controls");
   const decision = authorityRoutingSelect(
@@ -6159,17 +6885,21 @@ function mountAuthorityRoutingPlayground(slot, record, simulate) {
   );
   availability.select.name = "approverAvailable";
   availability.select.dataset.authorityAvailability = "";
-  const reset = element("button", "Reset scenario", "btn case-playground-reset");
-  reset.type = "button";
-  reset.dataset.authorityReset = "";
-  fields.append(decision.field, availability.field, reset);
+  const presets = playgroundPresets([decision.select, availability.select], [
+    ["Reset", "Routine", preset.decisionType, preset.approverAvailable ? "available" : "unavailable"],
+    ["Lead away", "Routine", fixture.decisionTypes.find(type => type.backup)?.id, "unavailable"],
+    ["Sponsor away", "Scope", fixture.decisionTypes.find(type => type.approver && !type.backup)?.id, "unavailable"],
+    ["No approver", "Unassigned", fixture.decisionTypes.find(type => !type.approver)?.id, "unavailable"],
+  ].filter(([, , id]) => id), () => render(true));
+  presets.reset.dataset.authorityReset = "";
+  fields.append(decision.field, availability.field, presets.group);
 
-  const result = element("div", undefined, "case-playground-run authority-outcome");
+  const result = element("div", undefined, "case-playground-result authority-outcome");
   result.dataset.authorityOutcome = "";
-  const action = element("h5");
-  const destination = element("p", undefined, "authority-destination");
+  const action = element("h5", undefined, "case-playground-eyebrow");
+  const destination = element("p", undefined, "case-playground-outcome authority-destination");
   destination.dataset.authorityDestination = "";
-  const reason = element("p", undefined, "authority-reason");
+  const reason = element("p", undefined, "case-playground-note authority-reason");
   const roles = element("dl", undefined, "authority-roles");
   const roleValues = ["Driver", "Named approver", "Informed"].map(label => {
     const group = element("div");
@@ -6178,11 +6908,11 @@ function mountAuthorityRoutingPlayground(slot, record, simulate) {
     roles.append(group);
     return value;
   });
-  result.append(action, destination, reason, roles);
+  result.append(action, destination, reason);
   const announcement = element("p", undefined, "case-playground-status");
   announcement.setAttribute("role", "status");
   announcement.setAttribute("aria-atomic", "true");
-  slot.append(heading, assumptions, fields, result, announcement);
+  slot.append(intro, playgroundPair(fields, result), roles, announcement);
 
   function render(announce = false) {
     const outcome = simulate(fixture, {
@@ -6190,6 +6920,8 @@ function mountAuthorityRoutingPlayground(slot, record, simulate) {
       approverAvailable: availability.select.value === "available",
     });
     availability.select.disabled = outcome.namedApprover === null;
+    if (availability.select.disabled) availability.select.value = "unavailable";
+    presets.sync();
     result.dataset.authorityStatus = outcome.status;
 
     if (outcome.status === "primary") {
@@ -6212,16 +6944,11 @@ function mountAuthorityRoutingPlayground(slot, record, simulate) {
     }
   }
 
-  function restore(announce = false) {
-    decision.select.value = preset.decisionType;
-    availability.select.value = preset.approverAvailable ? "available" : "unavailable";
-    render(announce);
-  }
-
   decision.select.addEventListener("change", () => render(true));
   availability.select.addEventListener("change", () => render(true));
-  reset.addEventListener("click", () => restore(true));
-  restore();
+  decision.select.value = preset.decisionType;
+  availability.select.value = preset.approverAvailable ? "available" : "unavailable";
+  render();
 }
 
 function simulateValueStream(fixture, {waitMinutes}) {
@@ -6251,61 +6978,77 @@ function simulateValueStream(fixture, {waitMinutes}) {
   return {current, proposed, savings: current.leadMinutes - proposed.leadMinutes};
 }
 
-function valueStreamRun(title, kind, stages) {
-  const card = element("div", undefined, "case-playground-run value-stream-run");
+function valueStreamRun(title, kind) {
+  const card = element("div", undefined, "value-stream-run");
   card.dataset.valueStreamRun = kind;
-  const elapsed = element("p", undefined, "value-stream-lead");
+  const label = element("span", title);
+  const waiting = element("small");
+  label.append(" ", waiting);
+  const elapsed = element("b", undefined, "value-stream-lead");
   elapsed.dataset.valueStreamLead = "";
+  const header = element("div", undefined, "value-stream-bar-info");
+  header.append(label, elapsed);
   const bar = element("div", undefined, "value-stream-bar");
   bar.setAttribute("aria-hidden", "true");
   const work = element("span", undefined, "value-stream-work");
   const wait = element("span", undefined, "value-stream-wait");
   bar.append(work, wait);
-  const totals = element("p", undefined, "case-playground-settings");
-  const breakdown = element("dl", undefined, "value-stream-stages");
-  const totalsByStage = stages.map(stage => {
-    const row = element("div");
-    const minutes = element("dd");
-    row.append(element("dt", stage.label), minutes);
-    breakdown.append(row);
-    return minutes;
-  });
-  card.append(element("h5", title), elapsed, bar, totals, breakdown);
-  return {card, elapsed, totals, work, wait, totalsByStage};
+  card.append(header, bar);
+  return {card, elapsed, waiting, work, wait};
 }
 
 function renderValueStreamRun(view, run, fullScale) {
-  view.elapsed.textContent = `${run.leadMinutes} min elapsed`;
-  view.totals.textContent = `${run.touchMinutes} min hands-on · ${run.waitMinutes} min waiting`;
+  view.elapsed.textContent = `${run.leadMinutes} min`;
+  view.waiting.textContent = `${run.waitMinutes} min waiting`;
   view.work.style.width = `${100 * run.touchMinutes / fullScale}%`;
   view.wait.style.width = `${100 * run.waitMinutes / fullScale}%`;
-  for (const [index, {touchMinutes, waitMinutes}] of run.stages.entries()) {
-    view.totalsByStage[index].textContent = `${waitMinutes} min wait · ${touchMinutes} min work`;
+}
+
+function valueStreamBreakdown(fixture, current) {
+  const details = element("details", undefined, "value-stream-stages");
+  const table = element("table");
+  table.append(element("caption", "Staffed minutes per request. Work time stays the same in both workflows."));
+  const header = table.createTHead().insertRow();
+  for (const label of ["Stage", "Work", "Current wait", "Proposed wait"]) {
+    const heading = element("th", label);
+    heading.scope = "col";
+    header.append(heading);
   }
+  function appendRow(section, label, work, wait, adjustable = false) {
+    const row = section.insertRow();
+    const name = element("th", label);
+    name.scope = "row";
+    const proposed = element("td");
+    if (adjustable) row.classList.add("value-stream-variable");
+    row.append(name, element("td", work), element("td", wait), proposed);
+    return proposed;
+  }
+  const body = table.createTBody();
+  const cells = fixture.stages.map(stage => appendRow(
+    body, stage.label, stage.touchMinutes, stage.currentWaitMinutes, stage.id === fixture.adjustableStage,
+  ));
+  const total = appendRow(table.createTFoot(), "Total", current.touchMinutes, current.waitMinutes);
+  details.append(element("summary", cells.length === 4 ? "See the four stages" : "See the stages"), table);
+  function update(proposed) {
+    proposed.stages.forEach((stage, index) => { cells[index].textContent = stage.waitMinutes; });
+    total.textContent = proposed.waitMinutes;
+  }
+  return {details, update};
 }
 
 function mountValueStreamPlayground(slot, record, simulate) {
   const {fixture, preset, controls: {waitMinutes: settings}} = record;
-  slot.classList.add("case-playground");
-  const heading = element("h4", "See where the time goes");
-  heading.id = `${record.id}-timeline-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const assumptions = element("p", "This comparison uses fictional case data. Both workflows show average staffed minutes per request. Solid bars show hands-on work and stripes show waiting.", "case-playground-assumptions");
+  const maximum = simulate(fixture, {waitMinutes: settings.max});
+  const scale = Math.max(maximum.current.leadMinutes, maximum.proposed.leadMinutes, 1);
+  const workMinutes = maximum.current.touchMinutes;
   const adjustable = fixture.stages.find(stage => stage.id === fixture.adjustableStage);
-  const fixedChanges = fixture.stages.filter(stage =>
-    stage !== adjustable && stage.currentWaitMinutes !== stage.proposedWaitMinutes);
-  const scope = element("p", [
-    `The slider changes only the proposed wait before ${adjustable.label.toLowerCase()}.`,
-    ...fixedChanges.map(stage => {
-      const wait = stage.waitLabel ?? `wait before ${stage.label.toLowerCase()}`;
-      return `The proposed ${wait} stays at ${stage.proposedWaitMinutes} minutes as you move the slider. It was ${stage.currentWaitMinutes} minutes in the current workflow.`;
-    }),
-  ].join(" "), "case-playground-assumptions value-stream-scope");
-  scope.id = `${record.id}-scope`;
+  const currentWait = adjustable.currentWaitMinutes;
+  const breakEven = settings.max + maximum.savings;
+  slot.classList.add("value-stream-playground");
+  const intro = playgroundIntro(slot, record, "Value stream mapping · Fictional museum", "Can the label arrive sooner?",
+    `An exhibit label takes ${workMinutes} minutes of hands-on work. Change the wait for a reviewer to see how soon the label can go to print.`);
+
   const controls = element("div", undefined, "case-playground-controls value-stream-controls");
-  const field = element("div", undefined, "field");
-  const controlLabel = element("div", undefined, "value-stream-label");
-  const label = element("label", settings.label);
   const input = element("input");
   input.id = `${record.id}-wait`;
   input.dataset.valueStreamWait = "";
@@ -6314,48 +7057,76 @@ function mountValueStreamPlayground(slot, record, simulate) {
   input.max = settings.max;
   input.step = settings.step;
   input.value = preset.waitMinutes;
-  input.setAttribute("aria-describedby", scope.id);
-  label.htmlFor = input.id;
-  const value = element("span", undefined, "case-playground-settings");
-  value.setAttribute("aria-hidden", "true");
-  controlLabel.append(label, value);
-  field.append(controlLabel, input);
-  const reset = element("button", "Reset scenario", "btn case-playground-reset");
-  reset.type = "button";
-  controls.append(field, reset);
+  input.setAttribute("aria-describedby", `${record.id}-playground-hint ${record.id}-scope`);
+  const value = element("span", undefined, "value-stream-minutes");
+  const presets = playgroundPresets([input], [
+    ["Reset", preset.waitMinutes], ["Same queue", currentWait], ["Break even", breakEven], ["Longer queue", settings.max],
+  ].filter(([, minutes]) => minutes >= settings.min && minutes <= settings.max && (minutes - settings.min) % settings.step === 0)
+    .map(([label, minutes]) => [label, `${minutes} min`, minutes]), () => render(true));
+  controls.append(playgroundRange(input, settings.label, value), presets.group);
 
-  const comparison = element("div", undefined, "case-playground-comparison");
-  const current = valueStreamRun("Current workflow", "current", fixture.stages);
-  const proposed = valueStreamRun("Proposed workflow", "proposed", fixture.stages);
-  comparison.append(current.card, proposed.card);
-  const takeaway = element("p", undefined, "callout value-stream-takeaway");
-  takeaway.dataset.valueStreamTakeaway = "";
+  const result = playgroundResult("Time from request to delivery");
+  result.outcome.dataset.valueStreamTakeaway = "";
+  const current = valueStreamRun("Current", "current");
+  const proposed = valueStreamRun("Proposed", "proposed");
+  const legend = element("div", undefined, "value-stream-legend");
+  for (const [type, text] of [["work", `${workMinutes} min working in both`], ["wait", "Waiting"]]) {
+    const key = element("span");
+    const swatch = element("i", undefined, `value-stream-${type}`);
+    swatch.setAttribute("aria-hidden", "true");
+    key.append(swatch, text);
+    legend.append(key);
+  }
+  result.panel.append(current.card, proposed.card, legend);
+  const explanation = element("div", undefined, "value-stream-explain");
+  const scope = element("p", undefined, "value-stream-scope");
+  scope.id = `${record.id}-scope`;
+  for (const stage of fixture.stages) {
+    if (stage === adjustable || stage.currentWaitMinutes === stage.proposedWaitMinutes) continue;
+    const change = stage.currentWaitMinutes - stage.proposedWaitMinutes;
+    scope.append(`Waiting for missing details falls from ${stage.currentWaitMinutes} to ${stage.proposedWaitMinutes} minutes. `,
+      element("b", `That always ${change > 0 ? "saves" : "adds"} ${Math.abs(change)} minutes.`));
+  }
+  const tickets = element("div");
+  tickets.append(element("h5", "Clearer tickets"), scope);
+  const review = element("div");
+  const reviewChange = element("b");
+  const reviewWait = element("p", `The current wait is ${currentWait} minutes. `);
+  reviewWait.append(reviewChange);
+  review.append(element("h5", "Review queue"), reviewWait);
+  explanation.append(tickets, review);
+
+  const breakdown = valueStreamBreakdown(fixture, maximum.current);
+  const exercise = element("div", undefined, "value-stream-exercise");
+  exercise.append(playgroundPair(controls, result.panel), explanation, breakdown.details);
+  const note = element("p", undefined, "mini");
+  note.append(element("strong", "What else would you check? "), "In the fictional trial, one label out of six needed reissuing in each group. If reviews happen more often, track whether the extra interruptions create delays elsewhere.");
   const status = element("p", undefined, "case-playground-status");
   status.setAttribute("role", "status");
-  slot.append(heading, assumptions, scope, controls, comparison, takeaway, status);
+  status.setAttribute("aria-atomic", "true");
+  slot.append(intro, exercise, note, status);
 
-  const maximum = simulate(fixture, {waitMinutes: settings.max});
-  const scale = Math.max(maximum.current.leadMinutes, maximum.proposed.leadMinutes, 1);
   function render(announce = false) {
     const waitMinutes = Number(input.value);
-    const result = simulate(fixture, {waitMinutes});
-    value.textContent = `${waitMinutes} min`;
+    const scenario = simulate(fixture, {waitMinutes});
+    const {savings} = scenario;
+    value.replaceChildren(element("b", waitMinutes), " min");
     input.setAttribute("aria-valuetext", `${waitMinutes} minutes`);
-    renderValueStreamRun(current, result.current, scale);
-    renderValueStreamRun(proposed, result.proposed, scale);
-    const change = result.savings > 0 ? `The proposed workflow saves ${result.savings} minutes of waiting.` :
-      result.savings < 0 ? `The proposed workflow adds ${Math.abs(result.savings)} minutes of waiting.` :
-        "Both workflows have the same elapsed time.";
-    takeaway.textContent = `${change} Hands-on work stays at ${result.current.touchMinutes} minutes.`;
-    if (announce) status.textContent = `${settings.label} is ${waitMinutes} minutes. ${takeaway.textContent}`;
+    presets.sync();
+    renderValueStreamRun(current, scenario.current, scale);
+    renderValueStreamRun(proposed, scenario.proposed, scale);
+    breakdown.update(scenario.proposed);
+    result.panel.dataset.state = savings > 0 ? "early" : savings < 0 ? "late" : "even";
+    result.outcome.textContent = savings > 0 ? `${savings} min saved` :
+      savings < 0 ? `${-savings} min longer` : "Same delivery time";
+    const delta = currentWait - waitMinutes;
+    reviewChange.classList.toggle("value-stream-cost", delta < 0);
+    reviewChange.textContent = delta > 0 ? `The shorter queue saves another ${delta} minutes.` :
+      delta < 0 ? `The longer queue adds ${-delta} minutes.` : "The review wait stays the same.";
+    if (announce) status.textContent = `Review wait ${waitMinutes} minutes. Proposed delivery takes ${scenario.proposed.leadMinutes} minutes. ${result.outcome.textContent}.`;
   }
-
   input.addEventListener("input", () => render());
   input.addEventListener("change", () => render(true));
-  reset.addEventListener("click", () => {
-    input.value = preset.waitMinutes;
-    render(true);
-  });
   render();
 }
 
@@ -6408,11 +7179,9 @@ function cynefinProbe(label, key, requests, conversations) {
 
 function mountCynefinOodaPlayground(slot, record) {
   const {conversationsPerInvitation, watchRequests, questionRequests, questionDropOffQuestions} = record.fixture;
-  slot.classList.add("case-playground", "cynefin-playground");
-  const heading = element("h4", "Choose an invitation, then reconsider it");
-  heading.id = `${record.id}-playground-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const context = element("p", "This exercise uses fictional desk observations. The library can verify the room, date, and seating with a checklist. Which invitation will interest visitors is still an open question.", "case-playground-assumptions");
+  slot.classList.add("cynefin-playground");
+  const intro = playgroundIntro(slot, record, "Cynefin & OODA · Fictional library", "Which invitation would you try?",
+    `Two branches are promoting a repair demonstration. Pick a card, then compare what happened in ${conversationsPerInvitation} conversations per card.`);
 
   const invitationOptions = [
     {value: "watch", label: "Watch a repair", description: "Lead with the chance to see a repair demonstrated."},
@@ -6430,9 +7199,22 @@ function mountCynefinOodaPlayground(slot, record) {
   };
 
   const invite = cynefinExerciseStage(record.id, "invite", "Pick your starting point");
-  const first = cynefinChoiceForm(`${record.id}-invitation`, "Which invitation would you try first?", invitationOptions, "Reveal the tallies");
+  const first = cynefinChoiceForm(`${record.id}-invitation`, "Choose one invitation", invitationOptions, "Reveal the tallies");
   for (const input of first.fields.querySelectorAll("input")) input.dataset.cynefinInvitation = input.value;
-  invite.section.append(first.form);
+  const preview = playgroundResult("Invitation preview");
+  preview.panel.setAttribute("role", "status");
+  preview.panel.setAttribute("aria-atomic", "true");
+  function showCard() {
+    const selected = first.fields.querySelector("input:checked");
+    const choice = invitationOptions.find(option => option.value === selected?.value);
+    preview.outcome.textContent = choice?.label ?? "Repair day at the library";
+    preview.note.textContent = !choice ? "Choose the message you think will prompt more people to ask for details." :
+      choice.value === "watch" ? "See a volunteer demonstrate a repair, step by step." :
+        "Have questions about a broken object? Bring them to our volunteers on repair day.";
+  }
+  showCard();
+  first.form.addEventListener("change", showCard);
+  invite.section.append(playgroundPair(first.form, preview.panel));
 
   const counts = cynefinExerciseStage(record.id, "counts", "Observe the responses");
   const opening = element("p");
@@ -6455,9 +7237,10 @@ function mountCynefinOodaPlayground(slot, record) {
   const decision = cynefinExerciseStage(record.id, "decision", "Compare your decision with the team’s");
   const choiceLabel = element("p", undefined, "cynefin-choice-result");
   const rationale = element("p");
-  const team = element("div", undefined, "cynefin-team-outcome");
+  const team = element("div", undefined, "cynefin-team-outcome case-playground-result");
   team.append(
-    element("p", "The team revised the card for another probe", "cynefin-choice-result"),
+    element("p", "The team’s decision", "case-playground-eyebrow"),
+    element("p", "Revise and retest", "case-playground-outcome"),
     element("p", "Staff kept the question-led invitation and clarified the format. The next probe tracks requests for details and whether people still expect to leave an item. Stop early if someone leaves one for repair. Withdraw the card if the revised wording still suggests a repair service."),
   );
   decision.section.dataset.cynefinOutcome = "";
@@ -6469,7 +7252,7 @@ function mountCynefinOodaPlayground(slot, record) {
   const laterStages = [counts, note, decision];
   for (const stage of laterStages) stage.section.hidden = true;
   reset.hidden = true;
-  slot.append(heading, context, invite.section, counts.section, note.section, decision.section, reset);
+  slot.append(intro, invite.section, counts.section, note.section, decision.section, reset);
 
   function reveal(stage) {
     stage.section.hidden = false;
@@ -6498,7 +7281,7 @@ function mountCynefinOodaPlayground(slot, record) {
     const selected = next.fields.querySelector("input:checked");
     if (!selected) return;
     const choice = nextOptions.find(option => option.value === selected.value);
-    choiceLabel.textContent = `Your choice: ${choice.label}`;
+    choiceLabel.textContent = `You chose “${choice.label}.”`;
     rationale.textContent = followUp[choice.value];
     decision.section.dataset.cynefinOutcome = choice.value;
     next.fields.disabled = true;
@@ -6514,6 +7297,7 @@ function mountCynefinOodaPlayground(slot, record) {
       form.submit.hidden = false;
     }
     decision.section.dataset.cynefinOutcome = "";
+    showCard();
     readNote.hidden = false;
     reset.hidden = true;
     invite.heading.focus();
@@ -6566,15 +7350,15 @@ function appendPriorityResult(list, {select, task}) {
 
 function mountEisenhowerSmartPlayground(slot, record) {
   const {capacityMinutes, tasks, goals, expectedGoal, baseline, trial} = record.fixture;
-  slot.classList.add("case-playground", "priority-playground");
-  const heading = element("h4", "What fits in two hours?");
-  heading.id = `${record.id}-playground-heading`;
-  slot.setAttribute("aria-labelledby", heading.id);
-  const intro = element("p", "Plan the coordinator’s work today, then choose how to tell whether the signup problem was fixed. The listed minutes are estimates for this exercise. Wednesday’s developer time is separate.", "case-playground-assumptions");
+  slot.classList.add("priority-playground");
+  const intro = playgroundIntro(slot, record, "Eisenhower & SMART · Fictional volunteer center", "What fits in two hours?",
+    "Help people finish signup on their phones. Decide what the coordinator should do today and how to measure success on Friday. Wednesday’s developer time is separate.");
 
   const form = element("form", undefined, "priority-form");
   const taskSection = element("fieldset", undefined, "priority-fieldset");
-  const budget = element("div", undefined, "priority-budget");
+  const budget = element("div", undefined, "priority-budget case-playground-result");
+  const remaining = element("p", undefined, "case-playground-outcome");
+  remaining.setAttribute("aria-hidden", "true");
   const budgetText = element("p");
   budgetText.dataset.priorityBudget = "";
   budgetText.setAttribute("role", "status");
@@ -6582,7 +7366,7 @@ function mountEisenhowerSmartPlayground(slot, record) {
   bar.setAttribute("aria-hidden", "true");
   const fill = element("span");
   bar.append(fill);
-  budget.append(budgetText, bar);
+  budget.append(remaining, budgetText, bar);
   const taskGrid = element("div", undefined, "priority-task-grid");
   const fields = tasks.map(task => priorityTaskField(record.id, task));
   taskGrid.append(...fields.map(({field}) => field));
@@ -6625,7 +7409,7 @@ function mountEisenhowerSmartPlayground(slot, record) {
   const observed = element("p", undefined, "callout priority-observed");
   observed.append(element("strong", "Fictional trial "), `${baseline.completed} of ${baseline.total} people completed signup unaided at baseline. ${trial.completed} of ${trial.total} did so after the form fix.`);
   result.append(resultTitle, budgetComparison, plan, metricFeedback, observed);
-  slot.append(heading, intro, form, result);
+  slot.append(intro, form, result);
 
   const caseMinutes = tasks.reduce((minutes, task) => minutes + (task.expected === "do" ? task.todayMinutes : 0), 0);
   function renderBudget() {
@@ -6633,7 +7417,11 @@ function mountEisenhowerSmartPlayground(slot, record) {
     const difference = capacityMinutes - planned;
     const explanation = difference < 0 ? `${Math.abs(difference)} minutes over budget.` : `${difference} minutes left.`;
     const message = `${planned} of ${capacityMinutes} minutes planned for today. ${explanation}`;
-    if (budgetText.textContent !== message) budgetText.textContent = message;
+    if (budgetText.textContent !== message) {
+      remaining.textContent = difference < 0 ? `${-difference} min over` : `${difference} min left`;
+      const detail = element("span", ` ${explanation}`, "case-playground-status");
+      budgetText.replaceChildren(`${planned} of ${capacityMinutes} minutes planned for today.`, detail);
+    }
     budgetComparison.textContent = `Your plan uses ${planned} minutes today. ${explanation} The case uses ${caseMinutes} minutes.`;
     budget.classList.toggle("priority-budget-over", difference < 0);
     fill.style.width = `${Math.min(planned / capacityMinutes, 1) * 100}%`;
@@ -6665,6 +7453,257 @@ function mountEisenhowerSmartPlayground(slot, record) {
     fields[0].select.focus();
   });
   renderBudget();
+}
+
+// Practice sessions live only in the mounted controls. The example scores
+// and counts belong to the case, never to the visitor's attempt.
+function visualExerciseAction(label, action) {
+  const button = element("button", label, "btn");
+  button.type = "button";
+  button.addEventListener("click", action);
+  return button;
+}
+
+function makeVisualExercise(heading, caption) {
+  const panel = element("div", undefined, "visual-exercise");
+  const controls = element("div", undefined, "visual-exercise-controls");
+  controls.append(element("h6", heading));
+  const result = element("div", undefined, "visual-exercise-result");
+  result.setAttribute("role", "status");
+  result.setAttribute("aria-atomic", "true");
+  const label = element("p", caption, "visual-exercise-label");
+  const outcome = element("strong", undefined, "visual-exercise-outcome");
+  const advice = element("p");
+  result.append(label, outcome, advice);
+  panel.append(controls, result);
+  return {panel, controls, result, label, outcome, advice};
+}
+
+function matchesLoanField(value, example) {
+  const answer = value.trim().toLowerCase();
+  const expected = example.trim().toLowerCase();
+  if (answer === expected) return true;
+  // The guide uses a short weekday, day and month. Accept the natural
+  // long or short English variants, but never ignore an incorrect weekday.
+  const date = /^(mon|tue|wed|thu|fri|sat|sun) (\d{1,2}) ([a-z]+)$/.exec(expected);
+  if (!date) return false;
+  const [, day, number, month] = date;
+  const weekdays = {mon: "monday", tue: "tuesday", wed: "wednesday", thu: "thursday",
+    fri: "friday", sat: "saturday", sun: "sunday"};
+  const parts = answer.replaceAll(",", " ").trim().split(/\s+/);
+  if (parts[0] === day || parts[0] === weekdays[day]) parts.shift();
+  if (parts.length !== 2) return false;
+  const isMonth = part => part === month || part === month.slice(0, 3);
+  return (parts[0] === number && isMonth(parts[1])) || (parts[1] === number && isMonth(parts[0]));
+}
+
+function makeVisualQuiz(id, {heading, prompt, instruction, submitText, success, questions}) {
+  const view = makeVisualExercise(heading, "Your practice");
+  const form = element("form", undefined, "visual-exercise-fields");
+  form.autocomplete = "off";
+  view.controls.append(element("p", prompt), form);
+  let attempts = 0;
+  const entries = questions.map((question, index) => {
+    const field = element("div", undefined, "field");
+    const label = element("label", question.label);
+    const control = question.control;
+    control.id = `${id}-practice-${index}`;
+    label.htmlFor = control.id;
+    const feedback = element("span", undefined, "visual-exercise-feedback");
+    feedback.id = `${control.id}-feedback`;
+    feedback.hidden = true;
+    field.append(label, control);
+    if (question.rule) {
+      question.rule.id = `${control.id}-rule`;
+      field.append(question.rule);
+    }
+    control.setAttribute("aria-describedby", feedback.id);
+    field.append(feedback);
+    form.append(field);
+    return {...question, feedback};
+  });
+  const actions = element("div", undefined, "visual-exercise-actions");
+  const check = element("button", submitText, "btn btn-primary");
+  check.type = "submit";
+  const rules = entries.filter(entry => entry.rule);
+  function reveal(open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide rules" : "Show rules";
+    for (const {control, feedback, rule} of rules) {
+      rule.hidden = !open;
+      control.setAttribute("aria-describedby", open ? `${rule.id} ${feedback.id}` : feedback.id);
+    }
+  }
+  const toggle = visualExerciseAction("Show rules", () => reveal(toggle.getAttribute("aria-expanded") !== "true"));
+  if (rules.length) {
+    toggle.setAttribute("aria-controls", rules.map(({rule}) => rule.id).join(" "));
+    reveal(false);
+  }
+  function clearFeedback(entry) {
+    entry.control.removeAttribute("aria-invalid");
+    entry.feedback.hidden = true;
+    entry.feedback.textContent = "";
+  }
+  function promptForCheck() {
+    delete view.outcome.dataset.checked;
+    view.outcome.textContent = attempts ? "Check your changes" : "Ready to try?";
+    view.advice.textContent = instruction;
+  }
+  for (const entry of entries) {
+    entry.control.addEventListener("input", () => {
+      clearFeedback(entry);
+      if (attempts && view.outcome.dataset.checked) {
+        promptForCheck();
+      }
+    });
+  }
+  const reset = visualExerciseAction("Reset", () => {
+    form.reset();
+    attempts = 0;
+    entries.forEach(clearFeedback);
+    if (rules.length) reveal(false);
+    view.label.textContent = "Your practice";
+    promptForCheck();
+    entries[0].control.focus();
+  });
+  actions.append(check);
+  if (rules.length) actions.append(toggle);
+  actions.append(reset);
+  form.append(actions);
+  promptForCheck();
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const missed = [];
+    for (const {control, matches, hint, feedback, explanation} of entries) {
+      const correct = matches(control.value);
+      control.setAttribute("aria-invalid", String(!correct));
+      feedback.textContent = correct ? `Correct. ${explanation}` : hint;
+      feedback.hidden = false;
+      if (!correct) missed.push(control);
+    }
+    attempts++;
+    view.label.textContent = `Your practice · Attempt ${attempts}`;
+    view.outcome.textContent = `${entries.length - missed.length} of ${entries.length} correct`;
+    view.outcome.dataset.checked = "true";
+    view.advice.textContent = missed.length ? "Use the hints beside your answers and try again." : success;
+    if (missed.length) missed[0].focus();
+  });
+  return view.panel;
+}
+
+function loanPractice(id, {fields, scenario}) {
+  return makeVisualQuiz(id, {
+    heading: "Enter the practice loan",
+    prompt: scenario,
+    instruction: "Try both fields from memory, or show the rules beside them. Your attempts stay separate from the fictional volunteer scores.",
+    submitText: "Check entry",
+    success: "The loan is ready to record. Compare the guides below. Which instruction was easier to use beside its field?",
+    questions: fields.map(({label, example, guidance}) => {
+      const control = element("input", undefined, "search");
+      control.type = "text";
+      control.spellcheck = false;
+      control.maxLength = 64;
+      if (label === "Return date") control.placeholder = "Day and month, e.g. 5 May";
+      if (label === "Confirmation code") control.autocapitalize = "characters";
+      const hint = label === "Return date" ? "Use the next staffed day. Enter a day and month, e.g. 5 May."
+        : label === "Confirmation code" ? "Use LN- and all three digits, including any leading zero."
+        : guidance;
+      return {control, label, matches: value => matchesLoanField(value, example),
+        rule: element("span", guidance, "case-visual-field-note"), hint, explanation: example};
+    }),
+  });
+}
+
+function visualNoteQuestions(notes) {
+  const roles = [...new Set(notes.map(note => note.role))].sort();
+  const hints = {
+    "Symptom": "A support ticket tells you what someone asked about.",
+    "Possible explanation": "The page layout offers a clue about why people ask.",
+    "Exception to preserve": "Look for a group that needs a different rule.",
+  };
+  return notes.map(note => ({
+    label: `${note.id} · ${note.label} — ${note.text}`,
+    roles,
+    matches: value => value === note.role,
+    hint: hints[note.role] ?? "Look again at what the note contributes.",
+    explanation: note.role,
+  }));
+}
+
+function evidencePractice(id, {notes, recommendation}) {
+  return makeVisualQuiz(id, {
+    heading: "Build the case for a pilot",
+    prompt: "A market wants to improve vendor renewals. Match each note to the role it plays in the decision. Use each role once.",
+    instruction: "Which note shows a problem? Which suggests a cause? What would a shorter guide still need to cover?",
+    submitText: "Check links",
+    success: recommendation,
+    questions: visualNoteQuestions(notes).map(question => {
+      const control = element("select", undefined, "select");
+      const placeholder = element("option", "Choose a role");
+      placeholder.value = "";
+      control.append(placeholder);
+      for (const role of question.roles) {
+        control.append(element("option", role));
+      }
+      return {...question, control};
+    }),
+  });
+}
+
+function intakeDecision(count, threshold) {
+  const inspect = count > threshold.returns;
+  return {inspect, rate: Math.round(1000 * count / threshold.total) / 10};
+}
+
+function intakePractice(id, {threshold}) {
+  const view = makeVisualExercise("Test the next batch", "Your simulated batch");
+  const {returns, total} = threshold;
+  const label = element("label", `Listings returned out of ${total}`);
+  const count = element("strong", undefined, "visual-exercise-count");
+  const slider = element("input");
+  slider.type = "range";
+  slider.id = `${id}-returns`;
+  label.htmlFor = slider.id;
+  slider.min = "0";
+  slider.max = String(total);
+  slider.value = String(returns);
+  const row = element("div", undefined, "visual-exercise-row");
+  row.append(label, count);
+  const options = element("div", undefined, "visual-exercise-actions");
+  const presets = [[returns, "At limit"], [returns + 1, "First trigger"], [0, "None"]];
+  for (const [value, title] of presets) {
+    if (value === 0 && title === "None" && returns === 0) continue;
+    const button = visualExerciseAction(`${title} · ${value}`, () => {
+      slider.value = String(value);
+      update();
+    });
+    button.dataset.count = String(value);
+    options.append(button);
+  }
+  const meter = element("div", undefined, "visual-exercise-meter");
+  const mark = element("span");
+  meter.setAttribute("aria-hidden", "true");
+  meter.append(mark);
+  view.result.insertBefore(meter, view.advice);
+  function update() {
+    const value = Number(slider.value);
+    const {inspect, rate} = intakeDecision(value, threshold);
+    count.textContent = String(value);
+    slider.setAttribute("aria-valuetext", `${value} returned out of ${total}`);
+    for (const option of options.children) {
+      option.setAttribute("aria-pressed", String(option.dataset.count === slider.value));
+    }
+    view.label.textContent = `Your batch · ${value} of ${total} returned · ${rate}%`;
+    view.outcome.textContent = inspect ? "Inspect the briefs" : "Keep tracking";
+    mark.style.width = `${rate}%`;
+    view.advice.textContent = inspect
+      ? "Group the corrections by source. Check for old dates and room numbers before changing review staffing."
+      : `Inspection starts at ${returns + 1} returns. ${value === returns ? "One more return would trigger it." : "Keep the same check for the next batch."}`;
+  }
+  view.controls.append(element("p", `The publishing lead checks the briefs when more than ${returns} listings come back. Change the count to see when to act.`), row, slider, options);
+  slider.addEventListener("input", update);
+  update();
+  return view.panel;
 }
 
 function appendLoanFields(sheet, fields, showGuidance) {
@@ -6785,12 +7824,13 @@ function renderCaseEvidenceMap(figure, {notes, recommendation, check}) {
 }
 
 function mountAnnotatedCaseVisual(slot, record) {
-  const render = {
-    "form-comparison": renderCaseFormComparison,
-    "intake-breakdown": renderCaseIntakeBreakdown,
-    "evidence-map": renderCaseEvidenceMap,
+  const visual = {
+    "form-comparison": [loanPractice, renderCaseFormComparison, "the two guides and fictional scores"],
+    "intake-breakdown": [intakePractice, renderCaseIntakeBreakdown, "the baseline and pilot"],
+    "evidence-map": [evidencePractice, renderCaseEvidenceMap, "the linked notes and pilot decision"],
   }[record.visual.type];
-  if (!render) return;
+  if (!visual) return;
+  const [practice, render, description] = visual;
 
   slot.classList.add("case-visual");
   slot.dataset.visualType = record.visual.type;
@@ -6798,9 +7838,260 @@ function mountAnnotatedCaseVisual(slot, record) {
   title.id = `${slot.id}-title`;
   slot.setAttribute("aria-labelledby", title.id);
   const figure = element("figure", undefined, "case-visual-figure");
+  figure.id = `${slot.id}-example`;
   render(figure, record.visual);
   figure.append(element("figcaption", record.visual.caption, "case-visual-caption"));
-  slot.append(title, figure);
+  const details = visualExerciseAction("", () => showExample(details.getAttribute("aria-expanded") !== "true"));
+  details.classList.add("visual-exercise-disclosure");
+  details.setAttribute("aria-controls", figure.id);
+  function showExample(open) {
+    details.setAttribute("aria-expanded", String(open));
+    details.textContent = `${open ? "Hide" : "Show"} ${description}`;
+  }
+  showExample(record.visual.type === "intake-breakdown");
+  slot.append(title, practice(slot.id, record.visual), details, figure);
+}
+
+// Keep the miniature and the detail header on the same scale. Each diagram
+// has a text equivalent and reads only the starting scenario, never user input.
+function casePreview(record, snapshot, scope) {
+  const {fixture, visual} = record;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 280 104");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("class", "case-preview");
+  svg.setAttribute("data-format", caseLibraryFormats(record)[0] ?? "case");
+
+  const ink = "currentColor";
+  const mint = "var(--preview-mint)";
+  const gold = "var(--preview-gold)";
+  const track = "var(--preview-track)";
+
+  function draw(tag, attributes, content, parent = svg) {
+    const node = document.createElementNS(svg.namespaceURI, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (content !== undefined) node.textContent = content;
+    parent.append(node);
+    return node;
+  }
+
+  function text(x, y, value, anchor = "start", fill = ink) {
+    draw("text", {x, y, "text-anchor": anchor, fill}, value);
+  }
+
+  function rect(x, y, width, height, fill, rx = 3) {
+    draw("rect", {x, y, width, height, fill, rx});
+  }
+
+  function line(d, stroke = mint, width = 2) {
+    draw("path", {d, stroke, fill: "none", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round"});
+  }
+
+  function describe(label) {
+    svg.setAttribute("aria-label", label);
+    return svg;
+  }
+
+  function pair(title, rows) {
+    text(16, 23, title, "start", gold);
+    rows.forEach(([key, value], i) => {
+      const y = 51 + i * 30;
+      line(`M16 ${y - 18}h248`, track, 1);
+      text(16, y, key);
+      text(264, y, value, "end");
+    });
+    return describe(`${title}. ${rows.map(row => row.join(", ")).join(". ")}.`);
+  }
+
+  function counts(title, rows) {
+    text(16, 23, title);
+    rows.forEach(([name, count, total], row) => {
+      const y = 52 + row * 29;
+      text(16, y, name);
+      const color = row ? mint : gold;
+      if (total > 32) {
+        rect(93, y - 11, 116, 13, track);
+        rect(93, y - 11, 116 * count / total, 13, color);
+      } else {
+        const step = 116 / total;
+        for (let i = 0; i < total; i++) {
+          rect(93 + i * step, y - 11, step - 1.5, 13, i < count ? color : track, 1.5);
+        }
+      }
+      text(264, y, `${count}/${total}`, "end");
+    });
+    return describe(`${title}. ${rows.map(([name, count, total]) => `${name}, ${count} of ${total}`).join(". ")}.`);
+  }
+
+  switch (record.id) {
+    case "kanban-constraints": {
+      if (!snapshot) return null;
+      const lanes = [["Ready", snapshot.waiting], ["Draft", snapshot.drafting],
+        ["Review", snapshot.review], ["Done", snapshot.finished]];
+      const height = Math.min(9, 48 / Math.max(...lanes.map(([, items]) => items.length)));
+      text(16, 21, `Day ${snapshot.day} · Workflow board`);
+      lanes.forEach(([label, items], i) => {
+        const x = 15 + i * 64;
+        const color = label === "Review" ? gold : mint;
+        rect(x, 29, 58, 65, track, 5);
+        text(x + 29, 44, `${label} ${items.length}`, "middle", color);
+        items.forEach((_, j) => rect(x + 6, 50 + j * height, 46, height * .68, color, 1.5));
+      });
+      return describe(`Day ${snapshot.day}. ${lanes.map(([label, items]) => `${label} ${items.length}`).join(", ")}.`);
+    }
+    case "time-blocking": {
+      const {arrivals, schedules, minutes} = fixture;
+      const {starts} = schedules.find(schedule => schedule.id === record.preset.scheduleId);
+      const x = minute => 70 + 188 * minute / minutes;
+      text(16, 22, `${arrivals.length} messages · ${starts.length} reply windows`);
+      for (const [name, y] of [["Inbox", 43], ["Reply", 68]]) {
+        text(16, y + 4, name);
+        line(`M70 ${y}H258`, track, 4);
+      }
+      for (const minute of arrivals) draw("circle", {cx: x(minute), cy: 43, r: 4.8, fill: mint});
+      for (const minute of starts) rect(x(minute) - 3, 60, 6, 16, gold, 2);
+      text(70, 92, "0", "middle");
+      text(x(minutes / 2), 92, minutes / 2, "middle");
+      text(258, 92, `${minutes} min`, "end");
+      return describe(`${arrivals.length} messages over ${minutes} minutes. Reply windows start at minutes ${starts.join(" and ")}.`);
+    }
+    case "pdsa-rework": {
+      const {baseline, scenarios} = fixture;
+      const scenario = scenarios.find(option => option.id === "sustained-change");
+      if (!scenario) return null;
+      const rates = [...baseline, ...scenario.observations].map(point => 100 * point.reworked / point.reviewed);
+      const ceiling = Math.max(10, Math.ceil(Math.max(...rates) / 10) * 10);
+      const x = i => 47 + 214 * i / (rates.length - 1);
+      const y = rate => 88 - 53 * rate / ceiling;
+      text(16, 21, "Rework rate · Sustained change");
+      for (const rate of [0, ceiling / 2, ceiling]) {
+        text(39, y(rate) + 4, `${rate}%`, "end");
+        line(`M47 ${y(rate)}H261`, track, 1);
+      }
+      draw("path", {d: `M${x(baseline.length - .5)} 31V89`, stroke: gold, "stroke-dasharray": "3 3"});
+      line("M" + rates.map((rate, i) => `${x(i)} ${y(rate)}`).join("L"));
+      rates.forEach((rate, i) => draw("circle", {cx: x(i), cy: y(rate), r: 2.6, fill: i < baseline.length ? mint : gold}));
+      return describe(`Rework rate in the sustained change scenario. The dashed line marks the checklist after ${baseline.length} baseline days.`);
+    }
+    case "state-capacity": {
+      const {fullMinutes, briefMinutes, workMinutes} = fixture;
+      const {focusMinutes} = record.preset;
+      const scale = minutes => minutes / workMinutes * 116;
+      text(16, 23, `${focusMinutes} min available for focused work`);
+      for (const [label, time, y] of [["Full brief", fullMinutes, 48], ["Summary", briefMinutes, 77]]) {
+        text(16, y + 4, label);
+        rect(93, y - 6, 116, 12, track);
+        rect(93, y - 6, scale(time), 12, time > focusMinutes ? gold : mint);
+        text(264, y + 4, `${time} min`, "end");
+      }
+      draw("path", {d: `M${93 + scale(focusMinutes)} 33V92`, stroke: ink, "stroke-dasharray": "4 3", "stroke-width": 2});
+      return describe(`${focusMinutes} minutes available. The full brief needs ${fullMinutes} focused minutes and the summary needs ${briefMinutes}.`);
+    }
+    case "authority-routing": {
+      const approver = id => fixture.decisionTypes.find(item => item.id === id)?.approver;
+      if (!approver("routine") || !approver("scope")) return null;
+      text(16, 22, "Who can approve?");
+      for (const [name, id, y] of [["Layout", "routine", 46], ["Scope", "scope", 77]]) {
+        text(16, y + 4, name);
+        line(`M72 ${y}h42m-5 -5l5 5-5 5`, id === "routine" ? mint : gold);
+        rect(126, y - 13, 138, 26, track, 5);
+        text(195, y + 4, approver(id), "middle");
+      }
+      return describe(`Layout changes go to the ${approver("routine")}. Scope increases go to the ${approver("scope")}.`);
+    }
+    case "value-stream-lean": {
+      const comparison = simulateValueStream(fixture, record.preset);
+      const {touchMinutes: work, waitMinutes: current} = comparison.current;
+      const proposed = comparison.proposed.waitMinutes;
+      const scale = minutes => minutes / Math.max(1, comparison.current.leadMinutes, comparison.proposed.leadMinutes) * 132;
+      const id = `${scope}-wait-pattern`;
+      const pattern = draw("pattern", {id, patternUnits: "userSpaceOnUse", width: 6, height: 6, patternTransform: "rotate(38)"});
+      draw("rect", {width: 6, height: 6, fill: gold}, undefined, pattern);
+      draw("path", {d: "M1 0V6", stroke: "#956b32", "stroke-width": 2}, undefined, pattern);
+      rect(16, 13, 14, 11, mint);
+      text(36, 23, "Hands-on work");
+      rect(163, 13, 14, 11, `url(#${id})`);
+      text(183, 23, "Waiting");
+      for (const [label, wait, y] of [["Current", current, 49], ["Proposed", proposed, 78]]) {
+        text(16, y + 4, label);
+        rect(81, y - 7, 132, 14, track);
+        rect(81, y - 7, scale(work), 14, mint);
+        rect(81 + scale(work), y - 7, scale(wait), 14, `url(#${id})`);
+        text(266, y + 4, `${work + wait} min`, "end");
+      }
+      return describe(`Hands-on work takes ${work} minutes. Waiting changes from ${current} to ${proposed} minutes.`);
+    }
+    case "eisenhower-smart": {
+      text(16, 22, `${fixture.tasks.length} requests · ${fixture.capacityMinutes} minutes today`);
+      ["Do", "Schedule", "Delegate", "Drop"].forEach((label, i) => {
+        const x = 16 + i % 2 * 127;
+        const y = i < 2 ? 32 : 64;
+        rect(x, y, 121, 26, track, 4);
+        rect(x, y, 4, 26, i < 2 ? mint : gold, 2);
+        text(x + 61, y + 18, label, "middle");
+      });
+      return describe(`Sort ${fixture.tasks.length} requests into do, schedule, delegate or drop. ${fixture.capacityMinutes} minutes available today.`);
+    }
+    case "cynefin-ooda": {
+      text(16, 22, `${fixture.conversationsPerInvitation} conversations per invitation`);
+      ["Watch a repair", "Bring a question"].forEach((label, i) => {
+        const x = 16 + i * 128;
+        rect(x, 34, 120, 54, track, 6);
+        const color = i ? gold : mint;
+        line(`M${x + 45} 44h30v13h-16l-6 5v-5h-8z`, color, 1.5);
+        line(`M${x + 52} 50h16`, color);
+        text(x + 60, 80, label, "middle");
+      });
+      return describe(`Watch a repair or bring a question. Test each invitation in ${fixture.conversationsPerInvitation} conversations.`);
+    }
+    case "zettelkasten-synthesis":
+      visual.notes.forEach(({id}, i) => {
+        const y = 22 + 30 * i;
+        rect(16, y - 12, 68, 24, track);
+        text(50, y + 4, id, "middle");
+        line(`M84 ${y}C117 ${y} 100 52 132 52`, i === 2 ? gold : mint);
+      });
+      line("M132 52h9m-5 -5l5 5-5 5");
+      rect(151, 36, 113, 32, track, 6);
+      text(207, 56, "Decision brief", "middle");
+      return describe(`Evidence notes ${visual.notes.map(note => note.id).join(", ")} feed one decision brief.`);
+    case "cognitive-load-redesign":
+      return counts("Both fields correct without help",
+        [["Old guide", visual.scores.before, visual.scores.total], ["New guide", visual.scores.after, visual.scores.total]]);
+    case "dmaic-rework":
+      return counts("Listings returned for correction",
+        visual.routes.map(({returns, total}, index) => [index ? "Brief" : "Archive", returns, total]));
+    // Record-only cases have descriptive fields in cases.json. These short
+    // captions summarize the examples without parsing numbers out of prose.
+    case "knowledge-handoff":
+      return pair("Workshop registration", [["First 24 signups", "Confirm seats"], ["Next signup", "Offer waitlist"]]);
+    case "safety-stop-check":
+      return pair("Book fair date check", [["Proof v2", "Sunday"], ["Approved brief", "Saturday"]]);
+    case "scrum-feedback":
+      return counts("Understood approval was pending", [["First review", 2, 5], ["Next review", 4, 5]]);
+    case "hoshin-okrs":
+      return counts("Rehearsals meeting the threshold", [["Before", 12, 20], ["Pilot", 17, 20]]);
+    case "pomodoro-if-then":
+      text(16, 21, "First draft · 25 min work + 5 min break");
+      rect(16, 37, 205, 23, mint);
+      rect(223, 37, 41, 23, gold);
+      text(16, 81, "9:07 start");
+      text(264, 81, "9:32 break", "end");
+      return describe("Draft for 25 minutes from 9:07 to 9:32, then take a five-minute break.");
+    case "woop-follow-through":
+      return pair("Ask by Wednesday noon", [["Obstacle", "Polishing again"], ["Plan", "Send a working draft"]]);
+    case "premortem-after-action":
+      return counts("Found the template in two minutes", [["Target", 20, 20], ["Observed", 16, 20]]);
+    case "viable-system-escalation":
+      return pair("Booking conflict", [["Overlap", "Try a swap"], ["No swap", "Network coordinator"]]);
+    case "inbox-next-action":
+      return pair("Floor plan handoff", [["Thursday noon", "Send revision"], ["Friday noon", "Check for reply"]]);
+    case "meeting-reset":
+      return pair("Wednesday morning", [["9:00–11:00", "Protected work"], ["11:30–11:45", "Price decisions"]]);
+    default:
+      return null;
+  }
 }
 
 const caseBoardStages = [
@@ -6904,7 +8195,7 @@ function caseLibraryFormats(record) {
   return formats;
 }
 
-function caseLibraryLink(record, target, methodLabels) {
+function caseLibraryCard(record, target, methodLabels, snapshot) {
   const previews = {
     "kanban-flow": "Workflow board and simulation",
     "time-blocking": "Interactive timeline",
@@ -6915,13 +8206,12 @@ function caseLibraryLink(record, target, methodLabels) {
     "cynefin-ooda": "Invitation test and decision exercise",
     "eisenhower-smart": "Priority and goal-setting exercise",
   };
-  const link = element("a", undefined, "case-library-link");
+  const card = element("article", undefined, "case-library-card");
+  const link = element("a", "Read case", "case-library-link");
   const heading = element("h3", record.title);
   const methods = element("p", record.methodIds.map(id => methodLabels[id]).join(" · "), "case-library-methods");
   const summary = element("p", record.summary);
   const formats = caseLibraryFormats(record);
-  const actionLabel = {playground: "Open playground case", visual: "Open visual case"};
-  const action = element("span", actionLabel[formats[0]] ?? "Read the case", "case-library-action");
   const labels = {
     playground: previews[record.model] ?? "Interactive playground",
     visual: "Annotated visual",
@@ -6934,12 +8224,19 @@ function caseLibraryLink(record, target, methodLabels) {
   methods.id = `${heading.id}-methods`;
   summary.id = `${heading.id}-summary`;
   description.id = `${heading.id}-format`;
-  action.id = `${heading.id}-action`;
+  card.setAttribute("aria-labelledby", heading.id);
   link.href = `#${target}`;
-  link.setAttribute("aria-labelledby", heading.id);
-  link.setAttribute("aria-describedby", [methods.id, summary.id, description.id, action.id].join(" "));
-  link.append(methods, heading, summary, description, action);
-  return link;
+  link.setAttribute("aria-label", `Read case · ${record.title}`);
+  link.setAttribute("aria-describedby", [summary.id, methods.id, description.id].join(" "));
+  const actions = element("div", undefined, "case-library-actions");
+  const jump = element("a", undefined, "case-library-jump");
+  jump.id = `${link.id}-jump`;
+  actions.append(link);
+  if (formats.length) actions.append(jump);
+  const diagram = casePreview(record, snapshot, link.id);
+  if (diagram) card.append(diagram);
+  card.append(description, heading, summary, methods, actions);
+  return {record, card, jump, formats};
 }
 
 function mountCaseTopics(methodGroups, cards) {
@@ -6956,12 +8253,21 @@ function mountCaseTopics(methodGroups, cards) {
 
   function update() {
     const methods = topics.get(filter.value);
+    const actions = {playground: "Try playground", visual: "Explore visual", record: "View record"};
     let visible = 0;
-    for (const [record, link] of cards) {
+    for (const {record, card, jump, formats} of cards) {
       const matchesTopic = !methods || record.methodIds.some(id => methods.has(id));
-      const matchesFormat = !format.value || caseLibraryFormats(record).includes(format.value);
-      link.hidden = !matchesTopic || !matchesFormat;
-      if (!link.hidden) visible += 1;
+      const matchesFormat = !format.value || formats.includes(format.value);
+      card.hidden = !matchesTopic || !matchesFormat;
+      if (card.hidden) continue;
+      visible += 1;
+      // A filtered result should take the reader straight to the format they chose.
+      const destination = format.value || formats[0];
+      if (destination) {
+        jump.href = `#${destination}-${record.id}`;
+        jump.textContent = actions[destination];
+        jump.setAttribute("aria-label", `${actions[destination]} · ${record.title}`);
+      }
     }
     count.textContent = `${visible} of ${cards.length} worked cases`;
     empty.hidden = visible > 0;
@@ -7003,9 +8309,14 @@ function mountCases(atlas, modules, methodLabels) {
     heading.id = `${article.id}-title`;
     heading.textContent = record.title;
     article.setAttribute("aria-labelledby", heading.id);
-    const link = caseLibraryLink(record, article.id, methodLabels);
-    index.append(link);
-    cards.push([record, link]);
+    const module = modules[record.model];
+    const baseline = record.baseline ? module?.simulate(record.fixture, record.baseline) : undefined;
+    const snapshot = record.board && baseline?.days.find(day => day.day === record.board.day);
+    const preview = caseLibraryCard(record, article.id, methodLabels, snapshot);
+    index.append(preview.card);
+    cards.push(preview);
+    const diagram = casePreview(record, snapshot, article.id);
+    if (diagram) article.querySelector(".case-header").append(diagram);
 
     article.querySelector("[data-case-summary]").textContent = record.summary;
     article.querySelector("[data-case-setting]").textContent = record.example.setting;
@@ -7025,12 +8336,9 @@ function mountCases(atlas, modules, methodLabels) {
       article.querySelector("[data-case-failure-references]").remove();
     }
 
-    const module = modules[record.model];
     renderCaseVisual(article, record, Boolean(module));
     renderCaseArtifact(article, record, Boolean(module || record.visual));
-    const baseline = record.baseline ? module?.simulate(record.fixture, record.baseline) : undefined;
-    if (record.board && baseline) {
-      const snapshot = baseline.days.find(day => day.day === record.board.day);
+    if (snapshot) {
       renderCaseBoard(article, record, snapshot);
     } else {
       article.querySelector("[data-case-board]").remove();
@@ -7054,6 +8362,117 @@ function mountCases(atlas, modules, methodLabels) {
   mountCaseTopics(methodGroups, cards);
   index.hidden = !records.length;
   document.getElementById("cases").hidden = !records.length;
+}
+
+// The overview uses the same museum fixture and calculation as the exercise.
+function mountFeaturedSituations(cases) {
+  const choices = [...document.querySelectorAll(".guide-options button")];
+  const panels = choices.map(button => document.getElementById(button.getAttribute("aria-controls")));
+  function choose(index) {
+    choices.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(index === i));
+      panels[i].hidden = index !== i;
+    });
+  }
+  choices.forEach((button, i) => {
+    button.addEventListener("click", () => choose(i));
+    button.addEventListener("keydown", event => {
+      const step = {ArrowUp: -1, ArrowDown: 1}[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = (i + step + choices.length) % choices.length;
+      choose(next);
+      choices[next].focus();
+    });
+  });
+
+  const {fixture, preset} = cases.find(record => record.id === "value-stream-lean");
+  const {current, proposed} = simulateValueStream(fixture, preset);
+  const comparison = document.getElementById("guide-comparison");
+  for (const [name, run] of [["Current", current], ["Proposed", proposed]]) {
+    const row = element("div", undefined, "guide-bar-row");
+    const track = element("div", undefined, "guide-track");
+    track.setAttribute("aria-hidden", "true");
+    for (const minutes of [run.touchMinutes, run.waitMinutes]) {
+      const bar = element("span");
+      bar.style.width = 100 * minutes / Math.max(current.leadMinutes, proposed.leadMinutes) + "%";
+      track.append(bar);
+    }
+    row.append(name, track, element("b", run.leadMinutes + " min"));
+    comparison.append(row);
+  }
+  comparison.append(element("p", current.touchMinutes + " min of work in both · Stripes show waiting"));
+}
+
+// Draw the same ink-and-paper motifs as the exercises. These paths are decorative.
+const guideArtwork = {
+  compass: [
+    "M34 95h103M52 101h62M65 22l-5-7 15-7 4 8",
+    "M117 56a37 37 0 1 1-74 0 37 37 0 1 1 74 0Z",
+    "M111 56a31 31 0 1 1-62 0 31 31 0 1 1 62 0ZM80 29v5m0 44v5M53 56h5m44 0h5",
+    "M97 38 85 61 63 74l12-23Z",
+    "M75 51l10 10M30 32h10m-5-5v10m89 31h8m-4-4v8"
+  ],
+  books: [
+    "M14 94h133M40 100h48m8 0h22",
+    "M122 94H36a9 9 0 0 1 0-18h86Z M38 76V59h87a8.5 8.5 0 0 1 0 17Z",
+    "M44 81h69m-69 7h51m-6-24h35M24 59H49V18H24Z M29 24h15m-15 5h15m-15 23h15",
+    "M54 59h21V10H54Z M83 59l-6-38 20-3 6 41Z M109 59l8-38 17 4-8 34Z",
+    "M60 19h9m-9 5h9m-9 25h9m14-19 10-2m-8 21 10-2m24-16 9 2m-12 14 8 2M46 64v7m5-7v7"
+  ],
+  folder: [
+    "M14 94h132M42 100h66",
+    "M26 93V32a4 4 0 0 1 4-4h28l8 9h55v56Z",
+    "M43 69V21h60l10 11v38Z M103 21v11h10M53 34h32M53 41h48",
+    "M26 93l11-41a5 5 0 0 1 5-4h91l-12 45Z",
+    "M63 61h40l-3 14H60ZM71 68h21m39-44h12m-6-6v12"
+  ],
+  bridge: [
+    "M8 94h145M26 100h28m12 0h55",
+    "M15 68q65-77 130 0v12H15Z",
+    "M31 59v20m15-30v30m17-36v36m17-38v38m17-36v36m17-30v30m15-20v20",
+    "M13 69h134v10H13Z M27 79h15v15H27ZM118 79h15v15h-15Z",
+    "M50 88q6-5 12 0t12 0 12 0 12 0 12 0M39 23h12m-6-6v12"
+  ]
+};
+
+function guideIllustration(kind) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 160 110");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "guide-illustration");
+  const sun = document.createElementNS(ns, "circle");
+  for (const [key, value] of Object.entries({cx: 95, cy: 48, r: 39, fill: "#f3d9a7", stroke: "none"})) sun.setAttribute(key, value);
+  svg.append(sun);
+  guideArtwork[kind].forEach((d, i) => {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    if (i === 1) path.setAttribute("fill", "var(--surface)");
+    if (i === 3) path.setAttribute("fill", "#b6d5bd");
+    svg.append(path);
+  });
+  return svg;
+}
+
+function mountFieldGuide(atlas) {
+  mountFeaturedSituations(atlas.cases);
+  const sections = [
+    ["map", "Diagnostic map", "compass"],
+    ["chooser", "Decision guide", "bridge"],
+    ["cases", "Practice", "folder"],
+    ["methods", "Reference", "books"],
+    ["failures", "Troubleshooting", "bridge"],
+    ["matrix", "Troubleshooting", "folder"],
+    ["operating-model", "Field guide", "compass"],
+    ["sources", "Reading list", "books"],
+    ["boh-evidence", "Local evidence", "folder"],
+  ];
+  for (const [id, label, kind] of sections) {
+    const heading = document.querySelector("#" + id + " .section-heading");
+    heading.prepend(element("span", label, "guide-kicker"));
+    heading.append(guideIllustration(kind));
+  }
 }
 
 function mountAtlasRoutes({showReference}) {
@@ -7138,7 +8557,10 @@ function mountAtlasRoutes({showReference}) {
     const isStart = !page || page !== active || destination === active;
     const focus = isStart ? active.querySelector("h1, h2") : destination;
     if (focus && !focus.matches("a, button, input, select, textarea, [tabindex]")) focus.tabIndex = -1;
-    focus?.focus({preventScroll: true});
+    // Keep the tab order at the shared exercise on a fresh page load.
+    const focusOptions = {preventScroll: true};
+    if (!click && !traversed && focus?.tabIndex === -1) focusOptions.focusVisible = false;
+    focus?.focus(focusOptions);
     if (isStart) {
       window.scrollTo({top: 0, behavior: "instant"});
     } else {
@@ -7193,17 +8615,13 @@ function mountAtlasShell() {
   const toggle = document.getElementById("atlas-menu-toggle");
   const close = document.getElementById("atlas-menu-close");
   const scrim = document.getElementById("atlas-menu-scrim");
-  const context = document.getElementById("atlas-toolbar-context");
-  const links = [...sidebar.querySelectorAll(".atlas-side-link")];
-  const mobile = window.matchMedia("(max-width: 860px)");
-  let desktopCollapsed = false;
+  const links = document.querySelectorAll(".atlas-side-link, .toolbar-nav a");
   let drawerOpen = false;
 
   function showCurrent(section) {
     for (const link of links) {
       if (link.hash === `#${section}`) {
         link.setAttribute("aria-current", "location");
-        context.textContent = link.textContent.trim();
       } else {
         link.removeAttribute("aria-current");
       }
@@ -7211,14 +8629,12 @@ function mountAtlasShell() {
   }
 
   function syncMenu() {
-    const showingDrawer = mobile.matches && drawerOpen;
-    layout.dataset.railCollapsed = desktopCollapsed;
-    layout.dataset.drawerOpen = showingDrawer;
-    toggle.setAttribute("aria-expanded", String(mobile.matches ? showingDrawer : !desktopCollapsed));
-    scrim.hidden = !showingDrawer;
-    content.inert = showingDrawer;
-    document.documentElement.classList.toggle("atlas-drawer-open", showingDrawer);
-    if (showingDrawer) {
+    layout.dataset.drawerOpen = drawerOpen;
+    toggle.setAttribute("aria-expanded", String(drawerOpen));
+    scrim.hidden = !drawerOpen;
+    content.inert = drawerOpen;
+    document.documentElement.classList.toggle("atlas-drawer-open", drawerOpen);
+    if (drawerOpen) {
       sidebar.setAttribute("role", "dialog");
       sidebar.setAttribute("aria-modal", "true");
     } else {
@@ -7228,23 +8644,15 @@ function mountAtlasShell() {
   }
 
   function closeNavigation(returnFocus = true) {
-    if (mobile.matches) drawerOpen = false;
-    else desktopCollapsed = true;
+    drawerOpen = false;
     syncMenu();
     if (returnFocus) toggle.focus();
   }
 
   toggle.addEventListener("click", () => {
-    if (mobile.matches) {
-      drawerOpen = true;
-      syncMenu();
-      close.focus();
-      return;
-    }
-
-    desktopCollapsed = !desktopCollapsed;
+    drawerOpen = true;
     syncMenu();
-    if (!desktopCollapsed) (sidebar.querySelector('[aria-current="location"]') || close).focus();
+    close.focus();
   });
 
   close.addEventListener("click", () => closeNavigation());
@@ -7276,14 +8684,6 @@ function mountAtlasShell() {
       first.focus();
     }
   });
-
-  mobile.addEventListener("change", () => {
-    const sidebarHeldFocus = sidebar.contains(document.activeElement);
-    drawerOpen = false;
-    syncMenu();
-    if (sidebarHeldFocus && (mobile.matches || desktopCollapsed)) toggle.focus();
-  });
-
   document.addEventListener("atlas:route", event => {
     showCurrent(event.detail.section);
     if (drawerOpen) closeNavigation();
@@ -7881,6 +9281,7 @@ mountCases(atlas, caseModules, methodLabels);
 document.getElementById("cases-nav").hidden = !atlas.cases.length;
 mountDiagnosticMap(atlas.lenses, methodLabels, atlas.cases);
 mountAtlasSearch(atlas);
+mountFieldGuide(atlas);
 mountAtlasShell();
 mountAtlasRoutes(catalogs);
 mountOperatingModel();

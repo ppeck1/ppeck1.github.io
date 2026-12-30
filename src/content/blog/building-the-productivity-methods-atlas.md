@@ -5,7 +5,7 @@ date: 2026-12-01
 tags: ["systems", "workflow", "learning", "local-first"]
 draft: false
 image: "/images/productivity-methods-atlas/atlas-overview.png"
-imageAlt: "Productivity Methods Atlas Overview with links to its diagnostic map and three featured cases."
+imageAlt: "An illustrated field guide showing three workplace problems and a comparison of two review queues."
 ---
 
 A team usually knows where work feels stuck before it knows why. A packed review queue, a decision without an owner, and an instruction people keep missing call for different responses. I built the Atlas to make that distinction part of choosing a method.
@@ -24,15 +24,15 @@ Choose an invitation for a library repair demonstration. One version draws nine 
 
 ### Cognitive Load Theory
 
-Compare a loan-entry form with instructions on a separate page and a version that puts the return rule and sample code next to the fields. The same four fictional volunteers tried the old guide first. The caption explains that practice could account for some of the change. [Compare the two forms](/demo/productivity-methods-atlas/#visual-cognitive-load-redesign).
+Try entering an equipment loan. Show the instructions beside the fields, correct a mistake, then compare the two guide layouts. Your practice score stays separate from the fictional results. The same four fictional volunteers tried the old guide first. The caption explains that practice could account for some of the change. [Try the loan form](/demo/productivity-methods-atlas/#visual-cognitive-load-redesign).
 
 ### Value Stream Mapping
 
-Trace a museum label request from intake to delivery. Both workflows show 40 minutes of hands-on work. The proposal shortens the clarification wait and changes the review queue. The slider changes the proposed review wait, so visitors can see how that input affects total elapsed time. [Try the review-wait slider](/demo/productivity-methods-atlas/#playground-value-stream-lean).
+Trace a museum label request from intake to delivery. Both workflows show 40 minutes of hands-on work. The proposal shortens the clarification wait and changes the review queue. When I placed the workflows one after the other on a phone, the slider and the proposed result were a screen apart. I moved both bars beside the control on desktop and immediately below it on mobile. Try the 220-minute preset to see the two workflows finish together. [Try the review-wait slider](/demo/productivity-methods-atlas/#playground-value-stream-lean).
 
 <figure class="media-frame">
   <img src="/images/productivity-methods-atlas/atlas-value-stream.png" alt="Value Stream Mapping playground comparing 300 staffed minutes for the current workflow and 120 for the proposed workflow. Both use 40 minutes of hands-on work." loading="lazy" decoding="async" />
-  <figcaption>The Value Stream exercise separates the changes already built into the proposed workflow from the review wait the reader can adjust.</figcaption>
+  <figcaption>The proposal saves 40 minutes by clarifying the ticket and another 140 by shortening the review queue.</figcaption>
 </figure>
 
 ## Make it easy to try and easy to extend
